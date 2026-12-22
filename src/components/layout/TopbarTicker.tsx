@@ -6,6 +6,7 @@ import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 import { useAnnouncementBar } from "@/features/cms/hooks/useCmsGlobalRegion";
 import { resolveCmsLink } from "@/features/cms/utils/resolveCmsLink";
 import { topbarTicker, topbarTickerLine } from "@/styles/siteChrome";
+import { AnnouncementText, announcementPlainText } from "@/features/cms/utils/announcementText";
 
 const DEFAULT_INTERVAL_MS = 3500;
 /** How fast a message too long for its cell slides (px per second), and the rest after it. */
@@ -146,7 +147,7 @@ export function TopbarTicker() {
           dir="auto"
           lang={announcement.otherLanguage ?? undefined}
           key={messages[index]}
-          title={messages[index]}
+          title={announcementPlainText(messages[index])}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
@@ -155,10 +156,11 @@ export function TopbarTicker() {
           {href ? (
             // A message with a link (e.g. a discount's top bar message) opens it.
             <CmsCtaLink href={href} className="text-inherit no-underline hover:underline">
-              <span data-ticker-text>{messages[index]}</span>
+              <span data-ticker-text><AnnouncementText message={messages[index]} /></span>
             </CmsCtaLink>
           ) : (
-            <span data-ticker-text>{messages[index]}</span>
+            // Set as the CMS formats it, bold runs included (UAE-G1304), as on Sapil.
+            <span data-ticker-text><AnnouncementText message={messages[index]} /></span>
           )}
         </m.p>
       </AnimatePresence>

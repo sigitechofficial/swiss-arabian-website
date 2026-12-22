@@ -19,6 +19,7 @@ import type { StorefrontCustomerAddressView } from "@/features/account/types/cus
 import { matchCountryRegion, regionSetFor } from "@/features/account/utils/addressRegions";
 import { useRegionSet } from "@/features/account/hooks/useRegionSet";
 import { CheckoutDelivery } from "@/features/checkout/components/checkout/CheckoutDelivery";
+import { CheckoutContact } from "@/features/checkout/components/checkout/CheckoutContact";
 import { CheckoutShippingMethod } from "@/features/checkout/components/checkout/CheckoutShippingMethod";
 import type { AddressFields } from "@/features/checkout/utils/addressSnapshot";
 import { formatMoney } from "@/lib/format/money";
@@ -761,9 +762,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   void registerAndPay();
                 }}
               >
+                <CheckoutContact email={email} onEmail={setEmail} />
                 <CheckoutDelivery
-                  email={email}
-                  onEmail={setEmail}
                   shipping={shipping}
                   bind={(field) => ({
                     value: shipping[field] ?? "",

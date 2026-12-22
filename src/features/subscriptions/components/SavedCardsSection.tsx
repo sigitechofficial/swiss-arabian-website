@@ -13,7 +13,8 @@ import { removePaymentInstrument, type PaymentInstrumentSummary } from "../api/p
 import { subscriptionKeys } from "../api/subscription.keys";
 import { useSavedCards } from "../hooks/useSavedCards";
 import { instrumentInUse } from "../utils/subscriptionErrors";
-import { cardSchemeName, maskedCardLast4 } from "../utils/subscriptionManagement";
+import { CardLabel } from "@/components/ui/CardLabel";
+import { cardSchemeName } from "../utils/subscriptionManagement";
 import { SubscriptionErrorNotice } from "./SubscriptionStates";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
@@ -79,16 +80,17 @@ function SavedCards({ zoneCode, rows }: { zoneCode: string; rows: PaymentInstrum
       </h3>
       <ul className="m-0 grid list-none gap-3 p-0 md:grid-cols-2">
         {rows.map((card) => {
-          const last4 = maskedCardLast4(card.last4);
           const expiry = card.expiryMonth && card.expiryYear ? `${card.expiryMonth}/${card.expiryYear}` : null;
           const cardFailure = failure?.instrumentId === card.id ? failure : null;
           return (
             <li key={card.id} className="flex flex-col gap-2 rounded-lg border border-sa-border bg-surface p-4">
               <div className="flex items-center justify-between gap-3">
-                <span className="text-body-sm font-semibold text-sa-primary">
-                  {cardSchemeName(card.cardBrand, card.cardBrandName) ?? t("subs.card.card")}
-                  {last4 ? <bdi className="ms-2">{last4}</bdi> : null}
-                </span>
+                {/* Name and number as two isolated parts (UAE-G1303: Arabic read "4242Visa ••••"). */}
+                <CardLabel
+                  className="text-body-sm font-semibold text-sa-primary"
+                  name={cardSchemeName(card.cardBrand, card.cardBrandName) ?? t("subs.card.card")}
+                  last4={card.last4}
+                />
                 <button
                   aria-busy={Boolean(removing === card.id) || undefined}
                   type="button"

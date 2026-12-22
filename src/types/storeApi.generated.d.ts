@@ -2101,6 +2101,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/exchanges/{exchangeRequestId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add photos to an own exchange (damaged, defective or wrong item)
+         * @description Same rules as for returns.
+         */
+        post: operations["StorefrontCustomerReturnsExchangesController_addExchangePhotos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/exchanges/{exchangeRequestId}/sync-difference-payment": {
         parameters: {
             query?: never;
@@ -2671,6 +2691,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/returns/{returnRequestId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add photos to an own return (damaged, defective or wrong item)
+         * @description Decision 1: optional, up to 5 JPEG / PNG / WebP photos of at most 8 MB each, only for those reasons and while the request is open. The same picture sent again is kept once.
+         */
+        post: operations["StorefrontCustomerReturnsExchangesController_addReturnPhotos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/reviews": {
         parameters: {
             query?: never;
@@ -3198,6 +3238,26 @@ export interface paths {
          * @description Proof in body. Only when customer owes a difference. Returns customerPayUrl.
          */
         post: operations["StorefrontGuestExchangesController_requestDifferencePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/exchanges/order/{orderNumber}/{exchangeRequestId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guest: add photos (damaged, defective or wrong item)
+         * @description Decision 1: proof as query parameters (the body is the photos). Up to 5 JPEG / PNG / WebP photos of at most 8 MB each, only for those reasons and while the request is open.
+         */
+        post: operations["StorefrontGuestExchangesController_addPhotos"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4458,6 +4518,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/returns/order/{orderNumber}/{returnRequestId}/photos": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guest: add photos (damaged, defective or wrong item)
+         * @description Decision 1: proof as query parameters (the body is the photos). Up to 5 JPEG / PNG / WebP photos of at most 8 MB each, only for those reasons and while the request is open.
+         */
+        post: operations["StorefrontGuestReturnsController_addPhotos"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/returns/policy/{zoneCode}": {
         parameters: {
             query?: never;
@@ -5583,6 +5663,20 @@ export interface components {
         };
         AddCartItemsDto: {
             items: components["schemas"]["BatchCartItemDto"][];
+        };
+        AfterSalesPhotoDto: {
+            /** @example image/jpeg */
+            contentType: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: uuid */
+            id: string;
+            sizeBytes: number;
+        };
+        AfterSalesPhotoUploadResultDto: {
+            /** @description Most photos one request can hold */
+            maxPhotos: number;
+            photos: components["schemas"]["AfterSalesPhotoDto"][];
         };
         AppleLoginDto: {
             /** @description Guest cart token to merge on login (merge deferred to a later phase) */
@@ -6719,7 +6813,7 @@ export interface components {
          * @description The kind of open record. The account page words each kind.
          * @enum {string}
          */
-        StorefrontAccountDeletionBlockerKind: "orders" | "returns" | "refunds" | "exchanges" | "cancellations" | "subscriptions" | "employeeLink";
+        StorefrontAccountDeletionBlockerKind: "returns" | "refunds" | "exchanges" | "cancellations" | "subscriptions" | "employeeLink";
         StorefrontAccountDeletionCheckDto: {
             /** @description What is still open, by kind; empty when canDelete is true. */
             blockers: components["schemas"]["StorefrontAccountDeletionBlockerDto"][];
@@ -13703,6 +13797,54 @@ export interface operations {
             };
         };
     };
+    StorefrontCustomerReturnsExchangesController_addExchangePhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                exchangeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    photos: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AfterSalesPhotoUploadResultDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auth rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     StorefrontCustomerReturnsExchangesController_syncDifferencePayment: {
         parameters: {
             query?: never;
@@ -14955,6 +15097,54 @@ export interface operations {
             };
         };
     };
+    StorefrontCustomerReturnsExchangesController_addReturnPhotos: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                returnRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    photos: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AfterSalesPhotoUploadResultDto"];
+                };
+            };
+            /** @description Missing or invalid authentication */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Auth rate limit exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     StorefrontCustomerProductReviewsController_list: {
         parameters: {
             query?: {
@@ -15978,6 +16168,56 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StorefrontExchangeDetailDto"];
+                };
+            };
+        };
+    };
+    StorefrontGuestExchangesController_addPhotos: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+                /** @description Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess). */
+                orderAccessToken?: string;
+                /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
+                trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
+            };
+            header?: never;
+            path: {
+                orderNumber: string;
+                exchangeRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    photos: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AfterSalesPhotoUploadResultDto"];
                 };
             };
         };
@@ -18414,6 +18654,61 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["StorefrontReturnDetailDto"];
+                };
+            };
+        };
+    };
+    StorefrontGuestReturnsController_addPhotos: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+                /** @description Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess). */
+                orderAccessToken?: string;
+                /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
+                trackingToken?: string;
+                /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+                contact?: string;
+                /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+                link?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                orderNumber: string;
+                returnRequestId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    photos: string[];
+                };
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AfterSalesPhotoUploadResultDto"];
                 };
             };
         };

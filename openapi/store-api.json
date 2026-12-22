@@ -75,6 +75,51 @@
         ],
         "type": "object"
       },
+      "AfterSalesPhotoDto": {
+        "properties": {
+          "contentType": {
+            "example": "image/jpeg",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "sizeBytes": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "createdAt",
+          "contentType",
+          "sizeBytes"
+        ],
+        "type": "object"
+      },
+      "AfterSalesPhotoUploadResultDto": {
+        "properties": {
+          "maxPhotos": {
+            "description": "Most photos one request can hold",
+            "type": "number"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/AfterSalesPhotoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "photos",
+          "maxPhotos"
+        ],
+        "type": "object"
+      },
       "AppleLoginDto": {
         "properties": {
           "guestToken": {
@@ -3292,7 +3337,6 @@
       "StorefrontAccountDeletionBlockerKind": {
         "description": "The kind of open record. The account page words each kind.",
         "enum": [
-          "orders",
           "returns",
           "refunds",
           "exchanges",
@@ -24093,6 +24137,77 @@
         ]
       }
     },
+    "/storefront/customer/exchanges/{exchangeRequestId}/photos": {
+      "post": {
+        "description": "Same rules as for returns.",
+        "operationId": "StorefrontCustomerReturnsExchangesController_addExchangePhotos",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "exchangeRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "photos": {
+                    "items": {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "photos"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AfterSalesPhotoUploadResultDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Add photos to an own exchange (damaged, defective or wrong item)",
+        "tags": [
+          "Storefront Returns & Exchanges"
+        ]
+      }
+    },
     "/storefront/customer/exchanges/{exchangeRequestId}/sync-difference-payment": {
       "post": {
         "description": "Read-only reconciliation against the linked payment transaction.",
@@ -26265,6 +26380,77 @@
           }
         ],
         "summary": "Cancel an own return request",
+        "tags": [
+          "Storefront Returns & Exchanges"
+        ]
+      }
+    },
+    "/storefront/customer/returns/{returnRequestId}/photos": {
+      "post": {
+        "description": "Decision 1: optional, up to 5 JPEG / PNG / WebP photos of at most 8 MB each, only for those reasons and while the request is open. The same picture sent again is kept once.",
+        "operationId": "StorefrontCustomerReturnsExchangesController_addReturnPhotos",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "returnRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "photos": {
+                    "items": {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "photos"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AfterSalesPhotoUploadResultDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "401": {
+            "description": "Missing or invalid authentication"
+          },
+          "403": {
+            "description": "RBAC denial, STEP_UP_REQUIRED, MFA_SETUP_REQUIRED, or zone scope violation"
+          },
+          "429": {
+            "description": "Auth rate limit exceeded"
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Add photos to an own return (damaged, defective or wrong item)",
         "tags": [
           "Storefront Returns & Exchanges"
         ]
@@ -28484,6 +28670,199 @@
           }
         ],
         "summary": "Guest: open/reuse exchange difference checkout",
+        "tags": [
+          "Storefront Returns & Exchanges"
+        ]
+      }
+    },
+    "/storefront/exchanges/order/{orderNumber}/{exchangeRequestId}/photos": {
+      "post": {
+        "description": "Decision 1: proof as query parameters (the body is the photos). Up to 5 JPEG / PNG / WebP photos of at most 8 MB each, only for those reasons and while the request is open.",
+        "operationId": "StorefrontGuestExchangesController_addPhotos",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderNumber",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "exchangeRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess).",
+            "in": "query",
+            "name": "orderAccessToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
+            "in": "query",
+            "name": "trackingToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "photos": {
+                    "items": {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "photos"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AfterSalesPhotoUploadResultDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Guest: add photos (damaged, defective or wrong item)",
         "tags": [
           "Storefront Returns & Exchanges"
         ]
@@ -35504,6 +35883,218 @@
           }
         ],
         "summary": "Guest: cancel a return request",
+        "tags": [
+          "Storefront Returns & Exchanges"
+        ]
+      }
+    },
+    "/storefront/returns/order/{orderNumber}/{returnRequestId}/photos": {
+      "post": {
+        "description": "Decision 1: proof as query parameters (the body is the photos). Up to 5 JPEG / PNG / WebP photos of at most 8 MB each, only for those reasons and while the request is open.",
+        "operationId": "StorefrontGuestReturnsController_addPhotos",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "orderNumber",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "returnRequestId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess).",
+            "in": "query",
+            "name": "orderAccessToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
+            "in": "query",
+            "name": "trackingToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "in": "query",
+            "name": "contact",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "in": "query",
+            "name": "link",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "properties": {
+                  "photos": {
+                    "items": {
+                      "format": "binary",
+                      "type": "string"
+                    },
+                    "type": "array"
+                  }
+                },
+                "required": [
+                  "photos"
+                ],
+                "type": "object"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AfterSalesPhotoUploadResultDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Guest: add photos (damaged, defective or wrong item)",
         "tags": [
           "Storefront Returns & Exchanges"
         ]
