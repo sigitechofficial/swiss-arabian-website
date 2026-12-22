@@ -86,7 +86,8 @@ export function parseD2Sections(raw: unknown): D2Section[] {
     if (!entry || typeof entry !== "object") continue;
     const section = entry as Record<string, unknown>;
     if (!isD2Type(section.type)) continue;
-    const parsed = schemas[section.type].safeParse(section.config ?? section);
+    // The storefront sends a section's settings as `data` (the admin as `config`).
+    const parsed = schemas[section.type].safeParse(section.data ?? section.config ?? section);
     if (!parsed.success) continue;
     out.push({ id: String(section.id ?? out.length), type: section.type, config: parsed.data } as D2Section);
   }
