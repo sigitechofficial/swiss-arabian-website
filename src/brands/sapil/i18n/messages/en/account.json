@@ -267,6 +267,7 @@
   "payPAID": "Paid",
   "payAUTHORIZED": "Paid",
   "payPENDING": "Awaiting payment",
+  "payDUE_ON_DELIVERY": "Pay on delivery",
   "payFAILED": "Failed",
   "payREFUNDED": "Refunded",
   "payPARTIALLY_REFUNDED": "Partly refunded",

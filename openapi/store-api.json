@@ -4670,6 +4670,10 @@
             "nullable": true,
             "type": "string"
           },
+          "paymentDueOnDelivery": {
+            "description": "Nothing paid yet: the money is collected on delivery (cash on delivery before the courier collects it). Show it as due on delivery, never as paid, whatever paymentStatus says (AUTHORIZED).",
+            "type": "boolean"
+          },
           "paymentStatus": {
             "type": "string"
           },
@@ -4714,6 +4718,7 @@
           "createdAt",
           "status",
           "paymentStatus",
+          "paymentDueOnDelivery",
           "fulfillmentStatus",
           "customerState",
           "total",

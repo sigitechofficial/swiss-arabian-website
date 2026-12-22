@@ -7091,6 +7091,8 @@ export interface components {
             itemCount: number;
             orderId: string;
             orderNumber: string | null;
+            /** @description Nothing paid yet: the money is collected on delivery (cash on delivery before the courier collects it). Show it as due on delivery, never as paid, whatever paymentStatus says (AUTHORIZED). */
+            paymentDueOnDelivery: boolean;
             paymentStatus: string;
             /** @description The order's first products (at most 4), in the order they were added, so the list shows what was bought. */
             previewItems: components["schemas"]["StorefrontOrderPreviewItemDto"][];

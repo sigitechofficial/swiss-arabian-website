@@ -873,6 +873,7 @@
   "payments.filter.refunded": "Refunds",
   "payments.status.paid": "Paid",
   "payments.status.pending": "Awaiting payment",
+  "payments.status.payOnDelivery": "Pay on delivery",
   "payments.status.failed": "Failed",
   "payments.status.refunded": "Refunded",
   "payments.status.partlyRefunded": "Partly refunded",

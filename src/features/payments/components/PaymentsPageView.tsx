@@ -5,7 +5,13 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PageLoading } from "@/components/ui/PageLoading";
-import { orderNeedsPaying, usePaymentHistory, type PaymentFilter } from "../hooks/usePaymentHistory";
+import {
+  DUE_ON_DELIVERY,
+  orderNeedsPaying,
+  shopperPaymentStatus,
+  usePaymentHistory,
+  type PaymentFilter,
+} from "../hooks/usePaymentHistory";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { AccountPageTitle } from "@/features/account/components/AccountPageTitle";
 import { AccountStatusLabel, type AccountStatusTone } from "@/features/account/components/AccountStatus";
@@ -35,6 +41,8 @@ function paymentDisplay(status: string): { label: MessageKey; tone: AccountStatu
       return { label: "payments.status.paid", tone: "success", kind: "paid" };
     case "PENDING":
       return { label: "payments.status.pending", tone: "warning", kind: "pending" };
+    case DUE_ON_DELIVERY:
+      return { label: "payments.status.payOnDelivery", tone: "warning", kind: "pending" };
     case "FAILED":
       return { label: "payments.status.failed", tone: "danger", kind: "pending" };
     case "REFUNDED":
@@ -110,7 +118,7 @@ function PaymentHistory() {
         </p>
       ) : (
         rows.map((order) => {
-          const { label: labelKey, tone, kind } = paymentDisplay(order.paymentStatus);
+          const { label: labelKey, tone, kind } = paymentDisplay(shopperPaymentStatus(order));
           const label = t(labelKey);
           const detailHref = `/account/orders/${order.orderId}`;
           // The row's links name their order (UAE-G903).

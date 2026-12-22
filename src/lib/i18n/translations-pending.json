@@ -52,9 +52,12 @@
       "stockAlertsBrowse",
       "stockAlertsStopNamed",
       "promotions.gift.added",
-      "orders.moreProducts"
+      "orders.moreProducts",
+      "payments.status.payOnDelivery"
     ],
-    "sapil:account": [],
+    "sapil:account": [
+      "payDUE_ON_DELIVERY"
+    ],
     "sapil:bag": [],
     "sapil:catalog": [],
     "sapil:checkout": [
@@ -119,9 +122,11 @@
       "stockAlertsBrowse",
       "stockAlertsStopNamed",
       "promotions.gift.added",
-      "orders.moreProducts"
+      "orders.moreProducts",
+      "payments.status.payOnDelivery"
     ],
     "sapil:account": [
+      "payDUE_ON_DELIVERY",
       "home",
       "account",
       "loading",
