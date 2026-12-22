@@ -478,6 +478,8 @@ export function useCheckout({
   /** Shopper's choices, re-applied when a session is rebuilt. */
   const deliveryChoiceRef = useRef<string | null>(null);
   const paymentChoiceRef = useRef<string | null>(null);
+  /** The shopper left checkout: work still running for them stops at the next step. */
+  const pageLeftRef = useRef(false);
   const placedOrderIdRef = useRef<string | null>(null);
   /** The payment method that order was placed with (a declined card, say). */
   const placedMethodRef = useRef<string | null>(null);
@@ -1114,6 +1116,9 @@ export function useCheckout({
         outcome.orderId = orderId;
         // A wallet-confirmed submit is paid by the wallet that started it, with the result.
         if (options.walletConfirmed) return;
+        // The shopper left while the order was being placed: nobody is paying it, and a lock set now
+        // would close their bag on another page (owner, 2026-12-23).
+        if (pageLeftRef.current) return;
         // Held from here, so the bag never opens between the order and its card form; the form
         // lets it go when the payment ends.
         lockBag("card", { limitMs: PAYMENT_ANSWER_LIMIT_MS });
@@ -1351,6 +1356,9 @@ export function useCheckout({
           return;
         }
 
+        // Left checkout before the order was placed: they changed their mind, so none is placed.
+        if (pageLeftRef.current) return;
+
         // Keyed by session: a retry can't double-place, but a session rebuilt
         // after a bag change gets its own order.
         const order = await placeOrder({
@@ -1384,6 +1392,10 @@ export function useCheckout({
           goToConfirmation(order.orderId);
           return;
         }
+
+        // Left while it was being placed: no payment is opened on them. The order stays unpaid, and
+        // their bag comes back when they next change it or check out, like any payment they leave.
+        if (pageLeftRef.current && (usesCardForm || (payment && usesHostedRedirect(payment)))) return;
 
         if (payment && usesHostedRedirect(payment)) {
           // Telr (and other HPP): await initiate and redirect promptly.
@@ -1544,6 +1556,12 @@ export function useCheckout({
 
   // Placing the order, or leaving for the payment page: the bag stays as it is being paid.
   useBagLockScope();
+  useEffect(() => {
+    pageLeftRef.current = false;
+    return () => {
+      pageLeftRef.current = true;
+    };
+  }, []);
   const placing = status === "submitting";
   useEffect(() => {
     if (!placing) return;

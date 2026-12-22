@@ -28,7 +28,8 @@ describe("checkout Pay button words", () => {
     expect(label).toContain("495.00");
   });
 
-  it("the continue step keeps its own words", () => {
-    expect(checkoutCtaLabel({ kind: "continue", updating: true, amount: 495, currency: "AED", t })).toBe(messages["checkout.cta.continue"]);
+  it("the continue step says it too, then keeps its own words", () => {
+    expect(checkoutCtaLabel({ kind: "continue", updating: true, amount: 495, currency: "AED", t })).toBe(messages["checkout.summary.updatingTotal"]);
+    expect(checkoutCtaLabel({ kind: "continue", updating: false, amount: 495, currency: "AED", t })).toBe(messages["checkout.cta.continue"]);
   });
 });

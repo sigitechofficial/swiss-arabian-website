@@ -192,14 +192,19 @@ export function StripeCardPaymentForm({
             </p>
           ) : null}
           <button
-            aria-busy={Boolean(phase === "confirming") || undefined}
+            aria-busy={phase === "confirming" || pay.updating || undefined}
             type="button"
             className={`${checkoutCta} ${stripePayCta}`}
             disabled={!pay.canPay}
             onClick={() => void pay.confirm(orderId)}
           >
             <span>
-              <BusyLabel busy={Boolean(phase === "confirming")} status={t("subs.checkout.processing")}>{t("checkout.confirmation.payNow")}</BusyLabel>
+              <BusyLabel
+                busy={phase === "confirming" || pay.updating}
+                status={pay.updating ? t("checkout.summary.updatingTotal") : t("subs.checkout.processing")}
+              >
+                {pay.updating ? t("checkout.summary.updatingTotal") : t("checkout.confirmation.payNow")}
+              </BusyLabel>
             </span>
             <b aria-hidden="true"><ForwardArrow /></b>
           </button>

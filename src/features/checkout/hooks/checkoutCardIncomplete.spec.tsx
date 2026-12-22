@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import type { CheckoutSessionResponse } from "../types/checkout";
+import { bagLocked } from "@/features/cart/utils/bagLock";
 import { useCheckout } from "./useCheckout";
 import { INLINE_CARD_INCOMPLETE_EVENT, setInlineCardComplete, setInlineCardFormStatus } from "../utils/inlineCardState";
 
@@ -193,5 +194,46 @@ describe("paying by card on the page", () => {
     setInlineCardComplete(true);
     await submit();
     expect(api.calls).toContain("address");
+  });
+});
+
+describe("Pay, then leaving checkout before the order is placed (owner, 2026-12-23)", () => {
+  async function payAndLeave(leaveAt: "validate" | "place") {
+    setInlineCardComplete(true);
+    api.session = session;
+    api.validated = session;
+    const view = renderHook(() => useCheckout(), { wrapper });
+    await waitFor(() => expect(view.result.current.selectedPaymentId).toBe("zpm-card"));
+    await waitFor(() => expect(view.result.current.selectedDeliveryId).toBe("zdm-1"));
+    if (leaveAt === "place") {
+      api.placeOrder.mockReset().mockImplementation(async () => {
+        view.unmount();
+        return { orderId: "order-1", orderNumber: "N-1" };
+      });
+    }
+    const paid = vi.fn();
+    window.addEventListener("sa-inline-pay", paid);
+    await act(async () => {
+      const pending = view.result.current.submitCheckout(values);
+      if (leaveAt === "validate") view.unmount();
+      await pending;
+    });
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    window.removeEventListener("sa-inline-pay", paid);
+    return paid;
+  }
+
+  it("places no order when they left while it was being prepared", async () => {
+    const paid = await payAndLeave("validate");
+    expect(api.placeOrder).not.toHaveBeenCalled();
+    expect(paid).not.toHaveBeenCalled();
+    expect(bagLocked()).toBe(false);
+  });
+
+  it("neither pays nor locks the bag when they left while it was being placed", async () => {
+    const paid = await payAndLeave("place");
+    expect(api.placeOrder).toHaveBeenCalledTimes(1);
+    expect(paid).not.toHaveBeenCalled();
+    expect(bagLocked()).toBe(false);
   });
 });

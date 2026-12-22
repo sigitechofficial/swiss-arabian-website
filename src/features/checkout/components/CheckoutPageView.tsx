@@ -303,6 +303,7 @@ export function CheckoutPageView() {
                     canSubmit={canSubmit}
                     payWait={payWait}
                     ctaLabel={ctaLabel}
+                    updating={updating}
                     amountPayable={amountPayable}
                     currency={currency}
                     inlinePayment={checkout.inlinePayment}

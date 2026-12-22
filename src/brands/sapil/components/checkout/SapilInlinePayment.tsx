@@ -4,6 +4,7 @@ import { WalletFieldsGate } from "@/features/checkout/components/WalletFieldsGat
 import { SAPIL_PAYMENT_LOADING } from "./sapilPaymentLoading";
 import { PaymentFormLoading, PaymentLoadingSpinner } from "@/features/checkout/components/PaymentFormLoading";
 import { useFailureToast } from "@/components/ui/Toaster";
+import { BusyRing } from "@/components/ui/BusyContent";
 import { useMemo } from "react";
 import {
   CheckoutElementsProvider,
@@ -134,10 +135,15 @@ function SapilStripeInlineCard({
       <Button
         className="w-full"
         disabled={!pay.canPay}
-        aria-busy={pay.phase === "confirming" || undefined}
+        aria-busy={pay.phase === "confirming" || pay.updating || undefined}
         onClick={() => void pay.confirm(orderId)}
       >
-        {pay.phase === "confirming" ? t("checkout.cardProcessing") : payLabel}
+        {pay.phase === "confirming" || pay.updating ? <BusyRing /> : null}
+        {pay.phase === "confirming"
+          ? t("checkout.cardProcessing")
+          : pay.updating
+            ? t("checkout.updatingTotal")
+            : payLabel}
       </Button>
     </div>
   );

@@ -43,6 +43,32 @@ function renderPayment(submitting: boolean) {
 describe("checkout loading states", () => {
   afterEach(cleanup);
 
+  it("Pay says the total is being updated, with the busy ring, while a bag change is priced (owner, 2026-12-23)", () => {
+    render(
+      <CheckoutPayment
+        currency="AED"
+        methods={[{ ...testPayment, providerCode: "paymob", methodCode: "paymob_card", displayName: "Card" }]}
+        countryCode="AE"
+        selectedId="m1"
+        status="ready"
+        submitting={false}
+        updating
+        errorMsg={null}
+        onRetry={vi.fn()}
+        onSelect={vi.fn()}
+        canSubmit={false}
+        amountPayable={1090}
+        ctaLabel="Updating your total…"
+      />,
+    );
+    const shown = screen.getAllByRole("button", { name: /updating your total/i });
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toHaveProperty("disabled", true);
+    expect(shown[0].getAttribute("aria-busy")).toBe("true");
+    expect(shown[0].querySelector('[data-testid="busy-ring"]')).not.toBeNull();
+    expect(screen.queryByRole("button", { name: /1,090/ })).toBeNull();
+  });
+
   it("options read as loading until the bag and its checkout are known, never as none (owner, 2026-12-23)", () => {
     expect((["idle", "loading"] as const).map(optionsNotKnownYet)).toEqual([true, true]);
     expect((["ready", "submitting", "error"] as const).map(optionsNotKnownYet)).toEqual([false, false, false]);

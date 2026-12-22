@@ -373,6 +373,8 @@ export function useStripeCardPayment({
       if (event.complete) setError((current) => (current?.code === "card_incomplete" ? null : current));
     },
     phase,
+    /** The total is being worked out after a bag change: Pay says so and waits. */
+    updating: updating && phase === "idle",
     error,
     // Never the old total while the bag change is being priced (tester 2026-12-12).
     canPay: checkoutState.type === "success" && phase === "idle" && !updating,

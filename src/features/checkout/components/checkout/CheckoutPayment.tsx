@@ -60,6 +60,8 @@ type CheckoutPaymentProps = {
   /** Why Pay waits on the card form, said under Pay. */
   payWait?: "loading" | "failed" | null;
   ctaLabel: string;
+  /** The total is being worked out after a bag change: Pay says so with the busy ring, and waits. */
+  updating?: boolean;
   amountPayable?: number | null;
   /** The amount's currency; null when not known (the instalment cards then stay hidden). */
   currency: string | null;
@@ -87,6 +89,7 @@ export function CheckoutPayment({
   selectedId,
   status,
   submitting,
+  updating = false,
   errorMsg,
   onRetry,
   onSelect,
@@ -141,7 +144,11 @@ export function CheckoutPayment({
 
   // While the order is placed the button keeps this label with a moving sweep; "Placing order" is
   // for screen readers (QA-72).
-  const payLabel = activeRow?.surface === "apple_pay"
+  const payBusy = submitting || updating;
+  const payBusyStatus = submitting ? t("checkout.cta.placing") : t("checkout.summary.updatingTotal");
+  const payLabel = updating && !submitting
+    ? t("checkout.summary.updatingTotal")
+    : activeRow?.surface === "apple_pay"
       ? t("checkout.pay.withWallet", { wallet: "Apple Pay" })
       : activeRow?.surface === "google_pay"
         ? t("checkout.pay.withWallet", { wallet: "Google Pay" })
@@ -291,12 +298,12 @@ export function CheckoutPayment({
             <button
               type="button"
               className={checkoutCta}
-              disabled={!canSubmit || submitting}
+              disabled={!canSubmit || payBusy}
               aria-describedby={payNote ? "pay-wait-note" : rowIssueShown ? "pay-form-issue" : undefined}
-              {...busyButtonProps(submitting)}
+              {...busyButtonProps(payBusy)}
               onClick={payNow}
             >
-              <BusyLabel fill busy={submitting} status={t("checkout.cta.placing")}>
+              <BusyLabel fill busy={payBusy} status={payBusyStatus}>
                 <span>{payLabel}</span>
               </BusyLabel>
             </button>
@@ -331,9 +338,9 @@ export function CheckoutPayment({
         id="place-order"
         disabled={!canSubmit}
         hidden={hideSubmit}
-        {...busyButtonProps(submitting)}
+        {...busyButtonProps(payBusy)}
       >
-        <BusyLabel fill busy={submitting} status={t("checkout.cta.placing")}>
+        <BusyLabel fill busy={payBusy} status={payBusyStatus}>
           {/* No arrow on the checkout button (owner, 2026-12-11; QA-131: "Continue to payment" kept it). */}
           <span>{ctaLabel}</span>
         </BusyLabel>

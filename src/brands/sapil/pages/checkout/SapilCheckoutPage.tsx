@@ -471,6 +471,8 @@ export function SapilCheckoutPage() {
   const activeRow = payment.activeRow;
   const submitLabel = f.submitting
     ? t("checkout.placing")
+    : f.updating
+    ? t("checkout.updatingTotal")
     : payment.covered
       ? t("checkout.placeOrder", { amount: payableText })
       : f.ctaKind === "continue"
@@ -480,6 +482,8 @@ export function SapilCheckoutPage() {
           : t("checkout.payAmount", { amount: payableText });
   const payNowLabel = f.submitting
     ? t("checkout.placing")
+    : f.updating
+    ? t("checkout.updatingTotal")
     : activeRow?.surface === "apple_pay"
       ? t("checkout.payWithApple")
       : activeRow?.surface === "google_pay"
@@ -619,7 +623,7 @@ export function SapilCheckoutPage() {
                 payNow={
                   payment.selectedOpensHere ? (
                     <>
-                      <CheckoutCta type="button" disabled={!f.canSubmit || f.submitting} busy={f.submitting} onClick={payment.payNow} aria-describedby={f.payWait ? "pay-wait-note" : undefined}>
+                      <CheckoutCta type="button" disabled={!f.canSubmit || f.submitting} busy={f.submitting || f.updating} onClick={payment.payNow} aria-describedby={f.payWait ? "pay-wait-note" : undefined}>
                         {payNowLabel}
                       </CheckoutCta>
                       {f.payWait ? (
@@ -647,7 +651,7 @@ export function SapilCheckoutPage() {
                 </p>
               ) : null}
 
-              <CheckoutCta id="place-order" disabled={!f.canSubmit} hidden={payment.hideSubmit} busy={f.submitting}>
+              <CheckoutCta id="place-order" disabled={!f.canSubmit} hidden={payment.hideSubmit} busy={f.submitting || f.updating}>
                 {submitLabel}
               </CheckoutCta>
               <p className="text-center text-[13px] text-sapil-muted">
