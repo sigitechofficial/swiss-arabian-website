@@ -19,6 +19,7 @@ import type { StorefrontCustomerAddressView } from "@/features/account/types/cus
 import { matchCountryRegion, regionSetFor } from "@/features/account/utils/addressRegions";
 import { useRegionSet } from "@/features/account/hooks/useRegionSet";
 import { CheckoutDelivery } from "@/features/checkout/components/checkout/CheckoutDelivery";
+import { CheckoutContact } from "@/features/checkout/components/checkout/CheckoutContact";
 import { CheckoutShippingMethod } from "@/features/checkout/components/checkout/CheckoutShippingMethod";
 import type { AddressFields } from "@/features/checkout/utils/addressSnapshot";
 import { formatMoney } from "@/lib/format/money";
@@ -123,6 +124,7 @@ import {
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel } from "@/components/ui/BusyContent";
 import { SizedImage } from "@/components/ui/SizedImage";
+import { SubscriptionBoxMark } from "./SubscriptionBoxMark";
 
 const EMPTY_ADDRESS: AddressFields = {
   fullName: "",
@@ -760,9 +762,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   void registerAndPay();
                 }}
               >
+                <CheckoutContact email={email} onEmail={setEmail} />
                 <CheckoutDelivery
-                  email={email}
-                  onEmail={setEmail}
                   shipping={shipping}
                   bind={(field) => ({
                     value: shipping[field] ?? "",
@@ -931,7 +932,9 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   <div className={colineMedia}>
                     {orderImage ? (
                       <SizedImage width={76} src={orderImage} alt="" />
-                    ) : null}
+                    ) : (
+                      <SubscriptionBoxMark />
+                    )}
                     <b>1</b>
                   </div>
                   <div className={colineBody}>

@@ -32,6 +32,7 @@ import {
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
 import { CheckoutBilling } from "./checkout/CheckoutBilling";
 import { CheckoutLoading } from "./CheckoutLoading";
+import { CheckoutContact } from "./checkout/CheckoutContact";
 import { CheckoutDelivery } from "./checkout/CheckoutDelivery";
 import { CheckoutPayment } from "./checkout/CheckoutPayment";
 import { CheckoutQuestions } from "./checkout/CheckoutQuestions";
@@ -211,9 +212,26 @@ export function CheckoutPageView() {
                     <MissThisSlot />
                   ) : null}
 
-                  <CheckoutDelivery
+                  <CheckoutContact
                     email={email}
                     onEmail={setEmail}
+                    beforeFields={
+                      testData ? (
+                        <div className="col-span-full flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
+                          {/* Longer languages wrap the button under the words, never past the card (owner, FR 375, 2026-12-19). */}
+                          <span className="min-w-0 flex-[1_1_12rem]">{t("checkout.testData.note")}</span>
+                          <button
+                            type="button"
+                            className="shrink-0 rounded-full border border-copper px-3 py-1 font-medium text-copper hover:bg-[rgba(140,68,53,0.06)]"
+                            onClick={fillTestData}
+                          >
+                            {t("checkout.testData.fill")}
+                          </button>
+                        </div>
+                      ) : null
+                    }
+                  />
+                  <CheckoutDelivery
                     shipping={shipping}
                     bind={bindShipping}
                     onRegion={(emirate) => setShipping((prev) => ({ ...prev, emirate }))}
@@ -245,21 +263,6 @@ export function CheckoutPageView() {
                       activeSavedAddress ? (
                         <SavedAddressSummary address={activeSavedAddress} countryCode={countryCode} />
                       ) : undefined
-                    }
-                    beforeFields={
-                      testData ? (
-                        <div className="col-span-full flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
-                          {/* Longer languages wrap the button under the words, never past the card (owner, FR 375, 2026-12-19). */}
-                          <span className="min-w-0 flex-[1_1_12rem]">{t("checkout.testData.note")}</span>
-                          <button
-                            type="button"
-                            className="shrink-0 rounded-full border border-copper px-3 py-1 font-medium text-copper hover:bg-[rgba(140,68,53,0.06)]"
-                            onClick={fillTestData}
-                          >
-                            {t("checkout.testData.fill")}
-                          </button>
-                        </div>
-                      ) : null
                     }
                   />
                   <CheckoutQuestions

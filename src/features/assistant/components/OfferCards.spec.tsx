@@ -29,6 +29,21 @@ afterEach(() => {
 });
 
 describe("OfferCards (UAE-G155)", () => {
+  it("links an offer's collection and its product list, but no other address", () => {
+    render(
+      <OfferCards
+        offers={[
+          offer({ campaignCode: "C", path: "/collections/eid-gifts" }),
+          offer({ campaignCode: "P", title: "Pieces", path: "/products?offer=UAE_TAG_25" }),
+          offer({ campaignCode: "X", title: "Other", path: "/products?offer=a&x=//evil" }),
+        ]}
+        accent="bg-brand-accent"
+      />,
+    );
+    const links = document.querySelectorAll("[data-assistant-offer-shop]");
+    expect([...links].map((l) => l.getAttribute("href"))).toEqual(["/collections/eid-gifts", "/products?offer=UAE_TAG_25"]);
+  });
+
   it("shows what the offer gives, how to qualify and its last day", () => {
     render(<OfferCards offers={[offer({ endsOn: "7 December" })]} accent="bg-brand-accent" />);
     const card = screen.getByRole("listitem");
