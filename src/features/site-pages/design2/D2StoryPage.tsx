@@ -5,8 +5,9 @@ import type { D2Section } from "./sitePageSections";
 
 /**
  * Our story, Design 2: the photo banner and the page's sections (figures, call to action …) around
- * the market's own story (Pages & policies) — its banner pictures and every chapter, pictures and
- * words as the market wrote them, as Design 1 shows them. Design 2 changes the layout only.
+ * every chapter of the market's own story (Pages & policies), pictures and words as the market
+ * wrote them. The story's own opening banner (a picture of the title) is not repeated: the photo
+ * banner is the page's title.
  */
 export function D2StoryPage({
   t,
@@ -45,18 +46,6 @@ export function D2StoryPage({
               </li>
             ))}
           </ul>
-        </section>
-      ) : null}
-
-      {story.hero ? (
-        <section className="d2-gutter pt-16 md:pt-24">
-          <div className={`${picture} ${story.hero.phone ? "max-sm:hidden" : ""}`} dangerouslySetInnerHTML={{ __html: story.hero.wide }} />
-          {story.hero.phone ? (
-            <div className={`${picture} sm:hidden`} dangerouslySetInnerHTML={{ __html: story.hero.phone }} />
-          ) : null}
-          {story.extraHero.map((html, index) => (
-            <div key={index} className={`${picture} mt-5`} dangerouslySetInnerHTML={{ __html: html }} />
-          ))}
         </section>
       ) : null}
 
