@@ -146,6 +146,13 @@ export const storePaymentTransactionId = (id: string) =>
 export const getStoredPaymentTransactionId = () =>
   read("session", PAYMENT_TRANSACTION_ID_KEY);
 
+/**
+ * This tab started the order's payment: opening checkout here means the shopper left that payment
+ * (Back from the provider's page, a reload). The payment id is kept per tab, the order id is not.
+ */
+export const paymentStartedInThisTab = (orderId: string) =>
+  Boolean(getStoredPaymentTransactionId()) && getStoredOrderId() === orderId;
+
 /** Feeds the idempotency key `pay-{orderId}-{attempt}`; starts at 1. */
 export function getPayAttempt(): number {
   const n = Number(read("session", PAY_ATTEMPT_KEY) ?? "1");

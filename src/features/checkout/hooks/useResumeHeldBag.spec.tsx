@@ -20,6 +20,7 @@ vi.mock("@/features/cart/api/cart.service", () => ({
 }));
 
 import { useCartStore } from "@/stores/useCartStore";
+import { storeOrderId, storePaymentTransactionId } from "../utils/checkoutSession";
 import { useResumeHeldBag } from "./useResumeHeldBag";
 
 const heldCart = (orderId: string) => ({
@@ -54,6 +55,8 @@ describe("useResumeHeldBag", () => {
     state.returnToCheckout.mockReset();
     state.getActiveCart.mockReset();
     useCartStore.getState().clear();
+    sessionStorage.clear();
+    localStorage.clear();
   });
 
   it("does nothing when no unpaid order holds the bag", async () => {
@@ -95,6 +98,25 @@ describe("useResumeHeldBag", () => {
         expect.stringContaining("/checkout/payment/cancel?orderId=order-3"),
       ),
     );
+  });
+
+  it("leaves the payment without asking in the tab that started it (Back from the payment page)", async () => {
+    storeOrderId("order-7");
+    storePaymentTransactionId("pay-7");
+    state.getActiveCart.mockResolvedValue(heldCart("order-7"));
+    state.returnToCheckout.mockResolvedValue({ kind: "checkout" });
+    const { result } = renderHook(() => useResumeHeldBag());
+    await waitFor(() => expect(state.returnToCheckout).toHaveBeenCalledWith("order-7", { leavePayment: true }));
+    await waitFor(() => expect(result.current).toBe(false));
+    expect(state.replace).not.toHaveBeenCalled();
+  });
+
+  it("asks when only another tab started the payment (the order is known, its payment is not)", async () => {
+    storeOrderId("order-8");
+    state.getActiveCart.mockResolvedValue(heldCart("order-8"));
+    state.returnToCheckout.mockResolvedValue({ kind: "open" });
+    renderHook(() => useResumeHeldBag());
+    await waitFor(() => expect(state.returnToCheckout).toHaveBeenCalledWith("order-8", { leavePayment: false }));
   });
 
   it("asks the shopper about a payment that may still go through, and cancels nothing", async () => {

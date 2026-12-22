@@ -6,6 +6,7 @@ import { useOptionalMarket } from "@/providers/MarketProvider";
 import { getActiveCart } from "@/features/cart/api/cart.service";
 import { useCartStore } from "@/stores/useCartStore";
 import { checkoutHref } from "../utils/checkoutLocale";
+import { paymentStartedInThisTab } from "../utils/checkoutSession";
 import { returnToCheckout, type ReturnToCheckoutResult } from "../utils/returnToCheckout";
 
 /**
@@ -18,9 +19,10 @@ import { returnToCheckout, type ReturnToCheckoutResult } from "../utils/returnTo
  * Coming back to checkout means "let me pay again or change things": ask the
  * platform to release that order. Paid after all → its confirmation. Released →
  * the same bag is back and checkout starts. Kept (money held or under review) →
- * that order's "Pay again". May still be going through (opened minutes ago in this
- * or another tab, or the provider gives no answer) → never cancelled from here: the
+ * that order's "Pay again". Started in another tab or on another device and maybe
+ * still going through (opened minutes ago, or the provider gives no answer) → the
  * shopper is asked (owner, 2026-12-23: a second tab cancelled a running payment).
+ * In the tab that started it, being here means they left it: nothing to ask.
  *
  * `true` while it runs, so checkout doesn't flash "nothing to check out".
  * Runs once the market is known on page load (and again for another market),
@@ -124,7 +126,12 @@ function beginResume(): Promise<ResumeOutcome | null> {
     // Checkout waits while the bag is held (no session against a held bag).
     useCartStore.getState().setCartFromApi(cart);
     try {
-      return { orderId: held.orderId, result: await returnToCheckout(held.orderId, { leavePayment: false }) };
+      return {
+        orderId: held.orderId,
+        result: await returnToCheckout(held.orderId, {
+          leavePayment: paymentStartedInThisTab(held.orderId),
+        }),
+      };
     } catch (error) {
       throw new HeldBagReleaseError(held.orderId, error);
     }
