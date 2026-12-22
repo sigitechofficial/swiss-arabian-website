@@ -20,11 +20,14 @@ import {
   fetchMarketPolicies,
   fetchSitePagePreview,
   fetchSitePages,
+  type MarketPolicies,
   type SitePage,
   type SitePageKind,
   type SitePagePreview,
   type SitePagePreviewParams,
 } from "./api/sitePages.service";
+import { D2PolicyPage, policyPageKey } from "./design2/D2PolicyPage";
+import { loadD2Page } from "./design2/loadD2Page";
 import { fixedPathForPage, isContactHandle } from "./utils/pickMarketPage";
 import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
 import { fetchFilledSitePage, withContentTokens } from "./api/sitePageContent";
@@ -147,8 +150,15 @@ export async function SitePageRouteBase({
           zoneCode,
         ).catch(() => null)
       : null;
-  const marketPolicies = kind === "POLICY" || !zoneCode ? {} : await fetchMarketPolicies(zoneCode).catch(() => ({}));
+  // The market's policies by type (which address is its refund policy, its terms…).
+  const marketPolicies: MarketPolicies = zoneCode ? await fetchMarketPolicies(zoneCode).catch(() => ({})) : {};
   const isPolicy = kind === "POLICY" || Object.values(marketPolicies).includes(page.path);
+  const policyType = (Object.entries(marketPolicies) as Array<[string, string]>).find(([, path]) => path === page.path)?.[0];
+  // Website → Page designs: a policy in Design 2 when chosen and published (never for a preview
+  // of a saved version, which shows the text as Design 1 does).
+  const designKey = !preview && isPolicy ? policyPageKey(policyType) : null;
+  const design2 = designKey ? await loadD2Page(designKey, locale, zoneCode) : null;
+  const t = await getTranslator(locale);
   return (
     <>
       {preview ? <PreviewNotice preview={preview} /> : null}
@@ -161,13 +171,23 @@ export async function SitePageRouteBase({
           { name: page.title, url: withLocalePrefix(page.path, locale, localeConfig) },
         ])}
       />
-      <View
-        page={page}
-        contactDetails={contactDetails}
-        locale={locale}
-        isPolicy={isPolicy}
-        contactDetailsLabel={(await getTranslator(locale))("sitePage.contactDetails")}
-      />
+      {design2 ? (
+        <D2PolicyPage
+          t={t}
+          sections={design2}
+          page={page}
+          contactDetails={contactDetails}
+          contactDetailsLabel={t("sitePage.contactDetails")}
+        />
+      ) : (
+        <View
+          page={page}
+          contactDetails={contactDetails}
+          locale={locale}
+          isPolicy={isPolicy}
+          contactDetailsLabel={t("sitePage.contactDetails")}
+        />
+      )}
     </>
   );
 }
