@@ -102,6 +102,16 @@ export type StorefrontMarketDeliveryPromise = StorefrontMarketDeliveryMethod;
 export type StorefrontMarketDelivery = {
   currencyCode: string | null;
   /**
+   * The couriers delivering the market's methods: name, website and tracking address
+   * ({trackingNumber} in it; admin Shipping partners). Older backends omit it.
+   */
+  couriers?: Array<{
+    partnerCode: string;
+    name: string;
+    websiteUrl: string | null;
+    trackingUrlTemplate: string | null;
+  }> | null;
+  /**
    * Countries the market delivers to (its delivery methods' lists, admin Market → Shipping); null
    * when a method is not limited to a list. Older backends omit it.
    */

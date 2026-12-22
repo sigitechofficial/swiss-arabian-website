@@ -1,4 +1,6 @@
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
+import { D2BlogView } from "@/features/site-pages/design2/D2BlogView";
+import { loadD2Page } from "@/features/site-pages/design2/loadD2Page";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { pageMetadata } from "@/lib/seo/pageSeo";
@@ -187,11 +189,15 @@ export async function BlogListing({ page, target = { kind: "journal" } }: { page
   requireBrandFeature("blog");
   const { page: data } = await load(target, page);
   const [crumbs, blog] = await listJsonLd(data);
+  // Website → Page designs: the Journal in Design 2 when chosen (its words stay the Journal page's).
+  const { zoneCode, locale } = await resolveRequestCatalogMarket();
+  const design2 = await loadD2Page("blog", locale, zoneCode, false);
+  const { t } = await routeTranslator();
   return (
     <>
       <CatalogJsonLd data={crumbs} />
       <CatalogJsonLd data={blog} />
-      <BlogPageView {...data} />
+      {design2 ? <D2BlogView data={data} t={t} locale={locale} sections={design2} /> : <BlogPageView {...data} />}
     </>
   );
 }

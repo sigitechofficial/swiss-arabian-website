@@ -42,6 +42,11 @@ const BRAND_PAGE_DESIGNS: Readonly<Record<string, Partial<Record<PageKey, readon
     "policy.terms": [2],
     "policy.privacy": [2],
     faq: [2],
+    blog: [2],
+    "track-courier": [2],
+    "join-our-team": [2],
+    "sales-partner": [2],
+    "product-catalogue": [2],
   },
   sapil: {},
 };

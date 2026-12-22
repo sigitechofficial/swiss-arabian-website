@@ -83,7 +83,13 @@
       "designPages.showFullText",
       "designPages.showOneTopic",
       "designPages.sendEmail",
-      "designPages.findStore"
+      "designPages.findStore",
+      "designPages.latestArticle",
+      "designPages.courier",
+      "designPages.courierNumber",
+      "designPages.trackParcel",
+      "designPages.courierOpens",
+      "designPages.courierUseOurTracking"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY"
@@ -183,7 +189,13 @@
       "designPages.showFullText",
       "designPages.showOneTopic",
       "designPages.sendEmail",
-      "designPages.findStore"
+      "designPages.findStore",
+      "designPages.latestArticle",
+      "designPages.courier",
+      "designPages.courierNumber",
+      "designPages.trackParcel",
+      "designPages.courierOpens",
+      "designPages.courierUseOurTracking"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",

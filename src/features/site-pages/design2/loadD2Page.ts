@@ -14,12 +14,14 @@ export async function loadD2Page(
   pageKey: PageKey,
   locale: ShopLocale,
   zoneCode: string | null | undefined,
+  /** False for a page whose header comes from elsewhere (the Journal: Website → Blog → Journal page). */
+  requireHero = true,
 ): Promise<D2Section[] | null> {
   if (!zoneCode || (await pageDesign(pageKey)) !== 2) return null;
   const [sections, tokens] = await Promise.all([
     fetchD2Sections({ pageKey, zoneCode, languageCode: locale }),
     serverContentTokenValues(locale, zoneCode),
   ]);
-  if (!sections.some((section) => section.type === "PAGE_HERO")) return null;
+  if (requireHero && !sections.some((section) => section.type === "PAGE_HERO")) return null;
   return fillContentData(sections, tokens);
 }

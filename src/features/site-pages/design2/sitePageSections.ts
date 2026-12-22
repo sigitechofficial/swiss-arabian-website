@@ -25,6 +25,7 @@ const schemas = {
   }),
   FACT_CARDS: z.object({
     heading: optionalText,
+    layout: z.enum(["card", "open"]).catch("card"),
     items: z.array(z.object({ ...item, figure: text, label: text, text: optionalText })).min(1),
   }),
   INFO_CARDS: z.object({
@@ -32,7 +33,7 @@ const schemas = {
     heading: optionalText,
     intro: optionalText,
     columns: z.union([z.literal(1), z.literal(2), z.literal(3)]).catch(2),
-    layout: z.enum(["cards", "list", "grid"]).catch("cards"),
+    layout: z.enum(["cards", "list", "grid", "columns"]).catch("cards"),
     numeral: optionalText,
     items: z
       .array(z.object({ ...item, title: text, body: text, mark: z.enum(["plain", "yes", "no"]).catch("plain") }))
@@ -49,7 +50,7 @@ const schemas = {
     heading: optionalText,
     intro: optionalText,
     numeral: optionalText,
-    style: z.enum(["list", "dark"]).catch("list"),
+    style: z.enum(["list", "dark", "grid"]).catch("list"),
     items: z.array(z.object({ ...item, title: text, body: optionalText, linkLabel: optionalText, link })).min(1),
   }),
   CTA_BAND: z.object({

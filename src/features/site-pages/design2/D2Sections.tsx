@@ -80,15 +80,17 @@ export function D2Hero({ config, breadcrumb, children }: D2HeroProps) {
         <span className="text-d2-espresso">{breadcrumb.label}</span>
       </nav>
       <section className="relative flex flex-col overflow-hidden bg-(--hero) text-white [--hero-start:26%] [--hero:var(--color-d2-espresso)] lg:block lg:h-130">
-        <SizedImage
-          src={config.image}
-          alt={config.imageAlt ?? ""}
-          width={1440}
-          sizes="(min-width: 1024px) 74vw, 100vw"
-          loading="eager"
-          fetchPriority="high"
-          className="h-65 w-full object-cover object-[50%_45%] md:h-90 lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]"
-        />
+        {config.image ? (
+          <SizedImage
+            src={config.image}
+            alt={config.imageAlt ?? ""}
+            width={1440}
+            sizes="(min-width: 1024px) 74vw, 100vw"
+            loading="eager"
+            fetchPriority="high"
+            className="h-65 w-full object-cover object-[50%_45%] md:h-90 lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]"
+          />
+        ) : null}
         <div
           aria-hidden="true"
           className="absolute inset-0 hidden d2-hero-fade lg:block"
@@ -146,6 +148,22 @@ function FactCards({
 }: {
   config: Extract<D2Section, { type: "FACT_CARDS" }>["config"];
 }) {
+  if (config.layout === "open") {
+    return (
+      <section className="d2-gutter py-12 md:py-16">
+        {config.heading ? <SectionHeading heading={config.heading} /> : null}
+        <ul className={`${config.heading ? "mt-8" : ""} grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none`}>
+          {config.items.map((fact) => (
+            <li key={fact.id} className="flex flex-col gap-2 border-t border-d2-line pt-5">
+              <p className="text-d2-figure leading-12 font-light text-d2-copper md:text-d2-numeral md:leading-none">{fact.figure}</p>
+              <p className="text-body-lg leading-6.75 text-d2-cocoa">{fact.label}</p>
+              {fact.text ? <p className="text-body leading-6 text-d2-cocoa">{fact.text}</p> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
   return (
     <section className="d2-gutter py-16 md:py-20">
       {config.heading ? <SectionHeading heading={config.heading} /> : null}
@@ -316,11 +334,14 @@ function InfoGrid({
   const columns =
     config.columns === 3 ? "md:grid-cols-2 lg:grid-cols-3" : config.columns === 2 ? "md:grid-cols-2" : "";
   return (
-    <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+    <section className={`d2-gutter ${config.layout === "columns" ? "py-12 md:py-16" : "bg-d2-linen py-16 md:py-24"}`}>
       <SectionHeading eyebrow={config.eyebrow} heading={config.heading} intro={config.intro} />
-      <ul className={`mt-10 grid grid-cols-1 gap-x-8 gap-y-10 ${columns}`}>
+      <ul className={`${config.eyebrow || config.heading || config.intro ? "mt-10" : ""} grid grid-cols-1 gap-x-8 gap-y-10 ${columns}`}>
         {config.items.map((card) => (
-          <li key={card.id} className="flex flex-col gap-2 border-t border-d2-line-sand pt-6">
+          <li
+            key={card.id}
+            className={`flex flex-col gap-2 border-t pt-6 ${config.layout === "columns" ? "border-d2-line" : "border-d2-line-sand"}`}
+          >
             <h3 className="text-title leading-7 font-medium">{card.title}</h3>
             <p className="text-body-lg leading-6.75 text-d2-cocoa">
               <Lines text={card.body} />
@@ -338,7 +359,7 @@ function InfoCards({
   config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
 }) {
   if (config.layout === "list") return <InfoList config={config} />;
-  if (config.layout === "grid") return <InfoGrid config={config} />;
+  if (config.layout === "grid" || config.layout === "columns") return <InfoGrid config={config} />;
   const columns =
     config.columns === 3
       ? "md:grid-cols-2 lg:grid-cols-3"
@@ -427,6 +448,25 @@ export function D2LinkList({
       Boolean(item.href),
     );
   if (!links.length) return null;
+  if (config.style === "grid") {
+    return (
+      <section className="d2-gutter py-16 md:py-20">
+        <SectionHeading eyebrow={config.eyebrow} heading={config.heading} intro={config.intro} />
+        <div className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+          {links.map((item) => (
+            <CmsCtaLink
+              key={item.id}
+              href={item.href}
+              className="flex items-center justify-between gap-4 border-b border-d2-line py-4 text-title-sm leading-6.5 text-d2-espresso no-underline hover:text-d2-copper"
+            >
+              <span>{item.title}</span>
+              <ArrowIcon />
+            </CmsCtaLink>
+          ))}
+        </div>
+      </section>
+    );
+  }
   if (config.style === "dark") {
     return (
       <section className="bg-d2-linen d2-gutter py-16 md:py-24">

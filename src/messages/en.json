@@ -3758,5 +3758,11 @@
   "designPages.showFullText": "Show the full text",
   "designPages.showOneTopic": "Show one topic at a time",
   "designPages.sendEmail": "Send an email",
-  "designPages.findStore": "Find a store"
+  "designPages.findStore": "Find a store",
+  "designPages.latestArticle": "Latest · {date}",
+  "designPages.courier": "Courier",
+  "designPages.courierNumber": "Courier tracking number",
+  "designPages.trackParcel": "Track parcel",
+  "designPages.courierOpens": "Results open on the {courier} website.",
+  "designPages.courierUseOurTracking": "Follow your parcel with your order number on our own order tracking."
 }

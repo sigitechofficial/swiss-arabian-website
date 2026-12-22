@@ -47,6 +47,11 @@ export function pickStoresPage(pages: readonly SitePageListItem[]) {
   );
 }
 
+/** The market's product catalogue page: `download-product-catalogue`, `product-catalogue`, `catalogue`. */
+export function isCatalogueHandle(handle: string): boolean {
+  return ["download-product-catalogue", "product-catalogue", "catalogue", "catalog"].includes(handle);
+}
+
 /**
  * The market's contact page (UAE-G832): `contact-us`, `contact`, then any `contact…` page. Shown
  * at /contact under the market's customer-care channels.
