@@ -1,10 +1,10 @@
 "use client";
 
 import { useId, useState } from "react";
-import { SideSheet } from "@/components/ui/SideSheet";
+import { ContentModal } from "@/components/ui/ContentModal";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { TextWithLinks } from "@/lib/i18n/TextWithLinks";
-import { surfaceCard } from "@/styles/shopChrome";
+import { contentModalFooterButton } from "@/styles/shopChrome";
 
 /** URLs in legal text become links; everything else stays plain text. */
 function LinkedText({ text }: { text: string }) {
@@ -26,7 +26,7 @@ function LinkedText({ text }: { text: string }) {
 
 /**
  * U6/U74: one legal document as one agree line. The document's name inside the sentence is the
- * link that opens its full wording in a sheet (as Terms and Privacy links do), so the checkbox
+ * link that opens its full wording in a modal over the page, so the checkbox
  * reads as one plain sentence and the long text is one tap away. The sentence is one message
  * with a {doc} placeholder (TextWithLinks), so each language keeps its own word order.
  */
@@ -40,7 +40,7 @@ export function ConsentItem({
   onChange,
   locked = false,
 }: {
-  /** The document's title, the sheet's heading. */
+  /** The document's title, the modal's heading. */
   title: string;
   /** The agree sentence made with linkSlots(["doc"]). */
   agreeText: string;
@@ -54,7 +54,6 @@ export function ConsentItem({
 }) {
   const t = useShopCopy();
   const [open, setOpen] = useState(false);
-  const headingId = useId();
   const sentenceId = useId();
   return (
     <>
@@ -94,35 +93,31 @@ export function ConsentItem({
           />
         </span>
       </label>
-      <SideSheet open={open} onClose={() => setOpen(false)} labelledBy={headingId}>
-        {/* The page's cream with the wording in the shop's content card, as the return terms and
-            the policy pages show legal text. */}
-        <div className="flex h-full w-[min(100vw,480px)] flex-col bg-page">
-          <div className="flex items-center justify-between gap-3 border-b border-[#E6DCCB] px-5 py-4">
-            <h2 id={headingId} className="m-0 text-body-lg font-semibold text-[#2B1D17]">
-              {title}
-            </h2>
-            <button
-              type="button"
-              className="cursor-pointer rounded-full border border-[#E6DCCB] bg-white px-3 py-1 text-label text-[#2B1D17]"
-              onClick={() => setOpen(false)}
-            >
-              {t("subs.checkout.closeDocument")}
-            </button>
-          </div>
-          <div className="min-h-0 flex-1 overflow-y-auto p-4">
-            <div
-              className={`${surfaceCard} p-5 text-body-sm leading-[1.6] text-[#5A463C]`}
-              lang={textLanguage ?? undefined}
-              dir="auto"
-            >
-              <p className="m-0 whitespace-pre-line break-words">
-                <LinkedText text={text} />
-              </p>
-            </div>
-          </div>
+      {/* Owner 2026-12-22: the wording opens over the page (a centred panel; on phones a sheet with its
+          own header), with a clear Close, so the shopper reads it and goes straight back to the form. */}
+      <ContentModal
+        open={open}
+        onClose={() => setOpen(false)}
+        title={title}
+        closeLabel={t("subs.checkout.closeDocument")}
+        size="md"
+        tall
+        footer={
+          <button type="button" className={contentModalFooterButton} onClick={() => setOpen(false)}>
+            {t("subs.checkout.closeDocument")}
+          </button>
+        }
+      >
+        <div
+          className="text-body-sm leading-[1.6] text-[#5A463C]"
+          lang={textLanguage ?? undefined}
+          dir="auto"
+        >
+          <p className="m-0 whitespace-pre-line break-words">
+            <LinkedText text={text} />
+          </p>
         </div>
-      </SideSheet>
+      </ContentModal>
     </>
   );
 }

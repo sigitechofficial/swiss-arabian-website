@@ -1,5 +1,5 @@
 import { tileGround } from "./productCard";
-import { surfaceCard } from "./shopChrome";
+import { contentModalFooterButton, surfaceCard } from "./shopChrome";
 import { tapArea } from "@/styles/tapArea";
 
 /** Tailwind stand-ins for the bag drawer, bag page, and shared summary chrome. */
@@ -434,8 +434,7 @@ export const giftChoiceSelect =
   "absolute inset-x-3 bottom-3 z-[2] mx-auto inline-flex min-h-11 w-fit cursor-pointer items-center justify-center gap-1.5 rounded-full border-0 bg-copper! px-5 py-2.5 text-caption! font-semibold! tracking-[0.055em] whitespace-nowrap text-white! shadow-[0_10px_28px_rgba(42,28,16,0.14)] hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 [&_svg]:size-4 [&_svg]:shrink-0";
 
 /** "Not now": the sheet's footer button, an outline pill (full width on phones, as "Apply filters"). */
-export const giftChoiceLater =
-  "mx-auto flex min-h-12 w-full max-w-[320px] cursor-pointer items-center justify-center rounded-full border border-solid border-[var(--ink,#1a1512)] bg-transparent px-6 text-label! font-semibold! tracking-[0.08em] text-[var(--ink,#1a1512)] uppercase hover:bg-[rgba(33,33,33,0.05)] max-[599px]:max-w-none";
+export const giftChoiceLater = contentModalFooterButton;
 
 export const promoMarks =
   "m-0 mb-2.5 flex list-none gap-2 overflow-x-auto p-0";

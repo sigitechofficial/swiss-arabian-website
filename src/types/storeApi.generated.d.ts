@@ -1884,6 +1884,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/account-deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Can I delete my account now?
+         * @description My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind.
+         */
+        get: operations["StorefrontCustomerAccountController_accountDeletionCheck"];
+        put?: never;
+        /**
+         * Delete my account (irreversible)
+         * @description The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.
+         */
+        post: operations["StorefrontCustomerAccountController_deleteMyAccount"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/addresses": {
         parameters: {
             query?: never;
@@ -5881,6 +5905,13 @@ export interface components {
             /** @enum {string} */
             usage?: "PRIMARY" | "SHIPPING" | "BILLING" | "WHATSAPP" | "OTHER";
         };
+        DeleteMyAccountDto: {
+            /**
+             * @description Must be true: the shopper confirmed in the account page.
+             * @enum {boolean}
+             */
+            confirm: true;
+        };
         EarlyAccessItemDto: {
             /** Format: date-time */
             earlyAccessFrom: string;
@@ -7006,6 +7037,8 @@ export interface components {
             orderId: string;
             orderNumber: string | null;
             paymentStatus: string;
+            /** @description The order's first products (at most 4), in the order they were added, so the list shows what was bought. */
+            previewItems: components["schemas"]["StorefrontOrderPreviewItemDto"][];
             shipment: components["schemas"]["StorefrontOrderShipmentBriefDto"] | null;
             /**
              * @deprecated
@@ -7816,6 +7849,14 @@ export interface components {
             methodCode: string | null;
             paidWith: components["schemas"]["StorefrontPaidWithDto"] | null;
             providerCode: string | null;
+        };
+        StorefrontOrderPreviewItemDto: {
+            /** @description The product's main picture in the order's market. */
+            imageUrl: string | null;
+            /** @description The product's name in the shopper's language when the catalog has it, else the name stored on the order. */
+            name: string;
+            productId: string | null;
+            quantity: number;
         };
         StorefrontOrderShipmentBriefDto: {
             status: string;
@@ -13088,6 +13129,44 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontCustomerAccountController_accountDeletionCheck: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontCustomerAccountController_deleteMyAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteMyAccountDto"];
+            };
+        };
         responses: {
             200: {
                 headers: {

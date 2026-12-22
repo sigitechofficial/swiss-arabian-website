@@ -560,6 +560,7 @@
   "orders.date": "Date",
   "orders.viewDetails": "View Details →",
   "orders.trackingLabel": "Tracking:",
+  "orders.moreProducts": "+{count}",
   "orders.completePaymentArrow": "Complete payment →",
   "orders.trackOrderArrow": "Track order →",
   "orders.viewOrderArrow": "View order →",
