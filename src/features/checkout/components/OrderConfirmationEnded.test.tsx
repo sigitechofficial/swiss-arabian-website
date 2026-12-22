@@ -43,7 +43,7 @@ async function show(brand: "Swiss Arabian" | "Sapil", data: ReturnType<typeof or
     <QueryClientProvider client={client}>
       <MarketTimeZoneProvider timeZone="Asia/Dubai">
         {brand === "Sapil" ? (
-          <SapilCopyProvider locale="en" messages={messages}>
+          <SapilCopyProvider messages={messages}>
             <SapilOrderConfirmationPage orderId="o-1" />
           </SapilCopyProvider>
         ) : (
