@@ -10,7 +10,11 @@ const mocks = vi.hoisted(() => ({
   status: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace, push: mocks.push }) }));
+// One router for every render, as Next's is.
+vi.mock("next/navigation", () => {
+  const router = { replace: mocks.replace, push: mocks.push };
+  return { useRouter: () => router };
+});
 vi.mock("../api/orders.service", () => ({
   pollUntilPaymentSettles: mocks.poll,
   getPaymentStatus: mocks.status,
