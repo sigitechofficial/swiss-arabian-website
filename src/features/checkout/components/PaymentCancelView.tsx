@@ -56,7 +56,7 @@ export function PaymentCancelView() {
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{copy("checkout.state.payment")}</p>
           <h1 className={collectionTitle}>{copy("checkout.state.sessionEnded")}</h1>
-          <p>{copy("checkout.state.sessionEndedBody")}</p>
+          <p className={stateIntro}>{copy("checkout.state.sessionEndedBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/cart">
             <span>{copy("checkout.orderChanged.backToBag")}</span>
             <b aria-hidden="true"><ForwardArrow /></b>
@@ -74,7 +74,7 @@ export function PaymentCancelView() {
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{copy("checkout.state.payment")}</p>
           <h1 className={collectionTitle}>{copy("checkout.state.openTitle")}</h1>
-          <p>{copy("checkout.state.openBody")}</p>
+          <p className={stateIntro}>{copy("checkout.state.openBody")}</p>
           {error ? (
             <p className={checkoutError} role="alert">
               {error}
@@ -108,7 +108,7 @@ export function PaymentCancelView() {
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{copy("checkout.state.notCompleted")}</p>
           <h1 className={collectionTitle}>{copy("checkout.state.sessionEnded")}</h1>
-          <p>{copy("checkout.state.sessionEndedBody")}</p>
+          <p className={stateIntro}>{copy("checkout.state.sessionEndedBody")}</p>
           {error ? (
             <p className={checkoutError} role="alert">
               {error}
