@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useOrderConfirmation } from "@/features/checkout/hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
+import { customerOrderStatus, customerOrderStatusDisplay } from "@/features/orders/utils/orderStatus";
 import { orderPaidWithText } from "@/features/orders/utils/paidWithText";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -12,7 +13,8 @@ import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
-import { OrderSideCard, OrderStateCard, SapilOrderView, type OrderTone } from "../../components/orders/SapilOrderView";
+import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone, type OrderTone } from "../../components/orders/SapilOrderView";
+import { stoppedText } from "../../components/orders/TrackingDetails";
 import { AddressLines, orderLines, orderSteps, orderTenders, orderTotals } from "../../components/orders/orderParts";
 
 /**
@@ -108,7 +110,16 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const currency = order.currency;
   const total = money(Number(order.totals.total), currency);
   const number = order.orderNumber ?? order.orderId.slice(0, 8).toUpperCase();
-  const tone: OrderTone = state === "success" ? "ok" : state === "failed" ? "failed" : "pending";
+  // Cancelled or refunded after it was placed: the page says that, never "Your order is confirmed".
+  const ended = details.ended;
+  const endedDisplay = ended ? customerOrderStatusDisplay(order.customerState, shop) : null;
+  const tone: OrderTone = ended
+    ? orderHeroTone(customerOrderStatus(order.customerState).tone)
+    : state === "success"
+      ? "ok"
+      : state === "failed"
+        ? "failed"
+        : "pending";
   const totals = orderTotals(t, money, order.totals, currency, order.taxDisplay, locale);
   const deliveryLabel = orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale);
   const paymentLabel = orderPaidWithText(order.selectedPaymentMethod, shop, locale);
@@ -117,7 +128,9 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const charged = tenders.charged != null ? money(tenders.charged, currency) : total;
 
   const headline =
-    state === "failed" ? (
+    endedDisplay ? (
+      <Serif className="serif">{endedDisplay.headline}</Serif>
+    ) : state === "failed" ? (
       <>
         {t("account.odFailedTitle")} <Serif className="serif">{t("account.odFailedAccent")}</Serif>
       </>
@@ -133,8 +146,25 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       </>
     );
 
-  const intro =
-    state === "failed"
+  // What the payment card says under the method: a cancelled order asks for nothing more.
+  const paymentNote = ended
+    ? ended === "CANCELLED"
+      ? null
+      : endedDisplay?.label
+    : state === "failed"
+      ? t("account.odPayFailed", { amount: charged })
+      : payOffline
+        ? t("account.odPayCash", { amount: charged })
+        : state === "pending"
+          ? t("account.odPayPending", { amount: charged })
+          : t("account.odPaid", { amount: charged });
+
+  const intro = ended
+    ? // "This order was cancelled." says it all; a refund says where the money goes.
+      ended === "CANCELLED"
+      ? undefined
+      : stoppedText(t, order.customerState)
+    : state === "failed"
       ? t("account.odFailedBody")
       : state === "pending"
         ? t("account.odNotConfirmedBody")
@@ -180,21 +210,19 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
             <p>
               {paymentLabel}
               <br />
-              <small className="text-[13px] text-sapil-ink-2">
-                {state === "failed"
-                  ? t("account.odPayFailed", { amount: charged })
-                  : payOffline
-                    ? t("account.odPayCash", { amount: charged })
-                    : state === "pending"
-                      ? t("account.odPayPending", { amount: charged })
-                      : t("account.odPaid", { amount: charged })}
-              </small>
+              {paymentNote ? <small className="text-[13px] text-sapil-ink-2">{paymentNote}</small> : null}
             </p>
           </OrderSideCard>
           <OrderSideCard title={t("account.odHelp")} help>
             <p>{t("account.odHelpBody")}</p>
             <div className="flex gap-[8px] flex-wrap mt-[14px]">
-              {state === "failed" ? (
+              {ended ? (
+                details.orderHref ? (
+                  <Button href={details.orderHref} LinkComponent={SapilLink} className="!h-[44px] !px-[18px] !text-[14px]">
+                    {shop("track.viewFullOrder")}
+                  </Button>
+                ) : null
+              ) : state === "failed" ? (
                 <Button href={details.retryHref} LinkComponent={SapilLink} className="!h-[44px] !px-[18px] !text-[14px]">
                   {t("account.odRetry")}
                 </Button>

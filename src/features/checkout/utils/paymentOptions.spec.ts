@@ -176,4 +176,25 @@ describe("order confirmation", () => {
     // Paid but still PAYMENT_PENDING: never behind "Confirmed".
     expect(details.currentStep).toBe(1);
   });
+
+  // Opened again after the order was cancelled, the page still said "Your order is confirmed".
+  it("an order cancelled or refunded after it was placed has ended: no progress, its own page to open", () => {
+    const ended = (stopped: string | null, paymentStatus: "success" | "pending" = "success") =>
+      orderConfirmationDetails(
+        {
+          orderId: "o-1",
+          orderNumber: "SP-1",
+          customerState: { progressStep: null, stopped, active: false, payable: false, primaryAction: "VIEW" },
+          customer: { isGuest: true },
+          lines: [],
+        } as unknown as OrderResponse,
+        paymentStatus,
+      );
+    expect(ended("REFUND_PENDING")).toMatchObject({ ended: "REFUND_PENDING", showProgress: false, orderHref: "/track/SP-1" });
+    expect(ended("REFUNDED").ended).toBe("REFUNDED");
+    expect(ended("CANCELLED", "pending")).toMatchObject({ ended: "CANCELLED", showProgress: false });
+    // A failed payment keeps its own words and its "try again".
+    expect(ended("FAILED").ended).toBeNull();
+    expect(ended(null).ended).toBeNull();
+  });
 });
