@@ -3336,6 +3336,10 @@
     "other": "Plus que {count} en stock"
   },
   "assistant.comparisonLabel": "{first} et {second} côte à côte",
+  "assistant.comparison.perfumer": "Parfumeur",
+  "assistant.comparison.sizes": "Formats et prix",
+  "assistant.comparison.value": "Rapport quantité-prix",
+  "assistant.comparison.bestFor": "Idéal pour",
   "assistant.browseTitle": "Acheter par catégorie",
   "assistant.memory.ask": "Voulez-vous que je retienne les senteurs que vous aimez, pour vous faire des suggestions directement la prochaine fois ? Seulement vos goûts (notes, pour qui, budget), jamais vos messages. Vous pouvez me demander de les oublier à tout moment.",
   "assistant.memory.yes": "Oui, retiens-les",

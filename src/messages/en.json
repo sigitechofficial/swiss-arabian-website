@@ -3364,6 +3364,10 @@
     "other": "Only {count} left"
   },
   "assistant.comparisonLabel": "{first} and {second} side by side",
+  "assistant.comparison.perfumer": "Perfumer",
+  "assistant.comparison.sizes": "Sizes and prices",
+  "assistant.comparison.value": "Value",
+  "assistant.comparison.bestFor": "Best for",
   "assistant.browseTitle": "Shop by category",
   "assistant.memory.ask": "Shall I remember the scents you like, so next time I can suggest straight away? Only your taste (notes, who it's for, budget), never your messages. You can make me forget at any time.",
   "assistant.memory.yes": "Yes, remember",
