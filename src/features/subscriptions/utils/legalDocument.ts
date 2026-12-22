@@ -86,3 +86,16 @@ export function readLegalDocument(raw: string): LegalDocument {
     })),
   };
 }
+
+/**
+ * A document's first line without the heading the modal already shows: "Subscription agreement:
+ * Shaghaf Discovery" under the heading "Subscription agreement" reads "Shaghaf Discovery". Only an
+ * exact repeat followed by a colon or dash is removed; anything else is kept as written.
+ */
+export function withoutRepeatedTitle(intro: string, title: string): string {
+  const head = title.trim();
+  if (!head || !intro.toLocaleLowerCase().startsWith(head.toLocaleLowerCase())) return intro;
+  const rest = intro.slice(head.length);
+  const match = /^\s*[:：،\-–—]\s*([\s\S]+)$/u.exec(rest);
+  return match ? match[1].trim() : intro;
+}

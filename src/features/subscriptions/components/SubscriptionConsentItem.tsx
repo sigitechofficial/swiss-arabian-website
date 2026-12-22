@@ -5,7 +5,7 @@ import { ContentModal } from "@/components/ui/ContentModal";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { contentModalFooterButton } from "@/styles/shopChrome";
-import { readLegalDocument } from "../utils/legalDocument";
+import { readLegalDocument, withoutRepeatedTitle } from "../utils/legalDocument";
 
 const LINK = /(https?:\/\/[^\s<>"')]+[^\s<>"').,;:]|[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[A-Za-z]{2,})/g;
 
@@ -51,11 +51,21 @@ function LinkedText({ text }: { text: string }) {
  * dot, its heading in bold, its paragraphs, and lists as ticked rows. Text that is not numbered
  * sections is shown as written.
  */
-function LegalDocumentView({ text, textLanguage }: { text: string; textLanguage?: string | null }) {
+function LegalDocumentView({
+  text,
+  textLanguage,
+  title,
+}: {
+  text: string;
+  textLanguage?: string | null;
+  /** The modal's heading: a first line that repeats it ("Subscription agreement: X") shows just X. */
+  title: string;
+}) {
   const doc = readLegalDocument(text);
+  const intro = withoutRepeatedTitle(doc.intro, title);
   return (
     <div className="text-body-sm leading-[1.6] text-[#5A463C]" lang={textLanguage ?? undefined} dir="auto">
-      {doc.intro ? (
+      {intro ? (
         <div className="mb-5 flex items-center gap-3 rounded-2xl bg-[#F8F2EA] px-4 py-3">
           <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-[#8E4636] shadow-[0_1px_2px_rgba(43,29,23,0.08)]">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -64,7 +74,7 @@ function LegalDocumentView({ text, textLanguage }: { text: string; textLanguage?
             </svg>
           </span>
           <p className="m-0 whitespace-pre-line font-semibold text-[#2B1D17]">
-            <LinkedText text={doc.intro} />
+            <LinkedText text={intro} />
           </p>
         </div>
       ) : null}
@@ -202,7 +212,7 @@ export function ConsentItem({
           </button>
         }
       >
-        <LegalDocumentView text={text} textLanguage={textLanguage} />
+        <LegalDocumentView text={text} textLanguage={textLanguage} title={title} />
       </ContentModal>
     </>
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readLegalDocument } from "./legalDocument";
+import { readLegalDocument, withoutRepeatedTitle } from "./legalDocument";
 
 const AGREEMENT = [
   "Subscription agreement: Shaghaf Discovery",
@@ -44,5 +44,15 @@ describe("readLegalDocument", () => {
     expect(doc.sections[0].heading).toBe("");
     expect(doc.sections[0].blocks[0]).toMatchObject({ kind: "text" });
     expect(doc.sections[1].heading).toBe("Short");
+  });
+});
+
+describe("withoutRepeatedTitle", () => {
+  it("drops the heading the modal already shows", () => {
+    expect(withoutRepeatedTitle("Subscription agreement: Shaghaf Discovery", "Subscription agreement")).toBe("Shaghaf Discovery");
+  });
+  it("keeps a first line that does not repeat it", () => {
+    expect(withoutRepeatedTitle("Fragrance Box terms", "Subscription agreement")).toBe("Fragrance Box terms");
+    expect(withoutRepeatedTitle("Subscription agreements apply", "Subscription agreement")).toBe("Subscription agreements apply");
   });
 });
