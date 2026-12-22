@@ -7,6 +7,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { addItemOptimisticOutcome, type CartAddOutcome } from "../api/optimisticCart";
 import { cartLineForProduct, fullLineMessage, lineRoom } from "../utils/lineLimit";
+import { useMarketLineLimit } from "@/features/markets/hooks/useMarketLineLimit";
 
 export type AddToCartInput = {
   sku?: string;
@@ -25,6 +26,7 @@ export type AddToCartInput = {
 export function useAddToCart() {
   const setCartOpen = useUiStore((s) => s.setCartOpen);
   const syncing = useCartStore((s) => s.syncing);
+  const marketLineLimit = useMarketLineLimit();
 
   return {
     /** The API sync is still running — the bag already shows the change. */
@@ -51,10 +53,12 @@ export function useAddToCart() {
       // Every Add on both sites comes through here: a line already at its limit is not sent at
       // all, and the shopper is told why at once (owner, 2026-12-21: taps kept going until the bag
       // refused). The limit is the line's own from the bag's last answer (the market's per-line
-      // limit, or its stock when lower), so this needs no market data and works on every page.
+      // limit, or its stock when lower), else the market's per-line limit: a line the bag has not
+      // answered for yet (quick taps on a new product) is held to it too, so the bag count never
+      // runs past it and drops back (owner, 2026-12-22).
       const line = cartLineForProduct(useCartStore.getState().lines, opts);
-      const room = lineRoom(line, null);
-      if (line && room.limit != null && room.inBag + quantity > room.limit) {
+      const room = lineRoom(line, marketLineLimit());
+      if (room.limit != null && room.inBag + quantity > room.limit) {
         toast(fullLineMessage({ maxQuantity: room.limit, limitedBy: room.limitedBy }, pageTranslator()), "error");
         return { confirmed: Promise.resolve(false), outcome: Promise.resolve("REFUSED") };
       }

@@ -4,6 +4,10 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 const toast = vi.fn();
 vi.mock("@/components/ui/Toaster", () => ({ toast: (...args: unknown[]) => toast(...args) }));
 vi.mock("../api/optimisticCart", () => ({ addItemOptimisticOutcome: vi.fn() }));
+const market = vi.hoisted(() => ({ maxQuantityPerLine: 9 as number | null }));
+vi.mock("@/features/markets/hooks/useMarketLineLimit", () => ({
+  useMarketLineLimit: () => () => market.maxQuantityPerLine,
+}));
 
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
@@ -72,5 +76,31 @@ describe("useAddToCart", () => {
     await act(() => result.current.addToCart({ sku: "SKU-1", currency: "AED" }));
     expect(toast).not.toHaveBeenCalled();
     expect(useUiStore.getState().cartOpen).toBe(true);
+  });
+
+  // Owner 2026-12-22: quick taps on a card's Add ran the bag count past 9 before the bag answered.
+  it("quick taps on a product not yet answered by the bag stop at the market's per-line limit", async () => {
+    vi.mocked(addItemOptimisticOutcome).mockImplementation((input) => {
+      // As the real one: the line shows at once, without the bag's own limit yet.
+      useCartStore.getState().addLine({ variantId: input.variantId!, slug: "oud", title: "Oud", quantity: input.quantity, remote: true } as never);
+      return new Promise(() => undefined);
+    });
+    const { result } = renderHook(() => useAddToCart());
+    for (let i = 0; i < 12; i++) {
+      await act(() => result.current.addToCart({ variantId: "v-oud", slug: "oud", title: "Oud", currency: "AED" }));
+    }
+    expect(addItemOptimisticOutcome).toHaveBeenCalledTimes(9);
+    expect(useCartStore.getState().lines.find((l) => l.variantId === "v-oud")?.quantity).toBe(9);
+    expect(toast).toHaveBeenLastCalledWith(expect.stringMatching(/9/), "error");
+  });
+
+  it("with no per-line limit in the market, the bag's answer decides", async () => {
+    market.maxQuantityPerLine = null;
+    const { result } = renderHook(() => useAddToCart());
+    for (let i = 0; i < 12; i++) {
+      await act(() => result.current.addToCart({ variantId: "v-free", title: "Oud", currency: "AED" }));
+    }
+    expect(addItemOptimisticOutcome).toHaveBeenCalledTimes(12);
+    market.maxQuantityPerLine = 9;
   });
 });
