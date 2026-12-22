@@ -3722,5 +3722,11 @@
   "merch.reels.title": "Watch & shop",
   "home.heroFallback.powderAlt": "Shaghaf Oud Marine and St. Moritz bottles with gold and white powder clouds",
   "home.heroFallback.splashAlt": "Shaghaf Oud Marine and St. Moritz bottles in a splash of water",
-  "price.pending": "Getting your price…"
+  "price.pending": "Getting your price…",
+  "designPages.breadcrumb": "Breadcrumb",
+  "designPages.topics": "Topic",
+  "designPages.askOnWhatsApp": "Ask on WhatsApp",
+  "designPages.whatsappNote": "You can also place an order through this number.",
+  "designPages.emailNote": "Please include your order number if you have one.",
+  "designPages.headOffice": "Head office"
 }

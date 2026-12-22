@@ -1,0 +1,112 @@
+import { z } from "zod";
+import { apiGet } from "@/lib/api/apiClient";
+import type { PageKey } from "@/lib/site/pageDesigns.core";
+
+/**
+ * The editable sections of a designed site page (Design 2+): Website → Pages, per language and
+ * market, published like the home page (backend `GET /storefront/content/site-pages/:pageKey`).
+ * Each section is checked on its own: a malformed one is left out, never shown half-filled.
+ */
+
+const text = z.string().trim().min(1);
+const optionalText = z.string().trim().nullish().transform((value) => value || null);
+/** A CMS link ({ type, url | referenceId | href }), resolved by resolveCmsLink. */
+const link = z.object({ type: z.string() }).passthrough();
+const item = { id: z.string().min(1) };
+
+const schemas = {
+  PAGE_HERO: z.object({
+    eyebrow: optionalText,
+    title: text,
+    intro: optionalText,
+    image: text,
+    mobileImage: optionalText,
+    imageAlt: optionalText,
+  }),
+  FACT_CARDS: z.object({
+    heading: optionalText,
+    items: z.array(z.object({ ...item, figure: text, label: text, text: optionalText })).min(1),
+  }),
+  INFO_CARDS: z.object({
+    eyebrow: optionalText,
+    heading: optionalText,
+    intro: optionalText,
+    columns: z.union([z.literal(1), z.literal(2), z.literal(3)]).catch(2),
+    items: z
+      .array(z.object({ ...item, title: text, body: text, mark: z.enum(["plain", "yes", "no"]).catch("plain") }))
+      .min(1),
+  }),
+  STEPS: z.object({
+    eyebrow: optionalText,
+    heading: optionalText,
+    intro: optionalText,
+    items: z.array(z.object({ ...item, title: text, body: optionalText })).min(2),
+  }),
+  LINK_CARDS: z.object({
+    heading: optionalText,
+    items: z.array(z.object({ ...item, title: text, body: optionalText, linkLabel: optionalText, link })).min(1),
+  }),
+  CTA_BAND: z.object({
+    eyebrow: optionalText,
+    heading: text,
+    body: optionalText,
+    ctaLabel: text,
+    link,
+    image: optionalText,
+    imageAlt: optionalText,
+  }),
+  HELP_TOPICS: z.object({
+    heading: text,
+    items: z
+      .array(
+        z.object({ ...item, label: text, text, ctaLabel: text, link, whatsappMessage: optionalText }),
+      )
+      .min(1),
+  }),
+  TEXT_BLOCK: z.object({ heading: optionalText, body: text }),
+} as const;
+
+export type D2SectionType = keyof typeof schemas;
+export type D2Section = {
+  [K in D2SectionType]: { id: string; type: K; config: z.infer<(typeof schemas)[K]> };
+}[D2SectionType];
+export type D2Link = z.infer<typeof link>;
+
+function isD2Type(type: unknown): type is D2SectionType {
+  return typeof type === "string" && type in schemas;
+}
+
+/** The sections of a backend answer that this design can draw, in order. */
+export function parseD2Sections(raw: unknown): D2Section[] {
+  const rec = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const data = ("sections" in rec ? rec : (rec.data as Record<string, unknown> | undefined)) ?? {};
+  const list = Array.isArray(data.sections) ? data.sections : [];
+  const out: D2Section[] = [];
+  for (const entry of list) {
+    if (!entry || typeof entry !== "object") continue;
+    const section = entry as Record<string, unknown>;
+    if (!isD2Type(section.type)) continue;
+    const parsed = schemas[section.type].safeParse(section.config ?? section);
+    if (!parsed.success) continue;
+    out.push({ id: String(section.id ?? out.length), type: section.type, config: parsed.data } as D2Section);
+  }
+  return out;
+}
+
+/** The published sections of a site page for a market and language; none when unpublished or down. */
+export async function fetchD2Sections(input: {
+  pageKey: PageKey;
+  zoneCode: string;
+  languageCode: string;
+}): Promise<D2Section[]> {
+  const params = new URLSearchParams({ zoneCode: input.zoneCode, languageCode: input.languageCode });
+  try {
+    const raw = await apiGet<unknown>(
+      `/storefront/content/site-pages/${encodeURIComponent(input.pageKey)}?${params.toString()}`,
+      { skipAuth: true },
+    );
+    return parseD2Sections(raw);
+  } catch {
+    return [];
+  }
+}

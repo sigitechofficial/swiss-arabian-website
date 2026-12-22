@@ -13,7 +13,6 @@ export const PAGE_KEYS = [
   "our-story",
   "faq",
   "blog",
-  "store-locator",
   "track",
   "track-courier",
   "policy.exchange-return",
@@ -33,7 +32,7 @@ export type PageKey = (typeof PAGE_KEYS)[number];
  * is built and checked: the admin offers only what is here (the build reports it).
  */
 const BRAND_PAGE_DESIGNS: Readonly<Record<string, Partial<Record<PageKey, readonly number[]>>>> = {
-  "swiss-arabian": {},
+  "swiss-arabian": { contact: [2] },
   sapil: {},
 };
 

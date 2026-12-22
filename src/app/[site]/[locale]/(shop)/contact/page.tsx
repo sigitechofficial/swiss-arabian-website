@@ -4,6 +4,8 @@ import { loadMarketFixedPage, marketFixedPageMetadata } from "@/features/site-pa
 import { pickContactPage } from "@/features/site-pages/utils/pickMarketPage";
 import { fetchSupportContact } from "@/features/support/api/supportContact.service";
 import { ContactPageView } from "@/features/support/components/ContactPageView";
+import { D2ContactPage } from "@/features/site-pages/design2/D2ContactPage";
+import { loadD2Page } from "@/features/site-pages/design2/loadD2Page";
 import { getTranslator } from "@/lib/i18n/messages";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import { pageMetadata } from "@/lib/seo/pageSeo";
@@ -27,7 +29,7 @@ async function loadContact() {
       return zoneCode ? fetchSupportContact(zoneCode, lang).catch(() => null) : null;
     })(),
   ]);
-  return { locale, page, contact };
+  return { locale, page, contact, zoneCode };
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -40,12 +42,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ContactPage() {
-  const { locale, page, contact } = await loadContact();
+  const { locale, page, contact, zoneCode } = await loadContact();
   const t = await getTranslator(locale);
+  // Website → Page designs: Design 2 when chosen and published, else Design 1.
+  const design2 = await loadD2Page("contact", locale, zoneCode);
   return (
     <>
       <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: t("contact"), path: "/contact" })} />
-      <ContactPageView t={t} contact={contact} bodyHtml={page?.bodyHtml} />
+      {design2 ? (
+        <D2ContactPage t={t} sections={design2} contact={contact} />
+      ) : (
+        <ContactPageView t={t} contact={contact} bodyHtml={page?.bodyHtml} />
+      )}
     </>
   );
 }

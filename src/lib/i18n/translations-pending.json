@@ -53,7 +53,13 @@
       "stockAlertsStopNamed",
       "promotions.gift.added",
       "orders.moreProducts",
-      "payments.status.payOnDelivery"
+      "payments.status.payOnDelivery",
+      "designPages.breadcrumb",
+      "designPages.topics",
+      "designPages.askOnWhatsApp",
+      "designPages.whatsappNote",
+      "designPages.emailNote",
+      "designPages.headOffice"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY"
@@ -123,7 +129,13 @@
       "stockAlertsStopNamed",
       "promotions.gift.added",
       "orders.moreProducts",
-      "payments.status.payOnDelivery"
+      "payments.status.payOnDelivery",
+      "designPages.breadcrumb",
+      "designPages.topics",
+      "designPages.askOnWhatsApp",
+      "designPages.whatsappNote",
+      "designPages.emailNote",
+      "designPages.headOffice"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",

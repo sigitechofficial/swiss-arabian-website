@@ -107,3 +107,48 @@ html.dark {
   --color-gold: #b5883e;
   --color-gold-light: #cda766;
 }
+
+/*
+ * Design 2 (Website → Page designs): the designed site pages (contact, our story, policies, …).
+ * Same brand palette (copper #8c4435 and beige #e8d8bb from the brand guidelines; ink, cream, gold
+ * as above); the lines and the text on dark and copper bands are its own shades.
+ */
+:root {
+  --d2-line: #dfd3bf;
+  --d2-line-soft: #e6dcc8;
+  --d2-line-strong: #cdbfa6;
+  --d2-line-dash: #a89272;
+  --d2-line-dark: #453a30;
+  --d2-placeholder: #75695d;
+  --d2-on-dark: #f0e6d6;
+  --d2-on-copper: #f7ece6;
+}
+
+@theme inline {
+  --color-d2-copper: var(--copper);
+  --color-d2-copper-dark: var(--copper-deep);
+  --color-d2-gold: var(--gold);
+  --color-d2-gold-light: #cda766;
+  --color-d2-ivory: var(--cream);
+  --color-d2-linen: var(--cream-2);
+  --color-d2-espresso: var(--ink);
+  --color-d2-cocoa: var(--ink-2);
+  --color-d2-beige: var(--beige);
+  --color-d2-line: var(--d2-line);
+  --color-d2-line-soft: var(--d2-line-soft);
+  --color-d2-line-sand: var(--line);
+  --color-d2-line-strong: var(--d2-line-strong);
+  --color-d2-line-dash: var(--d2-line-dash);
+  --color-d2-line-dark: var(--d2-line-dark);
+  --color-d2-placeholder: var(--d2-placeholder);
+  --color-d2-on-dark: var(--d2-on-dark);
+  --color-d2-on-copper: var(--d2-on-copper);
+}
+
+@theme {
+  /* Design 2's large sizes above the shared scale (headings, figures, page titles). */
+  --text-d2-heading: 1.75rem;
+  --text-d2-figure: 2.5rem;
+  --text-d2-hero: 3rem;
+  --text-d2-numeral: 4rem;
+}
