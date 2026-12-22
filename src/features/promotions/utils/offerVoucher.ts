@@ -121,14 +121,22 @@ function percentNumber(value: string | null | undefined): number | undefined {
  * name in its own direction (`OtherOffersLine`): an English name inside an Arabic sentence, or the
  * other way round, never reorders the sentence (QA-79, QA-97). `names` holds the slots' text.
  */
+/** The text without direction marks and isolates (U+200E/F, U+061C, U+202A-202E, U+2066-2069) and spaces. */
+function visibleText(text: string): string {
+  return text.replace(/[\u200e\u200f\u061c\u202a-\u202e\u2066-\u2069\s]/g, "");
+}
+
 export function voucherSubline(
   offers: PdpOffer[],
   t: Translator,
 ): { text: string; names: { first: string; second: string } } | null {
+  // A name counts only when it has something to read: invisible direction marks alone (which
+  // trim() keeps) would leave an empty slot, "Another offer: ." (UAE-G1234); such an offer is
+  // counted in "and N more" instead.
   const labels = offers
     .slice(1)
     .map((offer) => offer.short?.trim())
-    .filter((label): label is string => Boolean(label))
+    .filter((label): label is string => Boolean(label && visibleText(label)))
     .slice(0, 2);
   const more = Math.max(0, offers.length - 1 - labels.length);
   if (!labels.length && more === 0) return null;

@@ -270,7 +270,7 @@ html[data-script="Arab"] {
   --animate-gift-choice-rise: gift-choice-rise 0.62s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-gift-choice-card: gift-choice-card 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-gift-chosen-pop: gift-chosen-pop 0.9s cubic-bezier(0.22, 1.4, 0.36, 1) both;
-  --animate-oc-draw: oc-draw 0.55s 0.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  --animate-oc-draw: oc-draw 0.55s 0.2s cubic-bezier(0.65, 0, 0.35, 1) backwards;
   --animate-home-rise: home-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
   --animate-mega-shimmer: mega-shimmer 1.4s ease-in-out infinite;
   /* Reduced-motion stand-in for the loading sweep (QA-72): a slow fade, no movement. */
@@ -478,7 +478,9 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     animation: none !important;
   }
 }
+/* Draws the confirmation mark in; the mark's own resting state is drawn (UAE-G1235). */
 @keyframes oc-draw {
+  from { stroke-dashoffset: 48; }
   to { stroke-dashoffset: 0; }
 }
 @keyframes busy-pulse {

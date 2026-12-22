@@ -3221,6 +3221,7 @@
   "promotions.basis.afterDiscounts": "(après remises)",
   "promotions.basis.goal": "(sur les prix des produits après remises)",
   "promotions.qualify.freeShippingUnlocked": "Vous avez débloqué la livraison gratuite",
+  "promotions.qualify.freeShippingFrom": "Livraison gratuite dès {amount}",
   "promotions.qualify.spendFreeMethod": "Encore {amount} pour bénéficier de {method} gratuite",
   "promotions.qualify.freeMethodUnlocked": "Vous bénéficiez de {method} gratuite",
   "promotions.conflict.fallback": "Une autre offre n’a pas pu être cumulée avec celle déjà appliquée à votre panier.",

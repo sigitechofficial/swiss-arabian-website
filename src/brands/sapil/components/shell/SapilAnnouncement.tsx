@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useSlideIfLong } from "@/components/layout/TopbarTicker";
 import type { AnnouncementItem } from "@/features/cms/hooks/useCmsGlobalRegion";
+import { AnnouncementText } from "@/features/cms/utils/announcementText";
 import { resolveCmsLink } from "@/features/cms/utils/resolveCmsLink";
 import { AnnouncementBar } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
@@ -10,10 +11,6 @@ import { SapilLink } from "../shared/SapilLink";
 const DEFAULT_INTERVAL_MS = 4500;
 const REDUCED_MOTION = "(prefers-reduced-motion: reduce)";
 
-/** `**words**` in a CMS message are set in bold (v9 `.announce b`). */
-export function emphasized(message: string): ReactNode[] {
-  return message.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 ? <b key={i}>{part}</b> : part));
-}
 
 function subscribeReducedMotion(onChange: () => void) {
   const query = window.matchMedia(REDUCED_MOTION);
@@ -90,7 +87,8 @@ export function SapilAnnouncement({
         {/* Its own direction and language: a default-language line on another language's page
             (owner 2026-12-13). */}
         <span data-ticker-text dir="auto" lang={lang ?? undefined}>
-          {emphasized(item.message)}
+          {/* Bold runs as the CMS formats them (v9 `.announce b`), one reader for both brands (UAE-G1304). */}
+          <AnnouncementText message={item.message} />
         </span>
       </AnnouncementBar>
     </div>

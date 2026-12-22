@@ -3248,6 +3248,7 @@
   "promotions.basis.afterDiscounts": "(after discounts)",
   "promotions.basis.goal": "(on product prices after discounts)",
   "promotions.qualify.freeShippingUnlocked": "You've unlocked free shipping",
+  "promotions.qualify.freeShippingFrom": "Free shipping from {amount}",
   "promotions.qualify.spendFreeMethod": "Spend {amount} more for free {method}",
   "promotions.qualify.freeMethodUnlocked": "You've unlocked free {method}",
   "promotions.conflict.fallback": "Another offer didn’t combine with the one already on your bag.",

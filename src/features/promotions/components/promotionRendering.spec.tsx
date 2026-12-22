@@ -470,6 +470,32 @@ describe("promotion rendering", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows where free delivery starts as the amount alone, never beside a sign-like glyph (UAE-G1234)", () => {
+    const promo = snapshot({ applied: [] });
+    applicable.data = {
+      promotions: promo,
+      freeDelivery: {
+        state: "IN_PROGRESS",
+        source: "PROMOTION",
+        campaignCode: "SHIP-ON-US",
+        method: null,
+        currencyCode: "AED",
+        threshold: 250,
+        spent: 40,
+        remaining: 210,
+        progressPercent: 16,
+      },
+      offers: [],
+    };
+    useCartStore.setState({ promotions: promo, cartId: "cart-1" });
+    const { container } = render(<PromotionUnlockNote />);
+    const end = container.querySelector("[data-ship-threshold]");
+    // The small finish flag beside "⃃250" read as a second currency sign ("₽ ⃃250").
+    expect(end?.querySelector("svg")).toBeNull();
+    expect(end?.querySelector('[aria-hidden="true"]')?.textContent).toBe(aed("250"));
+    expect(screen.getByText(`Free shipping from ${aed("250")}`)).toHaveClass("sr-only");
+  });
+
   it("names an untitled offer by its benefit: only a free-delivery offer is called free shipping", () => {
     const promo = snapshot({ applied: [] });
     applicable.data = {

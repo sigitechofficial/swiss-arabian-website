@@ -118,6 +118,7 @@ export function PromotionUnlockNote({
           .join(" ")
       : (qualificationNotes[0] ?? null);
   const unlockedCopy = t(unlockedKey, methodValues);
+  const thresholdText = threshold != null ? formatMoney(threshold, currency, { trimWholeAmounts: true }) : "";
   const shownKey = unlocked ? unlockedKey : freeDelivery.state === "IN_PROGRESS" ? spendKey : null;
   const methodNote =
     method && (shownKey === "promotions.qualify.spendFreeShipping" || shownKey === "promotions.qualify.freeShippingUnlocked")
@@ -138,11 +139,11 @@ export function PromotionUnlockNote({
           ) : null}
         </p>
         {threshold != null && !unlocked ? (
-          <span className="inline-flex shrink-0 items-center gap-1 text-caption text-[var(--ink-2)] tabular-nums" dir="ltr">
-            <svg viewBox="0 0 12 14" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden="true">
-              <path d="M2 13V1.5M2 2h7.5L8 4.5 9.5 7H2" />
-            </svg>
-            {formatMoney(threshold, currency, { trimWholeAmounts: true })}
+          // Where free delivery starts, at the end of the track. No glyph beside the amount: the small
+          // finish flag read as a second currency sign ("₽ ⃃250", UAE-G1234). Named for screen readers.
+          <span className="shrink-0 text-caption text-[var(--ink-2)] tabular-nums" data-ship-threshold="">
+            <span className="sr-only">{t("promotions.qualify.freeShippingFrom", { amount: thresholdText })}</span>
+            <span aria-hidden="true" dir="ltr">{thresholdText}</span>
           </span>
         ) : null}
       </div>
