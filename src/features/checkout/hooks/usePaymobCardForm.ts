@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag } from "@/features/cart/utils/bagLock";
 import { pollUntilPaymentSettles } from "../api/orders.service";
 import { loadPaymobPixel } from "../utils/paymobPixel";
 import { finishPaidCheckout } from "../utils/paymobThreeDs";
@@ -69,7 +70,10 @@ export function usePaymobCardForm({
             cardValidationChanged: (isValid) => {
               if (!cancelled) setCardValid(isValid);
             },
-            beforePaymentComplete: async () => true,
+            beforePaymentComplete: async () => {
+              lockBag("card", { limitMs: PAYMENT_ANSWER_LIMIT_MS });
+              return true;
+            },
             afterPaymentComplete: async () => {
               const id = currentOrderId();
               if (!id) return;
@@ -85,6 +89,8 @@ export function usePaymobCardForm({
                 setError("timeout");
                 return;
               }
+              // Failed for certain; no answer yet (TIMEOUT, above) keeps the bag locked to its limit.
+              unlockBag("card");
               setNeedsRetry(true);
               setError(result.status === "DECLINED" ? "declined" : "unconfirmed");
             },

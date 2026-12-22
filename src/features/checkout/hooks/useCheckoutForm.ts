@@ -15,6 +15,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { listCustomerAddresses } from "@/features/account/api/customerAccount.service";
 import { addItemOptimistic } from "@/features/cart/api/optimisticCart";
+import { useBagLocked } from "@/features/cart/utils/bagLock";
 import { type CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { railSourceOf, useBagAddOnsState } from "@/features/merchandising";
 import {
@@ -366,7 +367,9 @@ export function useCheckoutForm() {
   // with a disabled add button — never added locally and silently left out.
   const inCart = new Set(visibleLines.map((l) => l.slug).filter(Boolean));
   const upsells = dontMissRail.filter((p) => !inCart.has(p.slug));
-  const canAddToOrder = (p: CatalogProduct) => Boolean(p.sku || p.variantId);
+  // Nothing joins the order while it is being paid (see bagLock).
+  const paying = useBagLocked();
+  const canAddToOrder = (p: CatalogProduct) => !paying && Boolean(p.sku || p.variantId);
   const missThis = upsells;
 
   const session = checkout.session;

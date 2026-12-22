@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 import type { StripeExpressCheckoutElementConfirmEvent } from "@stripe/stripe-js";
+import { lockBag, unlockBag } from "@/features/cart/utils/bagLock";
 import { useWalletOrderPlacement, type PlaceWalletOrder } from "../context/WalletOrderPlacement";
 import { clearPaymentState } from "../utils/checkoutSession";
 import { checkoutHref } from "../utils/checkoutLocale";
@@ -43,7 +44,20 @@ export function useStripeWalletPayment({
       event.paymentFailed({ reason: "fail" });
       return;
     }
-    const { checkout } = checkoutState;
+    // The bag is locked until the wallet's payment ends. A paid order leaves this page still locked.
+    lockBag("wallet");
+    let paid = false;
+    try {
+      paid = await payWith(checkoutState.checkout, event);
+    } finally {
+      if (!paid) unlockBag("wallet");
+    }
+  }
+
+  async function payWith(
+    checkout: Extract<typeof checkoutState, { type: "success" }>["checkout"],
+    event: StripeExpressCheckoutElementConfirmEvent,
+  ): Promise<boolean> {
     const contact = resolveStripeContact(contactProps);
     setBusy(true);
     setError(null);
@@ -51,7 +65,7 @@ export function useStripeWalletPayment({
     if (!payOrderId) {
       event.paymentFailed({ reason: "fail" });
       setBusy(false);
-      return;
+      return false;
     }
     try {
       if (contact.phone) {
@@ -71,16 +85,17 @@ export function useStripeWalletPayment({
       if (confirmResult.type === "error") {
         setError(stripeConfirmError(confirmResult.error));
         setBusy(false);
-        return;
+        return false;
       }
     } catch (caught) {
       event.paymentFailed({ reason: "fail" });
       setError(caught instanceof Error ? { code: "message", message: caught.message } : { code: "failed" });
       setBusy(false);
-      return;
+      return false;
     }
     clearPaymentState();
     window.location.replace(checkoutHref(`/order-confirmation/${payOrderId}`));
+    return true;
   }
 
   return { error, busy, pay };

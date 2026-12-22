@@ -9,6 +9,7 @@ import {
   type ComponentType,
   type RefObject,
 } from "react";
+import { unlockBag } from "@/features/cart/utils/bagLock";
 import { abandonPaymentStep, pollUntilPaymentSettles } from "../api/orders.service";
 import {
   checkoutUrlFromIframe,
@@ -80,6 +81,7 @@ export function usePaymobThreeDsModal(
 
   function onCancel() {
     closeModal();
+    unlockBag("card");
     setChallengeErrorCode("cancelled");
   }
 
@@ -130,6 +132,7 @@ export function usePaymobThreeDsModal(
       }
       if (result.status === "TIMEOUT") return;
       closeModal();
+      unlockBag("card");
       setChallengeErrorCode(result.status === "DECLINED" ? "declined" : "unconfirmed");
     });
     return () => {

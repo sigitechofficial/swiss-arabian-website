@@ -129,6 +129,7 @@ import {
   stripeServerUpdate,
 } from "../utils/inlineCardState";
 import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
+import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag } from "@/features/cart/utils/bagLock";
 import { deliveryPricingKey, withSelectedDeliveryFee } from "../utils/deliveryPricing";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 
@@ -1089,6 +1090,9 @@ export function useCheckout({
         outcome.orderId = orderId;
         // A wallet-confirmed submit is paid by the wallet that started it, with the result.
         if (options.walletConfirmed) return;
+        // Held from here, so the bag never opens between the order and its card form; the form
+        // lets it go when the payment ends.
+        lockBag("card", { limitMs: PAYMENT_ANSWER_LIMIT_MS });
         window.setTimeout(() => {
           window.dispatchEvent(
             new CustomEvent("sa-inline-pay", { detail: { orderId } }),
@@ -1513,6 +1517,22 @@ export function useCheckout({
     setErrorMsg(null);
     if (values) void submitCheckout(values);
   }, [submitCheckout]);
+
+  // Placing the order, or leaving for the payment page: the bag stays as it is being paid.
+  const placing = status === "submitting";
+  useEffect(() => {
+    if (!placing) return;
+    lockBag("placing");
+    // Back from the payment page to this same page (kept by the browser): nothing is being placed.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) unlockBag("placing");
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => {
+      window.removeEventListener("pageshow", onPageShow);
+      unlockBag("placing");
+    };
+  }, [placing]);
 
   // Stripe's own Pay reads this too: it never pays the old total (tester 2026-12-12).
   const updating = cartSyncing || refreshing;

@@ -1,11 +1,13 @@
 "use client";
 
 import { toast } from "@/components/ui/Toaster";
+import { toastApiError } from "@/lib/api/toastApiError";
 import { firstCurrencyCode } from "@/lib/format/money";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { addItemOptimisticOutcome, type CartAddOutcome } from "../api/optimisticCart";
+import { bagLocked, bagLockedError } from "../utils/bagLock";
 import { cartLineForProduct, fullLineMessage, lineRoom } from "../utils/lineLimit";
 import { useMarketLineLimit } from "@/features/markets/hooks/useMarketLineLimit";
 
@@ -43,6 +45,11 @@ export function useAddToCart() {
       opts: AddToCartInput,
     ): Promise<{ confirmed: Promise<boolean>; outcome: Promise<CartAddOutcome> }> => {
       const quantity = opts.quantity ?? 1;
+      // Said before anything else: "Added to bag" must not show for an item that is not.
+      if (bagLocked()) {
+        toastApiError(bagLockedError());
+        return { confirmed: Promise.resolve(false), outcome: Promise.resolve("FAILED") };
+      }
       // The product's own currency, else the selected market's. Never a default currency: with
       // neither, the bag waits for the server's line (which names its currency) instead.
       const currency = firstCurrencyCode(

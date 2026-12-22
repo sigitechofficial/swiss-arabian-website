@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag } from "@/features/cart/utils/bagLock";
 import { pollUntilPaymentSettles } from "../api/orders.service";
 import {
   disposePaymobPixel,
@@ -72,6 +73,8 @@ export function useInlinePaymobCard({
   const startedAt = useRef(0);
   // When the provider script was there, ms after the form started (for the `loaded` report).
   const scriptAt = useRef<number | null>(null);
+  // Whether the card details are complete: Pixel ignores Pay until they are, and never answers it.
+  const cardValid = useRef(false);
   // SDK callbacks registered in the effect below read the latest values.
   const currentOrderId = useEffectEvent(() => orderId);
   const currentStyle = useEffectEvent(() => customStyle);
@@ -84,6 +87,7 @@ export function useInlinePaymobCard({
   useEffect(() => {
     if (!publicKey) return;
     let cancelled = false;
+    cardValid.current = false;
     let watcher: { disconnect: () => void } | null = null;
     const key = `${publicKey}|${clientSecret}|${elementId}|${round}|${autoRetries}`;
     const fail = (stage: CardFormStage, reason: CardFormIssueReason) => {
@@ -109,12 +113,21 @@ export function useInlinePaymobCard({
             forceSaveCard: false,
             // No "Powered by paymob" under the form: shoppers never see the gateway (D201).
             showPaymobLogo: false,
-            beforePaymentComplete: async () => true,
+            cardValidationChanged: (isValid) => {
+              if (!cancelled) cardValid.current = isValid;
+            },
+            // The card is being sent: the bag stays locked until the result (bagLock).
+            beforePaymentComplete: async () => {
+              lockBag("card", { limitMs: PAYMENT_ANSWER_LIMIT_MS });
+              return true;
+            },
             afterPaymentComplete: async () => {
               const id = currentOrderId();
               if (!id) return;
               const result = await pollUntilPaymentSettles(id);
               if (result.success) finishPaidCheckout(id);
+              // No answer yet (TIMEOUT) is not a failure: the lock's own limit ends it.
+              else if (result.status !== "TIMEOUT") unlockBag("card");
             },
             customStyle: currentStyle(),
           });
@@ -143,8 +156,12 @@ export function useInlinePaymobCard({
     function pay(event: Event) {
       const id =
         (event as CustomEvent<{ orderId?: string }>).detail?.orderId || orderId;
-      if (!id) return;
+      if (!id) {
+        unlockBag("card");
+        return;
+      }
       window.dispatchEvent(new Event("payFromOutside"));
+      if (!cardValid.current) unlockBag("card");
     }
     window.addEventListener("sa-inline-pay", pay);
     return () => window.removeEventListener("sa-inline-pay", pay);

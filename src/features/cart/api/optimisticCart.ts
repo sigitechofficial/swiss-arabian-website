@@ -5,6 +5,7 @@ import { insiderAddToCart, insiderRemoveFromCart } from "@/lib/insider";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import { cartLineToInsiderItem } from "../utils/insiderCartItem";
 import type { ApiCart } from "../types/cart";
+import { bagLocked, bagLockedError } from "../utils/bagLock";
 import { getStoredCartId, storeCartId } from "../utils/guestToken";
 import { marketOfCart } from "../utils/cartMarket";
 import { applyServerCart } from "./applyServerCart";
@@ -192,6 +193,11 @@ export function addItemOptimisticOutcome(input: {
 }): Promise<CartAddOutcome> {
   const key = input.variantId ?? input.sku;
   if (!key) return Promise.resolve("REFUSED");
+  // Nothing moves on screen while the bag is being paid for.
+  if (bagLocked()) {
+    toastApiError(bagLockedError());
+    return Promise.resolve("FAILED");
+  }
   const currency = input.line.currency;
   const line = currency ? { ...input.line, currency } : null;
 
@@ -238,6 +244,10 @@ export function addItemOptimisticOutcome(input: {
 
 /** Set a server-backed line's quantity (0 removes it) — instant, synced behind. */
 export function setQuantityOptimistic(variantId: string, quantity: number) {
+  if (bagLocked()) {
+    toastApiError(bagLockedError());
+    return;
+  }
   const store = useCartStore.getState();
   const snapshot = store.lines.find((l) => l.variantId === variantId);
   if (!snapshot) return;

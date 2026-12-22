@@ -2053,6 +2053,7 @@
     "many": "Seulement {count} disponibles. Vous en avez {inBag} dans votre panier.",
     "other": "Seulement {count} disponibles. Vous en avez {inBag} dans votre panier."
   },
+  "error.bagPaying": "Votre paiement est en cours. Vous pourrez modifier votre panier une fois qu’il sera terminé.",
   "error.lineLimit": {
     "one": "Vous pouvez avoir {count} exemplaire de cet article par commande.",
     "many": "Vous pouvez avoir jusqu’à {count} exemplaires de cet article par commande.",

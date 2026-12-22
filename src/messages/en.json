@@ -2091,6 +2091,7 @@
     "one": "Only {count} available. You have {inBag} in your bag.",
     "other": "Only {count} available. You have {inBag} in your bag."
   },
+  "error.bagPaying": "Your payment is in progress. You can change your bag once it has finished.",
   "error.lineLimit": {
     "one": "You can have {count} of this item in one order.",
     "other": "You can have up to {count} of this item in one order."

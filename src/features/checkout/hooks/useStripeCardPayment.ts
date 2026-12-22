@@ -1,5 +1,6 @@
 "use client";
 
+import { lockBag, unlockBag } from "@/features/cart/utils/bagLock";
 import { usePayState } from "./usePayState";
 import {
   INLINE_CARD_INCOMPLETE_EVENT,
@@ -276,30 +277,43 @@ export function useStripeCardPayment({
     return () => window.removeEventListener(INLINE_CARD_INCOMPLETE_EVENT, onIncomplete);
   }, []);
 
+  /** Pays, with the bag locked until Stripe answers. A paid order leaves this page still locked. */
   async function confirm(payingOrderId = orderId) {
-    if (checkoutState.type !== "success" || phase !== "idle") return;
+    // Already paying: that payment holds the lock and lets it go.
+    if (phase !== "idle") return;
+    lockBag("card");
+    let paid = false;
+    try {
+      paid = await confirmPayment(payingOrderId);
+    } finally {
+      if (!paid) unlockBag("card");
+    }
+  }
+
+  async function confirmPayment(payingOrderId: string): Promise<boolean> {
+    if (checkoutState.type !== "success") return false;
     // Empty or unfinished card details: say so at the form, and place no order.
     if (!cardComplete) {
       setError({ code: "card_incomplete" });
-      return;
+      return false;
     }
     if (!payingOrderId) {
       onNeedOrder?.();
-      return;
+      return false;
     }
     const { checkout } = checkoutState;
     const contact = resolveStripeContact(contactProps);
     if (!contact.email.includes("@")) {
       setError({ code: "needs_email" });
-      return;
+      return false;
     }
     if (!contact.phone) {
       setError({ code: "needs_phone" });
-      return;
+      return false;
     }
     if (!contact.name) {
       setError({ code: "needs_name" });
-      return;
+      return false;
     }
     setPhase("confirming");
     setError(null);
@@ -319,17 +333,18 @@ export function useStripeCardPayment({
       if (confirmResult.type === "error") {
         setError(stripeConfirmError(confirmResult.error));
         setPhase("idle");
-        return;
+        return false;
       }
     } catch (caught) {
       setError(caught instanceof Error ? { code: "message", message: caught.message } : { code: "failed" });
       setPhase("idle");
-      return;
+      return false;
     }
 
     setPhase("polling");
     clearPaymentState();
     window.location.replace(checkoutHref(`/order-confirmation/${payingOrderId}`));
+    return true;
   }
 
   useEffect(() => {
