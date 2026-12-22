@@ -23,6 +23,7 @@ import {
   payOptTitle,
 } from "@/styles/checkoutChrome";
 import type { CheckoutStatus } from "../../hooks/useCheckout";
+import { optionsNotKnownYet } from "../../utils/optionsNotKnownYet";
 import type { PaymentMethodOption } from "../../types/checkout";
 import type { InlinePaymentSession } from "../../utils/startPayment";
 import { formatMoney } from "@/lib/format/money";
@@ -272,7 +273,7 @@ export function CheckoutPayment({
               ))}
             </div>
             {!methods.length ? (
-              status === "loading" ? (
+              optionsNotKnownYet(status) ? (
                 <PaymentOptionsLoading label={t("checkout.pay.loadingOptions")} />
               ) : (
                 <CheckoutNoOptions message={t("checkout.pay.noOptions")} />

@@ -1136,7 +1136,10 @@
       "earnPoints",
       "waitingForCardForm",
       "cardFormDidNotLoad",
-      "walletFillFirst"
+      "walletFillFirst",
+      "payOpenTitle",
+      "payOpenBody",
+      "payOpenCancel"
     ],
     "sapil:common": [
       "skipToContent",

@@ -5,6 +5,7 @@ import { PaymentFormLoading, PaymentOptionsLoading } from "@/features/checkout/c
 import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
 import { SavedAddressSummary } from "@/features/checkout/components/SavedAddressSummary";
+import { optionsNotKnownYet } from "@/features/checkout/utils/optionsNotKnownYet";
 import { SapilNoOptions } from "../../components/checkout/SapilNoOptions";
 import { moneySummaryRows, offersCoverDiscount, payableDiffers } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../../components/checkout/summaryRows";
@@ -589,7 +590,7 @@ export function SapilCheckoutPage() {
                 options={deliveryOptions}
                 value={checkout.selectedDeliveryId}
                 onChange={(id) => void checkout.chooseDelivery(id)}
-                message={checkout.status === "loading" ? t("checkout.methodLoading") : <SapilNoOptions message={t("checkout.methodNone")} />}
+                message={optionsNotKnownYet(checkout.status) ? t("checkout.methodLoading") : <SapilNoOptions message={t("checkout.methodNone")} />}
               />
               <BillingSection
                 same={f.billingSame}
@@ -608,7 +609,7 @@ export function SapilCheckoutPage() {
                 disabled={f.submitting}
                 covered={payment.covered}
                 emptyMessage={
-                  checkout.status === "loading" ? (
+                  optionsNotKnownYet(checkout.status) ? (
                     <PaymentOptionsLoading palette={SAPIL_PAYMENT_LOADING} announce={false} label={t("checkout.paymentLoading")} />
                   ) : (
                     <SapilNoOptions message={t("checkout.paymentNone")} />
