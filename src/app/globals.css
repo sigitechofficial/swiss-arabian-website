@@ -792,13 +792,17 @@ html[data-overlay-open] [data-assistant-launcher] {
  * its focus ring, the phone field on sign-in/register/account was a white, round, beige-edged box).
  * field-box: the white box, its 1px edge, corners and focus/invalid states (on the input itself, or
  * on a box that holds it and a button such as "show password"). field-text: the typed text.
- * field-label: the name above, in sentence case. Colours: the brand theme's --sa-* tokens.
+ * field-label: the name above, in sentence case. Colours: the brand theme's --field-line (idle edge) and
+ * --sa-* tokens.
  * The look is the sign-in field from before QA-51 (the owner, 2026-12-11: "can we please try the
  * earlier fields, and also use the same on checkout"); QA-51's 0.5px outline is commit 122a4787.
  */
 @utility field-box {
   min-height: 46px;
-  border: 1px solid var(--sa-border-input);
+  /* The idle edge is the field token, readable on white (3:1 or more, WCAG 1.4.11): the beige
+     --sa-border-input (1.6:1) made fields hard to see (owner, 2026-12-22: "grey or black border for
+     the fields, active state is fine as it is"). Focus and invalid states are unchanged. */
+  border: 1px solid var(--field-line);
   border-radius: 10px;
   background-color: var(--sa-bg-surface);
   box-shadow: none;
