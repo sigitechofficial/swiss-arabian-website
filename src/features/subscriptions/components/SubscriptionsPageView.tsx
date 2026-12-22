@@ -266,6 +266,17 @@ function SubscriptionsPage({
     document.getElementById(PICKER_ID)?.scrollIntoView({ block: "start" });
   }, [pickerOnScreen]);
 
+  // Opened at the plans (`#plans`, the account's "New subscription"): the page above them is still
+  // loading when the browser jumps, so the jump lands short; go to them once they are shown.
+  const openedAtPlans = useRef(false);
+  const plansShown = !plans.isLoading;
+  useEffect(() => {
+    if (!plansShown || openedAtPlans.current) return;
+    openedAtPlans.current = true;
+    if (window.location.hash !== "#plans") return;
+    document.getElementById("plans")?.scrollIntoView({ block: "start" });
+  }, [plansShown]);
+
   function scrollToSection(id: string) {
     pendingScroll.current = id;
     setScrollNonce((current) => current + 1);

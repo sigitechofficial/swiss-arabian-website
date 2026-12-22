@@ -7186,6 +7186,8 @@ export interface components {
             orderId: string;
             orderNumber: string | null;
             paymentStatus: string;
+            /** @description The order's first products (at most 4), in the order they were added, so the list shows what was bought. */
+            previewItems: components["schemas"]["StorefrontOrderPreviewItemDto"][];
             shipment: components["schemas"]["StorefrontOrderShipmentBriefDto"] | null;
             /**
              * @deprecated
@@ -8013,6 +8015,14 @@ export interface components {
             methodCode: string | null;
             paidWith: components["schemas"]["StorefrontPaidWithDto"] | null;
             providerCode: string | null;
+        };
+        StorefrontOrderPreviewItemDto: {
+            /** @description The product's main picture in the order's market. */
+            imageUrl: string | null;
+            /** @description The product's name in the shopper's language when the catalog has it, else the name stored on the order. */
+            name: string;
+            productId: string | null;
+            quantity: number;
         };
         StorefrontOrderShipmentBriefDto: {
             status: string;
