@@ -4098,6 +4098,141 @@
         ],
         "type": "object"
       },
+      "StorefrontContentPageRefDto": {
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "locale": {
+            "description": "Language of the version shown (the market's default when the shopper's has none)",
+            "example": "en",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "HOME",
+              "ANNOUNCEMENT_BAR",
+              "FOOTER",
+              "SITE_CONTACT",
+              "SITE_OUR_STORY",
+              "SITE_FAQ",
+              "SITE_BLOG",
+              "SITE_TRACK",
+              "SITE_TRACK_COURIER",
+              "SITE_POLICY_EXCHANGE_RETURN",
+              "SITE_POLICY_SHIPPING",
+              "SITE_POLICY_REFUND",
+              "SITE_POLICY_TERMS",
+              "SITE_POLICY_PRIVACY",
+              "SITE_JOIN_OUR_TEAM",
+              "SITE_SALES_PARTNER",
+              "SITE_PRODUCT_CATALOGUE"
+            ],
+            "type": "string"
+          },
+          "variantId": {
+            "type": "string"
+          },
+          "zoneCode": {
+            "example": "AE",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "variantId",
+          "locale",
+          "zoneCode"
+        ],
+        "type": "object"
+      },
+      "StorefrontContentPageResponseDto": {
+        "properties": {
+          "page": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontContentPageRefDto"
+              }
+            ],
+            "description": "null when nothing is published",
+            "nullable": true,
+            "type": "object"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontContentSectionDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "page",
+          "sections"
+        ],
+        "type": "object"
+      },
+      "StorefrontContentSectionDto": {
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "description": "The section's own fields; they depend on its type",
+            "type": "object"
+          },
+          "id": {
+            "type": "string"
+          },
+          "position": {
+            "type": "number"
+          },
+          "type": {
+            "enum": [
+              "HERO_BANNER",
+              "IMAGE_BANNER",
+              "TEXT_BLOCK",
+              "CATEGORY_GRID",
+              "CATEGORY_CAROUSEL",
+              "PRODUCT_CAROUSEL",
+              "TRENDING_PRODUCTS",
+              "FEATURED_COLLECTION",
+              "IMAGE_WITH_TEXT",
+              "HERO_SLIDER",
+              "TRUST_INDICATORS",
+              "COLLECTION_SHOWCASE",
+              "TESTIMONIALS",
+              "BRAND_STORY",
+              "BUNDLE_PROMOTION_SHOWCASE",
+              "SUBSCRIPTION_PLANS_SHOWCASE",
+              "NEWSLETTER_SIGNUP",
+              "ANNOUNCEMENT_BAR",
+              "FOOTER",
+              "FRAGRANCE_NOTES_SHOWCASE",
+              "SHOPABLE_VIDEO_SHOWCASE",
+              "HERO_GALLERY",
+              "MOOD_PICKER",
+              "PAGE_HERO",
+              "FACT_CARDS",
+              "INFO_CARDS",
+              "STEPS",
+              "LINK_CARDS",
+              "CTA_BAND",
+              "HELP_TOPICS",
+              "PICTURE_PAIR",
+              "DELIVERY_ESTIMATOR",
+              "POLICY_TEXT",
+              "AFTER_SALES_RULES"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "position",
+          "data"
+        ],
+        "type": "object"
+      },
       "StorefrontCreateExchangeItemDto": {
         "properties": {
           "orderLineId": {
@@ -6280,6 +6415,21 @@
             "nullable": true,
             "type": "array"
           },
+          "couriers": {
+            "description": "The couriers delivering the market's methods: name, website and tracking address (`{trackingNumber}` placeholder), from admin Shipping partners. Never credentials.",
+            "example": [
+              {
+                "name": "IQ Fulfillment",
+                "partnerCode": "iq_fulfillment",
+                "trackingUrlTemplate": "https://track.iqfulfillment.com/?iqf={trackingNumber}",
+                "websiteUrl": "https://iqfulfillment.com"
+              }
+            ],
+            "items": {
+              "type": "object"
+            },
+            "type": "array"
+          },
           "currencyCode": {
             "example": "AED",
             "nullable": true,
@@ -6366,6 +6516,17 @@
           "methodType": {
             "example": "EXPRESS",
             "type": "string"
+          },
+          "orderCutoff": {
+            "additionalProperties": true,
+            "description": "Orders before this time on the market clock leave the same day (admin Market → Shipping); null = none promised.",
+            "example": {
+              "time": "15:00",
+              "timeZone": "Asia/Dubai",
+              "weekdays": []
+            },
+            "nullable": true,
+            "type": "object"
           }
         },
         "required": [
@@ -6376,7 +6537,8 @@
           "fee",
           "freeDeliveryThreshold",
           "estimatedMinDays",
-          "estimatedMaxDays"
+          "estimatedMaxDays",
+          "orderCutoff"
         ],
         "type": "object"
       },
@@ -9755,6 +9917,18 @@
             "example": true,
             "type": "boolean"
           },
+          "pageDesigns": {
+            "additionalProperties": {
+              "minimum": 2,
+              "type": "integer"
+            },
+            "description": "Pages that show a design other than Design 1 (admin Website → Page designs): the market's own choice, else the brand's. A page not listed shows Design 1; the website shows only a design it carries.",
+            "example": {
+              "contact": 2,
+              "policy.refund": 2
+            },
+            "type": "object"
+          },
           "paymentBadgeGroups": {
             "$ref": "#/components/schemas/SitePaymentBadgeGroupsDto"
           },
@@ -9802,7 +9976,8 @@
           "accountVerification",
           "onsiteMessages",
           "firstPartyTracking",
-          "consentRequired"
+          "consentRequired",
+          "pageDesigns"
         ],
         "type": "object"
       },
@@ -23351,6 +23526,102 @@
           }
         },
         "summary": "Get published global CMS region (announcement-bar / footer)",
+        "tags": [
+          "Storefront Content"
+        ]
+      }
+    },
+    "/storefront/content/site-pages/{pageKey}": {
+      "get": {
+        "description": "The editable sections (photo banner, cards, steps, links) of a site page's designed layout (Design 2+), for the zone + language, from the published version; empty when none is published. Live content (policy text, FAQ, channels) comes from its own endpoints.",
+        "operationId": "StorefrontContentController_getSitePage",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "pageKey",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Zone code",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Locale / language code",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "example": "en",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Zone UUID (alternative to zoneCode)",
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontContentPageResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Get the published sections of a designed site page (contact, policy.refund, …)",
         "tags": [
           "Storefront Content"
         ]

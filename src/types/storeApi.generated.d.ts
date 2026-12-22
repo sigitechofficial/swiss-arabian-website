@@ -1884,6 +1884,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/content/site-pages/{pageKey}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get the published sections of a designed site page (contact, policy.refund, …)
+         * @description The editable sections (photo banner, cards, steps, links) of a site page's designed layout (Design 2+), for the zone + language, from the published version; empty when none is published. Live content (policy text, FAQ, channels) comes from its own endpoints.
+         */
+        get: operations["StorefrontContentController_getSitePage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/account-deletion": {
         parameters: {
             query?: never;
@@ -7000,6 +7020,34 @@ export interface components {
             price: components["schemas"]["StorefrontFacetPriceDto"] | null;
             priceTiers?: components["schemas"]["StorefrontFacetPriceTierDto"][];
         };
+        StorefrontContentPageRefDto: {
+            id: string;
+            /**
+             * @description Language of the version shown (the market's default when the shopper's has none)
+             * @example en
+             */
+            locale: string;
+            /** @enum {string} */
+            type: "HOME" | "ANNOUNCEMENT_BAR" | "FOOTER" | "SITE_CONTACT" | "SITE_OUR_STORY" | "SITE_FAQ" | "SITE_BLOG" | "SITE_TRACK" | "SITE_TRACK_COURIER" | "SITE_POLICY_EXCHANGE_RETURN" | "SITE_POLICY_SHIPPING" | "SITE_POLICY_REFUND" | "SITE_POLICY_TERMS" | "SITE_POLICY_PRIVACY" | "SITE_JOIN_OUR_TEAM" | "SITE_SALES_PARTNER" | "SITE_PRODUCT_CATALOGUE";
+            variantId: string;
+            /** @example AE */
+            zoneCode: string;
+        };
+        StorefrontContentPageResponseDto: {
+            /** @description null when nothing is published */
+            page: components["schemas"]["StorefrontContentPageRefDto"] | null;
+            sections: components["schemas"]["StorefrontContentSectionDto"][];
+        };
+        StorefrontContentSectionDto: {
+            /** @description The section's own fields; they depend on its type */
+            data: {
+                [key: string]: unknown;
+            };
+            id: string;
+            position: number;
+            /** @enum {string} */
+            type: "HERO_BANNER" | "IMAGE_BANNER" | "TEXT_BLOCK" | "CATEGORY_GRID" | "CATEGORY_CAROUSEL" | "PRODUCT_CAROUSEL" | "TRENDING_PRODUCTS" | "FEATURED_COLLECTION" | "IMAGE_WITH_TEXT" | "HERO_SLIDER" | "TRUST_INDICATORS" | "COLLECTION_SHOWCASE" | "TESTIMONIALS" | "BRAND_STORY" | "BUNDLE_PROMOTION_SHOWCASE" | "SUBSCRIPTION_PLANS_SHOWCASE" | "NEWSLETTER_SIGNUP" | "ANNOUNCEMENT_BAR" | "FOOTER" | "FRAGRANCE_NOTES_SHOWCASE" | "SHOPABLE_VIDEO_SHOWCASE" | "HERO_GALLERY" | "MOOD_PICKER" | "PAGE_HERO" | "FACT_CARDS" | "INFO_CARDS" | "STEPS" | "LINK_CARDS" | "CTA_BAND" | "HELP_TOPICS" | "PICTURE_PAIR" | "DELIVERY_ESTIMATOR" | "POLICY_TEXT" | "AFTER_SALES_RULES";
+        };
         StorefrontCreateExchangeItemDto: {
             orderLineId: string;
             quantity: number;
@@ -7612,6 +7660,18 @@ export interface components {
              *     ]
              */
             countryCodes: string[] | null;
+            /**
+             * @description The couriers delivering the market's methods: name, website and tracking address (`{trackingNumber}` placeholder), from admin Shipping partners. Never credentials.
+             * @example [
+             *       {
+             *         "name": "IQ Fulfillment",
+             *         "partnerCode": "iq_fulfillment",
+             *         "trackingUrlTemplate": "https://track.iqfulfillment.com/?iqf={trackingNumber}",
+             *         "websiteUrl": "https://iqfulfillment.com"
+             *       }
+             *     ]
+             */
+            couriers?: Record<string, never>[];
             /** @example AED */
             currencyCode: Record<string, never> | null;
             /** @description Fastest of SAME_DAY / NEXT_DAY / EXPRESS when enabled. */
@@ -7651,6 +7711,17 @@ export interface components {
             methodCode: string;
             /** @example EXPRESS */
             methodType: string;
+            /**
+             * @description Orders before this time on the market clock leave the same day (admin Market → Shipping); null = none promised.
+             * @example {
+             *       "time": "15:00",
+             *       "timeZone": "Asia/Dubai",
+             *       "weekdays": []
+             *     }
+             */
+            orderCutoff: {
+                [key: string]: unknown;
+            } | null;
         };
         StorefrontMarketDto: {
             catalogContext: components["schemas"]["StorefrontMarketCatalogContextDto"];
@@ -8621,6 +8692,16 @@ export interface components {
              * @example true
              */
             onsiteMessages: boolean;
+            /**
+             * @description Pages that show a design other than Design 1 (admin Website → Page designs): the market's own choice, else the brand's. A page not listed shows Design 1; the website shows only a design it carries.
+             * @example {
+             *       "contact": 2,
+             *       "policy.refund": 2
+             *     }
+             */
+            pageDesigns: {
+                [key: string]: number;
+            };
             paymentBadgeGroups: components["schemas"]["SitePaymentBadgeGroupsDto"];
             /**
              * @description UAE-G1230: each badge's name for its picture's alt text, from the platform's catalogues (cash has none)
@@ -13267,6 +13348,37 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontContentController_getSitePage: {
+        parameters: {
+            query?: {
+                /** @description Zone code */
+                zoneCode?: string;
+                /** @description Locale / language code */
+                languageCode?: string;
+                /** @description Zone UUID (alternative to zoneCode) */
+                zoneId?: string;
+            };
+            header: {
+                "x-storefront-host": string;
+                "x-storefront-client-id": string;
+            };
+            path: {
+                pageKey: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontContentPageResponseDto"];
+                };
             };
         };
     };
