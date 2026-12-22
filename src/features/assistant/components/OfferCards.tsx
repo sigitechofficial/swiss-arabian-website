@@ -107,7 +107,7 @@ function OfferCard({
           ) : null}
           {offer.endsOn ? (
             <p
-              className="m-0 mt-2 inline-flex items-center gap-1 rounded-full bg-[#faf7f2] px-2.5 py-1 text-xs font-medium text-black/70"
+              className="m-0 mt-2 inline-flex items-center gap-1 rounded-full bg-brand-surface px-2.5 py-1 text-xs font-medium text-black/70"
               data-assistant-offer-ends
             >
               <svg
@@ -141,7 +141,7 @@ function OfferCard({
             <bdi
               dir="ltr"
               translate="no"
-              className="rounded-md border border-dashed border-black/30 bg-[#faf7f2] px-2 py-1 font-mono text-caption font-semibold tracking-wide"
+              className="rounded-md border border-dashed border-black/30 bg-brand-surface px-2 py-1 font-mono text-caption font-semibold tracking-wide"
             >
               {offer.code}
             </bdi>

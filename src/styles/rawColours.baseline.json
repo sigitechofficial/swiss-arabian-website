@@ -18,8 +18,6 @@
   "features/afterSales/components/OrderAfterSalesPanels.tsx": 3,
   "features/assistant/components/AssistantWidget.tsx": 4,
   "features/assistant/components/ChatBagNext.tsx": 1,
-  "features/assistant/components/ComparisonTable.tsx": 1,
-  "features/assistant/components/OfferCards.tsx": 1,
   "features/cart/components/BundleCelebration.tsx": 7,
   "features/cart/components/CartPaymentConfirmingNotice.tsx": 4,
   "features/cart/components/CartSideSheet.tsx": 3,

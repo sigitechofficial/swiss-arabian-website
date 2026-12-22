@@ -162,7 +162,7 @@ export function ComparisonTable({
       {verdict.length > 0 ? (
         <div
           data-assistant-comparison-verdict
-          className="flex items-start gap-2 bg-[#faf7f2] px-3 py-2.5"
+          className="flex items-start gap-2 bg-brand-surface px-3 py-2.5"
         >
           <svg
             aria-hidden="true"
@@ -220,7 +220,7 @@ export function ComparisonTable({
             key={row.key}
             role="row"
             data-differs={both ? undefined : ""}
-            className={`border-t border-black/[0.06] px-3 py-2 ${both ? "" : "bg-[#faf7f2]"}`}
+            className={`border-t border-black/[0.06] px-3 py-2 ${both ? "" : "bg-brand-surface"}`}
           >
             <div
               role="rowheader"
