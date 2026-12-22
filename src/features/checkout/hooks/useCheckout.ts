@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { trackCheckoutStarted } from "@/lib/analytics/siteEvents";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -118,6 +118,7 @@ import {
   offeredPaymentMethods,
   returnToCheckout,
 } from "../utils/returnToCheckout";
+import { onPaymobTriesUsed } from "../utils/paymobThreeDs";
 import { checkoutHref } from "../utils/checkoutLocale";
 import { warmUpPaymob } from "../utils/paymobPixel";
 import {
@@ -1069,6 +1070,76 @@ export function useCheckout({
     [paymentMethods, sessionId],
   );
 
+  const goToConfirmation = useCallback(
+    (orderId: string) => {
+      clearDeclinedPayments();
+      window.location.replace(checkoutHref(`/order-confirmation/${orderId}`));
+      clearCart();
+      setCartId(null);
+      clearCartId();
+      clearCheckoutSessionId();
+    },
+    [clearCart, setCartId],
+  );
+
+  /**
+   * The unpaid order placed on this page cannot be paid any more as it is: release it, take its bag
+   * back and open a new checkout for it. Null when that is not possible (the checkout says why) or
+   * the order was paid after all (the shopper goes to its confirmation).
+   */
+  const releasePlacedOrder = useCallback(
+    async (heldId: string): Promise<CheckoutSessionResponse | null> => {
+      const stop = (message: string) => {
+        setErrorMsg(message);
+        setStatus("ready");
+        return null;
+      };
+      setStatus("submitting");
+      setErrorMsg(null);
+      let released: Awaited<ReturnType<typeof returnToCheckout>>;
+      try {
+        released = await returnToCheckout(heldId, { provider: null });
+      } catch (e) {
+        return stop(checkoutErrorMessage(e, copy("checkout.err.retryPayment")));
+      }
+      if (released.kind === "paid") {
+        goToConfirmation(heldId);
+        return null;
+      }
+      if (released.kind === "kept")
+        return stop(copy("checkout.state.keptError"));
+      placedOrderIdRef.current = null;
+      placedMethodRef.current = null;
+      preparedRef.current = null;
+      setInlinePayment(null);
+      const reopenedCartId = useCartStore.getState().cartId;
+      if (!reopenedCartId) return stop(copy("checkout.err.start"));
+      try {
+        const next = await createCheckoutFromCart({ cartId: reopenedCartId });
+        sessionSigRef.current = commerceSignature(
+          useCartStore.getState().lines,
+        );
+        adopt(next);
+        return next;
+      } catch (e) {
+        return stop(checkoutErrorMessage(e, copy("checkout.err.start")));
+      }
+    },
+    [adopt, copy, goToConfirmation],
+  );
+
+  // The gateway takes only a few tries per payment, then refuses every Pay without a word. That
+  // payment is over: the order gives its bag back and a new card form opens, with the reason said.
+  const onTriesUsed = useEffectEvent(async () => {
+    unlockBag("card");
+    const heldId = placedOrderIdRef.current;
+    if (!heldId) return;
+    if (!(await releasePlacedOrder(heldId)) || pageLeftRef.current) return;
+    setStatus("ready");
+    setErrorMsg(copy("checkout.err.cardTriesUsed"));
+  });
+  useEffect(() => onPaymobTriesUsed(() => void onTriesUsed()), []);
+
   // C.4 → C.7 — address, validate, place, pay.
   const runSubmitCheckout = useCallback(
     async (
@@ -1127,15 +1198,6 @@ export function useCheckout({
             new CustomEvent("sa-inline-pay", { detail: { orderId } }),
           );
         }, 0);
-      };
-
-      const goToConfirmation = (orderId: string) => {
-        clearDeclinedPayments();
-        window.location.replace(checkoutHref(`/order-confirmation/${orderId}`));
-        clearCart();
-        setCartId(null);
-        clearCartId();
-        clearCheckoutSessionId();
       };
 
       const usesCardForm = Boolean(payment && usesInlineCardForm(payment));
@@ -1225,49 +1287,9 @@ export function useCheckout({
         // the shopper now pays another way. That order can only be paid the way it was placed:
         // release it, take its bag back and place the order again with the new method.
         // Paying the old order with the new method left a card order "processing" forever.
-        const heldId = placedOrderIdRef.current;
-        setStatus("submitting");
-        setErrorMsg(null);
-        let released: Awaited<ReturnType<typeof returnToCheckout>>;
-        try {
-          released = await returnToCheckout(heldId, { provider: null });
-        } catch (e) {
-          setErrorMsg(
-            checkoutErrorMessage(e, copy("checkout.err.retryPayment")),
-          );
-          setStatus("ready");
-          return;
-        }
-        if (released.kind === "paid") {
-          goToConfirmation(heldId);
-          return;
-        }
-        if (released.kind === "kept") {
-          setErrorMsg(copy("checkout.state.keptError"));
-          setStatus("ready");
-          return;
-        }
-        placedOrderIdRef.current = null;
-        placedMethodRef.current = null;
-        preparedRef.current = null;
-        setInlinePayment(null);
-        const reopenedCartId = useCartStore.getState().cartId;
-        if (!reopenedCartId) {
-          setErrorMsg(copy("checkout.err.start"));
-          setStatus("ready");
-          return;
-        }
-        try {
-          active = await createCheckoutFromCart({ cartId: reopenedCartId });
-          sessionSigRef.current = commerceSignature(
-            useCartStore.getState().lines,
-          );
-          adopt(active);
-        } catch (e) {
-          setErrorMsg(checkoutErrorMessage(e, copy("checkout.err.start")));
-          setStatus("ready");
-          return;
-        }
+        const reopened = await releasePlacedOrder(placedOrderIdRef.current);
+        if (!reopened) return;
+        active = reopened;
       }
 
       if (placedOrderIdRef.current) {
@@ -1509,8 +1531,8 @@ export function useCheckout({
       selectedDeliveryId,
       selectedPaymentId,
       queryClient,
-      clearCart,
-      setCartId,
+      goToConfirmation,
+      releasePlacedOrder,
       cartId,
       setCartFromApi,
       adopt,

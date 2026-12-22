@@ -15,6 +15,7 @@ import {
   checkoutUrlFromIframe,
   finishPaidCheckout,
   installPaymobThreeDsCapture,
+  onPaymobTriesUsed,
   paymobIframeReturnAction,
 } from "../utils/paymobThreeDs";
 import { isFailedPaymentReturnMessage } from "../utils/paymentReturn";
@@ -71,6 +72,9 @@ export function usePaymobThreeDsModal(
       setChallengeUrl(url);
     });
   }, []);
+
+  // That payment is over and a new one opens: "try again with the same card" is no longer true.
+  useEffect(() => onPaymobTriesUsed(() => setChallengeErrorCode(null)), []);
 
   function closeModal() {
     setChallengeUrl(null);

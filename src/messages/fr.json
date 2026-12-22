@@ -2099,6 +2099,7 @@
   "checkout.err.choosePayment": "Choisissez un moyen de paiement pour continuer.",
   "checkout.err.staffPreview": "Le paiement avec la remise salarié n’est pas encore possible. Ce devis est un aperçu : la commande n’a donc pas été passée.",
   "checkout.err.cardAgain": "Veuillez saisir à nouveau les informations de votre carte, puis touchez Payer maintenant.",
+  "checkout.err.cardTriesUsed": "Ce paiement a fait l’objet de trop de tentatives. Veuillez saisir à nouveau les informations de votre carte, puis touchez Payer maintenant.",
   "checkout.err.paymentStart": "Le paiement n’a pas pu être lancé. Votre commande est enregistrée — essayez à nouveau de payer.",
   "checkout.err.cardStart": "Le paiement par carte n’a pas pu être lancé. Votre commande est enregistrée — essayez à nouveau de payer.",
   "checkout.err.blocked": "Certaines informations doivent être vérifiées avant que nous puissions passer votre commande.",

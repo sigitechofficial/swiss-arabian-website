@@ -2138,6 +2138,7 @@
   "checkout.err.choosePayment": "Choose a payment method to continue.",
   "checkout.err.staffPreview": "Staff discount can’t be paid yet. This quote is a preview, so the order was not placed.",
   "checkout.err.cardAgain": "Please enter your card details again, then tap Pay now.",
+  "checkout.err.cardTriesUsed": "That payment has had too many tries. Please enter your card details again, then tap Pay now.",
   "checkout.err.paymentStart": "Payment couldn’t be started. Your order is saved — try Pay again.",
   "checkout.err.cardStart": "Card payment couldn’t be started. Your order is saved — try Pay again.",
   "checkout.err.blocked": "Some details need attention before we can place your order.",

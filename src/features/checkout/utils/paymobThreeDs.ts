@@ -36,17 +36,39 @@ function isThreeDsFlag(value: unknown): boolean {
  * can keep the challenge in an iframe modal.
  */
 export function extractPaymobThreeDsUrl(data: unknown): string | null {
-  if (!isRecord(data)) return null;
-
-  const payload = data.type === "paymentResponse" && isRecord(data.response) ? data.response : data;
-  const res = isRecord(payload.res) ? payload.res : payload;
-  const body = isRecord(res.data) ? res.data : res;
-  if (!isRecord(body)) return null;
+  const body = paymobResponseBody(data);
+  if (!body || saysTriesUsed(body)) return null;
 
   const url = stringOrNull(body.redirection_url) ?? stringOrNull(body.redirect_url);
   if (!url || url.startsWith("/") || url.includes("/order-confirmation/")) return null;
   if (isThreeDsFlag(body.is_3d_secure) || isPaymobChallengeUrl(url)) return url;
   return null;
+}
+
+function paymobResponseBody(data: unknown): Record<string, unknown> | null {
+  if (!isRecord(data)) return null;
+  const payload = data.type === "paymentResponse" && isRecord(data.response) ? data.response : data;
+  const res = isRecord(payload.res) ? payload.res : payload;
+  return isRecord(res.data) ? res.data : res;
+}
+
+function saysTriesUsed(body: Record<string, unknown>): boolean {
+  return /retry limit/i.test(stringOrNull(body.msg) ?? "");
+}
+
+/**
+ * Calls back when Paymob refuses a Pay because this payment has had all its tries (three; seen
+ * 2026-12-23: `400 { msg: "Retry limit reached." }`). Its card form shows nothing then. Only a new
+ * payment can be paid.
+ */
+export function onPaymobTriesUsed(callback: () => void): () => void {
+  const listen = (event: MessageEvent) => {
+    if (!isRecord(event.data) || event.data.type !== "paymentResponse") return;
+    const body = paymobResponseBody(event.data);
+    if (body && saysTriesUsed(body)) callback();
+  };
+  window.addEventListener("message", listen);
+  return () => window.removeEventListener("message", listen);
 }
 
 function notifyChallenge(url: string) {
