@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { receiptState } from "../utils/receiptState";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { orderProgressStep } from "@/features/orders/utils/orderStatus";
+import { orderProgressStep, type CustomerOrderState, type StoppedOrderKind } from "@/features/orders/utils/orderStatus";
 import { trackPromotion } from "@/features/promotions/utils/promotionAnalytics";
 import { takeBagFromServer } from "@/features/cart/api/applyServerCart";
 import { getOrder, pollUntilPaymentSettles } from "../api/orders.service";
@@ -20,6 +20,18 @@ export function orderPaymentState(status?: string | null): OrderPaymentState {
   }
   if (s === "FAILED" || s === "DECLINED" || s === "CANCELLED") return "failed";
   return "pending";
+}
+
+/** An order that is over for its customer: cancelled, or its money is going (or went) back. */
+export type EndedOrderKind = Extract<StoppedOrderKind, "CANCELLED" | "REFUND_PENDING" | "REFUNDED">;
+
+/**
+ * Whether the order ended after it was placed. The page's address keeps working after checkout, so
+ * a cancelled order must not read "Your order is confirmed", nor offer to pay for it.
+ */
+export function endedOrderKind(state?: Pick<CustomerOrderState, "stopped"> | null): EndedOrderKind | null {
+  const stopped = state?.stopped;
+  return stopped === "CANCELLED" || stopped === "REFUND_PENDING" || stopped === "REFUNDED" ? stopped : null;
 }
 
 /** Cash on delivery has no gateway step to wait for. */
@@ -43,6 +55,7 @@ export function orderConfirmationDetails(order: OrderResponse, state: OrderPayme
   const billingAddress = order.addresses?.find((a) => a.addressType === "BILLING");
   const firstName = (order.customer?.fullName ?? shippingAddress?.fullName ?? "").trim().split(/\s+/)[0];
   const isGuest = Boolean(order.customer?.isGuest);
+  const ended = endedOrderKind(order.customerState);
   const rawStep = orderProgressStep(order.customerState);
   // A just-paid order can still read PAYMENT_PENDING for a moment — never show it behind "Confirmed".
   const currentStep = state === "success" ? Math.max(rawStep, 1) : rawStep;
@@ -62,8 +75,16 @@ export function orderConfirmationDetails(order: OrderResponse, state: OrderPayme
         : `/account/orders/${encodeURIComponent(order.orderId)}#tracking`
       : null,
     itemCount: order.lines.reduce((sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1), 0),
+    /** Set when the order was cancelled or refunded: the page says so instead of thanking for it. */
+    ended,
+    /** The order's own page, for an order that has nothing left to track. */
+    orderHref: order.orderNumber
+      ? isGuest
+        ? `/track/${encodeURIComponent(order.orderNumber)}`
+        : `/account/orders/${encodeURIComponent(order.orderId)}`
+      : null,
     currentStep,
-    showProgress: state !== "failed" && currentStep >= 0,
+    showProgress: !ended && state !== "failed" && currentStep >= 0,
     /** Part of the total was paid by gift card or reward points: show how the rest was paid. */
     paidByOtherTenders:
       order.totals?.amountPayable != null &&
@@ -95,11 +116,18 @@ export function useOrderConfirmation(orderId: string) {
   // that proves nothing. While an online payment still reads pending, poll
   // payment-status until the webhook settles it (or we time out).
   const shouldPoll =
-    Boolean(loadedOrder) && !payOffline && (verify || orderPaymentState(loadedOrder?.paymentStatus) === "pending");
+    Boolean(loadedOrder) &&
+    !payOffline &&
+    (verify || (!endedOrderKind(loadedOrder?.customerState) && orderPaymentState(loadedOrder?.paymentStatus) === "pending"));
 
   const settle = useQuery({
     queryKey: ["order-payment-settle", orderId],
-    queryFn: () => pollUntilPaymentSettles(orderId),
+    queryFn: async () => {
+      const settled = await pollUntilPaymentSettles(orderId);
+      // A payment that arrived for an order read as cancelled can bring it back: read it again.
+      if (endedOrderKind(loadedOrder?.customerState)) await orderQuery.refetch();
+      return settled;
+    },
     enabled: shouldPoll,
     staleTime: Infinity,
     gcTime: 0,

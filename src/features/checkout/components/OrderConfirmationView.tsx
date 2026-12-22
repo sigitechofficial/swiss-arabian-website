@@ -60,11 +60,13 @@ import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import {
   ORDER_PROGRESS_STEP_KEYS,
   formatOrderDate,
+  customerOrderStatusDisplay,
   orderProgressStepStates,
+  stoppedOrderMessage,
   type OrderProgressStepName,
 } from "@/features/orders/utils/orderStatus";
 import type { OrderAddressSummary } from "../types/checkout";
-import { useOrderConfirmation, type OrderPaymentState } from "../hooks/useOrderConfirmation";
+import { useOrderConfirmation, type EndedOrderKind, type OrderPaymentState } from "../hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "../utils/methodLabels";
 import { orderPaymentText } from "@/features/orders/utils/paidWithText";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
@@ -82,6 +84,13 @@ const STEP_HINTS: Record<OrderProgressStepName, MessageKey> = {
   Preparing: "checkout.confirmation.step.preparing",
   Shipped: "checkout.confirmation.step.shipped",
   Delivered: "checkout.confirmation.step.delivered",
+};
+
+/** The hero's mark for an order that was cancelled or refunded. */
+const ENDED_BADGE: Record<EndedOrderKind, PaymentState> = {
+  CANCELLED: "failed",
+  REFUND_PENDING: "pending",
+  REFUNDED: "success",
 };
 
 /** The country's name in the page's language. */
@@ -206,23 +215,30 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
     itemCount,
     currentStep,
     showProgress,
+    ended,
+    orderHref,
   } = details!;
+  const endedDisplay = ended ? customerOrderStatusDisplay(order.customerState, t) : null;
   const currency = order.currency;
   const totals = order.totals;
 
   return (
     <CheckoutStateShell current={t("checkout.confirmation.crumb")}>
       <section className={ocHero} aria-labelledby="order-heading">
-        <StatusBadge state={state} />
+        <StatusBadge state={ended ? ENDED_BADGE[ended] : state} />
         <p className={ocEyebrow}>
-          {state === "success"
-            ? t("checkout.confirmation.confirmed")
-            : state === "failed"
-              ? t("checkout.state.unsuccessful")
-              : t("checkout.confirmation.notConfirmed")}
+          {endedDisplay
+            ? endedDisplay.label
+            : state === "success"
+              ? t("checkout.confirmation.confirmed")
+              : state === "failed"
+                ? t("checkout.state.unsuccessful")
+                : t("checkout.confirmation.notConfirmed")}
         </p>
-        <h1 className={ocTitle} id="order-heading">
-          {state === "failed" ? (
+        <h1 className={ended === "CANCELLED" ? `${ocTitle} mb-6!` : ocTitle} id="order-heading">
+          {endedDisplay ? (
+            endedDisplay.headline
+          ) : state === "failed" ? (
             <EmphasisCopy text={t("checkout.state.failedTitle", EM_SLOT)} em={t("checkout.state.failedEm")} className={ocEm} />
           ) : firstName ? (
             <EmphasisCopy text={t("checkout.confirmation.thanksName", EM_SLOT)} em={firstName} className={ocEm} />
@@ -230,28 +246,33 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             <EmphasisCopy text={t("checkout.confirmation.thanks", EM_SLOT)} em={t("checkout.confirmation.thanksEm")} className={ocEm} />
           )}
         </h1>
-        <p className={ocHeroIntro}>
-          {state === "success" ? (
-            <>
-              {t("checkout.confirmation.preparing")}{" "}
-              {/* "Emailed" only when the platform sends it (D140). */}
-              {receipt === "emailed" && email ? (
-                <TextWithLinks
-                  text={t("checkout.confirmation.emailSent", linkSlots(["email"]))}
-                  links={{ email: <strong>{email}</strong> }}
-                />
-              ) : receipt === "none" ? (
-                t("checkout.confirmation.receiptNotEmailed")
-              ) : (
-                t("checkout.confirmation.inboxSent")
-              )}
-            </>
-          ) : state === "failed" ? (
-            t("checkout.confirmation.failedIntro")
-          ) : (
-            t("checkout.confirmation.notConfirmedIntro")
-          )}
-        </p>
+        {/* "This order was cancelled." says it all; a refund says where the money goes. */}
+        {ended === "CANCELLED" ? null : (
+          <p className={ocHeroIntro}>
+            {ended ? (
+              stoppedOrderMessage(order.customerState, t)
+            ) : state === "success" ? (
+              <>
+                {t("checkout.confirmation.preparing")}{" "}
+                {/* "Emailed" only when the platform sends it (D140). */}
+                {receipt === "emailed" && email ? (
+                  <TextWithLinks
+                    text={t("checkout.confirmation.emailSent", linkSlots(["email"]))}
+                    links={{ email: <strong>{email}</strong> }}
+                  />
+                ) : receipt === "none" ? (
+                  t("checkout.confirmation.receiptNotEmailed")
+                ) : (
+                  t("checkout.confirmation.inboxSent")
+                )}
+              </>
+            ) : state === "failed" ? (
+              t("checkout.confirmation.failedIntro")
+            ) : (
+              t("checkout.confirmation.notConfirmedIntro")
+            )}
+          </p>
+        )}
 
         <dl className={ocMeta}>
           {order.orderNumber ? (
@@ -278,13 +299,19 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
         </dl>
 
         <div className={ocActions}>
-          {state === "success" ? (
+          {ended || state === "success" ? (
             <>
               <LocaleLink className={checkoutCta} href="/products">
                 <span>{t("track.continueShopping")}</span>
                 <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
-              {trackHref ? (
+              {ended ? (
+                orderHref ? (
+                  <LocaleLink className={checkoutCtaGhost} href={orderHref}>
+                    <span>{t("track.viewFullOrder")}</span>
+                  </LocaleLink>
+                ) : null
+              ) : trackHref ? (
                 <LocaleLink className={checkoutCtaGhost} href={trackHref}>
                   <span>{t("track.trackOrder")}</span>
                 </LocaleLink>
