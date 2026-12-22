@@ -36,7 +36,7 @@ export default async function OurStoryPage() {
       <>
         <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: page.title, path: "/our-story" })} />
         {story && design2 ? (
-          <D2StoryPage t={await getTranslator(locale)} sections={design2} title={page.title} story={story} />
+          <D2StoryPage t={await getTranslator(locale)} sections={design2} title={page.title} />
         ) : story ? (
           <StoryPageView title={page.title} content={story} />
         ) : (

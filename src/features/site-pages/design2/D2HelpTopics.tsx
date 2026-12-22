@@ -13,7 +13,10 @@ export type D2HelpTopic = {
 };
 
 /** The market's WhatsApp link with the topic's first message (https links only). */
-export function whatsappWithText(whatsappUrl: string | null, message: string | null): string | null {
+export function whatsappWithText(
+  whatsappUrl: string | null,
+  message: string | null,
+): string | null {
   if (!whatsappUrl || !message) return null;
   try {
     const url = new URL(whatsappUrl);
@@ -49,8 +52,14 @@ export function D2HelpTopics({
   return (
     <section className="d2-gutter">
       <div className="relative -mt-7 flex flex-col gap-6 d2-card px-5 py-6 md:-mt-14 md:p-8">
-        <h2 className="text-title-sm leading-6.5 font-medium md:text-title md:leading-7">{heading}</h2>
-        <div aria-label={topicsLabel} className="flex flex-wrap gap-2.5" role="group">
+        <h2 className="text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
+          {heading}
+        </h2>
+        <div
+          aria-label={topicsLabel}
+          className="flex flex-wrap gap-2.5"
+          role="group"
+        >
           {topics.map((item) => (
             <button
               key={item.id}
@@ -65,7 +74,9 @@ export function D2HelpTopics({
         </div>
         <div aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4.5 border-t border-d2-line pt-6">
-            <p className="flex-[1_1_340px] text-title-sm leading-7">{topic.text}</p>
+            <p className="flex-[1_1_340px] text-title-sm leading-7">
+              {topic.text}
+            </p>
             <div className="flex flex-wrap gap-3">
               {topic.href ? (
                 <CmsCtaLink href={topic.href} className="d2-btn d2-btn-primary">
@@ -73,7 +84,12 @@ export function D2HelpTopics({
                 </CmsCtaLink>
               ) : null}
               {chat ? (
-                <a className="d2-btn d2-btn-outline" href={chat} target="_blank" rel="noopener noreferrer">
+                <a
+                  className="d2-btn d2-btn-outline"
+                  href={chat}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
                   {askOnWhatsApp}
                 </a>
               ) : null}

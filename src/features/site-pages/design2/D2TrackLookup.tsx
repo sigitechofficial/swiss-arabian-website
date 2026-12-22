@@ -2,7 +2,10 @@
 
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
-import { customerOrderStatusDisplay, formatOrderDate } from "@/features/orders/utils/orderStatus";
+import {
+  customerOrderStatusDisplay,
+  formatOrderDate,
+} from "@/features/orders/utils/orderStatus";
 import { useTrackLookup } from "@/features/tracking/hooks/useOrderTrackingLookup";
 import { useTrackRecentOrders } from "@/features/tracking/hooks/useTrackRecentOrders";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -20,23 +23,44 @@ const label = "flex flex-col gap-1.5 text-body-sm leading-5.5 font-medium";
  * the photo banner.
  */
 export function D2TrackLookup() {
-  const { isAuthenticated, orderNumber, setOrderNumber, contact, setContact, error: errorKind, submit } = useTrackLookup();
+  const {
+    isAuthenticated,
+    orderNumber,
+    setOrderNumber,
+    contact,
+    setContact,
+    error: errorKind,
+    submit,
+  } = useTrackLookup();
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
   const recent = useTrackRecentOrders();
   const error =
-    errorKind === "orderNumber" ? t("track.errOrderNumber") : errorKind === "contact" ? t("track.errContact") : null;
+    errorKind === "orderNumber"
+      ? t("track.errOrderNumber")
+      : errorKind === "contact"
+        ? t("track.errContact")
+        : null;
 
   return (
     <section className="d2-gutter">
       <div className="relative -mt-7 flex flex-col gap-6 d2-card px-5 py-6 md:-mt-14 md:p-8">
         {recent.orders.length ? (
-          <div aria-labelledby="d2-track-recent" className="flex flex-col gap-2 border-b border-d2-line pb-5">
-            <h2 id="d2-track-recent" className="text-title-sm leading-6.5 font-medium">
+          <div
+            aria-labelledby="d2-track-recent"
+            className="flex flex-col gap-2 border-b border-d2-line pb-5"
+          >
+            <h2
+              id="d2-track-recent"
+              className="text-title-sm leading-6.5 font-medium"
+            >
               {t("track.recentOrders")}
             </h2>
-            <ul className="m-0 list-none divide-y divide-d2-line p-0" role="list">
+            <ul
+              className="m-0 list-none divide-y divide-d2-line p-0"
+              role="list"
+            >
               {recent.orders.map((order) => (
                 <li key={order.orderId}>
                   <LocaleLink
@@ -44,10 +68,16 @@ export function D2TrackLookup() {
                     className="flex items-center justify-between gap-3 py-3 text-body text-d2-espresso no-underline hover:text-d2-copper"
                   >
                     <span>
-                      <bdi className="font-semibold">{orderDisplayNumber(order)}</bdi>
+                      <bdi className="font-semibold">
+                        {orderDisplayNumber(order)}
+                      </bdi>
                       <span className="block text-label text-d2-cocoa">
-                        {formatOrderDate(order.createdAt, { locale, timeZone })} ·{" "}
-                        {customerOrderStatusDisplay(order.customerState, t).label}
+                        {formatOrderDate(order.createdAt, { locale, timeZone })}{" "}
+                        ·{" "}
+                        {
+                          customerOrderStatusDisplay(order.customerState, t)
+                            .label
+                        }
                       </span>
                     </span>
                     <span aria-hidden="true" className="text-d2-copper">
@@ -60,9 +90,16 @@ export function D2TrackLookup() {
           </div>
         ) : null}
 
-        <form className="flex flex-wrap items-end gap-x-6 gap-y-5" onSubmit={submit} noValidate>
+        <form
+          className="flex flex-wrap items-end gap-x-6 gap-y-5"
+          onSubmit={submit}
+          noValidate
+        >
           {error ? (
-            <p className="w-full text-body text-[var(--field-invalid)]" role="alert">
+            <p
+              className="w-full text-body text-[var(--field-invalid)]"
+              role="alert"
+            >
               {error}
             </p>
           ) : null}
@@ -85,7 +122,11 @@ export function D2TrackLookup() {
             <label className={label}>
               <span>
                 {t("track.contact")}
-                {isAuthenticated ? <span className="ms-1 font-normal text-d2-cocoa">{t("track.contactOwnHint")}</span> : null}
+                {isAuthenticated ? (
+                  <span className="ms-1 font-normal text-d2-cocoa">
+                    {t("track.contactOwnHint")}
+                  </span>
+                ) : null}
               </span>
               <input
                 className={field}
@@ -109,12 +150,18 @@ export function D2TrackLookup() {
         <p className="text-body-lg leading-6.75 text-d2-cocoa [&_a]:text-d2-copper [&_a]:underline [&_a]:underline-offset-2">
           {isAuthenticated ? (
             <>
-              {t("track.allOrdersIn")} <LocaleLink href="/account/orders">{t("account.tab.orders")}</LocaleLink>
+              {t("track.allOrdersIn")}{" "}
+              <LocaleLink href="/account/orders">
+                {t("account.tab.orders")}
+              </LocaleLink>
               {t("orders.guestEnd")}
             </>
           ) : (
             <>
-              {t("track.haveAccount")} <LocaleLink href="/login?returnTo=%2Faccount%2Forders">{t("track.signIn")}</LocaleLink>{" "}
+              {t("track.haveAccount")}{" "}
+              <LocaleLink href="/login?returnTo=%2Faccount%2Forders">
+                {t("track.signIn")}
+              </LocaleLink>{" "}
               {t("track.toSeeAllOrders")}
             </>
           )}

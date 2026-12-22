@@ -32,6 +32,7 @@ const schemas = {
     heading: optionalText,
     intro: optionalText,
     columns: z.union([z.literal(1), z.literal(2), z.literal(3)]).catch(2),
+    layout: z.enum(["cards", "list"]).catch("cards"),
     items: z
       .array(z.object({ ...item, title: text, body: text, mark: z.enum(["plain", "yes", "no"]).catch("plain") }))
       .min(1),
@@ -52,8 +53,28 @@ const schemas = {
     body: optionalText,
     ctaLabel: text,
     link,
+    secondaryCtaLabel: optionalText,
+    secondaryLink: link.nullish(),
+    style: z.enum(["band", "card"]).catch("band"),
     image: optionalText,
     imageAlt: optionalText,
+  }),
+  PICTURE_PAIR: z.object({
+    heading: text,
+    body: optionalText,
+    items: z
+      .array(z.object({ ...item, image: text, imageAlt: optionalText, eyebrow: optionalText, caption: text }))
+      .min(2),
+  }),
+  IMAGE_WITH_TEXT: z.object({
+    image: text,
+    altText: optionalText,
+    eyebrow: optionalText,
+    heading: text,
+    body: optionalText,
+    imagePosition: z.enum(["left", "right"]).catch("left"),
+    ctaLabel: optionalText,
+    link: link.nullish(),
   }),
   HELP_TOPICS: z.object({
     heading: text,

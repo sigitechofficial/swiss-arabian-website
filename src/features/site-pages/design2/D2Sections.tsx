@@ -168,11 +168,143 @@ function FactCards({
   );
 }
 
+function InfoList({
+  config,
+}: {
+  config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
+}) {
+  return (
+    <section className="d2-gutter py-16 md:py-24">
+      <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5 md:sticky md:top-8">
+          {config.eyebrow ? (
+            <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
+          ) : null}
+          {config.heading ? (
+            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+              {config.heading}
+            </h2>
+          ) : null}
+          {config.intro ? (
+            <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              {config.intro}
+            </p>
+          ) : null}
+        </div>
+        <ul className="m-0 min-w-0 flex-[2_1_560px] list-none border-b border-d2-line p-0">
+          {config.items.map((row) => (
+            <li
+              key={row.id}
+              className="flex flex-wrap gap-x-8 gap-y-1.5 border-t border-d2-line py-7"
+            >
+              <h3 className="flex-[1_1_220px] text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
+                {row.title}
+              </h3>
+              <p className="min-w-0 flex-[1.7_1_340px] text-body-lg leading-6.75 text-d2-cocoa">
+                <Lines text={row.body} />
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function PicturePair({
+  config,
+}: {
+  config: Extract<D2Section, { type: "PICTURE_PAIR" }>["config"];
+}) {
+  return (
+    <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+      <div className="flex flex-col gap-12">
+        <div className="flex flex-wrap gap-x-18 gap-y-5">
+          <h2 className="flex-[1_1_380px] text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+            {config.heading}
+          </h2>
+          {config.body ? (
+            <p className="flex-[1.3_1_460px] text-body-lg leading-6.75 text-d2-cocoa">
+              <Lines text={config.body} />
+            </p>
+          ) : null}
+        </div>
+        <div className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2">
+          {config.items.map((picture) => (
+            <figure key={picture.id} className="m-0 flex flex-col gap-5">
+              <SizedImage
+                src={picture.image}
+                alt={picture.imageAlt ?? ""}
+                width={720}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="aspect-16/10 w-full rounded-2xl object-cover"
+              />
+              <figcaption className="flex flex-col gap-1">
+                {picture.eyebrow ? (
+                  <span className="d2-eyebrow text-d2-copper">
+                    {picture.eyebrow}
+                  </span>
+                ) : null}
+                <span className="text-title leading-7 font-medium">
+                  {picture.caption}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ImageWithText({
+  config,
+}: {
+  config: Extract<D2Section, { type: "IMAGE_WITH_TEXT" }>["config"];
+}) {
+  const href = d2Href(config.link);
+  return (
+    <section className="d2-gutter py-16 md:py-24">
+      <div className="flex flex-wrap items-center gap-x-18 gap-y-10">
+        <SizedImage
+          src={config.image}
+          alt={config.altText ?? ""}
+          width={720}
+          sizes="(min-width: 1024px) 45vw, 100vw"
+          className={`aspect-4/3 min-w-0 flex-[1_1_420px] rounded-2xl object-cover ${config.imagePosition === "right" ? "md:order-2" : ""}`}
+        />
+        <div className="flex min-w-0 flex-[1.1_1_460px] flex-col gap-3.5">
+          {config.eyebrow ? (
+            <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
+          ) : null}
+          <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+            {config.heading}
+          </h2>
+          {config.body ? (
+            <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              <Lines text={config.body} />
+            </p>
+          ) : null}
+          {href && config.ctaLabel ? (
+            <CmsCtaLink
+              href={href}
+              className="d2-btn d2-btn-outline mt-2 self-start"
+            >
+              {config.ctaLabel}
+            </CmsCtaLink>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 function InfoCards({
   config,
 }: {
   config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
 }) {
+  if (config.layout === "list") return <InfoList config={config} />;
   const columns =
     config.columns === 3
       ? "md:grid-cols-2 lg:grid-cols-3"
@@ -301,6 +433,49 @@ function CtaBand({
   config: Extract<D2Section, { type: "CTA_BAND" }>["config"];
 }) {
   const href = d2Href(config.link);
+  const secondHref = d2Href(config.secondaryLink);
+  if (config.style === "card") {
+    return (
+      <section className="d2-gutter py-16 md:py-24">
+        <div className="flex flex-wrap overflow-hidden d2-card">
+          {config.image ? (
+            <SizedImage
+              src={config.image}
+              alt={config.imageAlt ?? ""}
+              width={720}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="min-h-75 w-full min-w-0 flex-[1.2_1_420px] object-cover"
+            />
+          ) : null}
+          <div className="flex min-w-0 flex-[1_1_380px] flex-col justify-center gap-4 px-8 py-12">
+            {config.eyebrow ? (
+              <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
+            ) : null}
+            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+              {config.heading}
+            </h2>
+            {config.body ? (
+              <p className="text-body-lg leading-6.75 text-d2-cocoa">
+                <Lines text={config.body} />
+              </p>
+            ) : null}
+            <div className="mt-2 flex flex-wrap gap-3">
+              {href ? (
+                <CmsCtaLink href={href} className="d2-btn d2-btn-primary">
+                  {config.ctaLabel}
+                </CmsCtaLink>
+              ) : null}
+              {secondHref && config.secondaryCtaLabel ? (
+                <CmsCtaLink href={secondHref} className="d2-btn d2-btn-outline">
+                  {config.secondaryCtaLabel}
+                </CmsCtaLink>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="relative overflow-hidden bg-d2-copper text-white">
       <div
@@ -398,6 +573,10 @@ export function D2SectionList({
             );
           case "TEXT_BLOCK":
             return <TextBlock key={section.id} config={section.config} />;
+          case "PICTURE_PAIR":
+            return <PicturePair key={section.id} config={section.config} />;
+          case "IMAGE_WITH_TEXT":
+            return <ImageWithText key={section.id} config={section.config} />;
         }
       })}
     </>
