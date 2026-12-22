@@ -22,7 +22,7 @@ export function d2Href(link: D2Link | null | undefined): string | null {
   return resolveCmsLink(link as CmsLink | null | undefined);
 }
 
-function ArrowIcon() {
+export function ArrowIcon() {
   return (
     <svg
       aria-hidden="true"
@@ -155,7 +155,7 @@ function FactCards({
         <ul className={`${config.heading ? "mt-8" : ""} grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none`}>
           {config.items.map((fact) => (
             <li key={fact.id} className="flex flex-col gap-2 border-t border-d2-line pt-5">
-              <p className="text-d2-figure leading-12 font-light text-d2-copper md:text-d2-numeral md:leading-none">{fact.figure}</p>
+              <p className="text-d2-figure leading-12 font-light whitespace-nowrap text-d2-copper">{fact.figure}</p>
               <p className="text-body-lg leading-6.75 text-d2-cocoa">{fact.label}</p>
               {fact.text ? <p className="text-body leading-6 text-d2-cocoa">{fact.text}</p> : null}
             </li>
@@ -406,7 +406,7 @@ function Steps({
   config: Extract<D2Section, { type: "STEPS" }>["config"];
 }) {
   return (
-    <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+    <section className="d2-gutter py-16 md:py-24">
       <SectionHeading
         eyebrow={config.eyebrow}
         heading={config.heading}
@@ -416,7 +416,7 @@ function Steps({
         {config.items.map((step, index) => (
           <li
             key={step.id}
-            className="flex flex-col gap-2 border-t border-d2-line-sand pt-6"
+            className="flex flex-col gap-2 border-t border-d2-line pt-6"
           >
             <span
               aria-hidden="true"

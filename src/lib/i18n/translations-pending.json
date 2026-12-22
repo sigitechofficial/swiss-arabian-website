@@ -89,7 +89,10 @@
       "designPages.courierNumber",
       "designPages.trackParcel",
       "designPages.courierOpens",
-      "designPages.courierUseOurTracking"
+      "designPages.courierUseOurTracking",
+      "designPages.faqSearch",
+      "designPages.findStoreNote",
+      "designPages.courierPlaceholder"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY"
@@ -195,7 +198,10 @@
       "designPages.courierNumber",
       "designPages.trackParcel",
       "designPages.courierOpens",
-      "designPages.courierUseOurTracking"
+      "designPages.courierUseOurTracking",
+      "designPages.faqSearch",
+      "designPages.findStoreNote",
+      "designPages.courierPlaceholder"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",

@@ -54,7 +54,7 @@ export function D2CourierLookup({ couriers }: { couriers: D2Courier[] }) {
                 ))}
               </div>
             ) : null}
-            <label htmlFor={inputId} className="text-label font-medium">
+            <label htmlFor={inputId} className="text-body font-medium">
               {t("designPages.courierNumber")}
             </label>
             <div className="flex flex-col gap-3 sm:flex-row">
@@ -63,6 +63,7 @@ export function D2CourierLookup({ couriers }: { couriers: D2Courier[] }) {
                 value={number}
                 onChange={(event) => setNumber(event.target.value)}
                 autoComplete="off"
+                placeholder={t("designPages.courierPlaceholder")}
                 dir="ltr"
                 required
                 className="min-h-12 flex-1 rounded-md border border-d2-line-strong bg-white px-4 text-body text-d2-espresso"
@@ -71,7 +72,7 @@ export function D2CourierLookup({ couriers }: { couriers: D2Courier[] }) {
                 {t("designPages.trackParcel")}
               </button>
             </div>
-            <p className="text-label text-d2-cocoa">{t("designPages.courierOpens", { courier: courier.name })}</p>
+            <p className="text-body text-d2-cocoa">{t("designPages.courierOpens", { courier: courier.name })}</p>
           </form>
         ) : (
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

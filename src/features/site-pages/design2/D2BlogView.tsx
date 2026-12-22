@@ -63,7 +63,7 @@ export function D2BlogView({
           >
             <div className="flex max-w-180 flex-col gap-2">
               <p className="d2-eyebrow text-d2-copper">{t("designPages.latestArticle", { date: meta(featured) })}</p>
-              <h2 className="text-display-sm leading-8 font-normal text-balance">
+              <h2 className="text-title-lg leading-8 font-normal text-balance md:text-display-sm md:leading-9">
                 <LocaleLink href={`/blog/${featured.slug}`} className="hover:text-d2-copper">
                   {featured.title}
                 </LocaleLink>
@@ -134,7 +134,7 @@ export function D2BlogView({
                 <h3 className="text-title-lg leading-8 font-normal">{tile.config.heading}</h3>
                 {tile.config.body ? <p className="text-body leading-6 text-d2-on-dark">{tile.config.body}</p> : null}
                 {tileHref ? (
-                  <CmsCtaLink href={tileHref} className="d2-btn mt-2 self-start border-d2-gold-light bg-d2-gold-light text-d2-espresso">
+                  <CmsCtaLink href={tileHref} className="mt-2 inline-flex min-h-10 items-center self-start rounded-full bg-d2-gold-light px-5 text-body font-medium text-d2-espresso hover:bg-d2-ivory">
                     {tile.config.ctaLabel}
                   </CmsCtaLink>
                 ) : null}

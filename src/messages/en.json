@@ -3764,5 +3764,8 @@
   "designPages.courierNumber": "Courier tracking number",
   "designPages.trackParcel": "Track parcel",
   "designPages.courierOpens": "Results open on the {courier} website.",
-  "designPages.courierUseOurTracking": "Follow your parcel with your order number on our own order tracking."
+  "designPages.courierUseOurTracking": "Follow your parcel with your order number on our own order tracking.",
+  "designPages.faqSearch": "Search a word",
+  "designPages.findStoreNote": "Get advice from our team in our stores",
+  "designPages.courierPlaceholder": "Your tracking number"
 }

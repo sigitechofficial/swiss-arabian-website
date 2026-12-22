@@ -7,6 +7,7 @@ import type { SupportContact } from "@/features/support/api/supportContact.servi
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { readableTitle } from "./readableTitle";
+import { ArrowIcon } from "./D2Sections";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 /**
@@ -40,7 +41,7 @@ export function D2FaqView({
     contact?.emailUrl && contact.email
       ? { key: "email", title: t("designPages.sendEmail"), note: contact.email, href: contact.emailUrl, external: false }
       : null,
-    storeHref ? { key: "store", title: t("designPages.findStore"), note: null, href: storeHref, external: false } : null,
+    storeHref ? { key: "store", title: t("designPages.findStore"), note: t("designPages.findStoreNote"), href: storeHref, external: false } : null,
     { key: "contact", title: t("contact"), note: t("support.intro"), href: "/contact", external: false },
   ].filter((link): link is NonNullable<typeof link> => Boolean(link));
   const [query, setQuery] = useState("");
@@ -81,7 +82,7 @@ export function D2FaqView({
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder={t("faq.search.placeholder")}
+              placeholder={t("designPages.faqSearch")}
               className="h-14 w-full rounded-full border border-d2-line-strong bg-white ps-13 pe-4 text-body-lg text-d2-espresso placeholder:text-d2-placeholder"
             />
           </label>
@@ -203,9 +204,7 @@ export function D2FaqView({
                     <span className="text-title leading-7 font-medium">{link.title}</span>
                     {link.note ? <span className="text-d2-cocoa">{link.note}</span> : null}
                   </span>
-                  <span aria-hidden="true" className="text-d2-copper rtl:-scale-x-100">
-                    →
-                  </span>
+                  <ArrowIcon />
                 </>
               );
               // Customer care links (WhatsApp, mail) as entered; site pages in the shopper's language.

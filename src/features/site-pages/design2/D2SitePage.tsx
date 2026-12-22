@@ -24,7 +24,7 @@ export function D2LeadCard({ config, primaryHref }: { config: CtaConfig; primary
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">
           {href ? (
-            <CmsCtaLink href={href} className="d2-btn d2-btn-primary">
+            <CmsCtaLink href={href} className="d2-btn d2-btn-primary whitespace-nowrap">
               {config.ctaLabel}
             </CmsCtaLink>
           ) : null}
