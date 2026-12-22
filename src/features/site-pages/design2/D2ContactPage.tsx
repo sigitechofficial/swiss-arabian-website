@@ -1,22 +1,47 @@
 import type { SupportContact } from "@/features/support/api/supportContact.service";
+import { contactSections } from "@/features/support/utils/contactSections";
+import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
 import type { Translator } from "@/lib/i18n/messages";
 import { D2Hero, D2SectionList } from "./D2Sections";
 import type { D2Section } from "./sitePageSections";
 
 /**
- * Contact us, Design 2: the photo header, the page's sections (help topics, quick links …) and the
- * market's customer-care channels (Markets → customer care: WhatsApp, email, phone, address, hours),
- * never typed into the page. Drawn only when the page has a published header (see `hasD2Hero`).
+ * Contact us, Design 2: the photo banner, the page's sections (help topics, quick links …), the
+ * market's customer-care channels (Markets → customer care: WhatsApp, email, phone, address, hours)
+ * and the market's own contact text (Pages & policies), as Design 1 shows them: Design 2 changes
+ * the layout, never what the page says. Drawn only when the page has a published banner.
  */
+
+/** The market's contact text as Design 2 cards: a section is a card, a row of blocks a row of cards. */
+const d2ContactBody = [
+  "site-page-body",
+  "[&>div]:m-0! [&>div+div]:mt-5!",
+  "[&>div:not(:has(>div))]:rounded-2xl [&>div:not(:has(>div))]:border [&>div:not(:has(>div))]:border-d2-line [&>div:not(:has(>div))]:bg-white",
+  "[&>div:not(:has(>div))]:p-6 md:[&>div:not(:has(>div))]:p-8",
+  "[&>div:has(>div)]:grid [&>div:has(>div)]:gap-5 sm:[&>div:has(>div)]:grid-cols-2",
+  "[&>div>div]:rounded-2xl [&>div>div]:border [&>div>div]:border-d2-line [&>div>div]:bg-white",
+  "[&>div>div]:p-6 [&>div>div>*+*]:mt-1.5!",
+  "[&>div>div_img]:size-12! [&>div>div_img]:rounded-none! [&>div>div_img]:object-contain",
+  "[&_div>h2:first-child]:mt-0! [&_div>h3:first-child]:mt-0!",
+  "[&_h2]:text-caption! [&_h2]:font-semibold! [&_h2]:tracking-[0.16em]! [&_h2]:uppercase! [&_h2]:text-d2-copper!",
+  "[&_h3]:text-caption! [&_h3]:font-semibold! [&_h3]:tracking-[0.16em]! [&_h3]:uppercase! [&_h3]:text-d2-copper!",
+  "[&_p]:text-body-lg! [&_p]:leading-6.75! [&_p]:text-d2-cocoa!",
+  "[&_a]:text-d2-copper! [&_a]:underline! [&_a]:underline-offset-2!",
+].join(" ");
 export function D2ContactPage({
   t,
   sections,
   contact,
+  bodyHtml,
 }: {
   t: Translator;
   sections: D2Section[];
   contact: SupportContact | null;
+  /** The market's contact page text (Pages & policies), or nothing. */
+  bodyHtml?: string | null;
 }) {
+  const clean = sanitizePageHtml(bodyHtml, { demoteH1: true });
+  const body = clean ? contactSections(clean) : clean;
   const hero = sections.find((section) => section.type === "PAGE_HERO");
   if (!hero) return null;
   const [helpTopics, rest] = [
@@ -68,6 +93,11 @@ export function D2ContactPage({
               <p className="text-body-lg leading-6.75 whitespace-pre-line text-d2-cocoa">{contact.address}</p>
             </div>
           ) : null}
+        </section>
+      ) : null}
+      {body ? (
+        <section className="d2-gutter pb-16 md:pb-24">
+          <div className={d2ContactBody} dangerouslySetInnerHTML={{ __html: body }} />
         </section>
       ) : null}
       <D2SectionList sections={rest} t={t} whatsappUrl={contact?.whatsappUrl ?? null} />

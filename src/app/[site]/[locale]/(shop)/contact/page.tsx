@@ -50,7 +50,7 @@ export default async function ContactPage() {
     <>
       <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: t("contact"), path: "/contact" })} />
       {design2 ? (
-        <D2ContactPage t={t} sections={design2} contact={contact} />
+        <D2ContactPage t={t} sections={design2} contact={contact} bodyHtml={page?.bodyHtml} />
       ) : (
         <ContactPageView t={t} contact={contact} bodyHtml={page?.bodyHtml} />
       )}
