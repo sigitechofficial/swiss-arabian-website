@@ -7,7 +7,7 @@ import { loadMessages } from "@/lib/i18n/messages";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ar/account" }));
 // next/font runs only in the Next compiler.
-vi.mock("../../fonts", () => ({ sapilFontFamilies: {}, sapilFontVariables: "" }));
+vi.mock("../../fonts", () => ({ sapilFontFamilies: {} }));
 
 import { SapilPageLoading } from "./SapilPageLoading";
 import { SapilFeaturePlaceholder } from "./SapilPlaceholders";
