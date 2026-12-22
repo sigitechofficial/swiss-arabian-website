@@ -32,6 +32,7 @@ const full = {
   onsiteMessages: true,
   firstPartyTracking: false,
   consentRequired: false,
+  pageDesigns: { contact: 2, "policy.refund": 2 },
 };
 
 describe("parseSiteIntegrations (backend answer → what the page may load)", () => {
@@ -54,6 +55,14 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
     expect(parseSiteIntegrations(older).consentRequired).toBe(true);
     expect(parseSiteIntegrations({ ...full, consentRequired: "no" }).consentRequired).toBe(true);
     expect(SITE_INTEGRATIONS_OFF.consentRequired).toBe(true);
+  });
+
+  it("page designs: an older backend or a malformed answer means Design 1 everywhere", () => {
+    const { pageDesigns: _p, ...older } = full;
+    expect(parseSiteIntegrations(older).pageDesigns).toEqual({});
+    expect(parseSiteIntegrations({ ...full, pageDesigns: { "Bad Key": 2 } }).pageDesigns).toEqual({});
+    expect(parseSiteIntegrations({ ...full, pageDesigns: { contact: "2" } }).pageDesigns).toEqual({});
+    expect(SITE_INTEGRATIONS_OFF.pageDesigns).toEqual({});
   });
 
   it("drops each malformed integration on its own, never rendering a bad value into a tag", () => {
@@ -137,7 +146,7 @@ describe("loadSiteIntegrations", () => {
     const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/storefront\/site\/integrations\?market=KSA$/);
     const call = cacheCalls[cacheCalls.length - 1];
-    expect(call.keys).toEqual(["site-integrations", "v3", "swissarabian.com", "KSA"]);
+    expect(call.keys).toEqual(["site-integrations", "v4", "swissarabian.com", "KSA"]);
     expect(call.options.tags).toEqual([siteIntegrationsTag("swissarabian.com")]);
   });
 

@@ -66,6 +66,11 @@ export type SiteIntegrations = {
    * nothing optional runs before a choice. Fail-safe: unknown = required.
    */
   consentRequired: boolean;
+  /**
+   * Pages that show a design other than Design 1 (admin Website → Page designs), for this address's
+   * market. A page not listed, or listed with a design this build does not carry, shows Design 1.
+   */
+  pageDesigns: Record<string, number>;
 };
 
 /** Everything off: no answer from the backend never means "use some default". */
@@ -98,6 +103,7 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   onsiteMessages: false,
   firstPartyTracking: false,
   consentRequired: true,
+  pageDesigns: {},
 };
 
 /**

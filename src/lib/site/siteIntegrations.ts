@@ -81,6 +81,9 @@ const responseSchema = z.object({
   onsiteMessages: z.boolean(),
   firstPartyTracking: z.boolean(),
   consentRequired: z.boolean(),
+  pageDesigns: z
+    .record(z.string().regex(/^[a-z][a-z0-9.-]{0,63}$/), z.number().int().min(1).max(99))
+    .refine((value) => Object.keys(value).length <= 100),
 });
 
 /**
@@ -124,6 +127,8 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
     firstPartyTracking: pick(shape.firstPartyTracking, data.firstPartyTracking, false),
     // Fail-safe the other way: missing (older backend) = consent required, as before.
     consentRequired: pick(shape.consentRequired, data.consentRequired, true),
+    // Missing or malformed (older backend): every page shows Design 1.
+    pageDesigns: pick(shape.pageDesigns, data.pageDesigns, {}),
   };
 }
 
@@ -163,9 +168,9 @@ export async function loadSiteIntegrations(
   try {
     return await unstable_cache(
       () => fetchSiteIntegrations(host, market),
-      // "v3": the answer gained paymentBadgeNames (UAE-G1230; "v2": paymentBadges); a kept answer
-      // without it is never read as the new shape.
-      ["site-integrations", "v3", host, market ?? ""],
+      // "v4": the answer gained pageDesigns ("v3": paymentBadgeNames, UAE-G1230; "v2":
+      // paymentBadges); a kept answer without it is never read as the new shape.
+      ["site-integrations", "v4", host, market ?? ""],
       {
         revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
         tags: [siteIntegrationsTag(host)],
