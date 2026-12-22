@@ -1976,6 +1976,7 @@
   "checkout.orderChanged.repriced": "{name}: تغيّر السعر من {from} إلى {to}.",
   "checkout.orderChanged.offerEnded": "لم يعد العرض «{offer}» مطبّقًا.",
   "checkout.orderChanged.offerAdded": "أصبح العرض «{offer}» مطبّقًا.",
+  "checkout.orderChanged.giftCardRemoved": "لم يعد بالإمكان استخدام بطاقة الهدايا {code}، وتمت إزالتها من طلبك.",
   "checkout.orderChanged.total": "إجمالي الطلب",
   "checkout.orderChanged.amountPayable": "المبلغ المستحق الآن",
   "checkout.orderChanged.nothingOrderable": "لا يمكن طلب أي من المنتجات في حقيبتك حاليًا.",

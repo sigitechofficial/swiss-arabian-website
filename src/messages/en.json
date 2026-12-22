@@ -1896,6 +1896,7 @@
   "checkout.orderChanged.repriced": "{name}: price changed from {from} to {to}.",
   "checkout.orderChanged.offerEnded": "The offer “{offer}” no longer applies.",
   "checkout.orderChanged.offerAdded": "The offer “{offer}” now applies.",
+  "checkout.orderChanged.giftCardRemoved": "Gift card {code} can no longer be used and was removed from your order.",
   "checkout.orderChanged.total": "Order total",
   "checkout.orderChanged.amountPayable": "To pay now",
   "checkout.orderChanged.nothingOrderable": "None of the items in your bag can be ordered right now.",

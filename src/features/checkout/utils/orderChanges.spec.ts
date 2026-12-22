@@ -113,3 +113,31 @@ describe("describeOrderChanges (QA-048)", () => {
     expect(describeOrderChanges(before, after, names).delivery).toBeNull();
   });
 });
+
+describe("a gift card that stops working during checkout (BUG-019)", () => {
+  const withCards = (codes: string[], payable: string): Q => {
+    const base = quote([{ sku: "SOUD", price: "110" }], "126", [], payable);
+    return {
+      ...base,
+      promotions: {
+        applied: [],
+        giftCards: codes.map((maskedCode) => ({ usageId: `u-${maskedCode}`, maskedCode, applied: "100.00" })),
+      } as unknown as Q["promotions"],
+    };
+  };
+
+  it("names the card that left the order", () => {
+    const changes = describeOrderChanges(withCards(["••••1234"], "26"), withCards([], "126"), names);
+    expect(changes.giftCardsRemoved).toEqual(["••••1234"]);
+    expect(changes.offersEnded).toEqual([]);
+  });
+
+  it("says nothing about a card that is still on the order", () => {
+    const changes = describeOrderChanges(withCards(["••••1234"], "26"), withCards(["••••1234"], "36"), names);
+    expect(changes.giftCardsRemoved).toEqual([]);
+  });
+
+  it("does not blame the card when nothing can be ordered", () => {
+    expect(describeOrderChanges(withCards(["••••1234"], "26"), null, names).giftCardsRemoved).toEqual([]);
+  });
+});

@@ -3,7 +3,7 @@ import type {
   CheckoutItemSummary,
   CheckoutSessionResponse,
 } from "../types/checkout";
-import type { PromotionApplied } from "@/features/promotions/types/promotions";
+import { visibleGiftCards, type PromotionApplied } from "@/features/promotions/types/promotions";
 
 /**
  * What changed between the checkout the shopper saw and the one the server
@@ -25,6 +25,8 @@ export type OrderChanges = {
   /** Offers that no longer apply / now apply (labels as the shopper sees them). */
   offersEnded: string[];
   offersAdded: string[];
+  /** Gift cards no longer on the order (cancelled, paused, expired): their masked codes (BUG-019). */
+  giftCardsRemoved: string[];
   total: { from: number; to: number };
   /** Amount left to pay after gift cards and points; null when not shown. */
   amountPayable: { from: number; to: number } | null;
@@ -53,6 +55,12 @@ function appliedOffers(quote: Quote | null): string[] {
     .filter((offer) => offer.kind !== "GIFT_CARD")
     .map(offerLabel)
     .filter(Boolean);
+}
+
+function giftCardCodes(quote: Quote): string[] {
+  return visibleGiftCards(quote.promotions ?? quote.promotionSnapshot)
+    .map((card) => card.maskedCode)
+    .filter((code): code is string => Boolean(code));
 }
 
 function bySku(items: CheckoutItemSummary[] | null | undefined) {
@@ -101,6 +109,7 @@ export function describeOrderChanges(
   }
   const offersBefore = appliedOffers(before);
   const offersAfter = appliedOffers(after);
+  const giftCardsAfter = after ? giftCardCodes(after) : null;
   const payableFrom = before.totalsEstimate?.amountPayable;
   const payableTo = after?.totalsEstimate?.amountPayable;
   const totalFrom = money(before.totalsEstimate?.total);
@@ -115,6 +124,10 @@ export function describeOrderChanges(
     delivery: after && shippingFrom !== shippingTo ? { from: shippingFrom, to: shippingTo } : null,
     offersEnded: offersBefore.filter((label) => !offersAfter.includes(label)),
     offersAdded: offersAfter.filter((label) => !offersBefore.includes(label)),
+    // No re-quoted checkout: the card is not what stopped the order, so nothing is said about it.
+    giftCardsRemoved: giftCardsAfter
+      ? giftCardCodes(before).filter((code) => !giftCardsAfter.includes(code))
+      : [],
     total: { from: totalFrom, to: totalTo },
     amountPayable:
       payableFrom != null && payableTo != null && money(payableTo) !== totalTo
