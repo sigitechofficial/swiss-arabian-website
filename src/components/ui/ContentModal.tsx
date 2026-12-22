@@ -10,11 +10,12 @@ import {
 import { useSheetEntered } from "./BottomSheet";
 import { ModalDialog } from "./ModalDialog";
 
-export type ContentModalSize = "sm" | "md" | "lg" | "xl" | "full";
+export type ContentModalSize = "sm" | "md" | "ml" | "lg" | "xl" | "full";
 
 const WIDTH: Record<ContentModalSize, string> = {
   sm: "min-[600px]:w-[min(420px,calc(100vw-48px))]",
   md: "min-[600px]:w-[min(560px,calc(100vw-48px))]",
+  ml: "min-[600px]:w-[min(760px,calc(100vw-48px))]",
   lg: "min-[600px]:w-[min(960px,calc(100vw-48px))]",
   xl: "min-[600px]:w-[min(1440px,calc(100vw-16px))]",
   full: "min-[600px]:w-screen",

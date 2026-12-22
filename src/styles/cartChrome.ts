@@ -400,7 +400,7 @@ export const giftChoiceReveal =
  * button on the photo, two across on phones; more rows scroll with the sheet.
  */
 export const giftChoiceList =
-  "m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-x-5 gap-y-6 p-0 max-[599px]:grid-cols-2 max-[599px]:gap-x-3 [&_li]:relative [&_li]:min-w-0 [&_li]:animate-gift-choice-card motion-reduce:[&_li]:animate-none";
+  "m-0 grid list-none gap-x-5 gap-y-6 p-0 max-[599px]:gap-x-3 [&_li]:relative [&_li]:min-w-0 [&_li]:animate-gift-choice-card motion-reduce:[&_li]:animate-none";
 
 /**
  * The gift's tile: taller than a card grid's (owner, 2026-12-21: "the height of cards is very

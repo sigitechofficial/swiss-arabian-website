@@ -1,6 +1,6 @@
 "use client";
 
-import { ContentModal } from "@/components/ui/ContentModal";
+import { ContentModal, type ContentModalSize } from "@/components/ui/ContentModal";
 
 import { useEffect, useEffectEvent, useId, useRef, type ReactNode, type RefObject, type SyntheticEvent } from "react";
 import { CloseIcon, cx } from "./shared";
@@ -173,6 +173,8 @@ export type DialogProps = {
   label: string;
   /** 1440px sheet (search) instead of 960px */
   wide?: boolean;
+  /** Another width of the site's content modal (a window that fits its content). */
+  size?: ContentModalSize;
   closeLabel: string;
   children: ReactNode;
   className?: string;
@@ -184,13 +186,13 @@ export type DialogProps = {
  * from its brand tokens (paper, 24px corners). Pops in; close button top-end; the content draws its
  * own heading and padding.
  */
-export function Dialog({ open, onClose, label, wide, closeLabel, children, className }: DialogProps) {
+export function Dialog({ open, onClose, label, wide, size, closeLabel, children, className }: DialogProps) {
   return (
     <ContentModal
       open={open}
       onClose={onClose}
       label={label}
-      size={wide ? "xl" : "lg"}
+      size={size ?? (wide ? "xl" : "lg")}
       closeLabel={closeLabel}
       bare
       panelClassName={cx("motion-safe:animate-sapil-pop", className)}

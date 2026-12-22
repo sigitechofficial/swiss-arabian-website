@@ -11,6 +11,7 @@ import { ContentModal } from "@/components/ui/ContentModal";
 import { useGiftChoiceDialog } from "../hooks/useGiftChoiceDialog";
 import type { PromotionGiftAward } from "../types/promotions";
 import { giftErrorMessage } from "../utils/giftWithPurchase";
+import { giftGridColumns, giftWindowSize } from "../utils/giftWindow";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   cartHint,
@@ -32,7 +33,7 @@ import {
   cardPrice,
 } from "@/styles/productCard";
 import { formatMoney } from "@/lib/format/money";
-import { Check } from "lucide-react";
+import { Check, Gift } from "lucide-react";
 import { SizedImage } from "@/components/ui/SizedImage";
 
 export type GiftChoiceModalProps = {
@@ -88,7 +89,7 @@ export function GiftChoiceModal({
         </span>
       }
       subtitle={t("promotions.gift.chooseOne")}
-      size="lg"
+      size={giftWindowSize(dialog.gifts.length)}
       closeLabel={t("promotions.gift.close")}
       panelClassName={celebrate ? giftChoiceReveal : ""}
       footer={
@@ -102,7 +103,7 @@ export function GiftChoiceModal({
       </div>
       <ul
         ref={listRef}
-        className={`${giftChoiceList} ${dialog.added ? giftChoiceAddedList : ""}`}
+        className={`${giftChoiceList} ${giftGridColumns(dialog.gifts.length)} ${dialog.added ? giftChoiceAddedList : ""}`}
         aria-label={t("promotions.gift.choices")}
       >
         {dialog.gifts.map((gift, index) => (
@@ -133,7 +134,9 @@ export function GiftChoiceModal({
                   alt=""
                   className={`${cardImg} object-top! pt-4!`}
                 />
-              ) : null}
+              ) : (
+                <Gift aria-hidden="true" strokeWidth={1.25} className="absolute inset-0 m-auto size-12 text-copper opacity-50" />
+              )}
               <button
                 type="button"
                 className={`${giftChoiceSelect} ${dialog.added === gift.sku ? "disabled:opacity-100" : ""}`}
