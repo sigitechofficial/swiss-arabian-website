@@ -6,7 +6,10 @@ import type { CmsLink } from "@/features/cms/types/cmsHome.types";
 import { resolveCmsLink } from "@/features/cms/utils/resolveCmsLink";
 import type { Translator } from "@/lib/i18n/messages";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { D2DeliveryEstimator } from "./D2DeliveryEstimator";
+import type { D2EstimatorMethod } from "./estimatorMethod";
 import { D2HelpTopics } from "./D2HelpTopics";
+import { D2AfterSalesRules, D2PolicyText, type D2Rule } from "./D2PolicySections";
 import type { D2Link, D2Section } from "./sitePageSections";
 
 /**
@@ -177,6 +180,11 @@ function InfoList({
     <section className="d2-gutter py-16 md:py-24">
       <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5 md:sticky md:top-8">
+          {config.numeral ? (
+            <p aria-hidden="true" className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper">
+              {config.numeral}
+            </p>
+          ) : null}
           {config.eyebrow ? (
             <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
           ) : null}
@@ -299,12 +307,38 @@ function ImageWithText({
   );
 }
 
+/** Open columns under a top rule on the linen band ("Good to know: Before and after we ship"). */
+function InfoGrid({
+  config,
+}: {
+  config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
+}) {
+  const columns =
+    config.columns === 3 ? "md:grid-cols-2 lg:grid-cols-3" : config.columns === 2 ? "md:grid-cols-2" : "";
+  return (
+    <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+      <SectionHeading eyebrow={config.eyebrow} heading={config.heading} intro={config.intro} />
+      <ul className={`mt-10 grid grid-cols-1 gap-x-8 gap-y-10 ${columns}`}>
+        {config.items.map((card) => (
+          <li key={card.id} className="flex flex-col gap-2 border-t border-d2-line-sand pt-6">
+            <h3 className="text-title leading-7 font-medium">{card.title}</h3>
+            <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              <Lines text={card.body} />
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function InfoCards({
   config,
 }: {
   config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
 }) {
   if (config.layout === "list") return <InfoList config={config} />;
+  if (config.layout === "grid") return <InfoGrid config={config} />;
   const columns =
     config.columns === 3
       ? "md:grid-cols-2 lg:grid-cols-3"
@@ -365,7 +399,7 @@ function Steps({
           >
             <span
               aria-hidden="true"
-              className="text-d2-numeral leading-none font-extralight text-d2-copper"
+              className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper"
             >
               {String(index + 1).padStart(2, "0")}
             </span>
@@ -393,15 +427,56 @@ export function D2LinkList({
       Boolean(item.href),
     );
   if (!links.length) return null;
+  if (config.style === "dark") {
+    return (
+      <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+        <div className="flex flex-wrap items-start gap-x-18 gap-y-8">
+          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5">
+            {config.numeral ? (
+              <p aria-hidden="true" className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper">
+                {config.numeral}
+              </p>
+            ) : null}
+            {config.eyebrow ? <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p> : null}
+            {config.heading ? (
+              <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+                {config.heading}
+              </h2>
+            ) : null}
+            {config.intro ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{config.intro}</p> : null}
+          </div>
+          <div className="min-w-0 flex-[1.4_1_420px] rounded-2xl bg-d2-espresso px-6 py-4 text-white md:px-8">
+            {links.map((item) => (
+              <CmsCtaLink
+                key={item.id}
+                href={item.href}
+                className="flex items-center justify-between gap-5 border-white/15 py-4 text-white no-underline not-last:border-b hover:text-d2-gold-light"
+              >
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-title-sm leading-6.5">{item.title}</span>
+                  {item.body ? <span className="text-body text-d2-on-dark">{item.body}</span> : null}
+                </span>
+                <ArrowIcon />
+              </CmsCtaLink>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
   return (
     <section className="bg-d2-linen d2-gutter py-16 md:py-24">
       <div className="flex flex-wrap gap-x-18 gap-y-7">
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5">
+          {config.eyebrow ? (
+            <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
+          ) : null}
           {config.heading ? (
             <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
               {config.heading}
             </h2>
           ) : null}
+          {config.intro ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{config.intro}</p> : null}
         </div>
         <div className="min-w-0 flex-[2_1_540px] border-b border-d2-line-sand">
           {links.map((item) => (
@@ -525,18 +600,34 @@ function TextBlock({
 }
 
 /**
- * The page's sections after its header, in the order staff set. `whatsappUrl`: the market's
- * WhatsApp link (customer care settings), for the help topics' chat buttons.
+ * The page's sections after its header, in the order staff set. From the market's own settings:
+ * `whatsappUrl` (customer care) for the chat buttons, `rules` (After-sales, worded) for rule parts
+ * and help topics, `delivery` (Shipping) for the estimator, `policyHtml` (Pages & policies) for the
+ * policy's own text.
  */
 export function D2SectionList({
   sections,
   t,
   whatsappUrl,
+  rules = [],
+  delivery = null,
+  policyHtml = "",
+  locale = "en",
 }: {
   sections: D2Section[];
   t: Translator;
   whatsappUrl: string | null;
+  rules?: D2Rule[];
+  delivery?: { methods: D2EstimatorMethod[]; currencyCode: string | null } | null;
+  policyHtml?: string;
+  /** The page's language (letter case rules for policy titles). */
+  locale?: string;
 }) {
+  const ruleText = (keys: string[]) =>
+    keys
+      .map((key) => rules.find((rule) => rule.key === key)?.text)
+      .filter(Boolean)
+      .join(" ");
   return (
     <>
       {sections.map((section) => {
@@ -564,7 +655,10 @@ export function D2SectionList({
                 topics={section.config.items.map((topic) => ({
                   id: topic.id,
                   label: topic.label,
-                  text: topic.text,
+                  eyebrow: topic.eyebrow,
+                  title: topic.title,
+                  // Words from the market's After-sales rules when the topic names them.
+                  text: ruleText(topic.ruleKeys) || topic.text,
                   ctaLabel: topic.ctaLabel,
                   href: d2Href(topic.link),
                   whatsappMessage: topic.whatsappMessage,
@@ -577,6 +671,22 @@ export function D2SectionList({
             return <PicturePair key={section.id} config={section.config} />;
           case "IMAGE_WITH_TEXT":
             return <ImageWithText key={section.id} config={section.config} />;
+          case "AFTER_SALES_RULES":
+            return <D2AfterSalesRules key={section.id} config={section.config} rules={rules} />;
+          case "POLICY_TEXT":
+            return <D2PolicyText key={section.id} config={section.config} html={policyHtml} t={t} locale={locale} />;
+          case "DELIVERY_ESTIMATOR":
+            return delivery?.methods.length ? (
+              <D2DeliveryEstimator
+                key={section.id}
+                methods={delivery.methods}
+                currencyCode={delivery.currencyCode}
+                methodHeading={section.config.methodHeading}
+                whenHeading={section.config.whenHeading}
+                valueHeading={section.config.valueHeading}
+                resultEyebrow={section.config.resultEyebrow}
+              />
+            ) : null;
         }
       })}
     </>

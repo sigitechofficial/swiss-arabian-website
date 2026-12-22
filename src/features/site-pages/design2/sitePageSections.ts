@@ -32,7 +32,8 @@ const schemas = {
     heading: optionalText,
     intro: optionalText,
     columns: z.union([z.literal(1), z.literal(2), z.literal(3)]).catch(2),
-    layout: z.enum(["cards", "list"]).catch("cards"),
+    layout: z.enum(["cards", "list", "grid"]).catch("cards"),
+    numeral: optionalText,
     items: z
       .array(z.object({ ...item, title: text, body: text, mark: z.enum(["plain", "yes", "no"]).catch("plain") }))
       .min(1),
@@ -44,7 +45,11 @@ const schemas = {
     items: z.array(z.object({ ...item, title: text, body: optionalText })).min(2),
   }),
   LINK_CARDS: z.object({
+    eyebrow: optionalText,
     heading: optionalText,
+    intro: optionalText,
+    numeral: optionalText,
+    style: z.enum(["list", "dark"]).catch("list"),
     items: z.array(z.object({ ...item, title: text, body: optionalText, linkLabel: optionalText, link })).min(1),
   }),
   CTA_BAND: z.object({
@@ -80,11 +85,44 @@ const schemas = {
     heading: text,
     items: z
       .array(
-        z.object({ ...item, label: text, text, ctaLabel: text, link, whatsappMessage: optionalText }),
+        z.object({
+          ...item,
+          label: text,
+          eyebrow: optionalText,
+          title: optionalText,
+          text,
+          ruleKeys: z.array(z.string()).nullish().transform((value) => value ?? []),
+          ctaLabel: text,
+          link,
+          whatsappMessage: optionalText,
+        }),
       )
       .min(1),
   }),
   TEXT_BLOCK: z.object({ heading: optionalText, body: text }),
+  DELIVERY_ESTIMATOR: z.object({
+    methodHeading: text,
+    whenHeading: text,
+    valueHeading: text,
+    resultEyebrow: optionalText,
+  }),
+  POLICY_TEXT: z.object({
+    layout: z.enum(["topics", "groups", "columns", "panel"]).catch("panel"),
+    heading: optionalText,
+    numeral: optionalText,
+    from: z.number().int().positive().nullish().catch(null),
+    to: z.number().int().positive().nullish().catch(null),
+  }),
+  AFTER_SALES_RULES: z.object({
+    layout: z.enum(["rows", "checklists"]).catch("rows"),
+    numeral: optionalText,
+    eyebrow: optionalText,
+    heading: optionalText,
+    intro: optionalText,
+    items: z.array(z.object({ ...item, rule: text, title: optionalText })).min(1),
+    yesHeading: optionalText,
+    noHeading: optionalText,
+  }),
 } as const;
 
 export type D2SectionType = keyof typeof schemas;

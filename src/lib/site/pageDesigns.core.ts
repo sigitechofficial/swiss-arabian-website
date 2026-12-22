@@ -41,6 +41,7 @@ const BRAND_PAGE_DESIGNS: Readonly<Record<string, Partial<Record<PageKey, readon
     "policy.shipping": [2],
     "policy.terms": [2],
     "policy.privacy": [2],
+    faq: [2],
   },
   sapil: {},
 };

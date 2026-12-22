@@ -19,12 +19,15 @@ export function contentTokenValues(
     typeof value === "number" && Number.isFinite(value) && value > 0 ? formatDayCount(value, locale) : null;
   const standard = delivery?.standard ?? null;
   const threshold = parseMoney(standard?.freeDeliveryThreshold);
+  const fee = parseMoney(standard?.fee);
   const currency = delivery?.currencyCode ?? null;
   return {
     freeDeliveryThreshold:
       threshold != null && threshold > 0 && currency
         ? formatMoney(threshold, currency, { locale, trimWholeAmounts: true })
         : null,
+    deliveryFee:
+      fee != null && fee > 0 && currency ? formatMoney(fee, currency, { locale, trimWholeAmounts: true }) : null,
     deliveryDays: standard
       ? deliveryDaysText({ min: standard.estimatedMinDays, max: standard.estimatedMaxDays }, locale, t)
       : null,

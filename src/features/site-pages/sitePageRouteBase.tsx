@@ -26,6 +26,7 @@ import {
   type SitePagePreview,
   type SitePagePreviewParams,
 } from "./api/sitePages.service";
+import { loadD2PolicyData } from "./design2/loadD2PolicyData";
 import { D2PolicyPage, policyPageKey } from "./design2/D2PolicyPage";
 import { loadD2Page } from "./design2/loadD2Page";
 import { fixedPathForPage, isContactHandle } from "./utils/pickMarketPage";
@@ -159,6 +160,7 @@ export async function SitePageRouteBase({
   const designKey = !preview && isPolicy ? policyPageKey(policyType) : null;
   const design2 = designKey ? await loadD2Page(designKey, locale, zoneCode) : null;
   const t = await getTranslator(locale);
+  const policyData = design2 && zoneCode ? await loadD2PolicyData({ zoneCode, locale, t, path: page.path, marketPolicies }) : null;
   return (
     <>
       {preview ? <PreviewNotice preview={preview} /> : null}
@@ -178,6 +180,11 @@ export async function SitePageRouteBase({
           page={page}
           contactDetails={contactDetails}
           contactDetailsLabel={t("sitePage.contactDetails")}
+          rules={policyData?.rules ?? []}
+          delivery={policyData?.delivery ?? null}
+          otherPolicies={policyData?.otherPolicies ?? []}
+          whatsappUrl={policyData?.whatsappUrl ?? null}
+          locale={locale}
         />
       ) : (
         <View

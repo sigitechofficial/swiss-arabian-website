@@ -89,6 +89,11 @@ export type StorefrontMarketDeliveryMethod = {
   freeDeliveryThreshold: string | null;
   estimatedMinDays: number | null;
   estimatedMaxDays: number | null;
+  /**
+   * Orders before this time on the market clock leave the same day (admin Market → Shipping);
+   * null: none promised. Older backends omit it.
+   */
+  orderCutoff?: { time: string; weekdays: number[]; timeZone: string } | null;
 };
 
 /** Same as `StorefrontMarketDeliveryMethod` (name used by the shell / home code). */

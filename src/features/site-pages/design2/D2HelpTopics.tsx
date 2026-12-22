@@ -6,6 +6,10 @@ import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 export type D2HelpTopic = {
   id: string;
   label: string;
+  /** Over the answer: "You pay the shipping". */
+  eyebrow?: string | null;
+  /** The answer's title. */
+  title?: string | null;
   text: string;
   ctaLabel: string;
   href: string | null;
@@ -74,9 +78,23 @@ export function D2HelpTopics({
         </div>
         <div aria-live="polite">
           <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4.5 border-t border-d2-line pt-6">
-            <p className="flex-[1_1_340px] text-title-sm leading-7">
-              {topic.text}
-            </p>
+            <div className="flex flex-[1_1_340px] flex-col gap-1.5">
+              {topic.eyebrow ? (
+                <p className="d2-eyebrow text-d2-copper">{topic.eyebrow}</p>
+              ) : null}
+              {topic.title ? (
+                <p className="text-title leading-7 font-medium">{topic.title}</p>
+              ) : null}
+              <p
+                className={
+                  topic.title
+                    ? "text-body-lg leading-6.75 text-d2-cocoa"
+                    : "text-title-sm leading-7"
+                }
+              >
+                {topic.text}
+              </p>
+            </div>
             <div className="flex flex-wrap gap-3">
               {topic.href ? (
                 <CmsCtaLink href={topic.href} className="d2-btn d2-btn-primary">
