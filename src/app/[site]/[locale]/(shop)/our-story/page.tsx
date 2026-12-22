@@ -10,6 +10,9 @@ import { storySectionsFromHtml } from "@/features/site-pages/utils/storySections
 import { StoryPageView } from "@/features/site-pages/components/StoryPageView";
 import { sanitizePageHtml, withoutRepeatedTitle } from "@/lib/html/sanitizePageHtml";
 import { CatalogJsonLd, OurStoryFallbackView, SitePageView } from "@brand-ui";
+import { D2StoryPage } from "@/features/site-pages/design2/D2StoryPage";
+import { loadD2Page } from "@/features/site-pages/design2/loadD2Page";
+import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 
 const loadStory = () => loadMarketFixedPage("/our-story", pickStoryPage);
 
@@ -25,10 +28,20 @@ export default async function OurStoryPage() {
   if (page) {
     // Read as a banner and chapters; a text not shaped that way is shown as it is.
     const story = storySectionsFromHtml(withoutRepeatedTitle(sanitizePageHtml(page.bodyHtml, { demoteH1: true }), page.title));
+    // Website → Page designs: Design 2 when chosen and published, and only around a story it can
+    // lay out in full (banner and chapters); otherwise Design 1, so no part of the story is lost.
+    const { zoneCode } = await resolveRequestCatalogMarket();
+    const design2 = story ? await loadD2Page("our-story", locale, zoneCode) : null;
     return (
       <>
         <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: page.title, path: "/our-story" })} />
-        {story ? <StoryPageView title={page.title} content={story} /> : <SitePageView page={page} locale={locale} />}
+        {story && design2 ? (
+          <D2StoryPage t={await getTranslator(locale)} sections={design2} title={page.title} story={story} />
+        ) : story ? (
+          <StoryPageView title={page.title} content={story} />
+        ) : (
+          <SitePageView page={page} locale={locale} />
+        )}
       </>
     );
   }

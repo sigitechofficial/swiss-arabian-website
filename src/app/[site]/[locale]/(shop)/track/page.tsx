@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/seo/pageSeo";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
 import { TrackLookupView } from "@brand-ui";
+import { D2Hero, D2SectionList } from "@/features/site-pages/design2/D2Sections";
+import { D2TrackLookup } from "@/features/site-pages/design2/D2TrackLookup";
+import { loadD2Page } from "@/features/site-pages/design2/loadD2Page";
+import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await routeTranslator();
@@ -14,6 +18,22 @@ export async function generateMetadata(): Promise<Metadata> {
   return { ...base, robots: { index: false, follow: true } };
 }
 
-export default function TrackLookupPage() {
-  return <TrackLookupView />;
+export default async function TrackLookupPage() {
+  const [{ locale, t }, { zoneCode }] = await Promise.all([routeTranslator(), resolveRequestCatalogMarket()]);
+  // Website → Page designs: Design 2 when chosen and published, else Design 1.
+  const design2 = await loadD2Page("track", locale, zoneCode);
+  const hero = design2?.find((section) => section.type === "PAGE_HERO");
+  if (!design2 || !hero || hero.type !== "PAGE_HERO") return <TrackLookupView />;
+  return (
+    <div className="bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
+      <D2Hero
+        config={hero.config}
+        breadcrumb={{ homeLabel: t("home"), label: hero.config.title, ariaLabel: t("designPages.breadcrumb") }}
+      />
+      <D2TrackLookup />
+      <div className="pt-8 md:pt-12">
+        <D2SectionList sections={design2.filter((section) => section !== hero)} t={t} whatsappUrl={null} />
+      </div>
+    </div>
+  );
 }
