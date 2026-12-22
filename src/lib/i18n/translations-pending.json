@@ -51,7 +51,8 @@
       "stockAlertsSince",
       "stockAlertsBrowse",
       "stockAlertsStopNamed",
-      "promotions.gift.added"
+      "promotions.gift.added",
+      "orders.moreProducts"
     ],
     "sapil:account": [],
     "sapil:bag": [],
@@ -117,7 +118,8 @@
       "stockAlertsSince",
       "stockAlertsBrowse",
       "stockAlertsStopNamed",
-      "promotions.gift.added"
+      "promotions.gift.added",
+      "orders.moreProducts"
     ],
     "sapil:account": [
       "home",

@@ -72,15 +72,14 @@ describe("useProductCompanions", () => {
     copy: {},
   };
 
-  it("pre-selects the product, prices the selection, and adds it to the bag", async () => {
+  it("pre-selects the bundle, prices the selection, and adds it to the bag", async () => {
     api.fetchProductCompanions.mockResolvedValue(companions);
     api.previewProductCompanions.mockResolvedValue({ beforeSavings: "100", promotionSaving: "10", yourTotal: "90", message: null, readyToAdd: true });
     api.addCartItems.mockResolvedValue({ id: "cart-1" });
     const setCartFromApi = vi.fn();
     useCartStore.setState({ setCartFromApi } as never);
     const { result } = renderHook(() => useProductCompanions({ productId: "p1", marketCode: "AE" }), { wrapper });
-    await waitFor(() => expect(result.current.selected).toEqual(["CUR"]));
-    act(() => result.current.toggle("B1"));
+    await waitFor(() => expect(result.current.selected).toEqual(["CUR", "B1"]));
     act(() => result.current.toggle("OUT")); // out of stock: not selectable
     expect(result.current.selected).toEqual(["CUR", "B1"]);
     await waitFor(() => expect(result.current.ready).toBe(true));
@@ -90,11 +89,11 @@ describe("useProductCompanions", () => {
     expect(api.addCartItems).toHaveBeenCalledWith([{ sku: "CUR", quantity: 1 }, { sku: "B1", quantity: 1 }], "cart-1");
   });
 
-  // Sapil (owner 2026-12-18): the whole saving bundle starts ticked, not the product alone.
-  it("with preselect bundle, ticks the product and every in-stock bottle of the first group", async () => {
+  // Owner (Sapil 2026-12-18, Swiss Arabian 2026-12-22): the whole bundle starts ticked, not the product alone.
+  it("ticks the product and every in-stock bottle of the first group, and lets the shopper untick", async () => {
     api.fetchProductCompanions.mockResolvedValue(companions);
     api.previewProductCompanions.mockResolvedValue({ beforeSavings: "100", promotionSaving: "10", yourTotal: "90", message: null, readyToAdd: true });
-    const { result } = renderHook(() => useProductCompanions({ productId: "p-bundle", marketCode: "AE", preselect: "bundle" }), { wrapper });
+    const { result } = renderHook(() => useProductCompanions({ productId: "p-bundle", marketCode: "AE" }), { wrapper });
     await waitFor(() => expect(result.current.selected).toEqual(["CUR", "B1"]));
     act(() => result.current.toggle("B1"));
     expect(result.current.selected).toEqual(["CUR"]);

@@ -1,4 +1,7 @@
-import type { ExchangeEstimate, ReturnEstimate } from "@/features/afterSales/types/afterSales";
+import type {
+  ExchangeEstimate,
+  ReturnEstimate,
+} from "@/features/afterSales/types/afterSales";
 
 /** A product the assistant suggests. Same fields the shop's own product cards use. */
 export type AssistantCard = {
@@ -25,7 +28,12 @@ export type AssistantCard = {
    * The live offer the shop shows on this product, in the shop's own words with its condition or
    * code ("Buy 3, 15% off"), only one the shopper can use. `percent`: the percentage it names.
    */
-  offer?: { badge: string; percent?: number | null; title: string; path: string | null };
+  offer?: {
+    badge: string;
+    percent?: number | null;
+    title: string;
+    path: string | null;
+  };
   /** "Only 3 left": the market's exact stock when it is low (the shop's own rule, UAE-G103). */
   fewLeft?: number;
 };
@@ -124,11 +132,26 @@ export type AssistantComparedProduct = {
   heartNotes: string | null;
   baseNotes: string | null;
   family: string | null;
+  /** The shop's short description (what a set holds). */
+  about?: string | null;
+  /** The live offer on it ("30% off"). */
+  offerBadge?: string | null;
+  /** The price with that offer's percentage taken off. */
+  salePrice?: number | null;
+  perfumer?: string | null;
+  /** Every size with its price ("50 ml: AED 238"). */
+  sizes?: string[];
+  /** What 100 ml costs, already worded. */
+  per100?: string | null;
+  /** Who and when it suits ("Unisex · Evening"). */
+  bestFor?: string | null;
 };
 
 /** Two products side by side, drawn under their two cards. */
 export type AssistantComparison = {
   products: [AssistantComparedProduct, AssistantComparedProduct];
+  /** What stands out, as sentences in the chat's language (the cheaper one, what is out of stock). */
+  verdict?: string[];
 };
 
 /** One live offer, drawn as a card under the answer: the shop's own wording of it. */
@@ -235,8 +258,21 @@ export type AssistantBubble = {
 };
 
 /** Where a return the customer works through in the chat stands. The server holds it; this is what to draw. */
-export type AssistantFlowStep = "PICK_ORDER" | "PICK_ITEMS" | "PICK_REPLACEMENT" | "PICK_REASON" | "REVIEW" | "DONE";
-export type AssistantFlowStatus = "OPEN" | "REVIEWING" | "SENDING" | "CONFIRMED" | "CANCELLED" | "EXPIRED" | "REFUSED";
+export type AssistantFlowStep =
+  | "PICK_ORDER"
+  | "PICK_ITEMS"
+  | "PICK_REPLACEMENT"
+  | "PICK_REASON"
+  | "REVIEW"
+  | "DONE";
+export type AssistantFlowStatus =
+  | "OPEN"
+  | "REVIEWING"
+  | "SENDING"
+  | "CONFIRMED"
+  | "CANCELLED"
+  | "EXPIRED"
+  | "REFUSED";
 
 export type AssistantFlowOrderChoice = {
   orderId: string;
@@ -263,7 +299,10 @@ export type AssistantFlowLineChoice = {
 };
 
 /** What one unit of a replacement adds or gives back (always positive; the direction says who pays). */
-export type AssistantFlowUnitDifference = { direction: "EVEN" | "CUSTOMER_OWES" | "REFUND_DUE"; amount: string };
+export type AssistantFlowUnitDifference = {
+  direction: "EVEN" | "CUSTOMER_OWES" | "REFUND_DUE";
+  amount: string;
+};
 
 /** One thing an item can be swapped for. The server never offers one that is out of stock or has no price. */
 export type AssistantFlowReplacementOption = {
@@ -305,7 +344,12 @@ export type AssistantFlowReview = {
   currencyCode: string;
   eligibleUntil: string | null;
   withinPolicyWindow: boolean;
-  lines: Array<{ orderLineId: string; productName: string | null; variantName: string | null; quantity: number }>;
+  lines: Array<{
+    orderLineId: string;
+    productName: string | null;
+    variantName: string | null;
+    quantity: number;
+  }>;
   reasonCode: string;
   reasonDetail: string | null;
   /** The same refund estimate the return form shows. */
@@ -340,7 +384,13 @@ export type AssistantFlowView = {
 
 export type AssistantFlowAction =
   | { type: "PICK_ORDER"; orderId: string }
-  | { type: "PICK_ITEMS"; items: Array<{ orderLineId: string; quantity: number }> }
-  | { type: "PICK_REPLACEMENT"; replacements: Array<{ orderLineId: string; sku: string }> }
+  | {
+      type: "PICK_ITEMS";
+      items: Array<{ orderLineId: string; quantity: number }>;
+    }
+  | {
+      type: "PICK_REPLACEMENT";
+      replacements: Array<{ orderLineId: string; sku: string }>;
+    }
   | { type: "PICK_REASON"; reasonCode: string; detail?: string }
   | { type: "BACK" };

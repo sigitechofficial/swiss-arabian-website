@@ -124,6 +124,7 @@ import {
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel } from "@/components/ui/BusyContent";
 import { SizedImage } from "@/components/ui/SizedImage";
+import { SubscriptionBoxMark } from "./SubscriptionBoxMark";
 
 const EMPTY_ADDRESS: AddressFields = {
   fullName: "",
@@ -931,7 +932,9 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   <div className={colineMedia}>
                     {orderImage ? (
                       <SizedImage width={76} src={orderImage} alt="" />
-                    ) : null}
+                    ) : (
+                      <SubscriptionBoxMark />
+                    )}
                     <b>1</b>
                   </div>
                   <div className={colineBody}>

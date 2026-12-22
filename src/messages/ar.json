@@ -3546,6 +3546,10 @@
     "many": "بقيت {count} قطعة فقط"
   },
   "assistant.comparisonLabel": "{first} و{second} جنبًا إلى جنب",
+  "assistant.comparison.perfumer": "صانع العطر",
+  "assistant.comparison.sizes": "الأحجام والأسعار",
+  "assistant.comparison.value": "السعر مقابل الحجم",
+  "assistant.comparison.bestFor": "الأنسب",
   "assistant.browseTitle": "تسوّق حسب الفئة",
   "assistant.memory.ask": "هل أتذكر العطور التي تحبها لأقترح عليك مباشرة في المرة القادمة؟ أتذكر ذوقك فقط (النوتات، ولمن العطر، والميزانية)، ولا أحفظ رسائلك أبدًا. يمكنك أن تطلب مني النسيان في أي وقت.",
   "assistant.memory.yes": "نعم، تذكّر",

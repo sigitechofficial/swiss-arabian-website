@@ -37,7 +37,7 @@ export function PdpCompanions({
   const t = useSapilCopy();
   const shopCopy = useShopCopy();
   // The whole bundle starts ticked, so the saving shows at once (owner 2026-12-18).
-  const c = useProductCompanions({ productId, marketCode, omitGroupIds, preselect: "bundle" });
+  const c = useProductCompanions({ productId, marketCode, omitGroupIds });
   if (c.pending || c.empty || !c.data) return null;
   const { data } = c;
   const copy = companionCopy(data.copy, shopCopy);
