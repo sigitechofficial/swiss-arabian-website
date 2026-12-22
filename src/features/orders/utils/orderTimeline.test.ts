@@ -14,4 +14,11 @@ describe("customerOrderTimeline", () => {
     ]).map((entry) => entry.label);
     expect(labels).toEqual(["Order placed", "Order cancelled"]);
   });
+
+  it("says plainly that the money went back", () => {
+    const label = (title: string) =>
+      customerOrderTimeline([{ eventType: "PAYMENT_STATUS_CHANGED", title, occurredAt: "2026-12-22T21:54:40Z" }])[0]?.label;
+    expect(label("Order fully refunded")).toBe("Refunded");
+    expect(label("Order partially refunded")).toBe("Partly refunded");
+  });
 });

@@ -55,7 +55,7 @@ import {
   ocSteps,
 } from "@/styles/checkoutChrome";
 import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftNote";
-import { OrderLineOffers, OrderLinePrice } from "@/features/orders/components/OrderLineOffers";
+import { OrderGiftPrice, OrderLineOffers, OrderLinePrice } from "@/features/orders/components/OrderLineOffers";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import {
   ORDER_PROGRESS_STEP_KEYS,
@@ -415,9 +415,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                       <OrderLineOffers promotions={order.promotions} line={line} currency={currency} locale={locale} />
                     </span>
                     {line.isGift ? (
-                      <span className={ocLinePrice} dir="ltr">
-                        {t("orders.free")}
-                      </span>
+                      <OrderGiftPrice line={line} currency={currency} className={ocLinePrice} />
                     ) : (
                       <OrderLinePrice promotions={order.promotions} line={line} currency={currency} className={ocLinePrice} />
                     )}
@@ -441,7 +439,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 currency={currency}
                 paymentLabel={orderPaymentText(order, t, locale)}
                 totalClassName={checkoutTotalsLine}
-                beforeTotal={<HistoricalGiftNote snapshot={order.promotions} lines={order.lines} className={ocLineDiscount} />}
+                beforeTotal={<HistoricalGiftNote snapshot={order.promotions} lines={order.lines} currency={currency} className={ocLineDiscount} />}
               />
             </dl>
           </section>

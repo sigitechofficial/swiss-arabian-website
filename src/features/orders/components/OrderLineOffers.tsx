@@ -10,6 +10,9 @@ import {
   type BundleLinePill as BundleLinePillFact,
 } from "@/features/promotions/utils/setBundlePresentation";
 import { lineMerchandiseDiscount, linePrices } from "@/features/promotions/utils/lineMerchandiseDiscount";
+import { formatMoney } from "@/lib/format/money";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { giftLineWorth } from "../utils/giftWorth";
 
 /**
  * An order line as the bag's offer pieces read it. The order's `promotions` (backend
@@ -120,5 +123,30 @@ export function OrderLinePrice({
         currency: line.currencyCode || currency,
       }}
     />
+  );
+}
+
+/** A free gift's price: "Free" under its normal price struck through, as a sale line shows it. */
+export function OrderGiftPrice({
+  line,
+  currency,
+  className,
+}: {
+  line: OrderLineForOffers;
+  currency: string;
+  className: string;
+}) {
+  const t = useShopCopy();
+  const worth = giftLineWorth(line);
+  return (
+    <p className={`${className} m-0 flex flex-col items-end gap-1`}>
+      {worth != null ? (
+        <s className="text-caption leading-none font-medium text-[rgb(33_33_33/0.45)]" dir="ltr">
+          <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
+          {formatMoney(worth, line.currencyCode || currency)}
+        </s>
+      ) : null}
+      <span className="text-caption leading-none">{t("orders.free")}</span>
+    </p>
   );
 }

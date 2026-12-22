@@ -1,10 +1,12 @@
 "use client";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { formatMoney } from "@/lib/format/money";
+import { orderGiftsWorth, type GiftWorthLine } from "../utils/giftWorth";
 import { readGiftAwards } from "@/features/promotions/types/promotions";
 
 /** An order line as the note reads it: whether it is a free gift (older answers leave it out). */
-type GiftNoteLine = { isGift?: boolean };
+type GiftNoteLine = GiftWorthLine;
 
 /**
  * Whether the order really has a free gift. The order's own items say so: a gift line still on
@@ -20,18 +22,27 @@ export function orderHasFreeGift(lines: readonly GiftNoteLine[] | undefined, sna
   return readGiftAwards(snapshot).some((award) => award.giftItems.length > 0);
 }
 
-/** Stored gift award. Does not recompute eligibility or price. */
+/** Stored gift award, with what the gift is worth. Does not recompute eligibility or price. */
 export function HistoricalGiftNote({
   snapshot,
   lines,
+  currency,
   className,
 }: {
   snapshot: unknown;
   /** The order's lines still on it (cancelled lines left out). */
   lines?: readonly GiftNoteLine[];
+  currency: string | null;
   className: string;
 }) {
   const t = useShopCopy();
   if (!orderHasFreeGift(lines, snapshot)) return null;
-  return <p className={className}>{t("orders.freeGiftIncluded")}</p>;
+  const worth = orderGiftsWorth(lines);
+  return (
+    <p className={className}>
+      {worth == null
+        ? t("orders.freeGiftIncluded")
+        : t("orders.freeGiftIncludedWorth", { amount: formatMoney(worth, currency) })}
+    </p>
+  );
 }

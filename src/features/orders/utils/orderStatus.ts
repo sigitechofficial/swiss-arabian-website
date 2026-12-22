@@ -231,6 +231,8 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
       return "orders.event.placed";
     case "PAYMENT_STATUS_CHANGED":
       if (t.includes("provider execution")) return null;
+      if (t.includes("fully refunded")) return "orders.event.refunded";
+      if (t.includes("partially refunded")) return "orders.event.partlyRefunded";
       if (t.includes("refund")) return "orders.event.refundUpdate";
       if (t.includes("fail") || t.includes("declin")) return "orders.event.paymentFailed";
       if (t.includes("confirm") || t.includes("paid") || t.includes("captur")) return "orders.event.paymentConfirmed";

@@ -468,6 +468,7 @@ describe("gift with purchase", () => {
   it("shows a stored gift on a historical order without changing the discount", () => {
     render(
       <HistoricalGiftNote
+        currency="AED"
         className="note"
         snapshot={{
           v: 1,
@@ -502,15 +503,15 @@ describe("gift with purchase", () => {
       ],
     };
     const { rerender } = render(
-      <HistoricalGiftNote className="note" snapshot={offered} lines={[{ isGift: false }]} />,
+      <HistoricalGiftNote currency="AED" className="note" snapshot={offered} lines={[{ isGift: false }]} />,
     );
     expect(screen.queryByText("Free gift included")).not.toBeInTheDocument();
     // A gift line on the order (and an older answer without isGift that names the given gift).
     rerender(
-      <HistoricalGiftNote className="note" snapshot={offered} lines={[{ isGift: false }, { isGift: true }]} />,
+      <HistoricalGiftNote currency="AED" className="note" snapshot={offered} lines={[{ isGift: false }, { isGift: true }]} />,
     );
     expect(screen.getByText("Free gift included")).toBeInTheDocument();
-    rerender(<HistoricalGiftNote className="note" snapshot={offered} lines={[{}]} />);
+    rerender(<HistoricalGiftNote currency="AED" className="note" snapshot={offered} lines={[{}]} />);
     expect(screen.queryByText("Free gift included")).not.toBeInTheDocument();
   });
 

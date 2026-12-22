@@ -63,7 +63,7 @@ import { crumbsList, pageTitle } from "@/styles/shopChrome";
 import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/components/OrderAfterSalesPanels";
 import { useOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { HistoricalGiftNote } from "./HistoricalGiftNote";
-import { OrderLineOffers, OrderLinePrice } from "./OrderLineOffers";
+import { OrderGiftPrice, OrderLineOffers, OrderLinePrice } from "./OrderLineOffers";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { trackingSummaryFromDetail } from "../utils/trackingFallback";
 import {
@@ -524,10 +524,12 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                         {/* What the bag showed with the product: bundle pill and offer tags (the bag's own pieces). */}
                         <OrderLineOffers promotions={promotions} line={line} currency={currency} locale={locale} />
                       </div>
-                      {line.isGift || line.cancelled ? (
-                        <p className={`${orderLinePrice} ${line.cancelled ? "text-sa-muted line-through" : ""}`}>
+                      {line.cancelled ? (
+                        <p className={`${orderLinePrice} text-sa-muted line-through`}>
                           {line.isGift ? t("orders.free") : formatMoney(Number(line.lineTotal), lineCurrency)}
                         </p>
+                      ) : line.isGift ? (
+                        <OrderGiftPrice line={line} currency={currency} className={orderLinePrice} />
                       ) : (
                         <OrderLinePrice promotions={promotions} line={line} currency={currency} className={orderLinePrice} />
                       )}
@@ -555,7 +557,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   saveClassName={orderSave}
                   beforeTotal={
                     <>
-                      <HistoricalGiftNote snapshot={promotions} lines={activeLines} className={orderLineMeta} />
+                      <HistoricalGiftNote snapshot={promotions} lines={activeLines} currency={currency} className={orderLineMeta} />
                       {/* The order's own offers with the names it was placed with (QA-97). */}
                       <OrderAppliedOffers offers={order.appliedOffers} currency={currency} amountClassName={orderSave} />
                     </>
