@@ -9,8 +9,6 @@ describe("checkout postal code (UAE-G379)", () => {
   it("takes letters too: no digits-only keyboard, whatever the market", () => {
     const { container } = render(
       <CheckoutDelivery
-        email=""
-        onEmail={vi.fn()}
         shipping={{} as never}
         bind={() => ({ value: "", onChange: vi.fn() })}
         onRegion={vi.fn()}

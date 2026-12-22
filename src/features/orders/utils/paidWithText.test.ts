@@ -40,7 +40,7 @@ describe("orderPaidWithText (D201)", () => {
   it("falls back to the card that paid, then the option's name in the page's language", () => {
     expect(
       orderPaidWithText({ providerCode: "stripe", methodCode: null, card: { brand: "visa", last4: "4242" } }, t, "en"),
-    ).toBe("Visa •••• 4242");
+    ).toBe("\u2068Visa\u2069 \u2066•••• 4242\u2069"); // name and number isolated (UAE-G1303)
     const cod = {
       providerCode: "cod",
       methodCode: "cash_on_delivery",

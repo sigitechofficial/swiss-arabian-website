@@ -270,7 +270,7 @@ html[data-script="Arab"] {
   --animate-gift-choice-rise: gift-choice-rise 0.62s cubic-bezier(0.22, 1, 0.36, 1);
   --animate-gift-choice-card: gift-choice-card 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-gift-chosen-pop: gift-chosen-pop 0.9s cubic-bezier(0.22, 1.4, 0.36, 1) both;
-  --animate-oc-draw: oc-draw 0.55s 0.2s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  --animate-oc-draw: oc-draw 0.55s 0.2s cubic-bezier(0.65, 0, 0.35, 1) backwards;
   --animate-home-rise: home-rise 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
   --animate-mega-shimmer: mega-shimmer 1.4s ease-in-out infinite;
   /* Reduced-motion stand-in for the loading sweep (QA-72): a slow fade, no movement. */
@@ -478,7 +478,9 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     animation: none !important;
   }
 }
+/* Draws the confirmation mark in; the mark's own resting state is drawn (UAE-G1235). */
 @keyframes oc-draw {
+  from { stroke-dashoffset: 48; }
   to { stroke-dashoffset: 0; }
 }
 @keyframes busy-pulse {
@@ -790,13 +792,17 @@ html[data-overlay-open] [data-assistant-launcher] {
  * its focus ring, the phone field on sign-in/register/account was a white, round, beige-edged box).
  * field-box: the white box, its 1px edge, corners and focus/invalid states (on the input itself, or
  * on a box that holds it and a button such as "show password"). field-text: the typed text.
- * field-label: the name above, in sentence case. Colours: the brand theme's --sa-* tokens.
+ * field-label: the name above, in sentence case. Colours: the brand theme's --field-line (idle edge) and
+ * --sa-* tokens.
  * The look is the sign-in field from before QA-51 (the owner, 2026-12-11: "can we please try the
  * earlier fields, and also use the same on checkout"); QA-51's 0.5px outline is commit 122a4787.
  */
 @utility field-box {
   min-height: 46px;
-  border: 1px solid var(--sa-border-input);
+  /* The idle edge is the field token, readable on white (3:1 or more, WCAG 1.4.11): the beige
+     --sa-border-input (1.6:1) made fields hard to see (owner, 2026-12-22: "grey or black border for
+     the fields, active state is fine as it is"). Focus and invalid states are unchanged. */
+  border: 1px solid var(--field-line);
   border-radius: 10px;
   background-color: var(--sa-bg-surface);
   box-shadow: none;

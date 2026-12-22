@@ -10,6 +10,8 @@ import { useState } from "react";
 import { CheckoutNoOptions } from "./CheckoutNoOptions";
 import { useFailureToast } from "@/components/ui/Toaster";
 import {
+  cbox,
+  cboxHead,
   checkoutCta,
   checkoutError,
   checkoutLegal,
@@ -125,6 +127,14 @@ export function CheckoutPayment({
   const formOverLimit = usePaymentFormWait(
     activeRow?.surface && !(formReady(activeRow) && inlinePayment) ? `${activeRow.key}|${waitRound}` : null,
   );
+  // The chosen option says itself that its form did not load (the alert in its row): the Pay button
+  // then points at that alert instead of saying it a second time under the button (owner, 2026-12-22).
+  const rowIssueShown = Boolean(
+    activeRow?.surface &&
+      !(formReady(activeRow) && inlinePayment) &&
+      ((inlineFormFailed && !inlinePayment) || formOverLimit),
+  );
+  const payNote = payWait === "failed" && rowIssueShown ? null : payWait;
   // Widget key: the method's own (backend `metadata.tamara.publicKey`), else the address's promo key.
   const tamaraSiteKey = useSiteIntegrations().paymentPromos.tamara?.publicKey ?? "";
 
@@ -140,13 +150,14 @@ export function CheckoutPayment({
 
   return (
     <>
-      <div className="flex flex-col gap-3">
-        <div>
-          <h2 className="m-0 font-[family-name:var(--font-display)] text-label font-medium tracking-[0.02em] text-[var(--ink,#241f1b)] uppercase">
-            {t("checkout.state.payment")}
-          </h2>
-          <p className="mt-1 mb-0 text-label text-[var(--ink-2,#5b5148)]">{t("checkout.pay.secure")}</p>
-        </div>
+      {/* The same section shell as every other checkout step (owner, 2026-12-22: "why the payment card
+          layout is different, the other cards don't have a background"). */}
+      <section className={cbox}>
+        <header className={`${cboxHead} flex-wrap gap-y-1`}>
+          <h2>{t("checkout.state.payment")}</h2>
+          <p className="m-0 text-label text-[var(--ink-2,#5b5148)]">{t("checkout.pay.secure")}</p>
+        </header>
+        <div className="flex flex-col gap-3">
         {covered ? (
           <p className={payMockNote}>{t("checkout.pay.covered")}</p>
         ) : (
@@ -158,12 +169,12 @@ export function CheckoutPayment({
                   {group.title ? (
                     <h3 className="m-0 mb-2 text-body font-semibold text-[var(--ink,#241f1b)]">{group.title}</h3>
                   ) : null}
-                  <div className="overflow-hidden rounded-xl border border-[#d3d8df] bg-white">
+                  <div className="overflow-hidden rounded-xl border border-[var(--line,#d9ccb4)] bg-white">
                     {group.rows.map((row) => {
                       const on = row.key === activeKey;
                       const dropReady = formReady(row);
                       return (
-                        <div key={row.key} className={`border-t border-[#d3d8df] first:border-t-0 ${row.disabled ? "opacity-55" : ""}`}>
+                        <div key={row.key} className={`border-t border-[var(--line,#d9ccb4)] first:border-t-0 ${row.disabled ? "opacity-55" : ""}`}>
                           <label className={`flex min-h-14 items-center gap-3 px-4 py-3.5 ${row.disabled ? "cursor-not-allowed" : "cursor-pointer"}`}>
                             <input
                               type="radio"
@@ -199,7 +210,7 @@ export function CheckoutPayment({
                                   country={countryCode}
                                 />
                               ) : (inlineFormFailed && !inlinePayment) || formOverLimit ? (
-                                <div className="flex flex-col items-start gap-2" role="alert">
+                                <div className="flex flex-col items-start gap-2" role="alert" id="pay-form-issue">
                                   <p className={payMockNote}>
                                     {t(
                                       inlineFormIssue?.kind === "unavailable"
@@ -267,30 +278,37 @@ export function CheckoutPayment({
                 <CheckoutNoOptions message={t("checkout.pay.noOptions")} />
               )
             ) : null}
-            {selectedOpensHere ? (
-              <button
-                type="button"
-                className={checkoutCta}
-                disabled={!canSubmit || submitting}
-                aria-describedby={payWait ? "pay-wait-note" : undefined}
-                {...busyButtonProps(submitting)}
-                onClick={payNow}
-              >
-                <BusyLabel fill busy={submitting} status={t("checkout.cta.placing")}>
-                  <span>{payLabel}</span>
-                </BusyLabel>
-              </button>
-            ) : null}
-            {selectedOpensHere && payWait ? (
-              // A greyed Pay says why (tester 2026-12-12).
-              <p id="pay-wait-note" className={`${payMockNote} m-0 mt-2 flex items-center justify-center gap-2 text-center`}>
-                {payWait === "loading" ? <PaymentLoadingSpinner /> : null}
-                <span>{t(payWait === "failed" ? "checkout.pay.cardFormDidNotLoad" : "checkout.pay.waitingForCardForm")}</span>
-              </p>
-            ) : null}
           </>
         )}
-      </div>
+        </div>
+      </section>
+
+      {/* Pay sits with "Place order", under the section, for every option. */}
+      {covered ? null : (
+        <>
+          {selectedOpensHere ? (
+            <button
+              type="button"
+              className={checkoutCta}
+              disabled={!canSubmit || submitting}
+              aria-describedby={payNote ? "pay-wait-note" : rowIssueShown ? "pay-form-issue" : undefined}
+              {...busyButtonProps(submitting)}
+              onClick={payNow}
+            >
+              <BusyLabel fill busy={submitting} status={t("checkout.cta.placing")}>
+                <span>{payLabel}</span>
+              </BusyLabel>
+            </button>
+          ) : null}
+          {selectedOpensHere && payNote ? (
+            // A greyed Pay says why (tester 2026-12-12).
+            <p id="pay-wait-note" className={`${payMockNote} m-0 mt-2 flex items-center justify-center gap-2 text-center`}>
+              {payNote === "loading" ? <PaymentLoadingSpinner /> : null}
+              <span>{t(payNote === "failed" ? "checkout.pay.cardFormDidNotLoad" : "checkout.pay.waitingForCardForm")}</span>
+            </p>
+          ) : null}
+        </>
+      )}
 
       {errorMsg ? (
         <p className={checkoutError} role="alert">

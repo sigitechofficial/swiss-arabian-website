@@ -138,23 +138,48 @@
   "promo.endsOn": "ينتهي في {date}",
   "promo.unlocked": "تم فتح العرض",
   "promo.plusTwoMore": {
-    "other": "بالإضافة إلى {first}، {second} و{count} عروض أخرى."
+    "zero": "بالإضافة إلى {first} و{second}.",
+    "one": "بالإضافة إلى {first} و{second} وعرض آخر.",
+    "two": "بالإضافة إلى {first} و{second} وعرضين آخرين.",
+    "few": "بالإضافة إلى {first} و{second} و{count} عروض أخرى.",
+    "many": "بالإضافة إلى {first} و{second} و{count} عرضًا آخر.",
+    "other": "بالإضافة إلى {first} و{second} و{count} عرض آخر."
   },
-  "promo.plusTwo": "بالإضافة إلى {first}، {second}.",
+  "promo.plusTwo": "بالإضافة إلى {first} و{second}.",
   "promo.plusOneMore": {
-    "other": "بالإضافة إلى {first} و{count} عروض أخرى."
+    "zero": "بالإضافة إلى {first}.",
+    "one": "بالإضافة إلى {first} وعرض آخر.",
+    "two": "بالإضافة إلى {first} وعرضين آخرين.",
+    "few": "بالإضافة إلى {first} و{count} عروض أخرى.",
+    "many": "بالإضافة إلى {first} و{count} عرضًا آخر.",
+    "other": "بالإضافة إلى {first} و{count} عرض آخر."
   },
   "promo.plusOne": "بالإضافة إلى {first}.",
   "promo.plusMore": {
-    "other": "{count} عروض أخرى."
+    "zero": "لا عروض أخرى.",
+    "one": "عرض آخر.",
+    "two": "عرضان آخران.",
+    "few": "{count} عروض أخرى.",
+    "many": "{count} عرضًا آخر.",
+    "other": "{count} عرض آخر."
   },
   "promo.offerCount": {
-    "other": "{count} عروض"
+    "zero": "لا عروض",
+    "one": "عرض واحد",
+    "two": "عرضان",
+    "few": "{count} عروض",
+    "many": "{count} عرضًا",
+    "other": "{count} عرض"
   },
   "promo.upTo": "حتى",
   "promo.off": "خصم",
   "promo.offerWord": {
-    "other": "عروض"
+    "zero": "عروض",
+    "one": "عرض",
+    "two": "عرضان",
+    "few": "عروض",
+    "many": "عرضًا",
+    "other": "عرض"
   },
   "promo.upToPercentOff": "خصم حتى ‎{percent}%",
   "promo.percentOff": "{percent}% خصم",
@@ -2825,6 +2850,7 @@
   "checkout.stripe.error.failed": "فشل الدفع. يرجى تجربة بطاقة أخرى أو التواصل مع البنك.",
   "checkout.stripe.appleHint": "ستؤكد الدفع باستخدام Face ID أو Touch ID أو رمز مرور جهازك.",
   "checkout.haveAccount": "لديك حساب؟",
+  "checkout.contact": "بيانات التواصل",
   "checkout.signIn": "تسجيل الدخول",
   "checkout.stripe.googleHint": "ستختار إحدى البطاقات المحفوظة في حسابك على Google.",
   "checkout.stripe.appleUnavailable": "Apple Pay غير متاح على هذا الجهاز أو المتصفح. اختر البطاقة أو طريقة دفع أخرى.",
@@ -3398,6 +3424,7 @@
   "promotions.basis.afterDiscounts": "(بعد الخصومات)",
   "promotions.basis.goal": "(على أسعار المنتجات بعد الخصومات)",
   "promotions.qualify.freeShippingUnlocked": "حصلت على الشحن المجاني",
+  "promotions.qualify.freeShippingFrom": "الشحن مجاني ابتداءً من {amount}",
   "promotions.qualify.spendFreeMethod": "أنفق {amount} إضافية لتحصل على {method} مجانًا",
   "promotions.qualify.freeMethodUnlocked": "حصلت على {method} مجانًا",
   "promotions.conflict.fallback": "لا يمكن جمع عرض آخر مع العرض المطبّق على حقيبتك.",
@@ -3519,6 +3546,10 @@
     "many": "بقيت {count} قطعة فقط"
   },
   "assistant.comparisonLabel": "{first} و{second} جنبًا إلى جنب",
+  "assistant.comparison.perfumer": "صانع العطر",
+  "assistant.comparison.sizes": "الأحجام والأسعار",
+  "assistant.comparison.value": "السعر مقابل الحجم",
+  "assistant.comparison.bestFor": "الأنسب",
   "assistant.browseTitle": "تسوّق حسب الفئة",
   "assistant.memory.ask": "هل أتذكر العطور التي تحبها لأقترح عليك مباشرة في المرة القادمة؟ أتذكر ذوقك فقط (النوتات، ولمن العطر، والميزانية)، ولا أحفظ رسائلك أبدًا. يمكنك أن تطلب مني النسيان في أي وقت.",
   "assistant.memory.yes": "نعم، تذكّر",

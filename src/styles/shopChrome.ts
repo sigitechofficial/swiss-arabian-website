@@ -118,3 +118,7 @@ export const offerProductGrid = `${productGrid} ![grid-template-columns:repeat(a
  * 2026-12-15: return terms "exact same as we have on other pages").
  */
 export const surfaceCard = "rounded-[var(--radius-lg,4px)] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
+
+/** A content modal's footer action ("Not now", "Close"): an outline pill, full width on phones. */
+export const contentModalFooterButton =
+  "mx-auto flex min-h-12 w-full max-w-[320px] cursor-pointer items-center justify-center rounded-full border border-solid border-current bg-transparent px-6 text-label! font-semibold! tracking-[0.08em] text-[var(--ink)] uppercase hover:bg-[rgba(33,33,33,0.05)] max-[599px]:max-w-none";

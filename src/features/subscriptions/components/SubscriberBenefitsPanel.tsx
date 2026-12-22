@@ -177,7 +177,7 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
 
       {!isSubscriber && !paused && signupsOpen ? (
         <LocaleLink
-          href="/subscriptions"
+          href="/subscriptions#plans"
           className="inline-flex h-11 w-fit items-center rounded-full bg-terra px-5 text-sm font-semibold text-white no-underline"
         >
           {t("subs.benefits.join.cta")}

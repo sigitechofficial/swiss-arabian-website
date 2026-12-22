@@ -1,8 +1,6 @@
 "use client";
 
 import { countryUsesPostalCode } from "@/lib/address/postalCodes";
-import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useCheckoutSignIn } from "../../hooks/useCheckoutSignIn";
 import { Fragment, type ChangeEvent, type ReactNode } from "react";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import {
@@ -40,8 +38,6 @@ type FieldBind = {
 };
 
 type CheckoutDeliveryProps = {
-  email: string;
-  onEmail: (value: string) => void;
   shipping: AddressFields;
   bind: (field: keyof AddressFields) => FieldBind;
   /** The region (emirate) chosen in the dropdown. */
@@ -64,7 +60,7 @@ type CheckoutDeliveryProps = {
   parts?: AddressParts;
   onPart?: (key: AddressPartKey, value: string) => void;
   beforeFields?: ReactNode;
-  /** A saved-address picker: shown right after the email, where the address starts. */
+  /** A saved-address picker: shown first, where the address starts. */
   addressPicker?: ReactNode;
   /**
    * The chosen saved address, shown instead of the name, phone and address fields (they would
@@ -74,8 +70,6 @@ type CheckoutDeliveryProps = {
 };
 
 export function CheckoutDelivery({
-  email,
-  onEmail,
   shipping,
   bind,
   onRegion,
@@ -94,7 +88,6 @@ export function CheckoutDelivery({
   savedAddress,
 }: CheckoutDeliveryProps) {
   const t = useShopCopy();
-  const signIn = useCheckoutSignIn();
   const locale = useShopLocale();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
   // Fields Place order found incomplete: text under each, tied to its control (UAE-G883).
@@ -229,33 +222,9 @@ export function CheckoutDelivery({
     <section className={cbox}>
       <header className={cboxHead}>
         <h2>{t("orders.delivery")}</h2>
-        {signIn.show ? (
-          // A guest may sign in for their saved details and rewards, and come back here (D97).
-          <p className="m-0 text-body-sm text-[var(--brand-muted)]" data-checkout-sign-in>
-            {t("checkout.haveAccount")}{" "}
-            {/* "Sign in" never splits over two lines; the sentence may wrap before it (owner, 2026-12-19). */}
-            <LocaleLink href={signIn.href} className="whitespace-nowrap font-semibold text-brand-ink underline underline-offset-2">
-              {t("checkout.signIn")}
-            </LocaleLink>
-          </p>
-        ) : null}
       </header>
       <div className={cboxGrid}>
         {beforeFields}
-        <label className={fldFull}>
-          <span>{t("account.email")}</span>
-          <input
-            type="email"
-            name="email"
-            required
-            autoComplete="email"
-            placeholder="you@example.com"
-            value={email}
-            onChange={(event) => onEmail(event.target.value)}
-            {...err("email")}
-          />
-          <FieldErrorText name="email" />
-        </label>
         {destinations && destinations.length > 0 ? (
           <Select
             label={t("address.country")}
