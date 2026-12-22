@@ -81,7 +81,9 @@
       "designPages.otherPolicies",
       "designPages.policyIntroduction",
       "designPages.showFullText",
-      "designPages.showOneTopic"
+      "designPages.showOneTopic",
+      "designPages.sendEmail",
+      "designPages.findStore"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY"
@@ -179,7 +181,9 @@
       "designPages.otherPolicies",
       "designPages.policyIntroduction",
       "designPages.showFullText",
-      "designPages.showOneTopic"
+      "designPages.showOneTopic",
+      "designPages.sendEmail",
+      "designPages.findStore"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",

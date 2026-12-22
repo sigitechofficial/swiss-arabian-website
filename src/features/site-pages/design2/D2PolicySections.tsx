@@ -1,6 +1,9 @@
 import { Check, X } from "lucide-react";
 import type { Translator } from "@/lib/i18n/messages";
 import { D2PolicyTopics } from "./D2PolicyTopics";
+import { readableTitle } from "./readableTitle";
+
+export { readableTitle };
 import type { D2Section } from "./sitePageSections";
 
 /**
@@ -40,20 +43,6 @@ function plainText(html: string): string {
  * ("<p><b>ONLINE STORE TERMS</b><br>By agreeing…"). Without real headings, those become h3 so the
  * policy can still be read by topic. Text that has headings is left as it is.
  */
-/**
- * A title stored all in capitals ("ONLINE STORE TERMS", imported from Shopify) reads as shouting in
- * Design 2's sentence-case type: it is shown with only its first letter capital. A title written in
- * mixed case is shown exactly as staff wrote it.
- */
-export function readableTitle(title: string, locale: string): string {
-  const letters = title.replace(/[^\p{L}]/gu, "");
-  if (letters.length < 4 || letters !== letters.toLocaleUpperCase(locale) || letters === letters.toLocaleLowerCase(locale)) {
-    return title;
-  }
-  const lower = title.toLocaleLowerCase(locale);
-  return lower.charAt(0).toLocaleUpperCase(locale) + lower.slice(1);
-}
-
 function withBoldTitles(html: string): string {
   if (/<h[23]\b/i.test(html)) return html;
   return html.replace(

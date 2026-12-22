@@ -94,7 +94,7 @@ export function D2Hero({ config, breadcrumb, children }: D2HeroProps) {
           className="absolute inset-0 hidden d2-hero-fade lg:block"
         />
         <div className="relative flex flex-col justify-end gap-8 px-5 pt-7 pb-15 md:pb-22 lg:absolute lg:inset-0 lg:d2-gutter lg:pt-8 lg:pb-26">
-          <div className="flex max-w-110 flex-col gap-3.5 lg:max-w-[min(27.5rem,39%)]">
+          <div className="flex max-w-110 flex-col gap-3.5 lg:max-w-[min(34rem,44%)]">
             {config.eyebrow ? (
               <p className="d2-eyebrow text-d2-gold-light">{config.eyebrow}</p>
             ) : null}

@@ -3,7 +3,10 @@
 import { Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { FaqContent } from "@/features/faq/utils/faqSections";
+import type { SupportContact } from "@/features/support/api/supportContact.service";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { readableTitle } from "./readableTitle";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 /**
@@ -11,8 +14,35 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
  * same search as Design 1 and topic pills that show one topic or all. Answers stay in the page
  * (details/summary) for search engines and the FAQPage data. Then the "still have a question" card.
  */
-export function D2FaqView({ content }: { content: FaqContent }) {
+export function D2FaqView({
+  content,
+  contact,
+  storeHref,
+}: {
+  content: FaqContent;
+  /** The market's customer care channels (settings); a channel it lacks is left out. */
+  contact: SupportContact | null;
+  /** The store finder's address, when the site has one. */
+  storeHref: string | null;
+}) {
   const t = useShopCopy();
+  const locale = useShopLocale();
+  const helpLinks = [
+    contact?.whatsappUrl && contact.whatsapp
+      ? {
+          key: "whatsapp",
+          title: t("designPages.askOnWhatsApp"),
+          note: contact.hours ? `${contact.whatsapp} · ${contact.hours}` : contact.whatsapp,
+          href: contact.whatsappUrl,
+          external: true,
+        }
+      : null,
+    contact?.emailUrl && contact.email
+      ? { key: "email", title: t("designPages.sendEmail"), note: contact.email, href: contact.emailUrl, external: false }
+      : null,
+    storeHref ? { key: "store", title: t("designPages.findStore"), note: null, href: storeHref, external: false } : null,
+    { key: "contact", title: t("contact"), note: t("support.intro"), href: "/contact", external: false },
+  ].filter((link): link is NonNullable<typeof link> => Boolean(link));
   const [query, setQuery] = useState("");
   const [topic, setTopic] = useState<string | null>(null);
   const needle = query.trim().toLocaleLowerCase();
@@ -65,7 +95,7 @@ export function D2FaqView({ content }: { content: FaqContent }) {
                 { id: null, title: t("designPages.faqAll") },
                 ...titled.map((section) => ({
                   id: section.id,
-                  title: section.title,
+                  title: readableTitle(section.title ?? "", locale),
                 })),
               ].map((pill) => (
                 <button
@@ -103,7 +133,7 @@ export function D2FaqView({ content }: { content: FaqContent }) {
               <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1 border-t border-d2-espresso pt-4.5 md:sticky md:top-8">
                 {section.title ? (
                   <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
-                    {section.title}
+                    {readableTitle(section.title, locale)}
                   </h2>
                 ) : null}
                 <p className="text-body-lg leading-6.75 text-d2-cocoa">
@@ -121,7 +151,8 @@ export function D2FaqView({ content }: { content: FaqContent }) {
                   <details
                     key={needle ? `${item.id}-found` : item.id}
                     className="group border-t border-d2-line"
-                    open={needle ? true : undefined}
+                    // Searching opens every match; otherwise the first answer is open, as the design shows.
+                    open={needle || (section.id === sections[0]?.id && item.id === section.items[0]?.id) ? true : undefined}
                   >
                     <summary className="flex cursor-pointer list-none items-start justify-between gap-5 py-5.5 marker:hidden [&::-webkit-details-marker]:hidden">
                       <span
@@ -137,7 +168,7 @@ export function D2FaqView({ content }: { content: FaqContent }) {
                     </summary>
                     <div
                       dir="auto"
-                      className="site-page-body pb-6 text-body-lg! leading-7! text-d2-cocoa!"
+                      className="site-page-body pb-6 text-body-lg! leading-7! text-d2-cocoa! [&_p+p]:mt-3!"
                       dangerouslySetInnerHTML={{ __html: item.answerHtml }}
                     />
                   </details>
@@ -155,18 +186,45 @@ export function D2FaqView({ content }: { content: FaqContent }) {
         )}
       </section>
 
-      <section className="d2-gutter pb-16 md:pb-24">
-        <div className="flex flex-col items-center gap-3 d2-card px-6 py-12 text-center">
-          <p className="d2-eyebrow text-d2-copper">{t("faq.help.eyebrow")}</p>
-          <h2 className="text-display-sm leading-8 font-normal md:text-display md:leading-10.5">
-            {t("faq.help.title")}
-          </h2>
-          <p className="max-w-150 text-body-lg leading-6.75 text-d2-cocoa">
-            {t("faq.help.body")}
-          </p>
-          <LocaleLink href="/contact" className="d2-btn d2-btn-primary mt-2">
-            {t("contact")}
-          </LocaleLink>
+      <section className="mt-8 bg-d2-linen d2-gutter py-16 md:py-24">
+        <div className="flex flex-wrap gap-x-18 gap-y-7">
+          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5">
+            <p className="d2-eyebrow text-d2-copper">{t("faq.help.eyebrow")}</p>
+            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+              {t("faq.help.title")}
+            </h2>
+          </div>
+          <div className="min-w-0 flex-[2_1_540px] border-b border-d2-line-sand">
+            {helpLinks.map((link) => {
+              const row = "flex items-center justify-between gap-5 border-t border-d2-line-sand py-5.5 text-d2-espresso no-underline hover:text-d2-copper";
+              const inner = (
+                <>
+                  <span className="flex flex-col gap-0.5">
+                    <span className="text-title leading-7 font-medium">{link.title}</span>
+                    {link.note ? <span className="text-d2-cocoa">{link.note}</span> : null}
+                  </span>
+                  <span aria-hidden="true" className="text-d2-copper rtl:-scale-x-100">
+                    →
+                  </span>
+                </>
+              );
+              // Customer care links (WhatsApp, mail) as entered; site pages in the shopper's language.
+              return link.href.startsWith("/") ? (
+                <LocaleLink key={link.key} href={link.href} className={row}>
+                  {inner}
+                </LocaleLink>
+              ) : (
+                <a
+                  key={link.key}
+                  href={link.href}
+                  {...(link.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                  className={row}
+                >
+                  {inner}
+                </a>
+              );
+            })}
+          </div>
         </div>
       </section>
     </>

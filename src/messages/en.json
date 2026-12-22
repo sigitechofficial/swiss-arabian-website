@@ -3731,9 +3731,15 @@
   "designPages.headOffice": "Head office",
   "designPages.faqHeading": "What would you like to know?",
   "designPages.faqAll": "All questions",
-  "designPages.faqCount": "{count, plural, one {# question} other {# questions}}",
+  "designPages.faqCount": {
+    "one": "{count} question",
+    "other": "{count} questions"
+  },
   "designPages.estimateNextDay": "Next day",
-  "designPages.estimateDays": "{count, plural, one {# working day} other {# working days}}",
+  "designPages.estimateDays": {
+    "one": "{count} working day",
+    "other": "{count} working days"
+  },
   "designPages.estimateDaysRange": "{min}–{max} working days",
   "designPages.beforeCutoff": "Before {time}",
   "designPages.afterCutoff": "After {time} or on a day off",
@@ -3750,5 +3756,7 @@
   "designPages.otherPolicies": "Other policies",
   "designPages.policyIntroduction": "Introduction",
   "designPages.showFullText": "Show the full text",
-  "designPages.showOneTopic": "Show one topic at a time"
+  "designPages.showOneTopic": "Show one topic at a time",
+  "designPages.sendEmail": "Send an email",
+  "designPages.findStore": "Find a store"
 }

@@ -4,6 +4,7 @@ import { D2Hero, D2SectionList } from "@/features/site-pages/design2/D2Sections"
 import { D2FaqView } from "@/features/site-pages/design2/D2FaqView";
 import { loadD2Page } from "@/features/site-pages/design2/loadD2Page";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
+import { fetchSupportContact } from "@/features/support/api/supportContact.service";
 import {
   loadMarketFixedPage,
   marketFixedPageMetadata,
@@ -61,7 +62,11 @@ export default async function FaqPage() {
               config={hero.config}
               breadcrumb={{ homeLabel: t("home"), label: hero.config.title, ariaLabel: t("designPages.breadcrumb") }}
             />
-            <D2FaqView content={content} />
+            <D2FaqView
+              content={content}
+              contact={zoneCode ? await fetchSupportContact(zoneCode, locale).catch(() => null) : null}
+              storeHref="/store-locator"
+            />
             <D2SectionList sections={design2.filter((section) => section !== hero)} t={t} whatsappUrl={null} />
           </div>
         ) : content ? (
