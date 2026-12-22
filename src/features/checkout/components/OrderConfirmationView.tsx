@@ -230,12 +230,12 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           {endedDisplay
             ? endedDisplay.label
             : state === "success"
-            ? t("checkout.confirmation.confirmed")
-            : state === "failed"
-              ? t("checkout.state.unsuccessful")
-              : t("checkout.confirmation.notConfirmed")}
+              ? t("checkout.confirmation.confirmed")
+              : state === "failed"
+                ? t("checkout.state.unsuccessful")
+                : t("checkout.confirmation.notConfirmed")}
         </p>
-        <h1 className={ocTitle} id="order-heading">
+        <h1 className={ended === "CANCELLED" ? `${ocTitle} mb-6!` : ocTitle} id="order-heading">
           {endedDisplay ? (
             endedDisplay.headline
           ) : state === "failed" ? (
@@ -248,30 +248,30 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
         </h1>
         {/* "This order was cancelled." says it all; a refund says where the money goes. */}
         {ended === "CANCELLED" ? null : (
-        <p className={ocHeroIntro}>
-          {ended ? (
-            stoppedOrderMessage(order.customerState, t)
-          ) : state === "success" ? (
-            <>
-              {t("checkout.confirmation.preparing")}{" "}
-              {/* "Emailed" only when the platform sends it (D140). */}
-              {receipt === "emailed" && email ? (
-                <TextWithLinks
-                  text={t("checkout.confirmation.emailSent", linkSlots(["email"]))}
-                  links={{ email: <strong>{email}</strong> }}
-                />
-              ) : receipt === "none" ? (
-                t("checkout.confirmation.receiptNotEmailed")
-              ) : (
-                t("checkout.confirmation.inboxSent")
-              )}
-            </>
-          ) : state === "failed" ? (
-            t("checkout.confirmation.failedIntro")
-          ) : (
-            t("checkout.confirmation.notConfirmedIntro")
-          )}
-        </p>
+          <p className={ocHeroIntro}>
+            {ended ? (
+              stoppedOrderMessage(order.customerState, t)
+            ) : state === "success" ? (
+              <>
+                {t("checkout.confirmation.preparing")}{" "}
+                {/* "Emailed" only when the platform sends it (D140). */}
+                {receipt === "emailed" && email ? (
+                  <TextWithLinks
+                    text={t("checkout.confirmation.emailSent", linkSlots(["email"]))}
+                    links={{ email: <strong>{email}</strong> }}
+                  />
+                ) : receipt === "none" ? (
+                  t("checkout.confirmation.receiptNotEmailed")
+                ) : (
+                  t("checkout.confirmation.inboxSent")
+                )}
+              </>
+            ) : state === "failed" ? (
+              t("checkout.confirmation.failedIntro")
+            ) : (
+              t("checkout.confirmation.notConfirmedIntro")
+            )}
+          </p>
         )}
 
         <dl className={ocMeta}>
