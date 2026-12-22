@@ -5,22 +5,116 @@ import { ContentModal } from "@/components/ui/ContentModal";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { contentModalFooterButton } from "@/styles/shopChrome";
+import { readLegalDocument } from "../utils/legalDocument";
 
-/** URLs in legal text become links; everything else stays plain text. */
+const LINK = /(https?:\/\/[^\s<>"')]+[^\s<>"').,;:]|[^\s<>"'(),;:]+@[^\s<>"'(),;:]+\.[A-Za-z]{2,})/g;
+
+/** Web addresses and emails in legal text become small tappable chips; everything else is text. */
 function LinkedText({ text }: { text: string }) {
-  const parts = text.split(/(https?:\/\/[^\s<>"')]+[^\s<>"').,;:])/g);
+  const parts = text.split(LINK);
   return (
     <>
-      {parts.map((part, index) =>
-        /^https?:\/\//.test(part) ? (
-          <a key={index} href={part} target="_blank" rel="noreferrer" className="break-all underline">
-            {part}
+      {parts.map((part, index) => {
+        const web = /^https?:\/\//.test(part);
+        const mail = !web && /^[^\s@]+@[^\s@]+\.[A-Za-z]{2,}$/.test(part);
+        if (!web && !mail) return <span key={index}>{part}</span>;
+        return (
+          <a
+            key={index}
+            href={web ? part : `mailto:${part}`}
+            target={web ? "_blank" : undefined}
+            rel={web ? "noreferrer" : undefined}
+            dir="ltr"
+            className="mx-0.5 inline-flex max-w-full items-center gap-1 rounded-full bg-[#F6ECE8] px-2 py-0.5 align-middle text-caption font-medium text-[#8E4636] no-underline hover:bg-[#EFDCD4]"
+          >
+            <svg viewBox="0 0 16 16" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+              {web ? (
+                <path d="M6.5 9.5 9.5 6.5M7 4.5l1-1a2.5 2.5 0 0 1 3.5 3.5l-1 1M9 11.5l-1 1A2.5 2.5 0 0 1 4.5 9l1-1" strokeLinecap="round" />
+              ) : (
+                <>
+                  <rect x="2" y="3.5" width="12" height="9" rx="1.5" />
+                  <path d="m2.5 4.5 5.5 4 5.5-4" />
+                </>
+              )}
+            </svg>
+            <bdi className="break-all">{web ? part.replace(/^https?:\/\//, "") : part}</bdi>
           </a>
-        ) : (
-          <span key={index}>{part}</span>
-        ),
-      )}
+        );
+      })}
     </>
+  );
+}
+
+/**
+ * The document drawn as it is built (owner 2026-12-22: clean, "just not look like a lot of
+ * text"): its title with a document mark, then each numbered section on a timeline, a numbered
+ * dot, its heading in bold, its paragraphs, and lists as ticked rows. Text that is not numbered
+ * sections is shown as written.
+ */
+function LegalDocumentView({ text, textLanguage }: { text: string; textLanguage?: string | null }) {
+  const doc = readLegalDocument(text);
+  return (
+    <div className="text-body-sm leading-[1.6] text-[#5A463C]" lang={textLanguage ?? undefined} dir="auto">
+      {doc.intro ? (
+        <div className="mb-5 flex items-center gap-3 rounded-2xl bg-[#F8F2EA] px-4 py-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-[#8E4636] shadow-[0_1px_2px_rgba(43,29,23,0.08)]">
+            <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M7 3h7l4 4v14H7z" />
+              <path d="M14 3v4h4M10 12h5M10 15.5h5" />
+            </svg>
+          </span>
+          <p className="m-0 whitespace-pre-line font-semibold text-[#2B1D17]">
+            <LinkedText text={doc.intro} />
+          </p>
+        </div>
+      ) : null}
+      {doc.sections.length > 0 ? (
+        <ol className="m-0 list-none p-0">
+          {doc.sections.map((section, index) => (
+            <li key={`${section.number}-${index}`} className="relative flex gap-3.5 pb-5 last:pb-0">
+              {/* The timeline: a line from this dot down to the next. */}
+              {index < doc.sections.length - 1 ? (
+                <span aria-hidden="true" className="absolute inset-s-[13.5px] top-8 bottom-1 w-px bg-[#E6DCCB]" />
+              ) : null}
+              <span
+                aria-hidden="true"
+                className="relative z-[1] flex size-7 shrink-0 items-center justify-center rounded-full bg-[#8E4636] text-caption font-semibold text-white"
+              >
+                {section.number}
+              </span>
+              <div className="min-w-0 flex-1 pt-0.5">
+                {section.heading ? (
+                  <h3 className="m-0 text-body-sm font-semibold text-[#2B1D17]">
+                    <span className="sr-only">{section.number}. </span>
+                    {section.heading}
+                  </h3>
+                ) : null}
+                {section.blocks.map((block, blockIndex) =>
+                  block.kind === "text" ? (
+                    <p key={blockIndex} className="m-0 mt-1.5 break-words">
+                      <LinkedText text={block.text} />
+                    </p>
+                  ) : (
+                    <ul key={blockIndex} className="m-0 mt-2 flex list-none flex-col gap-1.5 rounded-xl bg-[#FBF8F3] p-3">
+                      {block.items.map((item, itemIndex) => (
+                        <li key={itemIndex} className="flex items-start gap-2">
+                          <svg viewBox="0 0 16 16" className="mt-1 size-3.5 shrink-0 text-[#8E4636]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="m3.5 8.5 3 3 6-7" />
+                          </svg>
+                          <span className="min-w-0 break-words">
+                            <LinkedText text={item} />
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  ),
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+      ) : null}
+    </div>
   );
 }
 
@@ -108,15 +202,7 @@ export function ConsentItem({
           </button>
         }
       >
-        <div
-          className="text-body-sm leading-[1.6] text-[#5A463C]"
-          lang={textLanguage ?? undefined}
-          dir="auto"
-        >
-          <p className="m-0 whitespace-pre-line break-words">
-            <LinkedText text={text} />
-          </p>
-        </div>
+        <LegalDocumentView text={text} textLanguage={textLanguage} />
       </ContentModal>
     </>
   );
