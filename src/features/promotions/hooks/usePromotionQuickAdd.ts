@@ -3,6 +3,7 @@
 import { trackCartItemAdded, trackRecommendationClicked } from "@/lib/analytics/siteEvents";
 import { useRecommendationTracking } from "@/lib/analytics/useRecommendationTracking";
 import { toast } from "@/components/ui/Toaster";
+import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useLayoutEffect, useRef, useState } from "react";
 import { addCartItem } from "@/features/cart/api/cart.service";
@@ -92,7 +93,7 @@ export function usePromotionQuickAdd({ surface = "cart", holdPosition = false }:
         // Added straight through the cart API, so the bag's own add event is sent here.
         trackCartItemAdded({ productId: product.productId, sku: product.sku, quantity: 1 });
       })
-      .catch(() => toast(t("promotions.addFailed"), "error"))
+      .catch((error: unknown) => toast(getUserFacingErrorMessage(error, t("promotions.addFailed")), "error"))
       .finally(() => {
         setBusy(null);
         if (holdRef.current) holdRef.current.until = performance.now() + HOLD_SETTLE_MS;

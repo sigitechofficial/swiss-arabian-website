@@ -98,6 +98,23 @@ describe("the order confirmation takes the bag from the server", () => {
     await waitFor(() => expect(useCartStore.getState().itemCount()).toBe(0));
   });
 
+  // Owner, Azure dev 2026-12-23: the bag read empty after a failed payment, then came back.
+  it("keeps the bag on screen when the payment did not go through", async () => {
+    api.getOrder.mockResolvedValue({ ...paidOrder, paymentStatus: "CANCELLED" });
+    api.getActiveCart.mockResolvedValue({
+      ...emptyBag,
+      cartId: "cart-held",
+      status: "AWAITING_PAYMENT",
+      items: [{ sku: "SKU-1", variantId: "var-1", quantity: "1", unitPriceEstimate: "230.00" }],
+      itemCount: 1,
+      totalQuantity: "1",
+      pendingPayment: { orderId: "ord-1", orderNumber: "UAE-1001", currencyCode: "AED", totalAmount: "230.00", paymentDueAt: null },
+    });
+    renderHook(() => useOrderConfirmation("ord-1"), { wrapper });
+    await waitFor(() => expect(useCartStore.getState().cartId).toBe("cart-held"));
+    expect(useCartStore.getState().itemCount()).toBe(1);
+  });
+
   it("keeps the bag as it was when the server cannot be asked", async () => {
     api.getActiveCart.mockRejectedValue(new Error("offline"));
     renderHook(() => useOrderConfirmation("ord-1"), { wrapper });

@@ -73,16 +73,22 @@ export async function initiatePayment(
 
 export type ReleaseOrderToCartResponse = {
   orderId: string;
-  /** released: bag reopened (`cartId`) · paid: it was paid after all · not_released: order kept */
-  outcome: "released" | "paid" | "not_released";
+  /**
+   * released: bag reopened (`cartId`) · paid: it was paid after all · payment_open: it may still be
+   * going through, ask the shopper · not_released: order kept
+   */
+  outcome: "released" | "paid" | "payment_open" | "not_released";
   cartId: string | null;
 };
 
-/** Shopper left payment unpaid: cancel the unpaid order and reopen its bag (Tabby QA). */
-export async function releaseOrderToCart(orderId: string): Promise<ReleaseOrderToCartResponse> {
+/**
+ * Shopper left payment unpaid: cancel the unpaid order and reopen its bag (Tabby QA). `leavePayment`:
+ * they chose to, so a payment that may still be running is cancelled too.
+ */
+export async function releaseOrderToCart(orderId: string, leavePayment: boolean): Promise<ReleaseOrderToCartResponse> {
   return shopperPost<ReleaseOrderToCartResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}/payment/release-to-cart?${buildGuestParam().toString()}`,
-    {},
+    { leavePayment },
   );
 }
 

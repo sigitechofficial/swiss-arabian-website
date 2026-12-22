@@ -2684,6 +2684,10 @@
           },
           "guestToken": {
             "type": "string"
+          },
+          "leavePayment": {
+            "description": "release-to-cart: the shopper chose to cancel the payment, also one that may still be running. Left out, such a payment answers `payment_open` and nothing changes.",
+            "type": "boolean"
           }
         },
         "type": "object"

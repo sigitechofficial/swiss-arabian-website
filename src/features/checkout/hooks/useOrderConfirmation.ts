@@ -162,7 +162,7 @@ export function useOrderConfirmation(orderId: string) {
     const key = `${orderId}:${state}`;
     if (bagTakenFor.current === key) return;
     bagTakenFor.current = key;
-    void takeBagFromServer(orderId);
+    void takeBagFromServer(orderId, state === "failed");
   }, [order, orderId, state]);
 
   return {

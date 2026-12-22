@@ -1,3 +1,4 @@
+import { ApiClientError } from "@/lib/api/apiError";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -182,6 +183,10 @@ describe("usePromotionQuickAdd", () => {
     await waitFor(() => expect(result.current.busy).toBeNull());
     expect(api.toast).toHaveBeenCalledWith(expect.stringMatching(/couldn.t add/i), "error");
     expect(api.trackPromotion).not.toHaveBeenCalledWith("promotion_recommendation_added", expect.anything());
+    // The server said why: the shopper reads that, not "try again" (owner, Azure dev 2026-12-23).
+    api.addCartItem.mockRejectedValue(new ApiClientError(409, { code: "BAG_AWAITING_PAYMENT", message: "Open checkout to see it." }));
+    act(() => result.current.add({ sku: "Q1" } as never));
+    await waitFor(() => expect(api.toast).toHaveBeenLastCalledWith("Open checkout to see it.", "error"));
   });
 
   it("shows nothing without a heading", () => {

@@ -66,6 +66,42 @@ export function PaymentCancelView() {
     );
   }
 
+  // Checkout was opened while this order's payment may still go through: nothing was cancelled, and
+  // only the shopper can say so.
+  if (hydrated && orderId && searchParams.get("state") === "open" && !closed) {
+    return (
+      <CheckoutStateShell current={copy("checkout.state.payment")}>
+        <section className={checkoutEmpty}>
+          <p className={stateEyebrow}>{copy("checkout.state.payment")}</p>
+          <h1 className={collectionTitle}>{copy("checkout.state.openTitle")}</h1>
+          <p>{copy("checkout.state.openBody")}</p>
+          {error ? (
+            <p className={checkoutError} role="alert">
+              {error}
+            </p>
+          ) : null}
+          <div className={checkoutDoneActions}>
+            <LocaleLink
+              className={`${checkoutCta} ${checkoutCtaInline}`}
+              href={`/order-confirmation/${encodeURIComponent(orderId)}?verify=1`}
+            >
+              <span>{copy("checkout.state.orderStatus")}</span>
+              <b aria-hidden="true"><ForwardArrow /></b>
+            </LocaleLink>
+            <button
+              type="button"
+              className={checkoutLink}
+              onClick={() => void other.go(false)}
+              disabled={other.returning}
+            >
+              {other.returning ? copy("checkout.state.opening") : copy("checkout.state.openCancel")}
+            </button>
+          </div>
+        </section>
+      </CheckoutStateShell>
+    );
+  }
+
   if (closed) {
     return (
       <CheckoutStateShell current={copy("checkout.state.payment")}>

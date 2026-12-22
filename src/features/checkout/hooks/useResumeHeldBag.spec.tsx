@@ -10,7 +10,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: state.replace, push: vi.fn() }) }));
 vi.mock("../utils/returnToCheckout", () => ({
-  returnToCheckout: (orderId: string) => state.returnToCheckout(orderId),
+  returnToCheckout: (...args: unknown[]) => state.returnToCheckout(...args),
 }));
 vi.mock("@/providers/MarketProvider", () => ({
   useOptionalMarket: () => ({ catalogContext: { zoneCode: "URD1" } }),
@@ -69,7 +69,7 @@ describe("useResumeHeldBag", () => {
     let resolveRelease: (v: unknown) => void = () => {};
     state.returnToCheckout.mockReturnValue(new Promise((r) => (resolveRelease = r)));
     const { result } = renderHook(() => useResumeHeldBag());
-    await waitFor(() => expect(state.returnToCheckout).toHaveBeenCalledWith("order-1"));
+    await waitFor(() => expect(state.returnToCheckout).toHaveBeenCalledWith("order-1", { leavePayment: false }));
     // While releasing, the store knows the bag is held (checkout start waits).
     expect(useCartStore.getState().pendingPayment?.orderId).toBe("order-1");
     resolveRelease({ kind: "checkout" });
@@ -93,6 +93,17 @@ describe("useResumeHeldBag", () => {
     await waitFor(() =>
       expect(state.replace).toHaveBeenCalledWith(
         expect.stringContaining("/checkout/payment/cancel?orderId=order-3"),
+      ),
+    );
+  });
+
+  it("asks the shopper about a payment that may still go through, and cancels nothing", async () => {
+    state.getActiveCart.mockResolvedValue(heldCart("order-6"));
+    state.returnToCheckout.mockResolvedValue({ kind: "open" });
+    renderHook(() => useResumeHeldBag());
+    await waitFor(() =>
+      expect(state.replace).toHaveBeenCalledWith(
+        expect.stringContaining("/checkout/payment/cancel?orderId=order-6&state=open"),
       ),
     );
   });

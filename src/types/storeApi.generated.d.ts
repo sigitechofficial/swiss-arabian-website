@@ -6563,6 +6563,8 @@ export interface components {
             /** @description Deprecated when Authorization Bearer is sent */
             customerId?: string;
             guestToken?: string;
+            /** @description release-to-cart: the shopper chose to cancel the payment, also one that may still be running. Left out, such a payment answers `payment_open` and nothing changes. */
+            leavePayment?: boolean;
         };
         ReplaceSubscriptionQueueDto: {
             variantIds: string[];

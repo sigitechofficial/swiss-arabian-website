@@ -187,6 +187,23 @@ export function SapilPaymentCancel() {
           body={t("checkout.paySessionEndedBody")}
           primary={{ label: t("checkout.payBackToBag"), href: "/cart" }}
         />
+      ) : hydrated && orderId && !closed && searchParams.get("state") === "open" ? (
+        // Checkout was opened while this payment may still go through: only the shopper cancels it.
+        <PaymentPanel
+          eyebrow={t("checkout.payPendingEyebrow")}
+          title={t("checkout.payOpenTitle")}
+          body={t("checkout.payOpenBody")}
+          error={errorText}
+          primary={{
+            label: t("checkout.payOrderStatus"),
+            href: `/order-confirmation/${encodeURIComponent(orderId)}?verify=1`,
+          }}
+          secondary={{
+            label: t(other.returning ? "checkout.payReturning" : "checkout.payOpenCancel"),
+            onClick: () => void other.go(false),
+            disabled: other.returning,
+          }}
+        />
       ) : closed ? (
         <PaymentPanel
           eyebrow={t("checkout.paySavedEyebrow")}

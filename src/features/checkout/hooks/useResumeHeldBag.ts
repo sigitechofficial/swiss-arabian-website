@@ -18,7 +18,9 @@ import { returnToCheckout, type ReturnToCheckoutResult } from "../utils/returnTo
  * Coming back to checkout means "let me pay again or change things": ask the
  * platform to release that order. Paid after all → its confirmation. Released →
  * the same bag is back and checkout starts. Kept (money held or under review) →
- * that order's "Pay again".
+ * that order's "Pay again". May still be going through (opened minutes ago in this
+ * or another tab, or the provider gives no answer) → never cancelled from here: the
+ * shopper is asked (owner, 2026-12-23: a second tab cancelled a running payment).
  *
  * `true` while it runs, so checkout doesn't flash "nothing to check out".
  * Runs once the market is known on page load (and again for another market),
@@ -33,6 +35,9 @@ export function useResumeHeldBag(): boolean {
   });
   const openRetry = useEffectEvent((orderId: string) => {
     router.replace(checkoutHref(`/checkout/payment/cancel?orderId=${encodeURIComponent(orderId)}`));
+  });
+  const askAboutOpenPayment = useEffectEvent((orderId: string) => {
+    router.replace(checkoutHref(paymentOpenHref(orderId)));
   });
   const [resuming, setResuming] = useState(false);
   // The bag is read with the market's context; wait until the market is known
@@ -52,6 +57,10 @@ export function useResumeHeldBag(): boolean {
           }
           if (outcome.result.kind === "paid") {
             openConfirmation(outcome.orderId);
+            return;
+          }
+          if (outcome.result.kind === "open") {
+            askAboutOpenPayment(outcome.orderId);
             return;
           }
           if (outcome.result.kind === "kept") {
@@ -85,6 +94,11 @@ export function useResumeHeldBag(): boolean {
   return resuming;
 }
 
+/** The payment page asking whether to wait for a payment that may still go through, or cancel it. */
+export function paymentOpenHref(orderId: string): string {
+  return `/checkout/payment/cancel?orderId=${encodeURIComponent(orderId)}&state=open`;
+}
+
 type ResumeOutcome = { orderId: string; result: ReturnToCheckoutResult };
 
 class HeldBagReleaseError extends Error {
@@ -110,7 +124,7 @@ function beginResume(): Promise<ResumeOutcome | null> {
     // Checkout waits while the bag is held (no session against a held bag).
     useCartStore.getState().setCartFromApi(cart);
     try {
-      return { orderId: held.orderId, result: await returnToCheckout(held.orderId) };
+      return { orderId: held.orderId, result: await returnToCheckout(held.orderId, { leavePayment: false }) };
     } catch (error) {
       throw new HeldBagReleaseError(held.orderId, error);
     }

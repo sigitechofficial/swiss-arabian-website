@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "@/components/ui/Toaster";
+import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -202,7 +203,7 @@ export function useProductCompanions({
         setCartOpen(true);
         trackPromotion("promotion_multi_add", { market: marketCode, surface: "pdp" });
       })
-      .catch(() => toast(t("promotions.addFailed"), "error"))
+      .catch((error: unknown) => toast(getUserFacingErrorMessage(error, t("promotions.addFailed")), "error"))
       .finally(() => setBusy(false));
   }
 
