@@ -18,6 +18,8 @@ import {
   trackSearchResultClicked,
   trackSearchResultsViewed,
   trackWebVital,
+  trackPromoAnswerTimeout,
+  webVitalTargetSelector,
 } from "./siteEvents";
 import {
   queuedEventsForTests,
@@ -118,13 +120,30 @@ describe("pageTypeForPath (Shopify web performance page types)", () => {
   });
 });
 
+describe("trackPromoAnswerTimeout (UAE-G1279)", () => {
+  it("sends the catalog's api_latency_threshold_breached with the endpoint, limit and outcome", () => {
+    trackPromoAnswerTimeout(5, 8000);
+    const [event] = queuedEventsForTests().filter((e) => e.eventName === "api_latency_threshold_breached");
+    expect(event.properties).toMatchObject({
+      endpoint: "storefront.promotions.discovery",
+      thresholdMs: 8000,
+      outcome: "list_price_shown",
+      waitingProducts: 5,
+    });
+  });
+});
+
 describe("trackWebVital", () => {
-  it("records LCP, INP and CLS with the page type of the page that was loaded", () => {
+  it("records LCP, INP, CLS, FCP and TTFB with the page type of the page that was loaded", () => {
     trackWebVital({ id: "v1", name: "LCP", value: 2533.6, rating: "needs-improvement" }, "/products/rose-01");
     trackWebVital({ id: "v2", name: "CLS", value: 0.123456 }, "/");
-    trackWebVital({ id: "v3", name: "TTFB", value: 120 }, "/");
+    trackWebVital({ id: "v3", name: "TTFB", value: 120.4 }, "/");
+    trackWebVital({ id: "v4", name: "FCP", value: 980.6 }, "/");
+    trackWebVital({ id: "v5", name: "FID", value: 12 }, "/");
     const events = queuedEventsForTests();
-    expect(events.map((e) => e.eventName)).toEqual(["web_vital_recorded", "web_vital_recorded"]);
+    expect(events.map((e) => e.properties.metric)).toEqual(["LCP", "CLS", "TTFB", "FCP"]);
+    expect(events[2].properties).toMatchObject({ metric: "TTFB", value: 120, pageType: "Index" });
+    expect(events[3].properties).toMatchObject({ metric: "FCP", value: 981, pageType: "Index" });
     expect(events[0].properties).toMatchObject({
       metric: "LCP",
       value: 2534,
@@ -133,6 +152,20 @@ describe("trackWebVital", () => {
       pagePath: "/products/rose-01",
     });
     expect(events[1].properties).toMatchObject({ metric: "CLS", value: 0.1235, pageType: "Index" });
+  });
+
+  it("sends the element behind a vital as a short selector, never text (UAE-G1244)", () => {
+    trackWebVital({ id: "t1", name: "INP", value: 168, target: "main>button.add-to-bag" }, "/products/rose-01");
+    trackWebVital({ id: "t2", name: "LCP", value: 2000, target: `div.${"a".repeat(150)}` }, "/products/rose-01");
+    trackWebVital({ id: "t3", name: "CLS", value: 0.2, target: "Add to bag" }, "/products/rose-01");
+    trackWebVital({ id: "t4", name: "FCP", value: 900, target: undefined }, "/products/rose-01");
+    const [inp, lcp, cls, fcp] = queuedEventsForTests().map((e) => e.properties);
+    expect(inp.target).toBe("main>button.add-to-bag");
+    expect(String(lcp.target)).toHaveLength(100);
+    expect(cls.target).toBeUndefined();
+    expect(fcp.target).toBeUndefined();
+    expect(webVitalTargetSelector("span#sara@example.com")).toBeUndefined();
+    expect(webVitalTargetSelector("div#order-971500000001")).toBeUndefined();
   });
 
   it("records each metric of a page load once (Next can report it again)", () => {

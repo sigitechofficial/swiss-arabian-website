@@ -81,7 +81,21 @@ describe("orderPaidWithText (D201)", () => {
       expect(note).not.toBe("");
     }
     // D218: the market's own cards, in the admin's order.
-    expect(paymentMethodNote(option("paymob", "card", ["MADA", "VISA"]), t)).toBe("mada, Visa");
+    // UAE-G1230: named by the backend's card catalogue, as each scheme writes itself ("mada").
+    expect(
+      paymentMethodNote(
+        {
+          ...option("paymob", "card", ["MADA", "VISA"]),
+          acceptedCards: [
+            { code: "MADA", name: "mada" },
+            { code: "VISA", name: "Visa" },
+          ],
+        } as Parameters<typeof paymentMethodNote>[0],
+        t,
+      ),
+    ).toBe("mada, Visa");
+    // An older backend sends codes only: the code's tidy label, never a name kept here.
+    expect(paymentMethodNote(option("paymob", "card", ["MADA", "VISA"]), t)).toBe("Mada, Visa");
     // A card method listing no cards names none (never a guessed list).
     expect(paymentMethodNote(option("stripe", "stripe_card", []), t)).toBe("");
   });

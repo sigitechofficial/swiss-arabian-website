@@ -146,7 +146,7 @@ function OrderPictures({ order }: { order: OrderSummaryApi }) {
             </span>
           )}
           {item.quantity > 1 ? (
-            <span className="absolute end-1 top-1 rounded-full bg-sa-primary px-1.5 text-[10px] font-bold leading-4 text-white">
+            <span className="absolute end-1 top-1 rounded-full bg-sa-primary px-1.5 text-caption font-bold leading-4 text-white">
               ×{item.quantity}
             </span>
           ) : null}
@@ -214,7 +214,7 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
       {order.subscription ? (
         // D51: a subscription box says so, with its plan and month.
         <div className="mt-3 flex flex-wrap items-center gap-2 px-5 sm:px-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#8E4636] px-2.5 py-1 text-caption font-semibold leading-none text-white">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--copper)] px-2.5 py-1 text-caption font-semibold leading-none text-white">
             <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9M13.5 8a5.5 5.5 0 0 1-9.4 3.9M12 1.8v2.6H9.4M4 14.2v-2.6h2.6" />
             </svg>
@@ -259,7 +259,7 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
         {action === "PAY" ? (
           <LocaleLink
             href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
-            className={`${ACTION_CLASS} border-terra bg-terra text-white hover:bg-[#a25e48]`}
+            className={`${ACTION_CLASS} border-terra bg-terra text-white hover:bg-[var(--copper-soft)]`}
             aria-label={named("orders.completePaymentNamed")}
           >
             {t("orders.completePaymentArrow")}
@@ -267,7 +267,7 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
         ) : action === "TRACK" ? (
           <LocaleLink
             href={`${detailHref}#tracking`}
-            className={`${ACTION_CLASS} border-terra bg-terra text-white hover:bg-[#a25e48]`}
+            className={`${ACTION_CLASS} border-terra bg-terra text-white hover:bg-[var(--copper-soft)]`}
             aria-label={named("orders.trackOrderNamed")}
           >
             {t("orders.trackOrderArrow")}
@@ -299,7 +299,7 @@ function EmptyOrders() {
       <p className="mt-1 text-caption text-sa-muted">{t("orders.emptyText")}</p>
       <LocaleLink
         href="/products"
-        className="mt-5 inline-flex h-10 items-center justify-center rounded bg-terra px-6 text-caption font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[#a25e48]"
+        className="mt-5 inline-flex h-10 items-center justify-center rounded bg-terra px-6 text-caption font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[var(--copper-soft)]"
       >
         {t("orders.startShopping")}
       </LocaleLink>

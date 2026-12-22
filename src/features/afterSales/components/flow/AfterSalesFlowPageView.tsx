@@ -45,6 +45,7 @@ import { flowBlockedKey, flowStepKey, unitDifferenceText } from "../../utils/aft
 import { afterSalesOptionLabel } from "../../utils/eligibility";
 import { returnEstimateView } from "../../utils/returnEstimateView";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { AfterSalesPhotoNotice, AfterSalesPhotoPicker } from "./AfterSalesPhotoPicker";
 import { SizedImage } from "@/components/ui/SizedImage";
 import { tileGround } from "@/styles/productCard";
 
@@ -177,6 +178,9 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
             <p className={`${accountLede} mx-auto`}>
               {afterSalesSentCopy(flow.result.kind, flow.result.status, t).next}
             </p>
+            {flow.photoState !== "none" ? (
+              <AfterSalesPhotoNotice state={flow.photoState} count={flow.photos.length} onRetry={() => void flow.retryPhotos()} />
+            ) : null}
             <div className="mt-6 flex flex-wrap justify-center gap-3">
               <LocaleLink href={back} className={accountPrimaryCta}>
                 {t("afterSales.flow.done.order")}
@@ -517,6 +521,9 @@ function ReasonStep({ flow }: { flow: AfterSalesFlow }) {
           onChange={(event) => flow.setReasonText(event.target.value)}
         />
       </div>
+      {flow.photosOffered ? (
+        <AfterSalesPhotoPicker photos={flow.photos} onAdd={flow.addPhotos} onRemove={flow.removePhoto} />
+      ) : null}
     </>
   );
 }
@@ -604,6 +611,7 @@ function ReviewStep({ flow }: { flow: AfterSalesFlow }) {
         <ReviewRow label={t("afterSales.flow.review.reason")} onEdit={() => flow.goTo("reason")}>
           {flow.draft.reasonCode ? afterSalesOptionLabel(kind === "return" ? "returnReason" : "exchangeReason", flow.draft.reasonCode, t) : null}
           {flow.draft.reasonText.trim() ? <span className={`${hint} mt-0 block [overflow-wrap:anywhere]`}>{flow.draft.reasonText.trim()}</span> : null}
+          {flow.photos.length > 0 ? <span className={`${hint} mt-0 block`}>{t("afterSales.photos.count", { count: flow.photos.length })}</span> : null}
         </ReviewRow>
       </dl>
       {flow.giftRequired ? (
@@ -679,7 +687,14 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
         )}
         {kind === "return" && flow.returnEstimate.data && !flow.returnEstimate.empty ? <ReturnMoney flow={flow} /> : null}
         {kind === "exchange" && flow.exchangeEstimate.data && !flow.exchangeEstimate.empty ? <ExchangeMoney flow={flow} /> : null}
-        {flow.estimateError ? <p className={`${hint} text-[#8c3a2b]`}>{flow.estimateError}</p> : null}
+        {flow.estimateError ? (
+          <div role="alert">
+            <p className={`${hint} text-[#8c3a2b]`}>{flow.estimateError}</p>
+            <button type="button" onClick={flow.retryEstimate} className="mt-1 cursor-pointer text-label font-semibold underline underline-offset-4">
+              {t("tryAgain")}
+            </button>
+          </div>
+        ) : null}
         {(kind === "return" ? flow.returnEstimate.updating : flow.exchangeEstimate.updating) ? (
           <p className={hint} role="status">
             {t("afterSales.flow.summary.updating")}

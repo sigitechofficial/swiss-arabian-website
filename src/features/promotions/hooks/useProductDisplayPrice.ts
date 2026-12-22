@@ -7,7 +7,8 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { promotionKeys } from "../api/promotions.keys";
-import { fetchPromotionDiscovery } from "../api/discovery.service";
+import { fetchPromotionDiscovery, PROMO_ANSWER_TIMEOUT_MS, PromoAnswerTimeout } from "../api/discovery.service";
+import { trackPromoAnswerTimeout } from "@/lib/analytics/siteEvents";
 import { promoForProduct, type ProductPromo, type PromotionDiscovery } from "../types/discovery";
 
 /**
@@ -27,7 +28,13 @@ const STALE_MS = 30_000;
 
 type Waiter = { resolve: (promo: ProductPromo | null) => void; reject: (error: unknown) => void };
 type ShopperContext = { zoneCode: string | null; customerId: string | null; locale: string; contextKey: string };
-type Batch = { client: QueryClient; context: ShopperContext; waiters: Map<string, Waiter[]> };
+type Batch = {
+  client: QueryClient;
+  context: ShopperContext;
+  waiters: Map<string, Waiter[]>;
+  /** Its wait limit has already been reported (one storefront event per batch, never per price). */
+  timedOut?: boolean;
+};
 
 const batches = new Map<string, Batch>();
 
@@ -103,8 +110,28 @@ export function loadProductPromoPrice(client: QueryClient, context: ShopperConte
       // the screen has asked by then.
       setTimeout(() => flush(context.contextKey), 0);
     }
+    // The wait is limited here, so it holds for both ways an answer comes: a list's request on this
+    // screen, or this batch's own.
+    const owner = batch;
+    const timer = setTimeout(() => {
+      if (!owner.timedOut) {
+        owner.timedOut = true;
+        // How often a shopper meets the limit in real use (api_latency_threshold_breached).
+        trackPromoAnswerTimeout(owner.waiters.size, PROMO_ANSWER_TIMEOUT_MS);
+      }
+      reject(new PromoAnswerTimeout());
+    }, PROMO_ANSWER_TIMEOUT_MS);
     const waiters = batch.waiters.get(productId) ?? [];
-    waiters.push({ resolve, reject });
+    waiters.push({
+      resolve: (promo) => {
+        clearTimeout(timer);
+        resolve(promo);
+      },
+      reject: (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    });
     batch.waiters.set(productId, waiters);
   });
 }
@@ -143,6 +170,9 @@ function promoQuery(client: QueryClient, context: ShopperContext, productId: str
     // another market's offer price (the price shows as pending meanwhile, `promoPending`).
     enabled: id.length > 0 && context.zoneCode != null,
     staleTime: STALE_MS,
+    // A failed or late answer settles on the list price at once: a retry would keep the price hidden
+    // for its back-off (1 + 2 + 4 s by default) on top of the wait.
+    retry: false,
   };
 }
 

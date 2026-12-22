@@ -137,9 +137,9 @@ export function pickDefaultPaymentMethod(
 }
 
 export function paymentMethodNote(method: PaymentMethodOption, t: Translator = pageTranslator()): string {
-  // D218: the cards the market's account takes, as set in the admin (scheme names are the same in
-  // every language). D201: shoppers never see the gateway that takes the payment.
-  const cards = acceptedCardsLine(method);
+  // D218: the cards the market's account takes, as set in the admin, named by the backend's card
+  // catalogue (UAE-G1230). D201: shoppers never see the gateway that takes the payment.
+  const cards = acceptedCardsLine(method, t("checkout.pay.cardSeparator"));
   if (cards) return cards;
   if (isPaymobWalletMethod(method)) {
     return t("checkout.method.paymobWalletNote");

@@ -3,6 +3,7 @@ import "@/lib/site/siteParam";
 import { brandDisplayName } from "@/lib/brand";
 import { toLocale, type ShopLocale } from "./locales";
 import { getTranslator, type Translator } from "./messages";
+import { currentSiteHost } from "@/lib/site/currentSite";
 
 /**
  * The `[locale]` route segment, readable from any Server Component or server
@@ -30,8 +31,8 @@ export async function routeTranslator(): Promise<{
   brandName: string;
 }> {
   const locale = await routeLocale();
-  const translate = await getTranslator(locale);
-  const brandName = brandDisplayName(locale);
-  const t: Translator = (key, values) => translate(key, { brand: brandName, ...values });
-  return { locale, t, brandName };
+  // The page's own address (`[site]`): a local alias (sp.localhost) is Sapil, not this build's brand.
+  const host = await currentSiteHost();
+  const t = await getTranslator(locale, host);
+  return { locale, t, brandName: brandDisplayName(locale, host) };
 }

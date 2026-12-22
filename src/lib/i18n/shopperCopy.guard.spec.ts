@@ -92,11 +92,9 @@ const ALLOWED: Record<string, string[]> = {
   // The catalog's placeholder text, matched to hide it (not shown).
   "features/catalog/hooks/useProductDetailPage.ts": ["Product details will appear"],
   // Social network names.
-  // Card scheme, wallet and provider names: the marks, the same in every language.
-  "components/payments/PaymentBadge.tsx": ["Visa", "Mastercard", "American Express", "Jaywan", "Apple Pay", "Google Pay", "Tabby", "Tamara"],
+  // Wallet and provider marks, the same in every language. Card scheme names are never written in
+  // website code: they come from the backend's card catalogue (UAE-G1230).
   "components/payments/TabbyLogo.tsx": ["Tabby"],
-  "features/checkout/utils/acceptedCards.ts": ["Visa", "Mastercard", "Amex", "Jaywan", "Maestro", "Discover", "Diners Club"],
-  "lib/format/cardScheme.ts": ["Visa", "Mastercard", "American Express", "Discover", "Diners Club", "Cartes Bancaires"],
   "features/catalog/utils/instalments.ts": ["Tamara", "Tabby"],
   "features/cart/components/CartTamaraPromo.tsx": ["Tamara"],
   "brands/sapil/components/checkout/SapilInlinePayment.tsx": ["tabby"],
@@ -113,6 +111,15 @@ const ALLOWED: Record<string, string[]> = {
     "Shop Swiss Arabian perfumes, oud, attars and gift sets online.",
     "Swiss Arabian, parfumerie en ligne",
     "Achetez en ligne les parfums, l’oud, les attars et les coffrets cadeaux Swiss Arabian.",
+    // The house story (UAE-G1265: brand voice, moved here from the shared messages).
+    "Our Story · Est. 1974",
+    "Notre histoire · Depuis 1974",
+    "A legacy where two worlds meet",
+    "Un héritage où deux mondes se rencontrent",
+    "For five decades, Swiss Arabian has built its identity on duality — the meeting point of Western craftsmanship and Oriental tradition. From precious beginnings to a house known the world over, that fusion turns deep local knowledge into fragrance of universal quality.",
+    "Depuis cinq décennies, Swiss Arabian a bâti son identité sur une dualité : la rencontre du savoir-faire occidental et de la tradition orientale. Des débuts précieux à une maison reconnue dans le monde entier, cette alliance transforme une connaissance profonde du terroir en parfums d’une qualité universelle.",
+    "Swiss Arabian heritage",
+    "Patrimoine Swiss Arabian",
   ],
   // Plain HTTP status texts the proxy answers before a site or language is known (no page to word them).
   "proxy.ts": ["Not found", "Service unavailable", "Forbidden"],

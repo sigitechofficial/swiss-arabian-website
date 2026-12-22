@@ -65,6 +65,17 @@ export type StorefrontMarket = {
   priceEditTiers?: number[] | null;
   /** Delivery promises (free-delivery threshold, standard / express, COD). Older backends omit it. */
   delivery?: StorefrontMarketDelivery | null;
+  /**
+   * The market's return and exchange windows in days, from its after-sales policy (Admin →
+   * After-sales): the values of `{returnWindowDays}` / `{exchangeWindowDays}` (UAE-G1233). Null
+   * when the market takes none; older backends omit it (the sentence is then left out).
+   */
+  returnWindows?: StorefrontMarketReturnWindows | null;
+};
+
+export type StorefrontMarketReturnWindows = {
+  returnWindowDays: number | null;
+  exchangeWindowDays: number | null;
 };
 
 /** One delivery method's promise (admin Market → Shipping). Money is a decimal string. */

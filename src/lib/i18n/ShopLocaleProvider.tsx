@@ -6,6 +6,7 @@ import { localeFromPathname } from "./localePath";
 import { setPageTranslator } from "./pageTranslator";
 import { setActiveLocaleConfig } from "./activeLocaleConfig";
 import { fallbackLocaleConfig, type LocaleConfig, type ShopLocale } from "./locales";
+import { brandDisplayName } from "@/lib/brand";
 import {
   createTranslator,
   englishTranslator,
@@ -35,22 +36,28 @@ export function ShopLocaleProvider({
   locale,
   messages,
   localeConfig,
+  brandName,
   children,
 }: {
   locale: ShopLocale;
   messages: MessageDictionary;
   /** The page market's languages; the build fallback only where no market is known (tests). */
   localeConfig?: LocaleConfig;
+  /**
+   * UAE-G1265: the shop's brand name in this language, for `{brand}` in messages: from the request
+   * address, so the server render and the browser say the same. Without it, the browser's address.
+   */
+  brandName?: string;
   children: ReactNode;
 }) {
   const value = useMemo(
     () => ({
       locale,
-      t: createTranslator(locale, messages),
+      t: createTranslator(locale, messages, brandName ?? brandDisplayName(locale)),
       hasOwn: (key: MessageKey) => hasOwnText(locale, messages, key),
       localeConfig: localeConfig ?? fallbackLocaleConfig(),
     }),
-    [locale, messages, localeConfig],
+    [locale, messages, localeConfig, brandName],
   );
   // Browser code outside render (event handlers) reads the market languages too.
   setActiveLocaleConfig(value.localeConfig);

@@ -25,7 +25,7 @@ function LinkedText({ text }: { text: string }) {
             target={web ? "_blank" : undefined}
             rel={web ? "noreferrer" : undefined}
             dir="ltr"
-            className="mx-0.5 inline-flex max-w-full items-center gap-1 rounded-full bg-[#F6ECE8] px-2 py-0.5 align-middle text-caption font-medium text-[#8E4636] no-underline hover:bg-[#EFDCD4]"
+            className="mx-0.5 inline-flex max-w-full items-center gap-1 rounded-full bg-[color-mix(in_srgb,var(--copper)_9%,white)] px-2 py-0.5 align-middle text-caption font-medium text-[var(--copper)] no-underline hover:bg-[color-mix(in_srgb,var(--copper)_16%,white)]"
           >
             <svg viewBox="0 0 16 16" className="size-3 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               {web ? (
@@ -64,16 +64,16 @@ function LegalDocumentView({
   const doc = readLegalDocument(text);
   const intro = withoutRepeatedTitle(doc.intro, title);
   return (
-    <div className="text-body-sm leading-[1.6] text-[#5A463C]" lang={textLanguage ?? undefined} dir="auto">
+    <div className="text-body-sm leading-[1.6] text-sa-secondary" lang={textLanguage ?? undefined} dir="auto">
       {intro ? (
-        <div className="mb-5 flex items-center gap-3 rounded-2xl bg-[#F8F2EA] px-4 py-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-[#8E4636] shadow-[0_1px_2px_rgba(43,29,23,0.08)]">
+        <div className="mb-5 flex items-center gap-3 rounded-2xl bg-section-soft px-4 py-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-white text-[var(--copper)] shadow-[0_1px_2px_rgba(43,29,23,0.08)]">
             <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M7 3h7l4 4v14H7z" />
               <path d="M14 3v4h4M10 12h5M10 15.5h5" />
             </svg>
           </span>
-          <p className="m-0 whitespace-pre-line font-semibold text-[#2B1D17]">
+          <p className="m-0 whitespace-pre-line font-semibold text-sa-primary">
             <LinkedText text={intro} />
           </p>
         </div>
@@ -84,17 +84,17 @@ function LegalDocumentView({
             <li key={`${section.number}-${index}`} className="relative flex gap-3.5 pb-5 last:pb-0">
               {/* The timeline: a line from this dot down to the next. */}
               {index < doc.sections.length - 1 ? (
-                <span aria-hidden="true" className="absolute inset-s-[13.5px] top-8 bottom-1 w-px bg-[#E6DCCB]" />
+                <span aria-hidden="true" className="absolute inset-s-[13.5px] top-8 bottom-1 w-px bg-sa-border" />
               ) : null}
               <span
                 aria-hidden="true"
-                className="relative z-[1] flex size-7 shrink-0 items-center justify-center rounded-full bg-[#8E4636] text-caption font-semibold text-white"
+                className="relative z-[1] flex size-7 shrink-0 items-center justify-center rounded-full bg-[var(--copper)] text-caption font-semibold text-white"
               >
                 {section.number}
               </span>
               <div className="min-w-0 flex-1 pt-0.5">
                 {section.heading ? (
-                  <h3 className="m-0 text-body-sm font-semibold text-[#2B1D17]">
+                  <h3 className="m-0 text-body-sm font-semibold text-sa-primary">
                     <span className="sr-only">{section.number}. </span>
                     {section.heading}
                   </h3>
@@ -105,10 +105,10 @@ function LegalDocumentView({
                       <LinkedText text={block.text} />
                     </p>
                   ) : (
-                    <ul key={blockIndex} className="m-0 mt-2 flex list-none flex-col gap-1.5 rounded-xl bg-[#FBF8F3] p-3">
+                    <ul key={blockIndex} className="m-0 mt-2 flex list-none flex-col gap-1.5 rounded-xl bg-section-soft p-3">
                       {block.items.map((item, itemIndex) => (
                         <li key={itemIndex} className="flex items-start gap-2">
-                          <svg viewBox="0 0 16 16" className="mt-1 size-3.5 shrink-0 text-[#8E4636]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <svg viewBox="0 0 16 16" className="mt-1 size-3.5 shrink-0 text-[var(--copper)]" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                             <path d="m3.5 8.5 3 3 6-7" />
                           </svg>
                           <span className="min-w-0 break-words">

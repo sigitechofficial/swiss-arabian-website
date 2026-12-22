@@ -1,6 +1,9 @@
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
 import { apiGet } from "@/lib/api/apiClient";
 import { ApiClientError } from "@/lib/api/apiError";
+import { fillContentData } from "@/features/cms/utils/contentTokens";
+import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
+import type { ShopLocale } from "@/lib/i18n/locales";
 import type {
   ArticleBlock,
   BlogArticleDetail,
@@ -33,6 +36,18 @@ async function orNull<T>(read: Promise<T>): Promise<T | null> {
     if (error instanceof ApiClientError && error.status === 404) return null;
     throw error;
   }
+}
+
+/**
+ * Content tokens in articles (UAE-G1233): `{returnWindowDays}` and the others (`contentTokens.ts`)
+ * filled for the market and language, like site pages; a sentence naming a value the market lacks
+ * (no returns) is left out. The backend refuses a typed window on save, so this is how an article
+ * states one.
+ */
+async function withTokens<T>(market: Market, data: T): Promise<T> {
+  if (!/\{\w+\}/.test(JSON.stringify(data) ?? "")) return data;
+  const values = await serverContentTokenValues((market.languageCode || "en") as ShopLocale, market.zoneCode);
+  return fillContentData(data, values);
 }
 
 function params(market: Market, extra: Record<string, string | number | undefined> = {}) {
@@ -68,7 +83,7 @@ export async function fetchBlogPosts(
     { skipAuth: true },
   );
   return {
-    posts: (data.items ?? []).map(card),
+    posts: await withTokens(input, (data.items ?? []).map(card)),
     total: data.total ?? 0,
     page: data.page ?? 1,
     pageSize: data.pageSize ?? 12,
@@ -135,7 +150,7 @@ export async function fetchBlogArticle(input: Market & { slug: string; preview?:
     ),
   );
   if (!data) return null;
-  return {
+  return withTokens(input, {
     ...data,
     fallback: Boolean(data.fallback),
     preview: Boolean(data.preview),
@@ -146,7 +161,7 @@ export async function fetchBlogArticle(input: Market & { slug: string; preview?:
     tags: data.tags ?? [],
     alternates: data.alternates ?? [],
     related: data.related ?? [],
-  };
+  });
 }
 
 /** Live post addresses in one language for the sitemap, with their other language versions. */
@@ -166,7 +181,7 @@ export async function fetchBlogFeed(input: Market): Promise<BlogPost[]> {
   const data = await apiGet<{ items: BlogPost[] }>(`/storefront/blog/feed?${params(input, { limit: 20 })}`, {
     skipAuth: true,
   });
-  return (data.items ?? []).map(card);
+  return withTokens(input, (data.items ?? []).map(card));
 }
 
 /** Rich-text blocks are cleaned like website pages (allow-list); an empty result is dropped. */

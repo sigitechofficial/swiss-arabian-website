@@ -16,6 +16,6 @@ export const serverContentTokenValues = cache(
     const list = await loadServerMarkets();
     const zone = zoneCode?.trim() ?? "";
     const market = (zone ? list?.markets.find((m) => m.zoneCode === zone) : null) ?? null;
-    return contentTokenValues(market?.delivery ?? null, locale, await getTranslator(locale));
+    return contentTokenValues(market?.delivery ?? null, locale, await getTranslator(locale), market?.returnWindows);
   },
 );

@@ -128,3 +128,40 @@ describe("sentences, per language", () => {
   });
 });
 
+/** UAE-G1233: the return window is the market's after-sales policy, the number the product page says. */
+describe("return window tokens", () => {
+  const values = async (returnWindowDays: number | null, exchangeWindowDays: number | null = null, locale = "en") =>
+    contentTokenValues(delivery(2, 5), locale, await getTranslator(locale as "en"), { returnWindowDays, exchangeWindowDays });
+
+  it("fills {returnWindowDays} in the bar from the policy", async () => {
+    expect(fillContentMessage("Easy {returnWindowDays}-day returns, no questions asked", await values(14))).toBe(
+      "Easy 14-day returns, no questions asked",
+    );
+    expect(fillContentMessage("Easy {returnWindowDays}-day returns", await values(30))).toBe("Easy 30-day returns");
+    expect(fillContentMessage("إرجاع سهل خلال {returnWindowDays} يومًا", await values(14, null, "ar"))).toBe(
+      "إرجاع سهل خلال 14 يومًا",
+    );
+  });
+
+  it("a market without returns: the bar message is not shown, a page sentence is left out", async () => {
+    expect(fillContentMessage("Easy {returnWindowDays}-day returns", await values(null))).toBeNull();
+    expect(
+      fillContentText("Delivered in {deliveryDays} working days. Returns within {returnWindowDays} days.", await values(null)),
+    ).toBe("Delivered in 2–5 working days.");
+    expect(
+      fillContentHtml("<p>Unopened items can be returned within {returnWindowDays} days.</p><p>Thank you.</p>", await values(null)),
+    ).toBe("<p>Thank you.</p>");
+  });
+
+  it("an older backend without return windows states none", async () => {
+    const old = contentTokenValues(delivery(2, 5), "en", await getTranslator("en"));
+    expect(fillContentMessage("Easy {returnWindowDays}-day returns", old)).toBeNull();
+  });
+
+  it("{exchangeWindowDays} from its own window; article bodies are filled too", async () => {
+    const v = await values(14, 7);
+    expect(
+      fillContentData([{ type: "p", text: "Exchanges within {exchangeWindowDays} days." }], v),
+    ).toEqual([{ type: "p", text: "Exchanges within 7 days." }]);
+  });
+});

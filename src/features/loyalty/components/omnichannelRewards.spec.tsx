@@ -316,7 +316,7 @@ describe("omnichannel rewards account", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute(
       "href",
-      "/faq#contact",
+      "/contact",
     );
     expect(screen.queryByText(/mismatch/i)).not.toBeInTheDocument();
     expect(screen.queryByText(/CustomersV3/i)).not.toBeInTheDocument();

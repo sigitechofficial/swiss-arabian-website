@@ -52,6 +52,29 @@ export const swissArabian = defineBrand({
       fr: "Achetez en ligne les parfums, l’oud, les attars et les coffrets cadeaux Swiss Arabian.",
     },
   },
+  // The house story on the built-in homepage (UAE-G1265: was shared wording naming Swiss Arabian).
+  houseStory: {
+    eyebrow: {
+      en: "Our Story · Est. 1974",
+      ar: "قصتنا · منذ 1974",
+      fr: "Notre histoire · Depuis 1974",
+    },
+    heading: {
+      en: "A legacy where two worlds meet",
+      ar: "إرث يلتقي فيه عالمان",
+      fr: "Un héritage où deux mondes se rencontrent",
+    },
+    body: {
+      en: "For five decades, Swiss Arabian has built its identity on duality — the meeting point of Western craftsmanship and Oriental tradition. From precious beginnings to a house known the world over, that fusion turns deep local knowledge into fragrance of universal quality.",
+      ar: "على مدى خمسة عقود، بنت سويس أرابيان هويتها على الثنائية: ملتقى الحِرفة الغربية بالتقاليد الشرقية. من بدايات ثمينة إلى دار يعرفها العالم، يحوّل هذا المزيج المعرفة المحلية العميقة إلى عطور بجودة عالمية.",
+      fr: "Depuis cinq décennies, Swiss Arabian a bâti son identité sur une dualité : la rencontre du savoir-faire occidental et de la tradition orientale. Des débuts précieux à une maison reconnue dans le monde entier, cette alliance transforme une connaissance profonde du terroir en parfums d’une qualité universelle.",
+    },
+    imageAlt: {
+      en: "Swiss Arabian heritage",
+      ar: "تراث سويس أرابيان",
+      fr: "Patrimoine Swiss Arabian",
+    },
+  },
   catalog: { newInCollection: "new-launches" },
   features: {
     storeLocator: true,

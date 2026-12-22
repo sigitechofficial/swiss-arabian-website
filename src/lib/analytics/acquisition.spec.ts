@@ -28,6 +28,27 @@ describe("landing acquisition", () => {
     expect(readAcquisition(at("https://uae.swissarabian.com/?gclid=abc"), "")).toEqual({ landingPath: "/", gclid: "1" });
   });
 
+  it("Google Ads app / Performance Max ids and Snapchat's ScCid: presence only (UAE-G1203)", () => {
+    const context = readAcquisition(
+      at(
+        "https://uae.swissarabian.com/collections/sale?utm_source=google&utm_medium=x&gad_source=1&gbraid=0AAAAsecret&wbraid=Cksecret",
+      ),
+      "",
+    );
+    expect(context).toEqual({
+      source: "google",
+      medium: "x",
+      landingPath: "/collections/sale",
+      gbraid: "1",
+      wbraid: "1",
+      gadSource: "1",
+    });
+    expect(JSON.stringify(context)).not.toContain("secret");
+    expect(
+      readAcquisition(at("https://uae.swissarabian.com/?ScCid=abc"), ""),
+    ).toEqual({ landingPath: "/", sccid: "1" });
+  });
+
   it("another site's link: only its host", () => {
     expect(readAcquisition(at("https://uae.swissarabian.com/collections/oud"), "https://www.google.com/search?q=oud+perfume")).toEqual({
       landingPath: "/collections/oud",
