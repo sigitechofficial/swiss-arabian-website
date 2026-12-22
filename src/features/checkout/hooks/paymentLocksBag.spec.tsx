@@ -9,7 +9,11 @@ import { useStripeWalletPayment } from "./useStripeWalletPayment";
 
 /** The bag is locked while a payment is being sent on this page, whichever form is paying. */
 const poll = vi.hoisted(() => vi.fn());
-vi.mock("../api/orders.service", () => ({ pollUntilPaymentSettles: poll, abandonPaymentStep: vi.fn() }));
+vi.mock("../api/orders.service", () => ({
+  notePaymentTry: vi.fn(),
+  pollUntilPaymentSettles: poll,
+  abandonPaymentStep: vi.fn(),
+}));
 const finishPaidCheckout = vi.hoisted(() => vi.fn());
 vi.mock("../utils/paymobThreeDs", async (original) => ({
   ...(await original<typeof import("../utils/paymobThreeDs")>()),

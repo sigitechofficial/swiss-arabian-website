@@ -2,6 +2,7 @@ import { clearCartId } from "@/features/cart/utils/guestToken";
 import { useCartStore } from "@/stores/useCartStore";
 import { clearPaymentState } from "./checkoutSession";
 import { checkoutHref } from "./checkoutLocale";
+import { paymentReturnFailed } from "./paymentReturn";
 
 const challengeCallbacks = new Set<(url: string) => void>();
 let captureInstalled = false;
@@ -103,8 +104,7 @@ export function paymobIframeReturnAction(pathAndSearch: string): "success" | "ca
   } catch {
     return "success";
   }
-  const success = url.searchParams.get("success")?.toLowerCase();
-  if (url.pathname.includes("/checkout/payment/cancel") || success === "false" || success === "0") {
+  if (url.pathname.includes("/checkout/payment/cancel") || paymentReturnFailed(url.search)) {
     return "cancel";
   }
   return "success";

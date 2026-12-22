@@ -126,22 +126,49 @@ export function isPaidStatus(status: string | null | undefined): boolean {
 /** Both payment guides list CANCELLED as terminal; the reference omitted it. */
 const TERMINAL_FAILURE = new Set(["FAILED", "DECLINED", "CANCELLED"]);
 
+/** Per order: whether it already said "failed" when the latest Pay was pressed. */
+const failedBeforePay = new Map<string, Promise<boolean>>();
+
+/**
+ * Call when the shopper presses Pay on a placed order. After a refused try the order keeps saying
+ * "failed" until the next answer, so without this a second try was closed by the first one's answer
+ * the moment its bank step opened.
+ */
+export function notePaymentTry(orderId: string): void {
+  failedBeforePay.set(
+    orderId,
+    getPaymentStatus(orderId).then(
+      (res) => TERMINAL_FAILURE.has(res.orderPaymentStatus?.toUpperCase() ?? ""),
+      () => false,
+    ),
+  );
+}
+
 /**
  * Payment is confirmed by the provider webhook, never by the browser redirect
  * (or a gateway's `success=true` query param), so poll the backend. Defaults
  * follow the Paymob brief: every ~2.5s, up to 12 times (~30s, same window the
  * Stripe guide uses).
+ *
+ * A failure that was there before this try (`notePaymentTry`) is not this try's answer: it is only
+ * given once the attempts run out. `signal` stops the asking (the shopper closed the step).
  */
 export async function pollUntilPaymentSettles(
   orderId: string,
-  { attempts = 12, delayMs = 2500 }: { attempts?: number; delayMs?: number } = {},
+  { attempts = 12, delayMs = 2500, signal }: { attempts?: number; delayMs?: number; signal?: AbortSignal } = {},
 ): Promise<{ success: boolean; status: string }> {
-  for (let attempt = 0; attempt < attempts; attempt++) {
+  let oldFailure = (await failedBeforePay.get(orderId)) ?? false;
+  let last = "TIMEOUT";
+  for (let attempt = 0; attempt < attempts && !signal?.aborted; attempt++) {
     try {
       const res = await getPaymentStatus(orderId);
       const status = res.orderPaymentStatus?.toUpperCase() ?? "";
       if (TERMINAL_SUCCESS.has(status)) return { success: true, status };
-      if (TERMINAL_FAILURE.has(status)) return { success: false, status };
+      if (!TERMINAL_FAILURE.has(status)) {
+        oldFailure = false;
+        last = "TIMEOUT";
+      } else if (!oldFailure) return { success: false, status };
+      else last = status;
     } catch {
       // Transient — keep polling.
     }
@@ -149,5 +176,5 @@ export async function pollUntilPaymentSettles(
       await new Promise((resolve) => setTimeout(resolve, delayMs));
     }
   }
-  return { success: false, status: "TIMEOUT" };
+  return { success: false, status: last };
 }

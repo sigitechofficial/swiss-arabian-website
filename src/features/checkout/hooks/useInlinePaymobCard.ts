@@ -2,7 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag } from "@/features/cart/utils/bagLock";
-import { pollUntilPaymentSettles } from "../api/orders.service";
+import { notePaymentTry, pollUntilPaymentSettles } from "../api/orders.service";
 import {
   disposePaymobPixel,
   loadPaymobPixel,
@@ -178,6 +178,7 @@ export function useInlinePaymobCard({
         unlockBag("card");
         return;
       }
+      notePaymentTry(id);
       window.dispatchEvent(new Event("payFromOutside"));
       if (!cardValid.current) unlockBag("card");
     }

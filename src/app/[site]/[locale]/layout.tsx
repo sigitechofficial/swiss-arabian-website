@@ -11,6 +11,7 @@ import { AssistantHost } from "@/components/layout/AssistantHost";
 import { OnsiteMessageHost } from "@/components/layout/OnsiteMessageHost";
 import { PlatformTracker } from "@/components/layout/PlatformTracker";
 import { WebVitalsTracker } from "@/components/layout/WebVitalsTracker";
+import { paymentReturnScript } from "@/features/checkout/utils/paymentReturn";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { getBrand } from "@/lib/brand";
 import { loadRequestBrandIdentity } from "@/lib/seo/catalogPage";
@@ -225,6 +226,8 @@ export default async function RootLayout({
       <head>
         {/* This environment's settings for the browser (src/lib/config/runtime.ts): first. */}
         <ServerInlineScript html={runtimeConfigScript()} />
+        {/* Opened inside checkout's payment window after a refusal: tells that window at once. */}
+        <ServerInlineScript html={paymentReturnScript()} />
         {/* Brand-specific head tags (Swiss Arabian: font preloads). */}
         <BrandHead />
         <ServerInlineScript html={themeInitScript} />
