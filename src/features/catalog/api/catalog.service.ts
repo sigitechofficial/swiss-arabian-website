@@ -299,8 +299,9 @@ function mapGalleryUrls(
       const type = img.mediaType?.trim().toUpperCase();
       return !type || type === "IMAGE";
     })
-    .slice()
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    // Kept in the backend's order: the market's gallery (else the brand's), main photo first,
+    // then by position. Sorting again by position alone put the photo marked "primary" in the
+    // admin back behind the others on the product page, while the collection tiles showed it.
     .map((img) => resolveCatalogImageUrl(img.url))
     .filter((url): url is string => Boolean(url));
 
