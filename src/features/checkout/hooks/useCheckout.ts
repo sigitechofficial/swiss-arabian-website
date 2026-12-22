@@ -129,7 +129,7 @@ import {
   stripeServerUpdate,
 } from "../utils/inlineCardState";
 import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
-import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag } from "@/features/cart/utils/bagLock";
+import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag, useBagLockScope } from "@/features/cart/utils/bagLock";
 import { deliveryPricingKey, withSelectedDeliveryFee } from "../utils/deliveryPricing";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 
@@ -386,18 +386,24 @@ export function checkoutScopeKey(
  * `destination`: for a market that delivers to several countries (UAE-G825), the country the
  * shopper chose (null: none yet). `destinationRequired`: the market is such a market; its delivery
  * and payment methods are listed only once the session is for the chosen country.
+ * `resumingBag`: the shopper's bag is being taken back from an unpaid order; nothing starts before.
  */
 export function useCheckout({
   destination = null,
   destinationRequired = false,
-}: { destination?: string | null; destinationRequired?: boolean } = {}) {
+  resumingBag = false,
+}: { destination?: string | null; destinationRequired?: boolean; resumingBag?: boolean } = {}) {
   const copy = useShopCopy();
   const cartId = useCartStore((s) => s.cartId);
   const lines = useCartStore((s) => s.lines);
   /** True while the bag is being reloaded (market switch): its id and lines are in flux. */
   const cartSyncing = useCartStore((s) => s.syncing);
   /** An unpaid order holds the bag: checkout waits for useResumeHeldBag. */
-  const bagHeld = useCartStore((s) => s.pendingPayment !== null);
+  const bagHeld = useCartStore((s) => s.pendingPayment !== null) || resumingBag;
+  const resumingRef = useRef(resumingBag);
+  useEffect(() => {
+    resumingRef.current = resumingBag;
+  }, [resumingBag]);
   const zoneCode = useOptionalMarket()?.catalogContext?.zoneCode ?? null;
   const scopeKey = checkoutScopeKey(zoneCode, cartId);
   const marketConfirmed = useUiStore((s) => s.marketResolution === "confirmed");
@@ -505,10 +511,28 @@ export function useCheckout({
         early && early.scopeKey === checkoutScopeKey(zoneCode, id)
           ? early.session
           : null;
+      const open = async () => {
+        try {
+          return earlySession
+            ? await settleEarlySession(id, currentLines, earlySession)
+            : await resolveSession(id, currentLines);
+        } catch (e) {
+          // An unpaid order held the bag when we asked. useResumeHeldBag gets it back: still held →
+          // checkout starts when it is; already back → ask again, once.
+          if (!(e instanceof ApiClientError) || e.code !== "BAG_AWAITING_PAYMENT") throw e;
+          const cart = await getActiveCart(id);
+          setCartFromApi(cart);
+          if (!cart.pendingPayment) return resolveSession(id, currentLines);
+          if (!resumingRef.current) throw e;
+          return null;
+        }
+      };
       try {
-        const next = earlySession
-          ? await settleEarlySession(id, currentLines, earlySession)
-          : await resolveSession(id, currentLines);
+        const next = await open();
+        if (!next) {
+          initCartRef.current = null;
+          return;
+        }
         sessionSigRef.current = commerceSignature(currentLines);
         adopt(next);
       } catch (e) {
@@ -516,7 +540,7 @@ export function useCheckout({
         setStatus("error");
       }
     },
-    [adopt, copy, zoneCode],
+    [adopt, copy, setCartFromApi, zoneCode],
   );
 
   // QA-123: a guest's checkout asks for its session while the bag is still being read
@@ -1519,6 +1543,7 @@ export function useCheckout({
   }, [submitCheckout]);
 
   // Placing the order, or leaving for the payment page: the bag stays as it is being paid.
+  useBagLockScope();
   const placing = status === "submitting";
   useEffect(() => {
     if (!placing) return;

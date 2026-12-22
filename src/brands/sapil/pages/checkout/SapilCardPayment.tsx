@@ -1,5 +1,6 @@
 "use client";
 
+import { useBagLockScope } from "@/features/cart/utils/bagLock";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { useFailureToast } from "@/components/ui/Toaster";
@@ -265,6 +266,7 @@ function SapilStripeForm({ orderId, order }: { orderId: string; order: OrderResp
 }
 
 export function SapilStripePaymentForm() {
+  useBagLockScope();
   const t = useSapilCopy();
   const session = useCardPaymentSession("stripe");
   const stripePromise = useStripePromise(session.providerKey);
@@ -288,6 +290,7 @@ export function SapilStripePaymentForm() {
 /* ------------------------------------------------------------------ Paymob */
 
 export function SapilPaymobPaymentForm() {
+  useBagLockScope();
   const t = useSapilCopy();
   const shop = useShopCopy();
   const money = useSapilMoney();

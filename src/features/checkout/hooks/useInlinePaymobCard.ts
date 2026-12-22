@@ -11,7 +11,11 @@ import {
 } from "../utils/paymobPixel";
 import { finishPaidCheckout } from "../utils/paymobThreeDs";
 import { CHECKOUT_FORM_ID } from "../context/WalletOrderPlacement";
-import { setInlineCardFormStatus } from "../utils/inlineCardState";
+import {
+  INLINE_CARD_INCOMPLETE_EVENT,
+  setInlineCardComplete,
+  setInlineCardFormStatus,
+} from "../utils/inlineCardState";
 import {
   autoRetryDelay,
   CARD_FORM_LIMIT_MS,
@@ -74,7 +78,17 @@ export function useInlinePaymobCard({
   // When the provider script was there, ms after the form started (for the `loaded` report).
   const scriptAt = useRef<number | null>(null);
   // Whether the card details are complete: Pixel ignores Pay until they are, and never answers it.
+  // Checkout asks before it places an order (inlineCardState), and the form then says what is missing.
   const cardValid = useRef(false);
+  const [cardMissing, setCardMissing] = useState(false);
+  useEffect(() => {
+    const onIncomplete = () => setCardMissing(true);
+    window.addEventListener(INLINE_CARD_INCOMPLETE_EVENT, onIncomplete);
+    return () => {
+      window.removeEventListener(INLINE_CARD_INCOMPLETE_EVENT, onIncomplete);
+      setInlineCardComplete(null);
+    };
+  }, []);
   // SDK callbacks registered in the effect below read the latest values.
   const currentOrderId = useEffectEvent(() => orderId);
   const currentStyle = useEffectEvent(() => customStyle);
@@ -88,6 +102,7 @@ export function useInlinePaymobCard({
     if (!publicKey) return;
     let cancelled = false;
     cardValid.current = false;
+    setInlineCardComplete(false);
     let watcher: { disconnect: () => void } | null = null;
     const key = `${publicKey}|${clientSecret}|${elementId}|${round}|${autoRetries}`;
     const fail = (stage: CardFormStage, reason: CardFormIssueReason) => {
@@ -114,7 +129,10 @@ export function useInlinePaymobCard({
             // No "Powered by paymob" under the form: shoppers never see the gateway (D201).
             showPaymobLogo: false,
             cardValidationChanged: (isValid) => {
-              if (!cancelled) cardValid.current = isValid;
+              if (cancelled) return;
+              cardValid.current = isValid;
+              setInlineCardComplete(isValid);
+              if (isValid) setCardMissing(false);
             },
             // The card is being sent: the bag stays locked until the result (bagLock).
             beforePaymentComplete: async () => {
@@ -300,7 +318,7 @@ export function useInlinePaymobCard({
   }, [shownFailed, ready]);
   useEffect(() => () => setInlineCardFormStatus(null), []);
 
-  return { failed: shownFailed, issue, ready, retry };
+  return { failed: shownFailed, issue, ready, retry, cardMissing: ready && cardMissing };
 }
 
 type PixelFailure = {

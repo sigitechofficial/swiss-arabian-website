@@ -1,12 +1,13 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { bagLocked, lockBag, unlockBag } from "@/features/cart/utils/bagLock";
+import { bagLocked, lockBag, unlockBag, useBagLockScope } from "@/features/cart/utils/bagLock";
+import { flagInlineCardIncomplete, inlineCardIncomplete } from "../utils/inlineCardState";
 import type { PaymobPixelOptions } from "../utils/paymobPixel";
 import { useInlinePaymobCard } from "./useInlinePaymobCard";
 import { useStripeCardPayment } from "./useStripeCardPayment";
 import { useStripeWalletPayment } from "./useStripeWalletPayment";
 
-/** The bag is locked from Pay until the payment succeeds or fails, whichever form is paying. */
+/** The bag is locked while a payment is being sent on this page, whichever form is paying. */
 const poll = vi.hoisted(() => vi.fn());
 vi.mock("../api/orders.service", () => ({ pollUntilPaymentSettles: poll, abandonPaymentStep: vi.fn() }));
 const finishPaidCheckout = vi.hoisted(() => vi.fn());
@@ -38,6 +39,44 @@ afterEach(() => {
   vi.unstubAllGlobals();
   delete window.Pixel;
   document.body.innerHTML = "";
+});
+
+describe("leaving the page that pays (owner, 2026-12-23)", () => {
+  it("opens the bag, whatever the payment is doing: Pay, then the logo, then add to bag", () => {
+    const { unmount } = renderHook(() => useBagLockScope());
+    lockBag("card", { limitMs: 30_000 });
+    lockBag("placing");
+    expect(bagLocked()).toBe(true);
+    unmount();
+    expect(bagLocked()).toBe(false);
+  });
+});
+
+describe("Paymob's card details before Pay (owner, 2026-12-23)", () => {
+  it("are missing until Pixel says they are complete; asked to pay without them, the form says so", async () => {
+    document.body.innerHTML = '<div id="pm"></div>';
+    let options: PaymobPixelOptions | null = null;
+    window.Pixel = class {
+      constructor(given: PaymobPixelOptions) {
+        options = given;
+        const frame = document.createElement("iframe");
+        document.getElementById("pm")?.appendChild(frame);
+      }
+    } as never;
+    const { result, unmount } = renderHook(() =>
+      useInlinePaymobCard({ orderId: null, clientSecret: "cs", publicKey: "pk", elementId: "pm", customStyle: {} }),
+    );
+    await waitFor(() => expect(options).not.toBeNull());
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(inlineCardIncomplete()).toBe(true);
+    act(() => flagInlineCardIncomplete());
+    expect(result.current.cardMissing).toBe(true);
+    act(() => (options as unknown as PaymobPixelOptions).cardValidationChanged?.(true));
+    expect(inlineCardIncomplete()).toBe(false);
+    expect(result.current.cardMissing).toBe(false);
+    unmount();
+    expect(inlineCardIncomplete()).toBe(false);
+  });
 });
 
 describe("Paymob's card form", () => {

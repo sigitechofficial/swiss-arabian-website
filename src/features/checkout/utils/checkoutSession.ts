@@ -153,6 +153,10 @@ export const getStoredPaymentTransactionId = () =>
 export const paymentStartedInThisTab = (orderId: string) =>
   Boolean(getStoredPaymentTransactionId()) && getStoredOrderId() === orderId;
 
+/** This tab started a payment it has not finished: checkout gets the held bag back before it begins. */
+export const paymentLeftOpenInThisTab = () =>
+  Boolean(getStoredPaymentTransactionId() && getStoredOrderId());
+
 /** Feeds the idempotency key `pay-{orderId}-{attempt}`; starts at 1. */
 export function getPayAttempt(): number {
   const n = Number(read("session", PAY_ATTEMPT_KEY) ?? "1");

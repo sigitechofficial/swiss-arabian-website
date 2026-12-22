@@ -1,5 +1,6 @@
 "use client";
 
+import { useBagLockScope } from "@/features/cart/utils/bagLock";
 import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -94,6 +95,7 @@ function LockIcon() {
 }
 
 export function PaymobPaymentFormView() {
+  useBagLockScope();
   const t = useShopCopy();
   const session = useCardPaymentSession("paymob");
   const { hydrated, orderId, clientSecret, alreadyPaid } = session;

@@ -1,5 +1,6 @@
 "use client";
 
+import { useBagLockScope } from "@/features/cart/utils/bagLock";
 import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
 import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -202,6 +203,7 @@ function StripeCheckoutLayout({
 }
 
 export function StripePaymentFormView() {
+  useBagLockScope();
   const t = useShopCopy();
   const session = useCardPaymentSession("stripe");
   const { hydrated, orderId, clientSecret, alreadyPaid } = session;

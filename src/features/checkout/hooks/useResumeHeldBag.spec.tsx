@@ -59,6 +59,20 @@ describe("useResumeHeldBag", () => {
     localStorage.clear();
   });
 
+  it("waits from the first render when this tab left a payment open, and ends when no bag is held", async () => {
+    storeOrderId("o-left");
+    storePaymentTransactionId("pt-left");
+    state.getActiveCart.mockResolvedValue({ ...heldCart("o-left"), status: "ACTIVE", pendingPayment: null });
+    const seen: boolean[] = [];
+    const { result } = renderHook(() => {
+      const resuming = useResumeHeldBag();
+      seen.push(resuming);
+      return resuming;
+    });
+    expect(seen[0]).toBe(true);
+    await waitFor(() => expect(result.current).toBe(false));
+  });
+
   it("does nothing when no unpaid order holds the bag", async () => {
     state.getActiveCart.mockResolvedValue({ ...heldCart("x"), status: "ACTIVE", pendingPayment: null });
     const { result } = renderHook(() => useResumeHeldBag());

@@ -134,7 +134,7 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
   const t = useShopCopy();
   const threeDs = usePaymobThreeDsModal(session.orderId);
   const hostId = "paymob-elements-inline";
-  const { failed, ready, retry } = useInlinePaymobCard({
+  const { failed, ready, retry, cardMissing } = useInlinePaymobCard({
     orderId: session.orderId,
     clientSecret: session.clientSecret,
     publicKey: session.publicKey,
@@ -159,6 +159,11 @@ function PaymobDrop({ session }: { session: InlinePaymentSession }) {
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <PaymentFormLoading kind="card" label={t("checkout.pay.loadingCardForm")} /> : null}
       <div id={hostId} className={ready ? undefined : "h-0 overflow-hidden"} />
+      {cardMissing ? (
+        <p className={checkoutError} role="alert">
+          {t("checkout.stripe.error.cardIncomplete")}
+        </p>
+      ) : null}
       {threeDs.overlay}
     </div>
   );

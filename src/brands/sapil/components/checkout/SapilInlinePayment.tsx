@@ -198,7 +198,7 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
   const threeDs = usePaymobThreeDsModal(session.orderId, { Modal: SapilThreeDsModal });
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(threeDs.challengeErrorCode ? sapilThreeDsErrorText(t, threeDs.challengeErrorCode) : null, { inline: true });
-  const { failed, ready, retry } = useInlinePaymobCard({
+  const { failed, ready, retry, cardMissing } = useInlinePaymobCard({
     orderId: session.orderId,
     clientSecret: session.clientSecret,
     publicKey: session.publicKey,
@@ -222,6 +222,7 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} /> : null}
       <div id={PAYMOB_INLINE_ID} className={ready ? "w-full" : "h-0 w-full overflow-hidden"} />
+      {cardMissing ? <ErrorNote>{t("checkout.cardErrIncomplete")}</ErrorNote> : null}
       {threeDs.overlay}
     </div>
   );

@@ -6,7 +6,7 @@ import { useOptionalMarket } from "@/providers/MarketProvider";
 import { getActiveCart } from "@/features/cart/api/cart.service";
 import { useCartStore } from "@/stores/useCartStore";
 import { checkoutHref } from "../utils/checkoutLocale";
-import { paymentStartedInThisTab } from "../utils/checkoutSession";
+import { paymentLeftOpenInThisTab, paymentStartedInThisTab } from "../utils/checkoutSession";
 import { returnToCheckout, type ReturnToCheckoutResult } from "../utils/returnToCheckout";
 
 /**
@@ -41,7 +41,9 @@ export function useResumeHeldBag(): boolean {
   const askAboutOpenPayment = useEffectEvent((orderId: string) => {
     router.replace(checkoutHref(paymentOpenHref(orderId)));
   });
-  const [resuming, setResuming] = useState(false);
+  // Known before anything is asked when this tab left a payment open: checkout waits for the bag from
+  // its first render, instead of being refused one ("being confirmed, can't be changed", 2026-12-23).
+  const [resuming, setResuming] = useState(paymentLeftOpenInThisTab);
   // The bag is read with the market's context; wait until the market is known
   // (an early read has no zone and is refused, which would miss a held bag).
   const zoneCode = useOptionalMarket()?.catalogContext?.zoneCode ?? null;

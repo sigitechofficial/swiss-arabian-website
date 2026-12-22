@@ -134,12 +134,16 @@ export function useCheckoutForm() {
         (code): code is string => Boolean(code) && destinations.includes(code as string),
       ) ?? null
     : null;
-  const checkout = useCheckout({ destination, destinationRequired: Boolean(destinations) });
-  const lastGivenCountry = normalizeCountryCode(checkout.session?.savedAddress?.shipping?.countryCode);
-  if (lastGivenCountry && lastGivenCountry !== savedDestination) setSavedDestination(lastGivenCountry);
   // An unpaid order holds the bag (shopper came back without paying): the
   // platform releases it and the bag comes back first.
   const resumingPayment = useResumeHeldBag();
+  const checkout = useCheckout({
+    destination,
+    destinationRequired: Boolean(destinations),
+    resumingBag: resumingPayment,
+  });
+  const lastGivenCountry = normalizeCountryCode(checkout.session?.savedAddress?.shipping?.countryCode);
+  if (lastGivenCountry && lastGivenCountry !== savedDestination) setSavedDestination(lastGivenCountry);
   // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
   const { products: dontMissRail, loading: missThisLoading } = useBagAddOnsState();
   const { catalogContext } = useMarket();
@@ -432,7 +436,8 @@ export function useCheckoutForm() {
   const selectedPayment = checkout.paymentMethods.find(
     (m) => m.zonePaymentMethodId === checkout.selectedPaymentId,
   );
-  const submitting = checkout.status === "submitting";
+  // Placing the order, then paying it: Pay is busy for as long as the bag is locked.
+  const submitting = checkout.status === "submitting" || paying;
   const covered = amountPayable === 0;
   const payState = usePayState();
 
