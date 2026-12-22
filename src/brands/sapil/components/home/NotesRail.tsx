@@ -76,11 +76,11 @@ export function NotesRail({
           {!isReady
             ? Array.from({ length: cards ? 4 : 8 }, (_, i) =>
                 cards ? (
-                  <span key={i} aria-hidden="true" className="h-[400px] rounded-[32px] bg-sapil-p-sand animate-pulse max-900:h-[300px] max-900:rounded-[22px]" />
+                  <span key={i} aria-hidden="true" className="h-[400px] rounded-[32px] loading-shape max-900:h-[300px] max-900:rounded-[22px]" />
                 ) : (
                   <span key={i} aria-hidden="true" className="flex flex-col items-center gap-[14px]">
-                    <span className="block w-full aspect-square rounded-full bg-sapil-p-sand animate-pulse" />
-                    <span className="block h-[14px] w-[60%] rounded-full bg-sapil-p-sand animate-pulse" />
+                    <span className="block w-full aspect-square rounded-full loading-shape" />
+                    <span className="block h-[14px] w-[60%] rounded-full loading-shape" />
                   </span>
                 ),
               )

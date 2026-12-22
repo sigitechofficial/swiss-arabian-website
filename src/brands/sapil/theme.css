@@ -76,6 +76,8 @@
   --sapil-paper: #f7f3ee;
   --sapil-sand: #efe8de;
   --sapil-card: #fffdfa;
+  --loading-shape: var(--sapil-sand);
+  --loading-shine: var(--sapil-card);
   --sapil-ink: #1e1b18;
   --sapil-ink-2: #4a443d;
   /* v9 #7a7166 is 3.9–4.3:1 on paper / sand / pastels (WCAG AA needs 4.5). #6f665b passes on all of

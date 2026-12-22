@@ -129,6 +129,8 @@ html[data-script="Arab"] {
 }
 
 :root {
+  --loading-shape: var(--cream-2);
+  --loading-shine: var(--cream);
   /* The riyal and dirham signs' font (above), for font stacks set from scripts (UAE-G900). */
   --font-currency-signs: "Currency Signs";
   /* Site typeface. Change only this line.
@@ -796,6 +798,18 @@ html[data-overlay-open] [data-assistant-launcher] {
  * The look is the sign-in field from before QA-51 (the owner, 2026-12-11: "can we please try the
  * earlier fields, and also use the same on checkout"); QA-51's 0.5px outline is commit 122a4787.
  */
+/* The one loading effect for content that is on its way (owner, 2026-12-23): a block the size of
+   what is coming, with a light band moving across. Each brand sets the two colours once; a block on
+   another colour sets them on itself. Buttons do not shimmer: they show a turning ring. */
+@utility loading-shape {
+  background-image: linear-gradient(100deg, var(--loading-shape) 30%, var(--loading-shine) 50%, var(--loading-shape) 70%);
+  background-size: 250% 100%;
+  animation: var(--animate-mega-shimmer);
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
 @utility field-box {
   min-height: 46px;
   border: 1px solid var(--sa-border-input);

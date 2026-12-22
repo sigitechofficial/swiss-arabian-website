@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { watchPixelForm } from "../../hooks/useInlinePaymobCard";
+import { optionsNotKnownYet } from "../../utils/optionsNotKnownYet";
 import { CheckoutPayment } from "./CheckoutPayment";
 
 vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({
@@ -41,6 +42,28 @@ function renderPayment(submitting: boolean) {
  */
 describe("checkout loading states", () => {
   afterEach(cleanup);
+
+  it("options read as loading until the bag and its checkout are known, never as none (owner, 2026-12-23)", () => {
+    expect((["idle", "loading"] as const).map(optionsNotKnownYet)).toEqual([true, true]);
+    expect((["ready", "submitting", "error"] as const).map(optionsNotKnownYet)).toEqual([false, false, false]);
+    render(
+      <CheckoutPayment
+        currency="AED"
+        methods={[]}
+        countryCode="AE"
+        selectedId={null}
+        status="idle"
+        submitting={false}
+        errorMsg={null}
+        onRetry={vi.fn()}
+        onSelect={vi.fn()}
+        canSubmit={false}
+        ctaLabel="Place order"
+      />,
+    );
+    expect(screen.queryByText(/no payment options/i)).toBeNull();
+    expect(screen.getAllByText(/loading payment options/i).length).toBeGreaterThan(0);
+  });
 
   /**
    * Pixel 1.2.10 as read from its source: inside an open shadow root it draws its own grey bars and
@@ -117,11 +140,11 @@ describe("checkout loading states", () => {
     }
   });
 
-  it("keeps the label, sweeps and is busy while the order is placed", () => {
+  it("keeps the label with a turning ring, and is busy while the order is placed", () => {
     renderPayment(true);
     const button = document.getElementById("place-order")!;
     expect(button.getAttribute("aria-busy")).toBe("true");
-    expect(button.querySelector("[data-testid='busy-sweep']")).not.toBeNull();
+    expect(button.querySelector("[data-testid='busy-ring']")).not.toBeNull();
     expect(button).toHaveTextContent("Place order");
     expect(screen.getByRole("status")).toHaveTextContent("Placing order");
   });
@@ -130,7 +153,7 @@ describe("checkout loading states", () => {
     renderPayment(false);
     const button = document.getElementById("place-order")!;
     expect(button.getAttribute("aria-busy")).toBeNull();
-    expect(button.querySelector("[data-testid='busy-sweep']")).toBeNull();
+    expect(button.querySelector("[data-testid='busy-ring']")).toBeNull();
     expect(screen.getByText("Place order")).toBeTruthy();
   });
 });

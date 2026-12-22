@@ -167,7 +167,7 @@ export function SiteFooter() {
         <div className={footerCols}>
           {isLoading && columns.length === 0 ? (
             <section aria-busy="true" aria-label={copy("shop")}>
-              <span className="mt-3 block h-24 w-28 animate-pulse bg-[var(--ink)]/10" />
+              <span className="mt-3 block h-24 w-28 loading-shape" />
             </section>
           ) : (
             columns.map((column) => (

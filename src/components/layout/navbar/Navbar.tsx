@@ -48,7 +48,7 @@ export function Navbar({ variant = "classic" }: { variant?: NavbarVariant }) {
         // first header taller than the real one (QA-18, QA-50).
         <div className="flex items-center justify-center gap-6 px-8 py-4 max-[1200px]:hidden" aria-hidden="true">
           {Array.from({ length: 6 }, (_, index) => (
-            <span key={index} className="block h-3 w-16 animate-pulse bg-[var(--ink)]/15" />
+            <span key={index} className="block h-3 w-16 loading-shape" />
           ))}
         </div>
       ) : (

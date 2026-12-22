@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useSapilCopy } from "../../i18n/SapilCopy";
@@ -52,8 +52,8 @@ export function GridSkeleton({ count = 8, label }: { count?: number; label: stri
       {Array.from({ length: count }, (_, i) => (
         <div key={i} aria-hidden="true" className="flex flex-col">
           <div
-            className="aspect-[1/1.5] rounded-[18px] max-749:rounded-[16px] animate-pulse"
-            style={{ background: `var(--sapil-p-${SAPIL_PASTELS[i % SAPIL_PASTELS.length]})` }}
+            className="aspect-[1/1.5] rounded-[18px] max-749:rounded-[16px] loading-shape"
+            style={{ "--loading-shape": `var(--sapil-p-${SAPIL_PASTELS[i % SAPIL_PASTELS.length]})` } as CSSProperties}
           />
           <div className="pt-[14px]">
             <div className="h-[11px] w-[40%] rounded-full bg-sapil-line mb-[14px]" />

@@ -220,7 +220,7 @@ export function SapilHeader({
         <nav ref={navRef} aria-label={t("shell.mainMenu")} className="flex items-center mx-auto max-1280:hidden">
           {menuLoading && !menu.length
             ? Array.from({ length: 6 }, (_, i) => (
-                <span key={i} aria-hidden="true" className="mx-[11px] h-[12px] w-[64px] rounded-full bg-sapil-sand animate-pulse" />
+                <span key={i} aria-hidden="true" className="mx-[11px] h-[12px] w-[64px] rounded-full loading-shape" />
               ))
             : menu.map((item) => {
                 const hasPanel = item.options.length > 0 || item.columns.length > 0;

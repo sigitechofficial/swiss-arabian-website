@@ -246,10 +246,10 @@ export const megaProdPrice =
 export const megaProdLoading = "";
 
 export const megaProdMediaLoading =
-  "mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[4px] bg-[length:250%_100%] bg-[linear-gradient(100deg,#f3ebe0_30%,#faf5ee_50%,#f3ebe0_70%)] p-[14%] animate-mega-shimmer motion-reduce:animate-none";
+  "mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[4px] loading-shape p-[14%]";
 
 export const megaSkel =
-  "mt-[0.45rem] block h-[0.7rem] w-[55%] rounded bg-[length:250%_100%] bg-[linear-gradient(100deg,#f3ebe0_30%,#faf5ee_50%,#f3ebe0_70%)] animate-mega-shimmer motion-reduce:animate-none";
+  "mt-[0.45rem] block h-[0.7rem] w-[55%] rounded loading-shape";
 
 export const megaSkelName = "h-[0.85rem] w-3/4";
 

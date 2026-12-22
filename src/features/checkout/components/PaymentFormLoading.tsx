@@ -17,19 +17,17 @@ export type PaymentFormLoadingKind = "card" | "apple_pay" | "google_pay";
  */
 export type PaymentFormLoadingPalette = { field: string; spinner: string; text: string };
 
-const SHIMMER = "bg-[length:250%_100%] animate-mega-shimmer motion-reduce:animate-none";
-
 /** Swiss Arabian's colours (the default). */
 export const SWISS_ARABIAN_PAYMENT_LOADING: PaymentFormLoadingPalette = {
-  field: `${SHIMMER} rounded-[8px] bg-[linear-gradient(100deg,var(--cream-2)_30%,var(--cream)_50%,var(--cream-2)_70%)]`,
+  field: "loading-shape rounded-[8px]",
   spinner: "border-[var(--cream-2)] border-t-copper",
   text: "text-label text-[var(--ink-2)]",
 };
 
 /** The wallets' own button colours, the same in both brands (Apple's black, Google's white). */
 const WALLET_BUTTON: Record<"apple_pay" | "google_pay", string> = {
-  apple_pay: `${SHIMMER} rounded-[8px] bg-[linear-gradient(100deg,var(--wallet-apple)_30%,var(--wallet-apple-shine)_50%,var(--wallet-apple)_70%)]`,
-  google_pay: `${SHIMMER} rounded-[8px] border border-[var(--wallet-google-line)] bg-[linear-gradient(100deg,var(--wallet-google)_30%,var(--wallet-google-shine)_50%,var(--wallet-google)_70%)]`,
+  apple_pay: "loading-shape rounded-[8px] [--loading-shape:var(--wallet-apple)] [--loading-shine:var(--wallet-apple-shine)]",
+  google_pay: "loading-shape rounded-[8px] border border-[var(--wallet-google-line)] [--loading-shape:var(--wallet-google)] [--loading-shine:var(--wallet-google-shine)]",
 };
 
 export function PaymentFormLoading({

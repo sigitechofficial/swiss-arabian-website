@@ -113,7 +113,7 @@ export function PendingPrice({
       <bdi dir="ltr" className="invisible whitespace-nowrap" aria-hidden="true">
         {text ?? (price ? formatMoney(price.now, price.currency) : "")}
       </bdi>
-      <span className="absolute inset-x-0 inset-y-[0.15em] animate-pulse rounded-[2px] bg-current opacity-10" aria-hidden="true" />
+      <span className="absolute inset-x-0 inset-y-[0.15em] loading-shape rounded-[2px] [--loading-shape:color-mix(in_oklab,currentColor_12%,transparent)] [--loading-shine:color-mix(in_oklab,currentColor_4%,transparent)]" aria-hidden="true" />
       <span className="sr-only">{t("price.pending")}</span>
     </span>
   );

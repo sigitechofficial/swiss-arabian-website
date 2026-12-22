@@ -76,7 +76,7 @@ function RecentOrderPanel({ recentQuery }: { recentQuery: Dashboard["recentQuery
 
       {recentQuery.isPending ? (
         <div className={accountOrder} aria-busy="true">
-          <span className={`${accountOrderMark} animate-pulse`} aria-hidden="true" />
+          <span className={`${accountOrderMark} loading-shape`} aria-hidden="true" />
           <p className={accountOrderMeta}>{t("account.recentLoading")}</p>
         </div>
       ) : order ? (

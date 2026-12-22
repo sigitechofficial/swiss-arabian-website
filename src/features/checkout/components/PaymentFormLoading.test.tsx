@@ -35,9 +35,8 @@ describe("PaymentFormLoading", () => {
 
   it("stays still when the shopper asks for less motion (the shapes and words stay)", () => {
     const { container } = render(<PaymentFormLoading kind="card" label="Loading" palette={SAPIL_PAYMENT_LOADING} />);
-    for (const shape of container.querySelectorAll(".animate-mega-shimmer")) {
-      expect(shape.className).toContain("motion-reduce:animate-none");
-    }
+    // The shared `loading-shape` stands still under reduced motion (app/globals.css).
+    expect(container.querySelectorAll(".loading-shape").length).toBe(4);
     expect(container.querySelector(".animate-spin:not(.motion-safe\\:animate-spin)")).toBeNull();
   });
 });

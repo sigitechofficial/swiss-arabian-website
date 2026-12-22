@@ -72,7 +72,7 @@ export function richText(template: string, parts: Record<string, ReactNode>): Re
 /** The bottle tint for a line until the API sends `tileColor` (feat/sapil-cms). */
 export const DEFAULT_TILE = "sand" as const;
 
-/** Pastel tile with a soft pulse: the v9 loading state. */
+/** A tile that is on its way: the shared shimmer in Sapil's sand. */
 export function SapilSkeleton({ className = "" }: { className?: string }) {
-  return <span aria-hidden="true" className={`block rounded-sapil-sm bg-sapil-p-sand motion-safe:animate-pulse ${className}`} />;
+  return <span aria-hidden="true" className={`block rounded-sapil-sm loading-shape ${className}`} />;
 }
