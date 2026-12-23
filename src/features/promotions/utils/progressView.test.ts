@@ -41,13 +41,18 @@ describe("compactProgressView (bag, bag page, checkout rail for every brand)", (
     expect(goalPrimary(rail({ primary: gift }))).toBe(gift);
   });
 
-  it("C8: the next quantity tier in the secondary lines is the note, and keeps the saved banner off", () => {
+  it("C8: an offer waiting for more pieces is its own goal, not a note, and keeps the saved banner off", () => {
     const nudge = line("Add 1 more item to get 20% off.", "QUANTITY");
     const view = compactProgressView(rail({ primary: line("You saved 15%"), secondary: [nudge] }));
-    expect(view).toMatchObject({ kind: "rail", headline: "You saved 15%", note: "Add 1 more item to get 20% off." });
-    // An unlocked offer's note still comes first; a QUANTITY primary is not repeated as the note.
-    expect(compactProgressView(rail({ primary: line("Spend AED 50 more"), unlocked: [line("10% off applied")], secondary: [nudge] }))).toMatchObject({ note: "10% off applied" });
-    expect(compactProgressView(rail({ primary: nudge, secondary: [line("Add 2 more items to get a free gift.", "QUANTITY")] }))).toMatchObject({ headline: nudge.message, note: null });
+    expect(view).toMatchObject({ kind: "rail", headline: "You saved 15%", note: null, quantityGoal: nudge });
+    // Owner 2026-12-23: under a bundle's steps "Add 1 more item to get 1 free." read as the bundle's.
+    const bundle = compactProgressView(rail({ primary: line("Save 20% on the bundle", "SET_BUNDLE"), marks: [mark("complete"), mark("current")], secondary: [nudge] }));
+    expect(bundle).toMatchObject({ note: null, quantityGoal: nudge });
+    // An unlocked offer's note stays; a QUANTITY primary is not repeated.
+    expect(compactProgressView(rail({ primary: line("Spend AED 50 more"), unlocked: [line("10% off applied")], secondary: [nudge] }))).toMatchObject({ note: "10% off applied", quantityGoal: nudge });
+    expect(compactProgressView(rail({ primary: nudge, secondary: [line("Add 2 more items to get a free gift.", "QUANTITY")] }))).toMatchObject({ headline: nudge.message, note: null, quantityGoal: null });
+    // Only the nudge: drawn once, as the goal.
+    expect(compactProgressView(rail({ secondary: [nudge] }))).toMatchObject({ kind: "rail", headline: null, note: null, quantityGoal: nudge });
   });
 
   it("steps, reward steps or a meter, with one note that is not the free gift", () => {
