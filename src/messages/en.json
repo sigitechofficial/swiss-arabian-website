@@ -1571,6 +1571,10 @@
     "one": "{count} delivered",
     "other": "{count} delivered"
   },
+  "subs.tracker.countRefunded": {
+    "one": "{count} refunded",
+    "other": "{count} refunded"
+  },
   "subs.tracker.countPreparing": {
     "one": "{count} being prepared",
     "other": "{count} being prepared"

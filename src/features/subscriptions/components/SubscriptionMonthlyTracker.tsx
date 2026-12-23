@@ -7,6 +7,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { formatOrderDate } from "@/features/orders/utils/orderStatus";
 import type { SubscriptionDetail } from "../types/subscription.types";
 import {
+  boxRefunded,
   boxStage,
   boxStageLabelKey,
   monthsFromAgreement,
@@ -74,12 +75,15 @@ export function SubscriptionMonthlyTracker({
   // what the courier has; a box still being prepared is counted as that.
   const stages = months.map((row) => boxStage(row));
   const delivered = stages.filter((stage) => stage === "DELIVERED").length;
+  // A fully refunded box is counted as that (it is not a paid month in the tile).
+  const refunded = months.filter((row) => boxRefunded(row)).length;
   const onTheWay = stages.filter((stage) => stage === "WITH_COURIER").length;
   const preparing = stages.filter((stage) => stage === "PREPARING").length;
   const skipped = months.filter((row) => row.payment === "SKIPPED").length;
   const toCome = detail.status === "CANCELLED" ? 0 : months.filter((row) => row.payment === "UPCOMING").length;
   const summary = [
     delivered ? t("subs.tracker.countDelivered", { count: delivered }) : null,
+    refunded ? t("subs.tracker.countRefunded", { count: refunded }) : null,
     preparing ? t("subs.tracker.countPreparing", { count: preparing }) : null,
     onTheWay ? t("subs.tracker.countOnTheWay", { count: onTheWay }) : null,
     skipped ? t("subs.tracker.countSkipped", { count: skipped }) : null,

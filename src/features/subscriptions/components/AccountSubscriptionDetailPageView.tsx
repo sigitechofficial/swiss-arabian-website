@@ -19,7 +19,7 @@ import { customerAccountKeys } from "@/features/account/api/customerAccount.keys
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import { boxStillComing, boxStage, boxStageLabelKey, monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, withBoxLabels, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
+import { boxRefunded, boxStillComing, boxStage, boxStageLabelKey, monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, withBoxLabels, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
 import { FragranceChoiceSheet } from "./FragranceChoiceSheet";
 import { FragrancePicksSheet } from "./FragrancePicksSheet";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
@@ -208,7 +208,10 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   const lockedPositions = planRows
     .slice(0, lockedThrough)
     .filter((row) => row.payment !== "SKIPPED" && !row.boxCancelled).length;
-  const lockedLabels = boxRows.slice(0, lockedPositions).map((row) => t(TRACKER_PAYMENT_LABEL[row.payment]));
+  // A refunded box says so, as its month does, not "Paid".
+  const lockedLabels = boxRows
+    .slice(0, lockedPositions)
+    .map((row) => t(boxRefunded(row) ? TRACKER_DELIVERY_LABEL.REFUNDED : TRACKER_PAYMENT_LABEL[row.payment]));
   // Picks for the months left: list positions after the locked ones, out of the months still to come.
   const ownPicks = Math.max(0, savedQueue.length - lockedPositions);
   // U137: the shipment card only while a box is on its way (ordered, not yet delivered); the plan
@@ -223,7 +226,8 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
       ? formatMoney(price.totalAmount, detail.data!.currencyCode)
       : "";
   const discount = detail.data?.discount ?? null;
-  const completed = months.filter((row) => row.payment === "PAID").length;
+  // A paid month whose box was fully refunded is not a paid one: the money is back.
+  const completed = months.filter((row) => row.payment === "PAID" && !boxRefunded(row)).length;
   // Paused billing days are not plan months.
   const planMonths = planRows.length;
   const nextBox = months.find((row) => row.payment === "UPCOMING" && row.billingDate) ?? null;

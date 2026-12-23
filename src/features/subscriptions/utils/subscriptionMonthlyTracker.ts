@@ -98,6 +98,16 @@ export const BOX_OFF_DELIVERY_PATH: ReadonlySet<TrackerDeliveryStatus> = new Set
 ]);
 
 /**
+ * A box whose order was fully refunded (returned, or cancelled once its refund is complete). The
+ * money is back, so its month is not a paid one, though its billing cycle still says paid: the
+ * plan-progress count, the year's counts and the locked month's label all read this. A partly
+ * refunded box keeps its delivery state and still counts.
+ */
+export function boxRefunded(row: { delivery: TrackerDeliveryStatus }): boolean {
+  return row.delivery === "REFUNDED";
+}
+
+/**
  * Where an ordered box is, read only from its delivery (the order's customer state, V23): the
  * month list, the current-box card and the year's counts all use this, so they never disagree
  * (J-UX3). `PREPARING`: ordered, not yet with the courier. `WITH_COURIER`: handed over, not

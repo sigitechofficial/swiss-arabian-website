@@ -310,6 +310,49 @@ describe("account subscriptions", () => {
     await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "SURPRISE", undefined));
   });
 
+  it("names a locked month whose box was fully refunded as refunded in the picks sheet, not paid", async () => {
+    getMySubscription.mockResolvedValue(
+      agreement({
+        actions: { ...noActions(), canEditQueue: true },
+        billingCycles: [
+          aCycle({
+            cycleNumber: 1,
+            status: "PAID",
+            variantId: "a",
+            orderId: "o-1",
+            customerState: { progressStep: null, stopped: "REFUNDED", active: false, payable: false, primaryAction: "VIEW" },
+          }),
+          aCycle({ cycleNumber: 2, status: "PAID", variantId: "b", orderId: "o-2" }),
+        ],
+      }),
+    );
+    getSubscriptionQueue.mockResolvedValue({
+      selectionMode: "QUEUE",
+      provisional: false,
+      allocated: true,
+      lockedThroughCycle: 2,
+      items: [
+        { variantId: "a", sku: "A", position: 1, quantity: 1 },
+        { variantId: "b", sku: "B", position: 2, quantity: 1 },
+        { variantId: "c", sku: "C", position: 3, quantity: 1 },
+      ],
+    });
+    listPlanProducts.mockResolvedValue([
+      { variantId: "a", productId: "p", sku: "A", name: "Alpha" },
+      { variantId: "b", productId: "p", sku: "B", name: "Beta" },
+      { variantId: "c", productId: "p", sku: "C", name: "Gamma" },
+    ]);
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Change your picks" }));
+    const sheet = within(await screen.findByRole("dialog"));
+    // The month keeps its place in the list (the cycle is paid); its label says what its tile says.
+    // (Each fragrance is also in the list to add from, below: the month rows come first.)
+    const alpha = (await sheet.findAllByText("Alpha"))[0]!.closest("li") as HTMLElement;
+    expect(alpha).toHaveTextContent("Refunded");
+    expect(alpha).not.toHaveTextContent("Paid");
+    expect(sheet.getAllByText("Beta")[0]!.closest("li")).toHaveTextContent("Paid");
+  });
+
   it("switches Surprise me to Pick my own with the fragrances chosen in the same step (U132)", async () => {
     getMySubscription.mockResolvedValue(
       agreement({ selectionMode: "SURPRISE", queue: [], actions: { ...noActions(), canChangeMode: true } }),

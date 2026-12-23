@@ -741,7 +741,8 @@
       "subs.emptyPaused",
       "subs.emptyCancelled",
       "promotions.giftCard.redeem",
-      "subs.detail.upcomingPrice"
+      "subs.detail.upcomingPrice",
+      "subs.tracker.countRefunded"
     ]
   }
 }
