@@ -1547,6 +1547,7 @@
   "subs.address.editHint": "Moved or new number? Editing this address in your address book updates your upcoming boxes too.",
   "subs.address.none": "No delivery address is saved for this subscription.",
   "subs.detail.monthlyTotal": "Monthly total",
+  "subs.detail.upcomingPrice": "From {date}, your monthly total becomes {amount}. You can cancel before then.",
   "subs.detail.discountPercent": "{value}% off",
   "subs.detail.discountAmount": "{amount} off",
   "subs.detail.discountBoxesLeft": {

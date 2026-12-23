@@ -8348,6 +8348,7 @@ export interface components {
             surpriseSchedule: components["schemas"]["StorefrontSubscriptionSurpriseScheduleDto"] | null;
             testClock: components["schemas"]["StorefrontSubscriptionTestClockDto"] | null;
             upcomingMonths: components["schemas"]["StorefrontSubscriptionUpcomingMonthDto"][];
+            upcomingPrice: components["schemas"]["StorefrontSubscriptionUpcomingPriceDto"] | null;
             versionNumber: number;
         };
         /** @enum {string} */
@@ -8649,6 +8650,15 @@ export interface components {
             fragrance: components["schemas"]["StorefrontSubscriptionFragranceDto"] | null;
             /** @description UPCOMING (charged on its date), SKIPPED, PAUSED (a billing day the pause covers), or AFTER_RESUME (finding 8: a box still to come while a pause has no end; no date until resumed). */
             status: string;
+        };
+        StorefrontSubscriptionUpcomingPriceDto: {
+            /**
+             * Format: date-time
+             * @description The first month starting on or after this date is charged the new total.
+             */
+            effectiveAt: string;
+            /** @example 199.00 */
+            monthlyTotal: string;
         };
         StorefrontSupportContactDto: {
             /** @enum {string} */

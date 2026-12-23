@@ -1600,6 +1600,7 @@
   "subs.address.editHint": "انتقلت أو لديك رقم جديد؟ تعديل هذا العنوان في دفتر العناوين يحدّث صناديقك القادمة أيضًا.",
   "subs.address.none": "لا يوجد عنوان توصيل محفوظ لهذا الاشتراك.",
   "subs.detail.monthlyTotal": "الإجمالي الشهري",
+  "subs.detail.upcomingPrice": "اعتبارًا من {date}، يصبح إجماليك الشهري {amount}. يمكنك الإلغاء قبل ذلك.",
   "subs.detail.discountPercent": "خصم {value}%",
   "subs.detail.discountAmount": "خصم {amount}",
   "subs.detail.discountBoxesLeft": {

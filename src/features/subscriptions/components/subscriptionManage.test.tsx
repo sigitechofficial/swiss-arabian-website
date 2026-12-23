@@ -266,6 +266,20 @@ describe("subscription management controls", () => {
     expect(billing).not.toHaveTextContent("AED");
   });
 
+  it("tells the customer about a new price scheduled with notice, and says nothing without one (N6)", async () => {
+    current = agreement({ upcomingPrice: { monthlyTotal: "65.00", effectiveAt: "2027-02-20T11:49:21.827Z" } });
+    renderPage();
+    const billing = (await screen.findByRole("heading", { name: "Billing" })).closest("section") as HTMLElement;
+    const note = billing.querySelector("[data-subscription-upcoming-price]");
+    expect(note).toHaveTextContent("20 Feb 2027");
+    expect(note).toHaveTextContent(formatMoney("65.00", "AED"));
+    cleanup();
+    current = agreement();
+    renderPage();
+    const plain = (await screen.findByRole("heading", { name: "Billing" })).closest("section") as HTMLElement;
+    expect(plain.querySelector("[data-subscription-upcoming-price]")).toBeNull();
+  });
+
   it("lists the box's steps down the card when the card is narrow, as columns when it has room (J-UX5)", async () => {
     current = agreement({
       billingCycles: [aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-PAID" })],

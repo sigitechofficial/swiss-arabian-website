@@ -189,6 +189,7 @@ export function anAgreement(
     billingCycles: [],
     upcomingMonths: [],
     planYear: { number: 1, firstCycle: 1, lastCycle: 12 },
+    upcomingPrice: null,
     pausedAt: null,
     pauseReason: null,
     pauseUntil: null,

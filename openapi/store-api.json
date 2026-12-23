@@ -9488,6 +9488,15 @@
             },
             "type": "array"
           },
+          "upcomingPrice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionUpcomingPriceDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
           "versionNumber": {
             "type": "number"
           }
@@ -9530,6 +9539,7 @@
           "paymentRecovery",
           "upcomingMonths",
           "nextCharge",
+          "upcomingPrice",
           "planYear",
           "provisionalPreview",
           "imageUrl",
@@ -10662,6 +10672,24 @@
           "cycleNumber",
           "date",
           "fragrance"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionUpcomingPriceDto": {
+        "properties": {
+          "effectiveAt": {
+            "description": "The first month starting on or after this date is charged the new total.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "monthlyTotal": {
+            "example": "199.00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "monthlyTotal",
+          "effectiveAt"
         ],
         "type": "object"
       },

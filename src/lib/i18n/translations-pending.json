@@ -740,7 +740,8 @@
       "subs.emptyPending",
       "subs.emptyPaused",
       "subs.emptyCancelled",
-      "promotions.giftCard.redeem"
+      "promotions.giftCard.redeem",
+      "subs.detail.upcomingPrice"
     ]
   }
 }
