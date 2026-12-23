@@ -431,7 +431,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     <div className="flex justify-between text-base"><dt className="font-semibold">{t("subs.detail.monthlyTotal")}</dt><dd className="m-0 font-semibold">{price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "—"}</dd></div>
                     {/* N6: a new price scheduled with notice, so the customer sees it before it is charged. */}
                     {detail.data.upcomingPrice ? (
-                      <p className="m-0 rounded-xl bg-[#FBF5EA] px-3 py-2 text-[13px] leading-5 text-[#6E5A50]" data-subscription-upcoming-price="">
+                      <p className="m-0 rounded-xl bg-section-soft px-3 py-2 text-label leading-5 text-sa-secondary" data-subscription-upcoming-price="">
                         {t("subs.detail.upcomingPrice", {
                           date: shortDate(detail.data.upcomingPrice.effectiveAt),
                           amount: formatMoney(detail.data.upcomingPrice.monthlyTotal, detail.data.currencyCode),
