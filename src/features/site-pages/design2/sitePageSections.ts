@@ -36,7 +36,17 @@ const schemas = {
     layout: z.enum(["cards", "list", "grid", "columns"]).catch("cards"),
     numeral: optionalText,
     items: z
-      .array(z.object({ ...item, title: text, body: text, mark: z.enum(["plain", "yes", "no"]).catch("plain") }))
+      .array(
+        z.object({
+          ...item,
+          title: text,
+          body: text,
+          mark: z.enum(["plain", "yes", "no"]).catch("plain"),
+          /** A link after the text ("… Track an order"); shown only with its words and an address. */
+          linkLabel: optionalText,
+          link: link.nullish().catch(null),
+        }),
+      )
       .min(1),
   }),
   STEPS: z.object({

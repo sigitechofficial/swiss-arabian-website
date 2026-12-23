@@ -4102,6 +4102,7 @@
   "designPages.estimateDaysRange": "{min}–{max} أيام عمل",
   "designPages.beforeCutoff": "قبل {time}",
   "designPages.afterCutoff": "بعد {time} أو في يوم عطلة",
+  "designPages.marketTime": "(بتوقيت {place})",
   "designPages.dispatchToday": "نرسل طلبك في اليوم نفسه.",
   "designPages.dispatchNextDay": "نرسل طلبك في يوم العمل التالي.",
   "designPages.shippingCharge": "الشحن",

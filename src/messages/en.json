@@ -3787,6 +3787,7 @@
   "designPages.estimateDaysRange": "{min}–{max} working days",
   "designPages.beforeCutoff": "Before {time}",
   "designPages.afterCutoff": "After {time} or on a day off",
+  "designPages.marketTime": "({place} time)",
   "designPages.dispatchToday": "We send your order the same day.",
   "designPages.dispatchNextDay": "We send your order on the next working day.",
   "designPages.shippingCharge": "Shipping",

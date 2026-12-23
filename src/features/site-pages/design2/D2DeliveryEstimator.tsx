@@ -32,6 +32,7 @@ export function D2DeliveryEstimator({
   whenHeading,
   valueHeading,
   resultEyebrow,
+  place = null,
 }: {
   methods: D2EstimatorMethod[];
   currencyCode: string | null;
@@ -39,6 +40,8 @@ export function D2DeliveryEstimator({
   whenHeading: string;
   valueHeading: string;
   resultEyebrow: string | null;
+  /** The market's place ("UAE"): the cut-off times are its clock, so the heading says so. */
+  place?: string | null;
 }) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -90,7 +93,14 @@ export function D2DeliveryEstimator({
           ) : null}
           {method.cutoff ? (
             <fieldset className="flex flex-col gap-3">
-              <legend className="mb-3 text-title-sm leading-6.5 font-medium">{whenHeading}</legend>
+              <legend className="mb-3 text-title-sm leading-6.5 font-medium">{whenHeading}
+                {place ? (
+                  <>
+                    {" "}
+                    {t("designPages.marketTime", { place })}
+                  </>
+                ) : null}
+              </legend>
               <div className="flex flex-wrap gap-2.5">
                 <button type="button" aria-pressed={!late} onClick={() => setLate(false)} className={pill}>
                   {t("designPages.beforeCutoff", { time: clockTime(method.cutoff, locale) })}
