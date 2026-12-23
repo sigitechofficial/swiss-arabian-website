@@ -608,6 +608,7 @@
   "track.signedInAll": "Signed in? All your orders are in",
   "track.haveAccount": "Have an account?",
   "track.signIn": "Sign in",
+  "track.numberInConfirmation": "You will find your order number in your order confirmation.",
   "track.toSeeOrders": "to see your orders.",
   "track.toSeeAllOrders": "to see all your orders.",
   "track.errOrderNumber": "Enter your order number.",
