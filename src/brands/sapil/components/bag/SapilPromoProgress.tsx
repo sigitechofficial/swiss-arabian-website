@@ -74,6 +74,12 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
         </span>
       ) : null}
       {view.note ? <p className="text-[12px] text-sapil-ink-2 mt-[8px]">{view.note}</p> : null}
+      {view.quantityGoal && view.quantityGoal.message !== view.headline ? (
+        // Its own line, under a divider: a bare note under a bundle's steps read as the bundle's.
+        <p className="mt-[10px] border-t border-[rgba(255,255,255,.8)] pt-[8px] text-[13px] font-[600] leading-[1.35] text-sapil-ink" data-quantity-goal="">
+          {view.quantityGoal.message}
+        </p>
+      ) : null}
     </div>
   );
 }

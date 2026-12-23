@@ -9,6 +9,7 @@ import { storefrontContextQuery } from "@/lib/storefront/context";
 import type { ApiCart } from "../types/cart";
 import { assertBagUnlocked } from "../utils/bagLock";
 import { getStoredCartId } from "../utils/guestToken";
+import { reportBagAddition } from "../utils/metaBagEvent";
 
 type CartParamOpts = {
   cartId?: string | null;
@@ -83,9 +84,11 @@ export async function addCartItems(
 ): Promise<ApiCart> {
   assertBagUnlocked();
   const params = buildCartParams({ cartId: cartId ?? getStoredCartId() });
-  return shopperPost<ApiCart>(`/storefront/cart/items/batch?${params.toString()}`, {
+  const cart = await shopperPost<ApiCart>(`/storefront/cart/items/batch?${params.toString()}`, {
     items,
   });
+  reportBagAddition(cart, items);
+  return cart;
 }
 
 export async function addCartItem(opts: AddItemOpts): Promise<ApiCart> {
@@ -98,7 +101,9 @@ export async function addCartItem(opts: AddItemOpts): Promise<ApiCart> {
     body.variantId = opts.variantId;
   }
   if (opts.railSource) body.metadata = { railSource: opts.railSource };
-  return shopperPost<ApiCart>(`/storefront/cart/items?${params.toString()}`, body);
+  const cart = await shopperPost<ApiCart>(`/storefront/cart/items?${params.toString()}`, body);
+  reportBagAddition(cart, [opts]);
+  return cart;
 }
 
 type UpdateItemOpts = {

@@ -11,6 +11,8 @@ export type SiteIntegrations = {
   /** Tag Manager (preferred) or GA4. */
   analytics: { gtmContainerId: string | null; ga4MeasurementId: string | null } | null;
   insiderTag: { accountId: string; scriptHost: string } | null;
+  /** Meta Pixel on for the market (admin switchboard). Loads only after marketing consent. */
+  metaPixel: { pixelId: string } | null;
   /** Only providers the market's checkout offers now; the ids are optional. */
   paymentPromos: {
     /**
@@ -93,6 +95,7 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   marketCode: null,
   analytics: null,
   insiderTag: null,
+  metaPixel: null,
   paymentPromos: { tabby: null, tamara: null },
   paymentBadges: [],
   paymentBadgeNames: {},

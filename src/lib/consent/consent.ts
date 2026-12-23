@@ -6,7 +6,7 @@ import type { SiteIntegrations } from "@/lib/site/siteIntegrations.types";
  * Categories (the usual split on shop websites):
  *  - necessary: cart, sign-in, language, market. Always on, never asked.
  *  - analytics: our own first-party tracker, Google Analytics / Tag Manager.
- *  - marketing: Insider, and personalised on-site messages (popups and banners).
+ *  - marketing: Insider, the Meta Pixel, and personalised on-site messages (popups and banners).
  *
  * Nothing optional runs, and no optional identifier is stored, until the shopper chooses.
  * The choice is stored as JSON under `sa_cookie_consent` with a version, so the banner can ask
@@ -47,10 +47,15 @@ const CHANGE_EVENT = "sa-consent-change";
 const OPEN_EVENT = "sa-consent-open";
 
 /** Browser data that belongs to an optional category, removed when that category is refused. */
-const CATEGORY_STORAGE: Record<ConsentCategory, { local: string[]; session: string[] }> = {
+const CATEGORY_STORAGE: Record<ConsentCategory, { local: string[]; session: string[]; cookies?: string[] }> = {
   // sa_anon_visitor: the tab's anonymous visitor id before any choice (tracker, §5.13 G4).
   analytics: { local: ["sa_visitor_id", "sa_session"], session: ["sa_session", "sa_anon_visitor"] },
-  marketing: { local: ["sa_insider_uuid", "sa_insider_user"], session: [] },
+  marketing: {
+    local: ["sa_insider_uuid", "sa_insider_user", "sa_meta_purchases"],
+    session: [],
+    // Meta Pixel's browser and ad-click ids.
+    cookies: ["_fbp", "_fbc"],
+  },
 };
 
 let cachedRaw: string | null | undefined;
@@ -188,9 +193,20 @@ export function hasDecided(): boolean {
   return getConsent() !== null;
 }
 
+/** Removes a cookie set on this host or on a parent domain of it (where third-party tags put theirs). */
+function expireCookie(name: string): void {
+  const expired = `${name}=; Max-Age=0; path=/`;
+  document.cookie = expired;
+  const labels = window.location.hostname.split(".");
+  for (let start = 0; start < labels.length - 1; start += 1) {
+    document.cookie = `${expired}; domain=.${labels.slice(start).join(".")}`;
+  }
+}
+
 function removeStorage(category: ConsentCategory): void {
-  const { local, session } = CATEGORY_STORAGE[category];
+  const { local, session, cookies = [] } = CATEGORY_STORAGE[category];
   try {
+    for (const name of cookies) expireCookie(name);
     for (const key of local) window.localStorage.removeItem(key);
     for (const key of session) window.sessionStorage.removeItem(key);
   } catch {
@@ -277,14 +293,14 @@ export function subscribeConsentOpen(onOpen: () => void): () => void {
 /** What a website address loads, as the integrations switchboard says (ADR-005 phase E). */
 export type ConsentIntegrations = Pick<
   SiteIntegrations,
-  "analytics" | "insiderTag" | "onsiteMessages" | "firstPartyTracking"
+  "analytics" | "insiderTag" | "metaPixel" | "onsiteMessages" | "firstPartyTracking"
 >;
 
 /**
  * Which optional categories this address actually uses; the banner only offers those.
  * Analytics: our first-party tracker, or GA4 / GTM on for the address's market.
- * Marketing: Insider's website tag on for the market, or personalised on-site messages.
- * All four come from the admin switchboard per brand + market (no build settings).
+ * Marketing: Insider's website tag or the Meta Pixel on for the market, or personalised on-site messages.
+ * All come from the admin switchboard per brand + market (no build settings).
  */
 export function consentCategoriesInUse(
   integrations: ConsentIntegrations,
@@ -295,7 +311,10 @@ export function consentCategoriesInUse(
     analytics =
       integrations.firstPartyTracking === true ||
       Boolean(integrations.analytics?.gtmContainerId || integrations.analytics?.ga4MeasurementId);
-    marketing = Boolean(integrations.insiderTag) || integrations.onsiteMessages === true;
+    marketing =
+      Boolean(integrations.insiderTag) ||
+      Boolean(integrations.metaPixel) ||
+      integrations.onsiteMessages === true;
   } catch {
     // a broken config means nothing optional runs
   }

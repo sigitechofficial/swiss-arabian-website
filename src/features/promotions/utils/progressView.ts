@@ -1,4 +1,4 @@
-import type { ProgressMark, PromotionProgressRail } from "../types/promotions";
+import type { ProgressMark, ProgressRailLine, PromotionProgressRail } from "../types/promotions";
 
 /**
  * What the compact promotion rail shows (bag drawer, bag page, checkout
@@ -20,6 +20,12 @@ export type CompactProgressView =
       /** 0–100 when there are no marks and the primary offer has a meter. */
       meter: number | null;
       note: string | null;
+      /**
+       * An offer that waits for more pieces ("Add 1 more item to get 1 free"), when the main goal is
+       * another offer: drawn as its own goal with its offer's name. As a plain note under a bundle's
+       * steps it read as that bundle's (owner 2026-12-23, Buy 3 pay for 2 under "Save 20% on the bundle").
+       */
+      quantityGoal: ProgressRailLine | null;
       /**
        * QA-128 (owner: "I got a free gift but the UI or wording didn't reflect it"): a free gift was
        * added. The rail names it ("Free gift unlocked: …") from the gift's catalogue name.
@@ -59,11 +65,11 @@ export function compactProgressView(
   // Contract C3/C8: an item-count step left in the secondary lines ("Add 1 more item to get 20%
   // off", the next quantity tier) is the shopper's next action, so it is the note when the primary
   // line is something else, and it keeps a "saved" banner from hiding it.
-  const quantityNudge =
-    progress.primary?.mechanic === "QUANTITY" ? null : (progress.secondary.find((line) => line.mechanic === "QUANTITY")?.message ?? null);
-  const note =
-    progress.unlockedSummary || progress.unlocked.find((line) => line.mechanic !== "GWP")?.message || quantityNudge || null;
-  const headline = progress.primary?.message ?? note;
+  const quantityLine =
+    progress.primary?.mechanic === "QUANTITY" ? null : (progress.secondary.find((line) => line.mechanic === "QUANTITY") ?? null);
+  const quantityNudge = quantityLine?.message ?? null;
+  const note = progress.unlockedSummary || progress.unlocked.find((line) => line.mechanic !== "GWP")?.message || null;
+  const headline = progress.primary?.message ?? note ?? quantityNudge;
   if (!headline && !progress.marks.length && !giftUnlocked) return { kind: "none" };
   const stillOpen = progress.marks.some((mark) => mark.state !== "complete") || quantityNudge != null;
   const saved = headline != null && /saved\s+\d+\s*%|وفرت\s+\d+/i.test(headline) && !/add\s+\d|أضف/i.test(headline) && !stillOpen;
@@ -79,6 +85,7 @@ export function compactProgressView(
     marks: progress.marks,
     meter,
     note,
+    quantityGoal: quantityLine,
     giftUnlocked,
   };
 }

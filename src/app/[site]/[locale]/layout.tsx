@@ -34,6 +34,7 @@ import { sessionCookieNamesForHost } from "@/lib/auth/sessionCookies";
 import { sessionHintScript } from "@/lib/auth/sessionHint";
 import "@/lib/site/siteParam";
 import "@brand-styles";
+import { MetaPixel } from "@/components/layout/MetaPixel";
 
 /**
  * The website address this page tree is for (`[site]`), e.g. for local brand
@@ -267,6 +268,7 @@ export default async function RootLayout({
               providers so the banner speaks the page's language). */}
           <JourneyEventsPoller />
           <PlatformTracker />
+          <MetaPixel />
           <WebVitalsTracker />
           <OnsiteMessageHost />
           <AssistantHost />
