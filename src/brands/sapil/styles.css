@@ -11,4 +11,6 @@
 /* Swiss Arabian's palette: the shared widgets and the Swiss Arabian views Sapil reuses still read its
    --sa-* tokens and fixed colours, as they did when the palette sat in globals.css (UAE-G455). */
 @import "../swiss-arabian/theme.css";
+/* The Swiss Arabian Design 2 pages' styles: this entry also serves Swiss Arabian pages in next dev (the kit routes). */
+@import "../swiss-arabian/design2.css";
 @import "./theme.css";

@@ -1,5 +1,7 @@
 import en from "@/messages/en.json";
 import { DEFAULT_LOCALE, intlLocale, isLocale, isRtl, type ShopLocale } from "./locales";
+import { brandDisplayName } from "@/lib/brand";
+import { currentSiteHost } from "@/lib/site/currentSite";
 
 /**
  * UI wording: one JSON file per locale in `src/messages/{locale}.json`.
@@ -196,16 +198,27 @@ function formatCount(locale: string, count: number): string {
   }
 }
 
+/**
+ * A translator for a locale. `brandName` (UAE-G1265) fills `{brand}` in every message, so shared
+ * wording names the shop it is shown on ("Swiss Arabian", "سابيل" …) and never hard-codes one; a
+ * `brand` value the caller passes wins. Without it `{brand}` is left to the caller (specs).
+ */
 export function createTranslator(
   locale: ShopLocale,
   messages: Record<string, MessageValue | undefined>,
+  brandName?: string,
 ): Translator {
-  return (key, values) => formatMessage(locale, messages, key, values);
+  if (brandName === undefined) return (key, values) => formatMessage(locale, messages, key, values);
+  return (key, values) => formatMessage(locale, messages, key, { brand: brandName, ...values });
 }
 
-/** Server: a translator for a locale (loads its message file once). */
-export async function getTranslator(locale: ShopLocale): Promise<Translator> {
-  return createTranslator(locale, await loadMessages(locale));
+/**
+ * Server: a translator for a locale (loads its message file once), `{brand}` filled with the
+ * brand of the address this render is for (`host`, else the page's `[site]`, else this build's).
+ */
+export async function getTranslator(locale: ShopLocale, host?: string | null): Promise<Translator> {
+  const brandName = brandDisplayName(locale, host ?? (await currentSiteHost()));
+  return createTranslator(locale, await loadMessages(locale), brandName);
 }
 
 /**
@@ -239,4 +252,7 @@ export function firstOwnText<K extends string>(has: (key: K) => boolean, keys: r
 }
 
 /** English wording, available synchronously (fallbacks outside a locale route). */
-export const englishTranslator: Translator = createTranslator("en", ENGLISH);
+const englishMessages = createTranslator("en", ENGLISH);
+/** English outside a page's provider; `{brand}` is the brand of the address it runs on. */
+export const englishTranslator: Translator = (key, values) =>
+  englishMessages(key, { brand: brandDisplayName("en"), ...values });

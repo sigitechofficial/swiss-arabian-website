@@ -3,6 +3,8 @@ import { routePage } from "@/features/catalog/routes/listingRoutes";
 import { BlogListing, blogListingMetadata } from "@/features/blog/routes/blogListingRoute";
 
 /** /blog?page=N (the proxy serves page 2+ here; the address keeps ?page=N). */
+export const revalidate = 300;
+
 export function generateStaticParams() {
   return [];
 }

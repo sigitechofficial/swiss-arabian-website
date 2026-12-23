@@ -58,7 +58,7 @@ export function readOutOfStock(raw: unknown): OutOfStockState {
     message: text(data.message) || null,
     notifyAvailable: notify?.available === true,
     heading: heading && products.length > 0 ? heading : null,
-    addLabel: text(data.addLabel) || "Add",
+    addLabel: text(data.addLabel),
     campaignCode: text(data.campaignCode) || null,
     products: heading ? products : [],
   };

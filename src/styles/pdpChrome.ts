@@ -1,3 +1,4 @@
+import { tileGround } from "./productCard";
 import { tapAreaOverlay } from "@/styles/tapArea";
 
 /** Tailwind stand-ins for the product detail page. */
@@ -31,6 +32,7 @@ export const pdpProduct =
  * the top and bottom on tablets and laptops). No border at any width (owner, 2026-12-17).
  */
 export const pdpFrame =
+  `${tileGround} ` +
   "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] max-[767px]:rounded-none";
 
 export const pdpStockChip =
@@ -72,6 +74,7 @@ export const thumbs =
   "flex min-h-0 w-full flex-1 flex-col flex-nowrap items-center gap-[0.45rem] overflow-x-hidden overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [mask-image:linear-gradient(to_bottom,#000_0%,#000_calc(100%-52px),transparent_100%)] [&::-webkit-scrollbar]:hidden";
 
 export const thumb =
+  `${tileGround} ` +
   "block size-[52px] flex-none cursor-pointer overflow-hidden rounded-[6px] border border-[rgb(36_31_27/0.14)] bg-[#f4ead8] p-0 text-[#2a201a]! transition-[border-color,box-shadow] duration-200 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
 
 export const thumbActive = "border-copper shadow-[0_0_0_1px_var(--copper)]";
@@ -211,6 +214,35 @@ export const specs =
 
 export const specsRow =
   "flex items-baseline justify-between gap-4 border-t border-[var(--line,#d9ccb4)] py-[0.875rem] first:border-t-0";
+
+/**
+ * "More details" (UAE-G1145): the Details tab's rows (`specs`), for fields the admin adds. A value
+ * may be long (an address, a paragraph): it wraps under its own name instead of pushing it away.
+ */
+export const moreDetailsList = specs;
+
+export const moreDetailsRow =
+  "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--line)] py-[0.875rem] first:border-t-0";
+
+export const moreDetailsTerm = "max-w-full";
+
+export const moreDetailsValue =
+  "min-w-0 max-w-full whitespace-pre-line [overflow-wrap:anywhere] max-[767px]:basis-full max-[767px]:text-start!";
+
+export const moreDetailsLink =
+  "text-copper underline underline-offset-[3px] hover:text-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+
+export const moreDetailsImages = "m-0 flex list-none flex-wrap justify-end gap-3 p-0 max-[767px]:justify-start";
+
+export const moreDetailsImage = "block h-auto max-w-[10rem] rounded-[6px] border border-[var(--line)] bg-cream object-contain";
+
+export const moreDetailsItems = "m-0 flex list-none flex-wrap justify-end gap-x-4 gap-y-1 p-0 max-[767px]:justify-start";
+
+/** The block on a collection page, under the collection's description: a short band of its own. */
+export const moreDetailsBlock = "max-w-[48rem] pt-2 pb-8";
+
+export const moreDetailsHeading =
+  "m-0 mb-2 text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
 
 export const pdpCode = "mt-8 text-caption text-[var(--ink-2,#5b5148)]";
 
@@ -403,7 +435,7 @@ export const setPiece =
   "grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 rounded-[10px] border border-[var(--line,#d9ccb4)] p-3";
 
 export const setPieceThumb =
-  "relative block size-[4.5rem] overflow-hidden rounded-[8px] bg-[var(--cream,#faf6ee)] [&_img]:size-full [&_img]:object-cover";
+  `${tileGround} relative block size-[4.5rem] overflow-hidden rounded-[8px] bg-[var(--cream,#faf6ee)] [&_img]:size-full [&_img]:object-contain`;
 
 export const setPieceName =
   "font-[family-name:var(--font-display)] text-title-sm leading-[1.3] text-[var(--ink,#241f1b)] underline-offset-2 hover:underline";

@@ -112,8 +112,6 @@ export function aCycle(
     orderNumber: null,
     boxCancelled: false,
     customerState: null,
-    orderStatus: null,
-    fulfillmentStatus: null,
     shipmentStatus: null,
     trackingNumber: null,
     trackingUrl: null,
@@ -126,6 +124,8 @@ export function aPaymentMethod(
 ): SubscriptionPaymentMethod {
   return {
     brand: "visa",
+    // UAE-G1230: the scheme's name from the backend's card catalogue.
+    brandName: "Visa",
     last4: "4242",
     expiryMonth: 12,
     expiryYear: 2030,
@@ -229,6 +229,11 @@ export function aCheckout(
     clientSecret: null,
     redirectUrl: null,
     providerCode: "STRIPE",
+    // UAE-G1230: the cards the market's card method takes, named by the backend.
+    acceptedCards: [
+      { code: "VISA", name: "Visa" },
+      { code: "MASTERCARD", name: "Mastercard" },
+    ],
     customerPaymentStep: "CARD_FORM",
     testMode: true,
     paymentState: "NOT_STARTED",
@@ -236,8 +241,6 @@ export function aCheckout(
     orderId: null,
     orderNumber: null,
     customerState: null,
-    orderStatus: null,
-    fulfillmentStatus: null,
     orderState: "NONE",
     ...overrides,
   };

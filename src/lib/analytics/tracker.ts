@@ -3,7 +3,7 @@ import { withoutMarketSegment } from "@/lib/site/marketLink";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { env } from "@/lib/config/env";
 import { storefrontContextQuery } from "@/lib/storefront/context";
-import { getConsent, hasConsent, isMarketConsentRequired, setConsent } from "@/lib/consent/consent";
+import { getConsentDecision, hasConsent, isMarketConsentRequired, setConsent } from "@/lib/consent/consent";
 import { readAcquisition, type AcquisitionContext } from "./acquisition";
 
 /**
@@ -110,25 +110,22 @@ export function trackingMode(): TrackingMode {
 }
 
 /**
- * The shopper's analytics choice from the cookie banner (`@/lib/consent`); with no choice, what the
- * market's rule says (NOT_REQUIRED where it does not ask, UNKNOWN where it does).
+ * The shopper's analytics answer from the cookie banner (`@/lib/consent`). With no answer for
+ * analytics (nothing chosen, or a stored choice that never showed analytics, e.g. made while the
+ * tracker was off), what the market's rule says: NOT_REQUIRED where it does not ask, UNKNOWN where it
+ * does. Only a refusal the shopper gave is DENIED.
  */
 export function getTrackingConsent(): TrackingConsent {
-  const choices = getConsent();
-  if (!choices) return isMarketConsentRequired() ? "UNKNOWN" : "NOT_REQUIRED";
-  return choices.analytics ? "GRANTED" : "DENIED";
+  const decision = getConsentDecision("analytics");
+  if (decision === null) return isMarketConsentRequired() ? "UNKNOWN" : "NOT_REQUIRED";
+  return decision ? "GRANTED" : "DENIED";
 }
 
 /** Sets only the analytics choice, keeping marketing as it was. Denying also clears anything not yet sent. */
 export function setTrackingConsent(value: "granted" | "denied"): void {
   if (typeof window === "undefined") return;
-  setConsent(
-    {
-      analytics: value === "granted",
-      marketing: getConsent()?.marketing === true,
-    },
-    ["analytics"],
-  );
+  // Only analytics is answered here; marketing keeps its own answer (or stays unanswered).
+  setConsent({ analytics: value === "granted" }, ["analytics"]);
   if (value === "denied") queue = [];
 }
 
@@ -142,7 +139,7 @@ export function clearTrackingQueue(): void {
  * - LASTING: analytics or marketing allowed: the visitor id and the session id in localStorage, shared
  *   by every tab like Shopify's visitor and session cookies (a returning visitor is known; a session
  *   is 30 minutes rolling across all tabs; on-site messages need the visitor id).
- * - TAB: no choice made yet: both in sessionStorage only, so they last for this tab (through
+ * - TAB: no analytics answer yet: both in sessionStorage only, so they last for this tab (through
  *   refreshes and full page loads) and go when the tab closes; nothing in localStorage, no cookie.
  * - MEMORY: analytics refused: per-page ids that are never stored (nothing is sent then anyway).
  */
@@ -150,7 +147,8 @@ type IdStore = "LASTING" | "TAB" | "MEMORY";
 
 function idStore(): IdStore {
   if (hasConsent("analytics") || hasConsent("marketing")) return "LASTING";
-  return getConsent() === null ? "TAB" : "MEMORY";
+  // No analytics answer yet (nothing chosen, or analytics never shown): this tab's ids, as before a choice.
+  return getConsentDecision("analytics") === null ? "TAB" : "MEMORY";
 }
 
 /** The anonymous visitor id of this tab before any choice (sessionStorage; removed on refusal). */
@@ -365,8 +363,16 @@ export function track(
   queue.push(event);
   if (queue.length > MAX_QUEUE) queue = queue.slice(queue.length - MAX_QUEUE);
   bindListeners();
-  scheduleFlush();
+  // A page being left sends at once: a timer would never fire. Core Web Vitals (CLS, INP, a late
+  // LCP) are handed over exactly then, often after this tracker's own "hidden" flush has run.
+  if (pageHidden()) void flushNow();
+  else scheduleFlush();
   return true;
+}
+
+/** The page is hidden: being left, closed, or put in the background (it may never come back). */
+function pageHidden(): boolean {
+  return typeof document !== "undefined" && document.visibilityState === "hidden";
 }
 
 function scheduleFlush(): void {
@@ -405,12 +411,28 @@ export async function flushNow(): Promise<void> {
     queue = [];
     return;
   }
-  while (queue.length > 0) {
-    // A batch holds events of one kind: anonymous (recorded before a choice) or with consent.
+  // A batch holds events of one kind: anonymous (recorded before a choice) or with consent.
+  const nextBatch = () => {
     const anonymous = anonymousEvents.has(queue[0]);
     let size = 0;
     while (size < queue.length && size < BATCH_SIZE && anonymousEvents.has(queue[size]) === anonymous) size += 1;
-    const batch = queue.splice(0, size);
+    return { batch: queue.splice(0, size), anonymous };
+  };
+  if (pageHidden()) {
+    // Leaving the page: every batch starts now (keepalive), none waits for another's answer, which
+    // an unloading page never gets. What fails is kept for a page that comes back (bfcache).
+    const batches: Array<{ batch: BehaviorEventV1[]; anonymous: boolean }> = [];
+    while (queue.length > 0) batches.push(nextBatch());
+    const outcomes = await Promise.all(batches.map(({ batch, anonymous }) => sendBatch(batch, anonymous)));
+    const failed = batches.filter((_, i) => outcomes[i] === "retry").flatMap(({ batch }) => batch);
+    if (failed.length > 0) {
+      queue = [...failed, ...queue].slice(-MAX_QUEUE);
+      scheduleFlush();
+    }
+    return;
+  }
+  while (queue.length > 0) {
+    const { batch, anonymous } = nextBatch();
     const outcome = await sendBatch(batch, anonymous);
     if (outcome === "retry") {
       queue = [...batch, ...queue].slice(-MAX_QUEUE);

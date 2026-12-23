@@ -1,6 +1,8 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useRef } from "react";
+import { PageLoading } from "@/components/ui/PageLoading";
 
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -29,9 +31,9 @@ export function OfferShop({ code }: { code: string }) {
   const takeOneFromBag = useTakeOneFromBag();
   // U115: a failed "add to bag" is also a toast (the line on the page stays). Before the early returns.
   useFailureToast(offer.status === "ready" && offer.addFailed ? offer.shop?.copy.add : null, { inline: true });
-  if (offer.status === "loading") return <p>Loading.</p>;
-  if (offer.status === "error") return <p>We could not load this page.</p>;
-  if (offer.status === "missing" || !offer.shop) return <p>This is not available in your market.</p>;
+  if (offer.status === "loading") return <PageLoading shape="grid" />;
+  if (offer.status === "error") return <p>{t("promo.shop.loadFailed")}</p>;
+  if (offer.status === "missing" || !offer.shop) return <p>{t("promo.chrome.unavailable")}</p>;
   const shop = offer.shop;
   // Nothing to choose (a spend ladder, an order-wide discount): the offer explained, not a builder.
   if (!offerHasPiecesToChoose(shop.groups)) {
@@ -465,8 +467,8 @@ function OfferPiecePrice({ product, currency }: { product: OfferShopProduct; cur
   }
   return (
     <p className="m-0 mt-2 text-label font-semibold text-copper" data-offer-piece-price>
-      <bdi dir="ltr">{formatMoney(price.now, price.currency)}</bdi>
-      {price.was != null ? (
+      {price.pending ? <PendingPrice text={formatMoney(price.now, price.currency)} /> : <bdi dir="ltr">{formatMoney(price.now, price.currency)}</bdi>}
+      {price.was != null && !price.pending ? (
         <s className="ms-[6px] font-medium text-[rgb(33_33_33/0.45)]">
           <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
           <bdi dir="ltr">{formatMoney(price.was, price.currency)}</bdi>

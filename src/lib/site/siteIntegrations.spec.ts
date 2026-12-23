@@ -24,12 +24,15 @@ const full = {
   insiderTag: { accountId: "10015366", scriptHost: "swissarabianuatnew.api.useinsider.com" },
   paymentPromos: { tabby: { merchantCode: "SAUAE", publicKey: "pk_test_abc", minAmount: "10.00", maxAmount: "5000" }, tamara: null },
   paymentBadges: ["VISA", "APPLE_PAY", "CASH"],
+  paymentBadgeNames: { VISA: "Visa", APPLE_PAY: "Apple Pay" },
+  paymentBadgeGroups: { cards: ["VISA"], wallets: ["APPLE_PAY"], payLater: [], cashOnDelivery: true },
   googleMaps: { browserKey: "AIzaSyTestKeyForSpecs-123", mapId: null },
   signIn: { google: { clientId: "123-abc.apps.googleusercontent.com" }, apple: null },
   accountVerification: true,
   onsiteMessages: true,
   firstPartyTracking: false,
   consentRequired: false,
+  pageDesigns: { contact: 2, "policy.refund": 2 },
 };
 
 describe("parseSiteIntegrations (backend answer → what the page may load)", () => {
@@ -39,11 +42,27 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
     expect(parseSiteIntegrations(full)).toEqual(expected);
   });
 
+  it("UAE-G1230: an older backend without badge names or kinds: none (pages then show no guessed list)", () => {
+    const { paymentBadgeNames: _n, paymentBadgeGroups: _g, ...older } = full;
+    const parsed = parseSiteIntegrations(older);
+    expect(parsed.paymentBadgeNames).toEqual({});
+    expect(parsed.paymentBadgeGroups).toEqual({ cards: [], wallets: [], payLater: [], cashOnDelivery: false });
+    expect(parsed.paymentBadges).toEqual(full.paymentBadges);
+  });
+
   it("an older backend without the consent rule means consent required (fail-safe)", () => {
     const { consentRequired: _c, ...older } = full;
     expect(parseSiteIntegrations(older).consentRequired).toBe(true);
     expect(parseSiteIntegrations({ ...full, consentRequired: "no" }).consentRequired).toBe(true);
     expect(SITE_INTEGRATIONS_OFF.consentRequired).toBe(true);
+  });
+
+  it("page designs: an older backend or a malformed answer means Design 1 everywhere", () => {
+    const { pageDesigns: _p, ...older } = full;
+    expect(parseSiteIntegrations(older).pageDesigns).toEqual({});
+    expect(parseSiteIntegrations({ ...full, pageDesigns: { "Bad Key": 2 } }).pageDesigns).toEqual({});
+    expect(parseSiteIntegrations({ ...full, pageDesigns: { contact: "2" } }).pageDesigns).toEqual({});
+    expect(SITE_INTEGRATIONS_OFF.pageDesigns).toEqual({});
   });
 
   it("drops each malformed integration on its own, never rendering a bad value into a tag", () => {
@@ -127,7 +146,7 @@ describe("loadSiteIntegrations", () => {
     const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/storefront\/site\/integrations\?market=KSA$/);
     const call = cacheCalls[cacheCalls.length - 1];
-    expect(call.keys).toEqual(["site-integrations", "v2", "swissarabian.com", "KSA"]);
+    expect(call.keys).toEqual(["site-integrations", "v4", "swissarabian.com", "KSA"]);
     expect(call.options.tags).toEqual([siteIntegrationsTag("swissarabian.com")]);
   });
 

@@ -9,15 +9,21 @@ import {
   type ComponentType,
   type RefObject,
 } from "react";
+import { unlockBag } from "@/features/cart/utils/bagLock";
 import { abandonPaymentStep, pollUntilPaymentSettles } from "../api/orders.service";
 import {
   checkoutUrlFromIframe,
   finishPaidCheckout,
   installPaymobThreeDsCapture,
+  onPaymobTriesUsed,
   paymobIframeReturnAction,
 } from "../utils/paymobThreeDs";
+import { isFailedPaymentReturnMessage } from "../utils/paymentReturn";
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+
+/** While the bank's step is open the order is asked this often: codes by SMS can take minutes. */
+const BANK_STEP_POLL = { attempts: 600, delayMs: 3000 };
 
 /** Why the 3-D Secure step did not finish (each brand words it). */
 export type PaymobThreeDsError = "cancelled" | "declined" | "unconfirmed";
@@ -67,6 +73,9 @@ export function usePaymobThreeDsModal(
     });
   }, []);
 
+  // That payment is over and a new one opens: "try again with the same card" is no longer true.
+  useEffect(() => onPaymobTriesUsed(() => setChallengeErrorCode(null)), []);
+
   function closeModal() {
     setChallengeUrl(null);
   }
@@ -80,6 +89,7 @@ export function usePaymobThreeDsModal(
 
   function onCancel() {
     closeModal();
+    unlockBag("card");
     setChallengeErrorCode("cancelled");
   }
 
@@ -121,21 +131,35 @@ export function usePaymobThreeDsModal(
 
   useEffect(() => {
     if (!challengeUrl || !orderId) return;
-    let cancelled = false;
-    void pollUntilPaymentSettles(orderId, { attempts: 40, delayMs: 2000 }).then((result) => {
-      if (cancelled || finishing.current) return;
+    const stop = new AbortController();
+    void pollUntilPaymentSettles(orderId, { ...BANK_STEP_POLL, signal: stop.signal }).then((result) => {
+      if (stop.signal.aborted || finishing.current) return;
       if (result.success) {
         settleSuccess();
         return;
       }
       if (result.status === "TIMEOUT") return;
       closeModal();
+      unlockBag("card");
       setChallengeErrorCode(result.status === "DECLINED" ? "declined" : "unconfirmed");
     });
-    return () => {
-      cancelled = true;
-    };
+    return () => stop.abort();
   }, [challengeUrl, orderId]);
+
+  // Paymob can send the shopper back to another of our addresses than this one (its account keeps
+  // one return address for every shop and market). The frame's address cannot be read then, so that
+  // page says itself that the payment failed (paymentReturnScript). A success is never taken from
+  // it: the order says that.
+  const onReturnMessage = useEffectEvent((event: MessageEvent) => {
+    if (finishing.current || !frameRef.current || event.source !== frameRef.current.contentWindow) return;
+    if (isFailedPaymentReturnMessage(event.data)) onCancel();
+  });
+  useEffect(() => {
+    if (!challengeUrl) return;
+    const listen = (event: MessageEvent) => onReturnMessage(event);
+    window.addEventListener("message", listen);
+    return () => window.removeEventListener("message", listen);
+  }, [challengeUrl]);
 
   useEffect(() => {
     if (!challengeUrl) return;

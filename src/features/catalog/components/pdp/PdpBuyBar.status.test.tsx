@@ -15,6 +15,7 @@ vi.mock("../../hooks/useProductPurchase", () => ({
     canDecrease: false,
     canIncrease: true,
     maxQuantity: null,
+    room: { limit: null, limitedBy: "LINE_LIMIT", inBag: 0, full: false },
     decrease: vi.fn(),
     increase: vi.fn(),
     setDisplayQuantity: vi.fn(),

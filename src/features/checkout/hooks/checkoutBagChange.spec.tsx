@@ -154,3 +154,65 @@ describe("a bag change on the checkout page", () => {
     expect(setCheckoutAddressMock).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("BUG-009: the delivery price follows the bag on the same session", () => {
+  const standard = (fee: string) => ({
+    zoneDeliveryMethodId: "zdm-1",
+    deliveryMethodId: "dm-1",
+    partnerCode: "iq",
+    methodCode: "standard",
+    displayName: "Standard",
+    isDefault: true,
+    estimatedFee: fee,
+  });
+  const priced = (lineIds: string[], subtotal: string, shipping: string): CheckoutSessionResponse => ({
+    ...sessionWith(lineIds),
+    totalsEstimate: { subtotal, discount: "0.00", shipping, tax: "0.00", total: String(Number(subtotal) + Number(shipping)) },
+    selectedDeliveryMethod: {
+      deliveryMethodId: "dm-1",
+      zoneDeliveryMethodId: "zdm-1",
+      partnerCode: "iq",
+      methodCode: "standard",
+      estimatedFee: shipping,
+    },
+  });
+
+  it("reads the delivery list again once the bag crosses the free-delivery threshold, keeping the choice", async () => {
+    createCheckoutFromCart
+      .mockResolvedValueOnce(priced(["line-1"], "100.00", "16.00"))
+      .mockResolvedValueOnce(priced(["line-1", "line-2"], "200.00", "0.00"));
+    listDeliveryMethods.mockResolvedValueOnce([standard("16.00")]).mockResolvedValueOnce([standard("0.00")]);
+    const { result } = renderHook(() => useCheckout(), { wrapper });
+    await waitFor(() => expect(result.current.selectedDeliveryId).toBe("zdm-1"));
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    expect(result.current.deliveryMethods[0].estimatedFee).toBe("16.00");
+    expect(listDeliveryMethods).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      useCartStore.setState({ lines: [line("line-1"), line("line-2")] });
+    });
+    await waitFor(() => expect(result.current.session?.totalsEstimate?.subtotal).toBe("200.00"));
+    await waitFor(() => expect(listDeliveryMethods).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(result.current.deliveryMethods[0].estimatedFee).toBe("0.00"));
+    expect(result.current.selectedDeliveryId).toBe("zdm-1");
+    expect(result.current.session?.checkoutSessionId).toBe("sess-1");
+    expect(cancelCheckout).not.toHaveBeenCalled();
+  });
+
+  it("shows the chosen method at the session's fee even while the list still has the old one", async () => {
+    createCheckoutFromCart
+      .mockResolvedValueOnce(priced(["line-1"], "100.00", "16.00"))
+      .mockResolvedValueOnce(priced(["line-1", "line-2"], "200.00", "0.00"));
+    // The second read fails: the list keeps 16, the chosen method still says what the session says.
+    listDeliveryMethods.mockResolvedValueOnce([standard("16.00")]).mockRejectedValueOnce(new Error("offline"));
+    const { result } = renderHook(() => useCheckout(), { wrapper });
+    await waitFor(() => expect(result.current.status).toBe("ready"));
+    await waitFor(() => expect(result.current.selectedDeliveryId).toBe("zdm-1"));
+
+    await act(async () => {
+      useCartStore.setState({ lines: [line("line-1"), line("line-2")] });
+    });
+    await waitFor(() => expect(listDeliveryMethods).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(result.current.deliveryMethods[0].estimatedFee).toBe("0.00"));
+  });
+});

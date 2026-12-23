@@ -92,6 +92,34 @@ export function PromoPrice({
 }
 
 /**
+ * A price slot while this shopper's price is not known yet (`DisplayPrice.pending`), on both brands:
+ * the same size as the price it will be (the amount drawn invisible, so nothing moves when it
+ * arrives), a quiet shimmer over it, and "Getting your price…" for screen readers. Never an amount:
+ * the list price is not the price when the bag will charge less (2026-12-19).
+ */
+export function PendingPrice({
+  price,
+  className,
+  text,
+}: {
+  price?: DisplayPrice | null;
+  className?: string;
+  /** The amount as the brand writes it (Sapil drops ".00"), to size the slot. */
+  text?: string;
+}) {
+  const t = useShopCopy();
+  return (
+    <span className={`relative inline-block align-baseline ${className ?? ""}`} aria-busy="true" data-display-price="pending">
+      <bdi dir="ltr" className="invisible whitespace-nowrap" aria-hidden="true">
+        {text ?? (price ? formatMoney(price.now, price.currency) : "")}
+      </bdi>
+      <span className="absolute inset-x-0 inset-y-[0.15em] loading-shape rounded-[2px] [--loading-shape:color-mix(in_oklab,currentColor_12%,transparent)] [--loading-shine:color-mix(in_oklab,currentColor_4%,transparent)]" aria-hidden="true" />
+      <span className="sr-only">{t("price.pending")}</span>
+    </span>
+  );
+}
+
+/**
  * A display price (`productDisplayPrice`, the one shopper-price rule) in Swiss Arabian's style: the
  * price now, then what it was struck (with the markdown percentage when it is a markdown). Every SA
  * price of a product renders through this, via `ShopperPrice` (D56 root fix).
@@ -112,6 +140,7 @@ export function DisplayPriceText({
   nowClassName?: string;
   showPercent?: boolean;
 }) {
+  if (price.pending) return <PendingPrice price={price} className={nowClassName} />;
   if (price.source === "promo" && price.was != null) {
     return <PromoPrice price={price.was} promoPrice={price.now} markdown={null} currency={price.currency} className={className} />;
   }

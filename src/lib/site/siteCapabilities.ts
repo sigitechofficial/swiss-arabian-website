@@ -5,6 +5,7 @@ import { brandFeatureEnabled, brandFeatures, featureForPath } from "@/lib/brand/
 import { buildBrandCode } from "@/lib/brand/publicEnv";
 import { getDeploymentMeta } from "@/lib/config/deploymentMeta";
 import { apiBaseUrl } from "@/lib/config/runtime";
+import { buildPageDesigns } from "./pageDesigns.core";
 
 /**
  * Site capabilities (subscription plans ↔ website plan, M1): this build tells the backend what it
@@ -43,6 +44,7 @@ export type SiteCapabilityReport = {
   features: Record<string, boolean>;
   homeSectionTypes: string[];
   sitePages: string[];
+  pageDesigns: Record<string, number[]>;
 };
 
 /** This build's id: the image tag or commit when deployed, else "local". */
@@ -62,6 +64,9 @@ export function buildSiteCapabilityReport(now = new Date()): SiteCapabilityRepor
       const feature = featureForPath(path);
       return feature === null || brandFeatureEnabled(feature, features);
     }),
+    // The designs each page has in this build (Website → Page designs offers only these). The
+    // backend must know the field before a website sends it (backend deployed first).
+    pageDesigns: buildPageDesigns(),
   };
 }
 

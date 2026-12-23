@@ -10,7 +10,11 @@ const mocks = vi.hoisted(() => ({
   status: vi.fn(),
 }));
 
-vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: mocks.replace, push: mocks.push }) }));
+// One router for every render, as Next's is.
+vi.mock("next/navigation", () => {
+  const router = { replace: mocks.replace, push: mocks.push };
+  return { useRouter: () => router };
+});
 vi.mock("../api/orders.service", () => ({
   pollUntilPaymentSettles: mocks.poll,
   getPaymentStatus: mocks.status,
@@ -31,8 +35,11 @@ vi.mock("../utils/startPayment", async (importOriginal) => ({
   startPayment: mocks.startPayment,
 }));
 
+import { ApiClientError } from "@/lib/api/apiError";
 import { PaymentGatewayError } from "../utils/startPayment";
 import { usePaymentRetry, useSettlePayment } from "./usePaymentReturn";
+
+const NOT_PAYABLE = new ApiClientError(409, { code: "ORDER_NOT_PAYABLE", message: "no" } as never);
 
 beforeEach(() => {
   Object.values(mocks).forEach((m) => m.mockReset());
@@ -77,6 +84,31 @@ describe("usePaymentRetry", () => {
     mocks.startPayment.mockClear();
     await act(() => result.current.retry());
     expect(mocks.startPayment).not.toHaveBeenCalled();
+  });
+
+  it("a cancelled payment is closed: no retry is offered (Azure dev 2026-12-23)", async () => {
+    mocks.status.mockResolvedValue({ orderPaymentStatus: "CANCELLED" });
+    const { result } = renderHook(() => usePaymentRetry({ queryOrderId: "o", storedOrderId: null, gatewayReason: false }));
+    await waitFor(() => expect(result.current.closed).toBe(true));
+    expect(result.current.canRetry).toBe(false);
+    await act(() => result.current.retry());
+    expect(mocks.startPayment).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["CANCELLED", true, 0],
+    ["PENDING", true, 0],
+    ["PAID", false, 1],
+  ])("the server refuses to take a payment and the order now reads %s", async (status, closed, left) => {
+    const { result } = renderHook(() => usePaymentRetry({ queryOrderId: "o", storedOrderId: null, gatewayReason: false }));
+    await waitFor(() => expect(result.current.canRetry).toBe(true));
+    mocks.startPayment.mockRejectedValue(NOT_PAYABLE);
+    mocks.status.mockResolvedValue({ orderPaymentStatus: status });
+    await act(() => result.current.retry());
+    expect(result.current.closed).toBe(closed);
+    expect(result.current.canRetry).toBe(false);
+    expect(result.current.error).toBeNull();
+    expect(mocks.replace).toHaveBeenCalledTimes(left);
   });
 
   it("uses the stored order's methods and its number", async () => {

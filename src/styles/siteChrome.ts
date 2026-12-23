@@ -230,8 +230,12 @@ export const megaProdMedia =
   `${productTile} ` +
   "mb-3 aspect-[4/5] [&_img]:transition-transform [&_img]:duration-[350ms] [&_img]:ease-linear group-hover/prod:[&_img]:-translate-y-1";
 
+/**
+ * Medium weight, and always two lines tall (owner, 2026-12-21): a name that wraps (ATTAR MUBAKHAR)
+ * pushed its price below its neighbours'; a longer one stops at two lines.
+ */
 export const megaProdName =
-  "text-body-sm font-semibold tracking-[0.01em] text-[#241f1b] transition-colors duration-200 group-hover/prod:text-copper";
+  "line-clamp-2 min-h-[2lh] text-body-sm font-medium tracking-[0.01em] text-[#241f1b] transition-colors duration-200 group-hover/prod:text-copper";
 
 export const megaProdMeta =
   "mt-[0.2rem] truncate text-caption text-[#8a7a68]";
@@ -242,10 +246,10 @@ export const megaProdPrice =
 export const megaProdLoading = "";
 
 export const megaProdMediaLoading =
-  "mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[4px] bg-[length:250%_100%] bg-[linear-gradient(100deg,#f3ebe0_30%,#faf5ee_50%,#f3ebe0_70%)] p-[14%] animate-mega-shimmer motion-reduce:animate-none";
+  "mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[4px] loading-shape p-[14%]";
 
 export const megaSkel =
-  "mt-[0.45rem] block h-[0.7rem] w-[55%] rounded bg-[length:250%_100%] bg-[linear-gradient(100deg,#f3ebe0_30%,#faf5ee_50%,#f3ebe0_70%)] animate-mega-shimmer motion-reduce:animate-none";
+  "mt-[0.45rem] block h-[0.7rem] w-[55%] rounded loading-shape";
 
 export const megaSkelName = "h-[0.85rem] w-3/4";
 
@@ -302,8 +306,11 @@ export const mobileNav =
 export const mobileNavHead =
   "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-2 flex min-h-16 shrink-0 items-center gap-2 bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)]";
 
-export const mobileNavClose =
-  "-me-2.5 inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--ink)] hover:bg-[rgba(42,32,26,0.06)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+/** The site's round close button: a light ring on the surface, the cross in the text colour (the sheets' close). */
+export const roundCloseButton =
+  "inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-solid border-[var(--brand-line)] bg-[var(--brand-surface)] p-0 text-[var(--brand-ink)] hover:bg-[color-mix(in_srgb,var(--brand-ink)_8%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+
+export const mobileNavClose = roundCloseButton;
 
 export const mobileNavList = "m-0 flex list-none flex-col p-0 pb-4";
 

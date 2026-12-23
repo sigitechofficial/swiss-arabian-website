@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import {
   boxRefunded,
   boxStage,
-  boxStageLabelKey,
+  boxStatus,
+  boxSteps,
   boxStillComing,
   buildSubscriptionMonths,
   subscriptionCheckoutOrderPresentation,
@@ -13,6 +14,8 @@ import {
   subscriptionOrderTrackHref,
 } from "./subscriptionMonthlyTracker";
 import { aCycle } from "../testing/subscriptionAnswers";
+import { customerOrderStatusDisplay, type CustomerOrderState } from "@/features/orders/utils/orderStatus";
+import { getTranslator } from "@/lib/i18n/messages";
 
 /** The server's customer view of a box's order (verification V23). */
 const cs = (
@@ -65,7 +68,8 @@ describe("subscription monthly tracker", () => {
     });
     expect(months[0]?.orderNumber).toBe("UAE-1");
     expect(months[0]?.payment).toBe("PAID");
-    expect(months[0]?.delivery).toBe("PROCESSING");
+    expect(months[0]?.delivery).toBe("ORDERED");
+    expect(months[0]?.orderState).toEqual(cs(1));
     expect(months[0]?.trackHref).toBe("/account/orders/order-1#tracking");
     expect(months[1]?.orderNumber).toBeNull();
     expect(months[1]?.trackHref).toBeNull();
@@ -114,86 +118,93 @@ describe("subscription monthly tracker", () => {
     expect(surprise[11]?.payment).toBe("UPCOMING");
   });
 
-  it("maps shipment separately from payment and does not mark a paid order as shipped", () => {
-    const paid = buildSubscriptionMonths({
+  it("carries the box's order state as the server sent it, and none for a skipped or unordered month", () => {
+    const months = buildSubscriptionMonths({
       mode: "QUEUE",
       status: "ACTIVE",
       billingEnabled: true,
       nextBillingAt: null,
       queue,
-      cycles: [aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(1) })],
+      cycles: [
+        aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(3), shipmentStatus: "DELIVERED" }),
+        aCycle({ cycleNumber: 2, status: "PAID" }),
+        aCycle({ cycleNumber: 3, status: "SKIPPED", orderId: "order-3", customerState: cs(1) }),
+      ],
     });
-    expect(paid[0]?.delivery).not.toBe("SHIPPED");
-    expect(paid[0]?.delivery).not.toBe("DELIVERED");
-
-    const shipped = buildSubscriptionMonths({
-      mode: "QUEUE",
-      status: "ACTIVE",
-      billingEnabled: true,
-      nextBillingAt: null,
-      queue,
-      cycles: [aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(3) })],
-    });
-    expect(shipped[0]?.delivery).toBe("SHIPPED");
-    expect(shipped[0]?.payment).toBe("PAID");
-
-    const delivered = buildSubscriptionMonths({
-      mode: "QUEUE",
-      status: "ACTIVE",
-      billingEnabled: true,
-      nextBillingAt: null,
-      queue,
-      cycles: [aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState: cs(4), shipmentStatus: "DELIVERED" })],
-    });
-    expect(delivered[0]?.delivery).toBe("DELIVERED");
-    expect(paid[0]?.delivery).toBe("PROCESSING");
-  });
-
-  it("says Delivered only when the courier delivered the box, and says why a box left the path (V23)", () => {
-    const delivery = (customerState: ReturnType<typeof cs>, shipmentStatus: string | null = null) =>
-      buildSubscriptionMonths({
-        mode: "QUEUE",
-        status: "ACTIVE",
-        billingEnabled: true,
-        nextBillingAt: null,
-        queue,
-        cycles: [aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState, shipmentStatus })],
-      })[0]?.delivery;
-
-    // Handed to the courier (the old rule read fulfilled as delivered).
-    expect(delivery(cs(3), "IN_TRANSIT")).toBe("SHIPPED");
-    expect(delivery(cs(4), "DELIVERED")).toBe("DELIVERED");
-    expect(delivery(cs(null, "CANCELLED"))).toBe("CANCELLED");
-    expect(delivery(cs(null, "REFUNDED"))).toBe("REFUNDED");
-    expect(delivery(cs(null, "REFUND_PENDING"))).toBe("CANCELLED");
-    expect(delivery(cs(null, "OTHER"))).toBe("NOT_DELIVERED");
-    expect(delivery(cs(null, "REVIEW"))).toBe("MANUAL_REVIEW");
     // A parcel status alone never makes a box delivered: only the order's state does.
-    expect(delivery(cs(3), "DELIVERED")).toBe("SHIPPED");
+    expect(months[0]?.orderState).toEqual(cs(3));
+    expect(boxStage(months[0]!)).toBe("WITH_COURIER");
+    expect(months[1]?.delivery).toBe("ORDER_PENDING");
+    expect(months[1]?.orderState).toBeNull();
+    expect(months[2]?.delivery).toBe("NOT_CREATED");
+    expect(months[2]?.orderState).toBeNull();
+    expect(months[3]?.delivery).toBe("NOT_CREATED");
   });
 
-  it("reads a box's stage from its customer state alone: being prepared is never with the courier (J-UX3)", () => {
-    expect(boxStage({ orderId: "o1", delivery: "PROCESSING" })).toBe("PREPARING");
-    expect(boxStage({ orderId: "o1", delivery: "ORDER_PENDING" })).toBe("PREPARING");
-    expect(boxStage({ orderId: "o1", delivery: "MANUAL_REVIEW" })).toBe("PREPARING");
-    expect(boxStage({ orderId: "o1", delivery: "SHIPPED" })).toBe("WITH_COURIER");
-    expect(boxStage({ orderId: "o1", delivery: "DELIVERED" })).toBe("DELIVERED");
-    expect(boxStage({ orderId: "o1", delivery: "REFUNDED" })).toBe("OFF_PATH");
-    expect(boxStage({ orderId: null, delivery: "NOT_CREATED" })).toBeNull();
-    // The chip and the current-box card take their words from the same stage.
-    expect(boxStageLabelKey({ delivery: "PROCESSING" }, "PREPARING")).toBe("subs.tracker.notDelivered");
-    expect(boxStageLabelKey({ delivery: "SHIPPED" }, "WITH_COURIER")).toBe("subs.text.shipped");
-    expect(boxStageLabelKey({ delivery: "REFUNDED" }, "OFF_PATH")).toBe("subs.text.boxRefunded");
+  /** Every state the server can send for an order, steps and stops, and one waiting for payment. */
+  const EVERY_STATE: Array<[string, CustomerOrderState]> = [
+    ...([0, 1, 2, 3, 4] as const).map((step): [string, CustomerOrderState] => [`step ${step}`, cs(step)]),
+    ...(["CANCELLED", "REFUND_PENDING", "REFUNDED", "REVIEW", "FAILED", "OTHER"] as const).map(
+      (stop): [string, CustomerOrderState] => [stop, cs(null, stop)],
+    ),
+    ["payable", { ...cs(0), payable: true }],
+  ];
+
+  // A third language with it (the multilingual rule): no locale is special-cased.
+  it.each(["en", "ar", "fr"] as const)("words an ordered box exactly as its order page does, in %s (J-UX3 root, S1)", async (locale) => {
+    const t = await getTranslator(locale);
+    for (const [, state] of EVERY_STATE) {
+      const order = customerOrderStatusDisplay(state, t);
+      expect(boxStatus({ delivery: "ORDERED", orderState: state }, t)).toEqual({ label: order.label, tone: order.tone });
+    }
+    expect(boxStatus({ delivery: "ORDER_PENDING", orderState: null }, t)).toBeNull();
+    expect(boxStatus({ delivery: "NOT_CREATED", orderState: null }, t)).toBeNull();
   });
 
-  it("never shows a cancelled, refunded or undelivered box as on its way (V23)", () => {
-    expect(boxStillComing({ orderId: "o1", delivery: "SHIPPED" })).toBe(true);
-    expect(boxStillComing({ orderId: "o1", delivery: "PROCESSING" })).toBe(true);
-    expect(boxStillComing({ orderId: "o1", delivery: "DELIVERED" })).toBe(false);
-    expect(boxStillComing({ orderId: "o1", delivery: "CANCELLED" })).toBe(false);
-    expect(boxStillComing({ orderId: "o1", delivery: "REFUNDED" })).toBe(false);
-    expect(boxStillComing({ orderId: "o1", delivery: "NOT_DELIVERED" })).toBe(false);
-    expect(boxStillComing({ orderId: null, delivery: "PROCESSING" })).toBe(false);
+  it("reads a box's stage from its order's status: being prepared is never with the courier (J-UX3)", () => {
+    const stage = (state: CustomerOrderState) => boxStage({ delivery: "ORDERED", orderState: state });
+    expect(stage(cs(0))).toBe("PREPARING");
+    expect(stage(cs(1))).toBe("PREPARING");
+    expect(stage(cs(2))).toBe("PREPARING");
+    expect(stage(cs(3))).toBe("WITH_COURIER");
+    expect(stage(cs(4))).toBe("DELIVERED");
+    expect(stage(cs(null, "REVIEW"))).toBe("ON_HOLD");
+    for (const stop of ["CANCELLED", "REFUND_PENDING", "REFUNDED", "FAILED", "OTHER"] as const) {
+      expect(stage(cs(null, stop))).toBe("OFF_PATH");
+    }
+    // Ordered, with no state in the answer: nothing is known past placed.
+    expect(boxStage({ delivery: "ORDERED", orderState: null })).toBe("PREPARING");
+    expect(boxStatus({ delivery: "ORDERED", orderState: null })?.label).toBe("Placed");
+    expect(boxStage({ delivery: "ORDER_PENDING", orderState: null })).toBeNull();
+    expect(boxStage({ delivery: "NOT_CREATED", orderState: null })).toBeNull();
+  });
+
+  it("never shows a cancelled, refunded, failed or undelivered box as still coming (V23)", () => {
+    const coming = (state: CustomerOrderState) => boxStillComing({ delivery: "ORDERED", orderState: state });
+    expect(coming(cs(1))).toBe(true);
+    expect(coming(cs(3))).toBe(true);
+    expect(coming(cs(null, "REVIEW"))).toBe(true);
+    expect(coming(cs(4))).toBe(false);
+    for (const stop of ["CANCELLED", "REFUND_PENDING", "REFUNDED", "FAILED", "OTHER"] as const) {
+      expect(coming(cs(null, stop))).toBe(false);
+    }
+    expect(boxStillComing({ delivery: "ORDER_PENDING", orderState: null })).toBe(false);
+  });
+
+  it("lights the card's steps from the order's tracker step, in the order tracker's words (S2)", () => {
+    const lit = (row: Parameters<typeof boxSteps>[0]) => boxSteps(row).map((step) => step.on);
+    expect(boxSteps({ payment: "PAID", delivery: "ORDERED", orderState: cs(1) }).map((step) => step.key)).toEqual([
+      "subs.step.paid",
+      "orders.step.preparing",
+      "orders.step.shipped",
+      "orders.step.delivered",
+    ]);
+    expect(lit({ payment: "UPCOMING", delivery: "NOT_CREATED", orderState: null })).toEqual([false, false, false, false]);
+    expect(lit({ payment: "PAID", delivery: "ORDER_PENDING", orderState: null })).toEqual([true, false, false, false]);
+    expect(lit({ payment: "PAID", delivery: "ORDERED", orderState: cs(1) })).toEqual([true, false, false, false]);
+    expect(lit({ payment: "PAID", delivery: "ORDERED", orderState: cs(2) })).toEqual([true, true, false, false]);
+    expect(lit({ payment: "PAID", delivery: "ORDERED", orderState: cs(3) })).toEqual([true, true, true, false]);
+    expect(lit({ payment: "PAID", delivery: "ORDERED", orderState: cs(4) })).toEqual([true, true, true, true]);
   });
 
   it("reads a box as refunded only once its order is fully refunded; its month stays a paid cycle", () => {
@@ -217,7 +228,7 @@ describe("subscription monthly tracker", () => {
     expect(boxRefunded(month(cs(null, "CANCELLED")))).toBe(false);
     expect(boxRefunded(month(cs(3)))).toBe(false);
     // A month still to come has no box at all.
-    expect(boxRefunded({ delivery: "NOT_CREATED" })).toBe(false);
+    expect(boxRefunded({ delivery: "NOT_CREATED", orderState: null })).toBe(false);
   });
 
   it("names a charged month by what it held, also a fragrance from the wider pool (U127)", () => {
@@ -269,7 +280,7 @@ describe("subscription monthly tracker", () => {
       customerState: cs(1),
     })).toEqual({
       orderLabel: "UAE-MVKKD8WD-8EA655",
-      fulfillmentLabel: "Processing",
+      fulfillmentLabel: "Confirmed",
       trackHref: "/account/orders/order-1#tracking",
     });
     expect(subscriptionCheckoutOrderPresentation({ orderState: "PENDING" })).toEqual({

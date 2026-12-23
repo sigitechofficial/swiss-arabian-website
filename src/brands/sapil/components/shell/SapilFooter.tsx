@@ -1,11 +1,11 @@
 "use client";
 
 import { MediaImage } from "@/components/ui/MediaImage";
-import { useId, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import type { BrandSocialLink } from "@/lib/social/brandSocialLinks";
-import { toast } from "@/components/ui/Toaster";
-import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup, type NewsletterOutcome } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NewsletterResult } from "@/features/newsletter/components/NewsletterResult";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Serif, Wrap } from "../../ui";
@@ -45,11 +45,13 @@ export function SapilFooterView({
   const id = useId();
   const shop = useShopCopy();
   const consent = shop("newsletter.consent");
+  const [result, setResult] = useState<{ outcome: NewsletterOutcome; email: string; round: number } | null>(null);
   const newsletter = useNewsletterSignup({
     source: "footer",
     consentText: consent,
-    onSuccess: (outcome) => {
-      toast(outcome === "CONFIRMATION_SENT" ? shop("newsletter.checkInbox") : t("shell.newsThanks"), "success");
+    // The result popup says what happened (owner, 2026-12-21), the form is ready again.
+    onSuccess: (outcome, email) => {
+      setResult((previous) => ({ outcome, email, round: (previous?.round ?? 0) + 1 }));
       newsletter.reset();
     },
   });
@@ -78,6 +80,12 @@ export function SapilFooterView({
               )}
             </p>
             <p className="text-sapil-ink-2 text-[15px] mb-[20px]">{t("shell.newsText")}</p>
+            <NewsletterResult
+              key={result?.round ?? 0}
+              outcome={result?.outcome ?? null}
+              email={result?.email ?? ""}
+              failureText={newsletter.failure ? shop(NEWSLETTER_FAILURE_COPY[newsletter.failure]) : null}
+            />
             <form
               noValidate
               onSubmit={newsletter.onSubmit}

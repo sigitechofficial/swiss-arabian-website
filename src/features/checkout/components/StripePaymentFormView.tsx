@@ -1,6 +1,7 @@
 "use client";
 
-import { acceptedCardsLine, cardBrandName } from "@/features/checkout/utils/acceptedCards";
+import { useBagLockScope } from "@/features/cart/utils/bagLock";
+import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
 import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
@@ -49,6 +50,7 @@ import {
 } from "@/styles/checkoutChrome";
 import { StripeCardPaymentForm, StripePayLockIcon } from "./StripeCardPaymentForm";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function OrderSummary({
   order,
@@ -96,8 +98,8 @@ export function OrderSummary({
             <article className={coline} key={line.orderLineId}>
               <div className={colineMedia}>
                 {thumb ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img
+                  <SizedImage
+                    width={76}
                     src={thumb}
                     alt=""
                     onError={(e) => {
@@ -172,9 +174,9 @@ function StripeCheckoutLayout({
             </span>
             <h2 id="card-payment-heading">{t("checkout.pay.card")}</h2>
             {/* D218: the cards the order's method takes in its market, as set in the admin. */}
-            {acceptedCardsLine(order?.selectedPaymentMethod) ? (
+            {acceptedCardsLine(order?.selectedPaymentMethod, " · ") ? (
               <span className={stripePayBrands}>
-                {acceptedCardsLine(order?.selectedPaymentMethod, cardBrandName, " · ")}
+                {acceptedCardsLine(order?.selectedPaymentMethod, " · ")}
               </span>
             ) : null}
           </div>
@@ -201,6 +203,7 @@ function StripeCheckoutLayout({
 }
 
 export function StripePaymentFormView() {
+  useBagLockScope();
   const t = useShopCopy();
   const session = useCardPaymentSession("stripe");
   const { hydrated, orderId, clientSecret, alreadyPaid } = session;

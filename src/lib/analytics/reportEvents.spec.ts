@@ -9,13 +9,17 @@ vi.mock("@/lib/storefront/context", () => ({ storefrontContextQuery: () => "" })
 
 import { resetConsentCacheForTests } from "@/lib/consent/consent";
 import {
+  markPageNotFound,
   pageTypeForPath,
   resetRecommendationEventsForTests,
+  resetWebVitalsForTests,
   trackRecommendationClicked,
   trackRecommendationImpression,
   trackSearchResultClicked,
   trackSearchResultsViewed,
   trackWebVital,
+  trackPromoAnswerTimeout,
+  webVitalTargetSelector,
 } from "./siteEvents";
 import {
   queuedEventsForTests,
@@ -24,10 +28,12 @@ import {
   setTrackingConsent,
 } from "./tracker";
 import { productSlugFromHref, recommendationIndexForClick } from "./useRecommendationTracking";
+import { stripLocalePrefix } from "@/lib/i18n/localePath";
 
 beforeEach(() => {
   resetTrackerForTests();
   resetRecommendationEventsForTests();
+  resetWebVitalsForTests();
   localStorage.clear();
   sessionStorage.clear();
   resetConsentCacheForTests();
@@ -50,17 +56,94 @@ describe("pageTypeForPath (Shopify web performance page types)", () => {
     expect(pageTypeForPath("/pages/about")).toBe("Page");
     expect(pageTypeForPath("/checkout")).toBe("Checkout");
     expect(pageTypeForPath("/account/orders")).toBe("Account");
-    expect(pageTypeForPath("/login")).toBe("Other");
+    expect(pageTypeForPath("/login")).toBe("Account");
+  });
+
+  // Every storefront route (src/app/[site]/[locale]) has a page type; checked 2026-12-20.
+  const ROUTES: Array<[string, string]> = [
+    ["/", "Index"],
+    ["/products", "Collection"],
+    ["/products/p/3", "Collection"],
+    ["/products/oud-mood", "Product"],
+    ["/collections", "List collections"],
+    ["/collections/oud", "Collection"],
+    ["/collections/oud/p/2", "Collection"],
+    ["/categories/perfumes", "Collection"],
+    ["/categories/perfumes/p/2", "Collection"],
+    ["/offers/RAMADAN", "Collection"],
+    ["/cart", "Cart"],
+    ["/search", "Search"],
+    ["/blog", "Blog"],
+    ["/blog/p/2", "Blog"],
+    ["/blog/author/sara", "Blog"],
+    ["/blog/author/sara/p/2", "Blog"],
+    ["/blog/tag/oud", "Blog"],
+    ["/blog/topic/layering", "Blog"],
+    ["/blog/how-to-layer", "Article"],
+    ["/blog/how-to-layer/preview", "Article"],
+    ["/pages/about", "Page"],
+    ["/policies/refund-policy", "Page"],
+    ["/contact", "Page"],
+    ["/faq", "Page"],
+    ["/our-story", "Page"],
+    ["/return-terms", "Page"],
+    ["/store-locator", "Page"],
+    ["/store-locator/dubai/mall", "Page"],
+    ["/lp/eid", "Page"],
+    ["/subscriptions", "List collections"],
+    ["/subscriptions/monthly", "Product"],
+    ["/subscriptions/monthly/checkout", "Checkout"],
+    ["/checkout", "Checkout"],
+    ["/checkout/payment/success", "Checkout"],
+    ["/payments/tabby/return", "Checkout"],
+    ["/order-confirmation/o1", "Checkout"],
+    ["/account", "Account"],
+    ["/account/orders/1", "Account"],
+    ["/login", "Account"],
+    ["/register", "Account"],
+    ["/forgot-password", "Account"],
+    ["/reset-password", "Account"],
+    ["/verify", "Account"],
+    ["/track/SA1001", "Other"],
+    ["/review/t1", "Other"],
+    ["/newsletter/confirm", "Other"],
+    ["/r", "Other"],
+  ];
+
+  it.each(ROUTES)("%s is %s, in every language prefix and on a shared-address market", (path, type) => {
+    expect(pageTypeForPath(path)).toBe(type);
+    // The tracker strips the language (and market) prefix first: en, ar and a config language (fr).
+    for (const prefix of ["", "/ar", "/fr", "/en", "/~KWT/ar"]) {
+      const full = path === "/" ? prefix || "/" : `${prefix}${path}`;
+      expect(pageTypeForPath(stripLocalePrefix(full))).toBe(type);
+    }
+  });
+});
+
+describe("trackPromoAnswerTimeout (UAE-G1279)", () => {
+  it("sends the catalog's api_latency_threshold_breached with the endpoint, limit and outcome", () => {
+    trackPromoAnswerTimeout(5, 8000);
+    const [event] = queuedEventsForTests().filter((e) => e.eventName === "api_latency_threshold_breached");
+    expect(event.properties).toMatchObject({
+      endpoint: "storefront.promotions.discovery",
+      thresholdMs: 8000,
+      outcome: "list_price_shown",
+      waitingProducts: 5,
+    });
   });
 });
 
 describe("trackWebVital", () => {
-  it("records LCP, INP and CLS with the page type of the page that was loaded", () => {
+  it("records LCP, INP, CLS, FCP and TTFB with the page type of the page that was loaded", () => {
     trackWebVital({ id: "v1", name: "LCP", value: 2533.6, rating: "needs-improvement" }, "/products/rose-01");
     trackWebVital({ id: "v2", name: "CLS", value: 0.123456 }, "/");
-    trackWebVital({ id: "v3", name: "TTFB", value: 120 }, "/");
+    trackWebVital({ id: "v3", name: "TTFB", value: 120.4 }, "/");
+    trackWebVital({ id: "v4", name: "FCP", value: 980.6 }, "/");
+    trackWebVital({ id: "v5", name: "FID", value: 12 }, "/");
     const events = queuedEventsForTests();
-    expect(events.map((e) => e.eventName)).toEqual(["web_vital_recorded", "web_vital_recorded"]);
+    expect(events.map((e) => e.properties.metric)).toEqual(["LCP", "CLS", "TTFB", "FCP"]);
+    expect(events[2].properties).toMatchObject({ metric: "TTFB", value: 120, pageType: "Index" });
+    expect(events[3].properties).toMatchObject({ metric: "FCP", value: 981, pageType: "Index" });
     expect(events[0].properties).toMatchObject({
       metric: "LCP",
       value: 2534,
@@ -71,11 +154,49 @@ describe("trackWebVital", () => {
     expect(events[1].properties).toMatchObject({ metric: "CLS", value: 0.1235, pageType: "Index" });
   });
 
+  it("sends the element behind a vital as a short selector, never text (UAE-G1244)", () => {
+    trackWebVital({ id: "t1", name: "INP", value: 168, target: "main>button.add-to-bag" }, "/products/rose-01");
+    trackWebVital({ id: "t2", name: "LCP", value: 2000, target: `div.${"a".repeat(150)}` }, "/products/rose-01");
+    trackWebVital({ id: "t3", name: "CLS", value: 0.2, target: "Add to bag" }, "/products/rose-01");
+    trackWebVital({ id: "t4", name: "FCP", value: 900, target: undefined }, "/products/rose-01");
+    const [inp, lcp, cls, fcp] = queuedEventsForTests().map((e) => e.properties);
+    expect(inp.target).toBe("main>button.add-to-bag");
+    expect(String(lcp.target)).toHaveLength(100);
+    expect(cls.target).toBeUndefined();
+    expect(fcp.target).toBeUndefined();
+    expect(webVitalTargetSelector("span#sara@example.com")).toBeUndefined();
+    expect(webVitalTargetSelector("div#order-971500000001")).toBeUndefined();
+  });
+
   it("records each metric of a page load once (Next can report it again)", () => {
     trackWebVital({ id: "v9", name: "INP", value: 120 }, "/cart");
     trackWebVital({ id: "v9", name: "INP", value: 120 }, "/cart");
     trackWebVital({ id: "v10", name: "INP", value: 120 }, "/cart");
     expect(queuedEventsForTests()).toHaveLength(1);
+  });
+
+  it("a page shown as not found is Shopify's 404, whatever its address looks like", () => {
+    markPageNotFound("/collections/gone");
+    trackWebVital({ id: "v1", name: "LCP", value: 900 }, "/collections/gone");
+    trackWebVital({ id: "v2", name: "CLS", value: 0 }, "/collections/oud");
+    const events = queuedEventsForTests();
+    expect(events[0].properties).toMatchObject({ pageType: "404", pagePath: "/collections/gone" });
+    expect(events[1].properties).toMatchObject({ pageType: "Collection" });
+  });
+
+  it("a back/forward-cache restore is a page load of its own: measured again, once", () => {
+    trackWebVital({ id: "v1", name: "LCP", value: 2000, navigationType: "navigate" }, "/");
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    trackWebVital({ id: "v2", name: "LCP", value: 300, navigationType: "back-forward-cache" }, "/products/oud");
+    trackWebVital({ id: "v3", name: "LCP", value: 300, navigationType: "back-forward-cache" }, "/products/oud");
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    trackWebVital({ id: "v4", name: "LCP", value: 280, navigationType: "back-forward-cache" }, "/products/oud");
+    const events = queuedEventsForTests();
+    expect(events.map((e) => [e.properties.value, e.properties.navigationType, e.properties.pagePath])).toEqual([
+      [2000, "navigate", "/"],
+      [300, "back-forward-cache", "/products/oud"],
+      [280, "back-forward-cache", "/products/oud"],
+    ]);
   });
 
   it("sends nothing without analytics consent", () => {

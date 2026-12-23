@@ -118,7 +118,7 @@ export function paymentGroups(
             kind: "card",
             title: t("checkout.pay.card"),
             // D218: the cards this market's account takes, as set in the admin.
-            sub: acceptedCardsLine(stripe) || undefined,
+            sub: acceptedCardsLine(stripe, t("checkout.pay.cardSeparator")) || undefined,
             marks: acceptedCardBrands(stripe),
             zoneId: stripe.zonePaymentMethodId,
             method: stripe,
@@ -137,7 +137,7 @@ export function paymentGroups(
             title: t("checkout.pay.card"),
             // D218: the cards this market's account takes, as set in the admin (QA-40: the row
             // must not say less than Paymob's own card field).
-            sub: acceptedCardsLine(paymob) || undefined,
+            sub: acceptedCardsLine(paymob, t("checkout.pay.cardSeparator")) || undefined,
             marks: acceptedCardBrands(paymob),
             zoneId: paymob.zonePaymentMethodId,
             method: paymob,

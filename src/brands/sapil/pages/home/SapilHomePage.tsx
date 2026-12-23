@@ -14,10 +14,10 @@ function HomeSkeleton() {
   const t = useSapilCopy();
   return (
     <div aria-busy="true" aria-label={t("common.loading")}>
-      <div className="min-h-[clamp(620px,calc(100svh-112px),880px)] bg-sapil-p-sand animate-pulse max-900:min-h-[60vh]" />
+      <div className="min-h-[clamp(620px,calc(100svh-112px),880px)] loading-shape max-900:min-h-[60vh]" />
       <Wrap className="py-[64px] grid grid-cols-4 gap-[24px] max-900:grid-cols-2">
         {Array.from({ length: 4 }, (_, i) => (
-          <span key={i} className="aspect-[1/1.5] rounded-[18px] bg-sapil-p-peach animate-pulse" />
+          <span key={i} className="aspect-[1/1.5] rounded-[18px] loading-shape" />
         ))}
       </Wrap>
     </div>

@@ -4,12 +4,11 @@ import { useEffect, useState } from "react";
 
 /**
  * Content-shaped loading (QA-102, the owner: "this looks really bad" about the black medallion
- * with the perfume GIF and "LOADING …" caps). Blocks the size of what is coming, sweeping like
- * the buttons' busy state (reduced motion: still blocks), so nothing jumps when the content lands.
+ * with the perfume GIF and "LOADING …" caps). Blocks the size of what is coming, with the
+ * site's one shimmer (`loading-shape`; reduced motion: still blocks), so nothing jumps when the content lands.
  */
 
-const sweep =
-  "relative overflow-hidden rounded-[4px] bg-[var(--cream-2)] after:absolute after:inset-0 after:animate-mega-shimmer after:bg-[length:250%_100%] after:bg-[linear-gradient(100deg,transparent_30%,color-mix(in_oklab,white_65%,transparent)_50%,transparent_70%)] after:content-[''] motion-reduce:after:animate-none motion-reduce:after:bg-none";
+const sweep = "loading-shape rounded-[4px]";
 
 /** One grey block of a given size (Tailwind size classes). */
 export function SkeletonBlock({ className }: { className: string }) {

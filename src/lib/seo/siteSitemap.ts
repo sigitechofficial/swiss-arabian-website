@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { fetchCatalogSitemap } from "@/features/catalog/api/catalog.service";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
-import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
+import { DEFAULT_LOCALE, baseLanguage } from "@/lib/i18n/locales";
 import { marketLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { sitemapAlternates } from "@/lib/seo/sitemapEntries";
 import {
@@ -167,15 +167,29 @@ export async function siteSitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // Journal posts exist in one language each: list them only at that language's address.
+  // Each language version of a Journal post has its own address in its own language, and names
+  // the article's other live versions (hreflang, G1127). A version no language here serves is left out.
   const blogEntries: MetadataRoute.Sitemap = [];
   if (brandFeatureEnabled("blog")) {
+    const at = (url: string) => (origin ? absolute(origin, url) : url);
+    const localeOf = (language: string) =>
+      localeConfig.locales.find((code) => baseLanguage(code) === baseLanguage(language)) ?? null;
     for (const language of localeConfig.locales) {
       const posts = await fetchBlogSlugs({ zoneCode: resolved.zoneCode, languageCode: language });
       for (const post of posts) {
         if (noindex.has(`/blog/${post.slug}`)) continue;
         const url = withLocalePrefix(`/blog/${post.slug}`, language, localeConfig);
-        blogEntries.push({ url: origin ? absolute(origin, url) : url, lastModified: post.updatedAt });
+        const versions = Object.fromEntries(
+          (post.alternates ?? []).flatMap((v) => {
+            const locale = localeOf(v.language);
+            return locale ? [[locale, at(withLocalePrefix(`/blog/${v.slug}`, locale, localeConfig))]] : [];
+          }),
+        );
+        blogEntries.push({
+          url: at(url),
+          lastModified: post.updatedAt,
+          ...(Object.keys(versions).length > 1 ? { alternates: { languages: versions } } : {}),
+        });
       }
     }
     if (blogEntries.length) entries.push({ path: "/blog" });

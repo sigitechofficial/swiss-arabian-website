@@ -6,20 +6,26 @@ import { formatMoney } from "@/lib/format/money";
 
 /**
  * Loading without status words (QA-72). While the bag syncs, is checked or an action runs, a
- * button keeps its own label and an amount keeps the last known figure; a light sweep moves across
- * them, so the wait reads as "working", never as frozen "Updating…" text. Screen readers hear
+ * button keeps its own label with a turning ring beside it, and an amount keeps the last known figure
+ * under a light band, so the wait reads as "working", never as frozen "Updating…" text. Screen readers hear
  * the status instead (`status`, a polite live region). The button itself is disabled and
  * `aria-busy` by the caller: `busyButtonProps(busy)`.
  * Reduced motion: no sweep, a slow opacity pulse.
  */
 
-/** On a dark (copper) button: a soft light band. */
-const sweepOnDark =
-  "pointer-events-none absolute inset-0 animate-mega-shimmer bg-[length:250%_100%] bg-[linear-gradient(100deg,transparent_30%,color-mix(in_oklab,white_28%,transparent)_50%,transparent_70%)] motion-reduce:animate-busy-pulse motion-reduce:bg-none motion-reduce:bg-[color-mix(in_oklab,white_14%,transparent)]";
-
-/** Over a label of any colour: a band of the text's own colour (light text → light band). */
-const sweepOnLabel =
-  "pointer-events-none absolute inset-0 animate-mega-shimmer bg-[length:250%_100%] bg-[linear-gradient(100deg,transparent_30%,color-mix(in_oklab,currentColor_35%,transparent)_50%,transparent_70%)] motion-reduce:animate-busy-pulse motion-reduce:bg-none motion-reduce:bg-[color-mix(in_oklab,currentColor_15%,transparent)]";
+/**
+ * The turning ring on a busy button, in the label's own colour and beside it (owner, 2026-12-23: the
+ * light band crossing the whole button read as a fault). Still when less motion is asked for.
+ */
+export function BusyRing() {
+  return (
+    <span
+      className="me-[0.55em] inline-block size-[1em] shrink-0 rounded-full border-2 border-current border-e-transparent align-[-0.12em] motion-safe:animate-spin"
+      data-testid="busy-ring"
+      aria-hidden="true"
+    />
+  );
+}
 
 /** On a light surface (an amount on white or cream): a stronger light band over the ink. */
 const sweepOnLight =
@@ -35,9 +41,9 @@ export function useLastKnown<T>(value: T | null | undefined): { value: T | null;
   return { value: value ?? last, stale: value == null };
 }
 
-/** Just the sweep, for a custom amount or button (its box must be `relative overflow-hidden`). */
-export function BusySweep({ tone = "light" }: { tone?: "light" | "dark" }) {
-  return <span className={tone === "dark" ? sweepOnDark : sweepOnLight} data-testid="busy-sweep" aria-hidden="true" />;
+/** The band over an amount that is being worked out (its box must be `relative overflow-hidden`). */
+export function BusySweep() {
+  return <span className={sweepOnLight} data-testid="busy-sweep" aria-hidden="true" />;
 }
 
 /** `aria-busy` while `busy` (the caller also sets `disabled`). */
@@ -45,7 +51,7 @@ export function busyButtonProps(busy: boolean) {
   return { "aria-busy": busy || undefined };
 }
 
-/** Add to a button that holds a BusyLabel: the sweep then crosses the whole button. */
+/** The box of a button whose busy label is `fill`. */
 export const busyButtonClass = "relative overflow-hidden";
 
 /**
@@ -119,9 +125,9 @@ function BusyStatus({ busy, status }: { busy: boolean; status: string }) {
 }
 
 /**
- * A button's own label (unchanged while busy) with a moving sweep. `fill`: the sweep crosses the
- * whole button (the button carries `busyButtonClass` or is otherwise `relative overflow-hidden`);
- * otherwise it crosses the label only, tinted from the text colour, so it suits any button.
+ * A button's own label (unchanged while busy) with a turning ring before it. `fill`: the ring and
+ * label are the button's own children (a full-width button lays them out itself); otherwise they
+ * share one inline box, so it suits any button.
  */
 export function BusyLabel({
   busy,
@@ -141,17 +147,17 @@ export function BusyLabel({
   if (fill) {
     return (
       <>
+        {busy ? <BusyRing /> : null}
         {className ? <span className={className}>{children}</span> : children}
-        {busy ? <span className={sweepOnDark} data-testid="busy-sweep" aria-hidden="true" /> : null}
         {statusLine}
       </>
     );
   }
   return (
     <>
-      <span className={`relative inline-flex min-w-0 items-center justify-center gap-[inherit] overflow-hidden ${className ?? ""}`}>
+      <span className={`relative inline-flex min-w-0 items-center justify-center gap-[inherit] ${className ?? ""}`}>
+        {busy ? <BusyRing /> : null}
         {children}
-        {busy ? <span className={sweepOnLabel} data-testid="busy-sweep" aria-hidden="true" /> : null}
       </span>
       {statusLine}
     </>
@@ -187,9 +193,9 @@ export function BusyAmount({
       {known.value ? (
         <bdi dir="ltr">{format(Number(shownAmount), shownCurrency)}</bdi>
       ) : (
-        <span className="inline-block h-[1em] w-[5.5em] rounded-[2px] bg-[var(--cream-2)] align-middle" aria-hidden="true" />
+        <span className="inline-block h-[1em] w-[5.5em] loading-shape rounded-[2px] align-middle" aria-hidden="true" />
       )}
-      {working ? <span className={sweepOnLight} data-testid="busy-sweep" aria-hidden="true" /> : null}
+      {working && known.value ? <span className={sweepOnLight} data-testid="busy-sweep" aria-hidden="true" /> : null}
       {status ? (
         <span className="sr-only" role="status">
           {working ? status : ""}
@@ -208,12 +214,8 @@ export function BusyRows({ rows = 3, status, className }: { rows?: number; statu
     <div className={`flex flex-col gap-3 ${className ?? ""}`} data-testid="busy-rows">
       {Array.from({ length: rows }, (_, index) => (
         <div key={index} className="flex items-center justify-between gap-4" aria-hidden="true">
-          <span className={`relative h-[0.9em] overflow-hidden rounded-[2px] bg-[var(--cream-2)] ${index === rows - 1 ? "w-[4.5em]" : "w-[6.5em]"}`}>
-            <span className={sweepOnLight} />
-          </span>
-          <span className={`relative h-[0.9em] overflow-hidden rounded-[2px] bg-[var(--cream-2)] ${index === rows - 1 ? "w-[6em]" : "w-[4.5em]"}`}>
-            <span className={sweepOnLight} />
-          </span>
+          <span className={`loading-shape h-[0.9em] rounded-[2px] ${index === rows - 1 ? "w-[4.5em]" : "w-[6.5em]"}`} />
+          <span className={`loading-shape h-[0.9em] rounded-[2px] ${index === rows - 1 ? "w-[6em]" : "w-[4.5em]"}`} />
         </div>
       ))}
       <span className="sr-only" role="status">

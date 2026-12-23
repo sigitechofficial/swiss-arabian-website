@@ -65,6 +65,17 @@ export type StorefrontMarket = {
   priceEditTiers?: number[] | null;
   /** Delivery promises (free-delivery threshold, standard / express, COD). Older backends omit it. */
   delivery?: StorefrontMarketDelivery | null;
+  /**
+   * The market's return and exchange windows in days, from its after-sales policy (Admin →
+   * After-sales): the values of `{returnWindowDays}` / `{exchangeWindowDays}` (UAE-G1233). Null
+   * when the market takes none; older backends omit it (the sentence is then left out).
+   */
+  returnWindows?: StorefrontMarketReturnWindows | null;
+};
+
+export type StorefrontMarketReturnWindows = {
+  returnWindowDays: number | null;
+  exchangeWindowDays: number | null;
 };
 
 /** One delivery method's promise (admin Market → Shipping). Money is a decimal string. */
@@ -78,6 +89,11 @@ export type StorefrontMarketDeliveryMethod = {
   freeDeliveryThreshold: string | null;
   estimatedMinDays: number | null;
   estimatedMaxDays: number | null;
+  /**
+   * Orders before this time on the market clock leave the same day (admin Market → Shipping);
+   * null: none promised. Older backends omit it.
+   */
+  orderCutoff?: { time: string; weekdays: number[]; timeZone: string } | null;
 };
 
 /** Same as `StorefrontMarketDeliveryMethod` (name used by the shell / home code). */
@@ -85,6 +101,16 @@ export type StorefrontMarketDeliveryPromise = StorefrontMarketDeliveryMethod;
 
 export type StorefrontMarketDelivery = {
   currencyCode: string | null;
+  /**
+   * The couriers delivering the market's methods: name, website and tracking address
+   * ({trackingNumber} in it; admin Shipping partners). Older backends omit it.
+   */
+  couriers?: Array<{
+    partnerCode: string;
+    name: string;
+    websiteUrl: string | null;
+    trackingUrlTemplate: string | null;
+  }> | null;
   /**
    * Countries the market delivers to (its delivery methods' lists, admin Market → Shipping); null
    * when a method is not limited to a list. Older backends omit it.

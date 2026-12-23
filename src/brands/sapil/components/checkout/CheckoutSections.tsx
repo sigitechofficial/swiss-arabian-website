@@ -1,5 +1,6 @@
 "use client";
 
+import { PaymentBadge } from "@/components/payments/PaymentBadge";
 import { WalletMark } from "@/features/checkout/components/checkout/CheckoutPayment";
 import { countryUsesPostalCode } from "@/lib/address/postalCodes";
 import { useCheckoutSignIn } from "@/features/checkout/hooks/useCheckoutSignIn";
@@ -45,7 +46,6 @@ import {
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
-import { sapilCardsLine } from "./cardBrands";
 import { SapilPhoneField } from "../commerce/SapilPhoneField";
 import { SapilLink, type SapilMoney } from "../commerce/shared";
 import type { AddressErrors } from "./CheckoutParts";
@@ -280,7 +280,7 @@ export function DeliverySection({
         // A guest may sign in for their saved details and rewards, and come back here (D97).
         <p className="text-[14px] text-sapil-ink-2 mb-[14px]" data-checkout-sign-in>
           {t("checkout.haveAccount")}{" "}
-          <SapilLink href={signIn.href} className={cx(buttonClass("link"), "!text-[14px]")}>
+          <SapilLink href={signIn.href} className={cx(buttonClass("link"), "!text-[14px] whitespace-nowrap")}>
             {t("checkout.signIn")}
           </SapilLink>
         </p>
@@ -716,8 +716,9 @@ export function isCashMethod(method: PayRow["method"]): boolean {
 }
 
 export function payNote(row: PayRow, t: SapilTranslator): string | undefined {
-  // D218: the cards this market's account takes, as set in the admin.
-  if (row.kind === "card") return sapilCardsLine(row.method, t) || undefined;
+  // D218 / UAE-G1230: the cards this market's account takes, set in the admin and named by the
+  // backend's card catalogue: the shared row line, the same as on every brand.
+  if (row.kind === "card") return row.sub;
   if (row.kind === "apple_pay") return t("checkout.payAppleNote");
   if (row.kind === "google_pay") return t("checkout.payGoogleNote");
   const method = row.method;
@@ -816,10 +817,13 @@ export function PaymentSection({
                 title: payTitle(row, t),
                 description: payNote(row, t),
                 logos:
-                  row.kind === "card" ? (
+                  // UAE-G1230: the cards this market takes (set in the admin), as on every brand;
+                  // they were always Visa and Mastercard here.
+                  row.kind === "card" && row.marks?.length ? (
                     <>
-                      <CardLogo kind="visa" />
-                      <CardLogo kind="mastercard" />
+                      {row.marks.map((code) => (
+                        <PaymentBadge key={code} code={code} decorative className="h-[22px]" />
+                      ))}
                     </>
                   ) : isTabby ? (
                     <CardLogo kind="tabby" />

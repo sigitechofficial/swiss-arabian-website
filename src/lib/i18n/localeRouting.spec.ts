@@ -124,6 +124,10 @@ describe("locale routing (proxy)", () => {
     expect(route("/blog?page=2")).toEqual({ type: "rewrite", pathname: "/en/blog/p/2" });
     expect(route("/ar/blog?page=3")).toEqual({ type: "rewrite", pathname: "/ar/blog/p/3" });
     expect(route("/blog?page=1")).toEqual({ type: "rewrite", pathname: "/en/blog" });
+    // The Journal's section, tag and author lists page the same way (G1135).
+    expect(route("/blog/topic/news?page=2")).toEqual({ type: "rewrite", pathname: "/en/blog/topic/news/p/2" });
+    expect(route("/ar/blog/tag/oud?page=3")).toEqual({ type: "rewrite", pathname: "/ar/blog/tag/oud/p/3" });
+    expect(route("/blog/author/iqra-jamil?page=2")).toEqual({ type: "rewrite", pathname: "/en/blog/author/iqra-jamil/p/2" });
     expect(route("/products/oud?page=2")).toEqual({ type: "rewrite", pathname: "/en/products/oud" });
   });
 
@@ -134,6 +138,7 @@ describe("locale routing (proxy)", () => {
       search: "?sort=new&page=2",
     });
     expect(route("/blog/p/2")).toEqual({ type: "redirect", pathname: "/blog", search: "?page=2" });
+    expect(route("/blog/topic/news/p/2")).toEqual({ type: "redirect", pathname: "/blog/topic/news", search: "?page=2" });
     expect(route("/ar/products/p/4")).toEqual({
       type: "redirect",
       pathname: "/ar/products",

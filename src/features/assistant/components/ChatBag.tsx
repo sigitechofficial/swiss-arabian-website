@@ -27,6 +27,7 @@ import {
   drawerLineRemove,
   drawerLineTop,
 } from "@/styles/cartChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 /**
  * The shopper's bag inside the chat, line for line as the bag shows it (user, 2026-12-15): the
@@ -62,8 +63,7 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
             <article key={line.cartItemId ?? line.variantId} className={drawerLine} data-assistant-bag-line>
               <div className={drawerLineImg}>
                 {image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={image} alt="" />
+                  <SizedImage width={76} src={image} alt="" />
                 ) : null}
               </div>
               <div className={drawerLineBody}>

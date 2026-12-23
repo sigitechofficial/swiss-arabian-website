@@ -21,7 +21,6 @@
   "backToBlog": "العودة إلى المجلة →",
   "wearItWhen": "تعطّر به عندما",
   "tags": "المواضيع",
-  "share": "مشاركة",
   "relatedEyebrow": "تابع القراءة",
   "relatedTitle": "المزيد من",
   "relatedAccent": "المجلة.",
@@ -38,7 +37,14 @@
   "collectionsErrorTitle": "تعذّر تحميل المجموعات",
   "collectionsEmptyTitle": "لا مجموعات بعد.",
   "collectionsEmptyText": "كل العطور ما زالت في المتجر.",
-  "collectionCount": { "zero": "لا عطور", "one": "عطر واحد", "two": "عطران", "few": "{count} عطور", "many": "{count} عطرًا", "other": "{count} عطر" },
+  "collectionCount": {
+    "zero": "لا عطور",
+    "one": "عطر واحد",
+    "two": "عطران",
+    "few": "{count} عطور",
+    "many": "{count} عطرًا",
+    "other": "{count} عطر"
+  },
   "previewVersion": "معاينة الإصدار {number}: «{label}»",
   "previewScheduled": "مجدول في {date}",
   "previewLive": "منشور الآن",
@@ -48,5 +54,24 @@
   "storyTitle": "قصتنا",
   "storyAccent": "في الطريق.",
   "storyLead": "نكتبها الآن. وحتى ذلك الحين، جميع العطور بانتظارك في المتجر.",
-  "storyCta": "تسوّق جميع العطور"
+  "storyCta": "تسوّق جميع العطور",
+  "byline": "بقلم {author}",
+  "readingTime": {
+    "zero": "قراءة سريعة",
+    "one": "دقيقة قراءة",
+    "two": "دقيقتا قراءة",
+    "few": "{count} دقائق قراءة",
+    "many": "{count} دقيقة قراءة",
+    "other": "{count} دقيقة قراءة"
+  },
+  "publishedOn": "نُشر في {date}",
+  "updatedOn": "حُدّث في {date}",
+  "sections": "أقسام المدونة",
+  "tagTitle": "مقالات عن {tag}",
+  "authorTitle": "مقالات {name}",
+  "aboutAuthor": "عن الكاتب",
+  "allByAuthor": "كل مقالات {name}",
+  "fallbackNotice": "هذا المقال غير متوفر بلغتك بعد، ويُعرض باللغة {language}.",
+  "previewBanner": "معاينة: هذا المقال غير منشور في الموقع بعد.",
+  "pageNumber": "الصفحة {page}"
 }

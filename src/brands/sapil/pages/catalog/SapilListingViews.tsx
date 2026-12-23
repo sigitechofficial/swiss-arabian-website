@@ -24,6 +24,8 @@ import type { CatalogListingQuery } from "@/features/catalog/types/catalogFacets
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { stripHtml } from "@/features/catalog/utils/catalogHtml";
 import { metafieldMediaUrl } from "@/features/catalog/utils/collectionMetafields";
+import { moreDetailsFields } from "@/features/catalog/utils/storefrontMetafields";
+import type { StorefrontMetafield } from "@/features/catalog/types/storefrontMetafields";
 import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { firstCurrencyCode } from "@/lib/format/money";
@@ -35,6 +37,7 @@ import { Breadcrumbs, Button, Wrap, type Crumb } from "../../ui";
 import type { SapilPastel } from "../../ui/shared";
 import { CatalogRoot } from "../../components/catalog/CatalogRoot";
 import { CollectionHero, CollectionNotes } from "../../components/catalog/CollectionHero";
+import { CollectionMoreDetails } from "../../components/catalog/CollectionMoreDetails";
 import { InfiniteMore } from "../../components/catalog/InfiniteMore";
 import { KeepExploring, type CollectionCardItem, type PromoTileItem } from "../../components/catalog/KeepExploring";
 import { ListingToolbar } from "../../components/catalog/ListingToolbar";
@@ -311,7 +314,8 @@ function PriceEditView({
   const shelfPrices = useProductDisplayPrices(shelfProducts);
   const shelf = shelfProducts.flatMap((p, i) => {
     const shown = shelfPrices[i];
-    if (!shown) return [];
+    // Not known yet: the bottle waits for its price rather than showing one the bag may not charge.
+    if (!shown || shown.pending) return [];
     return [
       {
         name: p.title,
@@ -431,7 +435,10 @@ function CollectionLikeView({
   initialZoneCode,
   slug,
   crumbs,
+  moreDetails = [],
 }: ListingProps & {
+  /** Website-visible fields without a layout of their own, under the hero ("More details"). */
+  moreDetails?: readonly StorefrontMetafield[];
   kind: "collection" | "category";
   source: { kind: "collection"; slug: string } | { kind: "category"; slug: string };
   hero: HeroSource;
@@ -506,13 +513,16 @@ function CollectionLikeView({
                       })
                     }
                   >
-                    {t("catalog.addHero", { name: first.title, price: listing.money(firstPrice.now) })}
+                    {firstPrice.pending
+                      ? t("catalog.addHeroPlain", { name: first.title })
+                      : t("catalog.addHero", { name: first.title, price: listing.money(firstPrice.now) })}
                   </Button>
                 ) : null}
               </>
             ) : null
           }
         />
+        <CollectionMoreDetails fields={moreDetails} />
         <CollectionNotes label={t("catalog.signatureNotes")} notes={notes} LinkComponent={SapilLocaleLink} />
         <ListingBody listing={listing} collection />
       </Wrap>
@@ -555,9 +565,11 @@ export function SapilCollectionView({
   const photo =
     (collection?.image?.trim() ? collection.image : null) ??
     metafieldMediaUrl(collection?.customMetafields?.collection_banner);
+  const moreDetails = useMemo(() => moreDetailsFields(collection?.metafields, "COLLECTION"), [collection?.metafields]);
   return (
     <CollectionLikeView
       {...props}
+      moreDetails={moreDetails}
       kind="collection"
       slug={slug}
       source={{ kind: "collection", slug }}

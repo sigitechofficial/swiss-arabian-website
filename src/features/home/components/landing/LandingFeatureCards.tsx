@@ -10,6 +10,7 @@ import {
   featureCards,
   featureCardsList,
 } from "@/styles/landingChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type LandingTrustItem = {
   id: string;
@@ -92,7 +93,7 @@ export function LandingFeatureCards({ items }: LandingFeatureCardsProps = {}) {
                 </div>
                 {card.image ? (
                   <div className={featureCardImage}>
-                    <img src={card.image} alt="" loading="lazy" />
+                    <SizedImage width={88} src={card.image} alt="" />
                   </div>
                 ) : null}
               </div>

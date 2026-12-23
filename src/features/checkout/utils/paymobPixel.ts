@@ -38,9 +38,47 @@ export interface PaymobPixelOptions {
   customStyle?: Record<string, unknown>;
 }
 
+/** Pixel's constructor and the static calls we use (Pixel README: `updateIntentionData(elementId)`). */
+export type PaymobPixelStatic = {
+  new (options: PaymobPixelOptions): unknown;
+  /** Reads the intention again after it was changed through the API (its amount, UAE-G1181). */
+  updateIntentionData?: (elementId?: string) => Promise<unknown>;
+};
+
 declare global {
   interface Window {
-    Pixel?: new (options: PaymobPixelOptions) => unknown;
+    Pixel?: PaymobPixelStatic;
+  }
+}
+
+/**
+ * Paymob's API and card-frame addresses for a market's country, as Pixel picks them from the public
+ * key's region (`are_` → UAE, `sau_` → KSA, `omn_` → Oman, `egy_` → Egypt). Used only to open the
+ * connections early (preconnect), before the checkout has the key.
+ */
+const PAYMOB_ORIGINS_BY_COUNTRY: Record<string, readonly string[]> = {
+  AE: ["https://uae.paymob.com", "https://uae.checkout.paymob.com"],
+  SA: ["https://ksa.paymob.com", "https://ksa.checkout.paymob.com"],
+  OM: ["https://oman.paymob.com", "https://om.checkout.paymob.com"],
+  EG: ["https://accept.paymob.com", "https://eg.checkout.paymob.com"],
+};
+
+/**
+ * The checkout offers a Paymob card: Pixel's script starts loading and the connections to Paymob open
+ * now, while the shopper fills in the address, not when the card form mounts (UAE-G1181). Safe to call
+ * again: the script and each preconnect are added once.
+ */
+export function warmUpPaymob(countryCode: string | null | undefined): void {
+  if (typeof document === "undefined") return;
+  // A failure here is handled where the card form waits for the script (it retries and says so).
+  loadPaymobPixel().promise.catch(() => undefined);
+  for (const origin of PAYMOB_ORIGINS_BY_COUNTRY[(countryCode ?? "").toUpperCase()] ?? []) {
+    if (document.head.querySelector(`link[rel="preconnect"][href="${origin}"]`)) continue;
+    const link = document.createElement("link");
+    link.rel = "preconnect";
+    link.href = origin;
+    link.crossOrigin = "anonymous";
+    document.head.appendChild(link);
   }
 }
 
@@ -98,4 +136,41 @@ export function loadPaymobPixel(): { promise: Promise<void>; cancel: () => void 
     };
   });
   return { promise, cancel: () => stop() };
+}
+
+/**
+ * What Pixel 1.2.10 keeps per form (read from its source; the release is pinned, PAYMOB_PIXEL_VERSION):
+ * `Pixel._instances[elementId]` with `_error` (its intention request was refused: it then draws its
+ * own English error box) and `_root` (the React root it drew into our element).
+ */
+type PixelInstanceInternals = { _error?: unknown; _root?: { unmount?: () => void } | null };
+type PixelInternals = { _instances?: Record<string, PixelInstanceInternals | undefined> };
+
+function pixelInstance(elementId: string): PixelInstanceInternals | undefined {
+  if (typeof window === "undefined" || !window.Pixel) return undefined;
+  return (window.Pixel as unknown as PixelInternals)._instances?.[elementId];
+}
+
+/** Pixel's own failure for this form (its request for the payment was refused), or null. */
+export function paymobPixelError(elementId: string): string | null {
+  const error = pixelInstance(elementId)?._error;
+  return error ? String(error) : null;
+}
+
+/**
+ * Takes the form in `elementId` down: unmounts Pixel's React root (its listeners, `payFromOutside`
+ * included, go with it), forgets the instance and empties the element. Before, a retry only
+ * emptied the element and the old form's root stayed alive behind the new one.
+ */
+export function disposePaymobPixel(elementId: string): void {
+  if (typeof window === "undefined") return;
+  const instance = pixelInstance(elementId);
+  try {
+    instance?._root?.unmount?.();
+  } catch {
+    // Already gone: nothing to take down.
+  }
+  const instances = (window.Pixel as unknown as PixelInternals | undefined)?._instances;
+  if (instances && instances[elementId] === instance) delete instances[elementId];
+  document.getElementById(elementId)?.replaceChildren();
 }

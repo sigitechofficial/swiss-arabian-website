@@ -5,23 +5,30 @@ function text(value: string | null | undefined): string | null {
   return trimmed ? trimmed : null;
 }
 
+/**
+ * The text fields the product page draws in layouts of their own (notes pyramid, notes heading and
+ * text, family, size, perfumer). Every other website-visible field is listed under "More details"
+ * from the typed `metafields` list (`storefrontMetafields.ts`), never read here by key.
+ */
+export const PDP_TEXT_LAYOUT_KEYS = [
+  "top_note",
+  "middle_note",
+  "base_note",
+  "fragrance_family_text",
+  "fragrance_notes",
+  "size",
+  "ingredient_heading",
+  "perfumer",
+] as const satisfies readonly (keyof StorefrontPdpMetafields)[];
+
+/** The dedicated-layout text fields from the answer's `pdpMetafields` map; the map's other keys are ignored. */
 export function pickPdpMetafields(
   raw: unknown,
 ): StorefrontPdpMetafields | undefined {
   if (!raw || typeof raw !== "object") return undefined;
   const src = raw as Record<string, unknown>;
   const out: StorefrontPdpMetafields = {};
-  const keys: (keyof StorefrontPdpMetafields)[] = [
-    "top_note",
-    "middle_note",
-    "base_note",
-    "fragrance_family_text",
-    "fragrance_notes",
-    "size",
-    "ingredient_heading",
-    "perfumer",
-  ];
-  for (const key of keys) {
+  for (const key of PDP_TEXT_LAYOUT_KEYS) {
     const value = src[key];
     if (typeof value === "string" && value.trim()) out[key] = value.trim();
   }

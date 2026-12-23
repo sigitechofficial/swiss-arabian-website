@@ -325,6 +325,7 @@ describe("effective market quote", () => {
   it("shows a stored historical gift without a live market quote", () => {
     render(
       <HistoricalGiftNote
+        currency="AED"
         className="note"
         snapshot={{
           gifts: [

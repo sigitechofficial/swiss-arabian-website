@@ -2,6 +2,7 @@ import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { env } from "@/lib/config/env";
 import {
+  NO_PAYMENT_BADGE_GROUPS,
   SITE_INTEGRATIONS_OFF,
   siteIntegrationsTag,
   type SiteIntegrations,
@@ -55,6 +56,17 @@ const responseSchema = z.object({
       .nullable(),
   }),
   paymentBadges: z.array(id(/^[A-Z0-9_]{2,30}$/)).max(30),
+  // UAE-G1230: each badge's name (alt text) from the backend's catalogues; missing from an older
+  // backend (the badge then shows its code's tidy label).
+  paymentBadgeNames: z.record(z.string().regex(/^[A-Z0-9_]{2,30}$/), z.string().trim().min(1).max(60)),
+  // UAE-G1230: the same badges by kind, for pages that name each kind in words (missing from an
+  // older backend: those pages then show nothing rather than a guessed list).
+  paymentBadgeGroups: z.object({
+    cards: z.array(id(/^[A-Z0-9_]{2,30}$/)).max(30),
+    wallets: z.array(id(/^[A-Z0-9_]{2,30}$/)).max(30),
+    payLater: z.array(id(/^[A-Z0-9_]{2,30}$/)).max(30),
+    cashOnDelivery: z.boolean(),
+  }),
   googleMaps: z
     .object({
       browserKey: id(/^[A-Za-z0-9_-]{20,120}$/),
@@ -69,6 +81,9 @@ const responseSchema = z.object({
   onsiteMessages: z.boolean(),
   firstPartyTracking: z.boolean(),
   consentRequired: z.boolean(),
+  pageDesigns: z
+    .record(z.string().regex(/^[a-z][a-z0-9.-]{0,63}$/), z.number().int().min(1).max(99))
+    .refine((value) => Object.keys(value).length <= 100),
 });
 
 /**
@@ -99,6 +114,8 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
       tamara: pick(promoShape.tamara, promos.tamara, null),
     },
     paymentBadges: pick(shape.paymentBadges, data.paymentBadges, []),
+    paymentBadgeNames: pick(shape.paymentBadgeNames, data.paymentBadgeNames, {}),
+    paymentBadgeGroups: pick(shape.paymentBadgeGroups, data.paymentBadgeGroups, NO_PAYMENT_BADGE_GROUPS),
     googleMaps: pick(shape.googleMaps, data.googleMaps, null),
     signIn: {
       google: pick(signInShape.google, signIn.google, null),
@@ -110,6 +127,8 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
     firstPartyTracking: pick(shape.firstPartyTracking, data.firstPartyTracking, false),
     // Fail-safe the other way: missing (older backend) = consent required, as before.
     consentRequired: pick(shape.consentRequired, data.consentRequired, true),
+    // Missing or malformed (older backend): every page shows Design 1.
+    pageDesigns: pick(shape.pageDesigns, data.pageDesigns, {}),
   };
 }
 
@@ -149,8 +168,9 @@ export async function loadSiteIntegrations(
   try {
     return await unstable_cache(
       () => fetchSiteIntegrations(host, market),
-      // "v2": the answer gained paymentBadges; a kept answer without it is never read as the new shape.
-      ["site-integrations", "v2", host, market ?? ""],
+      // "v4": the answer gained pageDesigns ("v3": paymentBadgeNames, UAE-G1230; "v2":
+      // paymentBadges); a kept answer without it is never read as the new shape.
+      ["site-integrations", "v4", host, market ?? ""],
       {
         revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
         tags: [siteIntegrationsTag(host)],

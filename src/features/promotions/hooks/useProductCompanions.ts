@@ -1,6 +1,7 @@
 "use client";
 
 import { toast } from "@/components/ui/Toaster";
+import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -61,7 +62,7 @@ type Preview = {
 /**
  * "Often bought together" for a product page, shared by every brand (each draws
  * its own): the companion groups, the first group as a pick-and-add bundle (the
- * product itself pre-selected), a live price preview of the selection, and
+ * product and every in-stock bottle of the group pre-selected), a live price preview of the selection, and
  * adding the selection to the bag. Later groups are plain product rows.
  */
 export function useProductCompanions({
@@ -99,9 +100,20 @@ export function useProductCompanions({
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
 
-  // Pre-select the current product once per product, when its data arrives.
+  const shownCollections = new Set(omitCollectionSlugs.map((slug) => `/collections/${encodeURIComponent(slug)}`));
+  const groups = (data?.groups ?? []).filter(
+    (group) => !omitGroupIds.includes(group.id) && !(group.seeAllPath && shownCollections.has(group.seeAllPath)),
+  );
+
+  // Pre-select once per product, when its data arrives: the product itself and every in-stock bottle
+  // of the first group the page shows, so the shopper sees the set bought together and its combined
+  // price (the owner, 2026-12-18 for Sapil, 2026-12-22 for Swiss Arabian). Later changes are the shopper's own.
   if (data && seededFor !== productId) {
-    setSelected(data.current?.inStock ? [data.current.sku] : []);
+    const seed = data.current?.inStock ? [data.current.sku] : [];
+    for (const product of groups[0]?.products ?? []) {
+      if (product.inStock && !seed.includes(product.sku)) seed.push(product.sku);
+    }
+    setSelected(seed);
     setSeededFor(productId);
   }
 
@@ -153,10 +165,6 @@ export function useProductCompanions({
     };
   }, [productId, selectionKey, t]);
 
-  const shownCollections = new Set(omitCollectionSlugs.map((slug) => `/collections/${encodeURIComponent(slug)}`));
-  const groups = (data?.groups ?? []).filter(
-    (group) => !omitGroupIds.includes(group.id) && !(group.seeAllPath && shownCollections.has(group.seeAllPath)),
-  );
   const fresh = preview?.key === selectionKey ? preview : null;
 
   function toggle(sku: string) {
@@ -195,7 +203,7 @@ export function useProductCompanions({
         setCartOpen(true);
         trackPromotion("promotion_multi_add", { market: marketCode, surface: "pdp" });
       })
-      .catch(() => toast(t("promotions.addFailed"), "error"))
+      .catch((error: unknown) => toast(getUserFacingErrorMessage(error, t("promotions.addFailed")), "error"))
       .finally(() => setBusy(false));
   }
 

@@ -161,7 +161,7 @@ export function SapilPaymentCancel() {
   const t = useSapilCopy();
   const searchParams = useSearchParams();
   const hydrated = useHydrated();
-  const { orderId, orderNumber, retrying, error, retry, canRetry } = usePaymentRetry({
+  const { orderId, orderNumber, retrying, error, retry, canRetry, closed } = usePaymentRetry({
     queryOrderId: searchParams.get("orderId"),
     storedOrderId: storedOrderIdIf(hydrated),
     gatewayReason: searchParams.get("reason") === "gateway",
@@ -186,6 +186,31 @@ export function SapilPaymentCancel() {
           title={t("checkout.paySessionEndedTitle")}
           body={t("checkout.paySessionEndedBody")}
           primary={{ label: t("checkout.payBackToBag"), href: "/cart" }}
+        />
+      ) : hydrated && orderId && !closed && searchParams.get("state") === "open" ? (
+        // Checkout was opened while this payment may still go through: only the shopper cancels it.
+        <PaymentPanel
+          eyebrow={t("checkout.payPendingEyebrow")}
+          title={t("checkout.payOpenTitle")}
+          body={t("checkout.payOpenBody")}
+          error={errorText}
+          primary={{
+            label: t("checkout.payOrderStatus"),
+            href: `/order-confirmation/${encodeURIComponent(orderId)}?verify=1`,
+          }}
+          secondary={{
+            label: t(other.returning ? "checkout.payReturning" : "checkout.payOpenCancel"),
+            onClick: () => void other.go(false),
+            disabled: other.returning,
+          }}
+        />
+      ) : closed ? (
+        <PaymentPanel
+          eyebrow={t("checkout.paySavedEyebrow")}
+          title={t("checkout.paySessionEndedTitle")}
+          body={t("checkout.paySessionEndedBody")}
+          error={errorText}
+          primary={{ label: t("checkout.payBackToBag"), onClick: () => void other.go(false), disabled: other.returning }}
         />
       ) : (
         <PaymentPanel

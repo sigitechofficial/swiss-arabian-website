@@ -31,7 +31,7 @@ import {
 } from "@/features/account/schemas/addressBook.schema";
 import { profileNameSchema, type ProfileNameFormValues } from "@/features/account/schemas/phoneBook.schema";
 import type { StorefrontCustomerAddressView } from "@/features/account/types/customerAccount";
-import { orderNeedsPaying, paymentFilterOf, usePaymentHistory, type PaymentFilter } from "@/features/payments/hooks/usePaymentHistory";
+import { orderNeedsPaying, paymentFilterOf, shopperPaymentStatus, usePaymentHistory, type PaymentFilter } from "@/features/payments/hooks/usePaymentHistory";
 import { useMyReviewsFeed } from "@/features/reviews/hooks/useProductReviews";
 import { useReviewMutations } from "@/features/reviews/hooks/useReviewMutations";
 import { useAccountWishlist } from "@/features/wishlist/hooks/useAccountWishlist";
@@ -40,6 +40,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { Button, Checkbox, Chip, Field, FieldGrid, SelectField, Stars } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
+import { useReviewsCopy } from "@/features/catalog/i18n/reviewsCopy";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink, SapilSkeleton, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
@@ -951,6 +952,7 @@ function reviewStatusLabel(t: SapilTranslator, status: string): string {
 
 export function SapilAccountReviewsPage() {
   const t = useSapilCopy();
+  const reviewsCopy = useReviewsCopy();
   const date = useSapilDate();
   const [status, setStatus] = useState<string | null>(null);
   const feed = useMyReviewsFeed(status);
@@ -988,7 +990,7 @@ export function SapilAccountReviewsPage() {
                       <b className="font-[600]">{review.product?.name}</b>
                     )}
                     <div className="flex items-center gap-[10px] mt-[4px]">
-                      <Stars rating={review.rating} size={16} />
+                      <Stars rating={review.rating} label={reviewsCopy.rated(review.rating)} size={16} />
                       <small className="text-[13px] text-sapil-muted">{date(review.createdAt)}</small>
                     </div>
                   </div>
@@ -1115,9 +1117,11 @@ export function SapilPaymentsPage() {
       ) : (
         <ul className="list-none bg-sapil-white rounded-[24px] py-[6px] px-[20px]">
           {rows.map((order) => {
-            const payKey = `account.pay${order.paymentStatus.toUpperCase()}` as SapilCopyKey;
-            const payLabel = t(payKey) === payKey ? statusText(t, order.paymentStatus) : t(payKey);
-            const kind = paymentFilterOf(order.paymentStatus);
+            // Paid on delivery and not collected yet: "Pay on delivery", never "Paid" (server's flag).
+            const payStatus = shopperPaymentStatus(order);
+            const payKey = `account.pay${payStatus.toUpperCase()}` as SapilCopyKey;
+            const payLabel = t(payKey) === payKey ? statusText(t, payStatus) : t(payKey);
+            const kind = paymentFilterOf(payStatus);
             return (
               <li key={order.orderId} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] gap-[16px] items-center py-[14px] border-b border-sapil-line last:border-b-0 text-[15px] max-900:grid-cols-[minmax(0,1fr)_auto]">
                 <SapilLink href={`/account/orders/${encodeURIComponent(order.orderId)}`} className="font-[700] hover:underline" dir="ltr">

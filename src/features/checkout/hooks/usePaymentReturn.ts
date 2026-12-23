@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getPaymentStatus, isPaidStatus, pollUntilPaymentSettles } from "../api/orders.service";
 import { checkoutHref } from "../utils/checkoutLocale";
+import { ApiClientError } from "@/lib/api/apiError";
 import { knownErrorMessage } from "@/lib/api/userFacingErrors";
 import {
   clearPaymentState,
@@ -80,20 +81,28 @@ export function usePaymentRetry({
   // Whether this order still has something to pay (D135): the platform's status, asked once. A
   // paid order is never offered "Retry payment" (the stored order id only says which order this
   // tab placed, not that it is unpaid): it goes to its confirmation instead.
-  const [payable, setPayable] = useState<"checking" | "yes" | "paid">("checking");
+  // `closed`: its payment was cancelled, and the order with it. The server takes no new payment for
+  // it, so the page offers the bag back instead of a retry that is always refused (owner, Azure dev
+  // 2026-12-23: "Retry payment" answered "This order can't be paid").
+  const [payable, setPayable] = useState<"checking" | "yes" | "paid" | "closed">("checking");
+  const leaveIfPaid = useCallback(
+    (status: string | null | undefined) => {
+      if (!isPaidStatus(status)) return false;
+      setPayable("paid");
+      clearPaymentState();
+      router.replace(checkoutHref(`/order-confirmation/${orderId}`));
+      return true;
+    },
+    [orderId, router],
+  );
   useEffect(() => {
     if (!orderId) return;
     let cancelled = false;
     getPaymentStatus(orderId).then(
       (res) => {
         if (cancelled) return;
-        if (isPaidStatus(res.orderPaymentStatus)) {
-          setPayable("paid");
-          clearPaymentState();
-          router.replace(checkoutHref(`/order-confirmation/${orderId}`));
-        } else {
-          setPayable("yes");
-        }
+        if (leaveIfPaid(res.orderPaymentStatus)) return;
+        setPayable(res.orderPaymentStatus?.toUpperCase() === "CANCELLED" ? "closed" : "yes");
       },
       // Status unknown (offline, guest proof missing): the retry stays possible; the backend
       // refuses to take payment twice.
@@ -102,7 +111,7 @@ export function usePaymentRetry({
     return () => {
       cancelled = true;
     };
-  }, [orderId, router]);
+  }, [orderId, leaveIfPaid]);
 
   async function retry() {
     if (!orderId || payable !== "yes") return;
@@ -127,6 +136,13 @@ export function usePaymentRetry({
           : {},
       );
     } catch (e) {
+      if (e instanceof ApiClientError && e.code === "ORDER_NOT_PAYABLE") {
+        // Paid or cancelled since the page opened: ask which, and never offer the retry again.
+        const now = await getPaymentStatus(orderId).catch(() => null);
+        if (!leaveIfPaid(now?.orderPaymentStatus)) setPayable("closed");
+        setRetrying(false);
+        return;
+      }
       setError(
         e instanceof PaymentRejectedError
           ? { kind: "rejected", message: e.messages[tabbyLang(document.documentElement.lang)] }
@@ -146,6 +162,8 @@ export function usePaymentRetry({
     retry,
     /** "Retry payment" may be offered: the order is known to be unpaid (D135). */
     canRetry: payable === "yes",
+    /** The order was cancelled: nothing can be paid, its bag can be taken back. */
+    closed: payable === "closed",
     /** Still asking the platform whether the order is paid. */
     checking: Boolean(orderId) && payable === "checking",
   };

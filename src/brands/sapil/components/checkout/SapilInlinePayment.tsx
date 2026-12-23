@@ -1,8 +1,10 @@
 "use client";
 
+import { WalletFieldsGate } from "@/features/checkout/components/WalletFieldsGate";
 import { SAPIL_PAYMENT_LOADING } from "./sapilPaymentLoading";
 import { PaymentFormLoading, PaymentLoadingSpinner } from "@/features/checkout/components/PaymentFormLoading";
 import { useFailureToast } from "@/components/ui/Toaster";
+import { BusyRing } from "@/components/ui/BusyContent";
 import { useMemo } from "react";
 import {
   CheckoutElementsProvider,
@@ -16,6 +18,7 @@ import { useStripeCardPayment } from "@/features/checkout/hooks/useStripeCardPay
 import { useStripeWalletPayment } from "@/features/checkout/hooks/useStripeWalletPayment";
 import { useWalletButton } from "@/features/checkout/hooks/useWalletButton";
 import { useTabbyCheckoutCard } from "@/features/checkout/hooks/useTabbyCheckoutCard";
+import { useStripeFormRounds, type StripeFormRounds } from "@/features/checkout/hooks/useStripeFormRounds";
 import type { InlinePaymentSession } from "@/features/checkout/utils/startPayment";
 import { stripeCheckoutElementsOptions } from "@/features/checkout/utils/stripeCheckoutAppearance";
 import type { TabbyLang, TabbySnippetConfig } from "@/features/checkout/utils/tabby";
@@ -29,7 +32,6 @@ import { SapilLink } from "../commerce/shared";
 import { SAPIL_PAYMOB_STYLE, SAPIL_STRIPE_LOOK } from "./paymentLook";
 import {
   ErrorNote,
-  LockIcon,
   SapilThreeDsModal,
   sapilStripeErrorText,
   sapilThreeDsErrorText,
@@ -54,15 +56,6 @@ type Contact = {
   country?: string | null;
 };
 
-function SecuredNote({ children }: { children: string }) {
-  return (
-    <p className="flex items-start gap-[8px] text-[13px] text-sapil-muted">
-      <LockIcon />
-      <span>{children}</span>
-    </p>
-  );
-}
-
 function Status({ children }: { children: string }) {
   return (
     <p role="status" className="text-[14px] text-sapil-ink-2">
@@ -73,9 +66,19 @@ function Status({ children }: { children: string }) {
 
 /* ------------------------------------------------------------------ Stripe */
 
-function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string; contact: Contact; payLabel: string }) {
+function SapilStripeInlineCard({
+  orderId,
+  contact,
+  payLabel,
+  rounds,
+}: {
+  orderId: string;
+  contact: Contact;
+  payLabel: string;
+  rounds: StripeFormRounds;
+}) {
   const t = useSapilCopy();
-  const pay = useStripeCardPayment({ orderId, ...contact, onNeedOrder: submitCheckoutForm });
+  const pay = useStripeCardPayment({ orderId, ...contact, onNeedOrder: submitCheckoutForm, rounds });
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(pay.error ? sapilStripeErrorText(t, pay.error, { inline: true }) : null, { inline: true });
 
@@ -104,7 +107,16 @@ function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string
       {!pay.ready && !pay.loadFailed && !pay.sessionError ? (
         <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} />
       ) : null}
-      {pay.loadFailed ? <ErrorNote>{t("checkout.cardFormFailed")}</ErrorNote> : null}
+      {pay.loadFailed ? (
+        <div className="flex flex-col items-start gap-[6px]">
+          <ErrorNote>{t("checkout.cardFormFailed")}</ErrorNote>
+          {pay.retry ? (
+            <button type="button" onClick={pay.retry} className={cx(buttonClass("link"), "!text-[13px]")}>
+              {t("checkout.tryAgain")}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
       <div className={pay.ready ? undefined : "min-h-[180px]"}>
         <PaymentElement
           options={{
@@ -123,12 +135,16 @@ function SapilStripeInlineCard({ orderId, contact, payLabel }: { orderId: string
       <Button
         className="w-full"
         disabled={!pay.canPay}
-        aria-busy={pay.phase === "confirming" || undefined}
+        aria-busy={pay.phase === "confirming" || pay.updating || undefined}
         onClick={() => void pay.confirm(orderId)}
       >
-        {pay.phase === "confirming" ? t("checkout.cardProcessing") : payLabel}
+        {pay.phase === "confirming" || pay.updating ? <BusyRing /> : null}
+        {pay.phase === "confirming"
+          ? t("checkout.cardProcessing")
+          : pay.updating
+            ? t("checkout.updatingTotal")
+            : payLabel}
       </Button>
-      <SecuredNote>{t("checkout.paymentNote")}</SecuredNote>
     </div>
   );
 }
@@ -161,13 +177,15 @@ function SapilStripeInlineWallet({
           label={t("checkout.walletLoading", { wallet: apple ? "Apple Pay" : "Google Pay" })}
         />
       ) : null}
-      <ExpressCheckoutElement
-        options={options}
-        onReady={onReady}
-        onConfirm={(event) => {
-          void pay(event);
-        }}
-      />
+      <WalletFieldsGate label={t("checkout.walletFillFirst", { wallet: apple ? "Apple Pay" : "Google Pay" })}>
+        <ExpressCheckoutElement
+          options={options}
+          onReady={onReady}
+          onConfirm={(event) => {
+            void pay(event);
+          }}
+        />
+      </WalletFieldsGate>
       {walletReady === null ? null : walletReady === false ? (
         <p className="text-[13px] text-sapil-ink-2" role="status" data-wallet-unavailable>
           {t(apple ? "checkout.walletAppleUnavailable" : "checkout.walletGoogleUnavailable")}
@@ -186,12 +204,14 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
   const threeDs = usePaymobThreeDsModal(session.orderId, { Modal: SapilThreeDsModal });
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(threeDs.challengeErrorCode ? sapilThreeDsErrorText(t, threeDs.challengeErrorCode) : null, { inline: true });
-  const { failed, ready, retry } = useInlinePaymobCard({
+  const { failed, ready, retry, cardMissing } = useInlinePaymobCard({
     orderId: session.orderId,
     clientSecret: session.clientSecret,
     publicKey: session.publicKey,
     elementId: PAYMOB_INLINE_ID,
     customStyle: SAPIL_PAYMOB_STYLE,
+    amountUpdatedAt: session.amountUpdatedAt,
+    sessionMs: session.sessionMs,
   });
   return (
     <div className="flex flex-col gap-[14px]">
@@ -208,7 +228,7 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
       {/* Paymob's script and card frame take a moment: the fields' shape shows at once (C104). */}
       {!ready && !failed ? <PaymentFormLoading palette={SAPIL_PAYMENT_LOADING} kind="card" label={t("checkout.cardFormLoading")} /> : null}
       <div id={PAYMOB_INLINE_ID} className={ready ? "w-full" : "h-0 w-full overflow-hidden"} />
-      <SecuredNote>{t("checkout.paymentNote")}</SecuredNote>
+      {cardMissing ? <ErrorNote>{t("checkout.cardErrIncomplete")}</ErrorNote> : null}
       {threeDs.overlay}
     </div>
   );
@@ -241,6 +261,7 @@ export function SapilInlinePayment({
     [session.clientSecret, email, phone, name, country],
   );
   const contact: Contact = { email, name, phone, country };
+  const stripeRounds = useStripeFormRounds(session.provider === "stripe" ? session.publishableKey : null);
 
   // The total changed and the card form was opened again: said once (a typed card isn't lost silently).
   const reopened = session.reopenedForNewTotal ? <Status>{t("checkout.totalChangedReenter")}</Status> : null;
@@ -248,11 +269,17 @@ export function SapilInlinePayment({
     return (
       <>
       {reopened}
-      <CheckoutElementsProvider stripe={getStripe(session.publishableKey)} options={stripeOptions}>
+      {/* A new round (Try again, automatic retry) mounts a fresh provider with a freshly loaded Stripe.js. */}
+      <CheckoutElementsProvider key={stripeRounds.key} stripe={getStripe(session.publishableKey)} options={stripeOptions}>
         {surface === "apple_pay" || surface === "google_pay" ? (
           <SapilStripeInlineWallet orderId={session.orderId} wallet={surface} contact={contact} />
         ) : (
-          <SapilStripeInlineCard orderId={session.orderId} contact={contact} payLabel={payLabel ?? t("checkout.cardPayNow")} />
+          <SapilStripeInlineCard
+            orderId={session.orderId}
+            contact={contact}
+            payLabel={payLabel ?? t("checkout.cardPayNow")}
+            rounds={stripeRounds}
+          />
         )}
       </CheckoutElementsProvider>
       </>

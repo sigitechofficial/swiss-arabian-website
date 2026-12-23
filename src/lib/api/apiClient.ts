@@ -40,6 +40,11 @@ type RequestOptions = {
    * the guest and the backend refused the customer's own order (403).
    */
   shopper?: boolean;
+  /**
+   * The request outlives the page (fetch `keepalive`): for small reports sent just before the page
+   * leaves, e.g. a redirect to a payment gateway (UAE-G1181).
+   */
+  keepalive?: boolean;
 };
 
 /**
@@ -195,14 +200,17 @@ async function request<T>(
   retried = false,
 ): Promise<T> {
   if (!options.skipAuth) await awaitSessionReady();
-  const headers = await requestHeaders(options, body !== undefined);
+  // Files (FormData) go as they are: the browser sets the multipart type and boundary.
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  const headers = await requestHeaders(options, body !== undefined && !isForm);
   const sentAsSignedIn = headers.has("Authorization");
 
   const res = await fetch(`${env.apiBaseUrl}${withShopperIdentity(path, options)}`, {
     method,
     headers,
-    body: body === undefined ? undefined : JSON.stringify(body),
+    body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     signal: options.signal,
+    ...(options.keepalive ? { keepalive: true } : {}),
     ...serverPageTags(method, headers),
   });
 

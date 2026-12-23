@@ -90,6 +90,7 @@ import { CartUnavailableItems } from "./CartUnavailableItems";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
 import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 function sizeLabelFor(product: CatalogProduct, t: Translator) {
   const concentration = product.concentration
@@ -282,8 +283,7 @@ export function CartPageView() {
                           href={line.slug ? `/products/${line.slug}` : "#"}
                         >
                           {line.imageUrl ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img src={line.imageUrl} alt="" />
+                            <SizedImage width={120} src={line.imageUrl} alt="" />
                           ) : null}
                         </LocaleLink>
                         <div className={cartRowBody}>
@@ -369,7 +369,7 @@ export function CartPageView() {
                     );
                   })}
                   {quotePending ? null : (
-                    <GiftWithPurchase snapshot={promotions} currency={currency} surface="page" />
+                    <GiftWithPurchase snapshot={promotions} currency={currency} surface="page" chooser={false} />
                   )}
                 </div>
               </div>

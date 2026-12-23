@@ -120,6 +120,21 @@ async function bagAnswers(lines: CartLine[], extra: Partial<ReturnType<typeof us
   });
 }
 
+/** Owner, 2026-12-23: Pay, then the logo, then checkout again: "being confirmed, can't be changed". */
+describe("checkout while the bag comes back from an unpaid order", () => {
+  it("asks for nothing until the bag is back", async () => {
+    const { result, rerender } = renderHook(({ resumingBag }) => useCheckout({ resumingBag }), {
+      wrapper,
+      initialProps: { resumingBag: true },
+    });
+    await bagAnswers([line("line-1")]);
+    expect(createCheckoutFromCart).not.toHaveBeenCalled();
+    rerender({ resumingBag: false });
+    await waitFor(() => expect(result.current.session?.cartId).toBe("cart-uae"));
+    expect(result.current.errorMsg).toBeNull();
+  });
+});
+
 describe("checkout early start (guest)", () => {
   it("asks for the session before the bag read answers, and uses that answer", async () => {
     const { result } = renderHook(() => useCheckout(), { wrapper });

@@ -106,7 +106,7 @@ export function LandingCollections({
             ? Array.from({ length: 4 }, (_, index) => (
                 <span
                   key={index}
-                  className={`${collectionCard} block h-40 animate-pulse bg-[var(--ink)]/10`}
+                  className={`${collectionCard} block h-40 loading-shape`}
                 />
               ))
             : items.map((item) => {

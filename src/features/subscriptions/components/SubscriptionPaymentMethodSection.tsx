@@ -29,11 +29,11 @@ import { cardFailureNotice } from "../utils/cardFailure";
 import { clearGatewayReturn, gatewayReturnUrl, goToGatewayPage, readGatewayReturn } from "../utils/gatewayPage";
 import {
   cardSchemeName,
-  maskedCardLast4,
   paymentMethodErrorMessage,
   paymentMethodStateParts,
 } from "../utils/subscriptionManagement";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { isolatedCardDigits, isolatedName } from "@/lib/format/cardScheme";
 import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
@@ -161,7 +161,7 @@ export function SubscriptionPaymentMethodSection({
   const [busy, setBusy] = useState(Boolean(returnedCardId));
   const [session, setSession] = useState<Session | null>(null);
   const [message, setMessage] = useState<string | null>(null);
-  const last4 = maskedCardLast4(paymentMethod?.last4);
+  const last4 = isolatedCardDigits(paymentMethod?.last4);
   const locale = useShopLocale();
   const stripePromise = useMemo(
     () => (session ? getStripe(session.publishableKey) : null),
@@ -266,7 +266,8 @@ export function SubscriptionPaymentMethodSection({
   // D201: named as every page names it ("Apple Pay · Visa •••• 4242") when the backend says so.
   const cardName =
     nameInLanguage(paymentMethod?.labels ?? null, locale, null) ||
-    `${cardSchemeName(paymentMethod?.brand) ?? t("subs.card.card")}${last4 ? ` · ${last4}` : ""}`;
+    // UAE-G1303: name and number isolated, so the order holds on Arabic pages.
+    `${isolatedName(cardSchemeName(paymentMethod?.brand, paymentMethod?.brandName) ?? t("subs.card.card"))}${last4 ? ` · ${last4}` : ""}`;
   // Expiry and state, without the card's name (U103: the embedded block names it in its title).
   const cardDetail = paymentMethod ? paymentMethodStateParts(paymentMethod, t).join(" · ") : "";
   const cardSummary = paymentMethod ? (

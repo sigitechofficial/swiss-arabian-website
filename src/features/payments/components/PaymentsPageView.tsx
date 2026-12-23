@@ -5,7 +5,13 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PageLoading } from "@/components/ui/PageLoading";
-import { orderNeedsPaying, usePaymentHistory, type PaymentFilter } from "../hooks/usePaymentHistory";
+import {
+  DUE_ON_DELIVERY,
+  orderNeedsPaying,
+  shopperPaymentStatus,
+  usePaymentHistory,
+  type PaymentFilter,
+} from "../hooks/usePaymentHistory";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { AccountPageTitle } from "@/features/account/components/AccountPageTitle";
 import { AccountStatusLabel, type AccountStatusTone } from "@/features/account/components/AccountStatus";
@@ -15,7 +21,10 @@ import { formatOrderDate } from "@/features/orders/utils/orderStatus";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { brandFeatureEnabled } from "@/lib/brand/features";
 import { SavedCardsSection } from "@/features/subscriptions/components/SavedCardsSection";
+import { useSavedCards } from "@/features/subscriptions/hooks/useSavedCards";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
+import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
+import { acceptedPaymentItems } from "../utils/acceptedPayments";
 
 
 const FILTERS: { value: PaymentFilter; label: MessageKey }[] = [
@@ -32,6 +41,8 @@ function paymentDisplay(status: string): { label: MessageKey; tone: AccountStatu
       return { label: "payments.status.paid", tone: "success", kind: "paid" };
     case "PENDING":
       return { label: "payments.status.pending", tone: "warning", kind: "pending" };
+    case DUE_ON_DELIVERY:
+      return { label: "payments.status.payOnDelivery", tone: "warning", kind: "pending" };
     case "FAILED":
       return { label: "payments.status.failed", tone: "danger", kind: "pending" };
     case "REFUNDED":
@@ -107,7 +118,7 @@ function PaymentHistory() {
         </p>
       ) : (
         rows.map((order) => {
-          const { label: labelKey, tone, kind } = paymentDisplay(order.paymentStatus);
+          const { label: labelKey, tone, kind } = paymentDisplay(shopperPaymentStatus(order));
           const label = t(labelKey);
           const detailHref = `/account/orders/${order.orderId}`;
           // The row's links name their order (UAE-G903).
@@ -172,6 +183,11 @@ function PaymentHistory() {
  */
 export function PaymentsPageView() {
   const t = useShopCopy();
+  const { paymentBadgeGroups, paymentBadgeNames } = useSiteIntegrations();
+  const accepted = acceptedPaymentItems(paymentBadgeGroups, paymentBadgeNames, t);
+  // UAE-G1264: "No saved cards" only when the shopper has none (the list above reads the same answer).
+  const saved = useSavedCards();
+  const showNoCards = saved.status === "none";
   return (
     <AccountPageShell>
       <AccountPageTitle title={t("account.tab.payments")} subtitle={t("payments.subtitle")} />
@@ -181,48 +197,53 @@ export function PaymentsPageView() {
         <p className="mt-1 text-label text-sa-secondary">{t("payments.methodsText")}</p>
         {/* Cards saved for subscriptions (only builds that carry the subscription storefront). */}
         {brandFeatureEnabled("subscriptions") ? <SavedCardsSection /> : null}
+        {saved.status === "some" ? (
+          <p className="mt-3 text-caption leading-relaxed text-sa-secondary">{t("payments.savedCards.checkoutNote")}</p>
+        ) : null}
 
         <div className="mt-5 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          <div className="flex flex-col rounded-lg border border-dashed border-sa-border bg-surface p-6">
-            <span className="flex size-11 items-center justify-center rounded-full bg-section-soft text-terra" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                <rect x="2.5" y="5" width="19" height="14" rx="2" />
-                <path d="M2.5 9.5h19M6 15h4" />
-              </svg>
-            </span>
-            <p className="mt-4 text-body-sm font-semibold text-sa-primary">{t("payments.noCards")}</p>
-            <p className="mt-1 flex-1 text-caption leading-relaxed text-sa-secondary">
-              {t("payments.noCardsText")}
-            </p>
-            <span className="mt-4 inline-flex w-fit cursor-not-allowed items-center rounded-md border border-sa-border px-3.5 py-2 text-caption font-semibold text-sa-muted">
-              {t("payments.addCardSoon")}
-            </span>
-          </div>
+          {showNoCards ? (
+            <div className="flex flex-col rounded-lg border border-dashed border-sa-border bg-surface p-6">
+              <span className="flex size-11 items-center justify-center rounded-full bg-section-soft text-terra" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <rect x="2.5" y="5" width="19" height="14" rx="2" />
+                  <path d="M2.5 9.5h19M6 15h4" />
+                </svg>
+              </span>
+              <p className="mt-4 text-body-sm font-semibold text-sa-primary">{t("payments.noCards")}</p>
+              <p className="mt-1 flex-1 text-caption leading-relaxed text-sa-secondary">
+                {t("payments.noCardsText")}
+              </p>
+              <span className="mt-4 inline-flex w-fit cursor-not-allowed items-center rounded-md border border-sa-border px-3.5 py-2 text-caption font-semibold text-sa-muted">
+                {t("payments.addCardSoon")}
+              </span>
+            </div>
+          ) : null}
 
-          <div className="flex flex-col rounded-lg border border-sa-border bg-surface p-6 lg:col-span-2">
-            <p className="text-caption font-semibold uppercase tracking-[0.1em] text-sa-muted">{t("payments.accepted")}</p>
-            <ul className="mt-4 grid gap-3 sm:grid-cols-3">
-              {(
-                [
-                  { title: "payments.cards", body: "payments.cardsText" },
-                  { title: "payments.cod", body: "payments.codText" },
-                  { title: "payments.tabby", body: "payments.tabbyText" },
-                ] as const
-              ).map((m) => (
-                <li key={m.title} className="rounded-md bg-section-soft px-4 py-3">
-                  <p className="text-label font-semibold text-sa-primary">{t(m.title)}</p>
-                  <p className="mt-1 text-caption leading-relaxed text-sa-secondary">{t(m.body)}</p>
-                </li>
-              ))}
-            </ul>
-            <p className="mt-4 flex items-start gap-2 text-caption leading-relaxed text-sa-secondary">
-              <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="mt-[3px] shrink-0 text-[#2f7d4a]" aria-hidden="true">
-                <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
-                <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
-              </svg>
-              {t("payments.secureNote")}
-            </p>
-          </div>
+          {/* UAE-G1230: what this market's checkout offers (its own payment setup, the same badges as
+              the footer and checkout); nothing set up: no block, never a default list. */}
+          {accepted.length ? (
+            <div
+              className={`flex flex-col rounded-lg border border-sa-border bg-surface p-6 ${showNoCards ? "lg:col-span-2" : "md:col-span-2 lg:col-span-3"}`}
+            >
+              <p className="text-caption font-semibold uppercase tracking-[0.1em] text-sa-muted">{t("payments.accepted")}</p>
+              <ul className="mt-4 grid gap-3 sm:grid-cols-3">
+                {accepted.map((m) => (
+                  <li key={m.key} className="rounded-md bg-section-soft px-4 py-3">
+                    <p className="text-label font-semibold text-sa-primary">{m.title}</p>
+                    <p className="mt-1 text-caption leading-relaxed text-sa-secondary">{m.body}</p>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-4 flex items-start gap-2 text-caption leading-relaxed text-sa-secondary">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="mt-[3px] shrink-0 text-[#2f7d4a]" aria-hidden="true">
+                  <rect x="3" y="7" width="10" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.3" />
+                  <path d="M5.5 7V5a2.5 2.5 0 015 0v2" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" />
+                </svg>
+                {t("payments.secureNote")}
+              </p>
+            </div>
+          ) : null}
         </div>
       </section>
 

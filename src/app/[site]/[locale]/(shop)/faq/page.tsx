@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import { faqPageJsonLd, pageBreadcrumbJsonLd } from "@/features/catalog/components/CatalogJsonLd";
+import { D2Hero, D2SectionList } from "@/features/site-pages/design2/D2Sections";
+import { D2FaqView } from "@/features/site-pages/design2/D2FaqView";
+import { loadD2Page } from "@/features/site-pages/design2/loadD2Page";
+import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
+import { fetchSupportContact } from "@/features/support/api/supportContact.service";
 import {
   loadMarketFixedPage,
   marketFixedPageMetadata,
@@ -42,11 +47,29 @@ export default async function FaqPage() {
     const entries = faqEntriesFromHtml(body);
     // Read as topics and questions; a text that is not shaped as an FAQ is shown as it is.
     const content = faqSectionsFromHtml(withoutRepeatedTitle(body, page.title));
+    // Website → Page designs: Design 2 when chosen and published, around the same questions.
+    const { zoneCode } = await resolveRequestCatalogMarket();
+    const design2 = content ? await loadD2Page("faq", locale, zoneCode) : null;
+    const hero = design2?.find((section) => section.type === "PAGE_HERO");
+    const t = await getTranslator(locale);
     return (
       <>
         <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: page.title, path: "/faq" })} />
         {entries.length ? <CatalogJsonLd data={faqPageJsonLd(entries)} /> : null}
-        {content ? (
+        {content && design2 && hero && hero.type === "PAGE_HERO" ? (
+          <div className="bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
+            <D2Hero
+              config={hero.config}
+              breadcrumb={{ homeLabel: t("home"), label: hero.config.title, ariaLabel: t("designPages.breadcrumb") }}
+            />
+            <D2FaqView
+              content={content}
+              contact={zoneCode ? await fetchSupportContact(zoneCode, locale).catch(() => null) : null}
+              storeHref="/store-locator"
+            />
+            <D2SectionList sections={design2.filter((section) => section !== hero)} t={t} whatsappUrl={null} />
+          </div>
+        ) : content ? (
           <MarketFaqView
             title={page.title}
             intro={(await getTranslator(locale))("pages.faq.description", { brand: brandDisplayName(locale) })}

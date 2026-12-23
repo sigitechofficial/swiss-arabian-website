@@ -114,7 +114,7 @@ describe("the free gift line (owner 2026-12-17: drawn like Delivery; the shopper
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("opens the gift choices when the shopper has to choose, and to change it after", () => {
+  it("opens the gift choices when the shopper has to choose", () => {
     const open = vi.fn();
     api.data = withGift();
     gifts.views = [{ kind: "choose", key: "g", open }];
@@ -122,11 +122,16 @@ describe("the free gift line (owner 2026-12-17: drawn like Delivery; the shopper
     expect(screen.getByText("A free gift is waiting")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Choose your free gift" }));
     expect(open).toHaveBeenCalledTimes(1);
-    cleanup();
-    gifts.views = [awarded(open)];
-    show("cart");
-    fireEvent.click(screen.getByRole("button", { name: "Change gift" }));
-    expect(open).toHaveBeenCalledTimes(2);
+  });
+
+  // UAE-G1179 (owner 2026-12-19): "Change gift" showed here and on the gift's row; the row keeps it.
+  it.each(["drawer", "cart"] as const)("%s: a chosen gift is named here and changed from its own row only", (surface) => {
+    api.data = withGift();
+    gifts.views = [awarded(vi.fn())];
+    show(surface);
+    expect(screen.getByText("Free gift unlocked: Mini Oud")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Change gift" })).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("keeps an unchosen gift on the bag when nothing else is in progress", () => {
@@ -139,6 +144,55 @@ describe("the free gift line (owner 2026-12-17: drawn like Delivery; the shopper
     show("cart");
     expect(screen.getByRole("button", { name: "Choose your free gift" })).toBeInTheDocument();
     expect(screen.queryByText(/more way/)).toBeNull();
+  });
+
+  // Owner 2026-12-19 (SA dev bag): one gift to choose showed three prompts — this line, the gift
+  // offer's own goal ("Free gift · Choose your free gift.") and the box under the items.
+  // Checkout too (owner 2026-12-20: checkout still drew the old box for a gift to choose).
+  it.each(["drawer", "cart", "checkout"] as const)("%s: a gift to choose is asked for once, never again as its offer's goal", (surface) => {
+    api.data = readApplicablePromotions({
+      offers: [],
+      freeDelivery: inProgress,
+      progress: {
+        primary: { campaignCode: "GWP_CHOICE", mechanic: "GWP", message: "Choose your free gift." },
+        primaryProgress: null,
+        unlockedSummary: null,
+        unlocked: [],
+        secondary: [],
+        marks: [],
+      },
+    });
+    gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
+    show(surface);
+    expect(screen.getAllByText(/choose your free gift/i)).toHaveLength(1);
+    expect(screen.getAllByRole("button", { name: "Choose your free gift" })).toHaveLength(1);
+    expect(screen.getAllByText("Gift")).toHaveLength(1);
+    expect(screen.getByText("Delivery")).toBeInTheDocument();
+  });
+
+  it("asks for a gift to choose even when no offer is in progress", () => {
+    api.data = readApplicablePromotions({ offers: [], freeDelivery: inProgress, progress: null });
+    gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
+    show("drawer");
+    expect(screen.getByRole("button", { name: "Choose your free gift" })).toBeInTheDocument();
+    expect(screen.getByText("Delivery")).toBeInTheDocument();
+  });
+
+  it("keeps the gift offer's goal while the gift is still to be earned", () => {
+    api.data = readApplicablePromotions({
+      offers: [],
+      freeDelivery: null,
+      progress: {
+        primary: { campaignCode: "GWP_250", mechanic: "GWP", message: "Add \u2066\u20c310.00\u2069 more to unlock Free Gift" },
+        primaryProgress: 96,
+        unlockedSummary: null,
+        unlocked: [],
+        secondary: [],
+        marks: [],
+      },
+    });
+    show("drawer");
+    expect(screen.getByText(/more to unlock Free Gift/)).toBeInTheDocument();
   });
 
   it("only names the gift at checkout: choosing stays on the bag", () => {

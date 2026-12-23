@@ -1,6 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { PIXEL_READY_LIMIT_MS, watchPixelForm } from "../../hooks/useInlinePaymobCard";
+import { watchPixelForm } from "../../hooks/useInlinePaymobCard";
+import { optionsNotKnownYet } from "../../utils/optionsNotKnownYet";
 import { CheckoutPayment } from "./CheckoutPayment";
 
 vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({
@@ -42,60 +43,134 @@ function renderPayment(submitting: boolean) {
 describe("checkout loading states", () => {
   afterEach(cleanup);
 
-  it("knows when Paymob's card form has loaded (its frame's load)", () => {
-    const host = document.createElement("div");
-    const onReady = vi.fn();
-    const observer = watchPixelForm(host, onReady);
-    const frame = document.createElement("iframe");
-    host.appendChild(frame);
-    return Promise.resolve().then(() => {
-      expect(onReady).not.toHaveBeenCalled();
-      frame.dispatchEvent(new Event("load"));
-      expect(onReady).toHaveBeenCalledTimes(1);
-      observer.disconnect();
-    });
+  it("Pay says the total is being updated, with the busy ring, while a bag change is priced (owner, 2026-12-23)", () => {
+    render(
+      <CheckoutPayment
+        currency="AED"
+        methods={[{ ...testPayment, providerCode: "paymob", methodCode: "paymob_card", displayName: "Card" }]}
+        countryCode="AE"
+        selectedId="m1"
+        status="ready"
+        submitting={false}
+        updating
+        errorMsg={null}
+        onRetry={vi.fn()}
+        onSelect={vi.fn()}
+        canSubmit={false}
+        amountPayable={1090}
+        ctaLabel="Updating your total…"
+      />,
+    );
+    const shown = screen.getAllByRole("button", { name: /updating your total/i });
+    expect(shown).toHaveLength(1);
+    expect(shown[0]).toHaveProperty("disabled", true);
+    expect(shown[0].getAttribute("aria-busy")).toBe("true");
+    expect(shown[0].querySelector('[data-testid="busy-ring"]')).not.toBeNull();
+    expect(screen.queryByRole("button", { name: /1,090/ })).toBeNull();
   });
 
-  // Live on Azure dev (2026-12-11): Pixel 1.2.10 draws its frame inside an open shadow root, so
-  // the light-DOM check never saw it and the card fields stayed hidden behind the placeholder.
-  it("finds Paymob's frame inside the shadow root Pixel draws in", () => {
+  it("options read as loading until the bag and its checkout are known, never as none (owner, 2026-12-23)", () => {
+    expect((["idle", "loading"] as const).map(optionsNotKnownYet)).toEqual([true, true]);
+    expect((["ready", "submitting", "error"] as const).map(optionsNotKnownYet)).toEqual([false, false, false]);
+    render(
+      <CheckoutPayment
+        currency="AED"
+        methods={[]}
+        countryCode="AE"
+        selectedId={null}
+        status="idle"
+        submitting={false}
+        errorMsg={null}
+        onRetry={vi.fn()}
+        onSelect={vi.fn()}
+        canSubmit={false}
+        ctaLabel="Place order"
+      />,
+    );
+    expect(screen.queryByText(/no payment options/i)).toBeNull();
+    expect(screen.getAllByText(/loading payment options/i).length).toBeGreaterThan(0);
+  });
+
+  /**
+   * Pixel 1.2.10 as read from its source: inside an open shadow root it draws its own grey bars and
+   * the card frame with `display: none`, and shows the frame only once the frame posts
+   * `isIframeLoaded` (owner, Azure dev 2026-12-18: the frame's load event and an 8 s timer were
+   * taken as "ready", our placeholder went, and Pixel's bars stayed for good with nothing said).
+   */
+  function pixelDraw(host: HTMLElement) {
+    const root = document.createElement("div");
+    host.appendChild(root);
+    const shadow = root.attachShadow({ mode: "open" });
+    const frame = document.createElement("iframe");
+    frame.style.display = "none";
+    shadow.appendChild(frame);
+    return frame;
+  }
+
+  it("is not ready on the hidden frame's load, nor after any time: only when Pixel shows the frame", () => {
     vi.useFakeTimers();
     try {
       const host = document.createElement("div");
+      document.body.append(host);
       const onReady = vi.fn();
-      const watcher = watchPixelForm(host, onReady);
-      const root = document.createElement("div");
-      host.appendChild(root);
-      const frame = document.createElement("iframe");
-      root.attachShadow({ mode: "open" }).appendChild(frame);
-      vi.advanceTimersByTime(250);
-      expect(onReady).not.toHaveBeenCalled();
+      const watcher = watchPixelForm(host, { onReady });
+      const frame = pixelDraw(host);
       frame.dispatchEvent(new Event("load"));
+      vi.advanceTimersByTime(60_000);
+      expect(onReady).not.toHaveBeenCalled();
+
+      frame.style.display = "block";
+      vi.advanceTimersByTime(250);
       expect(onReady).toHaveBeenCalledTimes(1);
       watcher.disconnect();
+      host.remove();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("never keeps the real card form hidden past the time limit", () => {
+  it("ends with onError when Pixel's own request was refused (its error box), never ready", () => {
     vi.useFakeTimers();
     try {
       const host = document.createElement("div");
+      document.body.append(host);
       const onReady = vi.fn();
-      watchPixelForm(host, onReady);
-      vi.advanceTimersByTime(PIXEL_READY_LIMIT_MS);
-      expect(onReady).toHaveBeenCalledTimes(1);
+      const onError = vi.fn();
+      let refused: string | null = null;
+      watchPixelForm(host, { onReady, onError, error: () => refused });
+      pixelDraw(host);
+      vi.advanceTimersByTime(250);
+      refused = "Something went wrong while retrieving payment data.";
+      vi.advanceTimersByTime(250);
+      expect(onError).toHaveBeenCalledWith(refused);
+      expect(onReady).not.toHaveBeenCalled();
+      host.remove();
     } finally {
       vi.useRealTimers();
     }
   });
 
-  it("keeps the label, sweeps and is busy while the order is placed", () => {
+  it("is ready when a form is drawn without a frame", () => {
+    vi.useFakeTimers();
+    try {
+      const host = document.createElement("div");
+      document.body.append(host);
+      const onReady = vi.fn();
+      watchPixelForm(host, { onReady });
+      host.append(document.createElement("input"));
+      vi.advanceTimersByTime(250);
+      expect(onReady).toHaveBeenCalledTimes(1);
+      host.remove();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("keeps the label with a turning ring, and is busy while the order is placed", () => {
     renderPayment(true);
     const button = document.getElementById("place-order")!;
     expect(button.getAttribute("aria-busy")).toBe("true");
-    expect(button.querySelector("[data-testid='busy-sweep']")).not.toBeNull();
+    expect(button.querySelector("[data-testid='busy-ring']")).not.toBeNull();
     expect(button).toHaveTextContent("Place order");
     expect(screen.getByRole("status")).toHaveTextContent("Placing order");
   });
@@ -104,7 +179,7 @@ describe("checkout loading states", () => {
     renderPayment(false);
     const button = document.getElementById("place-order")!;
     expect(button.getAttribute("aria-busy")).toBeNull();
-    expect(button.querySelector("[data-testid='busy-sweep']")).toBeNull();
+    expect(button.querySelector("[data-testid='busy-ring']")).toBeNull();
     expect(screen.getByText("Place order")).toBeTruthy();
   });
 });

@@ -4,7 +4,6 @@ import type { NavItem } from "@/features/navigation/types/navigation";
 import { toast } from "@/components/ui/Toaster";
 import { useUiStore } from "@/stores/useUiStore";
 import { SapilChrome } from "./SapilChrome";
-import { emphasized } from "./SapilAnnouncement";
 import { aed } from "@/test/money";
 
 const nav = (id: string, type: NavItem["type"], href: string | null, children: NavItem[] = []): NavItem => ({ id, label: id, slug: null, type, href, children });
@@ -67,13 +66,6 @@ beforeEach(() => {
   announce.items = [{ message: "New: The Scent Society", link: { type: "INTERNAL_PATH", url: "/collections/scent-society" } }];
   window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as never;
   HTMLDialogElement.prototype.showModal ??= function () {};
-});
-
-describe("emphasized", () => {
-  it("bolds **words** in announcement messages", () => {
-    render(<p data-testid="m">{emphasized("New: **The Scent Society** · now")}</p>);
-    expect(screen.getByTestId("m").innerHTML).toBe("New: <b>The Scent Society</b> · now");
-  });
 });
 
 describe("SapilChrome", () => {

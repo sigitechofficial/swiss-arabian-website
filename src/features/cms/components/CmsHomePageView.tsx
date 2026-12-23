@@ -19,7 +19,7 @@ export function CmsHomePageView({ initial }: { initial?: CmsHomeInitial | null }
   if (home.status === "loading") {
     return (
       <div
-        className="min-h-[40vh] animate-pulse bg-[var(--cream,#faf6ee)]"
+        className="min-h-[40vh] loading-shape"
         aria-busy="true"
         aria-label={t("cms.home.loading")}
       />

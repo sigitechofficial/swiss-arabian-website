@@ -4,6 +4,7 @@ import { CheckoutNoOptions } from "./CheckoutNoOptions";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { cbox, cboxHead, payMockNote, payOpt, payOptActive, payOptNote, payOptTitle, payOptions } from "@/styles/checkoutChrome";
 import type { CheckoutStatus } from "../../hooks/useCheckout";
+import { optionsNotKnownYet } from "../../utils/optionsNotKnownYet";
 import type { DeliveryMethodOption } from "../../types/checkout";
 import { deliveryEta, deliveryFeeLabel, deliveryOptionTitles } from "../../utils/methodLabels";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -63,7 +64,7 @@ export function CheckoutShippingMethod({
           })}
         </div>
       ) : (
-        status === "loading" ? (
+        optionsNotKnownYet(status) ? (
           <p className={payMockNote}>{t("checkout.shipping.loading")}</p>
         ) : (
           <CheckoutNoOptions message={t("checkout.shipping.none")} />

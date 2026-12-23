@@ -18,7 +18,7 @@ export function scentLabels(codes: readonly string[] | null | undefined): string
 }
 
 /**
- * The scent's main notes above a homepage card's name. They are the product's own data, so they
+ * The scent's main notes above a product card's name (every Swiss Arabian card). They are the product's own data, so they
  * read the same on the card and the product page. `reserve` keeps the line's height for a product
  * without any (a gift set), so the names of one row stay level.
  */

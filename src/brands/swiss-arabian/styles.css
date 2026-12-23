@@ -10,3 +10,5 @@
 @import "../../app/globals.css";
 /* Swiss Arabian's palette (UAE-G455). */
 @import "./theme.css";
+/* Design 2 site pages (Website → Page designs). */
+@import "./design2.css";

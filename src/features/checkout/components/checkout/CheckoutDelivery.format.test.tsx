@@ -30,8 +30,6 @@ describe("Kuwait address format at checkout (UAE-G827)", () => {
   it("asks the governorate, then area, block, street, avenue, building, floor and flat", () => {
     const { container } = render(
       <CheckoutDelivery
-        email=""
-        onEmail={vi.fn()}
         shipping={{ ...empty, emirate: "Hawalli" }}
         bind={() => ({ value: "", onChange: vi.fn() })}
         onRegion={vi.fn()}
@@ -56,8 +54,6 @@ describe("Kuwait address format at checkout (UAE-G827)", () => {
   it("keeps a prefilled address in the classic lines", () => {
     const { container } = render(
       <CheckoutDelivery
-        email=""
-        onEmail={vi.fn()}
         shipping={{ ...empty, address1: "Block 3, Street 12", emirate: "Hawalli" }}
         bind={() => ({ value: "", onChange: vi.fn() })}
         onRegion={vi.fn()}

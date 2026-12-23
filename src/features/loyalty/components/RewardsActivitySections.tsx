@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { knownText } from "@/lib/i18n/formErrors";
-import type { Translator } from "@/lib/i18n/messages";
+import { wordingText } from "@/lib/i18n/wording";
+import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
@@ -14,17 +14,25 @@ import {
   coerceLoyaltyActivityPage,
   formatPoints,
   type LoyaltyActivityPageView,
+  type LoyaltyActivityState,
   type LoyaltyTransactionView,
 } from "../types/loyalty";
 import {
   externalActivityLabel,
-  formatExternalActivityPoints,
+  externalActivityPoints,
   type ExternalLoyaltyActivityView,
 } from "../types/omnichannel";
 import { useOmnichannelCopy } from "./useOmnichannelCopy";
 import { rewardsDate } from "../utils/loyaltyDates";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { tapArea } from "@/styles/tapArea";
+
+/** A row's lifecycle, worded. */
+const ACTIVITY_STATE_KEYS: Record<LoyaltyActivityState, MessageKey> = {
+  PENDING: "loyalty.text.statePending",
+  AVAILABLE: "loyalty.text.stateAvailable",
+  EXPIRED: "loyalty.text.stateExpired",
+};
 
 function pointsLabel(points: number, t: Translator): string {
   const formatted = formatPoints(Math.abs(points));
@@ -93,7 +101,7 @@ function OnlineActivity({
               >
                 <div className="min-w-0">
                   <p className="break-words text-label font-medium text-sa-primary">
-                    {knownText(t, "loyalty.text.", row.label)}
+                    {wordingText(t, row.label)}
                   </p>
                   {activityDetailText(t, row) ? (
                     <p className="mt-0.5 text-caption text-sa-muted">
@@ -102,7 +110,7 @@ function OnlineActivity({
                   ) : null}
                   {row.state ? (
                     <p className="mt-0.5 text-caption text-sa-secondary">
-                      {knownText(t, "loyalty.text.", row.state)}
+                      {t(ACTIVITY_STATE_KEYS[row.state])}
                     </p>
                   ) : null}
                   {rewardsDate(row.occurredAt, locale, timeZone) ? (
@@ -206,7 +214,7 @@ function StoreActivity({
                 >
                   <div className="min-w-0">
                     <p className="break-words text-label font-medium text-sa-primary">
-                      {knownText(t, "loyalty.text.", externalActivityLabel(row))}
+                      {t(externalActivityLabel(row))}
                     </p>
                     {originLabel ? (
                       <p className="mt-0.5 text-caption text-sa-muted">
@@ -230,7 +238,7 @@ function StoreActivity({
                     ) : null}
                   </div>
                   <p className="shrink-0 break-words text-end text-label font-semibold text-sa-primary tabular-nums">
-                    {t("loyalty.points", { points: formatExternalActivityPoints(row).replace(/ points$/, "") })}
+                    {t("loyalty.points", { points: externalActivityPoints(row) })}
                   </p>
                 </li>
               );

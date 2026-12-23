@@ -6,6 +6,7 @@ import { useOptionalMarket } from "@/providers/MarketProvider";
 import { getActiveCart } from "@/features/cart/api/cart.service";
 import { useCartStore } from "@/stores/useCartStore";
 import { checkoutHref } from "../utils/checkoutLocale";
+import { paymentLeftOpenInThisTab, paymentStartedInThisTab } from "../utils/checkoutSession";
 import { returnToCheckout, type ReturnToCheckoutResult } from "../utils/returnToCheckout";
 
 /**
@@ -18,7 +19,10 @@ import { returnToCheckout, type ReturnToCheckoutResult } from "../utils/returnTo
  * Coming back to checkout means "let me pay again or change things": ask the
  * platform to release that order. Paid after all → its confirmation. Released →
  * the same bag is back and checkout starts. Kept (money held or under review) →
- * that order's "Pay again".
+ * that order's "Pay again". Started in another tab or on another device and maybe
+ * still going through (opened minutes ago, or the provider gives no answer) → the
+ * shopper is asked (owner, 2026-12-23: a second tab cancelled a running payment).
+ * In the tab that started it, being here means they left it: nothing to ask.
  *
  * `true` while it runs, so checkout doesn't flash "nothing to check out".
  * Runs once the market is known on page load (and again for another market),
@@ -34,7 +38,12 @@ export function useResumeHeldBag(): boolean {
   const openRetry = useEffectEvent((orderId: string) => {
     router.replace(checkoutHref(`/checkout/payment/cancel?orderId=${encodeURIComponent(orderId)}`));
   });
-  const [resuming, setResuming] = useState(false);
+  const askAboutOpenPayment = useEffectEvent((orderId: string) => {
+    router.replace(checkoutHref(paymentOpenHref(orderId)));
+  });
+  // Known before anything is asked when this tab left a payment open: checkout waits for the bag from
+  // its first render, instead of being refused one ("being confirmed, can't be changed", 2026-12-23).
+  const [resuming, setResuming] = useState(paymentLeftOpenInThisTab);
   // The bag is read with the market's context; wait until the market is known
   // (an early read has no zone and is refused, which would miss a held bag).
   const zoneCode = useOptionalMarket()?.catalogContext?.zoneCode ?? null;
@@ -52,6 +61,10 @@ export function useResumeHeldBag(): boolean {
           }
           if (outcome.result.kind === "paid") {
             openConfirmation(outcome.orderId);
+            return;
+          }
+          if (outcome.result.kind === "open") {
+            askAboutOpenPayment(outcome.orderId);
             return;
           }
           if (outcome.result.kind === "kept") {
@@ -85,6 +98,11 @@ export function useResumeHeldBag(): boolean {
   return resuming;
 }
 
+/** The payment page asking whether to wait for a payment that may still go through, or cancel it. */
+export function paymentOpenHref(orderId: string): string {
+  return `/checkout/payment/cancel?orderId=${encodeURIComponent(orderId)}&state=open`;
+}
+
 type ResumeOutcome = { orderId: string; result: ReturnToCheckoutResult };
 
 class HeldBagReleaseError extends Error {
@@ -110,7 +128,12 @@ function beginResume(): Promise<ResumeOutcome | null> {
     // Checkout waits while the bag is held (no session against a held bag).
     useCartStore.getState().setCartFromApi(cart);
     try {
-      return { orderId: held.orderId, result: await returnToCheckout(held.orderId) };
+      return {
+        orderId: held.orderId,
+        result: await returnToCheckout(held.orderId, {
+          leavePayment: paymentStartedInThisTab(held.orderId),
+        }),
+      };
     } catch (error) {
       throw new HeldBagReleaseError(held.orderId, error);
     }

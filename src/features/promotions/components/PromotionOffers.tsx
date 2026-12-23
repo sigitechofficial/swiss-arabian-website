@@ -17,8 +17,9 @@ import type {
   DiscoveryOffer,
   PromotionDiscovery,
 } from "../types/discovery";
-import { badgeForProduct } from "../types/discovery";
+import { badgeForProduct, discoveryChrome } from "../types/discovery";
 import { trackPromotion } from "../utils/promotionAnalytics";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 function OfferBody({
   offer,
@@ -158,6 +159,7 @@ export function PromotionOfferHub({
   surface: string;
 }) {
   const t = useShopCopy();
+  const chrome = discoveryChrome(discovery.chrome, t);
   const [open, setOpen] = useState(false);
   const [details, setDetails] = useState<DiscoveryOffer | null>(null);
   const [showAll, setShowAll] = useState(false);
@@ -209,7 +211,7 @@ export function PromotionOfferHub({
               type="button"
               onClick={() => setOpen(false)}
             >
-              {discovery.chrome.close}
+              {chrome.close}
             </button>
             <h2 className="m-0 font-medium" id={titleId}>
               {discovery.entryLabel}
@@ -226,7 +228,7 @@ export function PromotionOfferHub({
                 surface={surface}
                 market={discovery.marketCode}
                 brand={discovery.brandCode}
-                chrome={discovery.chrome}
+                chrome={chrome}
                 onDetails={(offer) => {
                   setOpen(false);
                   setDetails(offer);
@@ -240,7 +242,7 @@ export function PromotionOfferHub({
                 surface={surface}
                 market={discovery.marketCode}
                 brand={discovery.brandCode}
-                chrome={discovery.chrome}
+                chrome={chrome}
                 onDetails={(next) => {
                   setOpen(false);
                   setDetails(next);
@@ -255,7 +257,7 @@ export function PromotionOfferHub({
                   onClick={() => setShowAll(true)}
                 >
                   {t("promo.viewAllBenefits", {
-                    label: discovery.chrome.viewAll,
+                    label: chrome.viewAll,
                     count: discovery.offers.length,
                   })}
                 </button>
@@ -268,7 +270,7 @@ export function PromotionOfferHub({
         <SideSheet open onClose={() => setDetails(null)} labelledBy={detailsTitleId} bottomOnPhones>
           <Details
             offer={details}
-            chrome={discovery.chrome}
+            chrome={chrome}
             titleId={detailsTitleId}
             onClose={() => setDetails(null)}
           />
@@ -717,8 +719,7 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
     <>
       {offer.image?.url ? (
         <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={offer.image.url} alt={offer.image.alt ?? ""} className="absolute inset-0 size-full object-cover" loading="lazy" />
+          <SizedImage width={640} sizes="(max-width: 767px) 100vw, 50vw" src={offer.image.url} alt={offer.image.alt ?? ""} className="absolute inset-0 size-full object-cover" loading="lazy" />
           <span className="absolute inset-0 bg-[linear-gradient(to_top,rgb(24_20_17/0.78),rgb(24_20_17/0.25)_55%,transparent)]" aria-hidden="true" />
         </>
       ) : (

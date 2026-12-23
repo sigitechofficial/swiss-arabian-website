@@ -45,6 +45,7 @@ import {
 } from "./BundleCelebration";
 import {
   cartRec,
+  cartRecMedia,
   cartRecAdd,
   cartRecCopy,
   cartRecName,
@@ -88,6 +89,7 @@ import {
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
 import { LineOfferTags } from "@/features/promotions/components/LineOfferTags";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function CartSideSheet() {
   const copy = useShopCopy();
@@ -311,8 +313,7 @@ export function CartSideSheet() {
                     >
                       <div className={drawerLineImg}>
                         {line.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={line.imageUrl} alt="" />
+                          <SizedImage width={76} src={line.imageUrl} alt="" />
                         ) : null}
                       </div>
                       <div className={drawerLineBody}>
@@ -379,7 +380,7 @@ export function CartSideSheet() {
                   );
                 })}
             {lines.length > 0 ? (
-              <GiftWithPurchase currency={currency} surface="drawer" />
+              <GiftWithPurchase currency={currency} surface="drawer" chooser={false} />
             ) : null}
           </div>
 
@@ -398,8 +399,9 @@ export function CartSideSheet() {
                       data-rec-index={recIndex}
                     >
                       {product.imageUrl ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={product.imageUrl} alt="" />
+                        <span className={cartRecMedia}>
+                          <SizedImage width={92} src={product.imageUrl} alt="" />
+                        </span>
                       ) : (
                         <span className={cartRecPh} aria-hidden="true" />
                       )}

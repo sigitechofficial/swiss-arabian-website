@@ -171,10 +171,7 @@ describe("gift with purchase", () => {
     expect(
       screen.getByRole("heading", { name: "ROSE 01" }),
     ).toBeInTheDocument();
-    expect(document.querySelector("article img")).toHaveAttribute(
-      "src",
-      "/rose.png",
-    );
+    expect(document.querySelector("article img")?.getAttribute("src")).toContain("url=%2Frose.png");
     expect(screen.getByText(`${aed("17.00")}`)).toBeInTheDocument();
     expect(screen.getByText("Free")).toBeInTheDocument();
     expect(screen.queryByText(sourceSku)).not.toBeInTheDocument();
@@ -214,7 +211,7 @@ describe("gift with purchase", () => {
     expect(screen.getByText("Choose your free gift")).toBeInTheDocument();
     // The collection pages' card: photo, name and what it costs the shopper; never the product code.
     const card = screen.getByText("Rose Sample").closest("li")!;
-    expect(card.querySelector("img")).toHaveAttribute("src", "/rose.jpg");
+    expect(card.querySelector("img")?.getAttribute("src")).toContain("url=%2Frose.jpg");
     expect(card).toHaveTextContent("Free");
     expect(screen.queryByText("SAMPLE-A")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Select", description: "Rose Sample" }));
@@ -222,6 +219,53 @@ describe("gift with purchase", () => {
       sku: "SAMPLE-A",
       promotionCode: "GWP-CHOICE",
     });
+  });
+
+  it("leaves its waiting box out where the bag's offer rail asks for the gift (owner 2026-12-19)", () => {
+    const promo = snapshot({
+      gifts: [
+        {
+          type: "CUSTOMER_CHOICE",
+          promotionCode: "GWP-CHOICE",
+          status: null,
+          message: null,
+          giftItems: [],
+          choices: [{ sku: "SAMPLE-A", quantity: 1, name: "Rose Sample", imageUrl: "/rose.jpg" }],
+        },
+      ],
+    });
+    useCartStore.setState({ promotions: promo, cartId: "cart-1" });
+    const { container } = render(<GiftWithPurchase currency="AED" snapshot={promo} chooser={false} />);
+    expect(screen.queryByText("A free gift is waiting")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Choose your free gift" })).not.toBeInTheDocument();
+    expect(container.textContent).toBe("");
+  });
+
+  // Owner 2026-12-20 (SA dev checkout): a gift to choose drew the old cream box with a filled pill; every
+  // surface now asks in the offer rail's gift row (circled icon, GIFT, "Choose your free gift").
+  it("asks for a gift to choose in the gift row, never the old box", async () => {
+    const promo = snapshot({
+      gifts: [
+        {
+          type: "CUSTOMER_CHOICE",
+          promotionCode: "GWP-CHOICE",
+          status: null,
+          message: null,
+          giftItems: [],
+          choices: [{ sku: "SAMPLE-A", quantity: 1, name: "Rose Sample", imageUrl: "/rose.jpg" }],
+        },
+      ],
+    });
+    useCartStore.setState({ promotions: promo, cartId: "cart-1" });
+    const { container } = render(<GiftWithPurchase currency="AED" snapshot={promo} surface="drawer" />);
+    const row = container.querySelector("[data-gift-goal]")!;
+    expect(row).not.toBeNull();
+    expect(row.querySelector(".rounded-full[aria-hidden=true]")).not.toBeNull();
+    expect(row.textContent).toContain("A free gift is waiting");
+    const choose = screen.getByRole("button", { name: "Choose your free gift" });
+    expect(choose.className).not.toMatch(/bg-\[#8c4435\]/);
+    await userEvent.click(choose);
+    expect(useGiftChoiceStore.getState().openCode).toBe("GWP-CHOICE");
   });
 
   it("prices the gift at zero and leaves discount totals unchanged", () => {
@@ -327,6 +371,12 @@ describe("gift with purchase", () => {
       expect(screen.queryByRole("link", { name: "Change gift" })).toBeNull();
     });
 
+    // UAE-G1179: the bag's one "Change gift" is on the gift's own row (the offer line above only names it).
+    it.each(["drawer", "page"] as const)("%s: the chosen gift's row has the bag's Change gift", (surface) => {
+      render(<GiftWithPurchase currency="AED" snapshot={chosen([choice])} surface={surface} chooser={false} />);
+      expect(screen.getAllByRole("button", { name: "Change gift" })).toHaveLength(1);
+    });
+
     it("opens the gift choices on the bag, once", () => {
       window.history.replaceState(null, "", "/cart#change-gift");
       useCartStore.setState({ promotions: chosen([choice]), cartId: "cart-1" });
@@ -418,6 +468,7 @@ describe("gift with purchase", () => {
   it("shows a stored gift on a historical order without changing the discount", () => {
     render(
       <HistoricalGiftNote
+        currency="AED"
         className="note"
         snapshot={{
           v: 1,
@@ -434,6 +485,34 @@ describe("gift with purchase", () => {
       />,
     );
     expect(screen.getByText("Free gift included")).toBeInTheDocument();
+  });
+
+  // QA 18 Dec: a "choose your gift" offer the shopper skipped gave no gift, yet the order page said
+  // "Free gift included". The order's own lines decide.
+  it("says a gift is included only when a gift line is on the order", () => {
+    const offered = {
+      v: 1,
+      applied: [
+        {
+          code: "GWP_CHOICE",
+          type: "GIFT_WITH_PURCHASE",
+          giftSelectionMode: "CUSTOMER_CHOICE",
+          giftItems: [],
+          giftOptions: [{ sku: "ZAHRA", quantity: 1 }, { sku: "OUD", quantity: 1 }],
+        },
+      ],
+    };
+    const { rerender } = render(
+      <HistoricalGiftNote currency="AED" className="note" snapshot={offered} lines={[{ isGift: false }]} />,
+    );
+    expect(screen.queryByText("Free gift included")).not.toBeInTheDocument();
+    // A gift line on the order (and an older answer without isGift that names the given gift).
+    rerender(
+      <HistoricalGiftNote currency="AED" className="note" snapshot={offered} lines={[{ isGift: false }, { isGift: true }]} />,
+    );
+    expect(screen.getByText("Free gift included")).toBeInTheDocument();
+    rerender(<HistoricalGiftNote currency="AED" className="note" snapshot={offered} lines={[{}]} />);
+    expect(screen.queryByText("Free gift included")).not.toBeInTheDocument();
   });
 
   // Tester 2026-12-12: an earned gift that is out of stock vanished with no word. The quote

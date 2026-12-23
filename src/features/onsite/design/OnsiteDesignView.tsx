@@ -38,6 +38,7 @@ import {
   type ResolvedBlock,
   type ResolvedDesign,
 } from "./onsiteDesign";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type OnsiteDesignEditing = {
   selectedId: string | null;
@@ -715,8 +716,10 @@ function BlockView({
     case "image": {
       if (!block.src) return editing ? <ImagePlaceholder height={block.height} radius={block.radius} /> : null;
       const image = (
-        // eslint-disable-next-line @next/next/no-img-element -- admin-provided URL, shown as is
-        <img
+        // Admin-provided URL: optimised where the host allows it, else shown as sent (UAE-G1173).
+        <SizedImage
+          width={640}
+          sizes="(max-width: 767px) 100vw, 640px"
           src={block.src}
           alt={block.alt}
           style={{
@@ -1041,8 +1044,10 @@ export function OnsiteDesignView({
         <ImagePlaceholder height={split ? "auto" : mediaHeight} width={split ? `${media.size}%` : undefined} />
       ) : null
     ) : media && media.position !== "background" ? (
-      // eslint-disable-next-line @next/next/no-img-element -- admin-provided URL, shown as is
-      <img
+      // Admin-provided URL: optimised where the host allows it, else shown as sent (UAE-G1173).
+      <SizedImage
+        width={640}
+        sizes="(max-width: 767px) 100vw, 640px"
         src={media.src}
         alt=""
         style={{

@@ -19,6 +19,7 @@ import type { StorefrontCustomerAddressView } from "@/features/account/types/cus
 import { matchCountryRegion, regionSetFor } from "@/features/account/utils/addressRegions";
 import { useRegionSet } from "@/features/account/hooks/useRegionSet";
 import { CheckoutDelivery } from "@/features/checkout/components/checkout/CheckoutDelivery";
+import { CheckoutContact } from "@/features/checkout/components/checkout/CheckoutContact";
 import { CheckoutShippingMethod } from "@/features/checkout/components/checkout/CheckoutShippingMethod";
 import type { AddressFields } from "@/features/checkout/utils/addressSnapshot";
 import { formatMoney } from "@/lib/format/money";
@@ -88,6 +89,7 @@ import {
   registerSubscription,
   type SubscriptionCheckoutView,
 } from "../api/subscription.api";
+import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
 import { subscriptionKeys } from "../api/subscription.keys";
 import { needsNoCardForm, publishableKeyOf, websiteCanCollectPayment } from "../utils/cardSetup";
 import { cardFailureNotice } from "../utils/cardFailure";
@@ -121,6 +123,8 @@ import {
 } from "./SubscriptionStates";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { SizedImage } from "@/components/ui/SizedImage";
+import { SubscriptionBoxMark } from "./SubscriptionBoxMark";
 
 const EMPTY_ADDRESS: AddressFields = {
   fullName: "",
@@ -758,9 +762,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   void registerAndPay();
                 }}
               >
+                <CheckoutContact email={email} onEmail={setEmail} />
                 <CheckoutDelivery
-                  email={email}
-                  onEmail={setEmail}
                   shipping={shipping}
                   bind={(field) => ({
                     value: shipping[field] ?? "",
@@ -815,7 +818,13 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                       <input type="radio" name="subscriptionPay" checked onChange={() => undefined} />
                       <span>
                         <span className={payOptTitle}>{t("subs.card.card")}</span>
-                        <span className={payOptNote}>{t(noCardForm ? "subs.checkout.noCardForm" : "subs.checkout.cardBrands")}</span>
+                        {/* UAE-G1230: the cards the market's card method takes, named by the backend's card
+                            catalogue; no fixed card list. */}
+                        {noCardForm ? (
+                          <span className={payOptNote}>{t("subs.checkout.noCardForm")}</span>
+                        ) : acceptedCardsLine(checkout, t("checkout.pay.cardSeparator")) ? (
+                          <span className={payOptNote}>{acceptedCardsLine(checkout, t("checkout.pay.cardSeparator"))}</span>
+                        ) : null}
                       </span>
                     </label>
                   </div>
@@ -922,9 +931,10 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 <article className={coline}>
                   <div className={colineMedia}>
                     {orderImage ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={orderImage} alt="" />
-                    ) : null}
+                      <SizedImage width={76} src={orderImage} alt="" />
+                    ) : (
+                      <SubscriptionBoxMark />
+                    )}
                     <b>1</b>
                   </div>
                   <div className={colineBody}>

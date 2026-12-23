@@ -1,5 +1,6 @@
 "use client";
 
+import { giftLineWorth } from "@/features/orders/utils/giftWorth";
 import { taxSummary } from "@/features/cart/utils/taxSummary";
 import type { ReactNode } from "react";
 import { orderProgressStepStates } from "@/features/orders/utils/orderStatus";
@@ -142,6 +143,7 @@ export function orderLines(
   return lines.map((line) => {
     const lineCurrency = line.currencyCode || currency;
     const prices = orderLinePrices(promotions, line, currency);
+    const giftWorth = giftLineWorth(line);
     const name = line.productName ?? line.sku;
     const qty = Number.parseInt(line.quantity, 10) || 1;
     const variant = showsDistinctSize(name, line.variantName) ? line.variantName : null;
@@ -163,7 +165,16 @@ export function orderLines(
           {money(Number(line.lineTotal), lineCurrency)}
         </s>
       ) : line.isGift ? (
-        t("account.odFree")
+        // A free gift: its normal price struck through above "Free".
+        <span className="flex flex-col items-end">
+          {giftWorth != null ? (
+            <s className="text-[13px] text-sapil-muted font-[400]">
+              <span className="sr-only">{t("bag.was")} </span>
+              {money(giftWorth, lineCurrency)}
+            </s>
+          ) : null}
+          {t("account.odFree")}
+        </span>
       ) : prices.sale != null ? (
         // As in the bag: the price before offers struck through above the price paid.
         <span className="flex flex-col items-end">

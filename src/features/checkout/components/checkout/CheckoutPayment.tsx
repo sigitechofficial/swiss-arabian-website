@@ -4,13 +4,14 @@ import {
   PaymentFormLoading,
   PaymentLoadingSpinner,
   PaymentOptionsLoading,
-  type PaymentFormLoadingKind,
 } from "../PaymentFormLoading";
-import { useCallback, useEffect, useState } from "react";
+import { useState } from "react";
 
 import { CheckoutNoOptions } from "./CheckoutNoOptions";
 import { useFailureToast } from "@/components/ui/Toaster";
 import {
+  cbox,
+  cboxHead,
   checkoutCta,
   checkoutError,
   checkoutLegal,
@@ -22,6 +23,7 @@ import {
   payOptTitle,
 } from "@/styles/checkoutChrome";
 import type { CheckoutStatus } from "../../hooks/useCheckout";
+import { optionsNotKnownYet } from "../../utils/optionsNotKnownYet";
 import type { PaymentMethodOption } from "../../types/checkout";
 import type { InlinePaymentSession } from "../../utils/startPayment";
 import { formatMoney } from "@/lib/format/money";
@@ -30,6 +32,8 @@ import { TabbyCheckoutCard } from "./TabbyCheckoutCard";
 import type { TabbyPrescore } from "../../hooks/useTabbyPrescore";
 import type { TabbyLang } from "../../utils/tabby";
 import { usePaymentOptions } from "../../hooks/usePaymentOptions";
+import { usePaymentFormWait } from "../../hooks/usePaymentFormWait";
+import type { CardFormIssue } from "../../utils/cardFormIssue";
 import type { PayMark } from "../../utils/paymentOptions";
 import { PaymentBadge } from "@/components/payments/PaymentBadge";
 import { TabbyLogo } from "@/components/payments/TabbyLogo";
@@ -56,12 +60,16 @@ type CheckoutPaymentProps = {
   /** Why Pay waits on the card form, said under Pay. */
   payWait?: "loading" | "failed" | null;
   ctaLabel: string;
+  /** The total is being worked out after a bag change: Pay says so with the busy ring, and waits. */
+  updating?: boolean;
   amountPayable?: number | null;
   /** The amount's currency; null when not known (the instalment cards then stay hidden). */
   currency: string | null;
   inlinePayment?: InlinePaymentSession | null;
   /** The card form could not be opened: show that and a way to try again (QA-2). */
   inlineFormFailed?: boolean;
+  /** Why it could not be opened (the words shown); null = no reason known. */
+  inlineFormIssue?: CardFormIssue | null;
   onRetryInlineForm?: () => void;
   onPayNow?: () => void;
   shopperEmail?: string;
@@ -81,6 +89,7 @@ export function CheckoutPayment({
   selectedId,
   status,
   submitting,
+  updating = false,
   errorMsg,
   onRetry,
   onSelect,
@@ -91,6 +100,7 @@ export function CheckoutPayment({
   currency,
   inlinePayment = null,
   inlineFormFailed = false,
+  inlineFormIssue = null,
   onRetryInlineForm,
   onPayNow = () => undefined,
   shopperEmail,
@@ -103,7 +113,6 @@ export function CheckoutPayment({
   const t = useShopCopy();
   // U115: a failed action is also a toast (the line on the page stays).
   useFailureToast(errorMsg, { inline: true });
-  const formWait = usePaymentFormWait();
   const { covered, groups, activeKey, activeRow, selectedOpensHere, formReady, hideSubmit, pick, payNow } =
     usePaymentOptions({
       methods,
@@ -117,12 +126,29 @@ export function CheckoutPayment({
       tabbyLang,
       tamaraPrecheck,
     });
+  // The chosen option's form, timed while it has not come (one shared rule, both brands).
+  const [waitRound, setWaitRound] = useState(0);
+  const formOverLimit = usePaymentFormWait(
+    activeRow?.surface && !(formReady(activeRow) && inlinePayment) ? `${activeRow.key}|${waitRound}` : null,
+  );
+  // The chosen option says itself that its form did not load (the alert in its row): the Pay button
+  // then points at that alert instead of saying it a second time under the button (owner, 2026-12-22).
+  const rowIssueShown = Boolean(
+    activeRow?.surface &&
+      !(formReady(activeRow) && inlinePayment) &&
+      ((inlineFormFailed && !inlinePayment) || formOverLimit),
+  );
+  const payNote = payWait === "failed" && rowIssueShown ? null : payWait;
   // Widget key: the method's own (backend `metadata.tamara.publicKey`), else the address's promo key.
   const tamaraSiteKey = useSiteIntegrations().paymentPromos.tamara?.publicKey ?? "";
 
   // While the order is placed the button keeps this label with a moving sweep; "Placing order" is
   // for screen readers (QA-72).
-  const payLabel = activeRow?.surface === "apple_pay"
+  const payBusy = submitting || updating;
+  const payBusyStatus = submitting ? t("checkout.cta.placing") : t("checkout.summary.updatingTotal");
+  const payLabel = updating && !submitting
+    ? t("checkout.summary.updatingTotal")
+    : activeRow?.surface === "apple_pay"
       ? t("checkout.pay.withWallet", { wallet: "Apple Pay" })
       : activeRow?.surface === "google_pay"
         ? t("checkout.pay.withWallet", { wallet: "Google Pay" })
@@ -132,13 +158,14 @@ export function CheckoutPayment({
 
   return (
     <>
-      <div className="flex flex-col gap-3">
-        <div>
-          <h2 className="m-0 font-[family-name:var(--font-display)] text-label font-medium tracking-[0.02em] text-[var(--ink,#241f1b)] uppercase">
-            {t("checkout.state.payment")}
-          </h2>
-          <p className="mt-1 mb-0 text-label text-[var(--ink-2,#5b5148)]">{t("checkout.pay.secure")}</p>
-        </div>
+      {/* The same section shell as every other checkout step (owner, 2026-12-22: "why the payment card
+          layout is different, the other cards don't have a background"). */}
+      <section className={cbox}>
+        <header className={`${cboxHead} flex-wrap gap-y-1`}>
+          <h2>{t("checkout.state.payment")}</h2>
+          <p className="m-0 text-label text-[var(--ink-2,#5b5148)]">{t("checkout.pay.secure")}</p>
+        </header>
+        <div className="flex flex-col gap-3">
         {covered ? (
           <p className={payMockNote}>{t("checkout.pay.covered")}</p>
         ) : (
@@ -150,12 +177,12 @@ export function CheckoutPayment({
                   {group.title ? (
                     <h3 className="m-0 mb-2 text-body font-semibold text-[var(--ink,#241f1b)]">{group.title}</h3>
                   ) : null}
-                  <div className="overflow-hidden rounded-xl border border-[#d3d8df] bg-white">
+                  <div className="overflow-hidden rounded-xl border border-[var(--line,#d9ccb4)] bg-white">
                     {group.rows.map((row) => {
                       const on = row.key === activeKey;
                       const dropReady = formReady(row);
                       return (
-                        <div key={row.key} className={`border-t border-[#d3d8df] first:border-t-0 ${row.disabled ? "opacity-55" : ""}`}>
+                        <div key={row.key} className={`border-t border-[var(--line,#d9ccb4)] first:border-t-0 ${row.disabled ? "opacity-55" : ""}`}>
                           <label className={`flex min-h-14 items-center gap-3 px-4 py-3.5 ${row.disabled ? "cursor-not-allowed" : "cursor-pointer"}`}>
                             <input
                               type="radio"
@@ -190,16 +217,22 @@ export function CheckoutPayment({
                                   phone={shopperPhone}
                                   country={countryCode}
                                 />
-                              ) : (inlineFormFailed && !inlinePayment) || formWait.overLimit(row.key) ? (
-                                <div className="flex flex-col items-start gap-2" role="alert">
-                                  <p className={payMockNote}>{t("checkout.pay.cardFormFailed")}</p>
+                              ) : (inlineFormFailed && !inlinePayment) || formOverLimit ? (
+                                <div className="flex flex-col items-start gap-2" role="alert" id="pay-form-issue">
+                                  <p className={payMockNote}>
+                                    {t(
+                                      inlineFormIssue?.kind === "unavailable"
+                                        ? "checkout.pay.cardUnavailable"
+                                        : "checkout.pay.cardFormFailed",
+                                    )}
+                                  </p>
                                   <button
                                     type="button"
                                     className="text-label underline underline-offset-4"
                                     // Ask for the form again, and send the choice again: the wait
                                     // can be for the server to take the chosen method (QA-55).
                                     onClick={() => {
-                                      formWait.restart();
+                                      setWaitRound((value) => value + 1);
                                       onRetryInlineForm?.();
                                       if (row.zoneId) void onSelect(row.zoneId);
                                     }}
@@ -208,11 +241,9 @@ export function CheckoutPayment({
                                   </button>
                                 </div>
                               ) : (
-                                <FormWaitNote
-                                  wait={formWait}
-                                  rowKey={row.key}
+                                <PaymentFormLoading
                                   kind={row.surface}
-                                  text={
+                                  label={
                                     row.surface === "apple_pay" || row.surface === "google_pay"
                                       ? t("checkout.pay.loadingWallet", { wallet: row.title })
                                       : t("checkout.pay.loadingCardForm")
@@ -249,36 +280,43 @@ export function CheckoutPayment({
               ))}
             </div>
             {!methods.length ? (
-              status === "loading" ? (
+              optionsNotKnownYet(status) ? (
                 <PaymentOptionsLoading label={t("checkout.pay.loadingOptions")} />
               ) : (
                 <CheckoutNoOptions message={t("checkout.pay.noOptions")} />
               )
             ) : null}
-            {selectedOpensHere ? (
-              <button
-                type="button"
-                className={checkoutCta}
-                disabled={!canSubmit || submitting}
-                aria-describedby={payWait ? "pay-wait-note" : undefined}
-                {...busyButtonProps(submitting)}
-                onClick={payNow}
-              >
-                <BusyLabel fill busy={submitting} status={t("checkout.cta.placing")}>
-                  <span>{payLabel}</span>
-                </BusyLabel>
-              </button>
-            ) : null}
-            {selectedOpensHere && payWait ? (
-              // A greyed Pay says why (tester 2026-12-12).
-              <p id="pay-wait-note" className={`${payMockNote} m-0 mt-2 flex items-center justify-center gap-2 text-center`}>
-                {payWait === "loading" ? <PaymentLoadingSpinner /> : null}
-                <span>{t(payWait === "failed" ? "checkout.pay.cardFormDidNotLoad" : "checkout.pay.waitingForCardForm")}</span>
-              </p>
-            ) : null}
           </>
         )}
-      </div>
+        </div>
+      </section>
+
+      {/* Pay sits with "Place order", under the section, for every option. */}
+      {covered ? null : (
+        <>
+          {selectedOpensHere ? (
+            <button
+              type="button"
+              className={checkoutCta}
+              disabled={!canSubmit || payBusy}
+              aria-describedby={payNote ? "pay-wait-note" : rowIssueShown ? "pay-form-issue" : undefined}
+              {...busyButtonProps(payBusy)}
+              onClick={payNow}
+            >
+              <BusyLabel fill busy={payBusy} status={payBusyStatus}>
+                <span>{payLabel}</span>
+              </BusyLabel>
+            </button>
+          ) : null}
+          {selectedOpensHere && payNote ? (
+            // A greyed Pay says why (tester 2026-12-12).
+            <p id="pay-wait-note" className={`${payMockNote} m-0 mt-2 flex items-center justify-center gap-2 text-center`}>
+              {payNote === "loading" ? <PaymentLoadingSpinner /> : null}
+              <span>{t(payNote === "failed" ? "checkout.pay.cardFormDidNotLoad" : "checkout.pay.waitingForCardForm")}</span>
+            </p>
+          ) : null}
+        </>
+      )}
 
       {errorMsg ? (
         <p className={checkoutError} role="alert">
@@ -300,9 +338,9 @@ export function CheckoutPayment({
         id="place-order"
         disabled={!canSubmit}
         hidden={hideSubmit}
-        {...busyButtonProps(submitting)}
+        {...busyButtonProps(payBusy)}
       >
-        <BusyLabel fill busy={submitting} status={t("checkout.cta.placing")}>
+        <BusyLabel fill busy={payBusy} status={payBusyStatus}>
           {/* No arrow on the checkout button (owner, 2026-12-11; QA-131: "Continue to payment" kept it). */}
           <span>{ctaLabel}</span>
         </BusyLabel>
@@ -387,47 +425,4 @@ function BrandMarks({ marks }: { marks: PayMark[] }) {
   );
 }
 
-/** How long a chosen way to pay may take to show its form before the shopper is offered a retry. */
-export const PAYMENT_FORM_WAIT_LIMIT_MS = 12000;
-
-/**
- * Times the wait for a chosen option's card or wallet form. A form that never came (the server not
- * taking the choice, a provider that never answered) showed "Loading…" for good (QA-55).
- */
-function usePaymentFormWait() {
-  const [late, setLate] = useState<string | null>(null);
-  const [round, setRound] = useState(0);
-  const markLate = useCallback((rowKey: string, at: number) => setLate(`${rowKey}|${at}`), []);
-  const restart = useCallback(() => {
-    setLate(null);
-    setRound((value) => value + 1);
-  }, []);
-  return {
-    overLimit: (rowKey: string) => late === `${rowKey}|${round}`,
-    restart,
-    markLate,
-    round,
-  };
-}
-
-/** The "Loading…" line while a form is on its way; past the limit the panel offers a retry. */
-function FormWaitNote({
-  wait,
-  rowKey,
-  kind,
-  text,
-}: {
-  wait: ReturnType<typeof usePaymentFormWait>;
-  rowKey: string;
-  /** What is coming: the card form, or the wallet's button (C120: its shape shows meanwhile). */
-  kind: PaymentFormLoadingKind;
-  text: string;
-}) {
-  const { markLate, round } = wait;
-  useEffect(() => {
-    const timer = window.setTimeout(() => markLate(rowKey, round), PAYMENT_FORM_WAIT_LIMIT_MS);
-    return () => window.clearTimeout(timer);
-  }, [markLate, rowKey, round]);
-  return <PaymentFormLoading kind={kind} label={text} />;
-}
 

@@ -1,3 +1,4 @@
+import { ApiClientError } from "@/lib/api/apiError";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -72,15 +73,14 @@ describe("useProductCompanions", () => {
     copy: {},
   };
 
-  it("pre-selects the product, prices the selection, and adds it to the bag", async () => {
+  it("pre-selects the bundle, prices the selection, and adds it to the bag", async () => {
     api.fetchProductCompanions.mockResolvedValue(companions);
     api.previewProductCompanions.mockResolvedValue({ beforeSavings: "100", promotionSaving: "10", yourTotal: "90", message: null, readyToAdd: true });
     api.addCartItems.mockResolvedValue({ id: "cart-1" });
     const setCartFromApi = vi.fn();
     useCartStore.setState({ setCartFromApi } as never);
     const { result } = renderHook(() => useProductCompanions({ productId: "p1", marketCode: "AE" }), { wrapper });
-    await waitFor(() => expect(result.current.selected).toEqual(["CUR"]));
-    act(() => result.current.toggle("B1"));
+    await waitFor(() => expect(result.current.selected).toEqual(["CUR", "B1"]));
     act(() => result.current.toggle("OUT")); // out of stock: not selectable
     expect(result.current.selected).toEqual(["CUR", "B1"]);
     await waitFor(() => expect(result.current.ready).toBe(true));
@@ -88,6 +88,16 @@ describe("useProductCompanions", () => {
     act(() => result.current.addSelected());
     await waitFor(() => expect(useUiStore.getState().cartOpen).toBe(true));
     expect(api.addCartItems).toHaveBeenCalledWith([{ sku: "CUR", quantity: 1 }, { sku: "B1", quantity: 1 }], "cart-1");
+  });
+
+  // Owner (Sapil 2026-12-18, Swiss Arabian 2026-12-22): the whole bundle starts ticked, not the product alone.
+  it("ticks the product and every in-stock bottle of the first group, and lets the shopper untick", async () => {
+    api.fetchProductCompanions.mockResolvedValue(companions);
+    api.previewProductCompanions.mockResolvedValue({ beforeSavings: "100", promotionSaving: "10", yourTotal: "90", message: null, readyToAdd: true });
+    const { result } = renderHook(() => useProductCompanions({ productId: "p-bundle", marketCode: "AE" }), { wrapper });
+    await waitFor(() => expect(result.current.selected).toEqual(["CUR", "B1"]));
+    act(() => result.current.toggle("B1"));
+    expect(result.current.selected).toEqual(["CUR"]);
   });
 
   it("asks for the collection the shopper is browsing, so it matches the page (UAE-G183)", async () => {
@@ -173,6 +183,10 @@ describe("usePromotionQuickAdd", () => {
     await waitFor(() => expect(result.current.busy).toBeNull());
     expect(api.toast).toHaveBeenCalledWith(expect.stringMatching(/couldn.t add/i), "error");
     expect(api.trackPromotion).not.toHaveBeenCalledWith("promotion_recommendation_added", expect.anything());
+    // The server said why: the shopper reads that, not "try again" (owner, Azure dev 2026-12-23).
+    api.addCartItem.mockRejectedValue(new ApiClientError(409, { code: "BAG_AWAITING_PAYMENT", message: "Open checkout to see it." }));
+    act(() => result.current.add({ sku: "Q1" } as never));
+    await waitFor(() => expect(api.toast).toHaveBeenLastCalledWith("Open checkout to see it.", "error"));
   });
 
   it("shows nothing without a heading", () => {

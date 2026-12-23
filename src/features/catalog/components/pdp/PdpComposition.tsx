@@ -32,7 +32,11 @@ import {
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import type { ProductDetailContent } from "../../constants/productDetailContent";
 import type { PdpNoteRow, StorefrontPdpMetafields } from "../../types/pdpMetafields";
+import type { StorefrontMetafield } from "../../types/storefrontMetafields";
 import { noteNames } from "../../utils/pdpMetafields";
+import { ProductMoreDetails } from "../moreDetails/ProductMoreDetails";
+import { SHOP_MORE_DETAILS_CLASSES } from "../moreDetails/ShopMoreDetails";
+import { useShopMoreDetailsWords } from "../moreDetails/useShopMoreDetailsWords";
 
 /**
  * The fragrance pyramid tiers, worded per language. No longevity bars (the owner, 2026-12-16): the
@@ -49,6 +53,7 @@ const TABS = [
   { id: "story", label: "pdp.composition.tab.story" },
   { id: "notes", label: "pdp.composition.tab.notes" },
   { id: "details", label: "pdp.composition.tab.details" },
+  { id: "more", label: "moreDetails.title" },
   { id: "wear", label: "pdp.composition.tab.wear" },
   { id: "ship", label: "pdp.composition.tab.ship" },
   { id: "auth", label: "pdp.composition.tab.auth" },
@@ -69,6 +74,8 @@ type PdpCompositionProps = {
   showNotes: boolean;
   shippingCopy: string;
   resetKey: string;
+  /** Website-visible fields without a layout of their own (`moreDetailsFields`): the "More details" tab. */
+  moreDetails?: readonly StorefrontMetafield[];
 };
 
 /** The product's own SKU; none when the store has none (never made up, UAE-G219). */
@@ -117,8 +124,11 @@ export function PdpComposition({
   showNotes,
   shippingCopy,
   resetKey,
+  moreDetails = [],
 }: PdpCompositionProps) {
   const t = useShopCopy();
+  const moreDetailsWords = useShopMoreDetailsWords();
+  const hasMoreDetails = moreDetails.length > 0;
   const code = productCode(product);
 
   // Details lists only the product's own facts (no house-wide "Origin", UAE-G363): empty without them.
@@ -139,9 +149,10 @@ export function PdpComposition({
       if (tab.id === "ship") return Boolean(shippingCopy);
       if (tab.id === "auth") return Boolean(content.authenticity?.trim());
       if (tab.id === "details") return hasDetails;
+      if (tab.id === "more") return hasMoreDetails;
       return true;
     });
-  }, [content.story, content.wear, content.authenticity, showNotes, shippingCopy, hasDetails]);
+  }, [content.story, content.wear, content.authenticity, showNotes, shippingCopy, hasDetails, hasMoreDetails]);
 
   // Tabs on desktop (one panel stays open) and an accordion below 767px, where every item starts
   // closed. The default is the same at every width, so the server's HTML is the page the shopper
@@ -265,6 +276,9 @@ export function PdpComposition({
                     </div>
                   ) : null}
                 </dl>
+              ) : null}
+              {tab.id === "more" ? (
+                <ProductMoreDetails fields={moreDetails} words={moreDetailsWords} classes={SHOP_MORE_DETAILS_CLASSES} />
               ) : null}
               {tab.id === "wear" ? <p>{content.wear}</p> : null}
               {tab.id === "ship" && content.shipping ? <p>{content.shipping}</p> : null}

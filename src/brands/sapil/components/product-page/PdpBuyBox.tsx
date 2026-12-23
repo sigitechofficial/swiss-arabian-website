@@ -1,5 +1,6 @@
 "use client";
 
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useState, type Ref } from "react";
 import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
@@ -7,12 +8,15 @@ import type { DisplayPrice } from "@/features/catalog/utils/displayPrice";
 import { useProductPurchase } from "@/features/catalog/hooks/useProductPurchase";
 import type { ProductCollectionRef } from "@/features/catalog/types/product";
 import type { StorefrontPdpMetafields } from "@/features/catalog/types/pdpMetafields";
+import type { StorefrontMetafield } from "@/features/catalog/types/storefrontMetafields";
+import { MoreDetailsRows } from "@/features/catalog/components/moreDetails/ProductMoreDetails";
 import type { StorefrontReviewSummary } from "@/features/catalog/types/pdpReviews";
 import type { StorefrontShippingPromise } from "@/features/catalog/types/pdpShipping";
 import type { MarketDelivery } from "@/features/markets/utils/marketMerchSettings";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import type { CartLine } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
+import { useReviewsCopy } from "@/features/catalog/i18n/reviewsCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { QuantityStepper, Stars } from "../../ui";
 import { buttonClass } from "../../ui/Button";
@@ -23,6 +27,7 @@ import { SapilWishlistButton } from "../product/SapilWishlistButton";
 import { deliveryPerks } from "./deliveryPerks";
 import { BagIcon, DeliveryPerksList } from "./DeliveryPerksList";
 import { cutoffParts, useMinutesToCutoff } from "@/features/catalog/hooks/useOrderCutoff";
+import { SAPIL_MORE_DETAILS_CLASSES, useSapilMoreDetailsWords } from "./moreDetails";
 import { noteRows, noteTone } from "./notes";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOffers } from "./PdpOffers";
@@ -51,6 +56,7 @@ export function PdpBuyBox({
   addRowRef,
   concentration,
   share = null,
+  moreDetails = [],
 }: {
   product: CatalogProduct;
   /** "edp" / "extrait" as the API sends it (none: no kind shown) */
@@ -72,8 +78,12 @@ export function PdpBuyBox({
   addRowRef?: Ref<HTMLDivElement>;
   /** Canonical product address and share image; no share row without it. */
   share?: { url: string; image?: string | null } | null;
+  /** Website-visible fields without a layout of their own: more rows of the details card. */
+  moreDetails?: readonly StorefrontMetafield[];
 }) {
   const t = useSapilCopy();
+  const moreDetailsWords = useSapilMoreDetailsWords();
+  const reviewsCopy = useReviewsCopy();
   const purchase = useProductPurchase(product, cartLine);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
   const [status, setStatus] = useState("");
@@ -123,7 +133,7 @@ export function PdpBuyBox({
       </h1>
       {showReviewRating && reviewSummary ? (
         <div className="flex items-center gap-[10px] text-[15px]">
-          <Stars rating={reviewSummary.averageRating} size={18} />
+          <Stars rating={reviewSummary.averageRating} label={reviewsCopy.rated(reviewSummary.averageRating)} size={18} />
           <b>{reviewSummary.averageRating.toFixed(1)}</b>
           <a href="#reviews" className="underline underline-offset-[3px]">
             {t("product.reviewsCount", { count: reviewSummary.reviewCount })}
@@ -132,19 +142,22 @@ export function PdpBuyBox({
       ) : null}
       <div className="flex items-center flex-wrap gap-[14px] mt-[16px] mb-[14px]">
         {/* This shopper's price: list, markdown and automatic discount by the one rule (D56). */}
-        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums" data-display-price={displayPrice?.source}>
-          {displayPrice ? money(displayPrice.now) : t("product.unavailable")}
+        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums" data-display-price={displayPrice?.pending ? undefined : displayPrice?.source}>
+          {displayPrice?.pending ? (
+            <PendingPrice text={money(displayPrice.now)} />
+          ) : displayPrice ? (
+            money(displayPrice.now)
+          ) : (
+            t("product.unavailable")
+          )}
         </span>
-        {displayPrice?.was != null ? (
+        {displayPrice?.was != null && !displayPrice.pending ? (
           <s className="text-[20px] text-sapil-muted font-[500]">
             <span className="sr-only">{t("product.was")} </span>
             {money(displayPrice.was)}
           </s>
         ) : null}
       </div>
-      {/* The product's campaigns (bundles, free delivery, codes) right under the price, where the
-          saving is read with it (QA-78 on Swiss Arabian; it sat under Add to bag). */}
-      <PdpOffers product={product} quantity={purchase.displayQty} />
       {product.fewLeft && product.price != null && product.isSellable !== false ? (
         // The market's real stock at or under its own number (UAE-G103): a fact, never a timer.
         <p data-few-left className="m-0 mb-[12px] text-[15px] font-[600] text-sapil-sale">
@@ -152,6 +165,11 @@ export function PdpBuyBox({
         </p>
       ) : null}
       {description ? <p className="text-[17px] leading-[1.6] text-sapil-ink-2 max-w-[56ch] whitespace-pre-line">{description}</p> : null}
+      {/* Tabby (instalments) right above the quantity and Add to bag (owner 2026-12-18; it sat under
+          them). Instalments split what the bag will charge, not the list price. */}
+      {displayPrice && !displayPrice.pending && displayPrice.now > 0 && !purchase.needsAlert ? (
+        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} money={money} />
+      ) : null}
 
       {!purchase.needsAlert ? (
         // The picker is how many Add to bag adds (owner, 2026-12-11), so it says so; the bag's own
@@ -211,13 +229,21 @@ export function PdpBuyBox({
             <button
               type="button"
               onClick={add}
+              // The bag already holds the most one order can have: off, and says so (owner, 2026-12-21).
+              disabled={purchase.room.full}
               className={cx(
                 buttonClass("bag"),
-                "flex-[1_1_200px] !h-[58px] !text-[17px] !rounded-[18px] gap-[10px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:shrink-0 max-900:!text-[15px]",
+                "flex-[1_1_200px] !h-[58px] !text-[17px] !rounded-[18px] gap-[10px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:shrink-0 max-900:!text-[15px] disabled:cursor-not-allowed disabled:opacity-55",
               )}
             >
               <BagIcon />
-              <span className="whitespace-nowrap">{t("product.addToBag")}</span>
+              <span className="whitespace-nowrap">
+                {purchase.room.full && purchase.room.limit != null
+                  ? purchase.room.limitedBy === "LINE_LIMIT"
+                    ? t("product.lineLimitInBag", { count: purchase.room.limit })
+                    : t("bag.stockLimit", { count: purchase.room.limit })
+                  : t("product.addToBag")}
+              </span>
             </button>
           </>
         )}
@@ -227,11 +253,9 @@ export function PdpBuyBox({
       <p role="status" className="text-[14px] text-sapil-ink-2 mt-[8px] empty:hidden">
         {status}
       </p>
+      {/* "Offers for you" right under Add to bag (owner 2026-12-18; it sat under the price). */}
+      <PdpOffers product={product} quantity={purchase.displayQty} />
 
-      {/* Instalments split what the bag will charge, not the list price. */}
-      {displayPrice && displayPrice.now > 0 && !purchase.needsAlert ? (
-        <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} money={money} />
-      ) : null}
 
       {rows.length ? (
         <>
@@ -269,7 +293,7 @@ export function PdpBuyBox({
         </>
       ) : null}
 
-      {size || collection || family ? (
+      {size || collection || family || moreDetails.length ? (
         <dl className="my-[20px] bg-sapil-white rounded-[24px] px-[20px] py-[4px] shadow-[0_1px_2px_rgba(60,45,30,.05)]">
           {[
             size ? { k: t("product.specSize"), v: size } : null,
@@ -295,6 +319,8 @@ export function PdpBuyBox({
                 <dd className="font-[600] text-[16px]">{r.v}</dd>
               </div>
             ))}
+          {/* Fields the admin adds (Settings → Metafields, website can read it), in the same rows. */}
+          <MoreDetailsRows fields={moreDetails} words={moreDetailsWords} classes={SAPIL_MORE_DETAILS_CLASSES} />
         </dl>
       ) : null}
 

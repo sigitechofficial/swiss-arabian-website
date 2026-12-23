@@ -110,7 +110,7 @@ export function HeroVideo({ heading, title, subtitle }: { heading: string | null
                 className={cx(
                   "relative aspect-[9/16] rounded-[26px] overflow-hidden bg-sapil-sand shadow-[0_30px_60px_-30px_rgba(120,70,110,.45)] max-900:snap-start",
                   i === 1 && "[transform:translateY(-18px)_scale(1.06)] z-[1] max-900:[transform:none]",
-                  !slide && "animate-pulse",
+                  !slide && "loading-shape",
                 )}
               >
                 {slide ? (

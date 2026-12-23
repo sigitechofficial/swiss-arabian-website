@@ -19,7 +19,7 @@ import { customerAccountKeys } from "@/features/account/api/customerAccount.keys
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import { boxRefunded, boxStillComing, boxStage, boxStageLabelKey, monthNameOf, monthsFromAgreement, TRACKER_DELIVERY_LABEL, TRACKER_PAYMENT_LABEL, withBoxLabels, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
+import { boxRefunded, boxStatus, boxSteps, boxStillComing, monthNameOf, monthsFromAgreement, TRACKER_PAYMENT_LABEL, withBoxLabels, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
 import { FragranceChoiceSheet } from "./FragranceChoiceSheet";
 import { FragrancePicksSheet } from "./FragrancePicksSheet";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
@@ -65,6 +65,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { formatMoney } from "@/lib/format/money";
+import { tileGround } from "@/styles/productCard";
 
 type Props = { id: string };
 
@@ -211,7 +212,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   // A refunded box says so, as its month does, not "Paid".
   const lockedLabels = boxRows
     .slice(0, lockedPositions)
-    .map((row) => t(boxRefunded(row) ? TRACKER_DELIVERY_LABEL.REFUNDED : TRACKER_PAYMENT_LABEL[row.payment]));
+    .map((row) => (boxRefunded(row) ? boxStatus(row, t)?.label : null) ?? t(TRACKER_PAYMENT_LABEL[row.payment]));
   // Picks for the months left: list positions after the locked ones, out of the months still to come.
   const ownPicks = Math.max(0, savedQueue.length - lockedPositions);
   // U137: the shipment card only while a box is on its way (ordered, not yet delivered); the plan
@@ -587,16 +588,8 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const paid = month.payment === "PAID" || month.delivery === "SHIPPED" || month.delivery === "DELIVERED";
-  const processing = month.payment === "PROCESSING" || month.delivery === "PROCESSING" || month.delivery === "ORDER_PENDING";
-  const shipped = month.delivery === "SHIPPED" || month.delivery === "DELIVERED";
-  const delivered = month.delivery === "DELIVERED";
-  const steps = [
-    { label: t("subs.step.paid"), on: paid },
-    { label: t("subs.step.processing"), on: processing || shipped },
-    { label: t("subs.step.shipped"), on: shipped },
-    { label: t("subs.step.delivered"), on: delivered },
-  ];
+  // The month's payment, then its order's own tracker steps in the order page's words (S2).
+  const steps = boxSteps(month).map((step) => ({ label: t(step.key), on: step.on }));
   const when = month.billingDate
     ? formatMarketDate(month.billingDate, locale === "en" ? "en-GB" : intlLocale(locale), timeZone, {
         month: "short",
@@ -606,26 +599,23 @@ function MonthHero({ month }: { month: SubscriptionMonthRow }) {
   return (
     <section className="flex flex-wrap gap-6 rounded-[20px] border border-[#E6DCCB] bg-white p-6">
       {/* The product photo sits on white (its own background), framed by a hairline, not a beige panel. */}
-      <div className="relative flex h-60 w-[220px] max-[599px]:w-full items-center justify-center overflow-hidden rounded-2xl border border-[#EFE6D8] bg-white">
+      <div className={`${tileGround} relative flex h-60 w-[220px] max-[599px]:w-full items-center justify-center overflow-hidden rounded-2xl border border-[#EFE6D8] bg-white`}>
         <span className="absolute top-3 start-3 rounded-full border border-[#E6DCCB] bg-white px-2.5 py-1 text-caption font-semibold tracking-[0.04em] text-[#2B1D17]">{month.label}</span>
         {month.imageUrl ? <MediaImage src={month.imageUrl} alt="" width={480} height={480} className="h-full w-full object-contain p-6" /> : <BottleMark large />}
       </div>
       {/* Text beside the photo when there is room, below it on phones (never squeezed beside it). */}
       <div className="@container flex min-w-0 flex-[1_1_260px] flex-col gap-3">
-        {/* The box's stage in the same words as its month in the list (J-UX3): being prepared is never "on its way". */}
+        {/* The box's status in its order's words, as in its month chip and on its order page (J-UX3, S1). */}
         <span className="text-xs font-medium uppercase tracking-[0.08em] text-[#6E5A50]">
-          {t(boxStageLabelKey(month, boxStage(month) ?? "PREPARING"))}
+          {boxStatus(month, t)?.label ?? t(TRACKER_PAYMENT_LABEL[month.payment])}
           {when ? ` · ${when}` : ""}
         </span>
         <h2 className="m-0 text-display-sm font-semibold">{month.fragrance ?? t("subs.detail.noFragrance")}</h2>
-        {/* U100: the steps below already say paid / processing / shipped / delivered; a chip is only
-            for what they can't (a failed or skipped payment, an order under review), plus the order number. */}
+        {/* U100: the label above says the order's status and the steps below its progress; a chip is
+            only for what they can't (a failed or skipped payment), plus the order number. */}
         <div className="flex flex-wrap gap-2">
           {EXCEPTION_PAYMENTS.has(month.payment) ? (
             <span className="rounded-full bg-[#FBE9E4] px-3 py-1 text-label font-medium text-[#8E2F1F]">{t(TRACKER_PAYMENT_LABEL[month.payment])}</span>
-          ) : null}
-          {month.delivery === "MANUAL_REVIEW" ? (
-            <span className="rounded-full bg-[#F6E7D4] px-3 py-1 text-label font-medium text-[#7A4B0B]">{t(TRACKER_DELIVERY_LABEL[month.delivery])}</span>
           ) : null}
           {month.orderNumber ? (
             <span className="rounded-full bg-[#F3EEE6] px-3 py-1 text-label font-medium text-[#5A463C]">

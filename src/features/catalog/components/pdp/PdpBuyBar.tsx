@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { fullLineMessage } from "@/features/cart/utils/lineLimit";
+import { fullLineMessage, lineFullNote } from "@/features/cart/utils/lineLimit";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
@@ -69,7 +69,8 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
   // This shopper's unit price (list, markdown, automatic discount: the one rule, D56).
   const unitPrice = useProductDisplayPrice(product);
   const { displayQty, needsAlert } = purchase;
-  const addPrice = unitPrice ? formatMoney(unitPrice.now * Math.max(1, Number(displayQty) || 1), unitPrice.currency) : null;
+  // Not known yet: the button names no price rather than one the bag may not charge.
+  const addPrice = unitPrice && !unitPrice.pending ? formatMoney(unitPrice.now * Math.max(1, Number(displayQty) || 1), unitPrice.currency) : null;
   const priceRow = addPrice && copy("addToBag").length + addPrice.length > LONG_ADD_LABEL ? PRICE_ROW.long : PRICE_ROW.short;
 
   useResetOnChange(product.slug, () => {
@@ -205,6 +206,9 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
             <button
               className={`${pdpAdd} @container`}
               type="button"
+              // The bag line already holds its limit: the button is off and says why, so a shopper
+              // is stopped here instead of by the bag's refusal after more taps (owner, 2026-12-21).
+              disabled={purchase.room.full}
               onClick={() => {
                 const result = purchase.add();
                 // Added: the bag's own message says so once the bag accepts it (and is read out),
@@ -213,11 +217,17 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                 setStatus(result.status === "full" ? fullLineMessage(result, copy) : "");
               }}
             >
+              {purchase.room.full ? (
+                <span className="whitespace-nowrap">{lineFullNote(purchase.room, copy)}</span>
+              ) : (
+                <>
               {/* Phones: "Add", as on the product cards; a screen reader still hears the whole name. */}
               <span className="whitespace-nowrap max-[767px]:sr-only">{copy("addToBag")}</span>
               <span className="hidden max-[767px]:inline" aria-hidden="true">
                 {copy("addToBagShort")}
               </span>
+                </>
+              )}
               {/* Phones: the price shows just above the bar, so the button stays on one line
                   ("ADD TO BAG · AED 495.00" wrapped onto two at 375 px). */}
               {/* What this tap adds: the unit price times the quantity chosen (Azure dev QA-11:
@@ -225,7 +235,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
               {/* One line when the button has room ("ADD TO BAG · ⃃390.00"); in a narrower button
                   (a container query on the button itself, not the screen) the price is its own,
                   smaller second line, never a "· price" broken across two (seen at 343 px). */}
-              {addPrice ? (
+              {addPrice && !purchase.room.full ? (
                 <span className={`whitespace-nowrap max-[767px]:hidden ${priceRow.price}`}>
                   <span className={priceRow.dot} aria-hidden="true">
                     {" · "}

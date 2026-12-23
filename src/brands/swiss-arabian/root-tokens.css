@@ -30,6 +30,8 @@
      (styles/productCard.ts). Set only here, so a brand without them keeps plain white tiles. */
   --tile-product: linear-gradient(180deg, #ffffff 0%, #f1e7d4 100%);
   --tile-trend: linear-gradient(180deg, #ffffff 0%, #ece0c9 100%);
+  /* Product photos (on white) are multiplied onto the tile (tileGround). */
+  --tile-blend: multiply;
   /* The product page's first section: the design's sand stage with a soft light behind the bottle
      (styles/pdpChrome.ts pdpHero), above it on phones and tablets, beside the details from 1024px. */
   --pdp-stage: radial-gradient(90% 45% at 50% 30%, #f1e6d1 0%, #eaddc6 48%, #e6d7bf 75%);

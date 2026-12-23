@@ -82,6 +82,20 @@ describe("usePaymobThreeDsModal", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("closes when the bank's step ends on another of our addresses with a refusal", async () => {
+    state.settleNever = true;
+    render(<Harness />);
+    act(() => state.capture?.("https://acs.example.test/3ds"));
+    const frame = screen.getByRole("dialog").querySelector("iframe")!;
+    const refusal = { data: { type: "sa-payment-return-failed" }, origin: "https://other-shop.example.test" };
+    // From anywhere but the bank's frame it is ignored.
+    act(() => void window.dispatchEvent(new MessageEvent("message", { ...refusal, source: window })));
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+    act(() => void window.dispatchEvent(new MessageEvent("message", { ...refusal, source: frame.contentWindow })));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByTestId("code").textContent).toBe("cancelled");
+  });
+
   it("keeps Swiss Arabian's sentences", () => {
     expect(paymobThreeDsErrorText("cancelled")).toBe("Payment was cancelled. You can try again with the same card.");
     expect(paymobThreeDsErrorText("unconfirmed")).toMatch(/^We couldn’t confirm your payment/);

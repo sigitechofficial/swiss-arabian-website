@@ -4,6 +4,7 @@ import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { itemPrice } from "../utils/itemPrice";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Plus } from "lucide-react";
 import { railHeading, useEmptyBagRecovery } from "../hooks/useEmptyBagRecovery";
 import {
@@ -13,10 +14,12 @@ import {
   cartRecsTitle,
   emptyBagAdd,
   emptyBagCard,
+  emptyBagMedia,
   emptyBagCardFit,
   emptyBagName,
   emptyBagPh,
 } from "@/styles/cartChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function EmptyBagRecovery({
   surface = "empty-cart",
@@ -26,6 +29,7 @@ export function EmptyBagRecovery({
   /** Bag drawer: size cards so two fit across instead of clipping the second. */
   fit?: boolean;
 }) {
+  const t = useShopCopy();
   // Suggestions, add and analytics: shared with every brand.
   const { groups, addLabel, busy, add, trackClick } = useEmptyBagRecovery(surface);
   const currency = useMarketCurrency();
@@ -45,8 +49,9 @@ export function EmptyBagRecovery({
                 role="listitem"
               >
                 {product.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={product.image} alt="" />
+                  <span className={emptyBagMedia}>
+                    <SizedImage width={92} src={product.image} alt="" />
+                  </span>
                 ) : (
                   <span className={emptyBagPh} aria-hidden="true" />
                 )}
@@ -72,7 +77,7 @@ export function EmptyBagRecovery({
                   type="button"
                   className={emptyBagAdd}
                   disabled={busy === product.sku}
-                  aria-label={`${addLabel} ${product.title}`}
+                  aria-label={addLabel ? `${addLabel} ${product.title}` : t("promo.addToBagNamed", { name: product.title })}
                   onClick={() => add(group, product)}
                 >
                   <Plus size={14} strokeWidth={1.6} />

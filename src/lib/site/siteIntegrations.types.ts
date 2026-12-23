@@ -33,6 +33,10 @@ export type SiteIntegrations = {
   };
   /** What the market's checkout accepts (VISA, APPLE_PAY, TABBY, CASH…); empty when not known. */
   paymentBadges: string[];
+  /** UAE-G1230: each badge's name (alt text) from the backend's catalogues; cash has none. */
+  paymentBadgeNames: Record<string, string>;
+  /** UAE-G1230: the same badges by kind; all empty when not known. */
+  paymentBadgeGroups: PaymentBadgeGroups;
   googleMaps: { browserKey: string; mapId: string | null } | null;
   /** Social sign-in on for the market: the website's client id per provider (ADR-005 phase G). */
   signIn: {
@@ -62,21 +66,44 @@ export type SiteIntegrations = {
    * nothing optional runs before a choice. Fail-safe: unknown = required.
    */
   consentRequired: boolean;
+  /**
+   * Pages that show a design other than Design 1 (admin Website → Page designs), for this address's
+   * market. A page not listed, or listed with a design this build does not carry, shows Design 1.
+   */
+  pageDesigns: Record<string, number>;
 };
 
 /** Everything off: no answer from the backend never means "use some default". */
+/** A market's payment badges by kind (the same codes as `paymentBadges`). */
+export type PaymentBadgeGroups = {
+  cards: string[];
+  wallets: string[];
+  payLater: string[];
+  cashOnDelivery: boolean;
+};
+
+export const NO_PAYMENT_BADGE_GROUPS: PaymentBadgeGroups = {
+  cards: [],
+  wallets: [],
+  payLater: [],
+  cashOnDelivery: false,
+};
+
 export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   marketCode: null,
   analytics: null,
   insiderTag: null,
   paymentPromos: { tabby: null, tamara: null },
   paymentBadges: [],
+  paymentBadgeNames: {},
+  paymentBadgeGroups: NO_PAYMENT_BADGE_GROUPS,
   googleMaps: null,
   signIn: { google: null, apple: null },
   accountVerification: false,
   onsiteMessages: false,
   firstPartyTracking: false,
   consentRequired: true,
+  pageDesigns: {},
 };
 
 /**

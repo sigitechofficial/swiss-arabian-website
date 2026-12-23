@@ -66,4 +66,21 @@ describe("withoutRepeatedTitle: a body does not repeat the page title shown abov
     expect(withoutRepeatedTitle(later, "Privacy Policy")).toBe(later);
     expect(withoutRepeatedTitle("<h2>Shipping &amp; Delivery</h2>", "Shipping & Delivery Policy")).toBe("<h2>Shipping &amp; Delivery</h2>");
   });
+
+  it("keeps alignment, the named tones and highlight, and nothing else of styles or classes (UAE-G1152)", () => {
+    const out = sanitizePageHtml(
+      '<p style="text-align: center; color: red">A</p>' +
+        '<h2 style="text-align:end">B</h2>' +
+        '<p style="text-align: expression(alert(1))">C</p>' +
+        '<p><span class="tone-accent evil">D</span> <span class="tone-muted">E</span> <span class="red">F</span> <mark>G</mark></p>',
+    );
+    expect(out).toContain('<p style="text-align:center">A</p>');
+    expect(out).toContain('<h2 style="text-align:end">B</h2>');
+    expect(out).toContain("<p>C</p>");
+    expect(out).toContain('<span class="tone-accent">D</span>');
+    expect(out).toContain('<span class="tone-muted">E</span>');
+    expect(out).toContain("<span>F</span>");
+    expect(out).toContain("<mark>G</mark>");
+    expect(out).not.toContain("color");
+  });
 });

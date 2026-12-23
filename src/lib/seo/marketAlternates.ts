@@ -17,14 +17,17 @@ import { marketContentLanguage } from "@/features/markets/utils/marketContentLan
  * (`swissarabian.com/~KWT`, en-KW, ar-KW), with x-default on the brand's default
  * market. A market is only named for a page that exists there: catalog pages are
  * checked against that market's catalog (its own sitemap), fixed pages exist in
- * every market, and anything else (CMS pages, Journal posts) is linked within its
- * own website only.
+ * every market, Journal articles are checked against that market's own articles (an article
+ * shows in the markets it is published for, in the languages it is written in; G1149), and
+ * anything else (CMS pages) is linked within its own website only.
  */
 export const MARKET_PATHS_REVALIDATE_SECONDS = 3600;
 
 /** Pages every market website has. */
 const FIXED_PATHS = new Set(["/", "/products", "/collections", "/faq"]);
 const CATALOG_PATH = /^\/(?:products|collections|categories)\/[^/]+$/;
+/** A Journal article (not its section, tag, author or page lists, nor the feed). */
+const BLOG_ARTICLE_PATH = /^\/blog\/(?!(?:feed|p|topic|tag|author)$)[^/]+$/;
 
 export type MarketSite = {
   zoneCode: string;
@@ -131,7 +134,7 @@ export async function catalogPathsOf(site: MarketSite): Promise<Set<string> | nu
 /** Whether a page (bare path, no language prefix) exists on a market website. */
 export function pathExistsIn(path: string, catalogPaths: Set<string> | null): boolean {
   if (FIXED_PATHS.has(path)) return true;
-  if (CATALOG_PATH.test(path)) return Boolean(catalogPaths?.has(path.toLowerCase()));
+  if (CATALOG_PATH.test(path) || BLOG_ARTICLE_PATH.test(path)) return Boolean(catalogPaths?.has(path.toLowerCase()));
   return false;
 }
 
@@ -197,4 +200,70 @@ export async function catalogPathsFor(
       .map(async (site) => map.set(site.zoneCode, await catalogPathsOf(site))),
   );
   return map;
+}
+
+/**
+ * The Journal articles a market publishes: address → the content languages it is written in.
+ * Read from that market's own website answer (its host decides the market); cached like the
+ * catalog paths.
+ */
+const marketBlogArticles = unstable_cache(
+  async (host: string, zoneCode: string): Promise<Array<[string, string[]]>> => {
+    const res = await fetch(`${env.apiBaseUrl}/storefront/blog/slugs?zoneCode=${encodeURIComponent(zoneCode)}`, {
+      headers: { "x-storefront-host": host },
+    });
+    if (!res.ok) throw new Error(`market blog slugs ${res.status}`);
+    const json = (await res.json()) as
+      | { data?: Array<{ slug: string; alternates?: Array<{ language: string; slug: string }> }> }
+      | Array<{ slug: string; alternates?: Array<{ language: string; slug: string }> }>;
+    const rows = Array.isArray(json) ? json : (json.data ?? []);
+    return rows.map((r) => [`/blog/${r.slug}`.toLowerCase(), (r.alternates ?? []).map((a) => a.language)]);
+  },
+  ["market-blog-articles"],
+  { revalidate: MARKET_PATHS_REVALIDATE_SECONDS },
+);
+
+/**
+ * hreflang for a Journal article across market websites (G1149): every market that publishes
+ * the article, in the languages it is written in there, x-default on the brand's default
+ * market. `ownLanguages`: the content languages of this article on the page's own website.
+ * Null when the brand has one market website, or the article shows in no other market.
+ */
+export async function blogArticleHreflang(input: {
+  slug: string;
+  ownZoneCode: string;
+  defaultZoneCode: string | null;
+  sites: MarketSite[];
+  ownLanguages: readonly string[];
+}): Promise<Record<string, string> | null> {
+  if (input.sites.length < 2) return null;
+  const path = `/blog/${input.slug}`.toLowerCase();
+  const catalogPaths = new Map<string, Set<string> | null>();
+  const servedLanguages = new Map<string, readonly string[] | null>();
+  const servedBy = (site: MarketSite, contentLanguages: readonly string[]) =>
+    site.languages.filter((code) => contentLanguages.includes(siteContentLanguage(site, code)) || contentLanguages.includes(code));
+  await Promise.all(
+    input.sites.map(async (site) => {
+      if (site.zoneCode === input.ownZoneCode) {
+        servedLanguages.set(site.zoneCode, servedBy(site, input.ownLanguages));
+        return;
+      }
+      try {
+        const articles = new Map(await marketBlogArticles(site.host, site.zoneCode));
+        catalogPaths.set(site.zoneCode, new Set(articles.keys()));
+        const languages = articles.get(path);
+        if (languages) servedLanguages.set(site.zoneCode, servedBy(site, languages));
+      } catch {
+        catalogPaths.set(site.zoneCode, null);
+      }
+    }),
+  );
+  return buildMarketHreflang({
+    path,
+    ownZoneCode: input.ownZoneCode,
+    defaultZoneCode: input.defaultZoneCode,
+    sites: input.sites,
+    catalogPaths,
+    servedLanguages,
+  });
 }

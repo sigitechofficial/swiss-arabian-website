@@ -15,6 +15,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { listCustomerAddresses } from "@/features/account/api/customerAccount.service";
 import { addItemOptimistic } from "@/features/cart/api/optimisticCart";
+import { useBagLocked } from "@/features/cart/utils/bagLock";
 import { type CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { railSourceOf, useBagAddOnsState } from "@/features/merchandising";
 import {
@@ -133,12 +134,16 @@ export function useCheckoutForm() {
         (code): code is string => Boolean(code) && destinations.includes(code as string),
       ) ?? null
     : null;
-  const checkout = useCheckout({ destination, destinationRequired: Boolean(destinations) });
-  const lastGivenCountry = normalizeCountryCode(checkout.session?.savedAddress?.shipping?.countryCode);
-  if (lastGivenCountry && lastGivenCountry !== savedDestination) setSavedDestination(lastGivenCountry);
   // An unpaid order holds the bag (shopper came back without paying): the
   // platform releases it and the bag comes back first.
   const resumingPayment = useResumeHeldBag();
+  const checkout = useCheckout({
+    destination,
+    destinationRequired: Boolean(destinations),
+    resumingBag: resumingPayment,
+  });
+  const lastGivenCountry = normalizeCountryCode(checkout.session?.savedAddress?.shipping?.countryCode);
+  if (lastGivenCountry && lastGivenCountry !== savedDestination) setSavedDestination(lastGivenCountry);
   // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
   const { products: dontMissRail, loading: missThisLoading } = useBagAddOnsState();
   const { catalogContext } = useMarket();
@@ -366,7 +371,9 @@ export function useCheckoutForm() {
   // with a disabled add button — never added locally and silently left out.
   const inCart = new Set(visibleLines.map((l) => l.slug).filter(Boolean));
   const upsells = dontMissRail.filter((p) => !inCart.has(p.slug));
-  const canAddToOrder = (p: CatalogProduct) => Boolean(p.sku || p.variantId);
+  // Nothing joins the order while it is being paid (see bagLock).
+  const paying = useBagLocked();
+  const canAddToOrder = (p: CatalogProduct) => !paying && Boolean(p.sku || p.variantId);
   const missThis = upsells;
 
   const session = checkout.session;
@@ -429,7 +436,8 @@ export function useCheckoutForm() {
   const selectedPayment = checkout.paymentMethods.find(
     (m) => m.zonePaymentMethodId === checkout.selectedPaymentId,
   );
-  const submitting = checkout.status === "submitting";
+  // Placing the order, then paying it: Pay is busy for as long as the bag is locked.
+  const submitting = checkout.status === "submitting" || paying;
   const covered = amountPayable === 0;
   const payState = usePayState();
 
@@ -589,6 +597,18 @@ export function useCheckoutForm() {
    * checks (the wallet brings its card). Resolves with the order to pay, or null when none was
    * placed (the checkout shows why).
    */
+  /** For Apple Pay / Google Pay: whether every field is filled (silent), and the Pay button's checks. */
+  const walletFieldsCheck = {
+    isComplete: (): boolean => {
+      const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
+      return form instanceof HTMLFormElement && formFieldProblems(form).length === 0;
+    },
+    check: (): boolean => {
+      const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
+      return form instanceof HTMLFormElement && checkFormFields(form);
+    },
+  };
+
   async function placeOrderForWallet(): Promise<string | null> {
     const form = formRef.current ?? document.getElementById(CHECKOUT_FORM_ID);
     if (!(form instanceof HTMLFormElement) || !checkFormFields(form)) return null;
@@ -627,6 +647,7 @@ export function useCheckoutForm() {
     checkout,
     /** Places the order for Apple Pay / Google Pay (Stripe) confirmed before it existed. */
     placeOrderForWallet,
+    walletFieldsCheck,
     /** Fields to fix, by form name (shown under each field and in the summary). */
     fieldErrors,
     fieldLabels,

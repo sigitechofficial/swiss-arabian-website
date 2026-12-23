@@ -6,6 +6,8 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { companionCard, companionRef, useProductCompanions } from "@/features/promotions/hooks/useProductCompanions";
 import type { RecommendedProduct } from "@/lib/analytics/siteEvents";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { companionCopy } from "@/features/promotions/types/companions";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SECTION_PAD, SectionHead, SummaryRow, Wrap, buttonClass, cx } from "../../ui";
 import { RailButtons } from "../catalog/RailButtons";
@@ -17,7 +19,7 @@ const RAIL_SIZES = "(max-width: 900px) 50vw, (max-width: 1100px) 33vw, 340px";
 /**
  * "Often bought together" on the product page, from the same companion offers
  * as Swiss Arabian (shared `useProductCompanions`): pick the bottles of the
- * first group (this one pre-selected), see the bundle price, add them all to
+ * first group (all pre-selected, owner 2026-12-18), see the bundle price, add them all to
  * the bag. Further groups are v9 card rails. Nothing when there are none.
  */
 export function PdpCompanions({
@@ -33,9 +35,12 @@ export function PdpCompanions({
   omitGroupIds?: string[];
 }) {
   const t = useSapilCopy();
+  const shopCopy = useShopCopy();
+  // The whole bundle starts ticked, so the saving shows at once (owner 2026-12-18).
   const c = useProductCompanions({ productId, marketCode, omitGroupIds });
   if (c.pending || c.empty || !c.data) return null;
   const { data } = c;
+  const copy = companionCopy(data.copy, shopCopy);
 
   return (
     <>
@@ -60,7 +65,7 @@ export function PdpCompanions({
                 {c.pieces.map((product) => {
                   const current = product.sku === data.current?.sku;
                   const on = c.selected.includes(product.sku);
-                  const label = current ? data.copy.thisProduct : on ? t("product.companionsAdded") : t("product.companionsAdd");
+                  const label = current ? copy.thisProduct : on ? t("product.companionsAdded") : t("product.companionsAdd");
                   return (
                     <li
                       key={product.sku}
@@ -88,7 +93,12 @@ export function PdpCompanions({
                           ) : null}
                         </span>
                         <span className="mt-[10px] flex-1 px-[4px] text-[15px] leading-[1.25] font-[500]">{product.title}</span>
-                        {product.price ? <span className="px-[4px] text-[14px] font-[600] text-sapil-accent tabular-nums">{product.price}</span> : null}
+                        {/* Sapil's money style ("⃃105", never "⃃105.00"), from the amount; the server's text if none. */}
+                        {product.amount != null || product.price ? (
+                          <span className="px-[4px] text-[14px] font-[600] text-sapil-accent tabular-nums">
+                            {product.amount != null && Number.isFinite(Number(product.amount)) ? money(Number(product.amount)) : product.price}
+                          </span>
+                        ) : null}
                       </label>
                       {product.slug ? (
                         <SapilLocaleLink href={`/products/${product.slug}`} className="mt-[6px] w-fit px-[4px] text-[13px] text-sapil-muted underline underline-offset-[3px] hover:text-sapil-accent">
@@ -103,9 +113,9 @@ export function PdpCompanions({
                 <p className="text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{t("product.companionsSummary")}</p>
                 {c.subtotal != null && c.total != null && c.discount != null ? (
                   <>
-                    <SummaryRow label={data.copy.before} value={money(c.subtotal)} />
-                    {c.discount > 0 ? <SummaryRow variant="save" label={data.copy.saving} value={`−${money(c.discount)}`} /> : null}
-                    <SummaryRow variant="total" label={data.copy.total} value={money(c.total)} />
+                    <SummaryRow label={copy.before} value={money(c.subtotal)} />
+                    {c.discount > 0 ? <SummaryRow variant="save" label={copy.saving} value={`−${money(c.discount)}`} /> : null}
+                    <SummaryRow variant="total" label={copy.total} value={money(c.total)} />
                   </>
                 ) : null}
                 <button
@@ -114,7 +124,7 @@ export function PdpCompanions({
                   onClick={c.addSelected}
                   className={cx(buttonClass("bag"), "w-full mt-[8px] disabled:opacity-50 disabled:cursor-not-allowed")}
                 >
-                  {data.copy.addSelected}
+                  {copy.addSelected}
                 </button>
               </aside>
             </div>
@@ -122,7 +132,7 @@ export function PdpCompanions({
         </RecommendationSection>
       ) : null}
       {c.later.map((group) => (
-        <CompanionRail key={group.id} products={group.products.map(companionRef)} heading={group.heading} seeAllPath={group.seeAllPath} seeAll={data.copy.seeAll}>
+        <CompanionRail key={group.id} products={group.products.map(companionRef)} heading={group.heading} seeAllPath={group.seeAllPath} seeAll={copy.seeAll}>
           {group.products.map((product) => {
             const card = companionCard(product, c.currency);
             return card ? <SapilProductCard key={product.sku} product={card} imageSizes={RAIL_SIZES} /> : null;

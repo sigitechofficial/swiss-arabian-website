@@ -1,5 +1,6 @@
 "use client";
 
+import { lockBag, unlockBag } from "@/features/cart/utils/bagLock";
 import { usePayState } from "./usePayState";
 import {
   INLINE_CARD_INCOMPLETE_EVENT,
@@ -7,7 +8,9 @@ import {
   setInlineCardFormStatus,
   setStripeServerUpdate,
 } from "../utils/inlineCardState";
-import { useEffect, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { autoRetryDelay, CARD_FORM_LIMIT_MS, reportCardFormEvent } from "../utils/cardFormIssue";
+import type { StripeFormRounds } from "./useStripeFormRounds";
 import { useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
 import { toE164Phone } from "@/features/auth/api/auth.service";
@@ -155,8 +158,14 @@ export function resolveStripeContact(explicit: StripeContact) {
 export function useStripeCardPayment({
   orderId,
   onNeedOrder,
+  rounds,
   ...contactProps
-}: StripeContact & { orderId: string; onNeedOrder?: () => void }) {
+}: StripeContact & {
+  orderId: string;
+  onNeedOrder?: () => void;
+  /** Try again and automatic retries (useStripeFormRounds); without it the form cannot start itself again. */
+  rounds?: StripeFormRounds;
+}) {
   const checkoutState = useCheckoutElements();
   const [ready, setReady] = useState(false);
   const [loadFailed, setLoadFailed] = useState(false);
@@ -169,8 +178,87 @@ export function useStripeCardPayment({
     setInlineCardComplete(cardComplete);
   }, [cardComplete]);
   useEffect(() => () => setInlineCardComplete(null), []);
+  // Never "Loading…" for good (owner, Azure dev 2026-12-18): past the limit the shopper is told,
+  // with Try again; Stripe's form that still comes clears it. A load error is retried by itself first.
+  const [overLimit, setOverLimit] = useState(false);
+  const startedAt = useRef(0);
+  // When Stripe.js had loaded the checkout, ms after the form started (for the `loaded` report).
+  const scriptAt = useRef<number | null>(null);
+  useEffect(() => {
+    startedAt.current = Date.now();
+  }, []);
+  useEffect(() => {
+    if (checkoutState.type !== "loading" && scriptAt.current == null) {
+      scriptAt.current = Date.now() - startedAt.current;
+    }
+  }, [checkoutState.type]);
+  const onLimit = useEffectEvent(() => {
+    setOverLimit(true);
+    reportCardFormEvent({
+      provider: "stripe",
+      stage: checkoutState.type === "loading" ? "script" : "frame",
+      reason: "frame_timeout",
+      outcome: "failed",
+      attempt: rounds?.autoRetriesUsed ?? 0,
+      elapsedMs: Date.now() - startedAt.current,
+    });
+  });
+  useEffect(() => {
+    if (ready || loadFailed) return;
+    const timer = window.setTimeout(onLimit, CARD_FORM_LIMIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [ready, loadFailed]);
+  const retryDelay = loadFailed && !ready && rounds ? autoRetryDelay(rounds.autoRetriesUsed) : null;
+  const onLoadFailed = useEffectEvent(() => {
+    reportCardFormEvent({
+      provider: "stripe",
+      stage: "mount",
+      reason: "mount_failed",
+      outcome: retryDelay == null ? "failed" : "retrying",
+      attempt: rounds?.autoRetriesUsed ?? 0,
+      elapsedMs: Date.now() - startedAt.current,
+    });
+  });
+  useEffect(() => {
+    if (!loadFailed || ready) return;
+    onLoadFailed();
+    if (retryDelay == null || !rounds) return;
+    const timer = window.setTimeout(rounds.autoRetry, retryDelay);
+    return () => window.clearTimeout(timer);
+  }, [loadFailed, ready, retryDelay, rounds]);
+  const onRecovered = useEffectEvent(() => {
+    if (!overLimit && !(rounds && rounds.autoRetriesUsed > 0)) return;
+    reportCardFormEvent({
+      provider: "stripe",
+      stage: "frame",
+      reason: overLimit ? "frame_timeout" : "mount_failed",
+      outcome: "recovered",
+      attempt: rounds?.autoRetriesUsed ?? 0,
+      elapsedMs: Date.now() - startedAt.current,
+    });
+  });
+  // Every form that shows: once, with how long each step took (UAE-G1181).
+  const onLoaded = useEffectEvent(() => {
+    const elapsed = Date.now() - startedAt.current;
+    reportCardFormEvent({
+      provider: "stripe",
+      stage: "frame",
+      reason: "ok",
+      outcome: "loaded",
+      attempt: rounds?.autoRetriesUsed ?? 0,
+      elapsedMs: elapsed,
+      ...(scriptAt.current != null ? { scriptMs: scriptAt.current } : {}),
+      frameMs: elapsed,
+    });
+  });
+  useEffect(() => {
+    if (!ready) return;
+    onLoaded();
+    onRecovered();
+  }, [ready]);
+  const shownLoadFailed = !ready && ((loadFailed && retryDelay == null) || overLimit);
   // The page's Pay and the order placement wait for this form (tester HIGH 1, 2026-12-12).
-  const formFailed = loadFailed || checkoutState.type === "error";
+  const formFailed = shownLoadFailed || checkoutState.type === "error";
   useEffect(() => {
     setInlineCardFormStatus(formFailed ? "failed" : ready ? "ready" : "loading");
   }, [formFailed, ready]);
@@ -189,30 +277,43 @@ export function useStripeCardPayment({
     return () => window.removeEventListener(INLINE_CARD_INCOMPLETE_EVENT, onIncomplete);
   }, []);
 
+  /** Pays, with the bag locked until Stripe answers. A paid order leaves this page still locked. */
   async function confirm(payingOrderId = orderId) {
-    if (checkoutState.type !== "success" || phase !== "idle") return;
+    // Already paying: that payment holds the lock and lets it go.
+    if (phase !== "idle") return;
+    lockBag("card");
+    let paid = false;
+    try {
+      paid = await confirmPayment(payingOrderId);
+    } finally {
+      if (!paid) unlockBag("card");
+    }
+  }
+
+  async function confirmPayment(payingOrderId: string): Promise<boolean> {
+    if (checkoutState.type !== "success") return false;
     // Empty or unfinished card details: say so at the form, and place no order.
     if (!cardComplete) {
       setError({ code: "card_incomplete" });
-      return;
+      return false;
     }
     if (!payingOrderId) {
       onNeedOrder?.();
-      return;
+      return false;
     }
     const { checkout } = checkoutState;
     const contact = resolveStripeContact(contactProps);
     if (!contact.email.includes("@")) {
       setError({ code: "needs_email" });
-      return;
+      return false;
     }
     if (!contact.phone) {
       setError({ code: "needs_phone" });
-      return;
+      return false;
     }
     if (!contact.name) {
       setError({ code: "needs_name" });
-      return;
+      return false;
     }
     setPhase("confirming");
     setError(null);
@@ -232,17 +333,18 @@ export function useStripeCardPayment({
       if (confirmResult.type === "error") {
         setError(stripeConfirmError(confirmResult.error));
         setPhase("idle");
-        return;
+        return false;
       }
     } catch (caught) {
       setError(caught instanceof Error ? { code: "message", message: caught.message } : { code: "failed" });
       setPhase("idle");
-      return;
+      return false;
     }
 
     setPhase("polling");
     clearPaymentState();
     window.location.replace(checkoutHref(`/order-confirmation/${payingOrderId}`));
+    return true;
   }
 
   useEffect(() => {
@@ -259,7 +361,10 @@ export function useStripeCardPayment({
     /** the session could not be loaded (expired, provider error) */
     sessionError: checkoutState.type === "error" ? stripeConfirmError(checkoutState.error) : null,
     ready,
-    loadFailed,
+    /** The form did not load (after the automatic retries), or not within CARD_FORM_LIMIT_MS. */
+    loadFailed: shownLoadFailed,
+    /** Try again (null when the form cannot start itself again). */
+    retry: rounds?.retry ?? null,
     onReady: () => setReady(true),
     onLoadError: () => setLoadFailed(true),
     /** Pass to the Payment Element: whether the card details are complete. */
@@ -268,6 +373,8 @@ export function useStripeCardPayment({
       if (event.complete) setError((current) => (current?.code === "card_incomplete" ? null : current));
     },
     phase,
+    /** The total is being worked out after a bag change: Pay says so and waits. */
+    updating: updating && phase === "idle",
     error,
     // Never the old total while the bag change is being priced (tester 2026-12-12).
     canPay: checkoutState.type === "success" && phase === "idle" && !updating,

@@ -47,5 +47,5 @@ export const accountQuickLinks: AccountQuickLink[] = [
 export const accountSupportLinks: AccountQuickLink[] = [
   { icon: RotateCcw, titleKey: "account.help.returns", descriptionKey: "account.help.returnsText", href: "/faq?topic=order" },
   { icon: CircleHelp, titleKey: "account.help.faq", descriptionKey: "account.help.faqText", href: "/faq" },
-  { icon: MessageCircle, titleKey: "account.help.contact", descriptionKey: "account.help.contactText", href: "/faq#contact" },
+  { icon: MessageCircle, titleKey: "account.help.contact", descriptionKey: "account.help.contactText", href: "/contact" },
 ];

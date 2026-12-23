@@ -18,7 +18,7 @@ type Props = {
 /**
  * "Your order has changed" (checkout QA-048), both brands: the order was not placed because the
  * order changed while the shopper was checking out (an offer ended, a price changed, an item went
- * out of stock, the bag itself changed). Says exactly what changed, one row each, then the old and
+ * out of stock, a gift card stopped working, the bag itself changed). Says exactly what changed, one row each, then the old and
  * new totals; the shopper pays the new total or reviews first. Nothing is charged until they
  * choose. On the shared decision dialog (owner, 2026-12-12), in each brand's look.
  */
@@ -65,6 +65,10 @@ export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }:
     ...changes.offersAdded.map((offer) => ({
       key: `added-offer-${offer}`,
       text: copy("checkout.orderChanged.offerAdded", { offer }),
+    })),
+    ...changes.giftCardsRemoved.map((code) => ({
+      key: `gift-card-${code}`,
+      text: copy("checkout.orderChanged.giftCardRemoved", { code }),
     })),
   ];
   const payNow = changes.amountPayable?.to ?? changes.total.to;

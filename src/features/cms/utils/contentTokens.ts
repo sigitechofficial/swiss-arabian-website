@@ -4,10 +4,15 @@
  * so the text never states a different amount or delivery time than the shop (QA-60c, B13-4):
  *
  * - `{freeDeliveryThreshold}`: the standard delivery method's free-delivery threshold, as money.
+ * - `{deliveryFee}`: the standard delivery method's fee below that threshold, as money.
  * - `{deliveryDays}`: the standard delivery method's estimate ("2–5", "3"), from Markets → shipping
  *   (estimatedMinDays / estimatedMaxDays), formatted like every other delivery estimate
  *   (`lib/format/deliveryDays`). The admin writes the words around it
  *   ("Delivered in {deliveryDays} working days").
+ * - `{returnWindowDays}` / `{exchangeWindowDays}`: the return and exchange windows in days from the
+ *   market's after-sales policy (Admin → After-sales), the numbers the product page and the return
+ *   terms say (UAE-G1233: the bar said "Easy 7-day returns" by hand while the policy said 14). The
+ *   backend refuses a typed window on save, so the token is the only way to state one.
  *
  * A value the market does not have never shows as "{deliveryDays}":
  * - a short message (announcement bar) naming it is left out (it would promise what the shop
@@ -15,7 +20,7 @@
  * - in longer text, the sentence naming it is left out and the rest stays.
  * Text in braces that is not one of these tokens stays as written.
  */
-export const CONTENT_TOKENS = ["freeDeliveryThreshold", "deliveryDays"] as const;
+export const CONTENT_TOKENS = ["freeDeliveryThreshold", "deliveryFee", "deliveryDays", "returnWindowDays", "exchangeWindowDays"] as const;
 
 export type ContentToken = (typeof CONTENT_TOKENS)[number];
 export type ContentTokenValues = Partial<Record<ContentToken, string | null>>;

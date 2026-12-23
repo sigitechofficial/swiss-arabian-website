@@ -1,10 +1,11 @@
 /**
- * Whether the on-page Stripe card form holds complete card details (tester 2026-12-12: Pay with
+ * Whether the on-page card form (Stripe, Paymob) holds complete card details (tester 2026-12-12: Pay with
  * empty card fields placed an unpaid order, then failed with "try another card or contact your
- * bank"). The card form reports it (Payment Element `onChange` → `complete`); checkout asks before
+ * bank"; the same with Paymob, owner 2026-12-23). The card form reports it (Stripe's Payment Element
+ * `onChange` → `complete`, Paymob's `cardValidationChanged`); checkout asks before
  * it places an order for a card payment, so an incomplete card never creates an order.
  *
- * Null while no Stripe card form is shown (another method, Paymob's own frame): nothing to check.
+ * Null while no card form is shown (another method): nothing to check.
  */
 let complete: boolean | null = null;
 
@@ -15,7 +16,7 @@ export function setInlineCardComplete(value: boolean | null): void {
   complete = value;
 }
 
-/** True only when a Stripe card form is shown and its details are not complete. */
+/** True only when a card form is shown and its details are not complete. */
 export function inlineCardIncomplete(): boolean {
   return complete === false;
 }

@@ -52,5 +52,10 @@ describe("returnToCheckout after a declined card", () => {
     await expect(returnToCheckout("o1", { provider: null })).resolves.toEqual({ kind: "paid" });
     release.mockResolvedValueOnce({ orderId: "o1", outcome: "not_released", cartId: null });
     await expect(returnToCheckout("o1", { provider: null })).resolves.toEqual({ kind: "kept" });
+    // The shopper's own button cancels a running payment; opening checkout does not.
+    expect(release).toHaveBeenLastCalledWith("o1", true);
+    release.mockResolvedValueOnce({ orderId: "o1", outcome: "payment_open", cartId: null });
+    await expect(returnToCheckout("o1", { leavePayment: false })).resolves.toEqual({ kind: "open" });
+    expect(release).toHaveBeenLastCalledWith("o1", false);
   });
 });

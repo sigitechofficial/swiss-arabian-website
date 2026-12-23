@@ -52,6 +52,7 @@
   "priceChipsLabel": "تسوّق حسب السعر",
   "priceBand": "{min}–{max}",
   "priceCta": "تسوّق المختارات",
+  "freeFrom": "توصيل مجاني للطلبات من {price}",
   "shipsFree": "توصيل مجاني",
   "morePriceEdits": "مختارات أسعار أخرى:",
   "shelfItem": "{name}، {price}",

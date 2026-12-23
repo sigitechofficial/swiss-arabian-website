@@ -6,8 +6,8 @@ import { render, screen } from "@testing-library/react";
 
 /**
  * The Journal's static views are server components (UAE-G377): their text is rendered on the
- * server with the route's translator, and only the small interactive parts (share links,
- * newsletter form, motion wrappers, localised links) ship code to the browser.
+ * server with the route's translator, and only the small interactive parts (the share row,
+ * motion wrappers, localised links) ship code to the browser.
  */
 vi.mock("next/navigation", () => ({ usePathname: () => "/ar/blog" }));
 vi.mock("next/image", () => ({ default: () => null }));
@@ -19,8 +19,10 @@ vi.mock("@/lib/i18n/routeLocale", () => ({
       values ? `[${key} ${JSON.stringify(values)}]` : `[${key}]`,
   }),
 }));
-vi.mock("@/features/home/components/NewsletterSection", () => ({
-  NewsletterSection: () => <aside>newsletter</aside>,
+vi.mock("@/features/catalog/components/pdp/PdpShare", () => ({
+  PdpShare: ({ url, title, image }: { url: string; title: string; image?: string | null }) => (
+    <span data-testid="share">{`${url}|${title}|${image}`}</span>
+  ),
 }));
 vi.mock("@/components/motion", () => ({
   Reveal: ({ children }: { children: React.ReactNode }) => <>{children}</>,
@@ -31,15 +33,41 @@ import { BlogPageView } from "./BlogPageView";
 import { BlogPagination } from "./BlogPagination";
 import { BlogRelatedArticles } from "./BlogRelatedArticles";
 import { BlogArticlePageView } from "./BlogArticlePageView";
-import type { BlogArticleDetail, BlogPost } from "../data/blogContent";
+import type { BlogArticleDetail, BlogListPage, BlogPost } from "../data/blogContent";
 
 const post: BlogPost = {
   slug: "oud-notes",
+  language: "ar",
+  fallback: false,
   title: "Oud notes",
   excerpt: "About oud",
   image: "/img.jpg",
+  imageAlt: "",
   category: "Guides",
-} as BlogPost;
+  section: { handle: "guides", title: "Guides" },
+  author: { slug: "iqra", name: "Iqra", role: "", avatar: "", avatarAlt: "" },
+  publishedAt: "2026-03-01T10:00:00Z",
+  readingMinutes: 3,
+};
+
+const listPage = (over: Partial<BlogListPage> = {}): BlogListPage => ({
+  kind: "journal",
+  posts: [post],
+  page: 1,
+  totalPages: 1,
+  total: 1,
+  basePath: "/blog",
+  heading: { eyebrow: "E", title: "Journal", subtitle: "S", image: "", imageAlt: "" },
+  headingFromAdmin: false,
+  sections: [
+    { handle: "guides", title: "Guides", posts: 1 },
+    { handle: "news", title: "News", posts: 2 },
+  ],
+  activeSection: null,
+  author: null,
+  breadcrumbs: [],
+  ...over,
+});
 
 /** Resolves async (server) components in a tree, as the server does before sending it. */
 async function resolveServer(node: React.ReactNode): Promise<React.ReactNode> {
@@ -79,9 +107,7 @@ describe("Journal views are server components (UAE-G377)", () => {
   });
 
   it("the listing renders its wording on the server, in the route's language", async () => {
-    await renderServer(
-      BlogPageView({ posts: [post], page: 1, totalPages: 1, total: 1 }),
-    );
+    await renderServer(BlogPageView(listPage()));
     expect(
       screen.getByRole("heading", { level: 2, name: "[blog.all.title]" }),
     ).toBeTruthy();
@@ -92,6 +118,16 @@ describe("Journal views are server components (UAE-G377)", () => {
       .map((a) => a.getAttribute("href"));
     expect(links).toContain("/ar/blog/oud-notes");
     expect(links).not.toContain("/blog/oud-notes");
+    // Sections are real addresses (crawlable), the section and author of a card too (G1135).
+    expect(links).toContain("/ar/blog/topic/news");
+    expect(links).toContain("/ar/blog/topic/guides");
+    expect(screen.getByText(/\[blog.byline/)).toBeTruthy();
+  });
+
+  it("a section page marks its own section link as the current page", async () => {
+    await renderServer(BlogPageView(listPage({ kind: "section", activeSection: "news", basePath: "/blog/topic/news" })));
+    const current = screen.getAllByRole("link").find((a) => a.getAttribute("aria-current") === "page");
+    expect(current?.getAttribute("href")).toBe("/ar/blog/topic/news");
   });
 
   it("pagination: translated, and every link keeps the page's language", async () => {
@@ -129,7 +165,7 @@ describe("Journal views are server components (UAE-G377)", () => {
     expect(screen.getByRole("link").getAttribute("href")).toBe("/ar/blog/a");
   });
 
-  it("the article renders on the server; only the share links read the browser address", async () => {
+  it("the article renders on the server, with the product share row for its canonical address", async () => {
     const article = {
       slug: "oud-notes",
       heroImage: "/h.jpg",
@@ -139,16 +175,63 @@ describe("Journal views are server components (UAE-G377)", () => {
       body: [{ type: "p", text: "First paragraph" }],
       tags: ["oud"],
       related: [],
+      alternates: [],
+      section: null,
+      author: null,
+      readingMinutes: 2,
     } as unknown as BlogArticleDetail;
-    await renderServer(BlogArticlePageView({ article }));
+    const share = { url: "https://example.test/ar/blog/oud-notes", image: "https://example.test/h.jpg" };
+    await renderServer(BlogArticlePageView({ article, share }));
     expect(screen.getByText("First paragraph")).toBeTruthy();
-    expect(screen.getByText("[blog.share]")).toBeTruthy();
-    const whatsapp =
-      screen.getByRole("link", { name: "WhatsApp" }).getAttribute("href") ?? "";
-    expect(decodeURIComponent(whatsapp)).toContain(window.location.href);
+    expect(screen.getByTestId("share").textContent).toBe(`${share.url}|Oud notes|${share.image}`);
     expect(
       screen.getByRole("link", { name: "[blog.back]" }).getAttribute("href"),
     ).toBe("/ar/blog");
+    // Tags lead to their lists.
+    expect(screen.getByRole("link", { name: "oud" }).getAttribute("href")).toBe("/ar/blog/tag/oud");
+  });
+
+  it("an article in a topic links its topic, and its Back link still leads to the Journal itself", async () => {
+    const article = {
+      slug: "oud-notes",
+      heroImage: "/h.jpg",
+      heroEyebrow: "Guide",
+      heroTitle: "Oud notes",
+      heroSubtitle: "Sub",
+      body: [{ type: "p", text: "First paragraph" }],
+      tags: [],
+      related: [],
+      alternates: [],
+      section: { handle: "blog", title: "Blog" },
+      author: null,
+      readingMinutes: 2,
+    } as unknown as BlogArticleDetail;
+    const share = { url: "https://example.test/ar/blog/oud-notes", image: "https://example.test/h.jpg" };
+    await renderServer(BlogArticlePageView({ article, share }));
+    expect(screen.getByRole("link", { name: "[blog.back]" }).getAttribute("href")).toBe("/ar/blog");
+    expect(screen.getByRole("link", { name: "Blog" }).getAttribute("href")).toBe("/ar/blog/topic/blog");
+  });
+
+  it("an article without a version in the page's language says so and carries its own language", async () => {
+    const article = {
+      slug: "oud-notes",
+      language: "en",
+      fallback: true,
+      heroImage: "",
+      heroTitle: "Oud notes",
+      heroSubtitle: "",
+      heroEyebrow: "",
+      body: [{ type: "p", text: "English text" }],
+      tags: [],
+      related: [],
+      alternates: [],
+      section: null,
+      author: null,
+      readingMinutes: 1,
+    } as unknown as BlogArticleDetail;
+    await renderServer(BlogArticlePageView({ article }));
+    expect(screen.getByText(/\[blog.fallbackNotice/)).toBeTruthy();
+    expect(screen.getByText("English text").closest("article")?.getAttribute("lang")).toBe("en");
   });
 
   it("a missing article shows the translated not-found state", async () => {

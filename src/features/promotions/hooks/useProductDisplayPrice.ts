@@ -7,7 +7,8 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { promotionKeys } from "../api/promotions.keys";
-import { fetchPromotionDiscovery } from "../api/discovery.service";
+import { fetchPromotionDiscovery, PROMO_ANSWER_TIMEOUT_MS, PromoAnswerTimeout } from "../api/discovery.service";
+import { trackPromoAnswerTimeout } from "@/lib/analytics/siteEvents";
 import { promoForProduct, type ProductPromo, type PromotionDiscovery } from "../types/discovery";
 
 /**
@@ -27,7 +28,13 @@ const STALE_MS = 30_000;
 
 type Waiter = { resolve: (promo: ProductPromo | null) => void; reject: (error: unknown) => void };
 type ShopperContext = { zoneCode: string | null; customerId: string | null; locale: string; contextKey: string };
-type Batch = { client: QueryClient; context: ShopperContext; waiters: Map<string, Waiter[]> };
+type Batch = {
+  client: QueryClient;
+  context: ShopperContext;
+  waiters: Map<string, Waiter[]>;
+  /** Its wait limit has already been reported (one storefront event per batch, never per price). */
+  timedOut?: boolean;
+};
 
 const batches = new Map<string, Batch>();
 
@@ -103,17 +110,55 @@ export function loadProductPromoPrice(client: QueryClient, context: ShopperConte
       // the screen has asked by then.
       setTimeout(() => flush(context.contextKey), 0);
     }
+    // The wait is limited here, so it holds for both ways an answer comes: a list's request on this
+    // screen, or this batch's own.
+    const owner = batch;
+    const timer = setTimeout(() => {
+      if (!owner.timedOut) {
+        owner.timedOut = true;
+        // How often a shopper meets the limit in real use (api_latency_threshold_breached).
+        trackPromoAnswerTimeout(owner.waiters.size, PROMO_ANSWER_TIMEOUT_MS);
+      }
+      reject(new PromoAnswerTimeout());
+    }, PROMO_ANSWER_TIMEOUT_MS);
     const waiters = batch.waiters.get(productId) ?? [];
-    waiters.push({ resolve, reject });
+    waiters.push({
+      resolve: (promo) => {
+        clearTimeout(timer);
+        resolve(promo);
+      },
+      reject: (error) => {
+        clearTimeout(timer);
+        reject(error);
+      },
+    });
     batch.waiters.set(productId, waiters);
   });
 }
 
-function useShopperContext(): ShopperContext {
+function useShopperContext(): ShopperContext & { marketFailed: boolean } {
   const zoneCode = useUiStore((state) => state.catalogContext?.zoneCode) ?? null;
+  const marketFailed = useUiStore((state) => state.marketResolution === "failed");
   const customerId = useAuthStore((state) => state.user?.id ?? null);
   const locale = useShopLocale();
-  return { zoneCode, customerId, locale, contextKey: `${zoneCode ?? ""}|${customerId ?? "guest"}|${locale}` };
+  return { zoneCode, customerId, locale, marketFailed, contextKey: `${zoneCode ?? ""}|${customerId ?? "guest"}|${locale}` };
+}
+
+/**
+ * True while this shopper's automatic-discount answer for the product is still to come: the market
+ * is not known yet (and has not failed), or the request has not answered. The server's HTML and the
+ * first renders are pending too, so no screen ever shows the list price as the price when the bag
+ * will charge less (one price from product page to bag, 2026-12-19). An error or a failed market
+ * settles on the list price: with no offer known, that is what the bag charges.
+ */
+function promoPending(
+  context: { zoneCode: string | null; marketFailed: boolean },
+  productId: string | null | undefined,
+  state: { status: "pending" | "error" | "success" },
+): boolean {
+  if (!productId?.trim()) return false;
+  if (context.zoneCode == null) return !context.marketFailed;
+  return state.status === "pending";
 }
 
 function promoQuery(client: QueryClient, context: ShopperContext, productId: string | null | undefined) {
@@ -122,9 +167,12 @@ function promoQuery(client: QueryClient, context: ShopperContext, productId: str
     queryKey: promotionKeys.promoPrice(context.zoneCode, context.customerId, context.locale, id),
     queryFn: () => loadProductPromoPrice(client, context, id),
     // Only once the shop knows the shopper's market: an answer for the default market could show
-    // another market's offer price (the list price shows meanwhile).
+    // another market's offer price (the price shows as pending meanwhile, `promoPending`).
     enabled: id.length > 0 && context.zoneCode != null,
     staleTime: STALE_MS,
+    // A failed or late answer settles on the list price at once: a retry would keep the price hidden
+    // for its back-off (1 + 2 + 4 s by default) on top of the wait.
+    retry: false,
   };
 }
 
@@ -160,8 +208,13 @@ export function useProductDisplayPrice(
 ): DisplayPrice | null {
   const client = useQueryClient();
   const context = useShopperContext();
-  const promo = useQuery(promoQuery(client, context, product?.id)).data ?? null;
-  return useMemo(() => productDisplayPrice(product, promo?.price, promo?.percent), [product, promo]);
+  const query = useQuery(promoQuery(client, context, product?.id));
+  const promo = query.data ?? null;
+  const pending = promoPending(context, product?.id, query);
+  return useMemo(
+    () => productDisplayPrice(product, promo?.price, promo?.percent, pending),
+    [product, promo, pending],
+  );
 }
 
 /** The display prices of several products (a bundle or mood total), in the same order. */
@@ -171,5 +224,9 @@ export function useProductDisplayPrices(
   const client = useQueryClient();
   const context = useShopperContext();
   const results = useQueries({ queries: products.map((product) => promoQuery(client, context, product?.id)) });
-  return products.map((product, index) => productDisplayPrice(product, results[index]?.data?.price, results[index]?.data?.percent));
+  return products.map((product, index) => {
+    const result = results[index];
+    const pending = result ? promoPending(context, product?.id, result) : false;
+    return productDisplayPrice(product, result?.data?.price, result?.data?.percent, pending);
+  });
 }

@@ -8,10 +8,7 @@ import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { SessionSwitch } from "@/features/auth/components/SessionSwitch";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
-import {
-  PRIMARY_NAV,
-  type ChromeNavItem,
-} from "@/features/home/constants/chromeNav";
+import type { ChromeNavItem } from "@/features/home/constants/chromeNav";
 import { useAuthStore } from "@/stores/useAuthStore";
 import {
   mobileNav,
@@ -39,6 +36,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { NavbarMobileFooter } from "./NavbarMobileFooter";
 import { useMenuShowcase } from "../useMenuShowcase";
 import type { NavbarChrome } from "./useNavbarChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 type GroupItem = Exclude<ChromeNavItem, { type: "link" }>;
 
@@ -85,8 +83,7 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
           <li key={product.id}>
             <LocaleLink className={mobileNavFeaturedItem} href={`/products/${product.slug}`} onClick={onPick}>
               <span className={`${productTile} aspect-square`}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={product.image} alt="" width={152} height={152} decoding="async" />
+                <SizedImage width={152} src={product.image} alt="" height={152} decoding="async" />
               </span>
               <span className="text-label font-semibold uppercase">{product.name}</span>
               {product.notes ? <span className="text-caption text-[var(--ink-2)]">{product.notes}</span> : null}
@@ -110,10 +107,10 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
  */
 export function NavbarMobile({
   chrome,
-  items = PRIMARY_NAV,
+  items,
 }: {
   chrome: NavbarChrome;
-  items?: readonly ChromeNavItem[];
+  items: readonly ChromeNavItem[];
 }) {
   const t = useShopCopy();
   const signIn = useSignInLink();

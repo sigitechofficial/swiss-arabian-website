@@ -1,6 +1,7 @@
 "use client";
 
 import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
+import { NewsletterResult } from "@/features/newsletter/components/NewsletterResult";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
@@ -95,6 +96,12 @@ function FooterNewsletter() {
       ? NEWSLETTER_FAILURE_COPY[signup.failure]
       : null;
   return (
+    <>
+    <NewsletterResult
+      outcome={signup.outcome}
+      email={signup.email}
+      failureText={signup.failure ? copy(NEWSLETTER_FAILURE_COPY[signup.failure]) : null}
+    />
     <form className={footerNewsletter} onSubmit={signup.onSubmit} noValidate aria-busy={signup.busy || undefined}>
       <p className={footerNewsletterTitle}>{cms.newsletterHeading?.trim() || copy("newsletter")}</p>
       {signup.outcome ? (
@@ -135,6 +142,7 @@ function FooterNewsletter() {
         </>
       )}
     </form>
+    </>
   );
 }
 
@@ -145,7 +153,7 @@ export function SiteFooter() {
   const { footerItems, isLoading } = useNavigation(marketId || undefined);
   const columns = footerColumns(footerItems);
   const cms = useFooterContent();
-  const { paymentBadges } = useSiteIntegrations();
+  const { paymentBadges, paymentBadgeNames } = useSiteIntegrations();
   // The brand's profiles from SEO Management → Brand identity (UAE-G456).
   const socialLinks = useBrandSocialLinks();
   // The market's customer-care channels (UAE-G832): WhatsApp, call, email, and the contact page.
@@ -159,7 +167,7 @@ export function SiteFooter() {
         <div className={footerCols}>
           {isLoading && columns.length === 0 ? (
             <section aria-busy="true" aria-label={copy("shop")}>
-              <span className="mt-3 block h-24 w-28 animate-pulse bg-[var(--ink)]/10" />
+              <span className="mt-3 block h-24 w-28 loading-shape" />
             </section>
           ) : (
             columns.map((column) => (
@@ -252,7 +260,7 @@ export function SiteFooter() {
             <ul className={footerPayments} aria-label={copy("footer.payments")}>
               {paymentBadges.map((code) => (
                 <li key={code}>
-                  <PaymentBadge code={code} cashLabel={copy("payments.cod")} />
+                  <PaymentBadge code={code} name={paymentBadgeNames[code]} cashLabel={copy("payments.cod")} />
                 </li>
               ))}
             </ul>

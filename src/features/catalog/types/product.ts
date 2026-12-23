@@ -2,6 +2,7 @@ import type { ProductBadge } from "../constants/productBadges";
 import type { Markdown } from "../utils/priceSummary";
 import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { StorefrontPdpMetafields } from "./pdpMetafields";
+import type { StorefrontMetafield } from "./storefrontMetafields";
 import type { StorefrontPdpReviews } from "./pdpReviews";
 import type { StorefrontShippingPromise } from "./pdpShipping";
 import type { ProductSet } from "./pdpBundles";
@@ -77,6 +78,8 @@ export type ProductDetail = ProductSummary & {
    */
   rangeCollection?: ProductCollectionRef | null;
   pdpMetafields?: StorefrontPdpMetafields;
+  /** Typed website-visible fields (`metafields`, UAE-G1145); empty from older backends. */
+  metafields?: StorefrontMetafield[];
   prVideo?: { url: string; name: string | null };
   shippingPromise?: StorefrontShippingPromise | null;
   reviews?: StorefrontPdpReviews | null;

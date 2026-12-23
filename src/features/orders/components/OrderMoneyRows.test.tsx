@@ -16,11 +16,11 @@ const totals = {
 };
 const offers = [{ campaignCode: "QA10", title: "QA TEST 10% off gift sets", amount: "34.00", level: "ORDER" }] as never;
 
-function rows(listedOffers: unknown = offers) {
+function rows(listedOffers: unknown = offers, money: typeof totals = totals) {
   render(
     <dl>
       <OrderMoneyRows
-        totals={totals}
+        totals={money}
         taxDisplay={{ pricesIncludeTax: true, taxLabel: "VAT" }}
         currency="AED"
         paymentLabel="Test Payment"
@@ -51,5 +51,13 @@ describe("Swiss Arabian order money rows (UAE-G1079)", () => {
   it("puts the order's own offers right above the total", () => {
     rows();
     expect(screen.getByTestId("offers-slot")).toBeInTheDocument();
+  });
+
+  // QA 18 Dec (URD1-MXSV5TXR-65B123): a gift card paid everything, yet "Credit / Debit Card AED 0.00" was listed.
+  it("leaves out the payment method when gift cards and points paid everything", () => {
+    const text = rows(offers, { ...totals, giftCardApplied: "306.00", amountPayable: "0.00" });
+    const total = text.findIndex((row) => row?.startsWith("Total"));
+    expect(text.slice(total + 1).join(" | ")).toMatch(/gift card.*306\.00/i);
+    expect(text.join(" | ")).not.toContain("Test Payment");
   });
 });

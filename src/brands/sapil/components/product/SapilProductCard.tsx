@@ -1,5 +1,7 @@
 "use client";
 
+import { useBagLineRoom } from "@/features/cart/hooks/useBagLineRoom";
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useEffect, useMemo, useState, type ElementType } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
@@ -119,6 +121,12 @@ export function SapilProductCard({
   const price = useProductDisplayPrice(product);
   const model = useMemo(() => toSapilCardModel(product, t, locale, price), [product, t, locale, price]);
   const { add, added } = useSapilCardAdd(product, model);
+  // The bag already holds the most one order can have: the Add pill is off and says so (owner, 2026-12-21).
+  const room = useBagLineRoom(product);
+  const fullLineText =
+    room.limitedBy === "LINE_LIMIT"
+      ? t("product.lineLimitInBag", { count: room.limit ?? 0 })
+      : t("bag.stockLimit", { count: room.limit ?? 0 });
   const [imageFailed, setImageFailed] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
 
@@ -163,7 +171,7 @@ export function SapilProductCard({
         href={model.href}
         image={image}
         tile={tile ?? model.tile}
-        price={model.price}
+        price={(model.pricePending ? <PendingPrice text={model.price} /> : model.price)}
         was={model.was}
         wasLabel={t("product.was")}
         discountPercent={model.discountPercent != null && model.discountPercent >= 1 ? model.discountPercent : undefined}
@@ -178,6 +186,7 @@ export function SapilProductCard({
         addLabel={t("product.addToBagNamed", { name: model.name })}
         addText={t("product.add")}
         addedText={t("product.added")}
+        fullText={room.full && room.limit != null ? fullLineText : undefined}
         actions={actions}
         offer={
           offerLabel && !model.outOfStock ? (

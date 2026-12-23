@@ -20,12 +20,17 @@ import {
   fetchMarketPolicies,
   fetchSitePagePreview,
   fetchSitePages,
+  type MarketPolicies,
   type SitePage,
   type SitePageKind,
   type SitePagePreview,
   type SitePagePreviewParams,
 } from "./api/sitePages.service";
-import { fixedPathForPage, isContactHandle } from "./utils/pickMarketPage";
+import { loadD2PolicyData } from "./design2/loadD2PolicyData";
+import { D2PolicyPage, policyPageKey } from "./design2/D2PolicyPage";
+import { loadD2Page } from "./design2/loadD2Page";
+import { fixedPathForPage, isCatalogueHandle, isContactHandle } from "./utils/pickMarketPage";
+import { D2SitePage } from "./design2/D2SitePage";
 import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
 import { fetchFilledSitePage, withContentTokens } from "./api/sitePageContent";
 
@@ -40,7 +45,7 @@ export type SitePageViewProps = {
   page: SitePage;
   contactDetails?: SitePage | null;
   locale: ShopLocale;
-  contactDetailsLabel?: string;
+  contactDetailsLabel: string;
   /**
    * A legal text (terms, privacy, refunds…): a policy, or a page the market names as one of its
    * policies (imported shops keep e.g. /pages/privacy-policy as a page with a policy type).
@@ -97,7 +102,7 @@ export async function sitePageMetadata(
   if (!page) notFound();
   if (preview) {
     return {
-      title: `Preview · ${page.title}`,
+      title: (await getTranslator(locale))("sitePage.previewTitle", { title: page.title }),
       robots: { index: false, follow: false },
     };
   }
@@ -147,8 +152,20 @@ export async function SitePageRouteBase({
           zoneCode,
         ).catch(() => null)
       : null;
-  const marketPolicies = kind === "POLICY" || !zoneCode ? {} : await fetchMarketPolicies(zoneCode).catch(() => ({}));
+  // The market's policies by type (which address is its refund policy, its terms…).
+  const marketPolicies: MarketPolicies = zoneCode ? await fetchMarketPolicies(zoneCode).catch(() => ({})) : {};
   const isPolicy = kind === "POLICY" || Object.values(marketPolicies).includes(page.path);
+  const policyType = (Object.entries(marketPolicies) as Array<[string, string]>).find(([, path]) => path === page.path)?.[0];
+  // Website → Page designs: a policy in Design 2 when chosen and published (never for a preview
+  // of a saved version, which shows the text as Design 1 does).
+  const designKey = !preview && isPolicy ? policyPageKey(policyType) : null;
+  const design2 = designKey ? await loadD2Page(designKey, locale, zoneCode) : null;
+  // The product catalogue page in Design 2; its download button opens the file its own text links.
+  const catalogue =
+    !preview && !isPolicy && isCatalogueHandle(handle) ? await loadD2Page("product-catalogue", locale, zoneCode) : null;
+  const catalogueFile = catalogue ? /href="(https:\/\/[^"]+\.pdf[^"]*)"/i.exec(page.bodyHtml)?.[1] ?? null : null;
+  const t = await getTranslator(locale);
+  const policyData = design2 && zoneCode ? await loadD2PolicyData({ zoneCode, locale, t, path: page.path, marketPolicies }) : null;
   return (
     <>
       {preview ? <PreviewNotice preview={preview} /> : null}
@@ -161,13 +178,30 @@ export async function SitePageRouteBase({
           { name: page.title, url: withLocalePrefix(page.path, locale, localeConfig) },
         ])}
       />
-      <View
-        page={page}
-        contactDetails={contactDetails}
-        locale={locale}
-        isPolicy={isPolicy}
-        contactDetailsLabel={(await getTranslator(locale))("sitePage.contactDetails")}
-      />
+      {catalogue ? (
+        <D2SitePage t={t} sections={catalogue} fallbackTitle={page.title} primaryHref={catalogueFile} />
+      ) : design2 ? (
+        <D2PolicyPage
+          t={t}
+          sections={design2}
+          page={page}
+          contactDetails={contactDetails}
+          contactDetailsLabel={t("sitePage.contactDetails")}
+          rules={policyData?.rules ?? []}
+          delivery={policyData?.delivery ?? null}
+          otherPolicies={policyData?.otherPolicies ?? []}
+          whatsappUrl={policyData?.whatsappUrl ?? null}
+          locale={locale}
+        />
+      ) : (
+        <View
+          page={page}
+          contactDetails={contactDetails}
+          locale={locale}
+          isPolicy={isPolicy}
+          contactDetailsLabel={t("sitePage.contactDetails")}
+        />
+      )}
     </>
   );
 }

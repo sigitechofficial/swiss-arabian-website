@@ -115,6 +115,7 @@ export function trackScrollDepth(percent: number): void {
 const PAGE_PAGES = new Set([
   "pages",
   "policies",
+  "contact",
   "faq",
   "our-story",
   "return-terms",
@@ -123,7 +124,11 @@ const PAGE_PAGES = new Set([
   "store-locator",
   "lp",
 ]);
-const CHECKOUT_PAGES = new Set(["checkout", "order-confirmation", "payments", "subscriptions"]);
+const CHECKOUT_PAGES = new Set(["checkout", "order-confirmation", "payments"]);
+// Shopify's customers/* templates (sign-in included) are one page type here: Account.
+const ACCOUNT_PAGES = new Set(["account", "login", "register", "forgot-password", "reset-password", "verify"]);
+// Blog lists under the blog (Shopify's blog template): by page, author, tag or topic.
+const BLOG_LISTS = new Set(["p", "author", "tag", "topic"]);
 
 /**
  * Shopify's page type for the web performance reports (Index, Product, Collection, …). `path` is
@@ -138,15 +143,33 @@ export function pageTypeForPath(path: string): string {
   if (first === "categories") return "Collection";
   if (first === "cart") return "Cart";
   if (first === "search") return "Search";
-  if (first === "blog") return second && second !== "p" ? "Article" : "Blog";
+  if (first === "blog") return second && !BLOG_LISTS.has(second) ? "Article" : "Blog";
+  // An offer's page lists the products it covers, as a collection does.
+  if (first === "offers") return second ? "Collection" : "Other";
+  // Subscription plans are shown like products; their checkout is a checkout.
+  if (first === "subscriptions") return parts[2] === "checkout" ? "Checkout" : second ? "Product" : "List collections";
   if (PAGE_PAGES.has(first)) return "Page";
   if (CHECKOUT_PAGES.has(first)) return "Checkout";
-  if (first === "account") return "Account";
+  if (ACCOUNT_PAGES.has(first)) return "Account";
   return "Other";
 }
 
-/** The Core Web Vitals Shopify reports on. */
-export const REPORTED_WEB_VITALS = new Set(["LCP", "INP", "CLS"]);
+// Pages this document showed as "not found" (the route's not-found view), by path without a language
+// prefix: Shopify files their page loads under the page type "404", whatever the address looks like.
+const notFoundPaths = new Set<string>();
+
+/** The not-found view is showing for `path` (without a language prefix): its page type is "404". */
+export function markPageNotFound(path: string): void {
+  notFoundPaths.add(path);
+}
+
+/** The page type of a page load: "404" when the page was not found, else from its route. */
+export function pageTypeForLoad(path: string): string {
+  return notFoundPaths.has(path) ? "404" : pageTypeForPath(path);
+}
+
+/** The web performance metrics Shopify reports on: the Core Web Vitals and FCP / TTFB. */
+export const REPORTED_WEB_VITALS = new Set(["LCP", "INP", "CLS", "FCP", "TTFB"]);
 
 export type WebVitalMetric = {
   id: string;
@@ -154,20 +177,49 @@ export type WebVitalMetric = {
   value: number;
   rating?: string;
   navigationType?: string;
+  /** The element behind LCP, INP or CLS: web-vitals' short CSS selector, never the element's text. */
+  target?: string;
 };
+
+/** The longest target selector sent (web-vitals' own selectors stop at 100 characters). */
+const TARGET_MAX_LENGTH = 100;
+// Tag, #id, .class, ">" and Tailwind's class characters; no spaces, quotes or "@" (never text).
+const TARGET_SELECTOR = /^[A-Za-z0-9#.>_:\-[\]()%/!,=+*]+$/;
+
+/** A target selector as sent: cut to 100 characters, dropped when it is not a plain selector. */
+export function webVitalTargetSelector(target: string | undefined): string | undefined {
+  const selector = target?.trim().slice(0, TARGET_MAX_LENGTH);
+  if (!selector || !TARGET_SELECTOR.test(selector) || /\d{7,}/.test(selector)) return undefined;
+  return selector;
+}
 
 // Next can report a metric more than once, even under a new id (development re-mounts, a callback
 // registered again). Each metric is measured once per page load, so its first report is recorded.
-// This module lives as long as the page load (client navigations are not measured again).
+// A page load is the document's first load, or each time the browser shows it again from its
+// back/forward cache (web-vitals then measures it again, `navigationType: "back-forward-cache"`, as
+// CrUX counts it): the key carries which of those it is. In-site page changes (Next.js client
+// navigations) are not page loads and are not measured (see the reports' note).
 const sentWebVitals = new Set<string>();
+let pageRestores = 0;
+if (typeof window !== "undefined") {
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) pageRestores += 1;
+  });
+}
+
+/** Which page load of this document a metric belongs to: 0 = the load, n = the n-th cache restore. */
+function pageLoadIndex(metric: WebVitalMetric): number {
+  return metric.navigationType === "back-forward-cache" ? Math.max(1, pageRestores) : 0;
+}
 
 /**
- * One Core Web Vital of this page load (Largest Contentful Paint, Interaction to Next Paint,
- * Cumulative Layout Shift). `path` is the page the load started on (without a language prefix).
+ * One web performance metric of a page load (Largest Contentful Paint, Interaction to Next Paint,
+ * Cumulative Layout Shift, First Contentful Paint, Time to First Byte). `path` is the page that load
+ * showed (without a language prefix).
  */
 export function trackWebVital(metric: WebVitalMetric, path: string): void {
   if (!REPORTED_WEB_VITALS.has(metric.name) || !Number.isFinite(metric.value)) return;
-  const once = metric.name;
+  const once = `${metric.name}:${pageLoadIndex(metric)}`;
   if (sentWebVitals.has(once)) return;
   const value =
     metric.name === "CLS" ? Math.round(metric.value * 10_000) / 10_000 : Math.round(metric.value);
@@ -178,7 +230,8 @@ export function trackWebVital(metric: WebVitalMetric, path: string): void {
       value,
       rating: metric.rating,
       navigationType: metric.navigationType,
-      pageType: pageTypeForPath(path),
+      target: webVitalTargetSelector(metric.target),
+      pageType: pageTypeForLoad(path),
       pagePath: path,
     },
     { dedupeKey: once },
@@ -226,6 +279,13 @@ export function trackRecommendationImpression(
 }
 
 /** Tests only. */
+export function resetWebVitalsForTests(): void {
+  sentWebVitals.clear();
+  notFoundPaths.clear();
+  pageRestores = 0;
+}
+
+/** Tests only. */
 export function resetRecommendationEventsForTests(): void {
   shownRecommendations.clear();
   sentWebVitals.clear();
@@ -258,4 +318,18 @@ export function trackSearchResultClicked(searchId: string, product: RecommendedP
     { searchId, productId: product.id, variantId: product.variantId, sku: product.sku, position },
     { dedupeKey: `${searchId}:${product.id ?? product.slug ?? position}` },
   );
+}
+
+/**
+ * A price gave up waiting for the shopper's discount answer and showed the list price (UAE-G1279):
+ * the Master Event Catalog's `api_latency_threshold_breached`, one per batch of prices, so the team
+ * sees how often the limit is met in real use.
+ */
+export function trackPromoAnswerTimeout(waitingProducts: number, thresholdMs: number): void {
+  track("api_latency_threshold_breached", {
+    endpoint: "storefront.promotions.discovery",
+    thresholdMs,
+    outcome: "list_price_shown",
+    waitingProducts,
+  });
 }

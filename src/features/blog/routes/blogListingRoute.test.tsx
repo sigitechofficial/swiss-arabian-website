@@ -9,9 +9,10 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("@/lib/api/apiClient", () => ({
-  apiGet: async () => {
+  apiGet: async (path: string) => {
     if (state.fail) throw new Error("blog 503");
-    return { items: [], total: state.totalPages * 12, page: 1, pageSize: 12, totalPages: state.totalPages };
+    if (path.startsWith("/storefront/blog/journal")) return { heroImage: "", heroImageAlt: "", eyebrow: "", title: "", subtitle: "", seoTitle: "", seoDescription: "" };
+    return { items: [], total: state.totalPages * 12, page: 1, pageSize: 12, totalPages: state.totalPages, sections: [] };
   },
 }));
 vi.mock("@/lib/seo/requestMarket", () => ({
@@ -26,6 +27,7 @@ vi.mock("@/lib/seo/pageSeo", () => ({
   pageMetadata: async () => ({ alternates: { canonical: "/blog", languages: { en: "/blog", ar: "/ar/blog" } } }),
 }));
 vi.mock("@brand-ui", () => ({ BlogPageView: () => null, CatalogJsonLd: () => null }));
+vi.mock("@/lib/i18n/localePath", () => ({ withLocalePrefix: (path: string) => path }));
 
 import { BlogListing, blogListingMetadata } from "./blogListingRoute";
 
@@ -42,7 +44,11 @@ describe("Journal pagination (UAE-G366)", () => {
 
   it("gives page 2 its own canonical and no other language", async () => {
     const metadata = await blogListingMetadata(2);
-    expect(metadata.alternates).toEqual({ canonical: "/blog?page=2" });
+    // Its own canonical, no hreflang; the Journal's feed is named on every page (G1130).
+    expect(metadata.alternates).toEqual({
+      canonical: "/blog?page=2",
+      types: { "application/atom+xml": "/blog/feed" },
+    });
   });
 
   it("fails when the posts cannot be read, instead of an empty Journal", async () => {

@@ -2,6 +2,7 @@ import { readFragranceFamilyCodes } from "../utils/fragranceFamilyCodes";
 import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { SeoFaqContent } from "@/features/seo-faq/seoFaq";
 import type { CollectionSeoContent } from "@/features/seo-footer/collectionSeoTextView";
+import type { StorefrontMetafield } from "../types/storefrontMetafields";
 import { apiGet, shopperGet } from "@/lib/api/apiClient";
 import { productBadgeFromApi } from "../constants/productBadges";
 import { ApiClientError } from "@/lib/api/apiError";
@@ -22,6 +23,7 @@ import {
   type StorefrontCatalogFacets,
 } from "../types/catalogFacets";
 import { pickPdpMetafields } from "../utils/pdpMetafields";
+import { readStorefrontMetafields } from "../utils/storefrontMetafields";
 import { pickPrVideo } from "../utils/pdpPrVideo";
 import { parsePdpReviews } from "../utils/pdpReviews";
 import { parseProductSets } from "../utils/pdpBundles";
@@ -232,9 +234,12 @@ export type ApiProductDetailData = {
     /** The card's family codes (the PLP fragranceFamily filter's codes). */
     fragranceFamilyCodes?: string[] | null;
     pdpMetafields?: Record<string, unknown> | null;
+    /** Typed website-visible fields (plan 11.3); older backends leave it out. */
+    metafields?: unknown;
     prVideo?: { url?: string | null; name?: string | null } | null;
   };
   pdpMetafields?: Record<string, unknown> | null;
+  metafields?: unknown;
   prVideo?: { url?: string | null; name?: string | null } | null;
   variants?: ApiProductDetailVariant[] | null;
   media?: ApiProductImage[] | null;
@@ -294,8 +299,9 @@ function mapGalleryUrls(
       const type = img.mediaType?.trim().toUpperCase();
       return !type || type === "IMAGE";
     })
-    .slice()
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
+    // Kept in the backend's order: the market's gallery (else the brand's), main photo first,
+    // then by position. Sorting again by position alone put the photo marked "primary" in the
+    // admin back behind the others on the product page, while the collection tiles showed it.
     .map((img) => resolveCatalogImageUrl(img.url))
     .filter((url): url is string => Boolean(url));
 
@@ -484,6 +490,7 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     pdpMetafields: pickPdpMetafields(
       raw.pdpMetafields ?? product.pdpMetafields,
     ),
+    metafields: readStorefrontMetafields(raw.metafields ?? product.metafields),
     prVideo: pickPrVideo(raw),
     shippingPromise: parseShippingPromise(raw.shippingPromise),
     reviews: parsePdpReviews(raw.reviews),
@@ -902,10 +909,13 @@ export type CatalogCollection = {
   /** Questions and answers on the collection page (FAQ section + schema); null when none. */
   faq?: SeoFaqContent | null;
   customMetafields?: Record<string, unknown> | null;
+  /** Typed website-visible fields (`metafields`, UAE-G1145); empty from older backends. */
+  metafields?: StorefrontMetafield[];
 };
 
-type ApiCollectionDetailData = CatalogCollection & {
-  item?: CatalogCollection | null;
+type ApiCollectionDetailData = Omit<CatalogCollection, "metafields"> & {
+  item?: (Omit<CatalogCollection, "metafields"> & { metafields?: unknown }) | null;
+  metafields?: unknown;
 };
 
 function mapCollectionDetail(
@@ -938,6 +948,7 @@ function mapCollectionDetail(
     seoContent: item.seoContent ?? raw?.seoContent ?? null,
     faq: item.faq ?? raw?.faq ?? null,
     customMetafields: item.customMetafields ?? raw?.customMetafields ?? null,
+    metafields: readStorefrontMetafields(item.metafields ?? raw?.metafields),
   };
 }
 

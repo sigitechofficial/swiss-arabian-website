@@ -9,7 +9,8 @@ vi.mock("@/lib/i18n/useShopCopy", () => ({
 }));
 vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useShopLocale: () => "en" }));
 
-import { OrderLineOffers, OrderLinePrice, orderLinePrices } from "./OrderLineOffers";
+import { HistoricalGiftNote } from "./HistoricalGiftNote";
+import { OrderGiftPrice, OrderLineOffers, OrderLinePrice, orderLinePrices } from "./OrderLineOffers";
 
 const promotions = {
   v: 1,
@@ -81,5 +82,28 @@ describe("an order line's offers", () => {
   it("shows nothing extra for an order from an older server without promotions", () => {
     const { container } = render(<OrderLineOffers promotions={undefined} line={line} currency="AED" locale="en" />);
     expect(container.textContent).toBe("");
+  });
+});
+
+describe("a free gift's worth", () => {
+  afterEach(cleanup);
+  const gift = { orderLineId: "g-1", sku: "G1", unitPrice: "390.00", quantity: "1", currencyCode: "AED", isGift: true };
+
+  it("strikes the gift's normal price through above Free", () => {
+    const { container } = render(<OrderGiftPrice line={gift} currency="AED" className="price" />);
+    expect(container.querySelector("s")?.textContent).toMatch(/390/);
+    expect(container.textContent).toMatch(/orders\.free$/);
+  });
+
+  it("says only Free when the price is unknown", () => {
+    const { container } = render(<OrderGiftPrice line={{ ...gift, unitPrice: "0" }} currency="AED" className="price" />);
+    expect(container.querySelector("s")).toBeNull();
+  });
+
+  it("counts only the gifts still on the order in the summary", () => {
+    const { container } = render(
+      <HistoricalGiftNote snapshot={null} lines={[gift, { ...gift, cancelled: true }, line]} currency="AED" className="note" />,
+    );
+    expect(container.textContent).toMatch(/freeGiftIncludedWorth.*390/);
   });
 });

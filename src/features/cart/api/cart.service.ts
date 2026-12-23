@@ -7,6 +7,7 @@ import {
 } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type { ApiCart } from "../types/cart";
+import { assertBagUnlocked } from "../utils/bagLock";
 import { getStoredCartId } from "../utils/guestToken";
 
 type CartParamOpts = {
@@ -70,6 +71,7 @@ export async function addCartItems(
   items: Array<{ sku: string; quantity: number }>,
   cartId?: string | null,
 ): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId: cartId ?? getStoredCartId() });
   return shopperPost<ApiCart>(`/storefront/cart/items/batch?${params.toString()}`, {
     items,
@@ -77,6 +79,7 @@ export async function addCartItems(
 }
 
 export async function addCartItem(opts: AddItemOpts): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId: opts.cartId ?? getStoredCartId() });
   const body: Record<string, unknown> = { quantity: opts.quantity };
   if (opts.sku) {
@@ -95,6 +98,7 @@ type UpdateItemOpts = {
 };
 
 export async function updateCartItem(opts: UpdateItemOpts): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId: opts.cartId });
   return shopperPatch<ApiCart>(
     `/storefront/cart/items/${opts.cartItemId}?${params.toString()}`,
@@ -108,6 +112,7 @@ type RemoveItemOpts = {
 };
 
 export async function removeCartItem(opts: RemoveItemOpts): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId: opts.cartId });
   return shopperDelete<ApiCart>(
     `/storefront/cart/items/${opts.cartItemId}?${params.toString()}`,
@@ -115,6 +120,7 @@ export async function removeCartItem(opts: RemoveItemOpts): Promise<ApiCart> {
 }
 
 export async function clearCartItems(cartId: string): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId });
   return shopperDelete<ApiCart>(`/storefront/cart/items?${params.toString()}`);
 }
@@ -130,6 +136,7 @@ export async function applyCartCoupon(
   cartId: string,
   code: string,
 ): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId });
   return shopperPost<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/coupons?${params.toString()}`,
@@ -141,6 +148,7 @@ export async function removeCartCoupon(
   cartId: string,
   code: string,
 ): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId });
   return shopperDelete<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/coupons/${encodeURIComponent(code.trim())}?${params.toString()}`,
@@ -153,6 +161,7 @@ export async function selectCartGift(
   sku: string,
   promotionCode?: string | null,
 ): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId });
   const body: { sku: string; promotionCode?: string } = { sku: sku.trim() };
   if (promotionCode?.trim()) body.promotionCode = promotionCode.trim();
@@ -167,6 +176,7 @@ export async function applyCartGiftCard(
   code: string,
   amount?: string,
 ): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId });
   const body: Record<string, string> = { code: code.trim() };
   if (amount?.trim()) body.amount = amount.trim();
@@ -177,6 +187,7 @@ export async function applyCartGiftCard(
 }
 
 export async function removeCartGiftCards(cartId: string): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId });
   return shopperDelete<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/gift-cards?${params.toString()}`,
@@ -188,6 +199,7 @@ export async function applyCartLoyaltyRedemption(
   cartId: string,
   points: number,
 ): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId });
   return shopperPut<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/loyalty-redemption?${params.toString()}`,
@@ -201,6 +213,7 @@ export async function applyCartLoyaltyRedemption(
 export async function removeCartLoyaltyRedemption(
   cartId: string,
 ): Promise<ApiCart> {
+  assertBagUnlocked();
   const params = buildCartParams({ cartId });
   return shopperDelete<ApiCart>(
     `/storefront/cart/${encodeURIComponent(cartId)}/loyalty-redemption?${params.toString()}`,

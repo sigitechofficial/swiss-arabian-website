@@ -335,7 +335,11 @@ export const plansSection = `${homeTone} ${sectionBlock}`;
 export const planCard =
   `${railCard} flex flex-col gap-2 rounded-[4px] bg-white p-[clamp(1.25rem,2.1vw,1.85rem)] shadow-[0_10px_30px_rgba(60,40,25,0.05)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(60,40,25,0.08)]`;
 
-export const planCardFeatured = "shadow-[0_24px_56px_rgba(60,40,25,0.1)]";
+/**
+ * The highlighted plan ("Most popular"): a dark 2px line like the chosen plan on the subscriptions
+ * page (owner 2026-12-18), drawn inside the card so its size and contents do not move.
+ */
+export const planCardFeatured = "shadow-[0_24px_56px_rgba(60,40,25,0.1)] ring-2 ring-inset ring-[var(--ink)]";
 
 export const planHead =
   "flex min-h-[1.6rem] items-center justify-between gap-2";

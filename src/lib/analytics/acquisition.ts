@@ -3,13 +3,14 @@ import { withoutMarketSegment } from "@/lib/site/marketLink";
 /**
  * Where a visit came from (campaign tags, ad click, referring site), read once from the address the
  * shopper landed on. Sent by the tracker with the first event after landing (behavior_event_v1
- * `acquisition`); the backend normalises it (channel_grouping_v1: a Meta or TikTok click is paid
- * social, a Google click paid search, a search engine referrer organic search...) and the session takes
+ * `acquisition`); the backend normalises it (channel_grouping_v2, marketing-source.ts: a Google, TikTok or
+ * Snapchat ad click is paid, a search engine referrer organic search...) and the session takes
  * it from its first event, so traffic-source reports credit the campaign instead of "Direct".
  *
  * Privacy:
- * - Ad click ids (gclid, fbclid, msclkid, ttclid) are never sent: only that one was present ("1"),
- *   which is all the backend keeps.
+ * - Ad click ids (gclid, gbraid, wbraid, gad_source, fbclid, msclkid, ttclid, ScCid) are never sent:
+ *   only that one was present ("1"), which is all the backend keeps. Google Ads' app, iOS and
+ *   Performance Max clicks carry gbraid / wbraid / gad_source and no gclid (UAE-G1203).
  * - The referrer is reduced to its host, and only another site's host (our own pages are not a source).
  * - The landing path is the path only, without the query string, like every page path the tracker sends.
  * - Nothing here is stored: it lives in memory for the page and leaves only with an event, so only once
@@ -27,6 +28,10 @@ export type AcquisitionContext = {
   fbclid?: "1";
   msclkid?: "1";
   ttclid?: "1";
+  gbraid?: "1";
+  wbraid?: "1";
+  gadSource?: "1";
+  sccid?: "1";
 };
 
 const UTM_FIELDS = [
@@ -37,7 +42,17 @@ const UTM_FIELDS = [
   ["utm_term", "term"],
 ] as const;
 
-const CLICK_IDS = ["gclid", "fbclid", "msclkid", "ttclid"] as const;
+/** Address parameter → the field it sets (names are read case-insensitively: Snapchat sends "ScCid"). */
+const CLICK_IDS = [
+  ["gclid", "gclid"],
+  ["gbraid", "gbraid"],
+  ["wbraid", "wbraid"],
+  ["gad_source", "gadSource"],
+  ["fbclid", "fbclid"],
+  ["msclkid", "msclkid"],
+  ["ttclid", "ttclid"],
+  ["sccid", "sccid"],
+] as const;
 
 /** Same limit as every tracker property: a longer value is dropped, never cut into something else. */
 const MAX_VALUE = 200;
@@ -77,9 +92,12 @@ export function readAcquisition(
       found = true;
     }
   }
-  for (const id of CLICK_IDS) {
-    if (params.get(id)?.trim()) {
-      context[id] = "1";
+  const present = new Set<string>();
+  for (const [name, value] of params)
+    if (value.trim()) present.add(name.toLowerCase());
+  for (const [param, field] of CLICK_IDS) {
+    if (present.has(param)) {
+      context[field] = "1";
       found = true;
     }
   }

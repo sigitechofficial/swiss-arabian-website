@@ -8,6 +8,7 @@ import { IconButton, Wrap, cx, tintValue } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import { AccountIcon, BagIcon, ChevronDownIcon, MenuIcon, SearchIcon } from "../shared/icons";
 import { isCurrentHref, pastelAt, type MenuItem, type MenuLink } from "./shellData";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type SapilLogo = { src: string; alt: string; width: number; height: number };
 
@@ -39,8 +40,8 @@ function MegaTile({ option, index }: { option: MenuLink; index: number }) {
       className="flex flex-col items-center bg-[var(--c)] rounded-[18px] pt-[12px] px-[8px] pb-[14px] text-center [transition:transform_.3s_var(--sapil-ease)] hover:[transform:translateY(-3px)]"
     >
       {option.image ? (
-        // eslint-disable-next-line @next/next/no-img-element -- collection pictures from the menu API, any host
-        <img
+        <SizedImage
+          width={120}
           src={option.image}
           alt=""
           loading="lazy"
@@ -219,7 +220,7 @@ export function SapilHeader({
         <nav ref={navRef} aria-label={t("shell.mainMenu")} className="flex items-center mx-auto max-1280:hidden">
           {menuLoading && !menu.length
             ? Array.from({ length: 6 }, (_, i) => (
-                <span key={i} aria-hidden="true" className="mx-[11px] h-[12px] w-[64px] rounded-full bg-sapil-sand animate-pulse" />
+                <span key={i} aria-hidden="true" className="mx-[11px] h-[12px] w-[64px] rounded-full loading-shape" />
               ))
             : menu.map((item) => {
                 const hasPanel = item.options.length > 0 || item.columns.length > 0;

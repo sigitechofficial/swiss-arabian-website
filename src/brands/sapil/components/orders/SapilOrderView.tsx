@@ -7,6 +7,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { DEFAULT_TILE, SapilLink } from "../commerce/shared";
 import type { OrderProgressStepState } from "@/features/orders/utils/orderStatus";
 import type { AccountStatusTone } from "@/features/account/components/AccountStatus";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type OrderTone = "ok" | "pending" | "failed" | "info";
 
@@ -232,8 +233,7 @@ export function SapilOrderView({
                     className="aspect-square rounded-[16px] bg-sapil-tile grid place-items-center"
                   >
                     {line.imageSrc ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- order images come from the API as-is
-                      <img src={line.imageSrc} alt="" className="h-[86%] object-contain" />
+                      <SizedImage width={96} src={line.imageSrc} alt="" className="h-[86%] object-contain" />
                     ) : null}
                   </span>
                 );

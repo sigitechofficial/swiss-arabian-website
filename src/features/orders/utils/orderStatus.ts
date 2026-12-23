@@ -9,7 +9,7 @@ import { intlLocale } from "@/lib/i18n/locales";
  * translator (English by default).
  */
 
-type StatusDisplay = { label: string; tone: AccountStatusTone };
+export type StatusDisplay = { label: string; tone: AccountStatusTone };
 
 function sentenceCase(value: string): string {
   const cleaned = value.replace(/_/g, " ").trim();
@@ -231,6 +231,8 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
       return "orders.event.placed";
     case "PAYMENT_STATUS_CHANGED":
       if (t.includes("provider execution")) return null;
+      if (t.includes("fully refunded")) return "orders.event.refunded";
+      if (t.includes("partially refunded")) return "orders.event.partlyRefunded";
       if (t.includes("refund")) return "orders.event.refundUpdate";
       if (t.includes("fail") || t.includes("declin")) return "orders.event.paymentFailed";
       if (t.includes("confirm") || t.includes("paid") || t.includes("captur")) return "orders.event.paymentConfirmed";
@@ -243,6 +245,8 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
     case "CANCELLATION_WINDOW_ENDED":
       return "orders.event.confirmed";
     case "FULFILLMENT_STATUS_CHANGED":
+      // A cancel stops fulfilment ("Fulfillment readiness blocked"): not news, and never "preparing".
+      if (t.includes("blocked") || t.includes("cancel")) return null;
       if (t.includes("deliver")) return "orders.event.delivered";
       if (t.includes("ship")) return "orders.event.shipped";
       return "orders.event.preparing";
@@ -268,7 +272,7 @@ function orderEventLabel(eventType: string, title: string | null, translate: Tra
   const key = orderEventKey(eventType, title);
   if (key) return translate(key);
   // STATUS_CHANGED and unknown events carry the backend's own title.
-  if (eventType === "PAYMENT_STATUS_CHANGED") return null;
+  if (eventType === "PAYMENT_STATUS_CHANGED" || eventType === "FULFILLMENT_STATUS_CHANGED") return null;
   return title ? sentenceCase(title) : null;
 }
 

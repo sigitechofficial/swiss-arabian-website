@@ -6,7 +6,6 @@ import { scrollStrip } from "@/lib/layout/stripScroll";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
-import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 
 /** The note circle is at most 128 px wide (`notesStrip`); the optimiser serves it at 2x (C24). */
 const NOTE_IMAGE_WIDTH = 128;
@@ -26,6 +25,7 @@ import {
 } from "@/styles/landingChrome";
 import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export type LandingNotesProps = {
   /** Optional CMS heading override; falls back to merchandising section title. */
@@ -38,7 +38,7 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
   const t = useShopCopy();
   const stripRef = useRef<HTMLUListElement>(null);
   const { tiles, sectionTitle, isReady } = useFragranceNotes();
-  const title = heading?.trim() || sectionTitle;
+  const title = heading?.trim() || sectionTitle || t("merch.notes.title");
 
   // Towards later / earlier items in either reading direction (UAE-G872).
   const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 160);
@@ -69,14 +69,7 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
                   <span className={notesArt}>
                     {imageUrl ? (
                       // A small resized picture, not the 1000 px original (C24).
-                      <img
-                        src={optimizedImageUrl(imageUrl, NOTE_IMAGE_WIDTH)}
-                        alt=""
-                        width={NOTE_IMAGE_WIDTH}
-                        height={NOTE_IMAGE_WIDTH}
-                        loading="lazy"
-                        decoding="async"
-                      />
+                      <SizedImage src={imageUrl} alt="" width={NOTE_IMAGE_WIDTH} height={NOTE_IMAGE_WIDTH} />
                     ) : null}
                   </span>
                   <span className={notesLabel}>{tile.name}</span>

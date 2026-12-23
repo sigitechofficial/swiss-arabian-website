@@ -57,7 +57,18 @@ const CODE_ATTRIBUTES = new Set([
   "testId",
   "scope",
   "colorScheme",
+  // Inline CSS: values are CSS, never copy.
+  "style",
 ]);
+
+/** Object properties whose values are code: JSON-LD keywords ("@type": "Product") and link relations. */
+const CODE_PROPERTY = /^(@\w+|rel)$/;
+
+/** Array methods whose receiver is a list of values compared, not shown (`["Home", "End"].includes(key)`). */
+const LOOKUP_METHODS = new Set(["includes", "indexOf", "lastIndexOf"]);
+
+/** An HTML entity in JSX text (`&nbsp;`, `&ldquo;`, `&#8217;`): punctuation, not words. */
+const HTML_ENTITY = /&(?:[a-z]+|#\d+|#x[\da-f]+);/gi;
 
 /** Calls whose arguments are developer text or code, never copy. */
 const CODE_CALLS = /^(console\.\w+|require|import|cn|clsx|twMerge|cva|t|copy|useShopCopy|createTranslator|formatMessage|searchParams\.\w+|\w+\.(get|set|has|delete|append|startsWith|endsWith|includes|split|replace|replaceAll|match|test|join|indexOf|querySelector|querySelectorAll|getItem|setItem|removeItem|addEventListener|removeEventListener|toLocaleUpperCase|padStart|localeCompare))$/;
@@ -101,6 +112,19 @@ export function looksLikeProse(raw: string): boolean {
   return /^[A-Z][a-z]+/.test(text) && words.length >= 1 && !tokens.every(codeLike);
 }
 
+function propertyName(name: ts.PropertyName): string {
+  return ts.isIdentifier(name) || ts.isStringLiteral(name) ? name.text : name.getText();
+}
+
+/** True inside a class that extends `…Error`. */
+function extendsError(node: ts.Node): boolean {
+  let current: ts.Node | undefined = node.parent;
+  while (current && !ts.isClassLike(current)) current = current.parent;
+  return Boolean(
+    current?.heritageClauses?.some((clause) => clause.types.some((type) => /Error$/.test(type.expression.getText()))),
+  );
+}
+
 function calleeName(expression: ts.Expression): string {
   if (ts.isIdentifier(expression)) return expression.text;
   if (ts.isPropertyAccessExpression(expression)) {
@@ -113,6 +137,7 @@ function calleeName(expression: ts.Expression): string {
 function isCodePosition(node: ts.Node): boolean {
   let current: ts.Node = node;
   let parent = node.parent;
+  let throughCall = false;
   while (parent) {
     if (ts.isImportDeclaration(parent) || ts.isExportDeclaration(parent)) return true;
     // Directives ("use client").
@@ -121,6 +146,21 @@ function isCodePosition(node: ts.Node): boolean {
     if (ts.isCaseClause(parent) && parent.expression === current) return true;
     if (ts.isElementAccessExpression(parent) && parent.argumentExpression === current) return true;
     if ((ts.isPropertyAssignment(parent) || ts.isPropertySignature(parent)) && parent.name === current) {
+      return true;
+    }
+    if (ts.isPropertyAssignment(parent) && parent.initializer === current && CODE_PROPERTY.test(propertyName(parent.name))) {
+      return true;
+    }
+    if (
+      ts.isArrayLiteralExpression(current) &&
+      ts.isPropertyAccessExpression(parent) &&
+      parent.expression === current &&
+      LOOKUP_METHODS.has(parent.name.text)
+    ) {
+      return true;
+    }
+    // `super("…")` in an Error class: the developer message (shoppers read the translated error).
+    if (ts.isCallExpression(parent) && parent.expression.kind === ts.SyntaxKind.SuperKeyword && extendsError(parent)) {
       return true;
     }
     if (ts.isBinaryExpression(parent)) {
@@ -143,13 +183,16 @@ function isCodePosition(node: ts.Node): boolean {
       const name = parent.name.getText();
       return CODE_ATTRIBUTES.has(name) || name.startsWith("data-") || /Class(Name)?$/.test(name);
     }
-    if (ts.isVariableDeclaration(parent) || ts.isPropertyAssignment(parent)) {
+    // `const heroUrl = "…"`, `{ invitationId: "…" }`: a value named as code. Only the value itself:
+    // a sentence nested deeper (`invitationId: z.string().min(1, "…")`) is still copy.
+    if ((ts.isVariableDeclaration(parent) || ts.isPropertyAssignment(parent)) && parent.initializer === current && !throughCall) {
       const name = parent.name.getText();
       if (/(class|classes|className|Cls|Style|style|Href|href|Url|url|Key|key|Id|Path|path|Pattern|Selector)$/i.test(name)) {
         return true;
       }
     }
     if (ts.isBlock(parent) || ts.isSourceFile(parent)) return false;
+    if (ts.isCallExpression(parent) || ts.isNewExpression(parent)) throughCall = true;
     current = parent;
     parent = parent.parent;
   }
@@ -167,7 +210,7 @@ export function findHardCodedCopy(source: string, fileName = "component.tsx"): H
   const visit = (node: ts.Node) => {
     if (ts.isJsxText(node)) {
       const text = node.text.replace(/\s+/g, " ").trim();
-      if (LETTERS.test(text)) report(node, text);
+      if (LETTERS.test(text.replace(HTML_ENTITY, " "))) report(node, text);
     } else if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       if (looksLikeProse(node.text) && !isCodePosition(node)) report(node, node.text);
     } else if (ts.isTemplateExpression(node)) {

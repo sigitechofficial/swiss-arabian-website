@@ -15,6 +15,8 @@ import { pageContainer } from "@/styles/siteChrome";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { isBesideOrAt, isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
 import { centredScrollLeft } from "@/lib/layout/stripScroll";
+import { SizedImage } from "@/components/ui/SizedImage";
+import { tileGround } from "@/styles/productCard";
 
 /** Browsers without `scrollend` treat the strip as settled this long after the last scroll event. */
 const SETTLE_FALLBACK_MS = 140;
@@ -91,6 +93,7 @@ const reelProduct =
 
 // A narrow card (under 13rem) gives the name and price its room: no thumbnail.
 const reelProductImg =
+  `${tileGround} ` +
   "size-10 shrink-0 @max-[13rem]:hidden overflow-hidden rounded-full bg-[#f5f2ec] min-[750px]:size-11 [&_img]:block [&_img]:size-full [&_img]:object-contain";
 
 // Up to two lines at every width, so a name is read whole (not "S…" or "SHAGHAF VANILLA T…").
@@ -110,7 +113,7 @@ export type LandingReelProps = {
 export function LandingReel({ heading }: LandingReelProps = {}) {
   const t = useShopCopy();
   const { slides, sectionTitle, isReady } = useShopableVideo();
-  const title = heading?.trim() || sectionTitle;
+  const title = heading?.trim() || sectionTitle || t("merch.reels.title");
   const sliderRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
@@ -365,7 +368,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                 <>
                   <span className={reelProductImg}>
                     {imageUrl ? (
-                      <img src={imageUrl} alt="" width={66} height={66} />
+                      <SizedImage width={44} height={44} src={imageUrl} alt="" />
                     ) : null}
                   </span>
                   <span className="min-w-0 flex-1">

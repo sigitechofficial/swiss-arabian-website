@@ -41,7 +41,7 @@ export function SapilCollectionsPage({
       {loading ? (
         <div className={GRID} aria-busy="true" aria-label={t("common.loading")}>
           {Array.from({ length: 6 }, (_, i) => (
-            <span key={i} className="h-[320px] rounded-[32px] bg-sapil-p-sand animate-pulse" />
+            <span key={i} className="h-[320px] rounded-[32px] loading-shape" />
           ))}
         </div>
       ) : loadFailed ? (

@@ -30,7 +30,7 @@ export function PaymentCancelView() {
   const copy = useShopCopy();
   const searchParams = useSearchParams();
   const hydrated = useHydrated();
-  const { orderId, orderNumber, retrying, error: retryError, retry, canRetry } = usePaymentRetry({
+  const { orderId, orderNumber, retrying, error: retryError, retry, canRetry, closed } = usePaymentRetry({
     queryOrderId: searchParams.get("orderId"),
     storedOrderId: storedOrderIdIf(hydrated),
     // Sent here straight from checkout when the gateway returned no payment page.
@@ -56,11 +56,73 @@ export function PaymentCancelView() {
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{copy("checkout.state.payment")}</p>
           <h1 className={collectionTitle}>{copy("checkout.state.sessionEnded")}</h1>
-          <p>{copy("checkout.state.sessionEndedBody")}</p>
+          <p className={stateIntro}>{copy("checkout.state.sessionEndedBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/cart">
             <span>{copy("checkout.orderChanged.backToBag")}</span>
             <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
+        </section>
+      </CheckoutStateShell>
+    );
+  }
+
+  // Checkout was opened while this order's payment may still go through: nothing was cancelled, and
+  // only the shopper can say so.
+  if (hydrated && orderId && searchParams.get("state") === "open" && !closed) {
+    return (
+      <CheckoutStateShell current={copy("checkout.state.payment")}>
+        <section className={checkoutEmpty}>
+          <p className={stateEyebrow}>{copy("checkout.state.payment")}</p>
+          <h1 className={collectionTitle}>{copy("checkout.state.openTitle")}</h1>
+          <p className={stateIntro}>{copy("checkout.state.openBody")}</p>
+          {error ? (
+            <p className={checkoutError} role="alert">
+              {error}
+            </p>
+          ) : null}
+          <div className={checkoutDoneActions}>
+            <LocaleLink
+              className={`${checkoutCta} ${checkoutCtaInline}`}
+              href={`/order-confirmation/${encodeURIComponent(orderId)}?verify=1`}
+            >
+              <span>{copy("checkout.state.orderStatus")}</span>
+              <b aria-hidden="true"><ForwardArrow /></b>
+            </LocaleLink>
+            <button
+              type="button"
+              className={checkoutLink}
+              onClick={() => void other.go(false)}
+              disabled={other.returning}
+            >
+              {other.returning ? copy("checkout.state.opening") : copy("checkout.state.openCancel")}
+            </button>
+          </div>
+        </section>
+      </CheckoutStateShell>
+    );
+  }
+
+  if (closed) {
+    return (
+      <CheckoutStateShell current={copy("checkout.state.payment")}>
+        <section className={checkoutEmpty}>
+          <p className={stateEyebrow}>{copy("checkout.state.notCompleted")}</p>
+          <h1 className={collectionTitle}>{copy("checkout.state.sessionEnded")}</h1>
+          <p className={stateIntro}>{copy("checkout.state.sessionEndedBody")}</p>
+          {error ? (
+            <p className={checkoutError} role="alert">
+              {error}
+            </p>
+          ) : null}
+          <button
+            type="button"
+            className={`${checkoutCta} ${checkoutCtaInline}`}
+            onClick={() => void other.go(false)}
+            disabled={other.returning}
+          >
+            <span>{copy("checkout.orderChanged.backToBag")}</span>
+            <b aria-hidden="true"><ForwardArrow /></b>
+          </button>
         </section>
       </CheckoutStateShell>
     );

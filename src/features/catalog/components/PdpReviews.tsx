@@ -34,6 +34,7 @@ import { fld, fldFull } from "@/styles/checkoutChrome";
 import { stars } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 const FIRST_ROW = 3;
 const NEXT_ROW = 4;
@@ -461,8 +462,7 @@ function ReviewPhotoThumbs({
           onClick={onOpen}
           aria-label={t.photoOf(i + 1, photos.length)}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element -- customer photos come from the review host as-is */}
-          <img src={p.url} alt="" className={c.rvPhotoImg} loading="lazy" />
+          <SizedImage width={120} src={p.url} alt="" className={c.rvPhotoImg} loading="lazy" />
           {i === shown.length - 1 && extra > 0 ? (
             <span className={c.rvPhotoMore} aria-hidden>
               {t.morePhotos(extra)}
@@ -518,8 +518,8 @@ function ReadReview({
         {review.photos.length ? (
           <div className={c.rvDialogPhotos}>
             {review.photos.map((p, i) => (
-              // eslint-disable-next-line @next/next/no-img-element -- customer photos come from the review host as-is
-              <img
+              <SizedImage
+                width={480}
                 key={p.id}
                 src={p.url}
                 alt={p.alt ?? t.photoOf(i + 1, review.photos.length)}
@@ -583,8 +583,8 @@ function WriteReviewPanel({
       <form className={c.rvPanel} noValidate onSubmit={submit}>
         <div className={c.rvPanelHead}>
           {productImage ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <SizedImage
+              width={64}
               src={productImage}
               alt=""
               className="size-16 flex-none bg-white object-cover"

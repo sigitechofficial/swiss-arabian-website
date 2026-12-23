@@ -14,6 +14,7 @@ import { CountryMarketPrompt } from "@/features/markets/components/CountryMarket
 import { StorefrontHostProvider } from "@/lib/storefront/StorefrontHostProvider";
 import { MarketTimeZoneProvider } from "@/lib/storefront/MarketTimeZoneProvider";
 import { ShopLocaleProvider } from "@/lib/i18n/ShopLocaleProvider";
+import { brandDisplayName } from "@/lib/brand";
 import type { LocaleConfig, ShopLocale } from "@/lib/i18n/locales";
 import type { MessageDictionary } from "@/lib/i18n/messages";
 import { SiteIntegrationsProvider } from "@/lib/site/SiteIntegrationsProvider";
@@ -55,7 +56,12 @@ export function AppProviders({
   ensureBrowserRuntimeConfig(runtimeConfig);
   return (
     <SiteIntegrationsProvider value={integrations}>
-    <ShopLocaleProvider locale={locale} messages={messages} localeConfig={localeConfig}>
+    <ShopLocaleProvider
+      locale={locale}
+      messages={messages}
+      localeConfig={localeConfig}
+      brandName={brandDisplayName(locale, storefrontHost)}
+    >
     <StorefrontHostProvider host={storefrontHost}>
     <MarketTimeZoneProvider timeZone={marketTimeZone}>
       <ThemeProvider>

@@ -25,6 +25,7 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { formatMarketDate } from "@/lib/format/marketDate";
 import { formatMoney } from "@/lib/format/money";
 import { subscriptionStatusTone } from "../utils/subscriptionStatusTone";
+import { tileGround } from "@/styles/productCard";
 
 type ListFilter = "all" | SubscriptionStatus;
 
@@ -122,7 +123,7 @@ export function AccountSubscriptionsPageView() {
             <p className="m-0 text-body font-normal text-[#6E5A50]">{t("subs.intro")}</p>
           </div>
           {signupsOpen ? (
-            <LocaleLink href="/subscriptions" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline">
+            <LocaleLink href="/subscriptions#plans" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline">
               {t("subs.new")}
             </LocaleLink>
           ) : null}
@@ -166,7 +167,7 @@ export function AccountSubscriptionsPageView() {
                 {signupsOpen ? (
                   <>
                     {" "}
-                    <LocaleLink href="/subscriptions" className="font-semibold text-[#8E4636]">{t("subs.browse")}</LocaleLink>
+                    <LocaleLink href="/subscriptions#plans" className="font-semibold text-[#8E4636]">{t("subs.browse")}</LocaleLink>
                   </>
                 ) : null}
               </p>
@@ -178,7 +179,7 @@ export function AccountSubscriptionsPageView() {
                   const closed = item.status === "CANCELLED";
                   return (
                     <li key={item.id} className="flex flex-col overflow-hidden rounded-[20px] border border-[#E6DCCB] bg-white">
-                      <div className={`relative flex h-[170px] items-center justify-center overflow-hidden ${item.imageUrl ? "border-b border-[#EFE6D8] bg-white" : pendingCard ? "bg-[#F3EEE6]" : "bg-[#F1E6D6]"}`}>
+                      <div className={`relative flex h-[170px] items-center justify-center overflow-hidden ${item.imageUrl ? `${tileGround} border-b border-[#EFE6D8] bg-white` : pendingCard ? "bg-[#F3EEE6]" : "bg-[#F1E6D6]"}`}>
                         {item.imageUrl ? (
                           <MediaImage src={item.imageUrl} alt="" width={360} height={360} className="h-full w-full object-contain p-6" />
                         ) : (
@@ -215,7 +216,7 @@ export function AccountSubscriptionsPageView() {
                 })}
                 {signupsOpen ? (
                   <li className="flex min-h-[300px] rounded-[20px] border-2 border-dashed border-[#D9CBB6]">
-                    <LocaleLink href="/subscriptions" className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-[#2B1D17] no-underline">
+                    <LocaleLink href="/subscriptions#plans" className="flex flex-1 flex-col items-center justify-center gap-3 p-6 text-center text-[#2B1D17] no-underline">
                       <span className="flex size-14 items-center justify-center rounded-full bg-[#F1E6D6] text-2xl font-medium text-[#8E4636]">+</span>
                       <strong className="text-title-sm font-semibold">{t("subs.another")}</strong>
                       <span className="max-w-[240px] text-sm text-[#6E5A50]">{t("subs.anotherText")}</span>

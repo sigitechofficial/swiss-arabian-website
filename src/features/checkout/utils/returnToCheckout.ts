@@ -77,7 +77,9 @@ export type ReturnToCheckoutResult =
   | { kind: "checkout" }
   /** The payment went through after all; send them to the confirmation. */
   | { kind: "paid" }
-  /** The order could not be released (a payment is still open). Keep it. */
+  /** The payment may still be going through: only the shopper can say to cancel it. */
+  | { kind: "open" }
+  /** The order could not be released (money is held or under review). Keep it. */
   | { kind: "kept" };
 
 /**
@@ -90,10 +92,16 @@ export async function returnToCheckout(
    * `provider`: the hosted BNPL provider that sent the shopper back (Tabby when left
    * out). `null`: any other payment (a declined card); no provider's offer changes.
    */
-  opts: { declined?: boolean; provider?: DecliningProvider | null } = {},
+  opts: {
+    declined?: boolean;
+    provider?: DecliningProvider | null;
+    /** False when the shopper only opened checkout (reload, second tab, another device). */
+    leavePayment?: boolean;
+  } = {},
 ): Promise<ReturnToCheckoutResult> {
-  const released = await releaseOrderToCart(orderId);
+  const released = await releaseOrderToCart(orderId, opts.leavePayment ?? true);
   if (released.outcome === "paid") return { kind: "paid" };
+  if (released.outcome === "payment_open") return { kind: "open" };
   if (released.outcome !== "released" || !released.cartId) return { kind: "kept" };
 
   const cartId = released.cartId;

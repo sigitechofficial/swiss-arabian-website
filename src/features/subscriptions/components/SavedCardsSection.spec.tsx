@@ -73,6 +73,18 @@ describe("saved cards", () => {
     expect(screen.getByText("Visa")).toBeInTheDocument();
   });
 
+  it("writes the card's name and number as two isolated parts, the number left to right (UAE-G1303)", async () => {
+    renderSection();
+    const name = await screen.findByText("Visa");
+    const number = screen.getByText("•••• 4242");
+    // Arabic pages read "4242Visa ••••" when the number took the page's direction and no gap.
+    expect(name.tagName).toBe("BDI");
+    expect(number.tagName).toBe("BDI");
+    expect(number).toHaveAttribute("dir", "ltr");
+    expect(name.parentElement).toBe(number.parentElement);
+    expect(name.parentElement).toHaveClass("gap-x-2");
+  });
+
   it("shows a load failure with retry instead of 'no cards'", async () => {
     api.listPaymentInstruments.mockRejectedValue(new ApiClientError(503, { code: "SHOP_UNREACHABLE" }));
     renderSection();

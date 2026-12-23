@@ -61,6 +61,24 @@ describe("Sapil payment screens", () => {
     expect(screen.getByRole("button", { name: "Retry payment" })).toBeTruthy();
   });
 
+  it.each([
+    ["en", "A payment may still be going through.", "Check order status", "Cancel payment, back to bag"],
+    ["ar", "قد تكون عملية الدفع ما زالت جارية.", "تحقق من حالة الطلب", "إلغاء الدفع والعودة إلى الحقيبة"],
+  ] as const)("a payment that may still go through (%s): nothing is cancelled until the shopper says so", async (locale, title, check, cancel) => {
+    state.params = new URLSearchParams("orderId=order-1&state=open");
+    const calls: string[] = [];
+    state.returnToCheckout = async (orderId) => {
+      calls.push(orderId);
+      return { kind: "checkout" };
+    };
+    await renderIn(locale, <SapilPaymentCancel />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(title);
+    expect(screen.getByRole("link", { name: check }).getAttribute("href")).toContain("/order-confirmation/order-1?verify=1");
+    expect(calls).toEqual([]);
+    fireEvent.click(screen.getByRole("button", { name: cancel }));
+    await waitFor(() => expect(calls).toEqual(["order-1"]));
+  });
+
   it("cancel without an order sends the shopper back to the bag, in Arabic", async () => {
     await renderIn("ar", <SapilPaymentCancel />);
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("انتهت جلسة الدفع هذه.");

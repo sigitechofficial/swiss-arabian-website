@@ -125,11 +125,38 @@ export type StorefrontStockAlertView = {
   slug: string | null;
   sku: string;
   zoneCode: string;
+  /** The product's main picture in the alert's market; null when it has none. */
+  imageUrl?: string | null;
   createdAt: string;
 };
 
 export async function listStockAlerts(): Promise<{ items: StorefrontStockAlertView[] }> {
   return apiGet<{ items: StorefrontStockAlertView[] }>(`${BASE}/stock-alerts`);
+}
+
+/** What can still be open on an account: the server's kinds (account-deletion check). */
+export type AccountDeletionBlockerKind =
+  | "orders"
+  | "returns"
+  | "refunds"
+  | "exchanges"
+  | "cancellations"
+  | "subscriptions"
+  | "employeeLink";
+
+export type AccountDeletionCheck = {
+  canDelete: boolean;
+  blockers: Array<{ kind: AccountDeletionBlockerKind | string; count: number }>;
+};
+
+/** Whether the signed-in shopper can delete their account now, and what is still open if not. */
+export async function getAccountDeletionCheck(): Promise<AccountDeletionCheck> {
+  return apiGet<AccountDeletionCheck>(`${BASE}/account-deletion`);
+}
+
+/** Delete the signed-in shopper's account (irreversible; 409 ACCOUNT_DELETION_BLOCKED while anything is open). */
+export async function deleteMyAccount(): Promise<{ deleted: true; anonymizedAt: string }> {
+  return apiPost<{ deleted: true; anonymizedAt: string }>(`${BASE}/account-deletion`, { confirm: true });
 }
 
 export async function cancelStockAlert(id: string): Promise<{ cancelled: boolean }> {

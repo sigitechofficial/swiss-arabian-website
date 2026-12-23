@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { GoalBasisNote } from "./GoalBasisNote";
 import { useGiftAwards } from "../hooks/useGiftAwards";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -8,8 +10,8 @@ import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "../hooks/useApplicablePromotions";
 import type { ProgressMark, ProgressRailLine } from "../types/promotions";
 import { usePromotionProgressTracking } from "../hooks/usePromotionProgressTracking";
-import { compactProgressView, railTrack, rewardFill } from "../utils/progressView";
-import { BagGoalFrame } from "./BagGoalFrame";
+import { compactProgressView, goalPrimary, railTrack, rewardFill } from "../utils/progressView";
+import { GiftGoal } from "./GiftGoal";
 import { PromotionUnlockNote } from "./PromotionUnlockNote";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { formatMoney } from "@/lib/format/money";
@@ -56,12 +58,27 @@ export function PromotionProgressRail({
   );
   const giftViews = useGiftAwards(data?.promotions ?? null, data?.promotions.context.currencyCode ?? null).views;
   const giftNames = giftViews.flatMap((view) => (view.kind === "awarded" ? view.gifts.map((gift) => gift.title) : []));
-  // The gift the shopper still has to choose, or may swap (the offer's "Customer chooses" setting).
-  // The chooser belongs to the bag: checkout only says what the gift is.
-  const choose = surface === "checkout" ? undefined : giftViews.find((view) => view.kind === "choose")?.open;
-  const change = surface === "checkout" ? null : (giftViews.flatMap((view) => (view.kind === "awarded" && view.change ? [view.change] : []))[0] ?? null);
+  // The gift the shopper still has to choose (the offer's "Customer chooses" setting). The chooser
+  // belongs to the bag: checkout only says what the gift is. Swapping a chosen gift is the gift row's
+  // "Change gift", next to it like Remove on other lines (owner 2026-12-17), never this line as well.
+  // Every surface asks in this one row, checkout included: the gift chooser is mounted there too
+  // (CheckoutShell), and the row turns into "Free gift unlocked" in the same place once chosen.
+  const choose = giftViews.find((view) => view.kind === "choose")?.open;
+  // A gift waits to be chosen: its offer's goal is met, and the bag's gift line (checkout: the gift
+  // section) asks for it, so the offer is never shown as a goal as well.
+  const giftToChoose = giftViews.some((view) => view.kind === "choose");
 
-  if (!progress) return <PromotionUnlockNoteAlone surface={surface} inset={inset} />;
+  // The bag asks for a gift still to choose in one place only: this line. The gift section under the
+  // items and the gift offer's own goal leave it out (owner 2026-12-19: three prompts for one gift).
+  const compact = surface === "drawer" || surface === "cart" || surface === "checkout";
+  const choosePrompt =
+    compact && choose ? (
+      <div className={`${railInset(surface, inset)} [:not(:empty)+&]:mt-3`} data-gift-goal="">
+        <GiftGoal names={[]} choose={choose} t={t} hasOwn={hasOwn} />
+      </div>
+    ) : null;
+
+  if (!progress) return <PromotionUnlockNoteAlone surface={surface} inset={inset} gift={choosePrompt} />;
   if (
     !progress.primary &&
     !progress.unlockedSummary &&
@@ -71,7 +88,7 @@ export function PromotionProgressRail({
   ) {
     // An empty rail (the server always sends one now) still shows the bag's notes,
     // e.g. "Buy 3 wasn't applied: Buy 1 Get 1 Free saves you more".
-    return <PromotionUnlockNoteAlone surface={surface} inset={inset} />;
+    return <PromotionUnlockNoteAlone surface={surface} inset={inset} gift={choosePrompt} />;
   }
 
   const meter =
@@ -96,7 +113,7 @@ export function PromotionProgressRail({
   // on all three, so the GWP unlock sentence and offer-conflict notes would only add noise.
   if (surface === "drawer" || surface === "cart" || surface === "checkout") {
     const insetClass = railInset(surface, inset);
-    const view = compactProgressView(progress);
+    const view = compactProgressView(progress, { giftToChoose });
     // Free delivery is its own goal, drawn above the offers on every compact surface; an offer line
     // never hides it (owner 2026-12-13: "that free delivery banner line not showing"; Sapil draws both).
     const deliveryLine = <PromotionUnlockNote surface={surface} barOnly />;
@@ -108,7 +125,7 @@ export function PromotionProgressRail({
         <>
           {deliveryLine}
           <div className={`${inset ? insetClass : ""} [:not(:empty)+&]:mt-3`} data-gift-goal="">
-            <GiftGoal names={giftNames} choose={choose ?? null} change={change} t={t} hasOwn={hasOwn} />
+            <GiftGoal names={giftNames} choose={choose ?? null} t={t} hasOwn={hasOwn} />
           </div>
         </>
       ) : (
@@ -149,6 +166,7 @@ export function PromotionProgressRail({
       );
     }
     const note = view.note;
+    const primaryGoal = goalPrimary(progress, { giftToChoose });
     const rewardMarks = progress.marks.some((mark) => mark.rewardType);
     // The other money goals, each its own way to save (the quantity nudge is the note; conflicts stay out).
     const offerOf = (code: string) => offerByCode.get(code.toUpperCase());
@@ -160,12 +178,12 @@ export function PromotionProgressRail({
       <>
       {delivery}
       <div className={`${insetClass} [:not(:empty)+&]:mt-3`} aria-live="polite">
-        {progress.primary ? (
+        {primaryGoal ? (
           // A spend ladder too has its icon and kind (owner, 2026-12-17: without them its steps read as
           // part of the delivery line above).
           <GoalLine
-            line={progress.primary}
-            offer={offerOf(progress.primary.campaignCode)}
+            line={primaryGoal}
+            offer={offerOf(primaryGoal.campaignCode)}
             meter={progress.marks.length === 0 && meter != null && !methodGap ? meter : null}
             ladder={rewardMarks}
           />
@@ -289,8 +307,22 @@ export function PromotionProgressRail({
 }
 
 /** No goal in progress: the delivery line and the bag's notes, in the same look and padding as with goals. */
-function PromotionUnlockNoteAlone({ surface, inset }: { surface: string; inset: boolean }) {
-  const line = <PromotionUnlockNote surface={surface} />;
+function PromotionUnlockNoteAlone({
+  surface,
+  inset,
+  gift = null,
+}: {
+  surface: string;
+  inset: boolean;
+  /** The gift still to choose: the bag's one prompt for it, even with no offer progress. */
+  gift?: ReactNode;
+}) {
+  const line = (
+    <>
+      <PromotionUnlockNote surface={surface} />
+      {gift}
+    </>
+  );
   // No wrapper where the parent pads: it hides itself when there is nothing inside (QA-114).
   return inset ? <div className={`${railInset(surface, inset)} empty:hidden`}>{line}</div> : line;
 }
@@ -577,64 +609,4 @@ function RewardMarkIcon({ type, done }: { type?: string; done: boolean }) {
   return null;
 }
 
-/** The bag's free gift, like the other goals; the line opens the gift choices when there is a choice. */
-function GiftGoal({
-  names,
-  choose,
-  change,
-  t,
-  hasOwn,
-}: {
-  names: string[];
-  choose: (() => void) | null;
-  change: (() => void) | null;
-  t: ReturnType<typeof useShopCopy>;
-  hasOwn: ReturnType<typeof useShopHasOwnText>;
-}) {
-  const act = choose ?? change;
-  return (
-    <BagGoalFrame icon="gift" label={t("promo.tag.gift")}>
-      <p className="m-0 font-sans text-label leading-[18px] text-[var(--ink)]">
-        {!choose && names.length > 0 ? <GiftUnlockedLine t={t} hasOwn={hasOwn} names={names} /> : t("promotions.gift.waiting")}
-      </p>
-      {act ? (
-        <button
-          type="button"
-          onClick={act}
-          className="-mb-2 inline-flex min-h-11 cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-sans text-label font-semibold text-copper underline underline-offset-4"
-        >
-          {choose ? t("promotions.gift.choose") : t("promotions.gift.change")}
-          <ChevronRight size={14} className="shrink-0 rtl:-scale-x-100" aria-hidden="true" />
-        </button>
-      ) : null}
-    </BagGoalFrame>
-  );
-}
-
-/**
- * "Free gift unlocked: {name}" where the page's language has that sentence; otherwise its own plain
- * sentence, whole, with the gift's name on its own line, never an Arabic name inside English (B15-2).
- */
-export function GiftUnlockedLine({
-  t,
-  hasOwn,
-  names,
-}: {
-  t: ReturnType<typeof useShopCopy>;
-  hasOwn: ReturnType<typeof useShopHasOwnText>;
-  names: string[];
-}) {
-  const name = names.join(", ");
-  const key = firstOwnText(hasOwn, ["promotions.gift.unlockedNamed", "promotions.gift.waiting"] as const);
-  if (key === "promotions.gift.unlockedNamed") {
-    return <span className="min-w-0">{t(key, { name })}</span>;
-  }
-  return (
-    <span className="min-w-0">
-      {t(key)}
-      <span className="block font-normal text-[var(--ink-2)]" data-gift-name="">
-        {name}
-      </span>
-    </span>
-  );
-}
+export { GiftUnlockedLine } from "./GiftGoal";

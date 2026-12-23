@@ -1,0 +1,16 @@
+{
+  "share": "Partager",
+  "shareOn": "Partager sur {network} (s’ouvre dans un nouvel onglet)",
+  "shareNative": "Partager",
+  "shareCopy": "Copier le lien",
+  "shareCopied": "Lien copié.",
+  "shareCopyFailed": "Impossible de copier le lien.",
+  "moreDetails": "Plus de détails",
+  "moreDetailsYes": "Oui",
+  "moreDetailsNo": "Non",
+  "moreDetailsNewTab": "(s’ouvre dans un nouvel onglet)",
+  "unitG": "{value} g",
+  "unitKg": "{value} kg",
+  "unitOz": "{value} oz",
+  "unitLb": "{value} lb"
+}

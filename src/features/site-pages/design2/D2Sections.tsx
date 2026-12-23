@@ -1,0 +1,734 @@
+import { Check, X } from "lucide-react";
+import type { ReactNode } from "react";
+import { SizedImage } from "@/components/ui/SizedImage";
+import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
+import type { CmsLink } from "@/features/cms/types/cmsHome.types";
+import { resolveCmsLink } from "@/features/cms/utils/resolveCmsLink";
+import type { Translator } from "@/lib/i18n/messages";
+import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { D2DeliveryEstimator } from "./D2DeliveryEstimator";
+import type { D2EstimatorMethod } from "./estimatorMethod";
+import { D2HelpTopics } from "./D2HelpTopics";
+import { D2AfterSalesRules, D2PolicyText, type D2Rule } from "./D2PolicySections";
+import type { D2Link, D2Section } from "./sitePageSections";
+
+/**
+ * Design 2's sections (Website → Page designs): the designed site pages' photo header, figures,
+ * cards, steps, links and call to action, drawn from the page's published sections. Colours and
+ * sizes from Swiss Arabian's tokens (brands/swiss-arabian/theme.css, design2.css); logical CSS only.
+ */
+
+export function d2Href(link: D2Link | null | undefined): string | null {
+  return resolveCmsLink(link as CmsLink | null | undefined);
+}
+
+export function ArrowIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="shrink-0 text-d2-copper rtl:-scale-x-100"
+      fill="none"
+      height="20"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="1.4"
+      viewBox="0 0 24 24"
+      width="20"
+    >
+      <path d="M4 12h16M14 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+/** Text with its line breaks kept (CMS fields are plain text). */
+function Lines({ text }: { text: string }) {
+  return (
+    <>
+      {text
+        .split(/\n+/)
+        .map((line, index) => (index ? [<br key={index} />, line] : line))}
+    </>
+  );
+}
+
+export type D2HeroProps = {
+  config: Extract<D2Section, { type: "PAGE_HERO" }>["config"];
+  breadcrumb: { homeLabel: string; label: string; ariaLabel: string };
+  /** Under the intro: live lines such as the opening hours. */
+  children?: ReactNode;
+};
+
+/**
+ * The photo banner: the breadcrumb on the page background above it, then the dark band with the
+ * picture on the end side fading in, the eyebrow, title and intro.
+ */
+export function D2Hero({ config, breadcrumb, children }: D2HeroProps) {
+  return (
+    <>
+      <nav
+        aria-label={breadcrumb.ariaLabel}
+        className="flex gap-2.5 d2-gutter py-4 text-label leading-5 text-d2-cocoa"
+      >
+        <LocaleLink
+          className="text-d2-cocoa underline underline-offset-2 hover:text-d2-copper"
+          href="/"
+        >
+          {breadcrumb.homeLabel}
+        </LocaleLink>
+        <span aria-hidden="true">/</span>
+        <span className="text-d2-espresso">{breadcrumb.label}</span>
+      </nav>
+      <section className="relative flex flex-col overflow-hidden bg-(--hero) text-white [--hero-start:26%] [--hero:var(--color-d2-espresso)] lg:block lg:h-130">
+        {config.image ? (
+          <SizedImage
+            src={config.image}
+            alt={config.imageAlt ?? ""}
+            width={1440}
+            sizes="(min-width: 1024px) 74vw, 100vw"
+            loading="eager"
+            fetchPriority="high"
+            className="h-65 w-full object-cover object-[50%_45%] md:h-90 lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]"
+          />
+        ) : null}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 hidden d2-hero-fade lg:block"
+        />
+        <div className="relative flex flex-col justify-end gap-8 px-5 pt-7 pb-15 md:pb-22 lg:absolute lg:inset-0 lg:d2-gutter lg:pt-8 lg:pb-26">
+          <div className="flex max-w-110 flex-col gap-3.5 lg:max-w-[min(34rem,44%)]">
+            {config.eyebrow ? (
+              <p className="d2-eyebrow text-d2-gold-light">{config.eyebrow}</p>
+            ) : null}
+            <h1 className="text-d2-heading leading-9.5 font-light md:text-d2-hero md:leading-13">
+              {config.title}
+            </h1>
+            {config.intro ? (
+              <p className="text-d2-on-dark">
+                <Lines text={config.intro} />
+              </p>
+            ) : null}
+            {children}
+          </div>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function SectionHeading({
+  eyebrow,
+  heading,
+  intro,
+}: {
+  eyebrow?: string | null;
+  heading?: string | null;
+  intro?: string | null;
+}) {
+  if (!eyebrow && !heading && !intro) return null;
+  return (
+    <div className="flex max-w-180 flex-col gap-2.5">
+      {eyebrow ? <p className="d2-eyebrow text-d2-copper">{eyebrow}</p> : null}
+      {heading ? (
+        <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+          {heading}
+        </h2>
+      ) : null}
+      {intro ? (
+        <p className="text-body-lg leading-6.75 text-d2-cocoa">
+          <Lines text={intro} />
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+function FactCards({
+  config,
+}: {
+  config: Extract<D2Section, { type: "FACT_CARDS" }>["config"];
+}) {
+  if (config.layout === "open") {
+    return (
+      <section className="d2-gutter py-12 md:py-16">
+        {config.heading ? <SectionHeading heading={config.heading} /> : null}
+        <ul className={`${config.heading ? "mt-8" : ""} grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none`}>
+          {config.items.map((fact) => (
+            <li key={fact.id} className="flex flex-col gap-2 border-t border-d2-line pt-5">
+              <p className="text-d2-figure leading-12 font-light whitespace-nowrap text-d2-copper">{fact.figure}</p>
+              <p className="text-body-lg leading-6.75 text-d2-cocoa">{fact.label}</p>
+              {fact.text ? <p className="text-body leading-6 text-d2-cocoa">{fact.text}</p> : null}
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+  return (
+    <section className="d2-gutter py-16 md:py-20">
+      {config.heading ? <SectionHeading heading={config.heading} /> : null}
+      <ul className="mt-8 grid grid-cols-1 overflow-hidden d2-card sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
+        {config.items.map((fact) => (
+          <li
+            key={fact.id}
+            className="flex flex-col gap-1.5 border-d2-line p-6 not-last:border-b sm:not-last:border-e lg:not-last:border-b-0"
+          >
+            <p className="text-d2-figure leading-12 font-light text-d2-copper">
+              {fact.figure}
+            </p>
+            <p className="text-title-sm leading-6.5 font-medium">
+              {fact.label}
+            </p>
+            {fact.text ? (
+              <p className="text-body leading-6 text-d2-cocoa">{fact.text}</p>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function InfoList({
+  config,
+}: {
+  config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
+}) {
+  return (
+    <section className="d2-gutter py-16 md:py-24">
+      <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5 md:sticky md:top-8">
+          {config.numeral ? (
+            <p aria-hidden="true" className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper">
+              {config.numeral}
+            </p>
+          ) : null}
+          {config.eyebrow ? (
+            <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
+          ) : null}
+          {config.heading ? (
+            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+              {config.heading}
+            </h2>
+          ) : null}
+          {config.intro ? (
+            <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              {config.intro}
+            </p>
+          ) : null}
+        </div>
+        <ul className="m-0 min-w-0 flex-[2_1_560px] list-none border-b border-d2-line p-0">
+          {config.items.map((row) => (
+            <li
+              key={row.id}
+              className="flex flex-wrap gap-x-8 gap-y-1.5 border-t border-d2-line py-7"
+            >
+              <h3 className="flex-[1_1_220px] text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
+                {row.title}
+              </h3>
+              <p className="min-w-0 flex-[1.7_1_340px] text-body-lg leading-6.75 text-d2-cocoa">
+                <Lines text={row.body} />
+              </p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function PicturePair({
+  config,
+}: {
+  config: Extract<D2Section, { type: "PICTURE_PAIR" }>["config"];
+}) {
+  return (
+    <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+      <div className="flex flex-col gap-12">
+        <div className="flex flex-wrap gap-x-18 gap-y-5">
+          <h2 className="flex-[1_1_380px] text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+            {config.heading}
+          </h2>
+          {config.body ? (
+            <p className="flex-[1.3_1_460px] text-body-lg leading-6.75 text-d2-cocoa">
+              <Lines text={config.body} />
+            </p>
+          ) : null}
+        </div>
+        <div className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2">
+          {config.items.map((picture) => (
+            <figure key={picture.id} className="m-0 flex flex-col gap-5">
+              <SizedImage
+                src={picture.image}
+                alt={picture.imageAlt ?? ""}
+                width={720}
+                sizes="(min-width: 768px) 50vw, 100vw"
+                className="aspect-16/10 w-full rounded-2xl object-cover"
+              />
+              <figcaption className="flex flex-col gap-1">
+                {picture.eyebrow ? (
+                  <span className="d2-eyebrow text-d2-copper">
+                    {picture.eyebrow}
+                  </span>
+                ) : null}
+                <span className="text-title leading-7 font-medium">
+                  {picture.caption}
+                </span>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function ImageWithText({
+  config,
+}: {
+  config: Extract<D2Section, { type: "IMAGE_WITH_TEXT" }>["config"];
+}) {
+  const href = d2Href(config.link);
+  return (
+    <section className="d2-gutter py-16 md:py-24">
+      <div className="flex flex-wrap items-center gap-x-18 gap-y-10">
+        <SizedImage
+          src={config.image}
+          alt={config.altText ?? ""}
+          width={720}
+          sizes="(min-width: 1024px) 45vw, 100vw"
+          className={`aspect-4/3 min-w-0 flex-[1_1_420px] rounded-2xl object-cover ${config.imagePosition === "right" ? "md:order-2" : ""}`}
+        />
+        <div className="flex min-w-0 flex-[1.1_1_460px] flex-col gap-3.5">
+          {config.eyebrow ? (
+            <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
+          ) : null}
+          <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+            {config.heading}
+          </h2>
+          {config.body ? (
+            <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              <Lines text={config.body} />
+            </p>
+          ) : null}
+          {href && config.ctaLabel ? (
+            <CmsCtaLink
+              href={href}
+              className="d2-btn d2-btn-outline mt-2 self-start"
+            >
+              {config.ctaLabel}
+            </CmsCtaLink>
+          ) : null}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/** Open columns under a top rule on the linen band ("Good to know: Before and after we ship"). */
+function InfoGrid({
+  config,
+}: {
+  config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
+}) {
+  const columns =
+    config.columns === 3 ? "md:grid-cols-2 lg:grid-cols-3" : config.columns === 2 ? "md:grid-cols-2" : "";
+  return (
+    <section className={`d2-gutter ${config.layout === "columns" ? "py-12 md:py-16" : "bg-d2-linen py-16 md:py-24"}`}>
+      <SectionHeading eyebrow={config.eyebrow} heading={config.heading} intro={config.intro} />
+      <ul className={`${config.eyebrow || config.heading || config.intro ? "mt-10" : ""} grid grid-cols-1 gap-x-8 gap-y-10 ${columns}`}>
+        {config.items.map((card) => (
+          <li
+            key={card.id}
+            className={`flex flex-col gap-2 border-t pt-6 ${config.layout === "columns" ? "border-d2-line" : "border-d2-line-sand"}`}
+          >
+            <h3 className="text-title leading-7 font-medium">{card.title}</h3>
+            <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              <Lines text={card.body} />
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function InfoCards({
+  config,
+}: {
+  config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
+}) {
+  if (config.layout === "list") return <InfoList config={config} />;
+  if (config.layout === "grid" || config.layout === "columns") return <InfoGrid config={config} />;
+  const columns =
+    config.columns === 3
+      ? "md:grid-cols-2 lg:grid-cols-3"
+      : config.columns === 2
+        ? "md:grid-cols-2"
+        : "";
+  return (
+    <section className="d2-gutter py-16 md:py-20">
+      <SectionHeading
+        eyebrow={config.eyebrow}
+        heading={config.heading}
+        intro={config.intro}
+      />
+      <ul className={`mt-8 grid grid-cols-1 gap-5 ${columns}`}>
+        {config.items.map((card) => (
+          <li key={card.id} className="flex flex-col gap-3 d2-card p-6 md:p-7">
+            <h3 className="flex items-start gap-2.5 text-title-sm leading-6.5 font-medium">
+              {card.mark === "yes" ? (
+                <Check
+                  aria-hidden="true"
+                  className="mt-0.5 size-5 shrink-0 text-d2-copper"
+                />
+              ) : card.mark === "no" ? (
+                <X
+                  aria-hidden="true"
+                  className="mt-0.5 size-5 shrink-0 text-d2-cocoa"
+                />
+              ) : null}
+              <span>{card.title}</span>
+            </h3>
+            <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              <Lines text={card.body} />
+            </p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+function Steps({
+  config,
+}: {
+  config: Extract<D2Section, { type: "STEPS" }>["config"];
+}) {
+  return (
+    <section className="d2-gutter py-16 md:py-24">
+      <SectionHeading
+        eyebrow={config.eyebrow}
+        heading={config.heading}
+        intro={config.intro}
+      />
+      <ol className="mt-10 grid grid-cols-1 gap-8 md:auto-cols-fr md:grid-flow-col">
+        {config.items.map((step, index) => (
+          <li
+            key={step.id}
+            className="flex flex-col gap-2 border-t border-d2-line pt-6"
+          >
+            <span
+              aria-hidden="true"
+              className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper"
+            >
+              {String(index + 1).padStart(2, "0")}
+            </span>
+            <h3 className="text-title leading-7 font-medium">{step.title}</h3>
+            {step.body ? (
+              <p className="text-body-lg leading-6.75 text-d2-cocoa">
+                {step.body}
+              </p>
+            ) : null}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
+export function D2LinkList({
+  config,
+}: {
+  config: Extract<D2Section, { type: "LINK_CARDS" }>["config"];
+}) {
+  const links = config.items
+    .map((item) => ({ ...item, href: d2Href(item.link) }))
+    .filter((item): item is typeof item & { href: string } =>
+      Boolean(item.href),
+    );
+  if (!links.length) return null;
+  if (config.style === "grid") {
+    return (
+      <section className="d2-gutter py-16 md:py-20">
+        <SectionHeading eyebrow={config.eyebrow} heading={config.heading} intro={config.intro} />
+        <div className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
+          {links.map((item) => (
+            <CmsCtaLink
+              key={item.id}
+              href={item.href}
+              className="flex items-center justify-between gap-4 border-b border-d2-line py-4 text-title-sm leading-6.5 text-d2-espresso no-underline hover:text-d2-copper"
+            >
+              <span>{item.title}</span>
+              <ArrowIcon />
+            </CmsCtaLink>
+          ))}
+        </div>
+      </section>
+    );
+  }
+  if (config.style === "dark") {
+    return (
+      <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+        <div className="flex flex-wrap items-start gap-x-18 gap-y-8">
+          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5">
+            {config.numeral ? (
+              <p aria-hidden="true" className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper">
+                {config.numeral}
+              </p>
+            ) : null}
+            {config.eyebrow ? <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p> : null}
+            {config.heading ? (
+              <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+                {config.heading}
+              </h2>
+            ) : null}
+            {config.intro ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{config.intro}</p> : null}
+          </div>
+          <div className="min-w-0 flex-[1.4_1_420px] rounded-2xl bg-d2-espresso px-6 py-4 text-white md:px-8">
+            {links.map((item) => (
+              <CmsCtaLink
+                key={item.id}
+                href={item.href}
+                className="flex items-center justify-between gap-5 border-white/15 py-4 text-white no-underline not-last:border-b hover:text-d2-gold-light"
+              >
+                <span className="flex flex-col gap-0.5">
+                  <span className="text-title-sm leading-6.5">{item.title}</span>
+                  {item.body ? <span className="text-body text-d2-on-dark">{item.body}</span> : null}
+                </span>
+                <ArrowIcon />
+              </CmsCtaLink>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+      <div className="flex flex-wrap gap-x-18 gap-y-7">
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5">
+          {config.eyebrow ? (
+            <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
+          ) : null}
+          {config.heading ? (
+            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+              {config.heading}
+            </h2>
+          ) : null}
+          {config.intro ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{config.intro}</p> : null}
+        </div>
+        <div className="min-w-0 flex-[2_1_540px] border-b border-d2-line-sand">
+          {links.map((item) => (
+            <CmsCtaLink
+              key={item.id}
+              href={item.href}
+              className="flex items-center justify-between gap-5 border-t border-d2-line-sand py-5.5 text-d2-espresso no-underline hover:text-d2-copper"
+            >
+              <span className="flex flex-col gap-0.5">
+                <span className="text-title leading-7 font-medium">
+                  {item.title}
+                </span>
+                {item.body ? (
+                  <span className="text-d2-cocoa">{item.body}</span>
+                ) : null}
+              </span>
+              <ArrowIcon />
+            </CmsCtaLink>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function CtaBand({
+  config,
+}: {
+  config: Extract<D2Section, { type: "CTA_BAND" }>["config"];
+}) {
+  const href = d2Href(config.link);
+  const secondHref = d2Href(config.secondaryLink);
+  if (config.style === "card") {
+    return (
+      <section className="d2-gutter py-16 md:py-24">
+        <div className="flex flex-wrap overflow-hidden d2-card">
+          {config.image ? (
+            <SizedImage
+              src={config.image}
+              alt={config.imageAlt ?? ""}
+              width={720}
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="min-h-75 w-full min-w-0 flex-[1.2_1_420px] object-cover"
+            />
+          ) : null}
+          <div className="flex min-w-0 flex-[1_1_380px] flex-col justify-center gap-4 px-8 py-12">
+            {config.eyebrow ? (
+              <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
+            ) : null}
+            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+              {config.heading}
+            </h2>
+            {config.body ? (
+              <p className="text-body-lg leading-6.75 text-d2-cocoa">
+                <Lines text={config.body} />
+              </p>
+            ) : null}
+            <div className="mt-2 flex flex-wrap gap-3">
+              {href ? (
+                <CmsCtaLink href={href} className="d2-btn d2-btn-primary">
+                  {config.ctaLabel}
+                </CmsCtaLink>
+              ) : null}
+              {secondHref && config.secondaryCtaLabel ? (
+                <CmsCtaLink href={secondHref} className="d2-btn d2-btn-outline">
+                  {config.secondaryCtaLabel}
+                </CmsCtaLink>
+              ) : null}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  }
+  return (
+    <section className="relative overflow-hidden bg-d2-copper text-white">
+      <div
+        aria-hidden="true"
+        className="absolute inset-y-0 start-0 w-[min(18vw,160px)] opacity-20 d2-lattice"
+      />
+      <div className="relative flex flex-col gap-8 d2-gutter py-14 md:flex-row md:items-center md:justify-between md:py-18">
+        <div className="flex max-w-150 flex-col gap-2.5">
+          {config.eyebrow ? (
+            <p className="d2-eyebrow text-d2-on-copper">{config.eyebrow}</p>
+          ) : null}
+          <h2 className="text-display-sm leading-8 font-normal md:text-display md:leading-10.5">
+            {config.heading}
+          </h2>
+          {config.body ? (
+            <p className="text-body-lg leading-6.75 text-d2-on-copper">
+              {config.body}
+            </p>
+          ) : null}
+        </div>
+        {href ? (
+          <CmsCtaLink
+            href={href}
+            className="d2-btn shrink-0 border-white bg-white text-d2-copper hover:bg-d2-ivory"
+          >
+            {config.ctaLabel}
+          </CmsCtaLink>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+
+function TextBlock({
+  config,
+}: {
+  config: Extract<D2Section, { type: "TEXT_BLOCK" }>["config"];
+}) {
+  return (
+    <section className="d2-gutter py-16 md:py-20">
+      <SectionHeading heading={config.heading} />
+      <div className="mt-5 max-w-180 text-body-lg leading-7 text-d2-cocoa">
+        <Lines text={config.body} />
+      </div>
+    </section>
+  );
+}
+
+/**
+ * The page's sections after its header, in the order staff set. From the market's own settings:
+ * `whatsappUrl` (customer care) for the chat buttons, `rules` (After-sales, worded) for rule parts
+ * and help topics, `delivery` (Shipping) for the estimator, `policyHtml` (Pages & policies) for the
+ * policy's own text.
+ */
+export function D2SectionList({
+  sections,
+  t,
+  whatsappUrl,
+  rules = [],
+  delivery = null,
+  policyHtml = "",
+  locale = "en",
+}: {
+  sections: D2Section[];
+  t: Translator;
+  whatsappUrl: string | null;
+  rules?: D2Rule[];
+  delivery?: { methods: D2EstimatorMethod[]; currencyCode: string | null } | null;
+  policyHtml?: string;
+  /** The page's language (letter case rules for policy titles). */
+  locale?: string;
+}) {
+  const ruleText = (keys: string[]) =>
+    keys
+      .map((key) => rules.find((rule) => rule.key === key)?.text)
+      .filter(Boolean)
+      .join(" ");
+  return (
+    <>
+      {sections.map((section) => {
+        switch (section.type) {
+          case "PAGE_HERO":
+            return null;
+          case "FACT_CARDS":
+            return <FactCards key={section.id} config={section.config} />;
+          case "INFO_CARDS":
+            return <InfoCards key={section.id} config={section.config} />;
+          case "STEPS":
+            return <Steps key={section.id} config={section.config} />;
+          case "LINK_CARDS":
+            return <D2LinkList key={section.id} config={section.config} />;
+          case "CTA_BAND":
+            return <CtaBand key={section.id} config={section.config} />;
+          case "HELP_TOPICS":
+            return (
+              <D2HelpTopics
+                key={section.id}
+                heading={section.config.heading}
+                topicsLabel={t("designPages.topics")}
+                askOnWhatsApp={t("designPages.askOnWhatsApp")}
+                whatsappUrl={whatsappUrl}
+                topics={section.config.items.map((topic) => ({
+                  id: topic.id,
+                  label: topic.label,
+                  eyebrow: topic.eyebrow,
+                  title: topic.title,
+                  // Words from the market's After-sales rules when the topic names them.
+                  text: ruleText(topic.ruleKeys) || topic.text,
+                  ctaLabel: topic.ctaLabel,
+                  href: d2Href(topic.link),
+                  whatsappMessage: topic.whatsappMessage,
+                }))}
+              />
+            );
+          case "TEXT_BLOCK":
+            return <TextBlock key={section.id} config={section.config} />;
+          case "PICTURE_PAIR":
+            return <PicturePair key={section.id} config={section.config} />;
+          case "IMAGE_WITH_TEXT":
+            return <ImageWithText key={section.id} config={section.config} />;
+          case "AFTER_SALES_RULES":
+            return <D2AfterSalesRules key={section.id} config={section.config} rules={rules} />;
+          case "POLICY_TEXT":
+            return <D2PolicyText key={section.id} config={section.config} html={policyHtml} t={t} locale={locale} />;
+          case "DELIVERY_ESTIMATOR":
+            return delivery?.methods.length ? (
+              <D2DeliveryEstimator
+                key={section.id}
+                methods={delivery.methods}
+                currencyCode={delivery.currencyCode}
+                methodHeading={section.config.methodHeading}
+                whenHeading={section.config.whenHeading}
+                valueHeading={section.config.valueHeading}
+                resultEyebrow={section.config.resultEyebrow}
+              />
+            ) : null;
+        }
+      })}
+    </>
+  );
+}

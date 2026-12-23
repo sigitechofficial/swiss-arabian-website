@@ -1,5 +1,6 @@
 "use client";
 
+import { CardScent } from "@/features/home/components/landing/CardScent";
 import { useState, type CSSProperties, type ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
@@ -155,6 +156,9 @@ export function CatalogProductCard({
         ) : null}
       </div>
       <div>
+        {/* The scent's two main notes above the name, as on the homepage cards (owner 2026-12-18); the
+            line is kept for a product without any, so a row's names and prices stay level. */}
+        <CardScent codes={product.fragranceFamilyCodes} reserve />
         <p className={dense ? cardNameDense : relatedName}>{product.title}</p>
         <p className={dense ? cardPriceDense : relatedPrice}>
           {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the

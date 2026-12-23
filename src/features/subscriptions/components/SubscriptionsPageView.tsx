@@ -33,6 +33,8 @@ import {
   SubscriptionsNotOffered,
   type SubscriptionSignupContext,
 } from "./SubscriptionStates";
+import { SizedImage } from "@/components/ui/SizedImage";
+import { tileGround } from "@/styles/productCard";
 
 /** The list to pick fragrances from: also the address (`#favourite-12`) sign-in returns to with none picked. */
 const PICKER_ID = "favourite-12";
@@ -263,6 +265,17 @@ function SubscriptionsPage({
     if (window.location.hash !== `#${PICKER_ID}`) return;
     document.getElementById(PICKER_ID)?.scrollIntoView({ block: "start" });
   }, [pickerOnScreen]);
+
+  // Opened at the plans (`#plans`, the account's "New subscription"): the page above them is still
+  // loading when the browser jumps, so the jump lands short; go to them once they are shown.
+  const openedAtPlans = useRef(false);
+  const plansShown = !plans.isLoading;
+  useEffect(() => {
+    if (!plansShown || openedAtPlans.current) return;
+    openedAtPlans.current = true;
+    if (window.location.hash !== "#plans") return;
+    document.getElementById("plans")?.scrollIntoView({ block: "start" });
+  }, [plansShown]);
 
   function scrollToSection(id: string) {
     pendingScroll.current = id;
@@ -645,10 +658,9 @@ function SubscriptionsPage({
                   const full = shownQueue.length >= QUEUE_LIMIT && !queued;
                   return (
                     <article key={item.variantId} className="flex h-full min-w-0 flex-col overflow-hidden rounded-[20px] border border-[var(--line,#d9ccb4)] bg-white">
-                      <div className="relative h-48 shrink-0 overflow-hidden bg-[var(--cream-2,#f3ebda)]">
+                      <div className={`${tileGround} relative h-48 shrink-0 overflow-hidden bg-[var(--cream-2,#f3ebda)]`}>
                         {item.imageUrl ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img src={item.imageUrl} alt="" className="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] object-contain" />
+                          <SizedImage width={320} src={item.imageUrl} alt="" className="absolute inset-4 h-[calc(100%-2rem)] w-[calc(100%-2rem)] object-contain" />
                         ) : (
                           <Bottle tint={tintFor(item.name)} className="absolute inset-0 m-auto h-32 w-auto" />
                         )}

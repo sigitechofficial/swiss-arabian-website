@@ -5,19 +5,9 @@ import type { OrderTrackingTimeline } from "@/features/tracking/api/orderTrackin
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-export type OrderStatus =
-  | "DRAFT" | "PAYMENT_PENDING" | "PAYMENT_AUTHORIZED" | "PAID"
-  | "CANCELLATION_WINDOW" | "READY_FOR_FULFILLMENT" | "FULFILLMENT_QUEUED"
-  | "SHIPMENT_CREATED" | "IN_TRANSIT" | "DELIVERED" | "CANCELLED"
-  | "REFUND_PENDING" | "REFUNDED" | "MANUAL_REVIEW" | "FAILED";
-
 export type OrderPaymentStatus =
   | "PENDING" | "AUTHORIZED" | "PAID" | "FAILED"
   | "REFUNDED" | "PARTIALLY_REFUNDED" | "NOT_REQUIRED";
-
-export type OrderFulfillmentStatus =
-  | "NOT_READY" | "READY" | "QUEUED"
-  | "PARTIALLY_FULFILLED" | "FULFILLED" | "CANCELLED";
 
 /** One order in the account list: generated from the backend (verification V12). */
 export type OrderSummaryApi = StoreSchema<"StorefrontCustomerOrderSummaryDto">;
@@ -84,7 +74,6 @@ export interface CancelOrderResponse {
  */
 export type CustomerOrderTrackingResponse = OrderTrackingTimeline & {
   orderId: string;
-  fulfillmentStatus: string;
 };
 
 // ─── Service functions ────────────────────────────────────────────────────────
@@ -92,9 +81,7 @@ export type CustomerOrderTrackingResponse = OrderTrackingTimeline & {
 export interface ListOrdersParams {
   limit?: number;
   offset?: number;
-  status?: string;
   paymentStatus?: string;
-  fulfillmentStatus?: string;
   from?: string;
   to?: string;
 }
@@ -117,9 +104,7 @@ export async function listOrders(params: ListOrdersParams = {}): Promise<Paginat
     limit: String(params.limit ?? 20),
     offset: String(params.offset ?? 0),
   }));
-  if (params.status) q.set("status", params.status);
   if (params.paymentStatus) q.set("paymentStatus", params.paymentStatus);
-  if (params.fulfillmentStatus) q.set("fulfillmentStatus", params.fulfillmentStatus);
   if (params.from) q.set("from", params.from);
   if (params.to) q.set("to", params.to);
   return apiGet<PaginatedOrdersResponse>(`/storefront/customer/orders?${q}`);
@@ -181,21 +166,20 @@ export async function cancelOrderItems(
 ): Promise<CancelOrderResponse> {
   return apiPost<CancelOrderResponse>(
     `/storefront/customer/orders/${orderId}/cancel?${withMarket(new URLSearchParams()).toString()}`,
-    { reason: "Customer cancelled some items", items, idempotencyKey },
+    // No reason text: the backend records its own staff reason (never shopper-language English).
+    { items, idempotencyKey },
   );
 }
 
 /**
  * POST /storefront/customer/orders/:orderId/cancel
- * JWT required. Only call when cancellationWindow.canCancel === true.
+ * JWT required. Only call when cancellationWindow.canCancel === true. The backend records the
+ * staff reason itself, so the website sends none.
  */
-export async function cancelOrder(
-  orderId: string,
-  reason = "Customer request",
-): Promise<CancelOrderResponse> {
+export async function cancelOrder(orderId: string): Promise<CancelOrderResponse> {
   return apiPost<CancelOrderResponse>(
     `/storefront/customer/orders/${orderId}/cancel?${withMarket(new URLSearchParams()).toString()}`,
-    { reason, idempotencyKey: `cancel-${orderId}` },
+    { idempotencyKey: `cancel-${orderId}` },
   );
 }
 

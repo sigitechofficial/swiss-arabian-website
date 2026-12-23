@@ -186,7 +186,12 @@ function rewriteBare(path: string, store: StoreRedirects): LegacyTarget {
     return target ? { path: target } : null;
   }
 
-  // /blogs/{blog}/{article} → /blog/{article}; /blogs/{blog} → /blog.
+  // /blogs/{blog}/tagged/{tag} → /blog/tag/{tag} (Shopify's tag lists, G1135).
+  const tagged = /^\/blogs\/[^/]+\/tagged\/([^/]+)\/?$/.exec(path);
+  if (tagged) return { path: `/blog/tag/${tagged[1]}` };
+
+  // /blogs/{blog}/{article} → /blog/{article}; /blogs/{blog} → /blog (the Journal: a blog's
+  // section may have nothing live in this market, and the Journal always answers).
   const article = /^\/blogs\/[^/]+\/([^/]+)\/?$/.exec(path);
   if (article) return { path: `/blog/${article[1]}` };
   if (/^\/blogs\/[^/]+\/?$/.test(path)) return { path: "/blog" };

@@ -20,6 +20,7 @@ import {
   checkoutMissList,
   checkoutMissTitle,
 } from "@/styles/checkoutChrome";
+import { SizedImage } from "@/components/ui/SizedImage";
 
 export function CheckoutAddonRow({
   product,
@@ -47,8 +48,9 @@ export function CheckoutAddonRow({
       data-rec-index={recIndex}
     >
       {product.imageUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img className={checkoutAddonMedia} src={product.imageUrl} alt="" />
+        <span className={checkoutAddonMedia}>
+          <SizedImage width={44} src={product.imageUrl} alt="" />
+        </span>
       ) : (
         <span
           className={checkoutAddonMedia}

@@ -10,7 +10,7 @@ const state = vi.hoisted(() => ({
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: state.replace, push: vi.fn() }) }));
 vi.mock("../utils/returnToCheckout", () => ({
-  returnToCheckout: (orderId: string) => state.returnToCheckout(orderId),
+  returnToCheckout: (...args: unknown[]) => state.returnToCheckout(...args),
 }));
 vi.mock("@/providers/MarketProvider", () => ({
   useOptionalMarket: () => ({ catalogContext: { zoneCode: "URD1" } }),
@@ -20,6 +20,7 @@ vi.mock("@/features/cart/api/cart.service", () => ({
 }));
 
 import { useCartStore } from "@/stores/useCartStore";
+import { storeOrderId, storePaymentTransactionId } from "../utils/checkoutSession";
 import { useResumeHeldBag } from "./useResumeHeldBag";
 
 const heldCart = (orderId: string) => ({
@@ -54,6 +55,22 @@ describe("useResumeHeldBag", () => {
     state.returnToCheckout.mockReset();
     state.getActiveCart.mockReset();
     useCartStore.getState().clear();
+    sessionStorage.clear();
+    localStorage.clear();
+  });
+
+  it("waits from the first render when this tab left a payment open, and ends when no bag is held", async () => {
+    storeOrderId("o-left");
+    storePaymentTransactionId("pt-left");
+    state.getActiveCart.mockResolvedValue({ ...heldCart("o-left"), status: "ACTIVE", pendingPayment: null });
+    const seen: boolean[] = [];
+    const { result } = renderHook(() => {
+      const resuming = useResumeHeldBag();
+      seen.push(resuming);
+      return resuming;
+    });
+    expect(seen[0]).toBe(true);
+    await waitFor(() => expect(result.current).toBe(false));
   });
 
   it("does nothing when no unpaid order holds the bag", async () => {
@@ -69,7 +86,7 @@ describe("useResumeHeldBag", () => {
     let resolveRelease: (v: unknown) => void = () => {};
     state.returnToCheckout.mockReturnValue(new Promise((r) => (resolveRelease = r)));
     const { result } = renderHook(() => useResumeHeldBag());
-    await waitFor(() => expect(state.returnToCheckout).toHaveBeenCalledWith("order-1"));
+    await waitFor(() => expect(state.returnToCheckout).toHaveBeenCalledWith("order-1", { leavePayment: false }));
     // While releasing, the store knows the bag is held (checkout start waits).
     expect(useCartStore.getState().pendingPayment?.orderId).toBe("order-1");
     resolveRelease({ kind: "checkout" });
@@ -93,6 +110,36 @@ describe("useResumeHeldBag", () => {
     await waitFor(() =>
       expect(state.replace).toHaveBeenCalledWith(
         expect.stringContaining("/checkout/payment/cancel?orderId=order-3"),
+      ),
+    );
+  });
+
+  it("leaves the payment without asking in the tab that started it (Back from the payment page)", async () => {
+    storeOrderId("order-7");
+    storePaymentTransactionId("pay-7");
+    state.getActiveCart.mockResolvedValue(heldCart("order-7"));
+    state.returnToCheckout.mockResolvedValue({ kind: "checkout" });
+    const { result } = renderHook(() => useResumeHeldBag());
+    await waitFor(() => expect(state.returnToCheckout).toHaveBeenCalledWith("order-7", { leavePayment: true }));
+    await waitFor(() => expect(result.current).toBe(false));
+    expect(state.replace).not.toHaveBeenCalled();
+  });
+
+  it("asks when only another tab started the payment (the order is known, its payment is not)", async () => {
+    storeOrderId("order-8");
+    state.getActiveCart.mockResolvedValue(heldCart("order-8"));
+    state.returnToCheckout.mockResolvedValue({ kind: "open" });
+    renderHook(() => useResumeHeldBag());
+    await waitFor(() => expect(state.returnToCheckout).toHaveBeenCalledWith("order-8", { leavePayment: false }));
+  });
+
+  it("asks the shopper about a payment that may still go through, and cancels nothing", async () => {
+    state.getActiveCart.mockResolvedValue(heldCart("order-6"));
+    state.returnToCheckout.mockResolvedValue({ kind: "open" });
+    renderHook(() => useResumeHeldBag());
+    await waitFor(() =>
+      expect(state.replace).toHaveBeenCalledWith(
+        expect.stringContaining("/checkout/payment/cancel?orderId=order-6&state=open"),
       ),
     );
   });

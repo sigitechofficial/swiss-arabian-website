@@ -72,6 +72,43 @@ describe("tracker", () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
+  describe("leaving the page (the Core Web Vitals arrive then)", () => {
+    const hide = () => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+      document.dispatchEvent(new Event("visibilitychange"));
+    };
+    afterEach(() => {
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" });
+    });
+
+    it("an event queued after the hidden flush is sent at once, not on a timer that never fires", async () => {
+      const fetchMock = vi.fn().mockResolvedValue({ status: 202 });
+      vi.stubGlobal("fetch", fetchMock);
+      track("page_viewed");
+      hide();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      // web-vitals hands CLS / INP over in the same moment, after the tracker's listener ran.
+      track("web_vital_recorded", { metric: "CLS", value: 0.01 });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(fetchMock).toHaveBeenCalledTimes(2);
+      expect(JSON.parse(fetchMock.mock.calls[1][1].body).events[0].eventName).toBe("web_vital_recorded");
+      expect(fetchMock.mock.calls[1][1].keepalive).toBe(true);
+    });
+
+    it("every batch starts together: none waits for another's answer (an unloading page gets none)", async () => {
+      let answer: (v: { status: number }) => void = () => undefined;
+      const fetchMock = vi.fn(() => new Promise<{ status: number }>((resolve) => (answer = resolve)));
+      vi.stubGlobal("fetch", fetchMock);
+      for (let i = 0; i < 45; i += 1) track("scroll_depth_reached", { scrollDepthPercent: i }, { dedupeKey: String(i) });
+      hide();
+      await vi.advanceTimersByTimeAsync(0);
+      // 45 events, batches of 20: three requests started without any answer yet.
+      expect(fetchMock).toHaveBeenCalledTimes(3);
+      answer({ status: 202 });
+    });
+  });
+
   it("switch turns out off (or flips off): waiting events are dropped, never sent", async () => {
     const fetchMock = vi.fn().mockResolvedValue({ status: 202 });
     vi.stubGlobal("fetch", fetchMock);
@@ -148,6 +185,37 @@ describe("tracker", () => {
     expect(getTrackingConsent()).toBe("UNKNOWN");
     setTrackingConsent("granted");
     expect(getTrackingConsent()).toBe("GRANTED");
+  });
+
+  it("a stored choice that never showed analytics is not a refusal: anonymous, with the tab's ids", () => {
+    localStorage.clear();
+    sessionStorage.clear();
+    resetConsentCacheForTests();
+    // Marketing refused while analytics was not offered (tracking off then): analytics unanswered.
+    setConsent({ analytics: false, marketing: false }, ["marketing"]);
+    expect(getTrackingConsent()).toBe("UNKNOWN");
+    expect(trackingMode()).toBe("ANONYMOUS");
+    expect(track("page_viewed")).toBe(true);
+    expect(localStorage.getItem("sa_visitor_id")).toBeNull();
+    expect(sessionStorage.getItem("sa_anon_visitor")).toBe(queuedEventsForTests()[0].visitorId);
+    // Answering analytics later keeps the marketing answer.
+    setTrackingConsent("granted");
+    expect(getTrackingConsent()).toBe("GRANTED");
+    expect(JSON.parse(localStorage.getItem("sa_cookie_consent") ?? "{}")).toMatchObject({
+      analytics: true,
+      marketing: false,
+      asked: ["analytics", "marketing"],
+    });
+  });
+
+  it("setTrackingConsent answers analytics only: marketing stays unanswered", () => {
+    localStorage.clear();
+    resetConsentCacheForTests();
+    setTrackingConsent("denied");
+    const stored = JSON.parse(localStorage.getItem("sa_cookie_consent") ?? "{}");
+    expect(stored).toMatchObject({ analytics: false, asked: ["analytics"] });
+    expect(stored).not.toHaveProperty("marketing");
+    expect(getTrackingConsent()).toBe("DENIED");
   });
 
   it("before a choice: records anonymously with the tab's ids, kept in sessionStorage only", () => {

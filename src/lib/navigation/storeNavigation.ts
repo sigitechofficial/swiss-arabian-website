@@ -1,41 +1,21 @@
-export type NavItem = {
-  label: string;
+import type { MessageKey } from "@/lib/i18n/messages";
+
+/** An account tab: its link and the message key of its words. */
+export type AccountTabItem = {
   href: string;
+  labelKey: MessageKey;
 };
 
-export const primaryNav: NavItem[] = [
-  { label: "Shop", href: "/products" },
-  { label: "Collections", href: "/collections" },
-  { label: "Gift Box", href: "/collections/gift-sets" },
-  { label: "Gift Cards", href: "/gift-cards" },
-  { label: "Subscriptions", href: "/subscriptions" },
+/** The account area's tabs, in order (some are shown only to some customers, see `AccountTabNav`). */
+export const accountTabNav: AccountTabItem[] = [
+  { href: "/account", labelKey: "account.tab.dashboard" },
+  { href: "/account/orders", labelKey: "account.tab.orders" },
+  { href: "/account/profile", labelKey: "account.tab.profile" },
+  { href: "/account/addresses", labelKey: "account.tab.addresses" },
+  { href: "/account/payments", labelKey: "account.tab.payments" },
+  { href: "/account/rewards", labelKey: "account.tab.rewards" },
+  { href: "/account/subscription", labelKey: "account.tab.subscriptions" },
+  { href: "/account/employee-benefits", labelKey: "account.tab.employeeBenefits" },
+  { href: "/account/membership", labelKey: "account.tab.membership" },
+  { href: "/account/wishlist", labelKey: "account.tab.wishlist" },
 ];
-
-export const accountNav: NavItem[] = [
-  { label: "Overview", href: "/account" },
-  { label: "Profile", href: "/account/profile" },
-  { label: "Orders", href: "/account/orders" },
-  { label: "Addresses", href: "/account/addresses" },
-  { label: "Security", href: "/account/security" },
-];
-
-export const accountTabNav: NavItem[] = [
-  { label: "Dashboard", href: "/account" },
-  { label: "Purchase History", href: "/account/orders" },
-  { label: "Profile", href: "/account/profile" },
-  { label: "Addresses", href: "/account/addresses" },
-  { label: "Payments", href: "/account/payments" },
-  { label: "Rewards", href: "/account/rewards" },
-  { label: "Subscriptions", href: "/account/subscription" },
-  { label: "Employee Benefits", href: "/account/employee-benefits" },
-  { label: "Membership Benefits", href: "/account/membership" },
-  { label: "Wishlist", href: "/account/wishlist" },
-];
-
-export const footerNav = {
-  shop: primaryNav,
-  help: [
-    { label: "Contact", href: "/store-locator" },
-    { label: "Account", href: "/account" },
-  ],
-} as const;
