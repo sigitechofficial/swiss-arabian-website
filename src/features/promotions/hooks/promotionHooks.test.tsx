@@ -171,7 +171,7 @@ describe("usePromotionQuickAdd", () => {
     api.applicable = {
       data: {
         recommendations: { heading: "Add one more to unlock 20% off", addLabel: "Add", products: [{ sku: "Q1" }] },
-        progress: { primary: { campaignCode: "TIER", mechanic: "TIERED" } },
+        progress: { primary: { campaignCode: "TIER", mechanic: "TIERED" }, secondary: [] },
         promotions: { context: { zoneCode: "AE" } },
       },
     };
@@ -187,6 +187,21 @@ describe("usePromotionQuickAdd", () => {
     api.addCartItem.mockRejectedValue(new ApiClientError(409, { code: "BAG_AWAITING_PAYMENT", message: "Open checkout to see it." }));
     act(() => result.current.add({ sku: "Q1" } as never));
     await waitFor(() => expect(api.toast).toHaveBeenLastCalledWith("Open checkout to see it.", "error"));
+  });
+
+  it("shows the picks' heading again when another offer's \"add more\" goal sits above them", () => {
+    const picks = { heading: "Complete your bundle", addLabel: "Add", products: [{ sku: "Q1" }] };
+    const quantity = { campaignCode: "B3P2", mechanic: "QUANTITY" };
+    api.applicable = {
+      data: { recommendations: picks, progress: { primary: { campaignCode: "BUNDLE", mechanic: "BUNDLE" }, secondary: [] }, promotions: { context: {} } },
+    };
+    expect(renderHook(() => usePromotionQuickAdd()).result.current.headingVisible).toBe(false);
+    api.applicable = {
+      data: { recommendations: picks, progress: { primary: { campaignCode: "BUNDLE", mechanic: "BUNDLE" }, secondary: [quantity] }, promotions: { context: {} } },
+    };
+    expect(renderHook(() => usePromotionQuickAdd()).result.current.headingVisible).toBe(true);
+    api.applicable = { data: { recommendations: picks, progress: { primary: quantity, secondary: [] }, promotions: { context: {} } } };
+    expect(renderHook(() => usePromotionQuickAdd()).result.current.headingVisible).toBe(false);
   });
 
   it("shows nothing without a heading", () => {
