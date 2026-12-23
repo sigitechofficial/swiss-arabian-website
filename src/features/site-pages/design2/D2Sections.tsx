@@ -197,7 +197,7 @@ function InfoList({
   return (
     <section className="d2-gutter py-16 md:py-24">
       <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5 md:sticky md:top-8">
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5 d2-sticky-side">
           {config.numeral ? (
             <p aria-hidden="true" className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper">
               {config.numeral}

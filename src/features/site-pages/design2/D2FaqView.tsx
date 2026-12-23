@@ -131,7 +131,7 @@ export function D2FaqView({
               id={section.id}
               className="flex scroll-mt-40 flex-wrap items-start gap-x-18 gap-y-6"
             >
-              <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1 border-t border-d2-espresso pt-4.5 md:sticky md:top-8">
+              <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1 border-t border-d2-espresso pt-4.5 d2-sticky-side">
                 {section.title ? (
                   <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
                     {readableTitle(section.title, locale)}
