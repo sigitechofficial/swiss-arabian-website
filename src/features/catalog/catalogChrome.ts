@@ -51,7 +51,7 @@ export const catalogIntroClamped = "max-[767px]:line-clamp-2";
 
 /** A link under the banner's description (an offer list: back to every fragrance), on the dark panel. */
 export const catalogAction =
-  "mt-4 inline-block w-fit text-label font-semibold text-[var(--beige,#e8d8bb)] underline underline-offset-4 hover:text-[var(--cream,#faf6ee)]";
+  "mt-4 inline-block w-fit text-label font-semibold text-[var(--beige)] underline underline-offset-4 hover:text-[var(--cream)]";
 
 /** The same link on the page's light background (under a wide store banner). */
 export const catalogActionOnLight =
