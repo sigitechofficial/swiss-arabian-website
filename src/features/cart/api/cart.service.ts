@@ -33,11 +33,21 @@ export function storefrontCartQuery(opts: CartParamOpts = {}): URLSearchParams {
   return buildCartParams(opts);
 }
 
-export async function createOrResolveCart(
+/** The page load's (or sign-in's) question for the bag, until it is answered. */
+let bagOpening: Promise<unknown> | null = null;
+
+export function createOrResolveCart(
   opts: { cartId?: string | null } = {},
 ): Promise<ApiCart> {
   const params = buildCartParams({ cartId: opts.cartId });
-  return shopperPost<ApiCart>(`/storefront/cart?${params.toString()}`, {});
+  const request = shopperPost<ApiCart>(`/storefront/cart?${params.toString()}`, {});
+  bagOpening = request;
+  return request;
+}
+
+/** Resolves once the bag asked for at page load is in (or could not be had). */
+export async function bagOpened(): Promise<void> {
+  await bagOpening?.catch(() => undefined);
 }
 
 /** Bag reads in flight, by request (QA-123). */
