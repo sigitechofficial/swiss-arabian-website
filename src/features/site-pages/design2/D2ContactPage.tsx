@@ -28,6 +28,12 @@ const d2ContactBody = [
   "[&_p]:text-body-lg! [&_p]:leading-6.75! [&_p]:text-d2-cocoa!",
   "[&_a]:text-d2-copper! [&_a]:underline! [&_a]:underline-offset-2!",
 ].join(" ");
+/** Whether two phone numbers are the same number (digits only: "+971 800 6177" = "+9718006177"). */
+export function sameNumber(a: string | null | undefined, b: string | null | undefined): boolean {
+  const digits = (value: string | null | undefined) => (value ?? "").replace(/\D/g, "");
+  return digits(a) !== "" && digits(a) === digits(b);
+}
+
 export function D2ContactPage({
   t,
   sections,
@@ -40,7 +46,10 @@ export function D2ContactPage({
   /** The market's contact page text (Pages & policies), or nothing. */
   bodyHtml?: string | null;
 }) {
-  const clean = sanitizePageHtml(bodyHtml, { demoteH1: true });
+  // The page's own contact text repeats customer care's details (WhatsApp, email, head office);
+  // once customer care holds all of them they are shown above, so the text is not shown twice.
+  const careComplete = Boolean(contact?.email && (contact.whatsapp || contact.phone) && contact.address);
+  const clean = careComplete ? null : sanitizePageHtml(bodyHtml, { demoteH1: true });
   const body = clean ? contactSections(clean) : clean;
   const hero = sections.find((section) => section.type === "PAGE_HERO");
   if (!hero) return null;
@@ -70,7 +79,8 @@ export function D2ContactPage({
           note: t("designPages.emailNote"),
         }
       : null,
-    contact?.phoneUrl && contact.phone
+    // One column for one number: the design shows WhatsApp alone when the phone is the same number.
+    contact?.phoneUrl && contact.phone && !sameNumber(contact.phone, contact.whatsapp)
       ? {
           key: "call",
           title: t("support.call"),
