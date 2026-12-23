@@ -204,8 +204,8 @@ export function SapilBlogArticlePage({
             </aside>
           ) : null}
           <p className="!mt-[32px]" lang={locale}>
-            <Button variant="link" href={article.section ? `/blog/topic/${article.section.handle}` : "/blog"} LinkComponent={SapilLink} className="!no-underline">
-              {article.section ? t("content.backToSection", { section: article.section.title }) : t("content.backToBlog")}
+            <Button variant="link" href="/blog" LinkComponent={SapilLink} className="!no-underline">
+              {t("content.backToBlog")}
             </Button>
           </p>
         </div>

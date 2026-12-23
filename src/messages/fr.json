@@ -3719,7 +3719,6 @@
   "blog.updatedOn": "Mis à jour le {date}",
   "blog.fallbackNotice": "Cet article n’est pas encore disponible dans votre langue. Il est affiché en {language}.",
   "blog.preview.banner": "Aperçu : cet article n’est pas encore en ligne.",
-  "blog.backToSection": "← Retour à {section}",
   "blog.feed.title": "Journal {brand}",
   "merch.notes.title": "Acheter par notes olfactives",
   "merch.reels.title": "Regarder et acheter",

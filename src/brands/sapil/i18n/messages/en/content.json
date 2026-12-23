@@ -65,6 +65,5 @@
   "allByAuthor": "All articles by {name}",
   "fallbackNotice": "This article is not yet available in your language. It is shown in {language}.",
   "previewBanner": "Preview: this article is not live on the website yet.",
-  "backToSection": "← Back to {section}",
   "pageNumber": "Page {page}"
 }

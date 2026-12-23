@@ -19,8 +19,8 @@ import type { ArticleShare } from "../data/blogContent";
 /**
  * Figma 915:7094 — Blog Article detail. A server component (UAE-G377): the article is static text,
  * so none of it is sent to the browser as code; only the share row (PdpShare) and the
- * newsletter form run there. Byline, dates and reading time under the title; section and tags link
- * to their lists; the author's card closes the article (G1128, G1135). An article shown in another
+ * newsletter form run there. Byline, dates and reading time under the title; the topic and tags link
+ * to their lists, and Back always leads to the Journal; the author's card closes the article (G1128, G1135). An article shown in another
  * language than the page's (no translation yet) says so and carries its own language (G1139).
  */
 export async function BlogArticlePageView({
@@ -148,19 +148,30 @@ export async function BlogArticlePageView({
         <div className="mt-10 border-t border-sa-border pt-5" />
 
         <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between" lang={locale}>
-          {article.tags.length ? (
-            <ul className="flex flex-wrap gap-2" aria-label={t("blog.tags.label")}>
-              {article.tags.map((tag) => (
-                <li key={tag}>
-                  <LocaleLink
-                    href={`/blog/tag/${encodeURIComponent(tag)}`}
-                    className="inline-flex border border-sa-border px-3 py-1 text-caption tracking-[0.04em] text-sa-muted transition-colors hover:border-sa-primary hover:text-sa-primary"
-                  >
-                    {tag}
-                  </LocaleLink>
-                </li>
-              ))}
-            </ul>
+          {article.section || article.tags.length ? (
+            <div className="flex flex-wrap gap-2">
+              {/* Back (below) always leads to the Journal; the article's topic stays one click away here. */}
+              {article.section ? (
+                <ul className="flex flex-wrap gap-2" aria-label={t("blog.sections.label")}>
+                  <li>
+                    <LocaleLink href={`/blog/topic/${article.section.handle}`} className="inline-flex border border-sa-border px-3 py-1 text-caption tracking-[0.04em] text-sa-muted transition-colors hover:border-sa-primary hover:text-sa-primary">
+                      {article.section.title}
+                    </LocaleLink>
+                  </li>
+                </ul>
+              ) : null}
+              {article.tags.length ? (
+                <ul className="flex flex-wrap gap-2" aria-label={t("blog.tags.label")}>
+                  {article.tags.map((tag) => (
+                    <li key={tag}>
+                      <LocaleLink href={`/blog/tag/${encodeURIComponent(tag)}`} className="inline-flex border border-sa-border px-3 py-1 text-caption tracking-[0.04em] text-sa-muted transition-colors hover:border-sa-primary hover:text-sa-primary">
+                        {tag}
+                      </LocaleLink>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </div>
           ) : (
             <span />
           )}
@@ -188,10 +199,10 @@ export async function BlogArticlePageView({
 
         <div className="mt-10" lang={locale}>
           <LocaleLink
-            href={article.section ? `/blog/topic/${article.section.handle}` : "/blog"}
+            href="/blog"
             className="inline-flex text-caption font-bold uppercase tracking-[0.12em] text-terra transition-opacity hover:opacity-80"
           >
-            {article.section ? t("blog.backToSection", { section: article.section.title }) : t("blog.back")}
+            {t("blog.back")}
           </LocaleLink>
         </div>
       </article>

@@ -73,6 +73,5 @@
   "allByAuthor": "كل مقالات {name}",
   "fallbackNotice": "هذا المقال غير متوفر بلغتك بعد، ويُعرض باللغة {language}.",
   "previewBanner": "معاينة: هذا المقال غير منشور في الموقع بعد.",
-  "backToSection": "← العودة إلى {section}",
   "pageNumber": "الصفحة {page}"
 }

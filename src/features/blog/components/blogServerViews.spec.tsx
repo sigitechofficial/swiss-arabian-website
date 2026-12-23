@@ -191,6 +191,27 @@ describe("Journal views are server components (UAE-G377)", () => {
     expect(screen.getByRole("link", { name: "oud" }).getAttribute("href")).toBe("/ar/blog/tag/oud");
   });
 
+  it("an article in a topic links its topic, and its Back link still leads to the Journal itself", async () => {
+    const article = {
+      slug: "oud-notes",
+      heroImage: "/h.jpg",
+      heroEyebrow: "Guide",
+      heroTitle: "Oud notes",
+      heroSubtitle: "Sub",
+      body: [{ type: "p", text: "First paragraph" }],
+      tags: [],
+      related: [],
+      alternates: [],
+      section: { handle: "blog", title: "Blog" },
+      author: null,
+      readingMinutes: 2,
+    } as unknown as BlogArticleDetail;
+    const share = { url: "https://example.test/ar/blog/oud-notes", image: "https://example.test/h.jpg" };
+    await renderServer(BlogArticlePageView({ article, share }));
+    expect(screen.getByRole("link", { name: "[blog.back]" }).getAttribute("href")).toBe("/ar/blog");
+    expect(screen.getByRole("link", { name: "Blog" }).getAttribute("href")).toBe("/ar/blog/topic/blog");
+  });
+
   it("an article without a version in the page's language says so and carries its own language", async () => {
     const article = {
       slug: "oud-notes",

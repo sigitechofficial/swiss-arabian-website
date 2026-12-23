@@ -3922,7 +3922,6 @@
   "blog.updatedOn": "حُدّث في {date}",
   "blog.fallbackNotice": "هذا المقال غير متوفر بلغتك بعد، ويُعرض باللغة {language}.",
   "blog.preview.banner": "معاينة: هذا المقال غير منشور في الموقع بعد.",
-  "blog.backToSection": "← العودة إلى {section}",
   "blog.feed.title": "مدونة {brand}",
   "merch.notes.title": "تسوّق حسب النفحات العطرية",
   "merch.reels.title": "شاهد وتسوّق",
