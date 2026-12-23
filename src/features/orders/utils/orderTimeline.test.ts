@@ -15,6 +15,15 @@ describe("customerOrderTimeline", () => {
     expect(labels).toEqual(["Order placed", "Order cancelled"]);
   });
 
+  it("leaves out status lines written for staff", () => {
+    const labels = customerOrderTimeline([
+      { eventType: "SHIPMENT_UPDATED", title: "Shipment in transit", occurredAt: "2026-12-18T09:12:01Z" },
+      { eventType: "STATUS_CHANGED", title: "Order status changed to IN_TRANSIT", occurredAt: "2026-12-18T09:12:02Z" },
+      { eventType: "STATUS_CHANGED", title: "Bag returned to the shopper", occurredAt: "2026-12-18T09:12:03Z" },
+    ]).map((entry) => entry.label);
+    expect(labels).toEqual(["On the way"]);
+  });
+
   it("says plainly that the money went back", () => {
     const label = (title: string) =>
       customerOrderTimeline([{ eventType: "PAYMENT_STATUS_CHANGED", title, occurredAt: "2026-12-22T21:54:40Z" }])[0]?.label;

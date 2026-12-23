@@ -297,6 +297,9 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
       return "orders.event.refundRequested";
     case "REFUND_UPDATED":
       return "orders.event.refundUpdated";
+    case "STATUS_CHANGED":
+      // The parcel came back and goes out again.
+      return t.includes("ready to ship again") ? "orders.event.preparing" : null;
     default:
       return null;
   }
@@ -305,8 +308,9 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
 function orderEventLabel(eventType: string, title: string | null, translate: Translator): string | null {
   const key = orderEventKey(eventType, title);
   if (key) return translate(key);
-  // STATUS_CHANGED and unknown events carry the backend's own title.
-  if (eventType === "PAYMENT_STATUS_CHANGED" || eventType === "FULFILLMENT_STATUS_CHANGED") return null;
+  // These titles are written for staff ("Order status changed to IN_TRANSIT", "Bag returned to the
+  // shopper"), and the milestone has its own entry. Unknown events carry the backend's own title.
+  if (["STATUS_CHANGED", "PAYMENT_STATUS_CHANGED", "FULFILLMENT_STATUS_CHANGED"].includes(eventType)) return null;
   return title ? sentenceCase(title) : null;
 }
 
