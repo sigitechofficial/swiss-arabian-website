@@ -6479,6 +6479,8 @@ export interface components {
             zoneCode: string;
         };
         PlaceOrderFromCheckoutDto: {
+            /** @description For the ad platform's server-side conversion, sent only when the shopper allows marketing cookies: { marketingConsent: true, fbp, fbc, sourceUrl }. */
+            adMeasurement?: Record<string, never>;
             checkoutSessionId: string;
             /** @description Deprecated when Authorization Bearer is sent */
             customerId?: string;
@@ -6746,6 +6748,10 @@ export interface components {
             accountId: string;
             /** @example swissarabian.api.useinsider.com */
             scriptHost: string;
+        };
+        SiteMetaPixelDto: {
+            /** @example 544920484695641 */
+            pixelId: string;
         };
         SitePaymentBadgeGroupsDto: {
             /**
@@ -8761,6 +8767,7 @@ export interface components {
              * @example KSA
              */
             marketCode?: Record<string, never> | null;
+            metaPixel?: components["schemas"]["SiteMetaPixelDto"] | null;
             /**
              * @description On-site messages (pop-ups, banners) are on for this market (switchboard; was NEXT_PUBLIC_ONSITE_ENABLED). False when unknown. Shown only to shoppers who allow marketing cookies.
              * @example true

@@ -2370,6 +2370,10 @@
       },
       "PlaceOrderFromCheckoutDto": {
         "properties": {
+          "adMeasurement": {
+            "description": "For the ad platform's server-side conversion, sent only when the shopper allows marketing cookies: { marketingConsent: true, fbp, fbc, sourceUrl }.",
+            "type": "object"
+          },
           "checkoutSessionId": {
             "type": "string"
           },
@@ -3065,6 +3069,18 @@
         "required": [
           "accountId",
           "scriptHost"
+        ],
+        "type": "object"
+      },
+      "SiteMetaPixelDto": {
+        "properties": {
+          "pixelId": {
+            "example": "544920484695641",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pixelId"
         ],
         "type": "object"
       },
@@ -10020,6 +10036,15 @@
           "marketCode": {
             "description": "The market these settings follow (the address’s own, else the market it shows)",
             "example": "KSA",
+            "nullable": true,
+            "type": "object"
+          },
+          "metaPixel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteMetaPixelDto"
+              }
+            ],
             "nullable": true,
             "type": "object"
           },
