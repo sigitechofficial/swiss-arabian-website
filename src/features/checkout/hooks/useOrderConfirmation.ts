@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { retryNowHref } from "../utils/paymentRetryHref";
 import { receiptState } from "../utils/receiptState";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -70,6 +71,8 @@ export function orderConfirmationDetails(order: OrderResponse, state: OrderPayme
     receipt: receiptState(order),
     isGuest,
     retryHref: `/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`,
+    /** The payment failed: this one opens the payment straight away. */
+    retryNowHref: retryNowHref(order.orderId),
     trackHref: order.orderNumber
       ? isGuest
         ? `/track/${encodeURIComponent(order.orderNumber)}`

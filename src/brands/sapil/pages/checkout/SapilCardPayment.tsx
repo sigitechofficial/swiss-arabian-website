@@ -16,6 +16,7 @@ import { usePaymobThreeDsModal } from "@/features/checkout/components/PaymobThre
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
+import { retryNowHref } from "@/features/checkout/utils/paymentRetryHref";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Button, Eyebrow, Serif } from "../../ui";
 import type { SapilLinkProps } from "../../ui/shared";
@@ -179,7 +180,7 @@ function ExpiredSession() {
       </h1>
       <p className="mt-[14px] text-[16px] text-sapil-ink-2">{t("checkout.cardExpiredBody")}</p>
       <div className="mt-[26px] flex flex-wrap justify-center gap-[12px]">
-        <Button href={CANCEL_HREF} LinkComponent={SapilLink}>
+        <Button href={retryNowHref()} LinkComponent={SapilLink}>
           {t("checkout.payRetry")}
         </Button>
       </div>

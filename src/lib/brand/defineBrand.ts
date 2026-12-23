@@ -1,16 +1,9 @@
-import { brandConfigSchema, type BrandConfig } from "./types";
+import type { BrandConfig } from "./types";
 
 /**
- * Validates a brand config when its module loads, so a malformed brand file
- * fails tests, typecheck-adjacent CI and `npm run check:brand` straight away.
+ * A brand's config, read-only. Its values are checked by the tests and by `npm run check:brand`
+ * before a build (`brandConfigIssues`), so a malformed brand file never ships.
  */
 export function defineBrand(config: BrandConfig): BrandConfig {
-  const parsed = brandConfigSchema.safeParse(config);
-  if (!parsed.success) {
-    const issues = parsed.error.issues
-      .map((issue) => `  - ${issue.path.join(".") || "(root)"}: ${issue.message}`)
-      .join("\n");
-    throw new Error(`Brand config "${config.code}" is invalid:\n${issues}`);
-  }
-  return Object.freeze(parsed.data) as BrandConfig;
+  return Object.freeze(config);
 }

@@ -11,6 +11,7 @@ import { SkeletonBlock } from "@/components/ui/Skeleton";
 import { formatMoney } from "@/lib/format/money";
 import { useCardPaymentSession } from "../hooks/useCardPaymentSession";
 import { usePaymobCardForm, type PaymobPayError } from "../hooks/usePaymobCardForm";
+import { retryNowHref } from "../utils/paymentRetryHref";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { usePaymobThreeDsModal } from "./PaymobThreeDsModal";
 import { OrderSummary } from "./StripePaymentFormView";
@@ -130,7 +131,7 @@ export function PaymobPaymentFormView() {
           <p className={stateEyebrow}>{t("checkout.state.payment")}</p>
           <h1 className={collectionTitle}>{t("checkout.pay.sessionExpired")}</h1>
           <p>{t("checkout.pay.sessionExpiredBody")}</p>
-          <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/checkout/payment/cancel">
+          <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href={retryNowHref(orderId)}>
             <span>{t("checkout.state.retryPayment")}</span>
             <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>

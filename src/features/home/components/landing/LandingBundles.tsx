@@ -3,7 +3,7 @@
 import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { stripHtml } from "@/features/catalog/utils/catalogHtml";
+import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { useLayoutEffect, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { ProductSummary } from "@/features/catalog/types/product";

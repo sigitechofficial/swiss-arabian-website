@@ -9,7 +9,7 @@ import { OrderConfirmationView } from "./OrderConfirmationView";
 
 const api = vi.hoisted(() => ({ getOrder: vi.fn(), pollUntilPaymentSettles: vi.fn(), getActiveCart: vi.fn() }));
 vi.mock("../api/orders.service", () => ({ getOrder: api.getOrder, pollUntilPaymentSettles: api.pollUntilPaymentSettles }));
-vi.mock("@/features/cart/api/cart.service", () => ({ getActiveCart: api.getActiveCart }));
+vi.mock("@/features/cart/api/cart.service", () => ({ bagOpened: async () => {}, getActiveCart: api.getActiveCart }));
 vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
   usePathname: () => "/order-confirmation/o-1",

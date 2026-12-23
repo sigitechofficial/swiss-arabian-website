@@ -64,7 +64,6 @@ export type ProductCollectionRef = {
 
 export type ProductDetail = ProductSummary & {
   description: string;
-  descriptionHtml?: string;
   seoTitle?: string;
   seoDescription?: string;
   /** Admin product SEO package (canonical, robots, social, structured data). */

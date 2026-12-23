@@ -91,6 +91,40 @@ export function customerOrderStatusDisplay(
   return { label: t(words.label), tone, headline: t(headline) };
 }
 
+const NOTE_TONE: Record<NonNullable<CustomerOrderState["note"]>, AccountStatusTone> = {
+  RETURN_REQUESTED: "warning",
+  RETURN_IN_PROGRESS: "warning",
+  EXCHANGE_IN_PROGRESS: "warning",
+  SEVERAL_REQUESTS: "warning",
+  REFUND_IN_PROGRESS: "warning",
+  PARTLY_REFUNDED: "muted",
+  REFUNDED: "muted",
+};
+
+/**
+ * What else is going on beside the status (an open return or exchange, a refund), so the orders
+ * list says what the return and refund pages say. Null when the status says it all.
+ */
+export function customerOrderNote(
+  state: Pick<CustomerOrderState, "note">,
+  t: Translator = englishTranslator,
+): StatusDisplay | null {
+  if (!state.note) return null;
+  const tone = NOTE_TONE[state.note];
+  return tone ? { label: t(`orders.note.${state.note}`), tone } : null;
+}
+
+/** The note as text after a status word: " · Partly refunded", or nothing. */
+export function customerOrderNoteText(state: Pick<CustomerOrderState, "note">, t: Translator): string {
+  const note = customerOrderNote(state, t);
+  return note ? ` · ${note.label}` : "";
+}
+
+/** Status and note in one line, for lists without pills: "Delivered · Partly refunded". */
+export function customerOrderStatusText(state: CustomerOrderState, t: Translator): string {
+  return customerOrderStatusDisplay(state, t).label + customerOrderNoteText(state, t);
+}
+
 // ─── Delivery progress ───────────────────────────────────────────────────────
 
 export const ORDER_PROGRESS_STEPS = [
@@ -263,6 +297,9 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
       return "orders.event.refundRequested";
     case "REFUND_UPDATED":
       return "orders.event.refundUpdated";
+    case "STATUS_CHANGED":
+      // The parcel came back and goes out again.
+      return t.includes("ready to ship again") ? "orders.event.preparing" : null;
     default:
       return null;
   }
@@ -271,8 +308,9 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
 function orderEventLabel(eventType: string, title: string | null, translate: Translator): string | null {
   const key = orderEventKey(eventType, title);
   if (key) return translate(key);
-  // STATUS_CHANGED and unknown events carry the backend's own title.
-  if (eventType === "PAYMENT_STATUS_CHANGED" || eventType === "FULFILLMENT_STATUS_CHANGED") return null;
+  // These titles are written for staff ("Order status changed to IN_TRANSIT", "Bag returned to the
+  // shopper"), and the milestone has its own entry. Unknown events carry the backend's own title.
+  if (["STATUS_CHANGED", "PAYMENT_STATUS_CHANGED", "FULFILLMENT_STATUS_CHANGED"].includes(eventType)) return null;
   return title ? sentenceCase(title) : null;
 }
 

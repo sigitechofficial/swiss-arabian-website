@@ -2,8 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { usePathname } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useWatch, type Resolver } from "react-hook-form";
 import { toast } from "@/components/ui/Toaster";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { ApiClientError } from "@/lib/api/apiError";
@@ -12,7 +11,10 @@ import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { createCustomerReview } from "../api/reviews.service";
 import { useReviewsCopy } from "../i18n/reviewsCopy";
-import { writeReviewSchema, type WriteReviewValues } from "../schemas/review.schema";
+import type { WriteReviewValues } from "../schemas/review.schema";
+
+/** The form's checks (zod) are heavy and few shoppers write a review: the product page leaves them out. */
+const loadChecks = () => import("../schemas/reviewResolver");
 
 /** Where the page's reviews section is, so sign-in brings the shopper back to it. */
 export type WriteReviewAnchor = "pdp-reviews" | "reviews";
@@ -47,13 +49,30 @@ export function useWriteReview({
     () => user?.fullName?.trim() || [user?.firstName, user?.lastName].filter(Boolean).join(" ").trim() || "",
     [user],
   );
-  const schema = useMemo(() => writeReviewSchema(t.errors), [t.errors]);
+  const resolver = useMemo<Resolver<WriteReviewValues>>(
+    () => async (values, context, options) => {
+      try {
+        const { reviewResolver } = await loadChecks();
+        return await reviewResolver(t.errors)(values, context, options);
+      } catch (error) {
+        // The checks could not be loaded (connection lost): say so and send nothing.
+        toastApiError(error);
+        return { values: {}, errors: { root: { type: "load" } } };
+      }
+    },
+    [t.errors],
+  );
   const form = useForm<WriteReviewValues>({
-    resolver: zodResolver(schema),
+    resolver,
     defaultValues: { rating: 5, title: "", body: "", name: defaultName, honest: true },
   });
   const rating = useWatch({ control: form.control, name: "rating" });
   const body = useWatch({ control: form.control, name: "body" }) ?? "";
+
+  // Ready before the shopper has written anything (a failure is told when the form is sent).
+  useEffect(() => {
+    if (open && isAuthenticated) void loadChecks().catch(() => undefined);
+  }, [open, isAuthenticated]);
 
   // A guest signs in first and comes back to the reviews.
   useEffect(() => {

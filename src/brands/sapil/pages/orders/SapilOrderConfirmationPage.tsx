@@ -223,7 +223,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
                   </Button>
                 ) : null
               ) : state === "failed" ? (
-                <Button href={details.retryHref} LinkComponent={SapilLink} className="!h-[44px] !px-[18px] !text-[14px]">
+                <Button href={details.retryNowHref} LinkComponent={SapilLink} className="!h-[44px] !px-[18px] !text-[14px]">
                   {t("account.odRetry")}
                 </Button>
               ) : state === "pending" ? (

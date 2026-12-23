@@ -13,6 +13,7 @@ const state = (over: Partial<CustomerOrderState>): CustomerOrderState => ({
   active: false,
   payable: false,
   primaryAction: "VIEW",
+  note: null,
   ...over,
 });
 

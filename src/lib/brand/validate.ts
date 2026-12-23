@@ -1,4 +1,5 @@
-import { BRAND_ENV_FORMATS, envValue } from "./publicEnv";
+import { brandConfigIssues } from "./brandConfig.schema";
+import { envValue } from "./publicEnv";
 import { BRANDS, normalizeBrandCode } from "./registry";
 import {
   REMOVED_ENV_KEYS,
@@ -6,6 +7,9 @@ import {
   type BrandConfig,
   type BrandPublicEnv,
 } from "./types";
+
+/** A brand code as a build names it, like SWISS_ARABIAN. */
+const BRAND_CODE_FORMAT = /^[A-Za-z][A-Za-z0-9_]*$/;
 
 export type BrandCheckResult = {
   ok: boolean;
@@ -34,7 +38,7 @@ export function validateBrandEnv(
   const rawCode = normalizeBrandCode(value);
   if (!rawCode) {
     errors.push(`NEXT_PUBLIC_STOREFRONT_BRAND_CODE is not set: a brand image must name its brand (one of: ${known}).`);
-  } else if (!BRAND_ENV_FORMATS.NEXT_PUBLIC_STOREFRONT_BRAND_CODE.safeParse(value).success) {
+  } else if (!BRAND_CODE_FORMAT.test(value)) {
     errors.push(`NEXT_PUBLIC_STOREFRONT_BRAND_CODE="${value}" is not a brand code like SWISS_ARABIAN.`);
   } else if (!brands[rawCode]) {
     errors.push(
@@ -46,6 +50,11 @@ export function validateBrandEnv(
   for (const key of REMOVED_ENV_KEYS) {
     if (!envValue(raw, key)) continue;
     errors.push(`${key} is no longer read: ${REMOVED_ENV_SETTINGS[key]}. Remove it from this build.`);
+  }
+
+  // 3. The brand files themselves.
+  for (const brand of Object.values(brands)) {
+    for (const issue of brandConfigIssues(brand)) errors.push(`Brand config "${brand.code}" is invalid: ${issue}`);
   }
 
   return { ok: errors.length === 0, brandCode: rawCode, errors, warnings };

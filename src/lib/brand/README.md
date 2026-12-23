@@ -6,13 +6,14 @@ lives in one typed config file here.
 
 ```
 src/lib/brand/
-  types.ts          BrandConfig schema (zod) + per-brand env keys
-  defineBrand.ts    validates a brand file when it loads
+  types.ts          BrandConfig type + per-brand env keys
+  brandConfig.schema.ts  the rules a brand file must meet (zod; tests and build check only, never a page)
+  defineBrand.ts    a brand file, read-only (checked by `npm run check:brand`)
   brands/
     swiss-arabian.ts
     sapil.ts
   registry.ts       BRANDS keyed by code, resolveBrand(), brandOwningHost()
-  publicEnv.ts      reads + validates the per-deployment NEXT_PUBLIC_* settings
+  publicEnv.ts      reads the per-deployment NEXT_PUBLIC_* settings
   index.ts          getBrand() / getBrandConfig() / localized()
   validate.ts       rules behind `npm run check:brand`
 scripts/check-brand-config.mjs   the CLI

@@ -7,6 +7,8 @@ import { useMemo, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useSettlePayment } from "../hooks/usePaymentReturn";
+import { useReturnToCheckout } from "../hooks/useReturnToCheckout";
+import { retryNowHref } from "../utils/paymentRetryHref";
 import {
   getStoredOrderId,
   getStoredPaymentTransactionId,
@@ -20,6 +22,7 @@ import {
   checkoutDone,
   checkoutDoneActions,
   checkoutEmpty,
+  checkoutError,
   checkoutLink,
   checkoutNote,
 } from "@/styles/checkoutChrome";
@@ -100,6 +103,8 @@ export function TelrReturnView() {
   // terminal failure status. Still unsettled → "confirming" (BE settles it in
   // the background), never an error.
   const settlement = useSettlePayment(orderId);
+  // Pay another way: "Try again" goes straight back to Telr, so the other choice is here.
+  const other = useReturnToCheckout(orderId, null);
 
   // No local order to check — all we have is Telr's `result=` hint.
   const outcome: SettleOutcome | null =
@@ -213,6 +218,11 @@ export function TelrReturnView() {
                 ? t("checkout.state.declinedBody")
                 : t("checkout.telr.failedBody")}
           </p>
+          {other.failed ? (
+            <p className={checkoutError} role="alert">
+              {t("checkout.state.keptError")}
+            </p>
+          ) : null}
           <MetaNote
             paymentTransactionId={paymentTransactionId ?? storedTxnId}
             paymentAttemptId={paymentAttemptId}
@@ -220,15 +230,19 @@ export function TelrReturnView() {
           <div className={checkoutDoneActions}>
             <LocaleLink
               className={`${checkoutCta} ${checkoutCtaInline}`}
-              href={
-                outcome.orderId
-                  ? `/checkout/payment/cancel?orderId=${encodeURIComponent(outcome.orderId)}`
-                  : "/checkout/payment/cancel"
-              }
+              href={retryNowHref(outcome.orderId)}
             >
               <span>{t("tryAgain")}</span>
               <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
+            <button
+              type="button"
+              className={checkoutLink}
+              onClick={() => void other.go(false)}
+              disabled={other.returning}
+            >
+              {other.returning ? t("checkout.state.opening") : t("checkout.state.chooseAnother")}
+            </button>
             <LocaleLink className={checkoutLink} href="/">
               {t("checkout.state.returnHome")}
             </LocaleLink>
@@ -266,7 +280,7 @@ export function TelrReturnView() {
               href={
                 resultHint === "authorised" || resultHint === "unknown"
                   ? `/order-confirmation/${orderId}?verify=1`
-                  : `/checkout/payment/cancel?orderId=${encodeURIComponent(orderId)}`
+                  : retryNowHref(orderId)
               }
             >
               <span>

@@ -12,7 +12,7 @@ const api = vi.hoisted(() => ({
 }));
 
 vi.mock("../api/orders.service", () => ({ getOrder: api.getOrder, pollUntilPaymentSettles: api.pollUntilPaymentSettles }));
-vi.mock("@/features/cart/api/cart.service", () => ({ getActiveCart: api.getActiveCart }));
+vi.mock("@/features/cart/api/cart.service", () => ({ bagOpened: async () => {}, getActiveCart: api.getActiveCart }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/features/promotions/utils/promotionAnalytics", () => ({ trackPromotion: vi.fn() }));
 

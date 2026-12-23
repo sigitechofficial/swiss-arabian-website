@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { sapil } from "./brands/sapil";
 import { swissArabian } from "./brands/swiss-arabian";
+import { brandConfigIssues, brandConfigSchema } from "./brandConfig.schema";
 import { defineBrand } from "./defineBrand";
 import { localized } from "./index";
 import {
@@ -10,7 +11,8 @@ import {
   brandOwningHost,
   resolveBrand,
 } from "./registry";
-import { brandConfigSchema, type BrandConfig } from "./types";
+import type { BrandConfig } from "./types";
+import { validateBrandEnv } from "./validate";
 
 describe("brand config schema", () => {
   it.each(Object.values(BRANDS))("$code passes the schema", (brand) => {
@@ -32,6 +34,7 @@ describe("brand config schema", () => {
       code: "ACME_PERFUMES",
       name: { en: "Acme", ar: "أكمي", fr: "Acmé" },
     };
+    expect(brandConfigIssues(third)).toEqual([]);
     expect(defineBrand(third).code).toBe("ACME_PERFUMES");
   });
 
@@ -43,9 +46,16 @@ describe("brand config schema", () => {
       hosts: { ...sapil.hosts, staging: ["https://sapil.example.com"] },
       logo: { ...sapil.logo, src: "assets/logo.png" },
     } as unknown as BrandConfig;
-    expect(() => defineBrand(bad)).toThrowError(
+    expect(brandConfigIssues(bad).join("\n")).toMatch(
       /code: brand code must be UPPER_SNAKE_CASE[\s\S]*name: needs an `en` entry[\s\S]*hosts\.staging\.0[\s\S]*logo\.src/,
     );
+    // The build check stops a build that carries such a file.
+    const check = validateBrandEnv({ NEXT_PUBLIC_STOREFRONT_BRAND_CODE: "SWISS_ARABIAN" }, {
+      SWISS_ARABIAN: swissArabian,
+      sapil: bad,
+    });
+    expect(check.ok).toBe(false);
+    expect(check.errors.join("\n")).toContain('Brand config "sapil" is invalid: code:');
   });
 });
 

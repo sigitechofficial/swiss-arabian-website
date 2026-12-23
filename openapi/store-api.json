@@ -1714,6 +1714,9 @@
             },
             "type": "array"
           },
+          "stopRequest": {
+            "$ref": "#/components/schemas/StorefrontStopRequestDto"
+          },
           "timeline": {
             "items": {
               "$ref": "#/components/schemas/GuestTimelineEntryDto"
@@ -1741,6 +1744,7 @@
           "estimatedDeliveryAt",
           "deliveredAt",
           "cancellationWindow",
+          "stopRequest",
           "timeline"
         ],
         "type": "object"
@@ -4254,6 +4258,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -4322,6 +4328,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -4397,6 +4405,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -4438,6 +4448,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -4551,6 +4563,9 @@
             },
             "type": "array"
           },
+          "stopRequest": {
+            "$ref": "#/components/schemas/StorefrontStopRequestDto"
+          },
           "subscription": {
             "allOf": [
               {
@@ -4566,6 +4581,7 @@
           "order",
           "subscription",
           "cancellationWindow",
+          "stopRequest",
           "refunds"
         ],
         "type": "object"
@@ -4748,6 +4764,15 @@
             "description": "Still under way (the orders list \"active\" group).",
             "type": "boolean"
           },
+          "note": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderNote"
+              }
+            ],
+            "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+            "nullable": true
+          },
           "payable": {
             "description": "Placed and waiting for the customer's payment.",
             "type": "boolean"
@@ -4785,7 +4810,8 @@
           "stopped",
           "active",
           "payable",
-          "primaryAction"
+          "primaryAction",
+          "note"
         ],
         "type": "object"
       },
@@ -5168,6 +5194,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -5727,6 +5755,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -5784,6 +5814,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -5893,6 +5925,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -6061,6 +6095,62 @@
         },
         "type": "object"
       },
+      "StorefrontGuestOrderProofQueryDto": {
+        "properties": {
+          "cartId": {
+            "type": "string"
+          },
+          "contact": {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "customerId": {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "type": "string"
+          },
+          "guestToken": {
+            "description": "Guest cart token (maps to anonymousId)",
+            "type": "string"
+          },
+          "languageCode": {
+            "type": "string"
+          },
+          "link": {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "type": "string"
+          },
+          "orderAccessToken": {
+            "description": "Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess).",
+            "type": "string"
+          },
+          "salesChannelCode": {
+            "type": "string"
+          },
+          "salesChannelId": {
+            "type": "string"
+          },
+          "shopDomain": {
+            "type": "string"
+          },
+          "trackingToken": {
+            "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
+            "type": "string"
+          },
+          "zoneCode": {
+            "type": "string"
+          },
+          "zoneId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "StorefrontGuestReturnEstimateRequestDto": {
         "properties": {
           "contact": {
@@ -6092,6 +6182,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -7542,6 +7634,19 @@
           "cancelled"
         ],
         "type": "object"
+      },
+      "StorefrontOrderNote": {
+        "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+        "enum": [
+          "RETURN_REQUESTED",
+          "RETURN_IN_PROGRESS",
+          "EXCHANGE_IN_PROGRESS",
+          "SEVERAL_REQUESTS",
+          "REFUND_IN_PROGRESS",
+          "PARTLY_REFUNDED",
+          "REFUNDED"
+        ],
+        "type": "string"
       },
       "StorefrontOrderPaymentMethodDto": {
         "properties": {
@@ -9211,6 +9316,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -10338,6 +10445,25 @@
         "required": [
           "retailMirror",
           "allowanceLedger"
+        ],
+        "type": "object"
+      },
+      "StorefrontStopRequestDto": {
+        "properties": {
+          "askedAt": {
+            "description": "When the customer asked, while the order can still be stopped; null when not asked.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "canAsk": {
+            "description": "The order can no longer be cancelled online and has not arrived: the customer may ask us to stop it.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canAsk",
+          "askedAt"
         ],
         "type": "object"
       },
@@ -25680,6 +25806,46 @@
         ]
       }
     },
+    "/storefront/customer/orders/{orderId}/stop-request": {
+      "post": {
+        "description": "Allowed while stopRequest.canAsk is true on the order. Cancels nothing: staff cancel the order or ask the courier to stop the parcel. Asking again returns the first request.",
+        "operationId": "StorefrontCustomerAccountController_requestStop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontStopRequestDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Tell us an order that can no longer be cancelled is not wanted",
+        "tags": [
+          "Storefront — Customer"
+        ]
+      }
+    },
     "/storefront/customer/orders/{orderId}/tracking": {
       "get": {
         "description": "Requires customer JWT. Merges tracking events across shipments for the order. No carrier API calls.",
@@ -32621,6 +32787,53 @@
           }
         ],
         "summary": "Guest order shipment summaries",
+        "tags": [
+          "Storefront Order Tracking"
+        ]
+      }
+    },
+    "/storefront/order-tracking/{orderNumber}/stop-request": {
+      "post": {
+        "description": "Proof in body, as for tracking. Allowed while stopRequest.canAsk is true on the summary. Cancels nothing: staff cancel the order or ask the courier to stop the parcel.",
+        "operationId": "StorefrontOrderTrackingController_requestStop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderNumber",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorefrontGuestOrderProofQueryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontStopRequestDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Guest: tell us an order that can no longer be cancelled is not wanted",
         "tags": [
           "Storefront Order Tracking"
         ]

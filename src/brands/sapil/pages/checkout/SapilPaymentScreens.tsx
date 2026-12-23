@@ -7,12 +7,13 @@ import { parseResultHint as telrResultHint } from "@/features/checkout/component
 import { parseResultHint as tamaraResultHint, pickOrderId } from "@/features/checkout/components/TamaraReturnView";
 import { storedOrderIdIf, usePaymentRetry, useSettlePayment } from "@/features/checkout/hooks/usePaymentReturn";
 import { useReturnToCheckout } from "@/features/checkout/hooks/useReturnToCheckout";
+import { asksToRetryNow, retryNowHref } from "@/features/checkout/utils/paymentRetryHref";
 import { TABBY_CANCELLED_MESSAGE, TABBY_REJECTED_MESSAGE, tabbyLang } from "@/features/checkout/utils/tabby";
 import { TAMARA_CANCELLED_MESSAGE, TAMARA_REJECTED_MESSAGE, tamaraLang } from "@/features/checkout/utils/tamara";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { Breadcrumbs, Button, Eyebrow, Serif, Wrap } from "../../ui";
-import { useSapilCopy } from "../../i18n/SapilCopy";
+import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { SapilLink } from "../../components/commerce/shared";
 
 /** Sapil frame around the payment screens: breadcrumbs, a white card on paper. */
@@ -106,8 +107,14 @@ function PaymentPanel({
   );
 }
 
-const retryHref = (orderId: string | null) =>
-  orderId ? `/checkout/payment/cancel?orderId=${encodeURIComponent(orderId)}` : "/checkout/payment/cancel";
+/** "Choose another payment method" beside "Try again", which goes straight back to the same payment. */
+function otherMethodAction(t: SapilTranslator, other: ReturnType<typeof useReturnToCheckout>): Action {
+  return {
+    label: t(other.returning ? "checkout.payReturning" : "checkout.payOtherMethod"),
+    onClick: () => void other.go(false),
+    disabled: other.returning,
+  };
+}
 
 /* Card forms (Paymob Pixel, Stripe Elements): `SapilCardPayment.tsx`. */
 
@@ -120,6 +127,7 @@ export function SapilPaymentSuccess() {
   const hydrated = useHydrated();
   const orderId = storedOrderIdIf(hydrated);
   const outcome = useSettlePayment(orderId);
+  const other = useReturnToCheckout(orderId, null);
   const home = { label: t("checkout.payHome"), href: "/" };
 
   let body: ReactNode;
@@ -148,8 +156,9 @@ export function SapilPaymentSuccess() {
         title={t("checkout.payFailedTitle")}
         accent={t("checkout.payFailedAccent")}
         body={t(declined ? "checkout.payDeclinedBody" : "checkout.payFailedBody")}
-        primary={{ label: t("checkout.payTryAgain"), href: "/checkout/payment/cancel" }}
-        secondary={home}
+        error={other.failed ? t("checkout.payKeptError") : null}
+        primary={{ label: t("checkout.payTryAgain"), href: retryNowHref(orderId) }}
+        secondary={otherMethodAction(t, other)}
       />
     );
   }
@@ -161,10 +170,11 @@ export function SapilPaymentCancel() {
   const t = useSapilCopy();
   const searchParams = useSearchParams();
   const hydrated = useHydrated();
-  const { orderId, orderNumber, retrying, error, retry, canRetry, closed } = usePaymentRetry({
+  const { orderId, orderNumber, retrying, error, retry, canRetry, closed, opening } = usePaymentRetry({
     queryOrderId: searchParams.get("orderId"),
     storedOrderId: storedOrderIdIf(hydrated),
     gatewayReason: searchParams.get("reason") === "gateway",
+    startNow: asksToRetryNow(searchParams),
   });
   // Pay another way: the unpaid order is released and its bag goes back to checkout.
   const other = useReturnToCheckout(orderId, null);
@@ -187,6 +197,9 @@ export function SapilPaymentCancel() {
           body={t("checkout.paySessionEndedBody")}
           primary={{ label: t("checkout.payBackToBag"), href: "/cart" }}
         />
+      ) : opening ? (
+        // "Try again" was already pressed: the payment opens without a second click.
+        <SapilCheckoutSpinner eyebrow={t("checkout.payment")} title={t("checkout.payRetrying")} body={t("checkout.payDontClose")} />
       ) : hydrated && orderId && !closed && searchParams.get("state") === "open" ? (
         // Checkout was opened while this payment may still go through: only the shopper cancels it.
         <PaymentPanel
@@ -423,6 +436,7 @@ export function SapilTelrReturn() {
   const hint = useMemo(() => telrResultHint(searchParams.get("result")), [searchParams]);
   const orderId = storedOrderIdIf(hydrated);
   const settlement = useSettlePayment(orderId);
+  const other = useReturnToCheckout(orderId, null);
   const home = { label: t("checkout.payHome"), href: "/" };
   const refusedHint = hint === "declined" || hint === "cancelled";
   const statusAction = (id: string) => ({ label: t("checkout.payOrderStatus"), href: `/order-confirmation/${id}?verify=1` });
@@ -458,8 +472,9 @@ export function SapilTelrReturn() {
         title={t("checkout.payFailedTitle")}
         accent={t("checkout.payFailedAccent")}
         body={t(cancelled ? "checkout.payCancelledBody" : declined ? "checkout.payDeclinedBody" : "checkout.payFailedBody")}
-        primary={{ label: t("checkout.payTryAgain"), href: retryHref(orderId) }}
-        secondary={home}
+        error={other.failed ? t("checkout.payKeptError") : null}
+        primary={{ label: t("checkout.payTryAgain"), href: retryNowHref(orderId) }}
+        secondary={otherMethodAction(t, other)}
       />
     );
   } else {
