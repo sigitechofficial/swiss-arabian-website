@@ -1,6 +1,5 @@
 import type { CSSProperties, ElementType, HTMLAttributes } from "react";
-import { cx } from "./shared";
-import { sapilFontFamilies, sapilFontVariables } from "../fonts";
+import { sapilFontFamilies } from "../fonts";
 
 /**
  * Root of every Sapil page/subtree: sets data-brand="sapil" (which scopes every token in
@@ -18,7 +17,7 @@ export function SapilRoot({
       data-brand="sapil"
       {...rest}
       style={{ ...(sapilFontFamilies as CSSProperties), ...style }}
-      className={cx(sapilFontVariables, className)}
+      className={className}
     />
   );
 }

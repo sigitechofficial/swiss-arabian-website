@@ -351,6 +351,27 @@ describe("subscription payment recovery", () => {
     expect(screen.queryByRole("button", { name: "Retry Payment" })).not.toBeInTheDocument();
   });
 
+  it("paused after every try failed: says to change the card then resume, and that this month is not charged", async () => {
+    current = agreement({
+      status: "PAUSED",
+      paymentRecovery: recovery({ failureReason: "CARD_DECLINED" }),
+      actions: { ...noActions(), canResume: true, canReplacePaymentMethod: true, canRetryPayment: false },
+    });
+    renderPage();
+    expect(
+      await screen.findByText(
+        "Change the card under Payment Method above, then resume your subscription. This month is not charged; your next box is charged on your next billing day.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/this month’s payment is then taken from the new card/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "This month’s payment didn’t go through on any try, so this month’s box will not be sent and nothing is charged for it.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/box is on hold/)).not.toBeInTheDocument();
+  });
+
   it("says when the customer's retry did not go through (the page alone would not change)", async () => {
     current = agreement({
       paymentMethod: aPaymentMethod({ brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" }),

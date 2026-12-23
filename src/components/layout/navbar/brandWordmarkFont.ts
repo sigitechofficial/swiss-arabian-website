@@ -1,8 +1,10 @@
-import { Cormorant_Garamond } from "next/font/google";
+import localFont from "next/font/local";
 
-/** Matches the redesign demo header lockup: Cormorant Garamond 600. */
-export const brandWordmarkFont = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["600"],
+/** The text logo's font (Cormorant Garamond 600), from our own file (src/fonts/README.txt). */
+export const brandWordmarkFont = localFont({
+  src: "../../../fonts/files/cormorant-garamond-600-latin.woff2",
+  weight: "600",
+  style: "normal",
   display: "swap",
+  adjustFontFallback: "Times New Roman",
 });

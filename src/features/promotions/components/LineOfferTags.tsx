@@ -56,7 +56,7 @@ export function LineOfferTags({
             </svg>
             {/* Wraps instead of cutting the name off (QA-92 at 375). */}
             <span className="min-w-0 [overflow-wrap:anywhere]" aria-hidden="true">
-              <bdi>{name}</bdi> · <bdi dir="ltr">−{amount}</bdi>
+              <bdi>{name}</bdi> · <bdi dir="ltr" className="whitespace-nowrap">−{amount}</bdi>
             </span>
           </li>
         );

@@ -48,6 +48,9 @@ export function SapilOfferPage({ code }: { code: string }) {
   const money = useSapilMoney();
   const offer = useOfferShop(code);
   const shared = useShopCopy();
+  // A set bundle's pieces go "to the bundle"; another offer's (buy X get Y) to the shopper's selection.
+  const addPiece =
+    offer.status === "ready" && offer.shop?.offer.mechanic === "BUY_X_GET_Y" ? t("offers.addToSelection") : t("offers.add");
   const locale = useShopLocale();
   const boxButtonRef = useRef<HTMLDivElement>(null);
   // Phones / tablets: the bar shows while the box's own button is out of view (shared rule).
@@ -358,7 +361,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                               offer.choose(group, product);
                             }}
                           >
-                            {selected ? "+" : !product.inStock ? t("offers.soldOut") : t("offers.add")}
+                            {selected ? "+" : !product.inStock ? t("offers.soldOut") : addPiece}
                           </button>
                         </div>
                       ) : (
@@ -372,7 +375,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                             selected ? offer.removeSelection(group.id, product.sku) : offer.choose(group, product)
                           }
                         >
-                          {!product.inStock ? t("offers.soldOut") : selected ? t("offers.added") : t("offers.add")}
+                          {!product.inStock ? t("offers.soldOut") : selected ? t("offers.added") : addPiece}
                         </Button>
                       )}
                     </li>

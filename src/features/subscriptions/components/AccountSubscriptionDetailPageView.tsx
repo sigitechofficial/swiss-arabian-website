@@ -19,7 +19,7 @@ import { customerAccountKeys } from "@/features/account/api/customerAccount.keys
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
-import { boxStatus, boxSteps, boxStillComing, monthNameOf, monthsFromAgreement, TRACKER_PAYMENT_LABEL, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
+import { boxRefunded, boxStatus, boxSteps, boxStillComing, monthNameOf, monthsFromAgreement, TRACKER_PAYMENT_LABEL, withBoxLabels, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
 import { FragranceChoiceSheet } from "./FragranceChoiceSheet";
 import { FragrancePicksSheet } from "./FragrancePicksSheet";
 import { SubscriptionMonthlyTracker } from "./SubscriptionMonthlyTracker";
@@ -38,7 +38,6 @@ import {
   getPaymentMethodAgreement,
   getSubscriptionConsent,
   getSubscriptionQueue,
-  moveSubscriptionChargeDate,
   pauseSubscription,
   resumeSubscription,
   retrySubscriptionPayment,
@@ -189,20 +188,33 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
     }
   }
 
-  const months = detail.data ? monthsFromAgreement(detail.data, locale, timeZone) : [];
+  // Finding 8: boxes after an open-ended pause have no month name yet: "Box 6".
+  const months = detail.data ? withBoxLabels(monthsFromAgreement(detail.data, locale, timeZone), t) : [];
   // U132: the months a new Pick my own list fills, from the next box to the end of the year, and
   // the fragrances months that can't change already used (their month's name).
   const lockedCycles = (detail.data?.billingCycles ?? []).filter((cycle) => cycle.status !== "PENDING");
   const choiceMonths = months.filter((row) => row.payment === "UPCOMING").map((row) => row.label);
+  // Finding 7: a box whose order was cancelled sent nothing, so its fragrance can be picked again.
   const sentFragrances = lockedCycles.flatMap((cycle) =>
-    cycle.variantId && cycle.periodStart ? [{ variantId: cycle.variantId, month: monthNameOf(cycle.periodStart, locale, timeZone) }] : [],
+    cycle.variantId && cycle.periodStart && !cycle.boxCancelled ? [{ variantId: cycle.variantId, month: monthNameOf(cycle.periodStart, locale, timeZone) }] : [],
   );
-  // U137: the plan months in list order (month N is list position N; paused billing days aren't months).
+  // U137: the plan months in order (paused billing days aren't months).
   const planRows = months.filter((row) => row.payment !== "PAUSED");
-  const positionMonths = planRows.map((row) => row.label);
-  const lockedLabels = planRows.slice(0, lockedThrough).map((row) => t(TRACKER_PAYMENT_LABEL[row.payment]));
+  // A skipped month sends nothing and takes no place in the list: its fragrance goes in the next
+  // box. List position N is the Nth month that sends a box, so skipped months get no position.
+  // A box whose order was cancelled sent nothing either (finding 7).
+  const boxRows = planRows.filter((row) => row.payment !== "SKIPPED" && !row.boxCancelled);
+  const positionMonths = boxRows.map((row) => row.label);
+  // Positions that can't change: one for each locked month (charged or paid) that used a fragrance.
+  const lockedPositions = planRows
+    .slice(0, lockedThrough)
+    .filter((row) => row.payment !== "SKIPPED" && !row.boxCancelled).length;
+  // A refunded box says so, as its month does, not "Paid".
+  const lockedLabels = boxRows
+    .slice(0, lockedPositions)
+    .map((row) => (boxRefunded(row) ? boxStatus(row, t)?.label : null) ?? t(TRACKER_PAYMENT_LABEL[row.payment]));
   // Picks for the months left: list positions after the locked ones, out of the months still to come.
-  const ownPicks = Math.max(0, savedQueue.length - lockedThrough);
+  const ownPicks = Math.max(0, savedQueue.length - lockedPositions);
   // U137: the shipment card only while a box is on its way (ordered, not yet delivered); the plan
   // below keeps every month's status and Track order.
   const onItsWay = [...months].reverse().find((row) => boxStillComing(row)) ?? null;
@@ -215,7 +227,8 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
       ? formatMoney(price.totalAmount, detail.data!.currencyCode)
       : "";
   const discount = detail.data?.discount ?? null;
-  const completed = months.filter((row) => row.payment === "PAID").length;
+  // A paid month whose box was fully refunded is not a paid one: the money is back.
+  const completed = months.filter((row) => row.payment === "PAID" && !boxRefunded(row)).length;
   // Paused billing days are not plan months.
   const planMonths = planRows.length;
   const nextBox = months.find((row) => row.payment === "UPCOMING" && row.billingDate) ?? null;
@@ -316,7 +329,10 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                             : t("subs.note.chargeAmount", { amount: nextAmountLabel })
                       : detail.data.status === "PENDING_ACTIVATION"
                         ? t("subs.detail.noPayment")
-                        : t("subs.detail.nextSaved")
+                        : detail.data.status === "PAUSED"
+                          ? // Finding 8: a pause with no end has no next date until it is resumed.
+                            t("subs.detail.pausedNoDateHint")
+                          : t("subs.detail.nextSaved")
                   }
                 />
               )}
@@ -413,6 +429,15 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     <div className="flex justify-between"><dt className="text-[#6E5A50]">{t("orders.shipping")}</dt><dd className="m-0 font-semibold">{detail.data.shippingMode === "EXTRA_FIXED" ? formatMoney(detail.data.shippingAmount ?? "", detail.data.currencyCode) : t("subs.included")}</dd></div>
                     <div className="h-px bg-[#EDE4D6]" />
                     <div className="flex justify-between text-base"><dt className="font-semibold">{t("subs.detail.monthlyTotal")}</dt><dd className="m-0 font-semibold">{price?.available ? formatMoney(price.totalAmount, detail.data.currencyCode) : "—"}</dd></div>
+                    {/* N6: a new price scheduled with notice, so the customer sees it before it is charged. */}
+                    {detail.data.upcomingPrice ? (
+                      <p className="m-0 rounded-xl bg-section-soft px-3 py-2 text-label leading-5 text-sa-secondary" data-subscription-upcoming-price="">
+                        {t("subs.detail.upcomingPrice", {
+                          date: shortDate(detail.data.upcomingPrice.effectiveAt),
+                          amount: formatMoney(detail.data.upcomingPrice.monthlyTotal, detail.data.currencyCode),
+                        })}
+                      </p>
+                    ) : null}
                     {discount ? (
                       <>
                         <div className="flex justify-between gap-3" data-subscription-discount="">
@@ -477,6 +502,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     actions={detail.data.actions}
                     monthLabel={recoveryMonth}
                     amountLabel={nextAmountLabel || null}
+                    paused={detail.data.status === "PAUSED"}
                     formatDate={shortDate}
                     onAuthenticate={authenticateRenewal}
                     onRetry={async () => {
@@ -504,7 +530,8 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     onSkip={(idempotencyKey, cycleNumber) =>
                       runManagement(() => skipSubscriptionMonth(id, zoneCode, idempotencyKey, cycleNumber ?? undefined), "subs.toast.skipped")
                     }
-                    onMoveDate={(days) => runManagement(() => moveSubscriptionChargeDate(id, zoneCode, days), "subs.toast.dateMoved")}
+                    // Change payment date is hidden for now (product decision, 18 Dec 2026): without
+                    // onMoveDate the Manage card shows neither the button nor a "contact us" line.
                     onCancel={(answer) => runManagement(async () => {
                       await cancelSubscription(id, zoneCode, answer);
                       if (detail.data?.planCode) sessionStorage.removeItem(`sa-sub-agreement:${detail.data.planCode}`);
@@ -525,7 +552,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
             planCode={detail.data.planCode}
             audience={isSubscriptionAudience(detail.data.audience) ? detail.data.audience : null}
             queueLimit={queueLimit}
-            lockedThrough={lockedThrough}
+            lockedThrough={lockedPositions}
             saved={savedQueue}
             positionMonths={positionMonths}
             lockedLabels={lockedLabels}

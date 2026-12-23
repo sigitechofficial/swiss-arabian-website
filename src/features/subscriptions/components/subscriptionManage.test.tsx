@@ -285,11 +285,83 @@ describe("subscription management controls", () => {
     expect(screen.queryByText(/being prepared|on its way/)).not.toBeInTheDocument();
   });
 
+  describe("a box returned and fully refunded", () => {
+    /** The server's customer view of a box's order: delivered (step 4), or why it left the path. */
+    const boxState = (progressStep: 4 | null, stopped: "CANCELLED" | "REFUND_PENDING" | "REFUNDED" | null = null) => ({
+      progressStep,
+      stopped,
+      active: false,
+      payable: false,
+      primaryAction: "VIEW" as const,
+    });
+    /** Four paid months; the test says where each box's order stands. The other eight are still to come. */
+    const fourPaid = (states: Array<ReturnType<typeof boxState>>, overrides: Partial<SubscriptionDetail> = {}) =>
+      agreement({
+        billingCycles: states.map((customerState, index) =>
+          aCycle({ cycleNumber: index + 1, status: "PAID", sku: `SKU-${index + 1}`, orderId: `order-${index + 1}`, orderNumber: `UAE-${index + 1}`, customerState }),
+        ),
+        upcomingMonths: Array.from({ length: 8 }, (_, index) => ({
+          status: "UPCOMING" as const,
+          cycleNumber: index + 5,
+          date: new Date(Date.UTC(2027, 1 + index, 22)).toISOString(),
+          fragrance: null,
+        })),
+        ...overrides,
+      });
+    const yearCounts = () => screen.getByRole("heading", { name: "Your 12-month plan" }).nextElementSibling;
+
+    it("is not counted as a paid month, and the year's counts say it was refunded", async () => {
+      const states = [boxState(4), boxState(null, "REFUNDED"), boxState(4), boxState(4)];
+      current = fourPaid(states);
+      renderPage();
+      // The cycle is still paid on the backend; the box's money is back, so three months are paid.
+      expect(await screen.findByText("3 of 12 months")).toBeInTheDocument();
+      expect(screen.queryByText("4 of 12 months")).not.toBeInTheDocument();
+      expect(trackerMonth(2)).toHaveTextContent("Refunded");
+      expect(yearCounts()).toHaveTextContent("3 delivered · 1 refunded · 8 to come");
+      cleanup();
+      // A cancelled plan counts the same months.
+      current = fourPaid(states, { status: "CANCELLED", billingEnabled: false, cancelledAt: "2027-02-01T08:00:00.000Z", actions: none, upcomingMonths: [] });
+      renderPage();
+      expect(await screen.findByText("3 months paid")).toBeInTheDocument();
+      expect(yearCounts()).toHaveTextContent("3 delivered · 1 refunded");
+    });
+
+    it("still counts a paid month whose box is delivered, cancelled or waiting for its refund, and names no refund", async () => {
+      // Delivered with a return in progress reads as delivered; a refund still to come is not a refund yet.
+      current = fourPaid([boxState(4), boxState(null, "REFUND_PENDING"), boxState(null, "CANCELLED"), boxState(4)]);
+      renderPage();
+      expect(await screen.findByText("4 of 12 months")).toBeInTheDocument();
+      expect(yearCounts()).toHaveTextContent("2 delivered · 8 to come");
+      expect(yearCounts()).not.toHaveTextContent(/refunded/i);
+      cleanup();
+      current = fourPaid([boxState(4), boxState(4), boxState(4), boxState(4)], { status: "CANCELLED", billingEnabled: false, cancelledAt: "2027-02-01T08:00:00.000Z", actions: none, upcomingMonths: [] });
+      renderPage();
+      expect(await screen.findByText("4 months paid")).toBeInTheDocument();
+      expect(yearCounts()).toHaveTextContent("4 delivered");
+      expect(yearCounts()).not.toHaveTextContent(/refunded/i);
+    });
+  });
+
   it("writes the billing card's prices with the dirham sign, never AED beside an amount (J-UX4)", async () => {
     renderPage();
     const billing = (await screen.findByRole("heading", { name: "Billing" })).closest("section") as HTMLElement;
     expect(within(billing).getByText("Monthly price").nextElementSibling).toHaveTextContent(formatMoney("60.00", "AED"));
     expect(billing).not.toHaveTextContent("AED");
+  });
+
+  it("tells the customer about a new price scheduled with notice, and says nothing without one (N6)", async () => {
+    current = agreement({ upcomingPrice: { monthlyTotal: "65.00", effectiveAt: "2027-02-20T11:49:21.827Z" } });
+    renderPage();
+    const billing = (await screen.findByRole("heading", { name: "Billing" })).closest("section") as HTMLElement;
+    const note = billing.querySelector("[data-subscription-upcoming-price]");
+    expect(note).toHaveTextContent("20 Feb 2027");
+    expect(note).toHaveTextContent(formatMoney("65.00", "AED"));
+    cleanup();
+    current = agreement();
+    renderPage();
+    const plain = (await screen.findByRole("heading", { name: "Billing" })).closest("section") as HTMLElement;
+    expect(plain.querySelector("[data-subscription-upcoming-price]")).toBeNull();
   });
 
   it("lists the box's steps down the card when the card is narrow, as columns when it has room (J-UX5)", async () => {
@@ -476,6 +548,14 @@ describe("subscription management controls", () => {
       fireEvent.click(days[4]!);
       fireEvent.click(screen.getByRole("button", { name: "Confirm new date" }));
       await waitFor(() => expect(onMoveDate).toHaveBeenCalledWith(3));
+    });
+
+    it("hides Change payment date completely when the page gives no move action (hidden for now)", () => {
+      renderSection({ actions, nextBillingAt: "2026-11-22T12:30:20.177Z" });
+      expect(screen.queryByRole("button", { name: "Change Payment Date" })).not.toBeInTheDocument();
+      expect(screen.queryByText("Change payment date")).not.toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: "Contact us to change this" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Skip Next Month" })).toBeInTheDocument();
     });
 
     it("shows contact us for actions the market keeps for its team; cancel stays open", () => {

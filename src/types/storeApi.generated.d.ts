@@ -8955,6 +8955,7 @@ export interface components {
             surpriseSchedule: components["schemas"]["StorefrontSubscriptionSurpriseScheduleDto"] | null;
             testClock: components["schemas"]["StorefrontSubscriptionTestClockDto"] | null;
             upcomingMonths: components["schemas"]["StorefrontSubscriptionUpcomingMonthDto"][];
+            upcomingPrice: components["schemas"]["StorefrontSubscriptionUpcomingPriceDto"] | null;
             versionNumber: number;
         };
         /** @enum {string} */
@@ -9016,6 +9017,8 @@ export interface components {
             zoneCode: string;
         };
         StorefrontSubscriptionCycleDto: {
+            /** @description A paid box whose order was cancelled (finding 7): its fragrance is not counted as sent and it takes no place in the Pick my own list. */
+            boxCancelled: boolean;
             currencyCode: string;
             /** @description The box order's state for its customer, the shared rule (V23); null before the month has an order. */
             customerState: components["schemas"]["StorefrontCustomerOrderStateDto"] | null;
@@ -9234,9 +9237,19 @@ export interface components {
         StorefrontSubscriptionUpcomingMonthDto: {
             cycleNumber: number | null;
             /** Format: date-time */
-            date: string;
+            date: string | null;
             fragrance: components["schemas"]["StorefrontSubscriptionFragranceDto"] | null;
+            /** @description UPCOMING (charged on its date), SKIPPED, PAUSED (a billing day the pause covers), or AFTER_RESUME (finding 8: a box still to come while a pause has no end; no date until resumed). */
             status: string;
+        };
+        StorefrontSubscriptionUpcomingPriceDto: {
+            /**
+             * Format: date-time
+             * @description The first month starting on or after this date is charged the new total.
+             */
+            effectiveAt: string;
+            /** @example 199.00 */
+            monthlyTotal: string;
         };
         StorefrontSupportContactDto: {
             /** @enum {string} */

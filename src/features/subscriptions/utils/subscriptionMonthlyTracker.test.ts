@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import {
+  boxRefunded,
   boxStage,
   boxStatus,
   boxSteps,
@@ -204,6 +205,30 @@ describe("subscription monthly tracker", () => {
     expect(lit({ payment: "PAID", delivery: "ORDERED", orderState: cs(2) })).toEqual([true, true, false, false]);
     expect(lit({ payment: "PAID", delivery: "ORDERED", orderState: cs(3) })).toEqual([true, true, true, false]);
     expect(lit({ payment: "PAID", delivery: "ORDERED", orderState: cs(4) })).toEqual([true, true, true, true]);
+  });
+
+  it("reads a box as refunded only once its order is fully refunded; its month stays a paid cycle", () => {
+    const month = (customerState: ReturnType<typeof cs>) =>
+      buildSubscriptionMonths({
+        mode: "QUEUE",
+        status: "ACTIVE",
+        billingEnabled: true,
+        nextBillingAt: null,
+        queue,
+        cycles: [aCycle({ cycleNumber: 1, status: "PAID", orderId: "order-1", orderNumber: "UAE-1", customerState })],
+      })[0]!;
+
+    const refunded = month(cs(null, "REFUNDED"));
+    // The backend has no refunded cycle status: the page reads the box, not the cycle.
+    expect(refunded.payment).toBe("PAID");
+    expect(boxRefunded(refunded)).toBe(true);
+    // Delivered (a return may be in progress), a refund still to come, a cancelled order: not refunded.
+    expect(boxRefunded(month(cs(4)))).toBe(false);
+    expect(boxRefunded(month(cs(null, "REFUND_PENDING")))).toBe(false);
+    expect(boxRefunded(month(cs(null, "CANCELLED")))).toBe(false);
+    expect(boxRefunded(month(cs(3)))).toBe(false);
+    // A month still to come has no box at all.
+    expect(boxRefunded({ delivery: "NOT_CREATED", orderState: null })).toBe(false);
   });
 
   it("names a charged month by what it held, also a fragrance from the wider pool (U127)", () => {

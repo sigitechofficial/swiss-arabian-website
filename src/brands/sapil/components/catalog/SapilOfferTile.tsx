@@ -1,6 +1,7 @@
 "use client";
 
-import { offerButtonLabel } from "@/features/promotions/types/offerDestination";
+import { usePathname } from "next/navigation";
+import { offerButtonLabel, offerLeadsHere } from "@/features/promotions/types/offerDestination";
 import type { DiscoveryOffer } from "@/features/promotions/types/discovery";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
@@ -20,6 +21,8 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
   const benefit = offer.percentOff ? t("promotions.applied.percentOff", { percent: offer.percentOff }) : offer.badge || offer.benefitSummary;
   const rule = offer.qualificationSummary || offer.lines[0] || offer.shortMessage;
   const automatic = offer.activationType?.toUpperCase() === "AUTOMATIC";
+  // In the collection its button opens, the tile is the offer's note, not a link to this page.
+  const href = offerLeadsHere(offer.destination, usePathname()) ? null : offer.destination.path;
   const body = (
     <>
       {offer.image?.url ? (
@@ -40,7 +43,7 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
         </strong>
         {rule ? <span className="line-clamp-2 text-[15px] leading-[1.4]">{rule}</span> : null}
         {automatic ? <span className="text-[13px] opacity-85">{t("promotions.tile.applied")}</span> : null}
-        {offer.destination.path ? (
+        {href ? (
           <span className="mt-[6px] inline-flex h-[44px] w-fit items-center rounded-full bg-sapil-white px-[20px] text-[14px] font-[600] text-sapil-accent">
             {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </span>
@@ -50,8 +53,8 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
   );
   const card =
     "relative flex h-full min-h-[22rem] w-full overflow-hidden rounded-[18px] bg-[linear-gradient(160deg,var(--sapil-accent),var(--sapil-accent-2))] max-749:min-h-0 max-749:aspect-[1/1.1] max-749:rounded-[16px]";
-  return offer.destination.path ? (
-    <SapilLocaleLink href={offer.destination.path} className={card}>
+  return href ? (
+    <SapilLocaleLink href={href} className={card}>
       {body}
     </SapilLocaleLink>
   ) : (

@@ -176,6 +176,7 @@
   },
   "promo.viewAllBenefits": "View all {count} benefits",
   "bundle.add": "Add to bundle",
+  "bundle.addToSelection": "Add to selection",
   "bundle.added": "Added",
   "bundle.soldOut": "Out of stock",
   "bundle.inYourBag": "In your bag",
@@ -608,6 +609,7 @@
   "track.signedInAll": "Signed in? All your orders are in",
   "track.haveAccount": "Have an account?",
   "track.signIn": "Sign in",
+  "track.numberInConfirmation": "You will find your order number in your order confirmation.",
   "track.toSeeOrders": "to see your orders.",
   "track.toSeeAllOrders": "to see all your orders.",
   "track.errOrderNumber": "Enter your order number.",
@@ -1610,6 +1612,7 @@
   "subs.detail.notScheduled": "Not scheduled",
   "subs.detail.noPayment": "No payment has been taken.",
   "subs.detail.nextSaved": "The next saved billing date",
+  "subs.detail.pausedNoDateHint": "Paused. Your next box gets its date when the subscription is resumed.",
   "subs.detail.noFurtherPayments": "No further payments are taken.",
   "subs.detail.cancelledOnCaps": "CANCELLED ON",
   "subs.detail.endedOnCancel": "The plan ended when you cancelled.",
@@ -1642,6 +1645,7 @@
   "subs.address.editHint": "Moved or new number? Editing this address in your address book updates your upcoming boxes too.",
   "subs.address.none": "No delivery address is saved for this subscription.",
   "subs.detail.monthlyTotal": "Monthly total",
+  "subs.detail.upcomingPrice": "From {date}, your monthly total becomes {amount}. You can cancel before then.",
   "subs.detail.discountPercent": "{value}% off",
   "subs.detail.discountAmount": "{amount} off",
   "subs.detail.discountBoxesLeft": {
@@ -1664,6 +1668,10 @@
   "subs.tracker.countDelivered": {
     "one": "{count} delivered",
     "other": "{count} delivered"
+  },
+  "subs.tracker.countRefunded": {
+    "one": "{count} refunded",
+    "other": "{count} refunded"
   },
   "subs.tracker.countPreparing": {
     "one": "{count} being prepared",
@@ -1700,7 +1708,10 @@
   "subs.choice.title": "How your fragrances are chosen",
   "subs.choice.current": "Current",
   "subs.choice.surpriseText": "Our perfumers pick a new fragrance for you each month, from this year’s plan.",
-  "subs.choice.queueText": "You choose up to {limit} fragrances, and we send them in your order, one a month.",
+  "subs.choice.queueText": {
+    "one": "You choose {count} fragrance, and we send it in your next box.",
+    "other": "You choose up to {count} fragrances, and we send them in your order, one a month."
+  },
   "subs.choice.startsOn": "The change starts with your box on {date}. Boxes already paid for stay as they are.",
   "subs.choice.startsNext": "The change starts with your next box. Boxes already paid for stay as they are.",
   "subs.choice.pickTitle": "Choose your fragrances",
@@ -2341,6 +2352,7 @@
   "subs.recovery.reason.insufficientFunds": "The saved card didn’t have enough funds.",
   "subs.recovery.reason.cardUnavailable": "The saved card can no longer be used for this subscription.",
   "subs.recovery.changeCardNoRetry": "Change the card under Payment Method above; this month’s payment is then taken from the new card.",
+  "subs.recovery.changeCardPaused": "Change the card under Payment Method above, then resume your subscription. This month is not charged; your next box is charged on your next billing day.",
   "subs.recovery.retryFailed": "This retry didn’t go through.",
   "subs.recovery.confirmText": "Retry this month's payment? The amount is the one already stored for this subscription.",
   "subs.recovery.confirm": "Confirm retry",
@@ -2374,6 +2386,8 @@
   "subs.tracker.stockNote": "If a fragrance is out of stock when your box is prepared, the next one goes instead and that one waits until it is back.",
   "subs.tracker.notChosen": "Not chosen yet",
   "subs.tracker.notPlanned": "Fragrance not planned yet",
+  "subs.tracker.boxNumber": "Box {number}",
+  "subs.tracker.dateOnResume": "Date set when resumed",
   "subs.tracker.carrierTracking": "Carrier tracking",
   "subs.manage.renewalPending": "A renewal payment is already in progress. This action will not reverse a charge that has already been submitted.",
   "subs.manage.title": "Manage",
@@ -3549,6 +3563,7 @@
   "subs.renewal.retrying": "We’re retrying your renewal payment.",
   "subs.renewal.retryingOn": "We’ll retry your renewal payment on {date}.",
   "subs.recovery.status.failed": "This month’s payment didn’t go through, so this month’s box is on hold.",
+  "subs.recovery.status.failedPaused": "This month’s payment didn’t go through on any try, so this month’s box will not be sent and nothing is charged for it.",
   "subs.recovery.status.actionRequired": "Your bank needs you to confirm this month’s payment.",
   "subs.recovery.status.retryScheduled": "We’ll try this payment again automatically.",
   "subs.recovery.status.retryScheduledOn": "We’ll try this payment again on {date}.",
