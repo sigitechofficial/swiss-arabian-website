@@ -21,8 +21,10 @@ import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../commerce/shared";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { AccountStatusTone } from "@/features/account/components/AccountStatus";
 import {
+  customerOrderNote,
   customerOrderStatus,
   type CustomerOrderState,
   type CustomerOrderStatusKind,
@@ -105,6 +107,21 @@ export function orderStatusPill(
 ): { label: string; tone: AccountStatusTone } {
   const { kind, tone } = customerOrderStatus(state);
   return { label: t(ORDER_STATUS_WORDS[kind]), tone };
+}
+
+/**
+ * An order's pill, and a second one when something else is going on (an open return or exchange, a
+ * refund): the shared `customerOrderNote`, so both brands say the same.
+ */
+export function OrderStatusPills({ state }: { state: CustomerOrderState }) {
+  const t = useSapilCopy();
+  const note = customerOrderNote(state, useShopCopy());
+  return (
+    <span className="inline-flex flex-wrap items-center gap-[6px]">
+      <StatusPill {...orderStatusPill(t, state)} />
+      {note ? <StatusPill {...note} /> : null}
+    </span>
+  );
 }
 
 /** A status in a pill: coloured by `tone` when given, else by the order / request status. */

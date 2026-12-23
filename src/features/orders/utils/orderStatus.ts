@@ -91,6 +91,40 @@ export function customerOrderStatusDisplay(
   return { label: t(words.label), tone, headline: t(headline) };
 }
 
+const NOTE_TONE: Record<NonNullable<CustomerOrderState["note"]>, AccountStatusTone> = {
+  RETURN_REQUESTED: "warning",
+  RETURN_IN_PROGRESS: "warning",
+  EXCHANGE_IN_PROGRESS: "warning",
+  SEVERAL_REQUESTS: "warning",
+  REFUND_IN_PROGRESS: "warning",
+  PARTLY_REFUNDED: "muted",
+  REFUNDED: "muted",
+};
+
+/**
+ * What else is going on beside the status (an open return or exchange, a refund), so the orders
+ * list says what the return and refund pages say. Null when the status says it all.
+ */
+export function customerOrderNote(
+  state: Pick<CustomerOrderState, "note">,
+  t: Translator = englishTranslator,
+): StatusDisplay | null {
+  if (!state.note) return null;
+  const tone = NOTE_TONE[state.note];
+  return tone ? { label: t(`orders.note.${state.note}`), tone } : null;
+}
+
+/** The note as text after a status word: " · Partly refunded", or nothing. */
+export function customerOrderNoteText(state: Pick<CustomerOrderState, "note">, t: Translator): string {
+  const note = customerOrderNote(state, t);
+  return note ? ` · ${note.label}` : "";
+}
+
+/** Status and note in one line, for lists without pills: "Delivered · Partly refunded". */
+export function customerOrderStatusText(state: CustomerOrderState, t: Translator): string {
+  return customerOrderStatusDisplay(state, t).label + customerOrderNoteText(state, t);
+}
+
 // ─── Delivery progress ───────────────────────────────────────────────────────
 
 export const ORDER_PROGRESS_STEPS = [

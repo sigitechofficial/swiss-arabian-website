@@ -2491,6 +2491,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/customer/orders/{orderId}/stop-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tell us an order that can no longer be cancelled is not wanted
+         * @description Allowed while stopRequest.canAsk is true on the order. Cancels nothing: staff cancel the order or ask the courier to stop the parcel. Asking again returns the first request.
+         */
+        post: operations["StorefrontCustomerAccountController_requestStop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/customer/orders/{orderId}/tracking": {
         parameters: {
             query?: never;
@@ -4023,6 +4043,26 @@ export interface paths {
         get: operations["StorefrontOrderTrackingController_getShipments"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/order-tracking/{orderNumber}/stop-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Guest: tell us an order that can no longer be cancelled is not wanted
+         * @description Proof in body, as for tracking. Allowed while stopRequest.canAsk is true on the summary. Cancels nothing: staff cancel the order or ask the courier to stop the parcel.
+         */
+        post: operations["StorefrontOrderTrackingController_requestStop"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6188,6 +6228,7 @@ export interface components {
             orderNumber: string;
             paymentStatus: string;
             shipments: components["schemas"]["GuestShipmentSummaryDto"][];
+            stopRequest: components["schemas"]["StorefrontStopRequestDto"];
             timeline: components["schemas"]["GuestTimelineEntryDto"][];
             total: string;
         };
@@ -7057,7 +7098,7 @@ export interface components {
              * @description Ignored: the request reason applies to every line, so the delivery fee and the damage-claim check read the same one.
              * @enum {string}
              */
-            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
+            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
             /** @description Ignored: the request reason text applies to every line. */
             reasonText?: string;
             replacementAttributeText?: string;
@@ -7076,7 +7117,7 @@ export interface components {
             idempotencyKey?: string;
             items: components["schemas"]["StorefrontCreateExchangeItemDto"][];
             /** @enum {string} */
-            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
+            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
             reasonText?: string;
         };
         StorefrontCreateProductReviewDto: {
@@ -7102,7 +7143,7 @@ export interface components {
              * @description Ignored: the request reason applies to every line, so the refund and the damage-claim check read the same one.
              * @enum {string}
              */
-            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
+            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
             /** @description Ignored: the request reason text applies to every line. */
             reasonText?: string;
         };
@@ -7112,7 +7153,7 @@ export interface components {
             idempotencyKey?: string;
             items: components["schemas"]["StorefrontCreateReturnItemDto"][];
             /** @enum {string} */
-            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
+            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
             reasonText?: string;
             /** @enum {string} */
             requestedResolution?: "REFUND" | "EXCHANGE" | "STORE_CREDIT" | "REJECTED" | "REPAIR" | "MANUAL_REVIEW" | "OTHER";
@@ -7137,6 +7178,7 @@ export interface components {
             order: components["schemas"]["StorefrontCustomerOrderDto"];
             /** @description The order's refunds, newest first. */
             refunds: components["schemas"]["StorefrontCustomerRefundDto"][];
+            stopRequest: components["schemas"]["StorefrontStopRequestDto"];
             /** @description D51: the subscription this order is a box of (null for shop orders). */
             subscription: components["schemas"]["StorefrontOrderSubscriptionDto"] | null;
         };
@@ -7188,6 +7230,8 @@ export interface components {
         StorefrontCustomerOrderStateDto: {
             /** @description Still under way (the orders list "active" group). */
             active: boolean;
+            /** @description What else is going on beside the status (an open return or exchange, a refund); null when nothing. */
+            note: components["schemas"]["StorefrontOrderNote"] | null;
             /** @description Placed and waiting for the customer's payment. */
             payable: boolean;
             primaryAction: components["schemas"]["StorefrontOrderAction"];
@@ -7292,7 +7336,7 @@ export interface components {
         StorefrontExchangeEstimateRequestDto: {
             items: components["schemas"]["StorefrontCreateExchangeItemDto"][];
             /** @enum {string} */
-            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
+            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
         };
         StorefrontExchangeItemDto: {
             itemId: string;
@@ -7432,7 +7476,7 @@ export interface components {
             /** @description The access token the checkout kept on the device. */
             orderAccessToken?: string;
             /** @enum {string} */
-            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
+            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
             reasonText?: string;
             /** @description Alias of orderAccessToken. */
             trackingToken?: string;
@@ -7451,7 +7495,7 @@ export interface components {
             /** @description The access token the checkout kept on the device. */
             orderAccessToken?: string;
             /** @enum {string} */
-            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
+            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
             reasonText?: string;
             /** @enum {string} */
             requestedResolution?: "REFUND" | "EXCHANGE" | "STORE_CREDIT" | "REJECTED" | "REPAIR" | "MANUAL_REVIEW" | "OTHER";
@@ -7490,7 +7534,7 @@ export interface components {
             /** @description The access token the checkout kept on the device. */
             orderAccessToken?: string;
             /** @enum {string} */
-            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
+            reasonCode?: "WRONG_ITEM" | "WRONG_VARIANT" | "DAMAGED_ITEM" | "DEFECTIVE_ITEM" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_PREFERENCE" | "ADMIN_DECISION" | "OTHER";
             /** @description Alias of orderAccessToken. */
             trackingToken?: string;
         };
@@ -7547,6 +7591,29 @@ export interface components {
             zoneCode?: string;
             zoneId?: string;
         };
+        StorefrontGuestOrderProofQueryDto: {
+            cartId?: string;
+            /** @description The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order. */
+            contact?: string;
+            countryCode?: string;
+            currencyCode?: string;
+            /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+            customerId?: string;
+            /** @description Guest cart token (maps to anonymousId) */
+            guestToken?: string;
+            languageCode?: string;
+            /** @description The signed value of the "view your order" link in the order emails (UAE-G716). Opens only the order it was signed for. */
+            link?: string;
+            /** @description Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess). */
+            orderAccessToken?: string;
+            salesChannelCode?: string;
+            salesChannelId?: string;
+            shopDomain?: string;
+            /** @description Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken. */
+            trackingToken?: string;
+            zoneCode?: string;
+            zoneId?: string;
+        };
         StorefrontGuestReturnEstimateRequestDto: {
             /** @description The email address or phone number given at checkout. */
             contact?: string;
@@ -7558,7 +7625,7 @@ export interface components {
             /** @description The access token the checkout kept on the device. */
             orderAccessToken?: string;
             /** @enum {string} */
-            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
+            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
             /** @description Alias of orderAccessToken. */
             trackingToken?: string;
         };
@@ -8044,6 +8111,11 @@ export interface components {
             variantId: string | null;
             variantName: string | null;
         };
+        /**
+         * @description What else is going on beside the status (an open return or exchange, a refund); null when nothing.
+         * @enum {string}
+         */
+        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "PARTLY_REFUNDED" | "REFUNDED";
         StorefrontOrderPaymentMethodDto: {
             /** @description D218: the cards this method takes in the order's market (VISA, MASTERCARD, …). */
             acceptedCardBrands: string[];
@@ -8450,7 +8522,7 @@ export interface components {
         StorefrontReturnEstimateRequestDto: {
             items: components["schemas"]["StorefrontCreateReturnItemDto"][];
             /** @enum {string} */
-            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
+            reasonCode?: "DAMAGED_ITEM" | "WRONG_ITEM" | "DEFECTIVE_ITEM" | "SIZE_OR_VARIANT_ISSUE" | "NOT_AS_DESCRIBED" | "SCENT_NOT_LIKED" | "SCENT_DOES_NOT_LAST" | "CUSTOMER_CHANGED_MIND" | "LATE_DELIVERY" | "DUPLICATE_ORDER" | "ALLERGY_OR_SAFETY_CONCERN" | "OTHER";
         };
         StorefrontReturnItemDto: {
             itemId: string;
@@ -8861,6 +8933,15 @@ export interface components {
             allowanceLedger: "READY" | "UNAVAILABLE";
             /** @enum {string} */
             retailMirror: "READY" | "UNAVAILABLE";
+        };
+        StorefrontStopRequestDto: {
+            /**
+             * Format: date-time
+             * @description When the customer asked, while the order can still be stopped; null when not asked.
+             */
+            askedAt: string | null;
+            /** @description The order can no longer be cancelled online and has not arrived: the customer may ask us to stop it. */
+            canAsk: boolean;
         };
         StorefrontSubscriberBenefitsViewDto: {
             benefits: components["schemas"]["PublicBenefitViewDto"][];
@@ -14607,6 +14688,27 @@ export interface operations {
             };
         };
     };
+    StorefrontCustomerAccountController_requestStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontStopRequestDto"];
+                };
+            };
+        };
+    };
     StorefrontCustomerAccountController_getOrderTracking: {
         parameters: {
             query?: {
@@ -17667,6 +17769,31 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontOrderTrackingController_requestStop: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                orderNumber: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorefrontGuestOrderProofQueryDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontStopRequestDto"];
+                };
             };
         };
     };

@@ -16,6 +16,7 @@ import { formatMoney } from "@/lib/format/money";
 import {
   formatOrderDate,
   customerOrderStatus,
+  customerOrderNote,
   customerOrderStatusDisplay,
   type CustomerOrderStatusKind,
   shipmentStatusLabel,
@@ -166,6 +167,7 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
   const { label, tone, headline } = customerOrderStatusDisplay(order.customerState, t);
+  const note = customerOrderNote(order.customerState, t);
   const { kind } = customerOrderStatus(order.customerState);
   // The server's one button for the order: pay, track or view (UAE-G460).
   const action = order.customerState.primaryAction;
@@ -202,12 +204,14 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
             </span>
           </div>
           {/* Phones: the pill under the date, in the same place on every card. */}
-          <span className="mt-2 inline-flex min-[600px]:hidden">
+          <span className="mt-2 inline-flex flex-wrap gap-1.5 min-[600px]:hidden">
             <AccountStatusPill label={label} tone={tone} />
+            {note ? <AccountStatusPill {...note} /> : null}
           </span>
         </div>
-        <span className="shrink-0 max-[599px]:hidden">
+        <span className="flex shrink-0 flex-col items-end gap-1.5 max-[599px]:hidden">
           <AccountStatusPill label={label} tone={tone} />
+          {note ? <AccountStatusPill {...note} /> : null}
         </span>
       </div>
 

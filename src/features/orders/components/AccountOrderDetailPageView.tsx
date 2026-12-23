@@ -16,6 +16,7 @@ import {
   type CancellationWindow,
 } from "@/features/account/api/customerOrders.service";
 import { CancelItemsPicker } from "./CancelItemsPicker";
+import { StopOrderBlock } from "./StopOrderBlock";
 import { cancellableOrderLines, cancellableUnits, type CancellableLine } from "../utils/cancelItems";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { AccountStatusPill } from "@/features/account/components/AccountStatus";
@@ -24,7 +25,7 @@ import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
 import { orderPaymentText } from "../utils/paidWithText";
 import { formatMoney } from "@/lib/format/money";
 import { OrderTrackingPanel } from "@/features/tracking/components/OrderTrackingPanel";
-import { formatOrderDate, customerOrderStatusDisplay } from "../utils/orderStatus";
+import { customerOrderNote, formatOrderDate, customerOrderStatusDisplay } from "../utils/orderStatus";
 import { OrderAppliedOffers } from "@/features/promotions/components/OrderAppliedOffers";
 import { hasOrderLoyaltySection, OrderRewardNote } from "@/features/loyalty/components/OrderRewardNote";
 import { useOrderReward } from "@/features/loyalty/hooks/useOrderReward";
@@ -374,6 +375,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
 
   const { order, cancellationWindow } = data;
   const { label, tone } = customerOrderStatusDisplay(order.customerState, t);
+  const note = customerOrderNote(order.customerState, t);
   const currency = order.currency;
   const reference = orderDisplayNumber(order) ?? orderId.slice(0, 8).toUpperCase();
   const shippingAddress = order.addresses.find((a) => a.addressType === "SHIPPING");
@@ -408,6 +410,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             <h1 className={`${pageTitle} break-words`}>{reference}</h1>
             <p className={orderHeadMeta}>
               <AccountStatusPill label={label} tone={tone} />
+              {note ? <AccountStatusPill {...note} /> : null}
               <span className={`${accountLede} mt-0!`}>
                 {t("orders.placedOn", { date: formatOrderDate(order.createdAt, { long: true, locale, timeZone }) })} ·{" "}
                 {t("account.itemCount", { count: itemCount })}
@@ -451,6 +454,8 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             </LocaleLink>
           </section>
         ) : null}
+
+        <StopOrderBlock target={{ orderId: order.orderId }} stopRequest={data.stopRequest} />
 
         {feedback || (showCancel && cancellationWindow) || needsSupport ? (
           <div className="mb-[clamp(20px,3vw,28px)] flex flex-col gap-3">

@@ -14,7 +14,8 @@ import { Button } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
-import { StatusPill, orderStatusPill } from "../../components/account/AccountChrome";
+import { OrderStatusPills, orderStatusPill } from "../../components/account/AccountChrome";
+import { SapilStopOrder } from "../../components/orders/SapilStopOrder";
 import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
 import { SapilCancelPanel, SapilRefunds } from "../../components/orders/SapilOrderAftercare";
 import { AddressLines, itemCountOf, orderLines, orderSteps, orderTenders, orderTotals } from "../../components/orders/orderParts";
@@ -97,7 +98,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
           </span>
         </>
       }
-      intro={<StatusPill {...pill} />}
+      intro={<OrderStatusPills state={order.customerState} />}
       highlight={
         delivery
           ? { ...delivery, detail: orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale) }
@@ -108,6 +109,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
       notices={
         <>
           <SapilAfterSalesStart state={afterSales} />
+          <SapilStopOrder target={{ orderId: order.orderId }} stopRequest={detail.data?.stopRequest} />
           {feedback ? (
             <p className="bg-sapil-white rounded-[20px] py-[14px] px-[20px] mb-[20px] text-[14px]" role="status">
               {feedback}

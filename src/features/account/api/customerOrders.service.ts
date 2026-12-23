@@ -172,6 +172,17 @@ export async function cancelOrderItems(
 }
 
 /**
+ * POST /storefront/customer/orders/:orderId/stop-request
+ * "I no longer want this order", while stopRequest.canAsk is true. Tells our team; cancels nothing.
+ */
+export async function stopCustomerOrder(orderId: string): Promise<StoreSchema<"StorefrontStopRequestDto">> {
+  return apiPost<StoreSchema<"StorefrontStopRequestDto">>(
+    `/storefront/customer/orders/${orderId}/stop-request?${withMarket(new URLSearchParams()).toString()}`,
+    {},
+  );
+}
+
+/**
  * POST /storefront/customer/orders/:orderId/cancel
  * JWT required. Only call when cancellationWindow.canCancel === true. The backend records the
  * staff reason itself, so the website sends none.

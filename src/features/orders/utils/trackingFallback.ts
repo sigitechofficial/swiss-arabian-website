@@ -9,7 +9,7 @@ import type { OrderTrackingSummary } from "@/features/tracking/api/orderTracking
 export function trackingSummaryFromDetail(
   detail: CustomerOrderDetailResponse,
 ): OrderTrackingSummary {
-  const { order, cancellationWindow } = detail;
+  const { order, cancellationWindow, stopRequest } = detail;
   const shipments = order.shipments ?? [];
   // Account detail lists shipment events newest first.
   const latest = shipments[0]?.events?.[0] ?? null;
@@ -71,6 +71,7 @@ export function trackingSummaryFromDetail(
     deliveredAt: order.customerState.progressStep === 4 ? order.deliveredAt : null,
     // The account detail's window, in the tracking answer's shape (an older backend left the
     // last three out: no partial cancel, no reason).
+    stopRequest,
     cancellationWindow: cancellationWindow
       ? {
           ...cancellationWindow,
