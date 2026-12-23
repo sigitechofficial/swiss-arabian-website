@@ -28,6 +28,10 @@ export const collectionHeadFlush = "bg-[var(--cream,#faf6ee)] pb-0";
 export const collectionHero =
   "mt-[clamp(1rem,2.5vh,1.75rem)] grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] overflow-hidden rounded-[4px] border border-[var(--line,#d9ccb4)] bg-white max-[860px]:grid-cols-1";
 
+/** The title panel alone, full width: a banner with no photo beside it. */
+export const collectionHeroSolo =
+  "mt-[clamp(1rem,2.5vh,1.75rem)] grid grid-cols-1 overflow-hidden rounded-[4px] border border-[var(--line,#d9ccb4)] bg-white";
+
 /** Store banner artwork (wide): full width, natural height, never cropped. */
 export const collectionBanner =
   "mt-[clamp(1rem,2.5vh,1.75rem)] block overflow-hidden rounded-[4px] border border-[var(--line,#d9ccb4)] bg-white";

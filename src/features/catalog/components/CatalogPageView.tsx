@@ -3,7 +3,9 @@
 import { ProductCatalogView } from "./ProductCatalogView";
 import { useCatalogPlp } from "../hooks/useCatalogPlp";
 import { productsListingMode } from "../hooks/useUrlListingQuery";
-import { OfferListHeader } from "./OfferListHeader";
+import { OfferListHeader, offerListBanner } from "./OfferListHeader";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useOfferListTitle } from "../hooks/useOfferListTitle";
 import { OfferUnavailableView } from "./OfferUnavailableView";
 import type { CatalogListingQuery } from "../types/catalogFacets";
 import type { ProductListResult } from "../api/catalog.service";
@@ -25,6 +27,7 @@ export function CatalogPageView({
   initialListing?: ProductListResult | null;
   initialZoneCode?: string | null;
 }) {
+  const copy = useShopCopy();
   const mode = productsListingMode(offerCode, initialListing);
   const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry, offer, offerEnded, offerUnavailable } = useCatalogPlp(
     mode.source,
@@ -32,6 +35,8 @@ export function CatalogPageView({
     mode.initialListing,
     initialZoneCode,
   );
+
+  useOfferListTitle(offerCode ? offer?.publicTitle : null);
 
   if (offerCode && offerEnded) return <OfferUnavailableView unavailable={offerUnavailable} />;
 
@@ -41,7 +46,7 @@ export function CatalogPageView({
       <ProductCatalogView
       keep={mode.keep}
       // O5: the listing's own banner says the offer (one heading; the breadcrumb follows it).
-      banner={offer ? { title: offer.publicTitle, description: offer.shortMessage } : undefined}
+      banner={offer ? offerListBanner(offer, copy("browseAll")) : undefined}
       products={products}
       listingQuery={listingQuery}
       facets={facets}

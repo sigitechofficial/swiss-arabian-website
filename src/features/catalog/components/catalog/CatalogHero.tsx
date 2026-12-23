@@ -11,6 +11,7 @@ import {
   collectionBanner,
   collectionBannerImage,
   collectionHero,
+  collectionHeroSolo,
   collectionHeroMedia,
   collectionHeroWideBare,
   collectionHeroPanelBare,
@@ -27,6 +28,9 @@ import { sanitizeCatalogHtml } from "@/features/catalog/utils/catalogHtml";
 import type { CatalogBannerSlide } from "../../api/catalog.service";
 import { BannerSlideshow } from "./BannerSlideshow";
 import {
+  catalogAction,
+  catalogActionOnLight,
+  catalogActionPhone,
   catalogBannerPhone,
   catalogBannerSlidePhone,
   catalogEmOnLight,
@@ -66,6 +70,8 @@ type CatalogHeroMeta = {
   wide?: boolean;
   /** Banner slides with phone / tablet / desktop art (admin "Banners"); 2+ = slideshow. */
   heroSlides?: CatalogBannerSlide[];
+  /** A link under the description (an offer list: back to every fragrance). */
+  action?: { href: string; label: string } | null;
 };
 
 /** The banner spans the page container (max 1200px). */
@@ -177,6 +183,9 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
   const copy = useShopCopy();
   // Under a wide banner the title panel is the page's light background, not the dark block.
   const onLight = Boolean(meta.wide && (meta.heroImage || meta.heroSlides?.length));
+  // The photo beside the title. Without one the title panel takes the whole width: a two-column
+  // box with an empty white half read as a missing banner (Azure dev, offer lists 2026-12-23).
+  const sideImage = Boolean(meta.heroImage && !meta.wide);
   return (
     <section className={`${collectionHead} ${catalogHeadPhone}`} aria-labelledby="collection-heading">
       <div className={pageContainer}>
@@ -206,8 +215,8 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
           <CollectionBanner meta={meta} alt={heroAlt} />
         ) : null}
 
-        <div className={`${onLight ? collectionHeroWideBare : collectionHero} ${catalogHeroPhone}`}>
-          {meta.heroImage && !meta.wide ? (
+        <div className={`${onLight ? collectionHeroWideBare : sideImage ? collectionHero : collectionHeroSolo} ${catalogHeroPhone}`}>
+          {sideImage ? (
             <MediaImage
               className={`${collectionHeroMedia} ${catalogHeroMediaPhone}`}
               src={meta.heroImage}
@@ -226,6 +235,11 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
               {meta.titleEm ? <em className={`${onLight ? catalogEmOnLight : collectionEm} ${catalogEmPhone}`}> {meta.titleEm}</em> : null}
             </h1>
             {meta.intro ? <CollectionIntro intro={meta.intro} onLight={onLight} /> : null}
+            {meta.action ? (
+              <LocaleLink className={`${onLight ? catalogActionOnLight : catalogAction} ${catalogActionPhone}`} href={meta.action.href}>
+                {meta.action.label}
+              </LocaleLink>
+            ) : null}
           </div>
         </div>
       </div>
