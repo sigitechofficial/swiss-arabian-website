@@ -34,6 +34,18 @@ export function sameNumber(a: string | null | undefined, b: string | null | unde
   return digits(a) !== "" && digits(a) === digits(b);
 }
 
+function breakAfterAt(value: string) {
+  const at = value.indexOf("@");
+  if (at < 0) return value;
+  return (
+    <>
+      {value.slice(0, at + 1)}
+      <wbr />
+      {value.slice(at + 1)}
+    </>
+  );
+}
+
 export function D2ContactPage({
   t,
   sections,
@@ -126,13 +138,14 @@ export function D2ContactPage({
             >
               <h2 className="d2-eyebrow text-d2-copper">{channel.title}</h2>
               <a
-                className="text-title-sm leading-7.5 wrap-anywhere text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark md:text-title"
+                className="text-title-sm leading-7.5 wrap-break-word text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark"
                 href={channel.href}
                 {...(channel.key === "whatsapp"
                   ? { target: "_blank", rel: "noopener noreferrer" }
                   : {})}
               >
-                <bdi dir="ltr">{channel.value}</bdi>
+                {/* An address too long for its column breaks after the "@", never inside a word. */}
+                <bdi dir="ltr">{breakAfterAt(channel.value)}</bdi>
               </a>
               {channel.note ? (
                 <p className="text-body-lg leading-6.75 text-d2-cocoa">
