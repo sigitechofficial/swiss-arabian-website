@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { CatalogHero } from "./CatalogHero";
 
@@ -33,6 +33,28 @@ describe("collection banner on phones (QA-36)", () => {
       <CatalogHero meta={{ ...meta, heroImageMobile: undefined } as never} heroAlt="Perfumes" />,
     );
     expect(container.querySelector("source")).toBeNull();
+  });
+});
+
+// The HTML cleaner is loaded only for a description written as HTML (page size, 2026-12-23).
+describe("collection description", () => {
+  it("shows an HTML description formatted and cleaned, with Read more when it is long", async () => {
+    const tall = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(400);
+    try {
+      const intro = '<p onclick="x()">Rich <strong>oud</strong></p><script>alert(1)</script>';
+      const { container, findByRole } = render(<CatalogHero meta={{ ...meta, intro } as never} heroAlt="" />);
+      await waitFor(() =>
+        expect(container.querySelector("#collection-intro")?.innerHTML).toBe("<p>Rich <strong>oud</strong></p>"),
+      );
+      expect(await findByRole("button", { name: "catalog.intro.more" })).toBeTruthy();
+    } finally {
+      tall.mockRestore();
+    }
+  });
+
+  it("shows plain text at once", () => {
+    const { container } = render(<CatalogHero meta={{ ...meta, intro: "Rich oud" } as never} heroAlt="" />);
+    expect(container.querySelector("#collection-intro")?.textContent).toBe("Rich oud");
   });
 });
 

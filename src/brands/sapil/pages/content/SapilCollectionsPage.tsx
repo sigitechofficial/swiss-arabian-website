@@ -3,7 +3,7 @@
 import type { CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { CatalogCollection } from "@/features/catalog/api/catalog.service";
-import { stripHtml } from "@/features/catalog/utils/catalogHtml";
+import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { useCollectionsList } from "@/features/collections/hooks/useCollectionsList";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, EYEBROW, Serif, Wrap, tintValue } from "../../ui";

@@ -1,4 +1,4 @@
-import { readableText } from "@/lib/html/sanitizePageHtml";
+import { readableText } from "@/lib/html/readableText";
 
 export type FaqItem = {
   id: string;

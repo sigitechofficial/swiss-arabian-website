@@ -1,6 +1,6 @@
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
-import { stripHtml } from "@/features/catalog/utils/catalogHtml";
+import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import type { CmsProductCard } from "../types/cmsHome.types";
 import { parseMoney } from "@/lib/format/money";
 import { readFragranceFamilyCodes } from "@/features/catalog/utils/fragranceFamilyCodes";

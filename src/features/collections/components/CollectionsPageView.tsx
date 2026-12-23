@@ -3,7 +3,7 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { PageLoading } from "@/components/ui";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { stripHtml } from "@/features/catalog/utils/catalogHtml";
+import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import type { CatalogCollection } from "@/features/catalog/api/catalog.service";
 import { useCatalogCollections } from "../hooks/useCatalogCollections";
 

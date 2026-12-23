@@ -1,5 +1,4 @@
-import { z } from "zod";
-import type { BrandEnvKey, BrandPublicEnv } from "./types";
+import type { BrandPublicEnv } from "./types";
 
 /**
  * The build's brand code. Next.js only inlines NEXT_PUBLIC_* written as static
@@ -11,11 +10,6 @@ export function readProcessPublicEnv(): BrandPublicEnv {
     NEXT_PUBLIC_STOREFRONT_BRAND_CODE: process.env.NEXT_PUBLIC_STOREFRONT_BRAND_CODE,
   };
 }
-
-/** Expected format of each build setting. */
-export const BRAND_ENV_FORMATS: Record<BrandEnvKey, z.ZodType<string>> = {
-  NEXT_PUBLIC_STOREFRONT_BRAND_CODE: z.string().regex(/^[A-Za-z][A-Za-z0-9_]*$/, "a brand code like SWISS_ARABIAN"),
-};
 
 /** Trimmed value without trailing slashes; "" when unset. */
 export function envValue(raw: BrandPublicEnv, key: keyof BrandPublicEnv): string {

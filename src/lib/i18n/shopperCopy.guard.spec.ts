@@ -32,7 +32,7 @@ const EXCLUDED: ReadonlyArray<{ pattern: RegExp; reason: string }> = [
   { pattern: /^styles\//, reason: "class constants" },
   // Build and start configuration checks: messages for the developer running the build.
   { pattern: /^lib\/config\//, reason: "configuration checks" },
-  { pattern: /^lib\/brand\/(validate|types|publicEnv)\.ts$/, reason: "configuration checks" },
+  { pattern: /^lib\/brand\/(validate|types|brandConfig\.schema|publicEnv)\.ts$/, reason: "configuration checks" },
   // Server-to-server answers and logs (the admin's site reports, cache refresh signatures, auth forwarding).
   { pattern: /^lib\/site\/(siteCapabilities|siteRefreshSignature)\.ts$/, reason: "server-to-server answers" },
   { pattern: /^lib\/auth\/server\//, reason: "server-to-server answers" },

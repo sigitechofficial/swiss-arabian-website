@@ -22,7 +22,7 @@ import type { OfferUnavailable } from "@/features/catalog/api/catalog.service";
 import { SapilOfferTile } from "../../components/catalog/SapilOfferTile";
 import type { CatalogListingQuery } from "@/features/catalog/types/catalogFacets";
 import type { ProductSummary } from "@/features/catalog/types/product";
-import { stripHtml } from "@/features/catalog/utils/catalogHtml";
+import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { metafieldMediaUrl } from "@/features/catalog/utils/collectionMetafields";
 import { moreDetailsFields } from "@/features/catalog/utils/storefrontMetafields";
 import type { StorefrontMetafield } from "@/features/catalog/types/storefrontMetafields";

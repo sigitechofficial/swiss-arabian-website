@@ -1,5 +1,5 @@
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
-import { stripHtml } from "@/features/catalog/utils/catalogHtml";
+import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import type { ComponentType } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
