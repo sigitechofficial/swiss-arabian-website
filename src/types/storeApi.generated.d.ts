@@ -8379,6 +8379,8 @@ export interface components {
             productCode: string | null;
             /** Format: uuid */
             productId: string;
+            /** @description What the market's website sends search engines for the page (title with the site name, meta description, address, may be listed). Use it for the page's <title>, meta description and canonical. */
+            searchListing?: components["schemas"]["StorefrontProductSearchListingDto"] | null;
             seo?: components["schemas"]["StorefrontProductSeoDto"];
             seoDescription?: string | null;
             seoTitle?: string | null;
@@ -8429,6 +8431,17 @@ export interface components {
             translations: components["schemas"]["StorefrontProductTranslationDto"][];
             variants: components["schemas"]["StorefrontVariantSummaryDto"][];
             warnings: string[];
+        };
+        StorefrontProductSearchListingDto: {
+            description: string | null;
+            /** @description false: the page says noindex (hidden from search). */
+            indexable: boolean;
+            /** @example Swiss Arabian UAE */
+            siteName: string;
+            /** @example ZAHRA – Swiss Arabian UAE */
+            title: string;
+            /** @example https://uae.swissarabian.com/products/zahra */
+            url: string;
         };
         StorefrontProductSeoDto: {
             canonicalUrl?: string;

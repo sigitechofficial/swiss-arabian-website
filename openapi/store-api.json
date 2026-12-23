@@ -8660,6 +8660,16 @@
             "format": "uuid",
             "type": "string"
           },
+          "searchListing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontProductSearchListingDto"
+              }
+            ],
+            "description": "What the market's website sends search engines for the page (title with the site name, meta description, address, may be listed). Use it for the page's <title>, meta description and canonical.",
+            "nullable": true,
+            "type": "object"
+          },
           "seo": {
             "$ref": "#/components/schemas/StorefrontProductSeoDto"
           },
@@ -8946,6 +8956,38 @@
           "warnings",
           "shippingPromise",
           "reviews"
+        ],
+        "type": "object"
+      },
+      "StorefrontProductSearchListingDto": {
+        "properties": {
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "indexable": {
+            "description": "false: the page says noindex (hidden from search).",
+            "type": "boolean"
+          },
+          "siteName": {
+            "example": "Swiss Arabian UAE",
+            "type": "string"
+          },
+          "title": {
+            "example": "ZAHRA – Swiss Arabian UAE",
+            "type": "string"
+          },
+          "url": {
+            "example": "https://uae.swissarabian.com/products/zahra",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "url",
+          "siteName",
+          "indexable"
         ],
         "type": "object"
       },
