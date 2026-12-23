@@ -3,12 +3,12 @@ import { notFound } from "next/navigation";
 import { pageBreadcrumbJsonLd } from "@/features/catalog/components/CatalogJsonLd";
 import { getTranslator } from "@/lib/i18n/messages";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
-import { loadServerMarkets } from "@/lib/seo/serverMarket";
 import { pageMetadata } from "@/lib/seo/pageSeo";
 import type { PageKey } from "@/lib/site/pageDesigns.core";
 import { fetchSupportContact } from "@/features/support/api/supportContact.service";
 import { CatalogJsonLd } from "@brand-ui";
-import { D2CourierLookup, type D2Courier } from "./D2CourierLookup";
+import { D2CourierLookup } from "./D2CourierLookup";
+import { marketTrackingCouriers } from "./courierTracking";
 import { D2SitePage } from "./D2SitePage";
 import { loadD2Page } from "./loadD2Page";
 
@@ -38,14 +38,7 @@ export async function D2OnlyPage({ pageKey, path }: { pageKey: PageKey; path: st
   const title = hero && hero.type === "PAGE_HERO" ? hero.config.title : "";
   let lead = null;
   if (pageKey === "track-courier") {
-    // The market's couriers that have a tracking address (admin Shipping partners).
-    const market = (await loadServerMarkets())?.markets.find((item) => item.zoneCode === zoneCode);
-    const couriers: D2Courier[] = (market?.delivery?.couriers ?? []).flatMap((courier) =>
-      courier.trackingUrlTemplate
-        ? [{ partnerCode: courier.partnerCode, name: courier.name, trackingUrlTemplate: courier.trackingUrlTemplate }]
-        : [],
-    );
-    lead = <D2CourierLookup couriers={couriers} />;
+    lead = <D2CourierLookup couriers={await marketTrackingCouriers(zoneCode)} />;
   }
   const contact = await fetchSupportContact(zoneCode, locale).catch(() => null);
   return (
