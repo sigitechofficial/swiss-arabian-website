@@ -1195,6 +1195,7 @@
       "choose",
       "remove",
       "add",
+      "addToSelection",
       "added",
       "soldOut",
       "full",

@@ -173,6 +173,7 @@
   },
   "promo.viewAllBenefits": "Voir les {count} avantages",
   "bundle.add": "Ajouter au lot",
+  "bundle.addToSelection": "Ajouter à la sélection",
   "bundle.added": "Ajouté",
   "bundle.soldOut": "Rupture de stock",
   "bundle.inYourBag": "Dans votre panier",

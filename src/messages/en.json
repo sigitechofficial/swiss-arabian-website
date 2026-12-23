@@ -176,6 +176,7 @@
   },
   "promo.viewAllBenefits": "View all {count} benefits",
   "bundle.add": "Add to bundle",
+  "bundle.addToSelection": "Add to selection",
   "bundle.added": "Added",
   "bundle.soldOut": "Out of stock",
   "bundle.inYourBag": "In your bag",

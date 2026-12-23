@@ -198,6 +198,7 @@
   },
   "promo.viewAllBenefits": "{label} ({count})",
   "bundle.add": "أضف إلى الباقة",
+  "bundle.addToSelection": "أضف إلى اختيارك",
   "bundle.added": "تمت الإضافة",
   "bundle.soldOut": "نفد",
   "bundle.inYourBag": "في حقيبتك",
