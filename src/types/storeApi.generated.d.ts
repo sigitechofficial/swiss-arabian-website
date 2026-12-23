@@ -8181,6 +8181,8 @@ export interface components {
             amountPayable?: string;
             commerceTotal?: string;
             discount: string;
+            /** @description On a replacement order: the part covered by the item sent back. */
+            exchangeCreditApplied?: string;
             giftCardApplied?: string;
             loyaltyApplied?: string;
             /** @description amountPayable minus the exact amount left to pay (≤ 0): the payable rounding. */

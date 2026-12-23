@@ -6,7 +6,7 @@
  * points and what was charged (D82) and listed the offers' saving twice (AUD-05).
  *
  * Order: subtotal, discount (unless the offers are listed one by one), delivery, delivery discount,
- * tax, free gifts, total, then the tenders (points, gift cards), rounding and the amount due (only
+ * tax, free gifts, total, then the tenders (points, gift cards, exchange credit), rounding and the amount due (only
  * when tenders or rounding make it differ from the total), then the offers' total saving.
  */
 
@@ -35,6 +35,8 @@ export type MoneySummaryRow =
   | { kind: "total"; amount: number; final: boolean }
   | { kind: "loyalty"; points: number | null; amount: number; currency: string | null }
   | { kind: "giftCard"; key: string; maskedCode: string | null; amount: number; currency: string | null }
+  /** A replacement order: the part covered by the item sent back. */
+  | { kind: "exchangeCredit"; amount: number }
   | { kind: "rounding"; amount: number }
   | { kind: "amountDue"; amount: number }
   | { kind: "savings"; amount: number };
@@ -68,6 +70,8 @@ export type MoneySummaryInput = {
   total: number;
   loyalty?: { points?: number | null; amount: number; currency?: string | null } | null;
   giftCards?: ReadonlyArray<{ key: string; maskedCode?: string | null; amount: number; currency?: string | null }>;
+  /** On a replacement order: what the item sent back covered. */
+  exchangeCredit?: number | null;
   /** The server's payable rounding (≤ 0): what is due was rounded down to the market's step. */
   payableRounding?: number | null;
   /** What the payment method collects, as the server worked it out. */
@@ -168,6 +172,7 @@ export function moneySummaryRows(input: MoneySummaryInput): MoneySummaryRow[] {
     for (const card of cards) {
       rows.push({ kind: "giftCard", key: card.key, maskedCode: card.maskedCode ?? null, amount: card.amount, currency: card.currency ?? null });
     }
+    if (positive(input.exchangeCredit)) rows.push({ kind: "exchangeCredit", amount: input.exchangeCredit });
     if (rounding != null) rows.push({ kind: "rounding", amount: Math.abs(rounding) });
     rows.push({ kind: "amountDue", amount: payable as number });
   }

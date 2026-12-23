@@ -66,6 +66,9 @@ export function orderPaidWithText(
 /** The provider code of an order that gift cards and / or points paid in full (backend's settlement row). */
 const STORED_VALUE_PROVIDER = "platform_stored_value";
 
+/** A replacement order the item sent back paid for in full. */
+const EXCHANGE_CREDIT_PROVIDER = "platform_exchange";
+
 /**
  * How an order was paid, for its order page: an order that gift cards and / or reward points paid
  * in full says so (QA 18 Dec: it read "Payment: Test payment", the method picked at checkout, which
@@ -85,5 +88,6 @@ export function orderPaymentText(
     if (giftCard && points) return t("checkout.confirmation.paidGiftCardAndPoints");
     return points ? t("checkout.confirmation.paidPoints") : t("checkout.confirmation.paidGiftCard");
   }
+  if (order.selectedPaymentMethod?.providerCode === EXCHANGE_CREDIT_PROVIDER) return t("orders.exchangeCredit");
   return orderPaidWithText(order.selectedPaymentMethod, t, language);
 }

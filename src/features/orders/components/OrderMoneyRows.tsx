@@ -15,6 +15,7 @@ type OrderMoney = {
   total: string;
   giftCardApplied?: string | null;
   loyaltyApplied?: string | null;
+  exchangeCreditApplied?: string | null;
   amountPayable?: string | null;
   payableRounding?: string | null;
 };
@@ -78,6 +79,7 @@ export function OrderMoneyRows({
     total: Number(totals.total),
     loyalty: Number(totals.loyaltyApplied ?? 0) > 0 ? { amount: Number(totals.loyaltyApplied) } : null,
     giftCards: Number(totals.giftCardApplied ?? 0) > 0 ? [{ key: "gc", amount: Number(totals.giftCardApplied) }] : [],
+    exchangeCredit: Number(totals.exchangeCreditApplied ?? 0),
     payableRounding: totals.payableRounding != null ? Number(totals.payableRounding) : null,
     amountPayable: totals.amountPayable != null ? Number(totals.amountPayable) : null,
   });
@@ -134,6 +136,13 @@ export function OrderMoneyRows({
             return (
               <div key={`gc-${row.key}`}>
                 <dt>{t("checkout.confirmation.paidGiftCard")}</dt>
+                <dd dir="ltr">−{formatMoney(row.amount, currency)}</dd>
+              </div>
+            );
+          case "exchangeCredit":
+            return (
+              <div key="exchangeCredit">
+                <dt>{t("orders.exchangeCredit")}</dt>
                 <dd dir="ltr">−{formatMoney(row.amount, currency)}</dd>
               </div>
             );

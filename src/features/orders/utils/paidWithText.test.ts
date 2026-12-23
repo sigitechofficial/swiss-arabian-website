@@ -112,6 +112,12 @@ describe("orderPaymentText", () => {
     expect(paid("86.00", "40.00")).toBe("Paid by gift card and reward points");
   });
 
+  it("names the exchange credit that paid a replacement order in full, in the page's language", () => {
+    const order = { selectedPaymentMethod: { providerCode: "platform_exchange", methodCode: "exchange_credit" } as never };
+    expect(orderPaymentText(order, t, "en")).toBe("Exchange credit");
+    expect(orderPaymentText(order, createTranslator("ar", ar), "ar")).toBe("رصيد الاستبدال");
+  });
+
   it("any other order is named by its payment method", () => {
     const method = { providerCode: "smoke_payment", methodCode: "test_pay", displayName: "Test payment" };
     expect(orderPaymentText({ selectedPaymentMethod: method as never, totals: { giftCardApplied: "50.00" } }, t, "en")).toBe(

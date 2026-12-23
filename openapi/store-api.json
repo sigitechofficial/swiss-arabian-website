@@ -7896,6 +7896,10 @@
           "discount": {
             "type": "string"
           },
+          "exchangeCreditApplied": {
+            "description": "On a replacement order: the part covered by the item sent back.",
+            "type": "string"
+          },
           "giftCardApplied": {
             "type": "string"
           },
