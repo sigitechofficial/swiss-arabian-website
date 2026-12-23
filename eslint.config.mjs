@@ -68,6 +68,11 @@ const eslintConfig = defineConfig([
               importNames: ["motion"],
               message: "Use `m` (LazyMotion) instead of `motion`: see src/app/providers.tsx.",
             },
+            {
+              // It downloads the font at every build: a failed download stopped two deploys.
+              name: "next/font/google",
+              message: "Keep the font's files in src/fonts/files and use next/font/local: see src/fonts/README.txt.",
+            },
           ],
         },
       ],

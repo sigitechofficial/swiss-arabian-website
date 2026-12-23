@@ -135,7 +135,7 @@ function FragranceChoiceBody({
     <div className="flex flex-col gap-4">
       <div role="radiogroup" aria-label={t("subs.choice.title")} className="flex flex-col gap-3">
         {surpriseOffered ? option("SURPRISE", t("subs.mode.surprise"), t("subs.choice.surpriseText")) : null}
-        {option("QUEUE", t("subs.mode.queue"), t("subs.choice.queueText", { limit }))}
+        {option("QUEUE", t("subs.mode.queue"), t("subs.choice.queueText", { count: limit }))}
       </div>
 
       {changed ? (

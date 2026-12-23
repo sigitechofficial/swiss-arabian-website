@@ -1,6 +1,7 @@
 "use client";
 
-import { offerButtonLabel } from "../types/offerDestination";
+import { usePathname } from "next/navigation";
+import { offerButtonLabel, offerLeadsHere } from "../types/offerDestination";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   useEffect,
@@ -715,6 +716,8 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
   const benefit = offer.percentOff ? t("promotions.applied.percentOff", { percent: offer.percentOff }) : offer.badge || offer.benefitSummary;
   const rule = offer.qualificationSummary || offer.lines[0] || offer.shortMessage;
   const automatic = offer.activationType?.toUpperCase() === "AUTOMATIC";
+  // In the collection its button opens, the tile is the offer's note, not a link to this page.
+  const href = offerLeadsHere(offer.destination, usePathname()) ? null : offer.destination.path;
   const body = (
     <>
       {offer.image?.url ? (
@@ -735,7 +738,7 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
         <strong className="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,2.75rem)] leading-none font-medium">{benefit}</strong>
         {rule ? <span className="line-clamp-2 text-body-sm">{rule}</span> : null}
         {automatic ? <span className="text-caption opacity-85">{t("promotions.tile.applied")}</span> : null}
-        {offer.destination.path ? (
+        {href ? (
           <span className="mt-2 inline-flex min-h-11 w-fit items-center rounded-full bg-white px-5 text-label font-semibold tracking-[0.04em] text-[var(--ink)] uppercase">
             {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </span>
@@ -745,8 +748,8 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
   );
   const card =
     "relative flex h-full min-h-[22rem] w-full overflow-hidden rounded-[var(--radius-lg,4px)] bg-[linear-gradient(160deg,var(--copper),var(--copper-deep))] no-underline max-[767px]:min-h-0 max-[767px]:aspect-[1/1.1]";
-  return offer.destination.path ? (
-    <LocaleLink className={card} href={offer.destination.path}>
+  return href ? (
+    <LocaleLink className={card} href={href}>
       {body}
     </LocaleLink>
   ) : (

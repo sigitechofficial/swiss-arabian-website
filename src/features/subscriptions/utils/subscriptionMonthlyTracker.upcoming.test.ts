@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { buildMonthsFromUpcoming } from "./subscriptionMonthlyTracker";
+import { buildMonthsFromUpcoming, withBoxLabels } from "./subscriptionMonthlyTracker";
+import { englishTranslator } from "@/lib/i18n/messages";
 import { aCycle } from "../testing/subscriptionAnswers";
 
 const schedule = {
@@ -149,5 +150,24 @@ describe("free gift with each box", () => {
       [2, "January", "UPCOMING", "Amaani"],
     ]);
   });
-});
 
+  it("finding 8: boxes after an open-ended pause stay in the plan, with no date, named by their number", () => {
+    const months = buildMonthsFromUpcoming({
+      queue: [],
+      surpriseSchedule: schedule,
+      cycles: [aCycle({ cycleNumber: 1, status: "PAID", periodStart: "2026-11-29T15:30:00.000Z", variantId: "v-abyad", sku: "ABRA040101", orderId: "o1", orderNumber: "URD1-1" })],
+      upcoming: [
+        { status: "AFTER_RESUME", cycleNumber: 2, date: null, fragrance: { variantId: "v-amaani", productId: "p2", sku: "AMAA107301", name: null, imageUrl: null } },
+        { status: "AFTER_RESUME", cycleNumber: 3, date: null, fragrance: null },
+      ],
+      locale: "en",
+      timeZone: "Asia/Dubai",
+    });
+    const named = withBoxLabels(months, englishTranslator);
+    expect(named.map((m) => [m.label, m.payment, m.afterResume, m.fragrance, m.billingDate])).toEqual([
+      ["November", "PAID", undefined, "Abyad Al Arais", null],
+      ["Box 2", "UPCOMING", true, "Amaani", null],
+      ["Box 3", "UPCOMING", true, null, null],
+    ]);
+  });
+});

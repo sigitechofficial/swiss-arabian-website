@@ -271,6 +271,7 @@
   "payPAID": "مدفوع",
   "payAUTHORIZED": "مدفوع",
   "payPENDING": "بانتظار الدفع",
+  "payDUE_ON_DELIVERY": "الدفع عند الاستلام",
   "payFAILED": "فشل",
   "payREFUNDED": "مسترد",
   "payPARTIALLY_REFUNDED": "مسترد جزئيًا",

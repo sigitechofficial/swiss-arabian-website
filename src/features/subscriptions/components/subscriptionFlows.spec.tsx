@@ -17,6 +17,7 @@ import {
   resetTestMarket,
   testSubscriptionSettings,
 } from "../testing/subscriptionMarket";
+import { aCycle } from "../testing/subscriptionAnswers";
 
 const listMySubscriptions = vi.hoisted(() => vi.fn());
 /** QA test clock the list answer carries (null = real time, as in production). */
@@ -309,6 +310,49 @@ describe("account subscriptions", () => {
     await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "SURPRISE", undefined));
   });
 
+  it("names a locked month whose box was fully refunded as refunded in the picks sheet, not paid", async () => {
+    getMySubscription.mockResolvedValue(
+      agreement({
+        actions: { ...noActions(), canEditQueue: true },
+        billingCycles: [
+          aCycle({
+            cycleNumber: 1,
+            status: "PAID",
+            variantId: "a",
+            orderId: "o-1",
+            customerState: { progressStep: null, stopped: "REFUNDED", active: false, payable: false, primaryAction: "VIEW" },
+          }),
+          aCycle({ cycleNumber: 2, status: "PAID", variantId: "b", orderId: "o-2" }),
+        ],
+      }),
+    );
+    getSubscriptionQueue.mockResolvedValue({
+      selectionMode: "QUEUE",
+      provisional: false,
+      allocated: true,
+      lockedThroughCycle: 2,
+      items: [
+        { variantId: "a", sku: "A", position: 1, quantity: 1 },
+        { variantId: "b", sku: "B", position: 2, quantity: 1 },
+        { variantId: "c", sku: "C", position: 3, quantity: 1 },
+      ],
+    });
+    listPlanProducts.mockResolvedValue([
+      { variantId: "a", productId: "p", sku: "A", name: "Alpha" },
+      { variantId: "b", productId: "p", sku: "B", name: "Beta" },
+      { variantId: "c", productId: "p", sku: "C", name: "Gamma" },
+    ]);
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Change your picks" }));
+    const sheet = within(await screen.findByRole("dialog"));
+    // The month keeps its place in the list (the cycle is paid); its label says what its tile says.
+    // (Each fragrance is also in the list to add from, below: the month rows come first.)
+    const alpha = (await sheet.findAllByText("Alpha"))[0]!.closest("li") as HTMLElement;
+    expect(alpha).toHaveTextContent("Refunded");
+    expect(alpha).not.toHaveTextContent("Paid");
+    expect(sheet.getAllByText("Beta")[0]!.closest("li")).toHaveTextContent("Paid");
+  });
+
   it("switches Surprise me to Pick my own with the fragrances chosen in the same step (U132)", async () => {
     getMySubscription.mockResolvedValue(
       agreement({ selectionMode: "SURPRISE", queue: [], actions: { ...noActions(), canChangeMode: true } }),
@@ -334,6 +378,61 @@ describe("account subscriptions", () => {
     fireEvent.click(switchButton);
     // The list goes with the switch, in the order chosen.
     await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "QUEUE", ["b", "a"]));
+  });
+
+  it("finding 7: a box whose order was cancelled is not shown as sent, so its fragrance can be picked again", async () => {
+    getMySubscription.mockResolvedValue(
+      agreement({
+        selectionMode: "SURPRISE",
+        queue: [],
+        actions: { ...noActions(), canChangeMode: true },
+        billingCycles: [
+          // Month 1 paid for Alpha, but staff cancelled its order; month 2 sent Beta.
+          aCycle({ cycleNumber: 1, status: "PAID", variantId: "a", orderId: "o-1", boxCancelled: true }),
+          aCycle({ cycleNumber: 2, status: "PAID", variantId: "b", orderId: "o-2" }),
+        ],
+      }),
+    );
+    listPlanProducts.mockResolvedValue([
+      { variantId: "a", productId: "p", sku: "A", name: "Alpha" },
+      { variantId: "b", productId: "p", sku: "B", name: "Beta" },
+    ]);
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    fireEvent.click(await screen.findByRole("button", { name: "Change how fragrances are chosen" }));
+    fireEvent.click(screen.getByRole("radio", { name: /^Pick my own/ }));
+    // Alpha never reached the customer: it can be added. Beta was sent: it says when.
+    expect(await screen.findByRole("button", { name: "Add Alpha" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add Beta" })).not.toBeInTheDocument();
+    expect(screen.getAllByText(/^Sent in /)).toHaveLength(1);
+  });
+
+  it("finding 8: a pause with no end still shows the whole 12-month plan", async () => {
+    // Payment retries used up: paused with no end date. December paid, January failed.
+    getMySubscription.mockResolvedValue(
+      agreement({
+        selectionMode: "SURPRISE",
+        status: "PAUSED",
+        nextChargeAt: null,
+        actions: noActions(),
+        billingCycles: [
+          aCycle({ cycleNumber: 1, status: "PAID", variantId: "a", orderId: "o-1" }),
+          aCycle({ cycleNumber: 2, status: "FAILED", variantId: "b" }),
+        ],
+        upcomingMonths: Array.from({ length: 10 }, (_, index) => ({
+          status: "AFTER_RESUME",
+          cycleNumber: index + 3,
+          date: null,
+          fragrance: null,
+        })),
+      }),
+    );
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    // Before the fix: "1 of 2 months" and only December and January.
+    expect(await screen.findByText("1 of 12 months")).toBeInTheDocument();
+    expect(screen.getByText("Box 3")).toBeInTheDocument();
+    expect(screen.getByText("Box 12")).toBeInTheDocument();
+    expect(screen.getAllByText("Date set when resumed")).toHaveLength(10);
+    expect(screen.getByText("Paused. Your next box gets its date when the subscription is resumed.")).toBeInTheDocument();
   });
 
   it("explains SUB_CYCLE_LOCKED and reloads the queue", async () => {

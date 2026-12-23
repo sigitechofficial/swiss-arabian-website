@@ -43,3 +43,19 @@ export function offerButtonLabel(
   if (destination.kind === "list") return t("promo.shopOffer");
   return null;
 }
+
+/**
+ * True when the offer's destination is the page the shopper is on (an offer whose button opens
+ * its collection, shown in that collection's grid). Its button would reload the same page (Azure
+ * dev 2026-12-23: "Buy 3, pay for 2" in Concentrated Perfume Oils linked to that list), so the
+ * tile shows no button there. `pathname` is the browser's, with the market and language prefix.
+ * A destination with a query (`/products?offer=…`) is never matched by the path alone.
+ */
+export function offerLeadsHere(destination: OfferDestination, pathname: string | null | undefined): boolean {
+  const path = destination.path;
+  if (!path || !pathname || path.includes("?")) return false;
+  const trim = (value: string) => (value.length > 1 ? value.replace(/\/+$/, "") : value);
+  const here = trim(pathname);
+  const target = trim(path);
+  return here === target || here.endsWith(target);
+}

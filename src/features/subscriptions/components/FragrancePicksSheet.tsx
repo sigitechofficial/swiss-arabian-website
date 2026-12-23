@@ -24,11 +24,13 @@ type Props = {
   audience: SubscriptionAudience | null;
   /** The longest list the market allows (the setting). */
   queueLimit: number | null;
-  /** List positions up to this one are charged, paid or skipped and stay as they are. */
+  /** List positions up to this one were used by months already charged or paid and stay as they
+   * are. A skipped month uses no position (its fragrance goes in the next box). */
   lockedThrough: number;
   /** The saved list in month order (position 1 is the first month). */
   saved: SubscriptionQueueItem[];
-  /** Each list position's month, named for the reader: index 0 is position 1 ("April"). */
+  /** Each list position's month, named for the reader: index 0 is position 1 ("April"). Skipped
+   * months are left out, so each name is the month that position's fragrance is sent in. */
   positionMonths: string[];
   /** What happened to each locked month, for the reader ("Paid", "Skipped"): index 0 is position 1. */
   lockedLabels: string[];

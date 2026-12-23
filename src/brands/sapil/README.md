@@ -8,7 +8,7 @@ Self-contained so it can move into a monorepo package: nothing here imports from
 src/brands/sapil/
   styles.css     the Sapil build's one Tailwind entry (@brand-styles): Tailwind, globals.css, theme.css
   theme.css      scoped tokens, @theme inline, breakpoints, keyframes, scoped base (imported by styles.css only)
-  fonts.ts       next/font/google: Gloock, Fraunces (opsz, roman + italic), Poppins 300–700
+  fonts.ts       our own font files (src/fonts): Gloock, Fraunces (opsz, roman + italic), Poppins 300–700
   ui/            components (index.ts exports everything except SapilRoot)
   kit/           SapilKit, the visual reference rendered at /sapil-kit (dev only)
 scripts/sapil-visual-diff.mjs   v9 HTML vs kit screenshot diff
@@ -126,7 +126,7 @@ Last run (Chromium 1217, % of pixels differing):
 - **No CLS-adjusted font fallback.** next/font adds a resized local-Arial "… Fallback" face (Turbopack in 16.3 emits it even with `adjustFontFallback: false`); glyphs Poppins lacks, like "→", then came from it and looked bigger than v9. `SapilRoot` therefore sets `--font-sapil-*` inline to the real family only, and `theme.css` appends v9's own fallbacks (`system-ui`, `Georgia`). Cost: a little more layout shift while fonts load, exactly as v9.
 - **Placeholder colour** is pinned to Chrome's UA grey `#757575` (v9 relies on the browser default; Tailwind preflight would otherwise make it 50% of the text colour).
 - **Hover** uses Tailwind's `hover:` which only applies on hover-capable devices (v9's `:hover` also fires on tap).
-- Fraunces is loaded as the full variable font (`weight: "variable"` + `opsz`), as next/font requires for the opsz axis.
+- Fraunces is loaded as the full variable font (weight and `opsz` axes in one file per style).
 
 ## Needs a decision (from v9 itself)
 

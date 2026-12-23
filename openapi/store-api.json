@@ -10776,6 +10776,15 @@
             },
             "type": "array"
           },
+          "upcomingPrice": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontSubscriptionUpcomingPriceDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
           "versionNumber": {
             "type": "number"
           }
@@ -10818,6 +10827,7 @@
           "paymentRecovery",
           "upcomingMonths",
           "nextCharge",
+          "upcomingPrice",
           "planYear",
           "provisionalPreview",
           "imageUrl",
@@ -11054,6 +11064,10 @@
       },
       "StorefrontSubscriptionCycleDto": {
         "properties": {
+          "boxCancelled": {
+            "description": "A paid box whose order was cancelled (finding 7): its fragrance is not counted as sent and it takes no place in the Pick my own list.",
+            "type": "boolean"
+          },
           "currencyCode": {
             "type": "string"
           },
@@ -11182,6 +11196,7 @@
           "giftSkipReason",
           "orderId",
           "orderNumber",
+          "boxCancelled",
           "customerState",
           "shipmentStatus",
           "trackingNumber",
@@ -11909,6 +11924,7 @@
           },
           "date": {
             "format": "date-time",
+            "nullable": true,
             "type": "string"
           },
           "fragrance": {
@@ -11921,6 +11937,7 @@
             "type": "object"
           },
           "status": {
+            "description": "UPCOMING (charged on its date), SKIPPED, PAUSED (a billing day the pause covers), or AFTER_RESUME (finding 8: a box still to come while a pause has no end; no date until resumed).",
             "type": "string"
           }
         },
@@ -11929,6 +11946,24 @@
           "cycleNumber",
           "date",
           "fragrance"
+        ],
+        "type": "object"
+      },
+      "StorefrontSubscriptionUpcomingPriceDto": {
+        "properties": {
+          "effectiveAt": {
+            "description": "The first month starting on or after this date is charged the new total.",
+            "format": "date-time",
+            "type": "string"
+          },
+          "monthlyTotal": {
+            "example": "199.00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "monthlyTotal",
+          "effectiveAt"
         ],
         "type": "object"
       },
