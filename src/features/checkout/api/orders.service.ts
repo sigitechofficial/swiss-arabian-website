@@ -1,3 +1,4 @@
+import type { AdMeasurement } from "@/lib/analytics/metaPixel";
 import { shopperGet, shopperPost } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
@@ -30,6 +31,8 @@ export async function placeOrder(dto: {
    */
   expectedTotal?: string;
   expectedAmountPayable?: string;
+  /** Sent only with marketing consent (server-side ad conversion). */
+  adMeasurement?: AdMeasurement;
 }): Promise<OrderResponse> {
   return shopperPost<OrderResponse>(
     `/storefront/orders/from-checkout?${buildContextParams().toString()}`,

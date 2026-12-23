@@ -9,6 +9,7 @@ import { trackPromotion } from "@/features/promotions/utils/promotionAnalytics";
 import { takeBagFromServer } from "@/features/cart/api/applyServerCart";
 import { getOrder, pollUntilPaymentSettles } from "../api/orders.service";
 import type { OrderAddressSummary, OrderResponse } from "../types/checkout";
+import { useMetaPurchase } from "@/lib/analytics/useMetaEvents";
 
 export type OrderPaymentState = "success" | "pending" | "failed";
 
@@ -151,6 +152,8 @@ export function useOrderConfirmation(orderId: string) {
   const rawState = orderPaymentState(settle.data?.status ?? order?.paymentStatus);
   // A cash-on-delivery order is confirmed on placement; payment comes later.
   const state: OrderPaymentState = payOffline && rawState === "pending" ? "success" : rawState;
+
+  useMetaPurchase(order && state === "success" && !endedOrderKind(order.customerState) ? order : null);
 
   // UAE-G1235: the bag icon counted the ordered items on this page. Only two of the ways here
   // emptied the bag on the way; the server knows the bag after an order for all of them. Asked as

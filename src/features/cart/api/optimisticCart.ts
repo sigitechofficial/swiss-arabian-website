@@ -4,6 +4,7 @@ import { toastApiError } from "@/lib/api/toastApiError";
 import { insiderAddToCart, insiderRemoveFromCart } from "@/lib/insider";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import { cartLineToInsiderItem } from "../utils/insiderCartItem";
+import { reportBagAddition } from "../utils/metaBagEvent";
 import type { ApiCart } from "../types/cart";
 import { bagLocked, bagLockedError } from "../utils/bagLock";
 import { getStoredCartId, storeCartId } from "../utils/guestToken";
@@ -275,7 +276,10 @@ export function setQuantityOptimistic(variantId: string, quantity: number) {
     },
     () => {
       const delta = quantity - snapshot.quantity;
-      if (delta > 0) insiderAddToCart(cartLineToInsiderItem(snapshot, delta));
+      if (delta > 0) {
+        insiderAddToCart(cartLineToInsiderItem(snapshot, delta));
+        reportBagAddition(latestCart, [{ cartItemId: knownItemId, variantId, sku: variantId, quantity: delta }]);
+      }
       else if (delta < 0)
         insiderRemoveFromCart(cartLineToInsiderItem(snapshot, -delta));
     },
