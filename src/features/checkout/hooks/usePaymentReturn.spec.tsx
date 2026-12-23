@@ -138,4 +138,61 @@ describe("usePaymentRetry", () => {
     expect(result.current.error).toEqual({ kind: "other", message: null });
     expect(result.current.retrying).toBe(false);
   });
+
+  describe("after \"Try again\" was pressed (startNow)", () => {
+    const start = (startNow = true) =>
+      renderHook(() => usePaymentRetry({ queryOrderId: "o", storedOrderId: null, gatewayReason: false, startNow }));
+
+    beforeEach(() => window.history.replaceState(null, "", "/checkout/payment/cancel?orderId=o&retry=1"));
+
+    it("opens the payment by itself, once, and takes the mark off the address so Back does not pay again", async () => {
+      mocks.startPayment.mockResolvedValue({ kind: "redirect" });
+      const { result, rerender } = start();
+      expect(result.current.opening).toBe(true);
+      expect(mocks.startPayment).not.toHaveBeenCalled();
+      await waitFor(() => expect(mocks.startPayment).toHaveBeenCalledTimes(1));
+      rerender();
+      expect(mocks.startPayment).toHaveBeenCalledTimes(1);
+      expect(window.location.search).toBe("?orderId=o");
+      expect(result.current.opening).toBe(true);
+    });
+
+    it("never opens it without the mark", async () => {
+      const { result } = start(false);
+      await waitFor(() => expect(result.current.canRetry).toBe(true));
+      expect(result.current.opening).toBe(false);
+      expect(mocks.startPayment).not.toHaveBeenCalled();
+    });
+
+    it("never takes a payment for an order that is paid or cancelled", async () => {
+      mocks.status.mockResolvedValue({ orderPaymentStatus: "PAID" });
+      start();
+      await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/order-confirmation/o"));
+      mocks.status.mockResolvedValue({ orderPaymentStatus: "CANCELLED" });
+      const { result } = start();
+      await waitFor(() => expect(result.current.closed).toBe(true));
+      expect(result.current.opening).toBe(false);
+      expect(mocks.startPayment).not.toHaveBeenCalled();
+    });
+
+    it("a payment that could not open gives the page back, with the reason and the button", async () => {
+      mocks.startPayment.mockRejectedValue(new PaymentGatewayError());
+      const { result } = start();
+      await waitFor(() => expect(result.current.error).toEqual({ kind: "gateway" }));
+      expect(result.current.opening).toBe(false);
+      expect(result.current.retrying).toBe(false);
+      expect(result.current.canRetry).toBe(true);
+      expect(mocks.startPayment).toHaveBeenCalledTimes(1);
+    });
+
+    it("coming back from the payment page shows the buttons, not a page still opening", async () => {
+      mocks.startPayment.mockResolvedValue({ kind: "redirect" });
+      const { result } = start();
+      await waitFor(() => expect(mocks.startPayment).toHaveBeenCalledTimes(1));
+      act(() => void window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+      expect(result.current.opening).toBe(false);
+      expect(result.current.retrying).toBe(false);
+      expect(mocks.startPayment).toHaveBeenCalledTimes(1);
+    });
+  });
 });

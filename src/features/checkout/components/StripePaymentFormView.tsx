@@ -14,6 +14,7 @@ import { formatMoney } from "@/lib/format/money";
 import type { OrderResponse } from "../types/checkout";
 import { useCardPaymentSession } from "../hooks/useCardPaymentSession";
 import { useStripePromise, useStripeSessionOptions } from "../hooks/useStripeSessionOptions";
+import { retryNowHref } from "../utils/paymentRetryHref";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { collectionTitle, pageTitle, stateEyebrow } from "@/styles/shopChrome";
 import {
@@ -226,7 +227,7 @@ export function StripePaymentFormView() {
           <p className={stateEyebrow}>{t("checkout.state.payment")}</p>
           <h1 className={collectionTitle}>{t("checkout.pay.sessionExpired")}</h1>
           <p>{t("checkout.pay.sessionExpiredBody")}</p>
-          <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/checkout/payment/cancel">
+          <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href={retryNowHref(orderId)}>
             <span>{t("checkout.state.retryPayment")}</span>
             <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getPaymentStatus, isPaidStatus, pollUntilPaymentSettles } from "../api/orders.service";
 import { checkoutHref } from "../utils/checkoutLocale";
@@ -16,6 +16,7 @@ import {
   incrementPayAttempt,
   storeOrderId } from "../utils/checkoutSession";
 import { PaymentGatewayError, PaymentRejectedError, startPayment } from "../utils/startPayment";
+import { forgetRetryNow } from "../utils/paymentRetryHref";
 import { tabbyLang } from "../utils/tabby";
 
 /** What the platform said about an order's payment after a provider return. */
@@ -61,22 +62,28 @@ export type PaymentRetryError =
 /**
  * The "retry payment" action for a placed-but-unpaid order (`?orderId=` or the
  * order last placed in this tab). `reason=gateway` in the address opens with
- * the gateway error. `fallback` is the message for unknown errors.
+ * the gateway error. `startNow`: the shopper already pressed "Try again", so the payment opens by
+ * itself, once, as soon as the order is known to be unpaid.
  */
 export function usePaymentRetry({
   queryOrderId,
   storedOrderId,
   gatewayReason,
+  startNow = false,
 }: {
   queryOrderId: string | null;
   storedOrderId: string | null;
   gatewayReason: boolean;
+  startNow?: boolean;
 }) {
   const router = useRouter();
   const orderId = queryOrderId ?? storedOrderId;
   const isStoredOrder = Boolean(orderId && orderId === storedOrderId);
   const orderNumber = isStoredOrder ? getStoredOrderNumber() : null;
   const [retrying, setRetrying] = useState(false);
+  // Kept from the first render: the mark is taken off the address when the payment opens.
+  const [opening, setOpening] = useState(startNow);
+  const opened = useRef(false);
   const [error, setError] = useState<PaymentRetryError | null>(gatewayReason ? { kind: "gateway" } : null);
   // Whether this order still has something to pay (D135): the platform's status, asked once. A
   // paid order is never offered "Retry payment" (the stored order id only says which order this
@@ -113,6 +120,11 @@ export function usePaymentRetry({
     };
   }, [orderId, leaveIfPaid]);
 
+  function stopped() {
+    setRetrying(false);
+    setOpening(false);
+  }
+
   async function retry() {
     if (!orderId || payable !== "yes") return;
     setRetrying(true);
@@ -140,7 +152,7 @@ export function usePaymentRetry({
         // Paid or cancelled since the page opened: ask which, and never offer the retry again.
         const now = await getPaymentStatus(orderId).catch(() => null);
         if (!leaveIfPaid(now?.orderPaymentStatus)) setPayable("closed");
-        setRetrying(false);
+        stopped();
         return;
       }
       setError(
@@ -150,9 +162,29 @@ export function usePaymentRetry({
             ? { kind: "gateway" }
             : { kind: "other", message: knownErrorMessage(e) },
       );
-      setRetrying(false);
+      stopped();
     }
   }
+
+  const openPayment = useEffectEvent(() => {
+    opened.current = true;
+    forgetRetryNow();
+    void retry();
+  });
+  useEffect(() => {
+    if (opening && payable === "yes" && !opened.current) openPayment();
+  }, [opening, payable]);
+
+  // Back from the payment page can bring this page back as it was left, still "opening".
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setRetrying(false);
+      setOpening(false);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   return {
     orderId,
@@ -160,6 +192,8 @@ export function usePaymentRetry({
     retrying,
     error,
     retry,
+    /** The payment is opening by itself: show that, not the retry button. */
+    opening: opening && payable !== "closed",
     /** "Retry payment" may be offered: the order is known to be unpaid (D135). */
     canRetry: payable === "yes",
     /** The order was cancelled: nothing can be paid, its bag can be taken back. */
