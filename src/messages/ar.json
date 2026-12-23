@@ -1706,6 +1706,7 @@
   "subs.detail.retryHint": "نعيد محاولة الخصم من بطاقتك في هذا التاريخ.",
   "subs.detail.picksValue": "تم اختيار {chosen} من {total} أشهر",
   "subs.detail.picksHint": "يمكنك تغيير الترتيب أو العطور حتى يُخصم مبلغ كل صندوق.",
+  "subs.detail.picksEnded": "انتهت هذه الخطة، لذلك لم يعد بالإمكان تغيير العطور.",
   "subs.detail.surpriseValue": "نختاره لك",
   "subs.detail.surpriseHint": "عطر مختلف كل شهر، نختاره لك.",
   "subs.tracker.countDelivered": {
@@ -3748,6 +3749,7 @@
   "subs.renewal.retryingOn": "سنعيد محاولة دفعة التجديد في {date}.",
   "subs.recovery.status.failed": "لم تنجح دفعة هذا الشهر، لذلك صندوق هذا الشهر معلّق.",
   "subs.recovery.status.failedPaused": "لم تنجح دفعة هذا الشهر في أي محاولة، لذلك لن تُرسل علبة هذا الشهر ولن يُخصم أي مبلغ مقابلها.",
+  "subs.recovery.status.failedCancelled": "لم تنجح دفعة هذا الشهر. الخطة ملغاة، لذلك لن يُخصم أي مبلغ ولن يُرسل أي صندوق.",
   "subs.recovery.status.actionRequired": "يحتاج البنك إلى تأكيدك لدفعة هذا الشهر.",
   "subs.recovery.status.retryScheduled": "سنعيد محاولة هذه الدفعة تلقائيًا.",
   "subs.recovery.status.retryScheduledOn": "سنعيد محاولة هذه الدفعة في {date}.",

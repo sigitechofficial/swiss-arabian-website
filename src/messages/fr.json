@@ -1626,6 +1626,7 @@
   "subs.detail.retryHint": "Nous réessaierons votre carte à cette date.",
   "subs.detail.picksValue": "{chosen} mois choisis sur {total}",
   "subs.detail.picksHint": "Modifiez l’ordre ou les parfums jusqu’au prélèvement de chaque box.",
+  "subs.detail.picksEnded": "Cette formule a pris fin : les parfums ne peuvent plus être modifiés.",
   "subs.detail.surpriseValue": "Choisi pour vous",
   "subs.detail.surpriseHint": "Un parfum différent chaque mois, choisi par nos soins.",
   "subs.tracker.countDelivered": {
@@ -3531,6 +3532,7 @@
   "subs.renewal.retryingOn": "Nous retenterons le paiement de votre renouvellement le {date}.",
   "subs.recovery.status.failed": "Le paiement de ce mois n’a pas abouti : la box de ce mois est en attente.",
   "subs.recovery.status.failedPaused": "Le paiement de ce mois n’a abouti à aucune tentative : la box de ce mois ne sera pas envoyée et rien ne sera prélevé pour elle.",
+  "subs.recovery.status.failedCancelled": "Le paiement de ce mois n’a pas abouti. La formule est résiliée : rien ne sera prélevé ni envoyé.",
   "subs.recovery.status.actionRequired": "Votre banque vous demande de confirmer le paiement de ce mois.",
   "subs.recovery.status.retryScheduled": "Nous retenterons ce paiement automatiquement.",
   "subs.recovery.status.retryScheduledOn": "Nous retenterons ce paiement le {date}.",

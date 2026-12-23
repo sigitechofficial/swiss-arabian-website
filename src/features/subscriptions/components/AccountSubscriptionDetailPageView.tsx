@@ -359,12 +359,15 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                 label={t("subs.detail.choiceCaps")}
                 value={
                   detail.data.selectionMode === "QUEUE"
-                    ? t("subs.detail.picksValue", { chosen: ownPicks, total: Math.max(0, planMonths - lockedThrough) })
+                    ? // A cancelled plan has no months left to choose: a count would read "4 of 0".
+                      detail.data.status === "CANCELLED"
+                      ? t("subs.mode.queue")
+                      : t("subs.detail.picksValue", { chosen: ownPicks, total: Math.max(0, planMonths - lockedThrough) })
                     : t("subs.detail.surpriseValue")
                 }
                 hint={
                   detail.data.selectionMode === "QUEUE"
-                    ? t("subs.detail.picksHint")
+                    ? t(detail.data.status === "CANCELLED" ? "subs.detail.picksEnded" : "subs.detail.picksHint")
                     : isSubscriptionAudience(detail.data.audience)
                       ? t("subs.detail.surpriseHint")
                       : // An older agreement saved without an audience: no Surprise year can be pinned to it.
@@ -503,6 +506,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     monthLabel={recoveryMonth}
                     amountLabel={nextAmountLabel || null}
                     paused={detail.data.status === "PAUSED"}
+                    cancelled={detail.data.status === "CANCELLED"}
                     formatDate={shortDate}
                     onAuthenticate={authenticateRenewal}
                     onRetry={async () => {

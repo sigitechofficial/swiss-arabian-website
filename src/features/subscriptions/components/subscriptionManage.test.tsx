@@ -450,6 +450,10 @@ describe("subscription management controls", () => {
     expect(screen.getByText("CANCELLED ON")).toBeInTheDocument();
     expect(screen.getByText("No further payments are taken.")).toBeInTheDocument();
     expect(screen.queryByText("Not scheduled")).not.toBeInTheDocument();
+    // The choice tile no longer counts months to choose (it read "1 of 0 months chosen").
+    expect(screen.getByText("This plan has ended, so fragrances can no longer be changed.")).toBeInTheDocument();
+    expect(screen.queryByText(/months chosen/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Change the order or the fragrances/)).not.toBeInTheDocument();
     expect(apiPost).toHaveBeenCalledWith(
       "/storefront/subscriptions/sub-1/cancel",
       { zoneCode: "UAE", reason: undefined },

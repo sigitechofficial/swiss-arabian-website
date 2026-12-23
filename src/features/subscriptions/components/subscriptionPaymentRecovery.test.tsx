@@ -372,6 +372,22 @@ describe("subscription payment recovery", () => {
     expect(screen.queryByText(/box is on hold/)).not.toBeInTheDocument();
   });
 
+  it("cancelled with an unpaid month: says nothing is charged or sent, not that the box is on hold", async () => {
+    current = agreement({
+      status: "CANCELLED",
+      paymentRecovery: recovery({ failureReason: "CARD_DECLINED" }),
+      actions: noActions(),
+    });
+    renderPage();
+    expect(
+      await screen.findByText(
+        "This month’s payment didn’t go through. The plan is cancelled, so nothing will be charged or sent.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Your bank declined the saved card.")).toBeInTheDocument();
+    expect(screen.queryByText(/box is on hold/)).not.toBeInTheDocument();
+  });
+
   it("says when the customer's retry did not go through (the page alone would not change)", async () => {
     current = agreement({
       paymentMethod: aPaymentMethod({ brand: "visa", last4: "4242", expiryMonth: 12, expiryYear: 2030, status: "ACTIVE" }),
