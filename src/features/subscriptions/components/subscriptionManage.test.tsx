@@ -291,6 +291,7 @@ describe("subscription management controls", () => {
       progressStep,
       stopped,
       active: false,
+      note: null,
       payable: false,
       primaryAction: "VIEW" as const,
     });
