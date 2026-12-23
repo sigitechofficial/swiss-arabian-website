@@ -154,7 +154,7 @@ function FactCards({
         {config.heading ? <SectionHeading heading={config.heading} /> : null}
         <ul className={`${config.heading ? "mt-8" : ""} grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none`}>
           {config.items.map((fact) => (
-            <li key={fact.id} className="flex flex-col gap-2 border-t border-d2-line pt-5">
+            <li key={fact.id} className="flex flex-col gap-2 border-t border-d2-espresso pt-5">
               <p className="text-d2-figure leading-12 font-light whitespace-nowrap text-d2-copper">{fact.figure}</p>
               <p className="text-body-lg leading-6.75 text-d2-cocoa">{fact.label}</p>
               {fact.text ? <p className="text-body leading-6 text-d2-cocoa">{fact.text}</p> : null}
@@ -416,7 +416,7 @@ function Steps({
         {config.items.map((step, index) => (
           <li
             key={step.id}
-            className="flex flex-col gap-2 border-t border-d2-line pt-6"
+            className="flex flex-col gap-2 border-t border-d2-espresso pt-6"
           >
             <span
               aria-hidden="true"
@@ -457,7 +457,7 @@ export function D2LinkList({
             <CmsCtaLink
               key={item.id}
               href={item.href}
-              className="flex items-center justify-between gap-4 border-b border-d2-line py-4 text-title-sm leading-6.5 text-d2-espresso no-underline hover:text-d2-copper"
+              className="flex items-center justify-between gap-4 border-t border-d2-line py-5 text-title-sm leading-6.5 text-d2-espresso no-underline hover:text-d2-copper"
             >
               <span>{item.title}</span>
               <ArrowIcon />
@@ -477,7 +477,6 @@ export function D2LinkList({
                 {config.numeral}
               </p>
             ) : null}
-            {config.eyebrow ? <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p> : null}
             {config.heading ? (
               <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
                 {config.heading}
@@ -486,6 +485,8 @@ export function D2LinkList({
             {config.intro ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{config.intro}</p> : null}
           </div>
           <div className="min-w-0 flex-[1.4_1_420px] rounded-2xl bg-d2-espresso px-6 py-4 text-white md:px-8">
+            {/* The design opens the panel with its small line ("You can ask us to"). */}
+            {config.eyebrow ? <p className="d2-eyebrow pt-3 pb-1 text-d2-gold-light">{config.eyebrow}</p> : null}
             {links.map((item) => (
               <CmsCtaLink
                 key={item.id}

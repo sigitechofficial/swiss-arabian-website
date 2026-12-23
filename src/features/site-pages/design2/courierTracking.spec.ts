@@ -3,40 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 vi.mock("@/lib/seo/serverMarket", () => ({ loadServerMarkets: vi.fn() }));
 
 import { loadServerMarkets } from "@/lib/seo/serverMarket";
-import { linksToCourierPage, marketTrackingCouriers, withoutCourierLinks } from "./courierTracking";
-import type { D2Section } from "./sitePageSections";
+import { marketTrackingCouriers } from "./courierTracking";
 
-const linkCards = (urls: string[]): D2Section =>
-  ({
-    id: "links",
-    type: "LINK_CARDS",
-    config: {
-      eyebrow: null,
-      heading: "Other ways to find it",
-      intro: null,
-      numeral: null,
-      style: "list",
-      items: urls.map((url, i) => ({ id: `i${i}`, title: url, body: null, linkLabel: null, link: { type: "INTERNAL_PATH", url } })),
-    },
-  }) as D2Section;
-const hero = { id: "hero", type: "PAGE_HERO", config: { eyebrow: null, title: "Track", intro: null, image: "/a.jpg", mobileImage: null, imageAlt: null } } as D2Section;
-
-describe("Track with courier links", () => {
-  it("finds a link to the courier page", () => {
-    expect(linksToCourierPage([hero, linkCards(["/track-with-courier", "/contact"])])).toBe(true);
-    expect(linksToCourierPage([hero, linkCards(["/contact"])])).toBe(false);
-  });
-
-  it("leaves out only the courier link, and a list it empties", () => {
-    const out = withoutCourierLinks([hero, linkCards(["/track-with-courier", "/contact"])]);
-    expect(out).toHaveLength(2);
-    const list = out[1];
-    expect(list.type === "LINK_CARDS" && list.config.items.map((item) => item.title)).toEqual(["/contact"]);
-    expect(withoutCourierLinks([hero, linkCards(["/track-with-courier"])])).toEqual([hero]);
-    const untouched = [hero, linkCards(["/contact"])];
-    expect(withoutCourierLinks(untouched)).toEqual(untouched);
-  });
-
+describe("Track with courier", () => {
   it("offers only the market's couriers that have a tracking address", async () => {
     vi.mocked(loadServerMarkets).mockResolvedValue({
       markets: [

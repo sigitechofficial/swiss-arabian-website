@@ -148,6 +148,7 @@ export function D2TrackLookup() {
         </form>
 
         <p className="text-body-lg leading-6.75 text-d2-cocoa [&_a]:text-d2-copper [&_a]:underline [&_a]:underline-offset-2">
+          {t("track.numberInConfirmation")}{" "}
           {isAuthenticated ? (
             <>
               {t("track.allOrdersIn")}{" "}

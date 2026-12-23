@@ -133,8 +133,9 @@ export function D2NumberedRows({
   rows: Array<{ id: string; title: string | null; body?: string; html?: string }>;
 }) {
   if (!rows.length) return null;
+  // A group right after another group (Privacy 01 then 02) starts closer, as in the design.
   return (
-    <section className="d2-gutter py-16 md:py-20">
+    <section className="d2-rows d2-gutter py-16 md:py-20 [.d2-rows+&]:pt-0 md:[.d2-rows+&]:pt-0">
       <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5 d2-sticky-side">
           {numeral ? (
