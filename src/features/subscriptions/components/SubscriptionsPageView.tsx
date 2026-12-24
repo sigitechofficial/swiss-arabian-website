@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 
 import { PageLoading } from "@/components/ui/PageLoading";
+import { CardScent } from "@/features/home/components/landing/CardScent";
 import { LandingHero } from "@/features/home/components/landing/LandingHero";
 import { useApiQuery } from "@/lib/api/queryHooks";
 import { localizeHref } from "@/lib/i18n/localePath";
@@ -38,9 +39,10 @@ import { tileGround } from "@/styles/productCard";
 
 /** The list to pick fragrances from: also the address (`#favourite-12`) sign-in returns to with none picked. */
 const PICKER_ID = "favourite-12";
-const SECTION_SCROLL = "scroll-mt-[calc(var(--site-header-h,9.25rem)+1rem)]";
 const STICKY_TOP = "top-[calc(var(--site-header-h,9.25rem)+1rem)]";
 const PANEL_MAX = "max-h-[calc(100vh-var(--site-header-h,9.25rem)-2rem)]";
+/** The plan just picked: its page opens as a new page, so its card takes the keyboard focus back there. */
+const PICKED_PLAN_KEY = "sa-sub-picked-plan";
 const TINTS = ["#8c4435", "#6d3428", "#b98a4b", "#5b5148", "#a75a49", "#2c241d"];
 
 function PlanCardPrice({ plan, t }: { plan: PublicSubscriptionPlan; t: Translator }) {
@@ -277,6 +279,16 @@ function SubscriptionsPage({
     document.getElementById("plans")?.scrollIntoView({ block: "start" });
   }, [plansShown]);
 
+  // The picked plan's page is a new page: give the focus back to the card the shopper just used.
+  const plansRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!plansShown) return;
+    const picked = sessionStorage.getItem(PICKED_PLAN_KEY);
+    sessionStorage.removeItem(PICKED_PLAN_KEY);
+    if (!picked || picked !== lockedPlanCode) return;
+    plansRef.current?.querySelector<HTMLElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+  }, [plansShown, lockedPlanCode]);
+
   function scrollToSection(id: string) {
     pendingScroll.current = id;
     setScrollNonce((current) => current + 1);
@@ -297,19 +309,15 @@ function SubscriptionsPage({
   }
 
   function selectPlan(planCode: string) {
-    if (lockedPlanCode) return;
-    const eligible = new Set((products.data ?? []).map((item) => item.variantId));
-    const selected = planCode === active?.planCode && mode !== "surprise" ? queue.filter((id) => eligible.has(id)) : [];
+    if (planCode === activePlanCode) return;
     const selectionMode: SubscriptionSelectionMode = mode === "surprise" ? "SURPRISE" : "QUEUE";
     sessionStorage.setItem(
       `sa-sub-draft:${planCode}`,
-      JSON.stringify({
-        mode: selectionMode,
-        selected,
-        audience: planCode === activePlanCode ? audience : "MEN",
-      }),
+      JSON.stringify({ mode: selectionMode, selected: [], audience: "MEN" }),
     );
-    router.push(`/subscriptions/${encodeURIComponent(planCode)}`);
+    sessionStorage.setItem(PICKED_PLAN_KEY, planCode);
+    // The plan's page shows the same section: stay at it instead of jumping to the top.
+    router.push(`/subscriptions/${encodeURIComponent(planCode)}`, { scroll: false });
   }
 
   function toggleFragrance(variantId: string) {
@@ -365,7 +373,9 @@ function SubscriptionsPage({
   const queueFull = shownQueue.length >= QUEUE_LIMIT;
   const continueLabel = queueFull
     ? t("subs.club.continueCheckout")
-    : t("subs.club.continueWith", { count: shownQueue.length });
+    : shownQueue.length === 0
+      ? t("subs.club.chooseYour12", { limit: QUEUE_LIMIT })
+      : t("subs.club.continueWith", { count: shownQueue.length });
   const ring = 2 * Math.PI * 30;
   const dash = `${((ring * shownQueue.length) / QUEUE_LIMIT).toFixed(1)} ${ring.toFixed(1)}`;
 
@@ -414,7 +424,7 @@ function SubscriptionsPage({
         </div>
       </section>
 
-      <section id="how" className={`mx-auto max-w-[1240px] px-6 pt-16 pb-24 ${SECTION_SCROLL}`} aria-labelledby="how-h">
+      <section id="how" className="mx-auto max-w-[1240px] px-6 pt-16 pb-24" aria-labelledby="how-h">
         <div className="mb-14 flex flex-col items-center gap-3 text-center">
           <p className="text-[length:var(--fs-eyebrow)] font-semibold tracking-[var(--tracking-wide)] text-[var(--copper,#8c4435)] uppercase">{t("subs.club.howItWorks")}</p>
           <h2 id="how-h" className="m-0 font-[family-name:var(--font-display)] text-[length:var(--fs-h2)] leading-[1.1] font-medium">{t("subs.club.howTitle")}</h2>
@@ -434,7 +444,7 @@ function SubscriptionsPage({
         </ol>
       </section>
 
-      <section id="plans" className={`${SECTION_SCROLL} bg-[var(--cream-2,#f3ebda)] px-6 py-24`} aria-labelledby="plans-h">
+      <section id="plans" className="bg-[var(--cream-2,#f3ebda)] px-6 py-24" aria-labelledby="plans-h">
         <div className="mx-auto flex max-w-[1100px] flex-wrap items-stretch gap-12">
           <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-8">
             <div className="flex flex-col gap-3">
@@ -458,10 +468,10 @@ function SubscriptionsPage({
               <p className="text-[length:var(--fs-body)]" role="alert">{t("subs.club.planUnavailable")}</p>
             ) : null}
 
-            {!lockedPlanCode && published.length > 1 ? (
+            {published.length > 1 ? (
               <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
                 <legend className="mb-3 p-0 text-[length:var(--fs-body)] font-semibold">{t("subs.club.whichPlan")}</legend>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div ref={plansRef} className="grid gap-3 sm:grid-cols-2">
                   {published.map((plan) => {
                     const selected = plan.planCode === active?.planCode;
                     return (
@@ -603,7 +613,7 @@ function SubscriptionsPage({
       </section>
 
       {active && mode === "choose" && !agreementId ? (
-        <section id={PICKER_ID} className={`mx-auto max-w-[1240px] px-6 py-24 pb-36 lg:pb-24 ${SECTION_SCROLL}`} aria-labelledby="pick-h">
+        <section id={PICKER_ID} className="mx-auto max-w-[1240px] px-6 py-24 pb-36 lg:pb-24" aria-labelledby="pick-h">
           <div className="mb-9 flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-col gap-3">
               <p className="text-[length:var(--fs-eyebrow)] font-semibold tracking-[var(--tracking-wide)] text-[var(--copper,#8c4435)] uppercase">{t("subs.club.queueEyebrow")}</p>
@@ -666,8 +676,9 @@ function SubscriptionsPage({
                         )}
                       </div>
                       <div className="flex min-w-0 flex-1 flex-col gap-1 px-3.5 py-3">
-                        <h3 className="m-0 line-clamp-2 min-h-[2.7em] overflow-hidden text-label leading-[1.35] font-semibold break-words whitespace-normal" title={item.name}>{item.name}</h3>
-                        <p className="m-0 mb-2 truncate text-caption text-[var(--ink-2,#5b5148)]">{item.sku}</p>
+                        {/* The scent above the name, as on every product card; the product code means nothing to a shopper. */}
+                        <CardScent codes={item.families?.map((family) => family.code)} reserve />
+                        <h3 className="m-0 mb-2 line-clamp-2 min-h-[2.7em] overflow-hidden text-label leading-[1.35] font-semibold break-words whitespace-normal" title={item.name}>{item.name}</h3>
                         <button
                           type="button"
                           aria-pressed={queued}
@@ -793,7 +804,7 @@ function SubscriptionsPage({
       ) : null}
 
       {active && mode === "surprise" ? (
-        <section id="perfumers" className={`mx-auto flex max-w-[900px] flex-col items-center gap-4 px-6 py-24 text-center ${SECTION_SCROLL}`}>
+        <section id="perfumers" className="mx-auto flex max-w-[900px] flex-col items-center gap-4 px-6 py-24 text-center">
           <h2 className="m-0 font-[family-name:var(--font-display)] text-[length:var(--fs-h2)] font-medium">{t("subs.club.leaveToPerfumers")}</h2>
           <p className="m-0 max-w-[560px] text-[length:var(--fs-body-lg)] leading-[var(--leading-body)] text-[var(--ink-2,#5b5148)]">
             {gender === "men" ? t("subs.club.perfumersPickMen") : t("subs.club.perfumersPickWomen")}

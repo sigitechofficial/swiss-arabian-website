@@ -1,7 +1,11 @@
 /** Tailwind stand-ins for the home page. */
 
+/**
+ * 80% of the screen less the header, but never under 25rem while that fits below the header: on a
+ * short laptop screen (1920x1080 at 150%, about 600px high) the 80% left under 300px for the words.
+ */
 export const hero =
-  "relative flex h-[calc(80dvh-var(--site-header-h,9.25rem))] max-h-[calc(80dvh-var(--site-header-h,9.25rem))] min-h-[calc(80dvh-var(--site-header-h,9.25rem))] items-center overflow-hidden text-white [overflow-anchor:none]";
+  "relative flex h-[max(min(25rem,100dvh-var(--site-header-h,9.25rem)),80dvh-var(--site-header-h,9.25rem))] max-h-[max(min(25rem,100dvh-var(--site-header-h,9.25rem)),80dvh-var(--site-header-h,9.25rem))] min-h-[calc(80dvh-var(--site-header-h,9.25rem))] items-center overflow-hidden text-white [overflow-anchor:none]";
 
 /**
  * A hero of banners that print their own words: the box takes the artwork's shape (its size from
@@ -32,7 +36,8 @@ export const homeToneNext =
 /** The hero's media box (the dimming gradient is added only under live words, UAE-G826). */
 const heroMediaBase = "absolute inset-0 isolate overflow-hidden bg-[#14100c]";
 
-export const heroMedia = `${heroMediaBase} before:pointer-events-none before:absolute before:inset-0 before:z-[1] before:bg-[linear-gradient(90deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] before:content-[''] max-[700px]:before:bg-[linear-gradient(0deg,rgba(24,16,11,0.78)_0%,rgba(24,16,11,0.35)_55%,rgba(24,16,11,0.3)_100%)]`;
+/** The words sit at the start side, so the dark side of the gradient does too (right in Arabic). */
+export const heroMedia = `${heroMediaBase} before:pointer-events-none before:absolute before:inset-0 before:z-[1] before:bg-[linear-gradient(90deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] before:content-[''] min-[701px]:rtl:before:bg-[linear-gradient(270deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] max-[700px]:before:bg-[linear-gradient(0deg,rgba(24,16,11,0.78)_0%,rgba(24,16,11,0.35)_55%,rgba(24,16,11,0.3)_100%)]`;
 
 /** The hero's media box without the dimming gradient: a banner that carries its own words (UAE-G826). */
 export const heroMediaPlain = heroMediaBase;
@@ -48,11 +53,15 @@ export const heroInner =
 export const heroEyebrow =
   "m-0 inline-flex items-center gap-3 text-caption! font-semibold! tracking-[0.26em] text-[#f0c4ad]! uppercase before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";
 
+/**
+ * The words' widths are in em, not ch: ch is the font's "0", which in the Arabic typeface is a small
+ * dot, so 13ch left room for one Arabic word a line. The values are what 13, 14 and 38ch gave in English.
+ */
 export const heroTitle =
-  "my-[0.85rem] mb-4 max-w-[13ch] text-[clamp(1.7rem,3.2vw,2.85rem)]! leading-[1.12]! font-normal! tracking-normal! max-[700px]:max-w-[14ch] max-[700px]:text-[clamp(1.55rem,7vw,2.1rem)]!";
+  "my-[0.85rem] mb-4 max-w-[11.5em] text-[clamp(1.7rem,3.2vw,2.85rem)]! leading-[1.12]! font-normal! tracking-normal! max-[700px]:max-w-[12.4em] max-[700px]:text-[clamp(1.55rem,7vw,2.1rem)]!";
 
 export const heroLead =
-  "m-0 max-w-[38ch] text-body! leading-[1.65]! text-white/78!";
+  "m-0 max-w-[33.7em] text-body! leading-[1.65]! text-white/78!";
 
 export const heroCta =
   "mt-[1.65rem] flex flex-col items-stretch gap-3 max-[700px]:w-full min-[701px]:flex-row min-[701px]:flex-wrap min-[701px]:items-center";
