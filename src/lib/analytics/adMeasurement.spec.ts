@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { resetConsentCacheForTests, setConsent } from "@/lib/consent/consent";
 import { AD_CLICKS_KEY, adMeasurement, keepAdClicks, noteAdClicks, resetAdClicksForTests } from "./adMeasurement";
