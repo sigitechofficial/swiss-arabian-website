@@ -37,6 +37,12 @@ describe("text measure", () => {
     expect(read("brands/swiss-arabian/root-tokens.css")).toContain("--brand-arabic-measure: 0.886em;");
   });
 
+  it("the Arabic face never draws the digits: GE SS writes 0-9 as Eastern Arabic shapes", () => {
+    const faces = read("app/globals.css").match(/@font-face\s*\{[^}]*font-family: "GE SS";[^}]*\}/g) ?? [];
+    expect(faces.length).toBeGreaterThan(0);
+    for (const face of faces) expect(face).toContain("unicode-range: U+0000-002F, U+003A-10FFFF;");
+  });
+
   it("the hero's words stay on the photo's dark side on a right-to-left page", () => {
     expect(read("styles/landingChrome.ts")).toContain('heroWords = "min-[701px]:w-fit min-[701px]:max-w-full min-[701px]:rtl:ms-auto"');
     expect(read("features/home/components/landing/LandingHero.tsx")).toContain("<div className={heroWords}>");

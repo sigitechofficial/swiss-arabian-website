@@ -108,9 +108,14 @@
 /* Swiss Arabian's Arabic typeface: GE SS Text (Boutros), supplied by Swiss Arabian (brand guidelines:
    "GE SS Bold & Light"). Arabic letters, digits and punctuation only: Latin letters fall through to the
    next family in the stack (Benton). Light is the normal weight too (300–400), as the guidelines pair
-   Light with Bold. Built from the supplied OTFs, unchanged apart from the woff2 packing. */
+   Light with Bold. Built from the supplied OTFs, unchanged apart from the woff2 packing.
+   Digits 0-9 are left out (unicode-range): GE SS draws U+0030-0039 with the Eastern Arabic shapes
+   (٠-٩, the same outlines as U+0660-0669), so prices, quantities, phone and order numbers read
+   "٨٩.٠٠" on Arabic pages although the site writes Latin digits everywhere (platform rule 4; the
+   price style, 2026-12-24). They come from the Latin face next in the stack, as on English pages. */
 @font-face {
   font-family: "GE SS";
+  unicode-range: U+0000-002F, U+003A-10FFFF;
   src: url("/fonts/ge-ss-text-200.woff2") format("woff2");
   font-weight: 200;
   font-style: normal;
@@ -118,6 +123,7 @@
 }
 @font-face {
   font-family: "GE SS";
+  unicode-range: U+0000-002F, U+003A-10FFFF;
   src: url("/fonts/ge-ss-text-300.woff2") format("woff2");
   font-weight: 300 400;
   font-style: normal;
@@ -125,6 +131,7 @@
 }
 @font-face {
   font-family: "GE SS";
+  unicode-range: U+0000-002F, U+003A-10FFFF;
   src: url("/fonts/ge-ss-text-300-italic.woff2") format("woff2");
   font-weight: 300 400;
   font-style: italic;
@@ -132,6 +139,7 @@
 }
 @font-face {
   font-family: "GE SS";
+  unicode-range: U+0000-002F, U+003A-10FFFF;
   src: url("/fonts/ge-ss-text-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
@@ -139,6 +147,7 @@
 }
 @font-face {
   font-family: "GE SS";
+  unicode-range: U+0000-002F, U+003A-10FFFF;
   src: url("/fonts/ge-ss-text-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
