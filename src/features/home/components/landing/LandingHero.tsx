@@ -18,6 +18,7 @@ import {
   heroMedia,
   heroMediaPlain,
   heroTitle,
+  heroWords,
 } from "@/styles/landingChrome";
 import type { HeroSlide } from "../../constants/heroSlides";
 import { HeroSwiper } from "./HeroSwiper";
@@ -28,7 +29,9 @@ import { HeroPicture } from "./HeroPicture";
 export type HeroArtSize = { width: number; height: number };
 
 function ratio(size: HeroArtSize | null | undefined): string | null {
-  return size && size.width > 0 && size.height > 0 ? `${size.width} / ${size.height}` : null;
+  return size && size.width > 0 && size.height > 0
+    ? `${size.width} / ${size.height}`
+    : null;
 }
 
 export type LandingHeroCta = {
@@ -88,7 +91,10 @@ export type LandingHeroProps = {
    * The banners' artwork size (desktop, and the phone art when there is one). With no words of the
    * hero's own, the box takes this shape so the banner's printed words are never cropped (QA-33).
    */
-  artSize?: { desktop?: HeroArtSize | null; mobile?: HeroArtSize | null } | null;
+  artSize?: {
+    desktop?: HeroArtSize | null;
+    mobile?: HeroArtSize | null;
+  } | null;
 };
 
 export function LandingHero({
@@ -145,13 +151,18 @@ export function LandingHero({
     primary: ownWords || primaryProp !== undefined,
     secondary: secondaryProp !== undefined,
   };
-  const mark = (fromCms: boolean, text: ReactNode) => (fromCms ? <ContentText>{text}</ContentText> : text);
+  const mark = (fromCms: boolean, text: ReactNode) =>
+    fromCms ? <ContentText>{text}</ContentText> : text;
   // Dimmed only under live words: a banner that prints its own words stays as designed (UAE-G826).
-  const liveWords = Boolean(shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary);
+  const liveWords = Boolean(
+    shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary,
+  );
 
   // The hero's own words (not a slide's): with none, the banners speak for themselves and are
   // shown whole, in their artwork's shape; otherwise the usual photo hero behind the words.
-  const sectionWords = Boolean(eyebrow || title || lead || primaryCta || secondaryCta);
+  const sectionWords = Boolean(
+    eyebrow || title || lead || primaryCta || secondaryCta,
+  );
   const wideRatio = sectionWords ? null : ratio(artSize?.desktop);
   const phoneRatio = wideRatio ? ratio(artSize?.mobile) : null;
   const shape: CSSProperties | undefined = wideRatio
@@ -160,7 +171,11 @@ export function LandingHero({
         ...(phoneRatio ? { "--hero-art-phone": phoneRatio } : {}),
       } as CSSProperties)
     : undefined;
-  const sectionClass = !shape ? hero : phoneRatio ? heroArtShaped : heroArtShapedWide;
+  const sectionClass = !shape
+    ? hero
+    : phoneRatio
+      ? heroArtShaped
+      : heroArtShapedWide;
 
   return (
     <section className={sectionClass} style={shape} aria-labelledby={titleId}>
@@ -183,32 +198,45 @@ export function LandingHero({
         {liveWords ? <div className={heroGlow} /> : null}
       </div>
       <div className={`${pageContainer} ${heroInner}`}>
-        {shownEyebrow ? <p className={heroEyebrow}>{mark(cms.eyebrow, shownEyebrow)}</p> : null}
-        {shownTitle ? (
-          <Heading className={heroTitle} id={titleId}>
-            {mark(cms.title, shownTitle)}
-          </Heading>
-        ) : (
-          // No words on a banner that carries its own: the section is still named for screen readers.
-          <Heading className="sr-only" id={titleId}>
-            {activeSlide?.alt ? <ContentText>{activeSlide.alt}</ContentText> : t("landing.hero.title")}
-          </Heading>
-        )}
-        {shownLead ? <p className={heroLead}>{mark(cms.lead, shownLead)}</p> : null}
-        {shownPrimary || shownSecondary ? (
-          <div className={heroCta}>
-            {shownPrimary ? (
-              <HeroCtaLink className={heroBtnSolid} href={shownPrimary.href}>
-                {mark(cms.primary, shownPrimary.label)}
-              </HeroCtaLink>
-            ) : null}
-            {shownSecondary ? (
-              <HeroCtaLink className={heroBtnGhost} href={shownSecondary.href}>
-                {mark(cms.secondary, shownSecondary.label)}
-              </HeroCtaLink>
-            ) : null}
-          </div>
-        ) : null}
+        <div className={heroWords}>
+          {shownEyebrow ? (
+            <p className={heroEyebrow}>{mark(cms.eyebrow, shownEyebrow)}</p>
+          ) : null}
+          {shownTitle ? (
+            <Heading className={heroTitle} id={titleId}>
+              {mark(cms.title, shownTitle)}
+            </Heading>
+          ) : (
+            // No words on a banner that carries its own: the section is still named for screen readers.
+            <Heading className="sr-only" id={titleId}>
+              {activeSlide?.alt ? (
+                <ContentText>{activeSlide.alt}</ContentText>
+              ) : (
+                t("landing.hero.title")
+              )}
+            </Heading>
+          )}
+          {shownLead ? (
+            <p className={heroLead}>{mark(cms.lead, shownLead)}</p>
+          ) : null}
+          {shownPrimary || shownSecondary ? (
+            <div className={heroCta}>
+              {shownPrimary ? (
+                <HeroCtaLink className={heroBtnSolid} href={shownPrimary.href}>
+                  {mark(cms.primary, shownPrimary.label)}
+                </HeroCtaLink>
+              ) : null}
+              {shownSecondary ? (
+                <HeroCtaLink
+                  className={heroBtnGhost}
+                  href={shownSecondary.href}
+                >
+                  {mark(cms.secondary, shownSecondary.label)}
+                </HeroCtaLink>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </div>
     </section>
   );

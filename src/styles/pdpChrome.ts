@@ -169,7 +169,7 @@ export const compositionTitle =
 export const compositionEm = "text-inherit not-italic";
 
 export const compositionIntro =
-  "mt-6 max-w-[58ch] text-title-sm leading-[1.75] text-[var(--ink-2,#5b5148)]";
+  "mt-6 max-w-measure-58 text-title-sm leading-[1.75] text-[var(--ink-2,#5b5148)]";
 
 export const compTabs =
   "my-8 flex flex-wrap gap-x-[0.4rem] gap-y-[0.35rem] border-b border-[var(--line,#d9ccb4)] max-[767px]:hidden";
@@ -260,7 +260,7 @@ export const reviewsTitle =
   "mt-2 font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em]";
 
 export const reviewsEmpty =
-  "m-0 max-w-[42ch] text-body leading-[1.6] text-[var(--ink-2,#6b5f53)]";
+  "m-0 max-w-measure-42 text-body leading-[1.6] text-[var(--ink-2,#6b5f53)]";
 
 export const reviewsActions = "flex flex-none items-center gap-4";
 

@@ -263,7 +263,7 @@ export const megaPromoMediaCover =
   "[&_img]:object-cover [&_img]:object-[center_30%]";
 
 export const megaPromoCopy =
-  "my-[0.9rem] mb-4 max-w-[34ch] text-body-sm leading-[1.55] text-[#5b5148]";
+  "my-[0.9rem] mb-4 max-w-measure-34 text-body-sm leading-[1.55] text-[#5b5148]";
 
 export const pill =
   "inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-full px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.08em] uppercase no-underline transition-[background,border-color,color] duration-300";
@@ -350,7 +350,15 @@ export const mobileNavSubLabel =
   "mt-3 border-t border-[var(--line)] pt-5 pb-1 text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase first:mt-0 first:border-t-0 first:pt-1 [&_a]:min-h-0! [&_a]:text-caption! [&_a]:font-[inherit]! [&_a]:text-inherit! [&_a]:hover:text-copper!";
 
 export const navSearchDrop =
-  "absolute top-[calc(100%+14px)] start-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white pt-0 pb-5 text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:start-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
+  "absolute top-[calc(100%+14px)] start-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:start-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
+
+/**
+ * The panel's own scroll: results and "New in" can be taller than the screen under the sticky header,
+ * and the page cannot scroll them into view (Azure dev, 2026-12-24: page at its end, panel cut off).
+ * Its height is the room left below the panel (NavbarSearchDropdown sets max-height); scrolling it
+ * never scrolls the page behind. The arrow above the panel stays outside the scrolled box.
+ */
+export const navSearchDropScroll = "overflow-y-auto overscroll-contain pb-5 [scrollbar-width:thin]";
 
 export const navSearchDropBlock = "px-5 pt-[1.1rem]";
 

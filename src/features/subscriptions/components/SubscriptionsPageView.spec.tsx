@@ -338,15 +338,74 @@ describe("subscription landing", () => {
     await waitFor(() => expect(subscribe).toBeEnabled());
     fireEvent.click(subscribe);
     expect(routerPush).toHaveBeenLastCalledWith("/subscriptions/A/checkout");
-    // The other plan's card opens that plan, and its own button goes to its checkout.
+    // The first plan is already the one on screen: its card opens nothing.
+    routerPush.mockClear();
+    expect(screen.getByRole("button", { name: /^One/ })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: /^One/ }));
+    expect(routerPush).not.toHaveBeenCalled();
+    // The other plan's card opens that plan in place, and its own button goes to its checkout.
     fireEvent.click(screen.getByRole("button", { name: /^Two/ }));
-    expect(routerPush).toHaveBeenLastCalledWith("/subscriptions/B");
+    expect(routerPush).toHaveBeenLastCalledWith("/subscriptions/B", { scroll: false });
     first.unmount();
     renderPage("B");
+    // The new page puts the keyboard focus back on the card just used.
+    await waitFor(() => expect(screen.getByRole("button", { name: /^Two/ })).toHaveFocus());
     const subscribeB = await screen.findByRole("button", { name: "Subscribe now" });
     await waitFor(() => expect(subscribeB).toBeEnabled());
     fireEvent.click(subscribeB);
     expect(routerPush).toHaveBeenLastCalledWith("/subscriptions/B/checkout");
+  });
+
+  it("filters the fragrances by family from one menu", async () => {
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([onePlan]);
+    listPlanProducts.mockResolvedValue([
+      { variantId: "v", productId: "p", sku: "SKU-V", name: "Vetiver", families: [{ code: "woody", name: "Woody" }] },
+      { variantId: "a", productId: "p", sku: "A", name: "Rose", families: [{ code: "floral", name: "Floral" }] },
+    ]);
+    renderPage();
+    fireEvent.click(await screen.findByRole("button", { name: "Pick my own 12" }));
+    expect(await screen.findByText("Vetiver")).toBeInTheDocument();
+    // Each card names its scent, as the shop's product cards do, and never the product code.
+    expect(screen.getByText("Woody")).toBeInTheDocument();
+    expect(screen.queryByText("SKU-V")).not.toBeInTheDocument();
+    const menu = screen.getByRole("combobox", { name: /Fragrance family/ });
+    expect(menu).toHaveTextContent("All families");
+    fireEvent.click(menu);
+    fireEvent.click(await screen.findByRole("option", { name: "Floral (1)" }));
+    await waitFor(() => expect(screen.queryByText("Vetiver")).not.toBeInTheDocument());
+    expect(screen.getByText("Rose")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
+    expect(await screen.findByText("Vetiver")).toBeInTheDocument();
+    // With nothing picked the queue's button says what to do, never "Continue with 0 picks".
+    expect(screen.queryByRole("button", { name: /Continue with/ })).not.toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Add to queue" })[0]!);
+    expect(screen.getAllByRole("button", { name: "Continue with 1 pick" })[0]).toBeInTheDocument();
+  });
+
+  it("switches plans on a plan's own page, without jumping to the top", async () => {
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([onePlan, { ...onePlan, planCode: "B", name: "Two" }]);
+    renderPage("B");
+    const two = await screen.findByRole("button", { name: /^Two/ });
+    expect(two).toHaveAttribute("aria-pressed", "true");
+    // Opened from a link, not by picking a card: the focus is not moved.
+    expect(two).not.toHaveFocus();
+    fireEvent.click(two);
+    expect(routerPush).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: /^One/ }));
+    expect(routerPush).toHaveBeenCalledExactlyOnceWith("/subscriptions/A", { scroll: false });
+  });
+
+  it("offers the other plans when the address names a plan that is not available", async () => {
+    confirmTestMarket();
+    listSubscriptionPlans.mockResolvedValue([onePlan, { ...onePlan, planCode: "B", name: "Two" }]);
+    renderPage("GONE");
+    expect(await screen.findByRole("alert")).toBeInTheDocument();
+    const one = screen.getByRole("button", { name: /^One/ });
+    expect(one).toHaveAttribute("aria-pressed", "false");
+    fireEvent.click(one);
+    expect(routerPush).toHaveBeenCalledExactlyOnceWith("/subscriptions/A", { scroll: false });
   });
 
   it("continues an unpaid sign-up from the plans page instead of offering picks it would not use", async () => {
@@ -395,7 +454,7 @@ describe("subscription landing", () => {
     expect(routerPush).not.toHaveBeenCalled();
   });
 
-  it("opens one plan on the new design and does not offer another plan", async () => {
+  it("opens one plan on the new design, with the other plans still offered", async () => {
     confirmTestMarket();
     listSubscriptionPlans.mockResolvedValue([
       {
@@ -424,9 +483,9 @@ describe("subscription landing", () => {
       },
     ]);
     renderPage("A");
-    expect(await screen.findByText("One")).toBeInTheDocument();
-    expect(screen.queryByText("Which plan?")).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Two/ })).not.toBeInTheDocument();
+    expect(await screen.findByText("Which plan?")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^One/ })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: /^Two/ })).toHaveAttribute("aria-pressed", "false");
     expect(screen.getByRole("button", { name: "Subscribe now" })).toBeInTheDocument();
   });
 
@@ -495,7 +554,7 @@ describe("subscription landing", () => {
     expect(await screen.findByRole("heading", { name: "Choose your favourite 12" })).toBeInTheDocument();
     // The fragrance pool loads after the heading renders.
     expect(await screen.findByText("Vetiver")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Choose your 12" })).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Choose your 12" })[0]).toBeEnabled();
     await waitFor(() => expect(sessionStorage.getItem("sa-sub-agreement:A")).toBeNull());
   });
 
