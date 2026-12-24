@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { englishTranslator } from "@/lib/i18n/messages";
-import { subscriptionBoxLine, subscriptionHref } from "./subscriptionBox";
+import { cancelledBoxMessage, subscriptionBoxLine, subscriptionHref } from "./subscriptionBox";
 
 const link = {
   subscriptionId: "sub-1",
@@ -18,5 +18,19 @@ describe("subscription box line (D51)", () => {
   it("falls back to the box number when the month isn't known, and links the subscription", () => {
     expect(subscriptionBoxLine({ ...link, periodStart: null }, englishTranslator, "en")).toBe("Scent Club Plus · box 2");
     expect(subscriptionHref(link)).toBe("/account/subscription/sub-1");
+  });
+});
+
+describe("cancelledBoxMessage", () => {
+  it("says a cancelled box was cancelled, and where its money is", () => {
+    expect(cancelledBoxMessage({ stopped: "CANCELLED" })).toBe("orders.subBox.cancelled");
+    expect(cancelledBoxMessage({ stopped: "REFUND_PENDING" })).toBe("orders.subBox.cancelledRefundPending");
+    expect(cancelledBoxMessage({ stopped: "REFUNDED" })).toBe("orders.subBox.cancelledRefunded");
+  });
+
+  it("says nothing for a box that was not cancelled", () => {
+    expect(cancelledBoxMessage({ stopped: null })).toBeNull();
+    expect(cancelledBoxMessage({ stopped: "REVIEW" })).toBeNull();
+    expect(cancelledBoxMessage({ stopped: "OTHER" })).toBeNull();
   });
 });

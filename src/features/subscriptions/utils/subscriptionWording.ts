@@ -96,6 +96,8 @@ export function recoveryStatusLines(
   date: DateWording,
   /** The subscription paused after every try failed: the month is not sent and not charged. */
   paused = false,
+  /** The subscription is cancelled: the unpaid month is over, not on hold. */
+  cancelled = false,
 ): string[] {
   if (recovery.status === "NONE") return [];
   const reasonKey = recovery.failureReason ? FAILURE_REASON_LABELS[recovery.failureReason] : undefined;
@@ -112,6 +114,7 @@ export function recoveryStatusLines(
     }
     return lines;
   }
+  if (cancelled && recovery.status === "FAILED") return [t("subs.recovery.status.failedCancelled"), ...reason];
   if (paused && recovery.status === "FAILED") return [t("subs.recovery.status.failedPaused"), ...reason];
   const key = (RECOVERY_STATUS_LABELS as Record<string, MessageKey | undefined>)[recovery.status];
   return [t(key ?? "subs.recovery.status.other"), ...(recovery.status === "FAILED" ? reason : [])];

@@ -1,3 +1,4 @@
+import { localeScript } from "@/lib/i18n/locales";
 import type { PdpNoteRow, StorefrontPdpMetafields } from "../types/pdpMetafields";
 
 function text(value: string | null | undefined): string | null {
@@ -124,10 +125,28 @@ export function buyBoxNoteChips(
   return pyramid.length ? pyramid : familyChips(metafields);
 }
 
-/** The product's own heading for its notes, else `fallback` (the page's word for "Notes"). */
+/**
+ * The product's own heading for its notes, else `fallback` (the page's word for "Notes"). On a page
+ * whose language has its own script (Arabic), a heading with none of that script is the English
+ * value shown for want of a translation (an imported "Notes"): the page's own word reads instead.
+ */
 export function notesSectionTitle(
   metafields: StorefrontPdpMetafields | null | undefined,
   fallback: string,
+  locale?: string | null,
 ): string {
-  return text(metafields?.ingredient_heading) ?? fallback;
+  const heading = text(metafields?.ingredient_heading);
+  if (!heading) return fallback;
+  return writtenForLocale(heading, locale) ? heading : fallback;
+}
+
+/** False when the locale writes in a script other than Latin and `value` has no letter of it. */
+function writtenForLocale(value: string, locale: string | null | undefined): boolean {
+  const script = localeScript(locale);
+  if (!script || script === "Latn") return true;
+  try {
+    return new RegExp(`\\p{Script=${script}}`, "u").test(value);
+  } catch {
+    return true;
+  }
 }
