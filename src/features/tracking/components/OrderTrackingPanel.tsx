@@ -13,6 +13,7 @@ import {
   orderProgressStep,
   orderProgressStepStates,
   shipmentStatusLabel,
+  shipmentStillComing,
   stoppedOrderMessage,
   trackingHistory,
 } from "@/features/orders/utils/orderStatus";
@@ -236,7 +237,7 @@ export function OrderTrackingPanel({
                     ) : null}
                     {shipment.estimatedDeliveryAt &&
                     !shipment.deliveredAt &&
-                    shipment.status !== "DELIVERED" &&
+                    shipmentStillComing(shipment.status) &&
                     summary.customerState.progressStep !== 4 ? (
                       <p className={orderLineMeta}>
                         {t("track.arrivingBy", { date: formatOrderDate(shipment.estimatedDeliveryAt, { long: true, locale, timeZone }) })}

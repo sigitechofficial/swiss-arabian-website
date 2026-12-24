@@ -600,7 +600,7 @@ function ReviewStep({ flow }: { flow: AfterSalesFlow }) {
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {flow.picked.map(({ line, quantity }) => (
               <li key={line.orderLineId}>
-                {line.productName ?? line.sku} × {quantity}
+                {line.productName ?? line.sku} <span className="whitespace-nowrap">× {quantity}</span>
                 {kind === "exchange" ? (
                   <span className={`${hint} mt-0 block`}>{t("afterSales.flow.review.instead", { option: replacement(line.orderLineId) })}</span>
                 ) : null}
@@ -657,7 +657,7 @@ function ReviewRow({ label, onEdit, children }: { label: string; onEdit: () => v
 }
 
 const sumRow = "flex justify-between gap-3 text-label text-[var(--ink-2,#5b5148)]";
-const sumTotal = "mt-2 flex justify-between gap-3 border-t border-[var(--line)] pt-2.5 text-body-sm font-semibold text-[var(--ink,#241f1b)]";
+const sumTotal = "mt-2 flex first:mt-0 first:border-t-0 first:pt-0 justify-between gap-3 border-t border-[var(--line)] pt-2.5 text-body-sm font-semibold text-[var(--ink,#241f1b)]";
 
 function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
   const t = useShopCopy();
@@ -678,7 +678,7 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
             {flow.picked.map(({ line, quantity }) => (
               <li key={line.orderLineId} className={sumRow}>
                 <span className="min-w-0">{line.productName ?? line.sku}</span>
-                <span className="tabular-nums">× {quantity}</span>
+                <span className="whitespace-nowrap tabular-nums">× {quantity}</span>
               </li>
             ))}
           </ul>

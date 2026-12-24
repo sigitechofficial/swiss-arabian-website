@@ -6826,6 +6826,10 @@ export interface components {
             apple?: components["schemas"]["SiteSignInClientDto"] | null;
             google?: components["schemas"]["SiteSignInClientDto"] | null;
         };
+        SiteSnapchatPixelDto: {
+            /** @example 1a2b3c4d-1234-5678-9abc-1a2b3c4d5e6f */
+            pixelId: string;
+        };
         SiteTabbyPromoDto: {
             /**
              * @description Largest order amount the market method accepts; null = no limit
@@ -6854,6 +6858,10 @@ export interface components {
              */
             minAmount?: Record<string, never> | null;
             publicKey?: Record<string, never> | null;
+        };
+        SiteTiktokPixelDto: {
+            /** @example CM2ABC3C77U9K1234567 */
+            pixelId: string;
         };
         SkipSubscriptionMonthDto: {
             /**
@@ -8880,6 +8888,8 @@ export interface components {
             paymentBadges: string[];
             paymentPromos: components["schemas"]["SitePaymentPromosDto"];
             signIn: components["schemas"]["SiteSignInDto"];
+            snapchatPixel?: components["schemas"]["SiteSnapchatPixelDto"] | null;
+            tiktokPixel?: components["schemas"]["SiteTiktokPixelDto"] | null;
         };
         StorefrontSiteMarketDto: {
             /** @example SA */
@@ -9281,6 +9291,18 @@ export interface components {
             boxNumber: number;
             /** @example 199.00 */
             discountAmount: string;
+            /**
+             * @description The plan’s price of the box, before a discount.
+             * @example 199.00
+             */
+            planAmount: string;
+            /** @example 199.00 */
+            shippingAmount: string;
+            /**
+             * @description VAT added on top of the prices (0 when they include it).
+             * @example 199.00
+             */
+            vatAddedAmount: string;
         };
         StorefrontSubscriptionPauseOptionDto: {
             months: number;

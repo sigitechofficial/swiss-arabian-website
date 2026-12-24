@@ -3185,6 +3185,18 @@
         },
         "type": "object"
       },
+      "SiteSnapchatPixelDto": {
+        "properties": {
+          "pixelId": {
+            "example": "1a2b3c4d-1234-5678-9abc-1a2b3c4d5e6f",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pixelId"
+        ],
+        "type": "object"
+      },
       "SiteTabbyPromoDto": {
         "properties": {
           "maxAmount": {
@@ -3234,6 +3246,18 @@
             "type": "object"
           }
         },
+        "type": "object"
+      },
+      "SiteTiktokPixelDto": {
+        "properties": {
+          "pixelId": {
+            "example": "CM2ABC3C77U9K1234567",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pixelId"
+        ],
         "type": "object"
       },
       "SkipSubscriptionMonthDto": {
@@ -10216,6 +10240,24 @@
           },
           "signIn": {
             "$ref": "#/components/schemas/SiteSignInDto"
+          },
+          "snapchatPixel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteSnapchatPixelDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "tiktokPixel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteTiktokPixelDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
           }
         },
         "required": [
@@ -11577,11 +11619,28 @@
           "discountAmount": {
             "example": "199.00",
             "type": "string"
+          },
+          "planAmount": {
+            "description": "The plan’s price of the box, before a discount.",
+            "example": "199.00",
+            "type": "string"
+          },
+          "shippingAmount": {
+            "example": "199.00",
+            "type": "string"
+          },
+          "vatAddedAmount": {
+            "description": "VAT added on top of the prices (0 when they include it).",
+            "example": "199.00",
+            "type": "string"
           }
         },
         "required": [
           "amount",
           "discountAmount",
+          "planAmount",
+          "shippingAmount",
+          "vatAddedAmount",
           "boxNumber"
         ],
         "type": "object"

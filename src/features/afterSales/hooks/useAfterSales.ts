@@ -9,6 +9,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { retryTransientFailures } from "@/lib/api/queryRetry";
 import { useApiMutation, useApiQuery } from "@/lib/api/queryHooks";
 import { afterSalesKeys, isEstimateKey } from "../api/afterSales.keys";
+import { refreshOrderQueries } from "../utils/refreshOrderQueries";
 import {
   AFTER_SALES_PAGE_SIZE,
   createCustomerExchange,
@@ -144,11 +145,13 @@ export function useAfterSalesMutations() {
   // Refresh requests, options and summaries after a change. Estimates are
   // left alone: they describe a draft, and re-running one for lines that were
   // just submitted would only be refused as no longer eligible.
-  const invalidateAll = () =>
-    queryClient.invalidateQueries({
+  const invalidateAll = () => {
+    refreshOrderQueries(queryClient);
+    return queryClient.invalidateQueries({
       queryKey: afterSalesKeys.all,
       predicate: (query) => !isEstimateKey(query.queryKey),
     });
+  };
 
   const createReturn = useApiMutation(
     (vars: { orderId: string; dto: CreateReturnDto }) =>

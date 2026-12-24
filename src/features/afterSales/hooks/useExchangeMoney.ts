@@ -14,6 +14,7 @@ import {
   syncGuestDifferencePayment,
 } from "../api/afterSales.service";
 import type { ExchangeMoneyView } from "../types/afterSales";
+import { refreshOrderQueries } from "../utils/refreshOrderQueries";
 import {
   EXCHANGE_PAYMENT_PARAM,
   exchangeMoneyCopy,
@@ -108,6 +109,7 @@ export function useExchangeMoney({
       for (const key of RETURN_PARAMS) url.searchParams.delete(key);
       window.history.replaceState(null, "", `${url.pathname}${url.search}${url.hash}`);
       void queryClient.invalidateQueries({ queryKey: afterSalesKeys.all });
+      refreshOrderQueries(queryClient);
     })();
     return () => {
       cancelled = true;
@@ -131,6 +133,7 @@ export function useExchangeMoney({
       if (res.settled) {
         setPhase({ kind: "idle" });
         void queryClient.invalidateQueries({ queryKey: afterSalesKeys.all });
+        refreshOrderQueries(queryClient);
         return;
       }
       if (res.customerPayUrl) {

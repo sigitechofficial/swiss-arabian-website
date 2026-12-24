@@ -201,7 +201,14 @@ export function anAgreement(
     clockNow: "2026-11-01T00:00:00.000Z",
     paymentMethod: null,
     paymentRecovery: aRecovery(),
-    nextCharge: { amount: "60.00", discountAmount: "0.00", boxNumber: 2 },
+    nextCharge: {
+      amount: "60.00",
+      discountAmount: "0.00",
+      planAmount: "60.00",
+      shippingAmount: "0.00",
+      vatAddedAmount: "0.00",
+      boxNumber: 2,
+    },
     provisionalPreview: null,
     ...overrides,
   };

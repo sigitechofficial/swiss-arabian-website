@@ -408,14 +408,18 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                     <span className={ocLineBody}>
                       <span className={ocLineName}>{name}</span>
                       <span className={ocLineSub}>
-                        {[line.isGift ? t("checkout.confirmation.freeGift") : null, variant, t("checkout.confirmation.qty", { qty })]
+                        {[line.cancelled ? t("orders.line.cancelled") : null, line.isGift ? t("checkout.confirmation.freeGift") : null, variant, t("checkout.confirmation.qty", { qty })]
                           .filter(Boolean)
                           .join(" · ")}
                       </span>
                       {/* What the bag showed with the product: bundle pill and offer tags (the bag's own pieces). */}
                       <OrderLineOffers promotions={order.promotions} line={line} currency={currency} locale={locale} />
                     </span>
-                    {line.isGift ? (
+                    {line.cancelled ? (
+                      <span className={`${ocLinePrice} text-sa-muted line-through`}>
+                        {line.isGift ? t("orders.free") : formatMoney(Number(line.lineTotal), line.currencyCode || currency)}
+                      </span>
+                    ) : line.isGift ? (
                       <OrderGiftPrice line={line} currency={currency} className={ocLinePrice} />
                     ) : (
                       <OrderLinePrice promotions={order.promotions} line={line} currency={currency} className={ocLinePrice} />

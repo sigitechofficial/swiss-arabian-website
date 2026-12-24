@@ -9,6 +9,7 @@ import { afterSalesKeys } from "../api/afterSales.keys";
 import { cancelAfterSalesRequest } from "../api/afterSales.service";
 import type { StorefrontExchangeSummaryView, StorefrontReturnSummaryView } from "../types/afterSales";
 import { afterSalesErrorMessage } from "../utils/afterSalesErrors";
+import { refreshOrderQueries } from "../utils/refreshOrderQueries";
 import type { ExchangeGuestProof } from "./useExchangeMoney";
 
 /**
@@ -26,6 +27,7 @@ export function useCancelRequest(
     onSettled: () => {
       setAsking(false);
       void queryClient.invalidateQueries({ queryKey: afterSalesKeys.all });
+      refreshOrderQueries(queryClient);
     },
   });
   const error = mutation.error ? afterSalesErrorMessage(mutation.error, t) : null;

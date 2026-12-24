@@ -283,6 +283,8 @@ export interface OrderLineSummary {
   /** A free gift (gift with purchase). Older backends omit it. */
   isGift?: boolean;
   giftOfferLabel?: string | null;
+  /** Taken off the order after it was placed: shown struck through, not counted. */
+  cancelled?: boolean;
 }
 
 export interface OrderAddressSummary {

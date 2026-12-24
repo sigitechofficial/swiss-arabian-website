@@ -78,7 +78,11 @@ export function orderConfirmationDetails(order: OrderResponse, state: OrderPayme
         ? `/track/${encodeURIComponent(order.orderNumber)}`
         : `/account/orders/${encodeURIComponent(order.orderId)}#tracking`
       : null,
-    itemCount: order.lines.reduce((sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1), 0),
+    // Items removed since are shown as cancelled and not counted; a cancelled order keeps its count.
+    itemCount: (order.lines.some((line) => !line.cancelled) ? order.lines.filter((line) => !line.cancelled) : order.lines).reduce(
+      (sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1),
+      0,
+    ),
     /** Set when the order was cancelled or refunded: the page says so instead of thanking for it. */
     ended,
     /** The order's own page, for an order that has nothing left to track. */

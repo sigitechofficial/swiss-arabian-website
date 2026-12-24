@@ -367,7 +367,7 @@
   "stoppedRefunded": "This order was refunded.",
   "stoppedReview": "We’re checking a detail on your order. We’ll update you soon.",
   "stoppedFailed": "This order couldn’t be completed. Our customer care team can help.",
-  "stoppedOther": "There’s no delivery progress to show for this order yet.",
+  "stoppedOther": "This order wasn’t delivered. If you have a question, please contact our customer care team.",
   "odDeliveredLabel": "Delivered on",
   "shipPreparing": "Preparing your shipment",
   "shipCreated": "Shipment created",
