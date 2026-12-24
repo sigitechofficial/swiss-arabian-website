@@ -136,6 +136,29 @@ describe("the card form when the checkout total changes", () => {
     expect(result.current.inlinePayment?.reopenedForNewTotal).toBeUndefined();
   });
 
+  // Audit 2026-12-24: store credit (a gift card, points) changes what is left to pay, not the total.
+  // The form was not prepared again, so the card was charged for the part already paid.
+  it("gives the open form the new amount when store credit changes only what is left to pay", async () => {
+    const before = sessionWith(["line-1"]);
+    const withCredit = { ...before, totalsEstimate: { ...before.totalsEstimate, amountPayable: "40.00" } };
+    createCheckoutFromCart.mockResolvedValueOnce(before);
+    openInlineForm.mockResolvedValueOnce(form("secret-1")).mockResolvedValueOnce(form("secret-1", { amountUpdated: true }));
+    const { result } = renderHook(() => useCheckout(), { wrapper });
+    await waitFor(() => expect(result.current.inlinePayment?.clientSecret).toBe("secret-1"));
+    const runServerUpdate = vi.fn(async (run: () => Promise<unknown>) => {
+      await run();
+      return true;
+    });
+    setStripeServerUpdate(runServerUpdate);
+
+    await act(async () => {
+      await result.current.adoptSession(withCredit);
+    });
+    await waitFor(() => expect(openInlineForm).toHaveBeenCalledTimes(2));
+    expect(runServerUpdate).toHaveBeenCalledTimes(1);
+    expect(result.current.inlinePayment?.clientSecret).toBe("secret-1");
+  });
+
   it("opens a new form when the session could not take the total, and says so once", async () => {
     createCheckoutFromCart.mockResolvedValueOnce(sessionWith(["line-1"])).mockResolvedValueOnce(sessionWith(["line-1", "line-2"]));
     openInlineForm.mockResolvedValueOnce(form("secret-1")).mockResolvedValueOnce(form("secret-2"));

@@ -853,7 +853,7 @@ export function useCheckout({
     if (offersPaymobCard) warmUpPaymob(sessionCountry);
   }, [offersPaymobCard, sessionCountry]);
 
-  // Prepare the inline card form when the session, provider or total changes. Only a method with a
+  // Prepare the inline card form when the session, provider or amount to pay changes. Only a method with a
   // card form has one: Paymob's Apple Pay / Google Pay is paid on Paymob's page (D195).
   // The form follows the shopper's pick, not the method the server has saved: it is prepared while the
   // save (which re-prices the checkout) runs, instead of after it (UAE-G1181 part 2). The backend checks
@@ -876,19 +876,25 @@ export function useCheckout({
     })
       ? (selectedForForm.providerCode?.toLowerCase() ?? "")
       : "";
-  const inlineTotal = Number(session?.totalsEstimate?.total ?? 0);
+  // What the card is charged: the amount left to pay, not the order total. A gift card, points or
+  // store credit put on (or taken off) changes it while the total stays the same.
+  const inlineAmount = Number(
+    session?.totalsEstimate?.amountPayable ??
+      session?.totalsEstimate?.total ??
+      0,
+  );
   useEffect(() => {
     const provider = inlineProvider;
-    const total = inlineTotal;
+    const amount = inlineAmount;
     if (
       !sessionId ||
       (provider !== "paymob" && provider !== "stripe") ||
-      !(total > 0)
+      !(amount > 0)
     )
       return;
     let cancelled = false;
     let wake: (() => void) | null = null;
-    const attemptKey = `${sessionId}|${provider}|${total}|${inlineFormAttempt}`;
+    const attemptKey = `${sessionId}|${provider}|${amount}|${inlineFormAttempt}`;
     const returnUrl = `${window.location.origin}/checkout`;
     const startedAt = Date.now();
     // Our call may hang (a replica going away, a dropped connection): given up after the timeout.
@@ -1019,7 +1025,7 @@ export function useCheckout({
   }, [
     sessionId,
     inlineProvider,
-    inlineTotal,
+    inlineAmount,
     inlineFormAttempt,
     inlineZonePaymentMethodId,
   ]);
@@ -1035,7 +1041,7 @@ export function useCheckout({
   );
   const inlineFormIssueNow =
     inlineFormIssue?.key ===
-    `${sessionId}|${inlineProvider}|${inlineTotal}|${inlineFormAttempt}`
+    `${sessionId}|${inlineProvider}|${inlineAmount}|${inlineFormAttempt}`
       ? inlineFormIssue.issue
       : null;
   const inlineFormFailed = inlineFormIssueNow !== null;
