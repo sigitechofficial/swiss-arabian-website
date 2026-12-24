@@ -82,7 +82,7 @@ export function PdpScentFamily({
   const firstNew = useRef<number | null>(null);
   useEffect(() => {
     if (!expanded || firstNew.current === null) return;
-    list.current?.querySelectorAll<HTMLElement>("li a")[firstNew.current]?.focus({ preventScroll: true });
+    list.current?.querySelectorAll<HTMLElement>("a")[firstNew.current]?.focus({ preventScroll: true });
     firstNew.current = null;
   }, [expanded]);
   const query = useQuery({
