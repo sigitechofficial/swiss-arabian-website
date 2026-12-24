@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   deliveryDateFact,
   shipmentStatusLabel,
+  shipmentStillComing,
   trackingHistory,
   trackingStatusKey,
 } from "./orderStatus";
@@ -26,6 +27,11 @@ describe("tracking status wording", () => {
     expect(shipmentStatusLabel("CREATE_QUEUED")).toBe("Preparing your shipment");
     expect(shipmentStatusLabel("CREATED")).toBe("Shipment created");
     expect(shipmentStatusLabel("SOMETHING_NEW")).toBe("Shipment update");
+  });
+
+  it("promises an arrival date only for a parcel that can still arrive", () => {
+    expect(["CREATED", "IN_TRANSIT", "OUT_FOR_DELIVERY", "FAILED_ATTEMPT"].map(shipmentStillComing)).toEqual([true, true, true, true]);
+    expect(["DELIVERED", "RTO_IN_TRANSIT", "RTO_COMPLETED", "CANCELLED", "LOST"].map(shipmentStillComing)).toEqual([false, false, false, false, false]);
   });
 });
 

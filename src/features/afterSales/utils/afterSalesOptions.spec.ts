@@ -74,7 +74,7 @@ describe("resolveAfterSalesActions", () => {
     ]);
   });
 
-  it("says when everything is already in a return or exchange", () => {
+  it("says when nothing is left to return: returned, exchanged or refunded", () => {
     const r = resolveAfterSalesActions(
       opts(no("NOTHING_LEFT_TO_REQUEST", "x"), no("NOTHING_LEFT_TO_REQUEST", "x")),
       "SHIPPED",
@@ -82,7 +82,7 @@ describe("resolveAfterSalesActions", () => {
     expect(r).toEqual({
       canReturn: false,
       canExchange: false,
-      notes: ["Everything on this order is already in a return or exchange."],
+      notes: ["Everything on this order was already returned, exchanged or refunded."],
     });
   });
 

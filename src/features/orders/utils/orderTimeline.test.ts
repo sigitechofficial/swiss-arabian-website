@@ -24,6 +24,14 @@ describe("customerOrderTimeline", () => {
     expect(labels).toEqual(["On the way"]);
   });
 
+  it("does not call the order cancelled when only some items left it", () => {
+    const label = (title: string) =>
+      customerOrderTimeline([{ eventType: "CANCELLED", title, occurredAt: "2026-12-24T08:23:00Z" }])[0]?.label;
+    expect(label("Items cancelled")).toBe("Some items cancelled");
+    expect(label("Items removed by staff")).toBe("Some items cancelled");
+    expect(label("Order cancelled")).toBe("Order cancelled");
+  });
+
   it("says plainly that the money went back", () => {
     const label = (title: string) =>
       customerOrderTimeline([{ eventType: "PAYMENT_STATUS_CHANGED", title, occurredAt: "2026-12-22T21:54:40Z" }])[0]?.label;

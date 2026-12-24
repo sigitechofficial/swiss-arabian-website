@@ -290,8 +290,8 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
       if (t.includes("transit")) return "orders.event.onTheWay";
       return "orders.event.shipmentCreated";
     case "CANCELLED":
-      // Some items cancelled: the order itself goes on.
-      if (t.includes("items cancelled")) return "orders.event.itemsCancelled";
+      // Some items cancelled by the customer, or removed by us: the order itself goes on.
+      if (t.includes("items cancelled") || t.includes("items removed")) return "orders.event.itemsCancelled";
       return "orders.event.cancelled";
     case "REFUND_REQUESTED":
       return "orders.event.refundRequested";
@@ -396,6 +396,15 @@ const TRACKING_STATUS: Record<string, TrackingStatusKey> = {
 /** Never a raw code: an unknown status is a plain "shipment update". */
 export function trackingStatusKey(status?: string | null): TrackingStatusKey {
   return TRACKING_STATUS[status?.trim().toUpperCase() ?? ""] ?? "update";
+}
+
+const STILL_COMING = new Set<TrackingStatusKey>([
+  "preparing", "created", "awaitingPickup", "pickedUp", "inTransit", "outForDelivery", "failedAttempt", "update",
+]);
+
+/** Whether this parcel can still arrive, so "Arriving by …" is not shown on one that came back, was lost or is late. */
+export function shipmentStillComing(status?: string | null): boolean {
+  return STILL_COMING.has(trackingStatusKey(status));
 }
 
 /** Each tracking status's wording: `orders.tracking.<key>` in `src/messages/*.json`. */

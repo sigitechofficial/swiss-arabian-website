@@ -477,7 +477,7 @@ function ReviewStep({ flow }: { flow: AfterSalesFlow }) {
           <ul className="flex flex-col gap-[4px]">
             {flow.picked.map(({ line, quantity }) => (
               <li key={line.orderLineId}>
-                {line.productName ?? line.sku} × {quantity}
+                {line.productName ?? line.sku} <span className="whitespace-nowrap">× {quantity}</span>
                 {kind === "exchange" ? (
                   <small className="block text-[13px] text-sapil-muted">
                     {t("afterSales.flow.review.instead", { option: replacementLabel(flow, line.orderLineId, t) })}
@@ -567,7 +567,7 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
           {flow.picked.map(({ line, quantity }) => (
             <li key={line.orderLineId} className="flex justify-between gap-[10px]">
               <span className="min-w-0">{line.productName ?? line.sku}</span>
-              <span className="tabular-nums">× {quantity}</span>
+              <span className="whitespace-nowrap tabular-nums">× {quantity}</span>
             </li>
           ))}
         </ul>
