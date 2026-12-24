@@ -195,6 +195,8 @@ function rewriteBare(path: string, store: StoreRedirects): LegacyTarget {
   const article = /^\/blogs\/[^/]+\/([^/]+)\/?$/.exec(path);
   if (article) return { path: `/blog/${article[1]}` };
   if (/^\/blogs\/[^/]+\/?$/.test(path)) return { path: "/blog" };
+  // A bare /blogs (typed, or an old link) is the Journal too.
+  if (/^\/blogs\/?$/.test(path)) return { path: "/blog" };
 
   return null;
 }

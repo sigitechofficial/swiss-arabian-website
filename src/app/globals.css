@@ -105,6 +105,46 @@
   font-display: swap;
 }
 
+/* Swiss Arabian's Arabic typeface: GE SS Text (Boutros), supplied by Swiss Arabian (brand guidelines:
+   "GE SS Bold & Light"). Arabic letters, digits and punctuation only: Latin letters fall through to the
+   next family in the stack (Benton). Light is the normal weight too (300–400), as the guidelines pair
+   Light with Bold. Built from the supplied OTFs, unchanged apart from the woff2 packing. */
+@font-face {
+  font-family: "GE SS";
+  src: url("/fonts/ge-ss-text-200.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GE SS";
+  src: url("/fonts/ge-ss-text-300.woff2") format("woff2");
+  font-weight: 300 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GE SS";
+  src: url("/fonts/ge-ss-text-300-italic.woff2") format("woff2");
+  font-weight: 300 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GE SS";
+  src: url("/fonts/ge-ss-text-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GE SS";
+  src: url("/fonts/ge-ss-text-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Stand-in while Benton loads: Arial stretched to Benton's width and line height,
    so text does not re-wrap (layout shift) when the real font arrives. */
 @font-face {
@@ -119,12 +159,12 @@
 /* Every text style of the site reads --font-site (--font-sans and --font-display too): on an
    Arabic-script page it starts with the Arabic typeface, so a heading or label with its own
    font-family no longer starts with the Latin face and leaves Arabic to a random system font
-   (UAE-G836). Until the brand's licensed Arabic face is shipped as a web font, the systems' own
-   Arabic faces follow it: Geeza Pro (Apple), Noto (Android), Segoe UI (Windows). Unlayered and more
+   (UAE-G836). Latin words on the page (names, codes) take the Latin brand face after it; the systems'
+   own Arabic faces stay as the last resort: Geeza Pro (Apple), Noto (Android), Segoe UI (Windows). Unlayered and more
    specific than :root, so it wins over the site typeface below. The page's script (`data-script`, from
    the language's locale data: src/lib/i18n/locales.ts) decides it, not a list of languages. */
 html[data-script="Arab"] {
-  --font-site: "Currency Signs", var(--brand-font-arabic, "GE SS"), "Geeza Pro", "Noto Sans Arabic",
+  --font-site: "Currency Signs", var(--brand-font-arabic, "GE SS"), "Benton Sans Wide", "Geeza Pro", "Noto Sans Arabic",
     "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
 }
 
@@ -535,7 +575,7 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     :is(body, button, input, textarea) {
     /* The brand's Arabic-script typeface: Swiss Arabian's "GE SS" unless the brand sets its own
        (Sapil: its sans, src/brands/sapil/BrandHead.tsx), for what renders outside its subtree. */
-    font-family: "Currency Signs", var(--brand-font-arabic, "GE SS"), sans-serif;
+    font-family: "Currency Signs", var(--brand-font-arabic, "GE SS"), "Benton Sans Wide", sans-serif;
   }
 
   /* Letters join in Arabic-script text: never any added spacing, whatever a style's tracking

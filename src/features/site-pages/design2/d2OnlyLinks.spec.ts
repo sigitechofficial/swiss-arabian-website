@@ -19,7 +19,26 @@ const topics = (urls: string[]) =>
 const cta = (url: string) =>
   ({ id: "cta", type: "CTA_BAND", config: { eyebrow: null, heading: "Apply", body: null, ctaLabel: "Go", link: path(url), secondaryCtaLabel: null } }) as unknown as D2Section;
 
+const cards = (urls: Array<string | null>) =>
+  ({
+    id: "cards",
+    type: "INFO_CARDS",
+    config: {
+      eyebrow: null, heading: null, intro: null, columns: 2, layout: "columns", numeral: null,
+      items: urls.map((url, i) => ({ id: `c${i}`, title: `Card ${i}`, body: "Text", mark: "plain", linkLabel: url ? "Go" : null, link: url ? path(url) : null })),
+    },
+  }) as unknown as D2Section;
+
 describe("links to Design 2 only pages", () => {
+  it("info card links count, and a card whose page is not live keeps its text but loses its link", () => {
+    expect(linkedD2OnlyPages([cards(["/track-with-courier", null])])).toEqual(["track-courier"]);
+    const [kept] = withoutLinksTo([cards(["/track-with-courier", "/contact"])], new Set(["track-courier"]));
+    const items = (kept as Extract<D2Section, { type: "INFO_CARDS" }>).config.items;
+    expect(items.map((item) => [item.title, item.linkLabel])).toEqual([["Card 0", null], ["Card 1", "Go"]]);
+    const same = cards(["/contact"]);
+    expect(withoutLinksTo([same], new Set(["track-courier"]))[0]).toBe(same);
+  });
+
   it("finds the Design 2 only pages linked from lists, help topics and call-to-action bands", () => {
     expect(linkedD2OnlyPages([hero, links(["/track-with-courier", "/contact"]), topics(["/become-a-sales-partner"]), cta("/join-our-team")]).sort()).toEqual(
       ["join-our-team", "sales-partner", "track-courier"],
