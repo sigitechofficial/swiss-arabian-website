@@ -50,7 +50,7 @@ export const drawerEmptyIcon =
 export const drawerEmptyTitle =
   "m-0 font-[family-name:var(--font-display)] text-body-lg font-semibold text-[var(--ink,#1a1512)]";
 
-export const drawerEmptyCopy = "mt-1.5 mb-5 max-w-[30ch] text-label leading-snug text-[rgb(33_33_33/0.6)]";
+export const drawerEmptyCopy = "mt-1.5 mb-5 max-w-measure-30 text-label leading-snug text-[rgb(33_33_33/0.6)]";
 
 export const drawerEmptyCta =
   "inline-flex h-11 items-center justify-center rounded-full bg-[var(--copper,#8c4435)] px-7 text-label font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] hover:bg-[var(--copper-deep,#6d3428)]";
