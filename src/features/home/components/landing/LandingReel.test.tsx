@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { LandingReel } from "./LandingReel";
 
@@ -69,8 +69,9 @@ describe("LandingReel: three at a time, the centre one large and playing", () =>
     expect(line.className).not.toContain("whitespace-nowrap");
   });
 
-  it("a reel at the side shows its film's opening frame, not the product photo", () => {
+  it("a reel at the side shows its film's opening frame, not the product photo", async () => {
     const { container } = render(<LandingReel />);
+    await waitFor(() => expect(films(container).some((film) => film.preload === "metadata")).toBe(true));
     const ready = films(container).filter((film) => film.preload === "metadata");
     expect(new Set(ready.map((film) => film.getAttribute("src")?.slice(-5)))).toEqual(
       new Set(["B.mp4", "C.mp4", "D.mp4"]),
@@ -83,5 +84,59 @@ describe("LandingReel: three at a time, the centre one large and playing", () =>
     render(<LandingReel />);
     expect(screen.getByRole("button", { name: "Next video" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Previous video" })).toBeInTheDocument();
+  });
+});
+
+describe("LandingReel: films are only for shoppers who reach the row", () => {
+  type Watch = { report: (isIntersecting: boolean) => void; options?: IntersectionObserverInit };
+  let watches: Watch[] = [];
+  beforeEach(() => {
+    watches = [];
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: (entries: { isIntersecting: boolean }[]) => void, options?: IntersectionObserverInit) {
+          watches.push({ report: (isIntersecting) => callback([{ isIntersecting }]), options });
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+  });
+  const near = (is: boolean) => act(async () => watches.find((w) => w.options?.rootMargin)!.report(is));
+  const onScreen = (is: boolean) => act(async () => watches.find((w) => w.options?.threshold)!.report(is));
+  const centre = (root: HTMLElement) => root.querySelector<HTMLVideoElement>('article[data-active="true"] video')!;
+
+  it("downloads and plays nothing while the row is far down the page", async () => {
+    const { container } = render(<LandingReel />);
+    await near(false);
+    await onScreen(false);
+    expect(films(container).every((film) => film.preload === "none")).toBe(true);
+    expect(play).not.toHaveBeenCalled();
+  });
+
+  it("loads when the row is close, plays when it is on screen, and pauses when it leaves", async () => {
+    const { container } = render(<LandingReel />);
+    await near(true);
+    expect(films(container).some((film) => film.preload === "metadata")).toBe(true);
+    expect(play).not.toHaveBeenCalled();
+    await onScreen(true);
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(play.mock.contexts[0]).toBe(centre(container));
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    pause.mockClear();
+    await onScreen(false);
+    expect(pause.mock.contexts).toEqual([centre(container)]);
+  });
+
+  it("does not start a film again that the shopper paused", async () => {
+    const { container } = render(<LandingReel />);
+    await onScreen(true);
+    Object.defineProperty(centre(container), "paused", { value: false });
+    fireEvent.click(container.querySelector('article[data-active="true"] button')!);
+    play.mockClear();
+    await onScreen(false);
+    await onScreen(true);
+    expect(play).not.toHaveBeenCalled();
   });
 });

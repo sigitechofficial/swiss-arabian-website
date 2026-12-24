@@ -310,6 +310,52 @@ describe("account subscriptions", () => {
     await waitFor(() => expect(changeSelectionMode).toHaveBeenCalledWith("sub-1", "UAE", "SURPRISE", undefined));
   });
 
+  it("year 2: counts and picks this year's months, and offers last year's fragrances again", async () => {
+    getMySubscription.mockResolvedValue(
+      agreement({
+        actions: { ...noActions(), canEditQueue: true },
+        planYear: { number: 2, firstCycle: 13, lastCycle: 24 },
+        billingCycles: [
+          ...Array.from({ length: 12 }, (_, index) =>
+            aCycle({ cycleNumber: index + 1, status: "PAID", variantId: "a", name: "Alpha", orderId: `o-${index + 1}` }),
+          ),
+          aCycle({ cycleNumber: 13, status: "PAID", variantId: "b", name: "Beta", orderId: "o-13" }),
+        ],
+        upcomingMonths: Array.from({ length: 11 }, (_, index) => ({
+          status: "UPCOMING",
+          cycleNumber: index + 14,
+          date: new Date(Date.UTC(2028, index, 16)).toISOString(),
+          fragrance: null,
+        })),
+      }),
+    );
+    getSubscriptionQueue.mockResolvedValue({
+      selectionMode: "QUEUE",
+      provisional: false,
+      allocated: true,
+      lockedThroughCycle: 13,
+      planYear: { number: 2, firstCycle: 13, lastCycle: 24 },
+      lockedItems: 0,
+      items: [{ variantId: "c", sku: "C", position: 1, quantity: 1 }],
+    });
+    listPlanProducts.mockResolvedValue([
+      { variantId: "a", productId: "p", sku: "A", name: "Alpha" },
+      { variantId: "b", productId: "p", sku: "B", name: "Beta" },
+      { variantId: "c", productId: "p", sku: "C", name: "Gamma" },
+    ]);
+    replaceSubscriptionQueue.mockResolvedValue({ selectionMode: "QUEUE", provisional: false, allocated: true, items: [], lockedThroughCycle: 13 });
+    renderWith(<AccountSubscriptionDetailPageView id="sub-1" />);
+    expect(await screen.findByText("1 of 11 months chosen")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Change your picks" }));
+    const sheet = within(await screen.findByRole("dialog"));
+    // This year's box is shown as paid and can't be picked again; last year's fragrance can.
+    expect((await sheet.findAllByText("Beta"))[0]!.closest("li")).toHaveTextContent("Paid");
+    expect(sheet.queryByRole("button", { name: "Add Beta" })).not.toBeInTheDocument();
+    fireEvent.click(sheet.getByRole("button", { name: "Add Alpha" }));
+    fireEvent.click(sheet.getByRole("button", { name: "Save your picks" }));
+    await waitFor(() => expect(replaceSubscriptionQueue).toHaveBeenCalledWith("sub-1", "UAE", ["c", "a"]));
+  });
+
   it("names a locked month whose box was fully refunded as refunded in the picks sheet, not paid", async () => {
     getMySubscription.mockResolvedValue(
       agreement({

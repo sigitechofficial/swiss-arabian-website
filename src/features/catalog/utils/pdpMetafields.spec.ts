@@ -91,6 +91,15 @@ describe("pdpMetafields", () => {
     expect(notesSectionTitle({ ingredient_heading: "Accords" }, "Notes")).toBe("Accords");
   });
 
+  it("shows the page's own word for an English-only notes heading on an Arabic page", () => {
+    const ar = "المكونات العطرية";
+    expect(notesSectionTitle({ ingredient_heading: "Notes" }, ar, "ar")).toBe(ar);
+    expect(notesSectionTitle({ ingredient_heading: "مكونات العطر" }, ar, "ar")).toBe("مكونات العطر");
+    // A Latin-script language cannot be told apart: the product's heading stands.
+    expect(notesSectionTitle({ ingredient_heading: "Notes" }, "Notes olfactives", "fr")).toBe("Notes");
+    expect(notesSectionTitle({ ingredient_heading: "Accords" }, "Notes", "en")).toBe("Accords");
+  });
+
   it("takes the buy box chips from the notes, else the family, else none (UAE-G209)", () => {
     expect(buyBoxNoteChips({ top_note: "Lemon", middle_note: "Iris", base_note: "Musk" })).toEqual([
       "Lemon",

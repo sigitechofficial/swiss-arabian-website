@@ -135,7 +135,7 @@ export function AfterSalesPhotoNotice({
     return <p className="m-0 mt-4 text-body-sm text-[var(--brand-muted)]" role="status">{t("afterSales.photos.sent", { count })}</p>;
   }
   return (
-    <div role="alert" className={`${orderNotice} ${orderNoticeTone.error} mx-auto mt-4 max-w-[52ch]`}>
+    <div role="alert" className={`${orderNotice} ${orderNoticeTone.error} mx-auto mt-4 max-w-measure-52`}>
       <p className="m-0">{t("afterSales.photos.failed")}</p>
       <button type="button" onClick={onRetry} className="mt-2 cursor-pointer font-semibold underline underline-offset-4">
         {t("afterSales.photos.retry")}

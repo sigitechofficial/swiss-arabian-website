@@ -24,7 +24,7 @@ export const accountHead = "flex flex-wrap items-end justify-between gap-x-6 gap
 export const accountEyebrow =
   "m-0 mb-2.5 text-caption font-semibold tracking-[0.18em] text-[var(--copper,#8c4435)] uppercase";
 
-export const accountLede = "m-0 mt-3 max-w-[54ch] text-label leading-[1.6] text-[var(--ink-2,#5b5148)]";
+export const accountLede = "m-0 mt-3 max-w-measure-54 text-label leading-[1.6] text-[var(--ink-2,#5b5148)]";
 
 export const accountSignOut =
   "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-[rgb(33_33_33/0.22)] bg-transparent px-5 text-caption font-semibold text-[var(--ink,#241f1b)] transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] [font:inherit] hover:border-[var(--ink,#241f1b)]";

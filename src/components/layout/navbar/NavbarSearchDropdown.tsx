@@ -3,7 +3,7 @@
 import { getBrand } from "@/lib/brand";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { productTile } from "@/styles/productCard";
 import { usePathname, useRouter } from "next/navigation";
@@ -28,6 +28,7 @@ import {
   navSearchDropName,
   navSearchDropNewHead,
   navSearchDropQueries,
+  navSearchDropScroll,
   navSearchDropThumb,
   navSearchField,
   navSearchMinimal,
@@ -107,6 +108,8 @@ export function NavbarSearchDropdown({
   const t = useShopCopy();
   const placeholder = placeholderProp ?? t("nav.searchFragrances");
   const rootRef = useRef<HTMLDivElement>(null);
+  const dropRef = useRef<HTMLDivElement>(null);
+  const [dropMaxHeight, setDropMaxHeight] = useState<number | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const router = useRouter();
   const pathname = usePathname() || "/";
@@ -152,6 +155,27 @@ export function NavbarSearchDropdown({
     return () => {
       document.removeEventListener("mousedown", onPointer);
       document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  // The panel never runs past the bottom of the screen: it scrolls inside the room left below it,
+  // measured again when the window, the page or the panel's content moves.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const fit = () => {
+      const top = dropRef.current?.getBoundingClientRect().top;
+      if (top == null) return;
+      const viewport = window.visualViewport?.height ?? window.innerHeight;
+      setDropMaxHeight(Math.max(160, Math.floor(viewport - top - 16)));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    window.addEventListener("scroll", fit, { passive: true });
+    window.visualViewport?.addEventListener("resize", fit);
+    return () => {
+      window.removeEventListener("resize", fit);
+      window.removeEventListener("scroll", fit);
+      window.visualViewport?.removeEventListener("resize", fit);
     };
   }, [open]);
 
@@ -204,89 +228,104 @@ export function NavbarSearchDropdown({
           id="nav-search-drop"
           role="dialog"
           aria-label={t("search.drop.suggestions")}
+          ref={dropRef}
         >
-          <div className={navSearchDropBlock}>
-            <p className={navSearchDropKicker}>
-              {isIdle ? idleKicker : t("search.drop.results")}
-            </p>
-            {isIdle ? (
-              recents.length ? (
-                <ul className={navSearchDropQueries} role="list">
-                  {recents.map((item) => (
-                    <li key={item}>
-                      <button type="button" onClick={() => goToSearch(item)}>
-                        <span>{item}</span>
-                        <ChevronGlyph />
-                      </button>
-                    </li>
+          <div
+            className={navSearchDropScroll}
+            data-search-drop-scroll
+            style={dropMaxHeight ? { maxHeight: dropMaxHeight } : undefined}
+          >
+            <div className={navSearchDropBlock}>
+              <p className={navSearchDropKicker}>
+                {isIdle ? idleKicker : t("search.drop.results")}
+              </p>
+              {isIdle ? (
+                recents.length ? (
+                  <ul className={navSearchDropQueries} role="list">
+                    {recents.map((item) => (
+                      <li key={item}>
+                        <button type="button" onClick={() => goToSearch(item)}>
+                          <span>{item}</span>
+                          <ChevronGlyph />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <ul className={navSearchDropQueries} role="list">
+                    {SEARCH_IDLE_SHORTCUTS.map((item) => (
+                      <li key={item.href}>
+                        <LocaleLink href={item.href} onClick={close}>
+                          <span>{t(item.label)}</span>
+                          <ChevronGlyph />
+                        </LocaleLink>
+                      </li>
+                    ))}
+                  </ul>
+                )
+              ) : hits.length ? (
+                <ul className={navSearchDropHits} role="list">
+                  {hits.map((product) => (
+                    <ProductRow
+                      key={product.id}
+                      product={product}
+                      onPick={() => {
+                        remember(trimmed);
+                        close();
+                      }}
+                    />
                   ))}
                 </ul>
               ) : (
-                <ul className={navSearchDropQueries} role="list">
-                  {SEARCH_IDLE_SHORTCUTS.map((item) => (
-                    <li key={item.href}>
-                      <LocaleLink href={item.href} onClick={close}>
-                        <span>{t(item.label)}</span>
-                        <ChevronGlyph />
+                <p className={navSearchDropEmpty}>{t("search.drop.empty")}</p>
+              )}
+              {isIdle ? null : (
+                <button
+                  type="button"
+                  className={navSearchDropAll}
+                  onClick={submit}
+                >
+                  {t("search.drop.allResults")}
+                </button>
+              )}
+            </div>
+
+            {newest.length ? (
+              <div className={navSearchDropBlock}>
+                <div className={navSearchDropNewHead}>
+                  <p className={navSearchDropKicker}>{t("search.newIn")}</p>
+                  <LocaleLink
+                    href={`/collections/${getBrand().catalog.newInCollection}`}
+                    onClick={close}
+                  >
+                    {t("search.seeAll")}
+                  </LocaleLink>
+                </div>
+                <ul className={navSearchDropCards} role="list">
+                  {newest.map((product) => (
+                    <li key={product.id}>
+                      <LocaleLink
+                        href={`/products/${product.slug}`}
+                        onClick={close}
+                      >
+                        {product.imageUrl ? (
+                          <span className={`${productTile} aspect-[4/5]`}>
+                            <SizedImage
+                              width={120}
+                              src={product.imageUrl}
+                              alt=""
+                              height={150}
+                            />
+                          </span>
+                        ) : null}
+                        <span>{product.title}</span>
                       </LocaleLink>
                     </li>
                   ))}
                 </ul>
-              )
-            ) : hits.length ? (
-              <ul className={navSearchDropHits} role="list">
-                {hits.map((product) => (
-                  <ProductRow
-                    key={product.id}
-                    product={product}
-                    onPick={() => {
-                      remember(trimmed);
-                      close();
-                    }}
-                  />
-                ))}
-              </ul>
-            ) : (
-              <p className={navSearchDropEmpty}>{t("search.drop.empty")}</p>
-            )}
-            {isIdle ? null : (
-              <button
-                type="button"
-                className={navSearchDropAll}
-                onClick={submit}
-              >
-                {t("search.drop.allResults")}
-              </button>
-            )}
-          </div>
-
-          {newest.length ? (
-            <div className={navSearchDropBlock}>
-              <div className={navSearchDropNewHead}>
-                <p className={navSearchDropKicker}>{t("search.newIn")}</p>
-                <LocaleLink href={`/collections/${getBrand().catalog.newInCollection}`} onClick={close}>
-                  {t("search.seeAll")}
-                </LocaleLink>
               </div>
-              <ul className={navSearchDropCards} role="list">
-                {newest.map((product) => (
-                  <li key={product.id}>
-                    <LocaleLink
-                      href={`/products/${product.slug}`}
-                      onClick={close}
-                    >
-                      {product.imageUrl ? (
-                        <span className={`${productTile} aspect-[4/5]`}>
-                          <SizedImage width={120} src={product.imageUrl} alt="" height={150} />
-                        </span>
-                      ) : null}
-                      <span>{product.title}</span>
-                    </LocaleLink>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
+            ) : null}
+          </div>
         </div>
       ) : null}
     </div>

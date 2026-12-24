@@ -195,8 +195,11 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   const lockedCycles = (detail.data?.billingCycles ?? []).filter((cycle) => cycle.status !== "PENDING");
   const choiceMonths = months.filter((row) => row.payment === "UPCOMING").map((row) => row.label);
   // Finding 7: a box whose order was cancelled sent nothing, so its fragrance can be picked again.
+  // A renewed plan starts a new list each year: only this year's boxes count as sent.
+  const firstCycle = detail.data?.planYear?.firstCycle ?? 1;
+  const lockedMonths = Math.max(0, lockedThrough - firstCycle + 1);
   const sentFragrances = lockedCycles.flatMap((cycle) =>
-    cycle.variantId && cycle.periodStart && !cycle.boxCancelled ? [{ variantId: cycle.variantId, month: monthNameOf(cycle.periodStart, locale, timeZone) }] : [],
+    cycle.variantId && cycle.cycleNumber >= firstCycle && cycle.periodStart && !cycle.boxCancelled ? [{ variantId: cycle.variantId, month: monthNameOf(cycle.periodStart, locale, timeZone) }] : [],
   );
   // U137: the plan months in order (paused billing days aren't months).
   const planRows = months.filter((row) => row.payment !== "PAUSED");
@@ -207,14 +210,21 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
   const positionMonths = boxRows.map((row) => row.label);
   // Positions that can't change: one for each locked month (charged or paid) that used a fragrance.
   const lockedPositions = planRows
-    .slice(0, lockedThrough)
+    .slice(0, lockedMonths)
     .filter((row) => row.payment !== "SKIPPED" && !row.boxCancelled).length;
   // A refunded box says so, as its month does, not "Paid".
-  const lockedLabels = boxRows
-    .slice(0, lockedPositions)
-    .map((row) => (boxRefunded(row) ? boxStatus(row, t)?.label : null) ?? t(TRACKER_PAYMENT_LABEL[row.payment]));
+  const lockedBoxes = boxRows.slice(0, lockedPositions).map((row) => ({
+    month: row.label,
+    name: row.fragrance,
+    imageUrl: row.imageUrl,
+    status: (boxRefunded(row) ? boxStatus(row, t)?.label : null) ?? t(TRACKER_PAYMENT_LABEL[row.payment]),
+  }));
   // Picks for the months left: list positions after the locked ones, out of the months still to come.
-  const ownPicks = Math.max(0, savedQueue.length - lockedPositions);
+  // From year 2 on the list holds only the picks to come, so the server says how many are sent boxes.
+  const lockedItems = queue.data?.lockedItems ?? lockedPositions;
+  const ownPicks = Math.max(0, savedQueue.length - lockedItems);
+  // Every month of the year shown is used and the list is already next year's: nothing to pick here yet.
+  const listIsNextYears = (queue.data?.planYear?.number ?? 1) > (detail.data?.planYear?.number ?? 1);
   // U137: the shipment card only while a box is on its way (ordered, not yet delivered); the plan
   // below keeps every month's status and Track order.
   const onItsWay = [...months].reverse().find((row) => boxStillComing(row)) ?? null;
@@ -359,12 +369,15 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                 label={t("subs.detail.choiceCaps")}
                 value={
                   detail.data.selectionMode === "QUEUE"
-                    ? t("subs.detail.picksValue", { chosen: ownPicks, total: Math.max(0, planMonths - lockedThrough) })
+                    ? // A cancelled plan has no months left to choose: a count would read "4 of 0".
+                      detail.data.status === "CANCELLED" || listIsNextYears
+                      ? t("subs.mode.queue")
+                      : t("subs.detail.picksValue", { chosen: ownPicks, total: Math.max(0, planMonths - lockedMonths) })
                     : t("subs.detail.surpriseValue")
                 }
                 hint={
                   detail.data.selectionMode === "QUEUE"
-                    ? t("subs.detail.picksHint")
+                    ? t(detail.data.status === "CANCELLED" ? "subs.detail.picksEnded" : "subs.detail.picksHint")
                     : isSubscriptionAudience(detail.data.audience)
                       ? t("subs.detail.surpriseHint")
                       : // An older agreement saved without an audience: no Surprise year can be pinned to it.
@@ -373,7 +386,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                 action={
                   actions?.canEditQueue || actions?.canChangeMode ? (
                     <span className="flex flex-col items-start gap-1.5">
-                      {actions?.canEditQueue && detail.data.selectionMode === "QUEUE" && queue.isSuccess ? (
+                      {actions?.canEditQueue && detail.data.selectionMode === "QUEUE" && queue.isSuccess && !listIsNextYears ? (
                         // Once the list and its locked months are loaded (they decide what can move).
                         <button
                           type="button"
@@ -503,6 +516,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
                     monthLabel={recoveryMonth}
                     amountLabel={nextAmountLabel || null}
                     paused={detail.data.status === "PAUSED"}
+                    cancelled={detail.data.status === "CANCELLED"}
                     formatDate={shortDate}
                     onAuthenticate={authenticateRenewal}
                     onRetry={async () => {
@@ -552,10 +566,11 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
             planCode={detail.data.planCode}
             audience={isSubscriptionAudience(detail.data.audience) ? detail.data.audience : null}
             queueLimit={queueLimit}
-            lockedThrough={lockedPositions}
+            lockedItems={lockedItems}
             saved={savedQueue}
             positionMonths={positionMonths}
-            lockedLabels={lockedLabels}
+            lockedBoxes={lockedBoxes}
+            sent={sentFragrances}
             onSaved={refresh}
           />
         ) : null}

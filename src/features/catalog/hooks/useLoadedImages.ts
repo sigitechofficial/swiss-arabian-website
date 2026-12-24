@@ -24,6 +24,12 @@ function whenIdle(fn: () => void): () => void {
   return () => window.clearTimeout(id);
 }
 
+/** Run `fn` now (images that are shown, not only on hover). */
+function runNow(fn: () => void): () => void {
+  fn();
+  return () => {};
+}
+
 export type UseLoadedImagesOptions = {
   /**
    * The images are only ever shown on hover. On touch screens nothing is
@@ -53,7 +59,9 @@ export function useLoadedImages(
     if (pending.length === 0) return;
     if (hoverOnly && !window.matchMedia(HOVER_MEDIA).matches) return;
     let active = true;
-    const cancelIdle = whenIdle(() => {
+    // Hover-only images wait for an idle browser; images that are shown (a home strip, the bundle
+    // card) are checked at once: waiting for idle held those products back for up to 3 s.
+    const cancelIdle = (hoverOnly ? whenIdle : runNow)(() => {
       for (const url of pending) {
         if (imageStatus.has(url)) continue;
         const img = new Image();

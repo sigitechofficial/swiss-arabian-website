@@ -82,6 +82,11 @@ export type SubscriptionQueueView = {
   items: SubscriptionQueueItem[];
   /** Queue positions up to and including this month are charged, paid or skipped and cannot change. */
   lockedThroughCycle: number;
+  /** The agreement year the list is for (year 2 = months 13 to 24). */
+  planYear?: { number: number; firstCycle: number; lastCycle: number };
+  /** Items at the start of the list that are boxes already sent; 0 from year 2 on, when the list
+   * holds only the picks still to come. */
+  lockedItems?: number;
 };
 
 export type ProvisionalPreview = StoreSchema<"StorefrontSubscriptionProvisionalPreviewDto">;

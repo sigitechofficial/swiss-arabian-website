@@ -29,6 +29,8 @@ type Props = {
    * closes this month unpaid (no box), so only the next month is charged.
    */
   paused?: boolean;
+  /** The subscription is cancelled: the unpaid month is neither charged nor sent. */
+  cancelled?: boolean;
 };
 
 /**
@@ -36,7 +38,7 @@ type Props = {
  * controls the backend allows (`actions`): authenticate with the bank, retry,
  * or change the card (in the billing panel).
  */
-export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDate, onRetry, onRefresh, onAuthenticate, monthLabel = null, amountLabel = null, paused = false }: Props) {
+export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDate, onRetry, onRefresh, onAuthenticate, monthLabel = null, amountLabel = null, paused = false, cancelled = false }: Props) {
   const t = useShopCopy();
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -47,7 +49,7 @@ export function SubscriptionPaymentRecoverySection({ recovery, actions, formatDa
   const [retried, setRetried] = useState(false);
   const submitting = useRef(false);
   const retryVisible = actions.canRetryPayment;
-  const statusLines = recoveryStatusLines(recovery, t, formatDate, paused);
+  const statusLines = recoveryStatusLines(recovery, t, formatDate, paused, cancelled);
   const attention = recovery.status === "FAILED" || recovery.status === "ACTION_REQUIRED";
   const offerCardChange = actions.canReplacePaymentMethod && attention;
   const retryFailed = retried && (recovery.status === "FAILED" || recovery.status === "RETRY_SCHEDULED");

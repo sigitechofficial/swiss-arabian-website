@@ -19,8 +19,13 @@ import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 /** Shop-this-bundle switches from a corner card to a fixed bottom sheet. */
 const MOBILE_SHEET_BREAKPOINT = "(max-width: 1023px)";
 
+/**
+ * Phones: the photo's own shape (535 × 690, so 129vw tall) up to 68% of the screen. The height is
+ * set, not an aspect ratio with a max height: that shrank the banner's width with it, leaving half
+ * the row empty (Azure dev, 2026-12-24); the photo covers the full width and crops instead.
+ */
 const bundleSection =
-  "group/campaign relative grid min-h-[clamp(440px,46vw,620px)] place-items-center overflow-hidden max-[1023px]:block max-[1023px]:min-h-0 max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:pointer-events-none max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:invisible max-[767px]:aspect-[535/690] max-[767px]:max-h-[min(68vh,620px)] min-[768px]:max-[1023px]:aspect-[16/10] min-[1024px]:place-items-end min-[1024px]:bg-[#e6c9a8]";
+  "group/campaign relative grid min-h-[clamp(440px,46vw,620px)] place-items-center overflow-hidden max-[1023px]:block max-[1023px]:min-h-0 max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:pointer-events-none max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:invisible max-[767px]:h-[min(129vw,68vh,620px)] max-[767px]:w-full min-[768px]:max-[1023px]:aspect-[16/10] min-[1024px]:place-items-end min-[1024px]:bg-[#e6c9a8]";
 
 const bundlePicture = "absolute inset-0 m-0 block size-full";
 
@@ -74,8 +79,10 @@ const shopConc =
   "mt-[0.2rem] block truncate text-caption tracking-[0.09em] text-white/60 uppercase max-[1023px]:text-[rgba(36,31,27,0.55)]";
 
 // Under the name (C41): beside it, the price left the name 119 px on laptops and tablets.
+// On the dark glass card (desktop), the struck price and the percentage get light colours: their
+// own colours are for a light background (the phone sheet keeps them) and were barely readable.
 const shopPrice =
-  "mt-[0.3rem] block text-body-sm font-semibold text-[var(--beige,#e8d8bb)] max-[1023px]:text-copper";
+  "mt-[0.3rem] block text-body-sm font-semibold text-[var(--beige,#e8d8bb)] max-[1023px]:text-copper min-[1024px]:[&_s]:text-white/65 min-[1024px]:[&_s~span]:text-[#f0c4ad]";
 
 const shopCta = `${pillSolid} mx-[1.85rem] mt-4 mb-[1.4rem] box-border flex w-[calc(100%-3.7rem)]`;
 

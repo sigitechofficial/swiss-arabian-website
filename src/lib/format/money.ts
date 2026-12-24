@@ -41,7 +41,28 @@ export type MoneyFormatOptions = {
    * with a fraction always shows all of the currency's decimals ("KWD 10.120").
    */
   trimWholeAmounts?: boolean;
+  /**
+   * The digits: `"latn"` (default), 0-9 with "." and ",", the site's style in every language (the
+   * Gulf's online shops write Arabic prices this way too); `"arab"`, Eastern Arabic digits ٠-٩ with
+   * the Arabic decimal mark "٫" (U+066B) and thousands mark "٬" (U+066C), never "." or ",", for a
+   * market or campaign that asks for them. The currency sign or code and its place do not change.
+   */
+  numerals?: MoneyNumerals;
 };
+
+/** Digits an amount is written with (see `MoneyFormatOptions.numerals`). */
+export type MoneyNumerals = "latn" | "arab";
+
+const EASTERN_ARABIC_DIGITS = "\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669";
+
+/** A Latin-digit number ("1,250.500") in the digits asked for: "١٬٢٥٠٫٥٠٠" for `"arab"`. */
+function inNumerals(number: string, numerals: MoneyNumerals | undefined): string {
+  if (numerals !== "arab") return number;
+  return number
+    .replace(/[0-9]/g, (digit) => EASTERN_ARABIC_DIGITS[Number(digit)])
+    .replace(/\./g, "\u066B")
+    .replace(/,/g, "\u066C");
+}
 
 /** Minor units shown when the currency code cannot be read. */
 const FALLBACK_DIGITS = 2;
@@ -317,15 +338,16 @@ export function formatMoney(
   if (!r) return "";
   if (options.display === "localized" && r.valid) {
     const sign = CURRENCY_SIGNS[r.code];
-    if (sign) return withSign(sign, localizedNumber(r, options.locale));
+    if (sign) return withSign(sign, inNumerals(localizedNumber(r, options.locale), options.numerals));
     return new Intl.NumberFormat(intlLocale(options.locale), {
       style: "currency",
       currency: r.code,
+      numberingSystem: options.numerals ?? "latn",
       minimumFractionDigits: r.minimumDigits,
       maximumFractionDigits: r.digits,
     }).format(r.value);
   }
-  return codeFirst(r.code, plainNumber(r));
+  return codeFirst(r.code, inNumerals(plainNumber(r), options.numerals));
 }
 
 /**
@@ -349,11 +371,12 @@ export function formatMoneyParts(
   const sign = r.valid ? CURRENCY_SIGNS[r.code] : undefined;
   if (sign) {
     const number = options.display === "localized" ? localizedNumber(r, options.locale) : plainNumber(r);
-    return { currency: sign.sign, amount: `${sign.gap}${number}` };
+    return { currency: sign.sign, amount: `${sign.gap}${inNumerals(number, options.numerals)}` };
   }
   if (options.display === "localized" && r.valid) {
     const tag = intlLocale(options.locale);
     const number = new Intl.NumberFormat(tag, {
+      numberingSystem: options.numerals ?? "latn",
       minimumFractionDigits: r.minimumDigits,
       maximumFractionDigits: r.digits,
     }).format(r.value);
@@ -363,7 +386,7 @@ export function formatMoneyParts(
         .find((part) => part.type === "currency")?.value ?? r.code;
     return { currency: sign, amount: number };
   }
-  return { currency: r.code, amount: plainNumber(r) };
+  return { currency: r.code, amount: inNumerals(plainNumber(r), options.numerals) };
 }
 
 /**

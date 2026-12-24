@@ -9050,7 +9050,7 @@ export interface components {
             /** Format: date-time */
             createdAt: string;
             /** @enum {string} */
-            event: "ORDER_REFUND" | "ORDER_PAYMENT" | "ORDER_CANCELLATION" | "ADJUSTMENT" | "EXPIRATION";
+            event: "ORDER_REFUND" | "ORDER_PAYMENT" | "ORDER_CANCELLATION" | "ADJUSTMENT" | "EXPIRATION" | "OPENING_BALANCE";
             id: string;
             orderNumber: string | null;
         };

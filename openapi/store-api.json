@@ -10694,7 +10694,8 @@
               "ORDER_PAYMENT",
               "ORDER_CANCELLATION",
               "ADJUSTMENT",
-              "EXPIRATION"
+              "EXPIRATION",
+              "OPENING_BALANCE"
             ],
             "type": "string"
           },
