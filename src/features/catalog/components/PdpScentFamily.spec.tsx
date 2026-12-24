@@ -1,16 +1,20 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const fetchProducts = vi.hoisted(() => vi.fn());
+const fetchCollectionProducts = vi.hoisted(() => vi.fn());
 const fetchScentGroup = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("../api/catalog.service", () => ({
   fetchProducts,
+  fetchCollectionProducts,
   fetchScentGroup,
   catalogKeys: { scentGroup: (id: string, zone: string) => ["scent-group", id, zone] },
 }));
+
+vi.mock("./ShopperPrice", () => ({ ShopperPrice: () => <span>AED 100</span> }));
 
 import type { CatalogProduct } from "../constants/catalogProducts";
 import { PdpScentFamily } from "./PdpScentFamily";
@@ -31,6 +35,7 @@ function wrap(children: ReactNode) {
 
 beforeEach(() => {
   fetchProducts.mockReset();
+  fetchCollectionProducts.mockReset();
   fetchScentGroup.mockReset();
   fetchScentGroup.mockResolvedValue([]);
 });
@@ -163,5 +168,98 @@ describe("PdpScentFamily", () => {
     expect(screen.getByText("Ocean Oud")).toBeInTheDocument();
     expect(screen.queryByText("Shaghaf Oud Marine")).toBeNull();
     expect(screen.getByRole("link", { name: /Ocean Oud/ })).not.toHaveAttribute("aria-current");
+  });
+
+  const scents = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({ id: `s${i}`, slug: `scent-${i}`, title: `Scent ${i}`, imageUrl: "/s.jpg" }));
+
+  it("lists every scent of the product's collection, not its scent type", async () => {
+    fetchCollectionProducts.mockResolvedValue({ products: scents(23), pagination: { total: 23 } });
+    render(wrap(<PdpScentFamily current={current} collectionSlug="shaghaf" familyCode="woody" zoneCode="UAE" />));
+    await screen.findByRole("list");
+    expect(screen.getAllByRole("listitem")).toHaveLength(23);
+    expect(fetchCollectionProducts.mock.calls[0][0]).toBe("shaghaf");
+    expect(fetchProducts).not.toHaveBeenCalled();
+    expect(screen.queryByRole("link", { name: "See all" })).toBeNull();
+  });
+
+  it("ends with See all when the collection has more than one request brings", async () => {
+    fetchCollectionProducts.mockResolvedValue({ products: scents(48), pagination: { total: 60 } });
+    render(wrap(<PdpScentFamily current={current} collectionSlug="big" familyCode={null} zoneCode="UAE" />));
+    expect((await screen.findByRole("link", { name: "See all" })).getAttribute("href")).toContain("/collections/big");
+  });
+
+  it("without a collection shows 12 of the scent type and See all", async () => {
+    fetchProducts.mockResolvedValue({ products: scents(18), pagination: { total: 40 } });
+    render(wrap(<PdpScentFamily current={current} familyCode="woody" zoneCode="UAE" />));
+    expect((await screen.findByRole("link", { name: "See all" })).getAttribute("href")).toContain(
+      "/products?fragranceFamily=woody",
+    );
+    expect(screen.getAllByRole("listitem")).toHaveLength(12);
+  });
+
+  it("a mouse on a tile opens its preview; leaving the row or Escape closes it; touch never opens it", async () => {
+    fetchProducts.mockResolvedValue({ products: scents(2), pagination: { total: 2 } });
+    render(wrap(<PdpScentFamily current={current} familyCode="woody" zoneCode="UAE" />));
+    const tile = await screen.findByRole("link", { name: "Scent 1" });
+    const over = (pointerType: string) => {
+      const event = new MouseEvent("pointerover", { bubbles: true });
+      Object.defineProperty(event, "pointerType", { value: pointerType });
+      fireEvent(tile, event);
+    };
+    over("touch");
+    expect(screen.queryByTestId("scent-preview")).toBeNull();
+    over("mouse");
+    const preview = screen.getByTestId("scent-preview");
+    expect(preview).toHaveTextContent("Scent 1");
+    expect(preview).toHaveTextContent("AED 100");
+    expect(preview).toHaveAttribute("href", expect.stringContaining("/products/scent-1"));
+    fireEvent.keyDown(tile, { key: "Escape" });
+    expect(screen.queryByTestId("scent-preview")).toBeNull();
+    fireEvent.pointerOut(tile);
+    over("mouse");
+    fireEvent.pointerOut(tile, { relatedTarget: document.body });
+    expect(screen.queryByTestId("scent-preview")).toBeNull();
+  });
+
+  it("drops a tile whose photo does not load", async () => {
+    fetchProducts.mockResolvedValue({ products: scents(3), pagination: { total: 3 } });
+    render(wrap(<PdpScentFamily current={current} familyCode="woody" zoneCode="UAE" />));
+    const tile = await screen.findByRole("link", { name: "Scent 1" });
+    fireEvent.error(tile.querySelector("img")!);
+    expect(screen.queryByRole("link", { name: "Scent 1" })).toBeNull();
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
+  });
+
+  it("shows two rows ending in Show more, which brings in the rest; no button when all fit", async () => {
+    const real = window.getComputedStyle;
+    const spy = vi.spyOn(window, "getComputedStyle").mockImplementation((element, pseudo) => {
+      const style = real.call(window, element, pseudo);
+      return element.tagName === "UL"
+        ? new Proxy(style, {
+            get: (target, key) =>
+              key === "gridTemplateColumns" ? Array(7).fill("70px").join(" ") : Reflect.get(target, key, target),
+          })
+        : style;
+    });
+    try {
+      fetchCollectionProducts.mockResolvedValue({ products: scents(23), pagination: { total: 23 } });
+      const first = render(wrap(<PdpScentFamily current={current} collectionSlug="shaghaf" familyCode={null} zoneCode="UAE" />));
+      const more = await screen.findByRole("button", { name: "Show more" });
+      expect(screen.getAllByRole("link")).toHaveLength(13);
+      fireEvent.click(more);
+      expect(screen.getAllByRole("link")).toHaveLength(23);
+      expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+      expect(screen.getByRole("link", { name: "Scent 13" })).toHaveFocus();
+      first.unmount();
+
+      fetchCollectionProducts.mockResolvedValue({ products: scents(14), pagination: { total: 14 } });
+      render(wrap(<PdpScentFamily current={current} collectionSlug="harmony" familyCode={null} zoneCode="UAE" />));
+      await screen.findByRole("list");
+      expect(screen.getAllByRole("link")).toHaveLength(14);
+      expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
+    } finally {
+      spy.mockRestore();
+    }
   });
 });

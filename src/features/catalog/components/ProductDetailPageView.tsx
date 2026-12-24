@@ -188,6 +188,7 @@ export function ProductDetailPageView({
               orderCutoff={shippingPromise?.orderCutoff ?? null}
               zoneCode={zoneCode}
               cartLine={cartLine}
+              collectionSlug={apiProduct?.rangeCollection?.slug ?? null}
               familyCode={apiProduct?.fragranceFamilyCodes?.[0] ?? null}
               share={share}
             />

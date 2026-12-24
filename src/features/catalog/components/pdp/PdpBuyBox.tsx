@@ -54,6 +54,8 @@ type PdpBuyBoxProps = {
   cartLine: CartLine | undefined;
   /** The product's first family code from the backend (null: no "same family" picker). */
   familyCode: string | null;
+  /** The product's own collection: its other scents are listed under the buy row. */
+  collectionSlug?: string | null;
   /** Canonical product address and share image; no share row without it. */
   share?: { url: string; image?: string | null } | null;
 };
@@ -71,6 +73,7 @@ export function PdpBuyBox({
   zoneCode,
   cartLine,
   familyCode,
+  collectionSlug = null,
   share,
 }: PdpBuyBoxProps) {
   const t = useShopCopy();
@@ -202,7 +205,7 @@ export function PdpBuyBox({
       <EarnPreviewNote preview={earnPreview.preview} />
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
-      <PdpScentFamily current={product} familyCode={familyCode} zoneCode={zoneCode} />
+      <PdpScentFamily current={product} collectionSlug={collectionSlug} familyCode={familyCode} zoneCode={zoneCode} />
     </div>
   );
 }

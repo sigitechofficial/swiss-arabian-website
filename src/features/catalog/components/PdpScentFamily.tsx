@@ -1,11 +1,13 @@
 "use client";
 
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useQuery } from "@tanstack/react-query";
 import {
   catalogKeys,
+  fetchCollectionProducts,
   fetchProducts,
   fetchScentGroup,
 } from "../api/catalog.service";
@@ -13,34 +15,96 @@ import type { CatalogProduct } from "../constants/catalogProducts";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { tileGround } from "@/styles/productCard";
+import { ShopperPrice } from "./ShopperPrice";
+
+/** Every scent of a collection in one request; a larger one ends with "See all". */
+const COLLECTION_LIMIT = 48;
+/** A scent type is far wider than a collection: a few, then "See all". */
+const FAMILY_TILES = 12;
+/** The product and its own bottles are left out, so a few more are asked for. */
+const FAMILY_LIMIT = 18;
+const PREVIEW_WIDTH = 192;
+/** Rows shown before "Show more". */
+const ROWS = 2;
+
+type Preview = { id: string; left: number };
 
 /**
- * Other perfumes of the product's fragrance family (UAE-G201 decision): a suggestion, not a
- * choice of this product. The same fragrance in other bottles and sizes is the "Bottles and
- * sizes" row (PdpOtherBottles, UAE-G168), so this row leaves out the product and its own
- * bottles, marks nothing as selected, and says what the list is.
+ * Other scents of the product's own collection (Shaghaf, Harmony…), or of its scent type when it
+ * has none: small photos, two rows, then "Show more" (Swiss team, 2026-12-24: all scents, smaller, no names). With a
+ * mouse or the keyboard a tile opens a preview with its name, price and "View"; touch screens have
+ * no hover, so there each tile keeps its name.
+ * A suggestion, not a choice of this product: the same fragrance in other bottles and sizes is the
+ * "Bottles and sizes" row (PdpOtherBottles, UAE-G168), so this row leaves out the product and its
+ * own bottles and marks nothing as selected (UAE-G201).
  */
 export function PdpScentFamily({
   current,
+  collectionSlug = null,
   familyCode,
   zoneCode,
 }: {
   current: CatalogProduct;
+  /**
+   * The product's own collection (`rangeCollection`), never the one the shopper came from: "Best
+   * sellers" or a sale is not a family of scents.
+   */
+  collectionSlug?: string | null;
   /** A code the backend's fragranceFamily filter knows (the product's own, from the API). */
   familyCode: string | null;
   zoneCode: string;
 }) {
   const t = useShopCopy();
+  const previewId = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const [missingPhotos, setMissingPhotos] = useState<ReadonlySet<string>>(new Set());
+  const [preview, setPreview] = useState<Preview | null>(null);
+  // How many tiles fit in a row, as the browser laid them out (0: not known, so all are shown).
+  const [columns, setColumns] = useState(0);
+  const [expanded, setExpanded] = useState(false);
+  const list = useRef<HTMLUListElement | null>(null);
+  const attachList = useCallback((element: HTMLUListElement | null) => {
+    list.current = element;
+    if (!element) return undefined;
+    const measure = () => {
+      const tracks = getComputedStyle(element).gridTemplateColumns;
+      setColumns(tracks && tracks !== "none" ? tracks.split(" ").length : 0);
+    };
+    measure();
+    const watch = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    watch?.observe(element);
+    return () => {
+      watch?.disconnect();
+      list.current = null;
+    };
+  }, []);
+  // "Show more" goes away when pressed: the keyboard goes on from the first tile it brought in.
+  const firstNew = useRef<number | null>(null);
+  useEffect(() => {
+    if (!expanded || firstNew.current === null) return;
+    list.current?.querySelectorAll<HTMLElement>("li a")[firstNew.current]?.focus({ preventScroll: true });
+    firstNew.current = null;
+  }, [expanded]);
   const query = useQuery({
-    queryKey: ["pdp-scent-family", zoneCode, familyCode ?? ""],
-    queryFn: () =>
-      fetchProducts(zoneCode, {
+    queryKey: ["pdp-scent-family", zoneCode, collectionSlug ?? "", familyCode ?? ""],
+    queryFn: async () => {
+      if (collectionSlug) {
+        const result = await fetchCollectionProducts(collectionSlug, zoneCode, {
+          page: 1,
+          limit: COLLECTION_LIMIT,
+          onlySellable: true,
+        });
+        return { ...result, seeAll: result.pagination.total > result.products.length };
+      }
+      const result = await fetchProducts(zoneCode, {
         fragranceFamily: familyCode ?? undefined,
         page: 1,
-        limit: 8,
+        limit: FAMILY_LIMIT,
         onlySellable: true,
-      }),
-    enabled: Boolean(zoneCode && familyCode),
+      });
+      return { ...result, seeAll: false };
+    },
+    enabled: Boolean(zoneCode && (collectionSlug || familyCode)),
     retry: false,
   });
 
@@ -53,23 +117,28 @@ export function PdpScentFamily({
     staleTime: 60_000,
   });
 
-  // Only products of the same family: other products of a collection are not this
-  // product's scents (UAE-G183: gift sets and unrelated perfumes were listed). Other scents only:
-  // this one and its bottles and sizes are PdpOtherBottles (UAE-G201, UAE-G859: this looked like a
-  // picker of the current scent). A product with no photo is left out, never a blank tile.
+  // This scent and its bottles are not "more scents" (UAE-G859). A product with no photo (or one
+  // that does not load) is left out, never a blank tile.
   const seen = new Set<string>([
     current.id,
     ...(bottles.data ?? []).map((bottle) => bottle.id),
   ]);
-  const items = (query.data?.products ?? [])
+  const others = (query.data?.products ?? [])
     .map((product) => toCatalogProduct(product))
     .filter((product) => {
-      if (!product.slug || !product.imageUrl || seen.has(product.id))
+      if (!product.slug || !product.imageUrl || missingPhotos.has(product.id) || seen.has(product.id))
         return false;
       seen.add(product.id);
       return true;
-    })
-    .slice(0, 6);
+    });
+  const items = collectionSlug ? others : others.slice(0, FAMILY_TILES);
+  const seeAllHref = collectionSlug
+    ? query.data?.seeAll
+      ? `/collections/${collectionSlug}`
+      : null
+    : others.length > items.length && familyCode
+      ? `/products?fragranceFamily=${encodeURIComponent(familyCode)}`
+      : null;
 
   if (items.length < 1) return null;
   // Products that share a name (the EDP and the perfume oil of one scent) are told apart by
@@ -82,43 +151,137 @@ export function PdpScentFamily({
       .filter((key, index, keys) => keys.indexOf(key) !== index),
   );
 
+  const room = columns * ROWS;
+  const folded = !expanded && room > 0 && items.length > room;
+  // The last place of the second row is "Show more".
+  const shown = folded ? items.slice(0, room - 1) : items;
+  const open = preview ? shown.find((product) => product.id === preview.id) : undefined;
+
+  /**
+   * Above all the tiles, so it hides none of them; centred on this one, kept inside the row's own
+   * width. Measured, so it is right in either direction.
+   */
+  const show = (tile: HTMLElement, id: string) => {
+    const row = box.current?.getBoundingClientRect();
+    if (!row) return;
+    const at = tile.getBoundingClientRect();
+    const middle = at.left - row.left + at.width / 2 - PREVIEW_WIDTH / 2;
+    setPreview({ id, left: Math.max(0, Math.min(middle, row.width - PREVIEW_WIDTH)) });
+  };
+
   return (
     <section className="m-0 min-w-0" aria-labelledby="pdp-scents-heading">
-      <h2 className="mb-3 text-body font-semibold" id="pdp-scents-heading">
-        {t("pdp.sameFamily")}
-      </h2>
-      <ul className="m-0 flex w-full min-w-0 list-none flex-wrap items-start gap-3 p-0">
-        {items.map((product) => {
-          return (
-            <li className="w-[92px] shrink-0" key={product.id}>
-              {/* Pressed at once on tap (QA-35: no sign of life until the next page arrived); the
-                  top progress bar then runs until it does. */}
-              <LocaleLink
-                className="group grid min-w-0 gap-1.5 text-xs leading-snug text-inherit no-underline transition-opacity duration-150 [overflow-wrap:anywhere] active:opacity-60 motion-reduce:transition-none"
-                href={`/products/${product.slug}`}
-              >
-                <span
-                  className={`${tileGround} block aspect-square w-full overflow-hidden rounded-lg border border-[#241f1b]/12 bg-white group-active:border-copper`}
+      <div className="mb-3 flex items-baseline justify-between gap-3">
+        <h2 className="m-0 text-body font-semibold" id="pdp-scents-heading">
+          {t("pdp.sameFamily")}
+        </h2>
+        {seeAllHref ? (
+          <LocaleLink className="shrink-0 text-body-sm text-copper underline-offset-4 hover:underline" href={seeAllHref}>
+            {t("search.seeAll")}
+          </LocaleLink>
+        ) : null}
+      </div>
+      <div
+        className="relative min-w-0"
+        ref={box}
+        onPointerLeave={() => setPreview(null)}
+        onBlur={() => setPreview(null)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") setPreview(null);
+        }}
+      >
+        <ul
+          className="m-0 grid w-full min-w-0 list-none grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] items-start gap-2 p-0"
+          ref={attachList}
+        >
+          {shown.map((product) => {
+            const name = titleWords(product.title);
+            const format = sharedTitles.has(titleKey(product)) ? product.formatLabel : null;
+            return (
+              <li className="min-w-0" key={product.id}>
+                {/* Pressed at once on tap (QA-35: no sign of life until the next page arrived); the
+                    top progress bar then runs until it does. */}
+                <LocaleLink
+                  className="group/scent grid min-w-0 gap-1 text-caption leading-snug text-inherit no-underline transition-opacity duration-150 active:opacity-60 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper"
+                  href={`/products/${product.slug}`}
+                  aria-label={format ? `${name}, ${format}` : name}
+                  aria-describedby={open?.id === product.id ? previewId : undefined}
+                  onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") show(event.currentTarget, product.id);
+                  }}
+                  onFocus={(event) => {
+                    // A tap or click focuses the tile too: only the keyboard asks for the preview.
+                    if (event.currentTarget.matches(":focus-visible")) show(event.currentTarget, product.id);
+                  }}
                 >
-                  <MediaImage
-                    className="size-full object-contain"
-                    src={product.imageUrl!}
-                    alt=""
-                    width={240}
-                    height={240}
-                  />
-                </span>
-                <span>{titleWords(product.title)}</span>
-                {sharedTitles.has(titleKey(product)) && product.formatLabel ? (
-                  <span className="text-[var(--ink-2)]">
-                    {product.formatLabel}
+                  <span
+                    className={`${tileGround} block aspect-square w-full overflow-hidden rounded-lg border border-[var(--line)] bg-white group-hover/scent:border-copper group-active/scent:border-copper`}
+                  >
+                    <MediaImage
+                      className="size-full object-contain"
+                      src={product.imageUrl!}
+                      alt=""
+                      width={160}
+                      height={160}
+                      onError={() => setMissingPhotos((ids) => new Set(ids).add(product.id))}
+                    />
                   </span>
-                ) : null}
-              </LocaleLink>
+                  <span className="hidden max-[767px]:line-clamp-2 [@media(hover:none)]:line-clamp-2">{name}</span>
+                  {format ? (
+                    <span className="hidden text-[var(--ink-2)] max-[767px]:block [@media(hover:none)]:block">
+                      {format}
+                    </span>
+                  ) : null}
+                </LocaleLink>
+              </li>
+            );
+          })}
+          {folded ? (
+            <li className="min-w-0">
+              <button
+                type="button"
+                className="grid aspect-square w-full cursor-pointer place-items-center rounded-lg border border-[var(--line)] bg-white p-1 text-center text-caption leading-tight font-semibold text-copper hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper"
+                aria-expanded={false}
+                onPointerEnter={() => setPreview(null)}
+                onClick={() => {
+                  firstNew.current = shown.length;
+                  setExpanded(true);
+                }}
+              >
+                {t("seoText.showMore")}
+              </button>
             </li>
-          );
-        })}
-      </ul>
+          ) : null}
+        </ul>
+        {open && preview ? (
+          // The gap to the tiles is padding, so the mouse can cross it to "View".
+          <div className="absolute bottom-full z-20 pb-2" style={{ left: preview.left, width: PREVIEW_WIDTH }}>
+            {/* The tile itself is the link for the keyboard and screen readers. */}
+            <LocaleLink
+              className="grid gap-1.5 rounded-xl border border-[var(--line)] bg-white p-3 text-body-sm text-[var(--ink)] no-underline shadow-lg"
+              href={`/products/${open.slug}`}
+              id={previewId}
+              data-testid="scent-preview"
+              aria-hidden
+              tabIndex={-1}
+            >
+              <span className={`${tileGround} block h-28 w-full overflow-hidden rounded-lg bg-white`}>
+                <MediaImage className="size-full object-contain" src={open.imageUrl!} alt="" width={400} height={400} />
+              </span>
+              <span className="font-semibold leading-snug">{titleWords(open.title)}</span>
+              {open.formatLabel ? (
+                <span className="text-caption text-[var(--ink-2)]">
+                  <bdi dir="ltr">{open.formatLabel}</bdi>
+                </span>
+              ) : null}
+              <span>
+                <ShopperPrice product={open} />
+              </span>
+              <span className="font-semibold text-copper underline underline-offset-4">{t("promotions.companions.view")}</span>
+            </LocaleLink>
+          </div>
+        ) : null}
+      </div>
     </section>
   );
 }

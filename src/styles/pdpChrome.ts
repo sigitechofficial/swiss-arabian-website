@@ -204,7 +204,7 @@ export const notesLevel =
   "text-caption font-semibold tracking-[0.16em] text-copper uppercase";
 
 export const notesNames =
-  "font-[family-name:var(--font-display)] text-[clamp(1.125rem,1.7vw,1.5rem)] tracking-[-0.01em] text-[var(--ink,#241f1b)]";
+  "font-[family-name:var(--font-display)] text-body-lg tracking-[-0.01em] text-[var(--ink,#241f1b)]";
 
 export const specs =
   "m-0 p-0 [&_dt]:m-0 [&_dt]:text-caption [&_dt]:font-semibold [&_dt]:tracking-[0.14em] [&_dt]:text-copper [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink,#241f1b)]";
