@@ -66,6 +66,14 @@ describe("LandingReel: three at a time, the centre one large and playing", () =>
     expect(reels(container)[0]!.firstElementChild!.className).toContain("aspect-[9/16]");
   });
 
+  it("a single film stands in the middle of the row", () => {
+    const rest = slides.splice(1);
+    const { container } = render(<LandingReel />);
+    slides.push(...rest);
+    expect(reels(container)).toHaveLength(1);
+    expect(reels(container)[0]!.parentElement!.className).toContain("justify-center");
+  });
+
   it("lets a long old price go to the next line instead of out of the card", () => {
     render(<LandingReel />);
     const line = screen.getAllByTestId("price")[0]!.parentElement!;

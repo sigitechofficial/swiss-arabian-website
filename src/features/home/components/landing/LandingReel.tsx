@@ -417,7 +417,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
             </button>
           ) : null}
 
-          <div className={reelSlider} ref={sliderRef} aria-label={title}>
+          <div className={setSize === 1 ? `${reelSlider} justify-center` : reelSlider} ref={sliderRef} aria-label={title}>
             {loopSlides.map((slide, index) => {
               const isActive = active === index;
               // The outer copies only exist for the loop: screen readers and the Tab key see each slide once.
