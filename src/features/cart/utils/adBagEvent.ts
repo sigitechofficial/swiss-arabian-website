@@ -1,4 +1,4 @@
-import { metaAddToCart } from "@/lib/analytics/metaPixel";
+import { adAddToCart } from "@/lib/analytics/adEvents";
 import type { ApiCart } from "../types/cart";
 
 /** What was just put in the bag, by whichever id the caller added it with. */
@@ -10,7 +10,7 @@ export type BagAddition = {
 };
 
 /**
- * Meta Pixel "AddToCart", from the server's answer to the add: its SKU, price and currency. An item
+ * The ad pixels' "add to cart", from the server's answer to the add: its SKU, price and currency. An item
  * the bag does not hold afterwards is not reported. Never breaks the add.
  */
 export function reportBagAddition(cart: ApiCart | null | undefined, added: BagAddition[]): void {
@@ -26,7 +26,7 @@ export function reportBagAddition(cart: ApiCart | null | undefined, added: BagAd
       const unitPrice = Number(item.unitPriceEstimate ?? "");
       return [{ sku: item.sku, quantity: addition.quantity, unitPrice: unitPrice > 0 ? unitPrice : null }];
     });
-    if (items.length > 0) metaAddToCart(items, cart?.currency);
+    if (items.length > 0) adAddToCart(items, cart?.currency);
   } catch {
     // measurement only
   }

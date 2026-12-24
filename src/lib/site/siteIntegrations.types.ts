@@ -13,6 +13,10 @@ export type SiteIntegrations = {
   insiderTag: { accountId: string; scriptHost: string } | null;
   /** Meta Pixel on for the market (admin switchboard). Loads only after marketing consent. */
   metaPixel: { pixelId: string } | null;
+  /** TikTok Pixel on for the market. Loads only after marketing consent. */
+  tiktokPixel: { pixelId: string } | null;
+  /** Snap Pixel on for the market. Loads only after marketing consent. */
+  snapchatPixel: { pixelId: string } | null;
   /** Only providers the market's checkout offers now; the ids are optional. */
   paymentPromos: {
     /**
@@ -96,6 +100,8 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   analytics: null,
   insiderTag: null,
   metaPixel: null,
+  tiktokPixel: null,
+  snapchatPixel: null,
   paymentPromos: { tabby: null, tamara: null },
   paymentBadges: [],
   paymentBadgeNames: {},

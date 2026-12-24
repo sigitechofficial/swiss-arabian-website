@@ -51,10 +51,10 @@ const CATEGORY_STORAGE: Record<ConsentCategory, { local: string[]; session: stri
   // sa_anon_visitor: the tab's anonymous visitor id before any choice (tracker, §5.13 G4).
   analytics: { local: ["sa_visitor_id", "sa_session"], session: ["sa_session", "sa_anon_visitor"] },
   marketing: {
-    local: ["sa_insider_uuid", "sa_insider_user", "sa_meta_purchases"],
+    local: ["sa_insider_uuid", "sa_insider_user", "sa_ad_purchases", "sa_ad_clicks"],
     session: [],
-    // Meta Pixel's browser and ad-click ids.
-    cookies: ["_fbp", "_fbc"],
+    // The ad pixels' browser and ad-click ids (Meta, TikTok, Snap).
+    cookies: ["_fbp", "_fbc", "_ttp", "_tt_enable_cookie", "ttclid", "_scid", "_scid_r"],
   },
 };
 
@@ -293,13 +293,14 @@ export function subscribeConsentOpen(onOpen: () => void): () => void {
 /** What a website address loads, as the integrations switchboard says (ADR-005 phase E). */
 export type ConsentIntegrations = Pick<
   SiteIntegrations,
-  "analytics" | "insiderTag" | "metaPixel" | "onsiteMessages" | "firstPartyTracking"
+  "analytics" | "insiderTag" | "metaPixel" | "tiktokPixel" | "snapchatPixel" | "onsiteMessages" | "firstPartyTracking"
 >;
 
 /**
  * Which optional categories this address actually uses; the banner only offers those.
  * Analytics: our first-party tracker, or GA4 / GTM on for the address's market.
- * Marketing: Insider's website tag or the Meta Pixel on for the market, or personalised on-site messages.
+ * Marketing: Insider's website tag or an ad pixel (Meta, TikTok, Snap) on for the market, or
+ * personalised on-site messages.
  * All come from the admin switchboard per brand + market (no build settings).
  */
 export function consentCategoriesInUse(
@@ -314,6 +315,8 @@ export function consentCategoriesInUse(
     marketing =
       Boolean(integrations.insiderTag) ||
       Boolean(integrations.metaPixel) ||
+      Boolean(integrations.tiktokPixel) ||
+      Boolean(integrations.snapchatPixel) ||
       integrations.onsiteMessages === true;
   } catch {
     // a broken config means nothing optional runs

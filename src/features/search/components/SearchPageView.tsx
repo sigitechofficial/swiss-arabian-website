@@ -37,7 +37,7 @@ import { CatalogSortMenu } from "@/features/catalog/components/catalog/CatalogSo
 import { crumbs, crumbsList, searchProductGrid } from "@/styles/shopChrome";
 import { productsBand } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
-import { useMetaSearch } from "@/lib/analytics/useMetaEvents";
+import { useAdSearch } from "@/lib/analytics/useAdEvents";
 
 function searchHref(input: {
   q: string;
@@ -94,7 +94,7 @@ export function SearchPageView({
     searchRef.current = { query: trimmed, id: uuidv4() };
     trackSearchResultsViewed(searchRef.current.id, trimmed, total);
   }, [trimmed, hasQuery, tooShortQuery, isLoading, isError, total]);
-  useMetaSearch(hasQuery && !tooShortQuery && !isLoading && !isError ? trimmed : null);
+  useAdSearch(hasQuery && !tooShortQuery && !isLoading && !isError ? trimmed : null);
 
   // The page's number format with Latin digits, like prices across the site.
   const numbers = new Intl.NumberFormat(intlLocale(locale), { numberingSystem: "latn" });

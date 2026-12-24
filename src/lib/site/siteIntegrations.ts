@@ -37,6 +37,8 @@ const responseSchema = z.object({
     })
     .nullable(),
   metaPixel: z.object({ pixelId: id(/^\d{10,20}$/) }).nullable(),
+  tiktokPixel: z.object({ pixelId: id(/^[A-Z0-9]{15,30}$/) }).nullable(),
+  snapchatPixel: z.object({ pixelId: id(/^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$/) }).nullable(),
   paymentPromos: z.object({
     tabby: z
       .object({
@@ -111,6 +113,8 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
     analytics: pick(shape.analytics, data.analytics, null),
     insiderTag: pick(shape.insiderTag, data.insiderTag, null),
     metaPixel: pick(shape.metaPixel, data.metaPixel, null),
+    tiktokPixel: pick(shape.tiktokPixel, data.tiktokPixel, null),
+    snapchatPixel: pick(shape.snapchatPixel, data.snapchatPixel, null),
     paymentPromos: {
       tabby: pick(promoShape.tabby, promos.tabby, null),
       tamara: pick(promoShape.tamara, promos.tamara, null),
@@ -170,9 +174,9 @@ export async function loadSiteIntegrations(
   try {
     return await unstable_cache(
       () => fetchSiteIntegrations(host, market),
-      // "v5": the answer gained metaPixel ("v4": pageDesigns ("v3": paymentBadgeNames, UAE-G1230; "v2":
-      // paymentBadges); a kept answer without it is never read as the new shape.
-      ["site-integrations", "v5", host, market ?? ""],
+      // "v6": the answer gained tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns ("v3": paymentBadgeNames, UAE-G1230; "v2":
+      // paymentBadges)); a kept answer without it is never read as the new shape.
+      ["site-integrations", "v6", host, market ?? ""],
       {
         revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
         tags: [siteIntegrationsTag(host)],

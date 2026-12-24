@@ -9,7 +9,7 @@ import { storefrontContextQuery } from "@/lib/storefront/context";
 import type { ApiCart } from "../types/cart";
 import { assertBagUnlocked } from "../utils/bagLock";
 import { getStoredCartId } from "../utils/guestToken";
-import { reportBagAddition } from "../utils/metaBagEvent";
+import { reportBagAddition } from "../utils/adBagEvent";
 
 type CartParamOpts = {
   cartId?: string | null;

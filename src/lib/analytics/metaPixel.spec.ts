@@ -5,12 +5,10 @@ import {
   setConsent,
   setMarketConsentRequired,
 } from "@/lib/consent/consent";
-import { reportBagAddition } from "@/features/cart/utils/metaBagEvent";
+import { reportBagAddition } from "@/features/cart/utils/adBagEvent";
 import type { ApiCart } from "@/features/cart/types/cart";
 import {
   configureMetaPixel,
-  isPrivatePage,
-  metaAdMeasurement,
   META_PIXEL_SCRIPT_URL,
   metaAddToCart,
   metaPageView,
@@ -19,6 +17,7 @@ import {
   metaViewContent,
   resetMetaPixelForTests,
 } from "./metaPixel";
+import { isPrivatePage } from "./adPixel";
 
 const PIXEL = "544920484695641";
 const scripts = () => document.querySelectorAll(`script[src="${META_PIXEL_SCRIPT_URL}"]`);
@@ -102,6 +101,8 @@ describe("Meta Pixel: when it may run", () => {
       analytics: null,
       insiderTag: null,
       metaPixel: { pixelId: PIXEL },
+      tiktokPixel: null,
+      snapchatPixel: null,
       onsiteMessages: false,
       firstPartyTracking: false,
     };
@@ -171,32 +172,5 @@ describe("Meta Pixel: what is sent", () => {
     expect(metaSearch("+971 50 123 4567")).toBe(false);
     expect(metaSearch("oud rose")).toBe(true);
     expect(events()).toHaveLength(1);
-  });
-});
-
-describe("Meta Pixel: what goes with an order", () => {
-  it("is nothing without marketing consent or without a Pixel on the market", () => {
-    setConsent({ marketing: false });
-    configureMetaPixel("1234567890");
-    expect(metaAdMeasurement()).toBeUndefined();
-
-    setConsent({ marketing: true });
-    configureMetaPixel(null);
-    expect(metaAdMeasurement()).toBeUndefined();
-  });
-
-  it("is Meta's cookies and the page address without its query", () => {
-    setConsent({ marketing: true });
-    configureMetaPixel("1234567890");
-    document.cookie = "_fbp=fb.1.1596403881668.1116446470; path=/";
-    window.history.replaceState(null, "", "/en/checkout?step=pay");
-    expect(metaAdMeasurement()).toEqual({
-      marketingConsent: true,
-      fbp: "fb.1.1596403881668.1116446470",
-      fbc: undefined,
-      sourceUrl: `${window.location.origin}/en/checkout`,
-    });
-    document.cookie = "_fbp=; Max-Age=0; path=/";
-    window.history.replaceState(null, "", "/");
   });
 });
