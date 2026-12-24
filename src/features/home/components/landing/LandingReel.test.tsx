@@ -48,18 +48,22 @@ describe("LandingReel: three at a time, the centre one large and playing", () =>
     expect(play.mock.contexts[0]).toBe(active[0]!.querySelector("video"));
   });
 
-  it("the slider is exactly three reels wide from tablets up", () => {
+  it("the slider is exactly as wide as the reels it shows: three from tablets up, five from laptops up", () => {
     const { container } = render(<LandingReel />);
     const slider = reels(container)[0]!.parentElement!;
-    expect(slider.className).toContain("min-[750px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2)]");
+    expect(slider.className).toContain(
+      "min-[750px]:max-w-[calc(var(--reel-w)*var(--reel-shown)+var(--reel-gap)*(var(--reel-shown)-1))]",
+    );
+    expect(slider.parentElement!.className).toContain(" [--reel-shown:3]");
+    expect(slider.parentElement!.className).toContain("min-[1200px]:[--reel-shown:5]");
   });
 
-  it("has the design's size from tablets up: 306px beside, as tall as the screen allows, at most 9:16", () => {
+  it("the centre film is sized by the visible screen, between a smallest and a largest height, always 9:16", () => {
     const { container } = render(<LandingReel />);
-    const slider = reels(container)[0]!.parentElement!;
-    expect(slider.parentElement!.className).toContain("min-[750px]:[--reel-w:min(306px,");
-    expect(slider.parentElement!.className).toContain("min(calc((100svh-8.45rem)/1.28),calc(var(--reel-w)*16/9))");
-    expect(reels(container)[0]!.firstElementChild!.className).toContain("min-[750px]:h-[var(--reel-h)]");
+    const wrap = reels(container)[0]!.parentElement!.parentElement!;
+    expect(wrap.className).toContain(" [--reel-film:clamp(340px,100svh-11.5rem,560px)]");
+    expect(wrap.className).toContain("min-[750px]:[--reel-film:clamp(320px,100svh-16.75rem,700px)]");
+    expect(reels(container)[0]!.firstElementChild!.className).toContain("aspect-[9/16]");
   });
 
   it("lets a long old price go to the next line instead of out of the card", () => {
@@ -127,6 +131,13 @@ describe("LandingReel: films are only for shoppers who reach the row", () => {
     pause.mockClear();
     await onScreen(false);
     expect(pause.mock.contexts).toEqual([centre(container)]);
+  });
+
+  it("asks for each film once: the centre one and its two neighbours, not their copies in the loop", async () => {
+    const { container } = render(<LandingReel />);
+    await near(true);
+    const ready = films(container).filter((film) => film.preload === "metadata");
+    expect(ready.map((film) => film.getAttribute("src")?.slice(-5))).toEqual(["B.mp4", "C.mp4", "D.mp4"]);
   });
 
   it("does not start a film again that the shopper paused", async () => {

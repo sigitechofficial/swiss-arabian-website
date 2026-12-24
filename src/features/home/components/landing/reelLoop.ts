@@ -40,7 +40,7 @@ export function recentreIndex(index: number, setSize: number): number {
  *
  * With a loop, quick presses add up while the strip is still moving, but at most
  * one lap of slides from the card it last settled on (`settled`), and never onto
- * the first or last drawn card: the target always has a card on each side, so it
+ * the first or last drawn cards: the target always has its cards on each side, so it
  * can be centred. Before, presses faster than the strip moved raced it to the end
  * of the outer copy, where the cards ran off-centre and out of view, because the
  * move back to the resting copy only happens once scrolling stops.
@@ -48,17 +48,23 @@ export function recentreIndex(index: number, setSize: number): number {
 export function reelStepTarget(from: number, direction: -1 | 1, setSize: number, settled: number = from): number {
   const last = setSize * reelCopies(setSize) - 1;
   if (reelCopies(setSize) === 1) return Math.min(last, Math.max(0, from + direction));
-  const lowest = Math.max(1, settled - (setSize - 1));
-  const highest = Math.min(last - 1, settled + (setSize - 1));
+  // Five reels show from five slides on: two cards on each side of the target, else one.
+  const room = setSize >= 5 ? 2 : 1;
+  const lowest = Math.max(room, settled - (setSize - 1));
+  const highest = Math.min(last - room, settled + (setSize - 1));
   return Math.min(highest, Math.max(lowest, from + direction));
 }
 
 /**
- * True for the centred slide and the two beside it, in every copy: their films are the ones made
- * ready, so the loop's move between copies never shows one that is not.
+ * True for the films to have ready: the centred card's and those of the `beside` cards that show on
+ * each side of it. Other copies of the same slides are left alone: asking for one film three times
+ * over used up the browser's connections to the media host (six), and the film beside waited up to 16
+ * seconds. Only a card outside the resting copy has its twin there ready too, for the move back to it:
+ * with two cards on each side the centred one's only, so there are never more than six.
  */
-export function isBesideOrAt(index: number, centred: number, setSize: number): boolean {
-  if (setSize <= 3) return true;
-  const apart = (((index - centred) % setSize) + setSize) % setSize;
-  return apart <= 1 || apart === setSize - 1;
+export function isFilmReady(index: number, centred: number, setSize: number, beside = 1): boolean {
+  if (Math.abs(index - centred) <= beside) return true;
+  if (setSize <= 1 || !isRestingCopy(index, setSize)) return false;
+  const twins = beside > 1 ? [centred] : [centred - 1, centred, centred + 1];
+  return twins.some((card) => !isRestingCopy(card, setSize) && recentreIndex(card, setSize) === index);
 }

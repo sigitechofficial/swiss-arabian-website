@@ -12,8 +12,9 @@ import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { homeSectionSpace, homeTone } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
-import { isBesideOrAt, isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
+import { isFilmReady, isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
 import { centredScrollLeft } from "@/lib/layout/stripScroll";
 import { SizedImage } from "@/components/ui/SizedImage";
 import { tileGround } from "@/styles/productCard";
@@ -47,35 +48,37 @@ const reelSection =
   `overflow-hidden ${homeTone} ${homeSectionSpace}`;
 
 const reelHeading =
-  "m-0 font-display text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.12] font-medium tracking-[0.005em] text-[var(--ink,#241f1b)]";
-
-const reelMark = "mx-auto -mt-1 mb-1 block w-fit max-w-full min-[750px]:mb-2";
-
-const reelMarkSvg = "ms-auto block w-40 max-w-[70%] overflow-visible min-[750px]:w-[220px]";
-
-const reelMarkPath =
-  "fill-none stroke-[var(--gold,#b98a4b)] [stroke-width:3] [stroke-linecap:round] [stroke-miterlimit:10] [stroke-dasharray:1000] [stroke-dashoffset:1000] animate-[csDrawLine_1s_ease_0.3s_forwards] min-[750px]:[stroke-width:4] motion-reduce:animate-none";
+  "m-0 mb-3 font-display text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.12] font-medium tracking-[0.005em] text-[var(--ink,#241f1b)]";
 
 /**
- * The design's stage: three reels on one line, the centre one 1.28x the other two. `--reel-w` is a
+ * The design's stage: three reels on one line, the centre one 1.28x the others; five from 1200px when
+ * there are that many (owner, 2026-12-24: the row used a third of a laptop's width). `--reel-w` is a
  * side reel's width and `--reel-gap` leaves room for the centre one to grow into. From 750px the
- * slider is exactly three reels wide, so the others only come in with the arrows or a swipe; on
+ * slider is exactly as wide as the reels it shows, so the others only come in with the arrows or a swipe; on
  * phones the centre reel takes most of the width and its two neighbours show at the edges.
  *
- * From 750px the sizes are the design's (owner, 2026-12-16): side reels up to 306px wide, the centre
- * one 392px, as tall as the screen leaves under the title (8.45rem) and never taller than 9:16. On a
- * short screen the film's top and bottom are trimmed, as in the design, instead of the reel shrinking.
- * On phones a reel is the whole 9:16 film, and never too narrow to read its product card.
+ * The centre film is as tall as the visible screen leaves (owner, 2026-12-24): `--reel-film` is the
+ * screen (`svh`: a phone's browser bars counted as showing) less the header as it stays while
+ * scrolling, the title and the product card, so title, film and card are seen at once. Never under
+ * 340px (320px from 750px), to stay readable on a short screen, and never over 560px (700px), so a
+ * very tall screen does not stretch it. The whole 9:16 film always shows: its height sets its width,
+ * and a narrow screen (56% of the row beside, all the reels shown from 750px) can only make it smaller.
  */
 const reelWrap =
-  "relative mx-auto [--reel-gap:calc(var(--reel-w)*0.14+10px)] [--reel-w:max(min(56%,190px),min(56%,calc((100svh-var(--site-header-h,6rem)-9rem)*0.5625/1.28)))] min-[750px]:[--reel-gap:calc(var(--reel-w)*0.14+18px)] min-[750px]:[--reel-h:max(17rem,min(calc((100svh-8.45rem)/1.28),calc(var(--reel-w)*16/9)))] min-[750px]:[--reel-w:min(306px,calc((100vw-6.5rem)/3.28))] min-[1000px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2+10rem)]";
+  "relative mx-auto [--reel-film:clamp(340px,100svh-11.5rem,560px)] [--reel-gap:calc(var(--reel-w)*0.14+10px)] [--reel-w:min(56%,calc(var(--reel-film)*0.5625/1.28))] min-[750px]:[--reel-film:clamp(320px,100svh-16.75rem,700px)] min-[750px]:[--reel-gap:calc(var(--reel-w)*0.14+18px)] min-[750px]:[--reel-w:min(calc(var(--reel-film)*0.5625/1.28),calc((100vw-6.5rem)/3.28))] [--reel-shown:3] min-[1000px]:max-w-[calc(var(--reel-w)*var(--reel-shown)+var(--reel-gap)*(var(--reel-shown)-1)+10rem)]";
+
+/** Five reels: the row is as wide as the screen, not the page's column, less the arrows and edges. */
+const reelWrapFive =
+  "min-[1200px]:[--reel-shown:5] min-[1200px]:[--reel-w:min(calc(var(--reel-film)*0.5625/1.28),calc((100vw-17rem)/5.56))]";
+/** The screens `reelWrapFive` is for. */
+const FIVE_REELS = "(min-width: 1200px)";
 
 const reelArrow =
   "absolute top-[55%] z-[5] flex size-12 -translate-y-1/2 max-[749px]:hidden cursor-pointer items-center justify-center rounded-full border border-white/55 bg-white p-0 text-[#202124] shadow-[0_12px_30px_rgba(0,0,0,0.12)] min-[750px]:size-[54px] [&_svg]:block [&_svg]:size-[48%] rtl:[&_svg]:-scale-x-100";
 
 // The space above is what the centre reel grows into: 0.28 of a side reel's height.
 const reelSlider =
-  "group/reel mx-auto flex w-full touch-pan-x items-start gap-[var(--reel-gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 pt-[calc(var(--reel-w)*0.5+4px)] pb-2 [scrollbar-width:none] min-[750px]:pt-[calc(var(--reel-h)*0.28+4px)] snap-x snap-mandatory scroll-smooth min-[750px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2)] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
+  "group/reel mx-auto flex w-full touch-pan-x items-start gap-[var(--reel-gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 pt-[calc(var(--reel-w)*0.5+4px)] pb-2 [scrollbar-width:none] snap-x snap-mandatory scroll-smooth min-[750px]:max-w-[calc(var(--reel-w)*var(--reel-shown)+var(--reel-gap)*(var(--reel-shown)-1))] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
 
 const reelCard =
   "group/card relative w-[var(--reel-w)] shrink-0 snap-center overflow-visible data-[active=true]:z-[1]";
@@ -83,7 +86,7 @@ const reelCard =
 // 20px corners on all three: the centre one's 15.6px grow with it.
 // `data-jump`: the loop's unseen swap to the same slide in the middle copy, so nothing grows twice.
 const reelMedia =
-  "relative aspect-[9/16] w-full origin-bottom scale-100 min-[750px]:aspect-auto min-[750px]:h-[var(--reel-h)] overflow-hidden rounded-2xl bg-[#f5f2ec] transition-[scale,border-radius] duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-[1.28] group-data-[jump]/reel:transition-none min-[750px]:rounded-[20px] min-[750px]:group-data-[active=true]/card:rounded-[15.6px] motion-reduce:transition-none";
+  "relative aspect-[9/16] w-full origin-bottom scale-100 overflow-hidden rounded-2xl bg-[#f5f2ec] transition-[scale,border-radius] duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-[1.28] group-data-[jump]/reel:transition-none min-[750px]:rounded-[20px] min-[750px]:group-data-[active=true]/card:rounded-[15.6px] motion-reduce:transition-none";
 
 const reelVideo = "block size-full object-cover";
 
@@ -123,6 +126,10 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
   const cardRefs = useRef<Array<HTMLElement | null>>([]);
   const videoRefs = useRef<Array<HTMLVideoElement | null>>([]);
   const setSize = slides.length;
+  const canShowFive = setSize >= 5;
+  const wideScreen = useMediaQuery(FIVE_REELS);
+  /** How many reels show on each side of the centre one. */
+  const beside = canShowFive && wideScreen ? 2 : 1;
   const looping = reelCopies(setSize) > 1;
   const loopSlides = looping ? [...slides, ...slides, ...slides] : slides;
   const startIndex = reelStartIndex(setSize);
@@ -133,6 +140,8 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
   const targetRef = useRef<number | null>(null);
   /** The card whose video was last started, so a settle on the same card does not restart it. */
   const playingRef = useRef<number | null>(null);
+  /** The films last made ready, to let go of those that no longer are. */
+  const readyFilmsRef = useRef<ReadonlySet<number>>(new Set());
   /** The row is on screen: only then does a film play. */
   const onScreenRef = useRef(false);
   /** The shopper paused the centre film: coming back to the row does not start it again. */
@@ -323,6 +332,17 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     };
   }, [settle, trackCount]);
 
+  // A film the shopper has moved away from is let go: the browser keeps its connection open otherwise,
+  // and with a few of them held (six per host) the next film waits many seconds to start.
+  useEffect(() => {
+    if (!loadFilms) return;
+    const ready = new Set(
+      videoRefs.current.flatMap((_, index) => (isFilmReady(index, active, setSize, beside) ? [index] : [])),
+    );
+    for (const index of readyFilmsRef.current) if (!ready.has(index)) videoRefs.current[index]?.load();
+    readyFilmsRef.current = ready;
+  }, [active, beside, loadFilms, setSize]);
+
   // The reel nearest the centre grows while the strip is still moving, as it arrives.
   useEffect(() => {
     const slider = sliderRef.current;
@@ -386,16 +406,9 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     <section id="scent-reel" className={reelSection} aria-label={title}>
       <div className={`${pageContainer} text-center`}>
         <p className={reelHeading}>{contentOr(heading, title)}</p>
-        <div className={reelMark} aria-hidden="true">
-          <svg className={reelMarkSvg} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 445 190.1" fill="none">
-            <path
-              className={reelMarkPath}
-              d="M60.8,92.3c0,0,160-21.3,323.2-3.6c0.3,0,0.3,0.5,0,0.5c-34-0.3-240.7-1.2-286.2,12.4c-0.5,0.1-0.3,0.8,0.2,0.8 c21.6-1.8,142.1-11,190.6,5.9"
-            />
-          </svg>
-        </div>
-
-        <div className={reelWrap}>
+      </div>
+      <div className="px-[var(--chrome-edge,1rem)]">
+        <div className={canShowFive ? `${reelWrap} ${reelWrapFive}` : reelWrap}>
           {slides.length > 1 ? (
             <button className={`${reelArrow} start-2 min-[1000px]:start-0`} type="button" onClick={() => step(-1)} aria-label={t("landing.reel.previous")}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -451,7 +464,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                       muted
                       loop
                       playsInline
-                      preload={loadFilms && isBesideOrAt(index, active, setSize) ? "metadata" : "none"}
+                      preload={loadFilms && isFilmReady(index, active, setSize, beside) ? "metadata" : "none"}
                       poster={imageUrl ?? undefined}
                       src={videoUrl}
                       onLoadedMetadata={showOpeningFrame}

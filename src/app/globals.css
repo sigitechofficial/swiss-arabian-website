@@ -554,9 +554,6 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
   from { background-position: 100% 0; }
   to { background-position: -150% 0; }
 }
-@keyframes csDrawLine {
-  to { stroke-dashoffset: 0; }
-}
 
 @layer base {
   html,

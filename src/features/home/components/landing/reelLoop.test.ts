@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isBesideOrAt, isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
+import { isFilmReady, isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
 
 describe("reel loop maths (UAE C79)", () => {
   it("draws three copies only when there is something to loop", () => {
@@ -33,14 +33,14 @@ describe("reel loop maths (UAE C79)", () => {
     expect(target).toBe(21);
     for (let i = 0; i < 30; i += 1) target = reelStepTarget(target, -1, 9, 13);
     expect(target).toBe(5);
-    // From the edges of the resting copy, the target still keeps a card on each side.
+    // From the edges of the resting copy, the target still keeps two cards on each side.
     for (let settled = 9; settled <= 17; settled += 1) {
       let t = settled;
       for (let i = 0; i < 30; i += 1) t = reelStepTarget(t, 1, 9, settled);
-      expect(t).toBeLessThanOrEqual(25);
+      expect(t).toBeLessThanOrEqual(24);
       t = settled;
       for (let i = 0; i < 30; i += 1) t = reelStepTarget(t, -1, 9, settled);
-      expect(t).toBeGreaterThanOrEqual(1);
+      expect(t).toBeGreaterThanOrEqual(2);
     }
     // Two slides loop too: the target never reaches card 0 or card 5.
     expect(reelStepTarget(2, -1, 2, 2)).toBe(1);
@@ -64,9 +64,23 @@ describe("reel loop maths (UAE C79)", () => {
     expect(recentreIndex(0, 1)).toBe(0);
   });
 
-  it("makes ready the centred film and the two beside it, in every copy", () => {
-    const ready = Array.from({ length: 15 }, (_, i) => i).filter((i) => isBesideOrAt(i, 5, 5));
-    expect(ready).toEqual([0, 1, 4, 5, 6, 9, 10, 11, 14]);
-    expect(isBesideOrAt(2, 0, 3)).toBe(true);
+  it("makes ready the centred film and the two beside it, each once", () => {
+    const ready = (centred: number, setSize: number, beside = 1) =>
+      Array.from({ length: setSize * reelCopies(setSize) }, (_, i) => i).filter((i) =>
+        isFilmReady(i, centred, setSize, beside),
+      );
+    expect(ready(13, 9)).toEqual([12, 13, 14]);
+    // At the resting copy's edge, the twin of the outer card is ready for the move back.
+    expect(ready(17, 9)).toEqual([9, 16, 17, 18]);
+    expect(ready(18, 9)).toEqual([9, 10, 17, 18, 19]);
+    expect(ready(0, 1)).toEqual([0]);
+    // Five reels: two on each side.
+    expect(ready(13, 9, 2)).toEqual([11, 12, 13, 14, 15]);
+    expect(ready(18, 9, 2)).toEqual([9, 16, 17, 18, 19, 20]);
+    // Never more films at once than a browser's six connections to one host.
+    for (let centred = 1; centred < 26; centred += 1) {
+      expect(ready(centred, 9).length).toBeLessThanOrEqual(6);
+      expect(ready(centred, 9, 2).length).toBeLessThanOrEqual(6);
+    }
   });
 });
