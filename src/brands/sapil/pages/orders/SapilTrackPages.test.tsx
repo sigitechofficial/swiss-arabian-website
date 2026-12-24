@@ -29,7 +29,8 @@ function summary(overrides: Partial<OrderTrackingSummary> = {}): OrderTrackingSu
     orderNumber: "SP-1",
     displayNumber: null,
     paymentStatus: "PENDING",
-    customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW" },
+    stopRequest: { canAsk: false, askedAt: null },
+    customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW", note: null },
     createdAt: "2026-11-13T07:50:00Z",
     currency: "AED",
     total: "114",
@@ -136,7 +137,7 @@ describe("Sapil tracking page", () => {
   it("uses calm wording for an order under review, in English and Arabic", async () => {
     state.tracking = {
       loading: false,
-      summary: summary({ customerState: { progressStep: null, stopped: "REVIEW", active: false, payable: false, primaryAction: "VIEW" }, deliveredAt: null, shipments: [] }),
+      summary: summary({ customerState: { progressStep: null, stopped: "REVIEW", active: false, payable: false, primaryAction: "VIEW", note: null }, deliveredAt: null, shipments: [] }),
       timeline: null,
       ownOrder: false,
     };
@@ -149,7 +150,7 @@ describe("Sapil tracking page", () => {
     state.tracking = {
       loading: false,
       summary: summary({
-        customerState: { progressStep: 2, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
+        customerState: { progressStep: 2, stopped: null, active: true, payable: false, primaryAction: "TRACK", note: null },
         deliveredAt: null,
       }),
       timeline: null,

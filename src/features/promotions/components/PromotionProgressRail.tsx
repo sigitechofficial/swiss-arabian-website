@@ -239,6 +239,18 @@ export function PromotionProgressRail({
             })}
           </ol>
         ) : null}
+        {view.quantityGoal ? (
+          // Its own goal, named, linking to its offer: under a bundle's steps a bare "Add 1 more item
+          // to get 1 free." read as the bundle's (owner 2026-12-23).
+          <div className={primaryGoal || progress.marks.length > 0 ? "mt-2 border-t border-[var(--line)] pt-2" : ""} data-quantity-goal="">
+            <GoalLine
+              line={view.quantityGoal}
+              offer={offerOf(view.quantityGoal.campaignCode)}
+              meter={null}
+              compact
+            />
+          </div>
+        ) : null}
         {moreGoals.length > 0 ? <MoreGoals lines={moreGoals} offerOf={offerOf} /> : null}
         {note ? (
           <p className="m-0 mt-2 text-caption text-[#6f6152]">{note}</p>

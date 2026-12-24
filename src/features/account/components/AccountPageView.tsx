@@ -48,6 +48,7 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { countryLabel, regionLabel } from "../utils/addressDisplay";
 import { AccountBreadcrumb } from "./AccountBreadcrumb";
+import { StoreCreditPanel } from "@/features/storeCredit/components/StoreCreditPanel";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountStatusPill } from "./AccountStatus";
 
@@ -270,6 +271,7 @@ function DashboardContent() {
         <div className={accountLayout}>
           <div className={accountCol}>
             <RecentOrderPanel recentQuery={recentQuery} />
+            <StoreCreditPanel />
             <ShortcutsPanel />
           </div>
           <aside className={accountCol} aria-label={t("account.addressAndHelp")}>

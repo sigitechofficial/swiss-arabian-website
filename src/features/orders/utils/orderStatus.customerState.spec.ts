@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 import {
+  customerOrderNote,
   customerOrderStatus,
   customerOrderStatusDisplay,
   orderProgressStepStates,
@@ -17,6 +18,7 @@ const state = (over: Partial<CustomerOrderState>): CustomerOrderState => ({
   active: false,
   payable: false,
   primaryAction: "VIEW",
+  note: null,
   ...over,
 });
 
@@ -103,5 +105,22 @@ describe("stoppedOrderKind", () => {
     expect(stoppedOrderKind({ stopped: "REFUNDED" })).toBe("REFUNDED");
     expect(stoppedOrderKind({ stopped: null })).toBe("OTHER");
     expect(stoppedOrderMessage({ stopped: null }, t)).toBe("orders.stopped.other");
+  });
+});
+
+describe("customerOrderNote (what else is going on beside the status)", () => {
+  it("says nothing on a plain order", () => {
+    expect(customerOrderNote(state({ progressStep: 4 }), t)).toBeNull();
+  });
+
+  it("names an open return and a refund, in the tone of a thing still going on or done", () => {
+    expect(customerOrderNote(state({ progressStep: 4, note: "RETURN_IN_PROGRESS" }), t)).toEqual({
+      label: "orders.note.RETURN_IN_PROGRESS",
+      tone: "warning",
+    });
+    expect(customerOrderNote(state({ progressStep: 4, note: "PARTLY_REFUNDED" }), t)).toEqual({
+      label: "orders.note.PARTLY_REFUNDED",
+      tone: "muted",
+    });
   });
 });

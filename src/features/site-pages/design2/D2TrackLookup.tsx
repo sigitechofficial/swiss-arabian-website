@@ -3,7 +3,7 @@
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import {
-  customerOrderStatusDisplay,
+  customerOrderStatusText,
   formatOrderDate,
 } from "@/features/orders/utils/orderStatus";
 import { useTrackLookup } from "@/features/tracking/hooks/useOrderTrackingLookup";
@@ -74,10 +74,7 @@ export function D2TrackLookup() {
                       <span className="block text-label text-d2-cocoa">
                         {formatOrderDate(order.createdAt, { locale, timeZone })}{" "}
                         ·{" "}
-                        {
-                          customerOrderStatusDisplay(order.customerState, t)
-                            .label
-                        }
+                        {customerOrderStatusText(order.customerState, t)}
                       </span>
                     </span>
                     <span aria-hidden="true" className="text-d2-copper">

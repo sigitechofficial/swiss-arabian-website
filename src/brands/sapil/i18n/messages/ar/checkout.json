@@ -245,6 +245,7 @@
   "inlineSessionFailed": "تعذّر تحميل الدفع بالبطاقة.",
   "inlineOtherMethod": "اختر طريقة دفع أخرى",
   "walletAppleNote": "ستؤكد الدفع باستخدام Face ID أو Touch ID أو رمز جهازك.",
+  "walletFillFirst": "أدخل بياناتك أعلاه للدفع باستخدام {wallet}.",
   "walletGoogleNote": "ستختار إحدى البطاقات المحفوظة في حسابك على Google.",
   "walletAppleUnavailable": "Apple Pay غير متاح على هذا الجهاز أو المتصفح. اختر البطاقة أو طريقة دفع أخرى.",
   "walletGoogleUnavailable": "Google Pay غير متاح في هذا المتصفح. أضف بطاقة إلى Google Pay في Chrome، أو اختر البطاقة أو طريقة دفع أخرى.",

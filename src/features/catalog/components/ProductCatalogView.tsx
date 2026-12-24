@@ -75,6 +75,10 @@ export type CatalogBanner = {
   imageAlt?: string | null;
   description?: string | null;
   title?: string | null;
+  /** Small line above the title (an offer list: the offer's badge, "50% off"). */
+  eyebrow?: string | null;
+  /** A link under the description (an offer list: back to every fragrance). */
+  action?: { href: string; label: string } | null;
   /** Wide banner artwork (store banners): full width above the title. */
   wide?: boolean;
   /** Banner slides (phone / tablet / desktop art); two or more show as a slideshow. */
@@ -138,15 +142,20 @@ export function ProductCatalogView({
   const bannerDescription = banner?.description;
   const bannerTitle = banner?.title;
   const bannerSlides = banner?.slides;
+  const bannerEyebrow = banner?.eyebrow?.trim() || "";
+  const bannerActionHref = banner?.action?.href ?? "";
+  const bannerActionLabel = banner?.action?.label ?? "";
   const meta = useMemo(() => {
     const name = bannerTitle?.trim() || "";
     const description = bannerDescription?.trim() || "";
+    const action = bannerActionHref && bannerActionLabel ? { href: bannerActionHref, label: bannerActionLabel } : null;
     if (slug || name) {
       return {
-        eyebrow: "",
+        eyebrow: bannerEyebrow,
         title: name,
         titleEm: "",
         intro: description,
+        action,
         heroImage: bannerImage ?? "",
         heroImageMobile: bannerMobileImage,
         heroSize: bannerSize,
@@ -160,12 +169,13 @@ export function ProductCatalogView({
       title: copy("allProducts"),
       titleEm: "",
       intro: "",
+      action: null,
       heroImage: "",
       heroImageMobile: "",
       wide: false,
       filterCollection: undefined,
     };
-  }, [bannerImage, bannerMobileImage, bannerSize, bannerSlides, bannerWide, bannerDescription, bannerTitle, copy, slug]);
+  }, [bannerImage, bannerMobileImage, bannerSize, bannerSlides, bannerWide, bannerDescription, bannerTitle, bannerEyebrow, bannerActionHref, bannerActionLabel, copy, slug]);
   // Banners without their own alt text are described by the collection name.
   const heroAlt = bannerImage ? banner?.imageAlt?.trim() || meta.title : "";
 

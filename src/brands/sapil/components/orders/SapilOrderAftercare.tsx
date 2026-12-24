@@ -233,6 +233,15 @@ export function SapilRefunds({ refunds, currency }: { refunds: CustomerRefund[];
               ) : null}
               <StatusPill label={label} tone={tone} />
             </div>
+            {refund.items.length ? (
+              <ul className="list-none p-0 m-0 grid gap-[4px]">
+                {refund.items.map((item, itemIndex) => (
+                  <li key={itemIndex} className="min-w-0 break-words">
+                    <bdi>{item.quantity} ×</bdi> <bdi>{item.name}</bdi>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
             {refund.parts.length ? (
               <div>
                 <p className="text-[12px] font-[600] tracking-[.1em] uppercase text-sapil-muted">{t("orders.refund.goesTo")}</p>

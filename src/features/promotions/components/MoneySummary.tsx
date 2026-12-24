@@ -42,6 +42,7 @@ export function MoneySummary({
   payableRounding = null,
   loyalty = null,
   giftCards = [],
+  storeCredit = 0,
   freeGifts = [],
   surface,
   busy = false,
@@ -90,6 +91,8 @@ export function MoneySummary({
   /** Server loyalty tender. Shown after Total and before gift cards. */
   loyalty?: { points: number; amount: number; currency?: string | null } | null;
   giftCards?: GiftCardTender[];
+  /** Paid from the shopper's store credit, after the gift cards. */
+  storeCredit?: number;
   /** Display-only awarded gifts. Not added to subtotal, discount, or total. */
   freeGifts?: { name: string; quantity: number }[];
   /** Checkout rows use the summary total rule. Cart is the default. */
@@ -120,6 +123,7 @@ export function MoneySummary({
       amount: Number(card.amount),
       currency: card.currencyCode ?? null,
     })),
+    storeCredit,
     payableRounding,
     amountPayable,
     totalSavings,
@@ -200,6 +204,13 @@ export function MoneySummary({
                   {row.maskedCode ? t("promotions.summary.giftCardCode", { code: row.maskedCode }) : t("promotions.giftCard.label")}
                 </dt>
                 <dd dir="ltr"><Shimmer busy={busy}>−{formatMoney(row.amount, row.currency || currency)}</Shimmer></dd>
+              </div>
+            );
+          case "storeCredit":
+            return (
+              <div key="storeCredit">
+                <dt>{t("storeCredit.title")}</dt>
+                <dd dir="ltr"><Shimmer busy={busy}>−{formatMoney(row.amount, currency)}</Shimmer></dd>
               </div>
             );
           case "rounding":

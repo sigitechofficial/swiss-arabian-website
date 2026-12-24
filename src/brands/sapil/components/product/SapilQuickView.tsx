@@ -8,7 +8,7 @@ import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchS
 import { firstCurrencyCode } from "@/lib/format/money";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import type { ProductSummary } from "@/features/catalog/types/product";
-import { stripHtml } from "@/features/catalog/utils/catalogHtml";
+import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Dialog, Eyebrow, Price, buttonClass } from "../../ui";
 import { cx, tintStyle } from "../../ui/shared";

@@ -76,6 +76,8 @@ type CheckoutSummaryProps = {
   /** Server payable rounding (≤ 0), shown before the amount due. */
   payableRounding?: number | null;
   giftCards: ReturnType<typeof visibleGiftCards>;
+  /** What store credit pays of this order. */
+  storeCredit?: number;
   warnings: string[];
   earnPreview?: LoyaltyEarnPreviewView | null;
 };
@@ -98,6 +100,7 @@ export function CheckoutSummary({
   amountPayable,
   payableRounding = null,
   giftCards,
+  storeCredit = 0,
   warnings,
   earnPreview,
 }: CheckoutSummaryProps) {
@@ -268,6 +271,7 @@ export function CheckoutSummary({
         payableRounding={payableRounding}
         loyalty={loyaltyLineFromQuote(loyaltyQuote)}
         giftCards={giftCards}
+        storeCredit={storeCredit}
         totalSavings={savingsTotal ?? 0}
       />
       </div>

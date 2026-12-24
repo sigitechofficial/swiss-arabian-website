@@ -118,6 +118,12 @@ export function toSapilSummaryRows(
       case "giftCard":
         push({ key: `gc-${row.key}`, label: word.giftCard(row.maskedCode ?? ""), value: `−${money(row.amount, row.currency || currency)}`, tone: "save" });
         break;
+      case "storeCredit":
+        push({ key: "store-credit", label: t("account.odPaidStoreCredit"), value: `−${money(row.amount, currency)}`, tone: "save" });
+        break;
+      case "exchangeCredit":
+        push({ key: "exchange-credit", label: t("account.odExchangeCredit"), value: `−${money(row.amount, currency)}`, tone: "save" });
+        break;
       case "rounding":
         push({ key: "rounding", label: word.rounding, value: `−${money(row.amount, currency)}` });
         break;

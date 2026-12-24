@@ -189,6 +189,8 @@ export interface CheckoutSessionResponse {
   /** Same v1 shape as cart `promotions` after snapshot rebuild. */
   promotionSnapshot?: PromotionSnapshotV1 | null;
   giftCards?: unknown;
+  /** The shopper's store credit for this bag; null or absent when there is none to use. */
+  storeCredit?: CheckoutStoreCredit | null;
   /** Customer-safe staff purchase DTO. Absent for a normal customer. */
   staffPurchase?: unknown;
   /** @deprecated Prefer `staffPurchase`. Legacy Backend envelope. */
@@ -293,6 +295,15 @@ export interface OrderAddressSummary {
   postalCode: string | null;
 }
 
+export interface CheckoutStoreCredit {
+  /** What this bag can use of the balance, its own part included (decimal string). */
+  available: string;
+  /** The shopper asked to pay with it. How much it pays is in the quote's `storeCreditApplied`. */
+  selected: boolean;
+  /** Why it cannot be used on this bag now. */
+  refusal: "GIFT_CARD_IN_BAG" | "NO_ACCOUNT" | null;
+}
+
 export interface OrderCustomerSummary {
   customerId: string | null;
   email: string | null;
@@ -309,6 +320,7 @@ export interface OrderTotals {
   /** Tenders applied before the card/COD payment (API: totals.*). */
   loyaltyApplied?: string | null;
   giftCardApplied?: string | null;
+  storeCreditApplied?: string | null;
   /** What the selected payment method actually collects. */
   amountPayable?: string | null;
   /** The market's payable rounding (≤ 0): the order total was paid rounded down. */

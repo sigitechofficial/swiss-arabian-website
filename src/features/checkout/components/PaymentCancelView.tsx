@@ -7,7 +7,8 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { storedOrderIdIf, usePaymentRetry } from "../hooks/usePaymentReturn";
 import { useReturnToCheckout } from "../hooks/useReturnToCheckout";
-import { CheckoutStateShell } from "./CheckoutStateShell";
+import { asksToRetryNow } from "../utils/paymentRetryHref";
+import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { collectionTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
 import {
@@ -30,11 +31,12 @@ export function PaymentCancelView() {
   const copy = useShopCopy();
   const searchParams = useSearchParams();
   const hydrated = useHydrated();
-  const { orderId, orderNumber, retrying, error: retryError, retry, canRetry, closed } = usePaymentRetry({
+  const { orderId, orderNumber, retrying, error: retryError, retry, canRetry, closed, opening } = usePaymentRetry({
     queryOrderId: searchParams.get("orderId"),
     storedOrderId: storedOrderIdIf(hydrated),
     // Sent here straight from checkout when the gateway returned no payment page.
     gatewayReason: searchParams.get("reason") === "gateway",
+    startNow: asksToRetryNow(searchParams),
   });
   // Pay another way: the unpaid order is released and its bag goes back to checkout.
   const other = useReturnToCheckout(orderId, null);
@@ -62,6 +64,19 @@ export function PaymentCancelView() {
             <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
+      </CheckoutStateShell>
+    );
+  }
+
+  // "Try again" was already pressed: the payment opens without a second click.
+  if (opening) {
+    return (
+      <CheckoutStateShell current={copy("checkout.state.payment")}>
+        <CheckoutSpinnerState
+          eyebrow={copy("checkout.state.payment")}
+          title={copy("checkout.state.openingPayment")}
+          body={copy("checkout.state.dontClose")}
+        />
       </CheckoutStateShell>
     );
   }

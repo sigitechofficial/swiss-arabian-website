@@ -17,7 +17,7 @@ const SAPIL_SANS = `${sapilFontFamilies["--font-sapil-poppins"]}, ${sapilFontFam
 const SAPIL_DISPLAY = `${sapilFontFamilies["--font-sapil-gloock"]}, var(--font-site)`;
 const ROOT_FONTS = `html:root{--font-site:${SAPIL_SANS};--brand-font-arabic:${SAPIL_SANS};--brand-font-heading:${SAPIL_DISPLAY}}`;
 
-/** Sapil's additions to <head>: its page typeface. Its fonts are self-hosted through next/font (fonts.ts). */
+/** Sapil's additions to <head>: its page typeface. Its fonts are our own files (fonts.ts). */
 export function BrandHead(): ReactNode {
   return <style data-sapil-root-fonts="">{ROOT_FONTS}</style>;
 }

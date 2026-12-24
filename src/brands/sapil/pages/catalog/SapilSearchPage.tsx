@@ -17,6 +17,7 @@ import { ListingToolbar } from "../../components/catalog/ListingToolbar";
 import { GridMessage, ProductGrid } from "../../components/catalog/ProductGrid";
 import { ShopHero } from "../../components/catalog/ShopHero";
 import { SapilLocaleLink } from "../../components/product/SapilLocaleLink";
+import { useMetaSearch } from "@/lib/analytics/useMetaEvents";
 
 function SearchIcon() {
   return (
@@ -45,6 +46,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
   const search = useCatalogSearch(trimmed, { sort, immediate: true, infinite: true });
   const nothing = !hasQuery || tooShort || (!search.isLoading && !search.isError && !search.products.length);
   const newest = useNewLaunchesPreview(nothing, 4);
+  useMetaSearch(hasQuery && !tooShort && !search.isLoading && !search.isError ? trimmed : null);
 
   useEffect(() => {
     if (trimmed.length >= SEARCH_MIN_QUERY_LENGTH) rememberSearchQuery(trimmed);

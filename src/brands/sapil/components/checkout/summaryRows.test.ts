@@ -45,6 +45,14 @@ describe("Sapil words for the shared money rows (UAE-G1079)", () => {
     expect(labels(out.after)).toEqual(["account.odPaidGiftCard=−AED 50", "Card=AED 256"]);
   });
 
+  it("order: a replacement order shows what the item sent back covered", () => {
+    const out = toSapilSummaryRows(
+      moneySummaryRows({ subtotal: 110, discount: 0, total: 110, exchangeCredit: 70, amountPayable: 40 }),
+      { surface: "order", t, money, currency: "AED", locale: "en", paymentLabel: "Cash" },
+    );
+    expect(labels(out.after)).toEqual(["account.odExchangeCredit=−AED 70", "Cash=AED 40"]);
+  });
+
   it("an included tax is a note, an added tax a row", () => {
     const included = toSapilSummaryRows(
       moneySummaryRows({ subtotal: 105, discount: 0, tax: { amount: 5, pricesIncludeTax: true, taxLabel: "VAT" }, total: 105 }),

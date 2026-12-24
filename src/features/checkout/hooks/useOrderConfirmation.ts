@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { retryNowHref } from "../utils/paymentRetryHref";
 import { receiptState } from "../utils/receiptState";
 import { useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
@@ -9,6 +10,7 @@ import { trackPromotion } from "@/features/promotions/utils/promotionAnalytics";
 import { takeBagFromServer } from "@/features/cart/api/applyServerCart";
 import { getOrder, pollUntilPaymentSettles } from "../api/orders.service";
 import type { OrderAddressSummary, OrderResponse } from "../types/checkout";
+import { useMetaPurchase } from "@/lib/analytics/useMetaEvents";
 
 export type OrderPaymentState = "success" | "pending" | "failed";
 
@@ -69,6 +71,8 @@ export function orderConfirmationDetails(order: OrderResponse, state: OrderPayme
     receipt: receiptState(order),
     isGuest,
     retryHref: `/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`,
+    /** The payment failed: this one opens the payment straight away. */
+    retryNowHref: retryNowHref(order.orderId),
     trackHref: order.orderNumber
       ? isGuest
         ? `/track/${encodeURIComponent(order.orderNumber)}`
@@ -85,11 +89,12 @@ export function orderConfirmationDetails(order: OrderResponse, state: OrderPayme
       : null,
     currentStep,
     showProgress: !ended && state !== "failed" && currentStep >= 0,
-    /** Part of the total was paid by gift card or reward points: show how the rest was paid. */
+    /** Part of the total was paid by gift card, reward points or store credit: show how the rest was paid. */
     paidByOtherTenders:
       order.totals?.amountPayable != null &&
       (Number(order.totals?.giftCardApplied ?? 0) > 0 ||
         Number(order.totals?.loyaltyApplied ?? 0) > 0 ||
+        Number(order.totals?.storeCreditApplied ?? 0) > 0 ||
         // The total was paid rounded down (KWD 10.125 → 10.120): show what was collected.
         Number(order.totals?.payableRounding ?? 0) < 0),
   };
@@ -151,6 +156,8 @@ export function useOrderConfirmation(orderId: string) {
   const rawState = orderPaymentState(settle.data?.status ?? order?.paymentStatus);
   // A cash-on-delivery order is confirmed on placement; payment comes later.
   const state: OrderPaymentState = payOffline && rawState === "pending" ? "success" : rawState;
+
+  useMetaPurchase(order && state === "success" && !endedOrderKind(order.customerState) ? order : null);
 
   // UAE-G1235: the bag icon counted the ordered items on this page. Only two of the ways here
   // emptied the bag on the way; the server knows the bag after an order for all of them. Asked as

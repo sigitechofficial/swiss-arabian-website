@@ -21,6 +21,7 @@ vi.mock("@/features/promotions", () => ({
   amountPayableFrom: () => null,
   payableRoundingFrom: () => null,
   shippingDiscountAmount: () => 0,
+  storeCreditAppliedFrom: () => 0,
   useApplicablePromotions: () => ({ data: undefined }),
   visibleGiftCards: () => [],
 }));

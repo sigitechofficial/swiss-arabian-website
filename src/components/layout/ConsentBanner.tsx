@@ -26,7 +26,7 @@ import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
  * are offered, and the banner does not appear at all when nothing optional is switched on.
  *
  * What each choice controls lives in `@/lib/consent`: analytics = our tracker and Google tags;
- * marketing = Insider and personalised popups. Turning a category off after it ran reloads the page,
+ * marketing = Insider, the Meta Pixel and personalised popups. Turning a category off after it ran reloads the page,
  * because scripts that already loaded cannot be unloaded.
  *
  * A shopper who answered before a category was switched on for their market (for example Insider

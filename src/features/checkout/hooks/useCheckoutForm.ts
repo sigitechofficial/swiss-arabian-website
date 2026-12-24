@@ -23,6 +23,7 @@ import {
   payableRoundingFrom,
   checkoutQuoteSnapshot,
   shippingDiscountAmount,
+  storeCreditAppliedFrom,
   visibleGiftCards,
 } from "@/features/promotions";
 import { useEarnPreview } from "@/features/loyalty/hooks/useEarnPreview";
@@ -707,6 +708,7 @@ export function useCheckoutForm() {
     promoSnapshot,
     shipDiscount,
     giftCards,
+    storeCredit: storeCreditAppliedFrom(promoSnapshot),
     amountPayable,
     payableRounding,
     warnings,

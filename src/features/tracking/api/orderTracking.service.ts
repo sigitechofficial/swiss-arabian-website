@@ -87,6 +87,18 @@ export async function cancelOrderAsGuest(
   );
 }
 
+/** "I no longer want this order" from order tracking, while the summary's stopRequest.canAsk is true. */
+export async function stopOrderAsGuest(
+  orderNumber: string,
+  proof: TrackingProof,
+): Promise<StoreSchema<"StorefrontStopRequestDto">> {
+  return apiPost<StoreSchema<"StorefrontStopRequestDto">>(
+    `/storefront/order-tracking/${encodeURIComponent(orderNumber)}/stop-request`,
+    { ...proof },
+    { skipAuth: true },
+  );
+}
+
 export async function getOrderTrackingTimeline(
   orderNumber: string,
   proof?: TrackingProof | null,

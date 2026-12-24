@@ -21,7 +21,7 @@ import { getTranslator } from "@/lib/i18n/messages";
 const cs = (
   progressStep: 0 | 1 | 2 | 3 | 4 | null,
   stopped: "CANCELLED" | "REFUND_PENDING" | "REFUNDED" | "REVIEW" | "FAILED" | "OTHER" | null = null,
-) => ({ progressStep, stopped, active: progressStep !== null && progressStep < 4, payable: false, primaryAction: "VIEW" as const });
+) => ({ progressStep, stopped, active: progressStep !== null && progressStep < 4, payable: false, primaryAction: "VIEW" as const, note: null });
 
 const queue = [
   { variantId: "v1", sku: "VPEA107501", name: "First", position: 1, quantity: 1 },

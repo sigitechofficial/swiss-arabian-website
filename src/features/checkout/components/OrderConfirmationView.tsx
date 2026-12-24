@@ -211,6 +211,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
     receipt,
     isGuest,
     retryHref,
+    retryNowHref,
     trackHref,
     itemCount,
     currentStep,
@@ -319,7 +320,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             </>
           ) : state === "failed" ? (
             <>
-              <LocaleLink className={checkoutCta} href={retryHref}>
+              <LocaleLink className={checkoutCta} href={retryNowHref}>
                 <span>{t("checkout.state.retryPayment")}</span>
                 <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>

@@ -366,7 +366,7 @@ describe("account subscriptions", () => {
             status: "PAID",
             variantId: "a",
             orderId: "o-1",
-            customerState: { progressStep: null, stopped: "REFUNDED", active: false, payable: false, primaryAction: "VIEW" },
+            customerState: { progressStep: null, stopped: "REFUNDED", active: false, note: null, payable: false, primaryAction: "VIEW" },
           }),
           aCycle({ cycleNumber: 2, status: "PAID", variantId: "b", orderId: "o-2" }),
         ],

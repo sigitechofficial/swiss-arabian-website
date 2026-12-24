@@ -9,6 +9,7 @@ import { useAccountDashboard, useChangePassword } from "@/features/account/hooks
 import { useCustomerAddresses } from "@/features/account/hooks/useCustomerAddresses";
 import { useCustomerPhones } from "@/features/account/hooks/useCustomerPhones";
 import { COMMUNICATION_PREFERENCES_ID, useCommunicationPreferences } from "@/features/account/hooks/useCommunicationPreferences";
+import { useStoreCreditAccounts } from "@/features/storeCredit/hooks/useStoreCreditAccounts";
 import { useStockAlerts } from "@/features/account/hooks/useStockAlerts";
 import { useUpdateCustomerMe } from "@/features/account/hooks/useUpdateCustomerMe";
 import { DATE_OF_BIRTH_ID, useDateOfBirthOnFile } from "@/features/account/components/AccountDateOfBirthRow";
@@ -56,7 +57,7 @@ import {
   SAPIL_ACCOUNT_NAV,
   SignOutButton,
   StatusPill,
-  orderStatusPill,
+  OrderStatusPills,
   statusText,
   type HelpLink,
 } from "../../components/account/AccountChrome";
@@ -172,7 +173,7 @@ export function SapilAccountPage() {
                     <span>{money(Number(recentOrder.total), recentOrder.currency)}</span>
                   </p>
                   <p className="mt-[10px]">
-                    <StatusPill {...orderStatusPill(t, recentOrder.customerState)} />
+                    <OrderStatusPills state={recentOrder.customerState} />
                   </p>
                 </div>
                 <SapilLink href={orderHref} className={outlineCta}>
@@ -202,6 +203,8 @@ export function SapilAccountPage() {
               </div>
             )}
           </AccountPanel>
+
+          <SapilStoreCreditPanel />
 
           <AccountPanel id="acc-tiles" title={t("account.dashShortcuts")}>
             <ul className="grid list-none grid-cols-4 gap-px bg-sapil-line max-1280:grid-cols-2 max-480:grid-cols-[minmax(0,1fr)]">
@@ -261,6 +264,45 @@ export function SapilAccountPage() {
         </aside>
       </div>
     </AccountPage>
+  );
+}
+
+/** The shopper's store credit (Swiss `StoreCreditPanel`); nothing for a shopper who never had any. */
+function SapilStoreCreditPanel() {
+  const shop = useShopTranslator();
+  const accounts = useStoreCreditAccounts();
+  if (accounts.length === 0) return null;
+  return (
+    <AccountPanel id="acc-store-credit" title={shop("storeCredit.title")}>
+      {accounts.map((account) => (
+        <div key={account.key} className="border-b border-sapil-line px-[24px] py-[20px] last:border-b-0 max-600:px-[20px]">
+          <p className="text-[20px] font-[600] tabular-nums">
+            <bdi>{account.balance}</bdi>
+          </p>
+          {account.scope ? <p className="mt-[4px] text-[13px] text-sapil-ink-2">{account.scope}</p> : null}
+          {account.expiring.map((part) => (
+            <p key={part.key} className="mt-[4px] text-[13px] text-sapil-ink-2">
+              {part.text}
+            </p>
+          ))}
+          {account.movements.length ? (
+            <ul className="mt-[14px] list-none" aria-label={shop("storeCredit.history")}>
+              {account.movements.map((row) => (
+                <li key={row.key} className="flex items-start justify-between gap-[16px] border-t border-sapil-line py-[10px] text-[13px]">
+                  <span className="min-w-0">
+                    <span className="block">{row.text}</span>
+                    <span className="block text-[12px] text-sapil-ink-2">{row.date}</span>
+                  </span>
+                  <span dir="ltr" className="shrink-0 font-[600] tabular-nums">
+                    {row.amount}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ))}
+    </AccountPanel>
   );
 }
 

@@ -67,6 +67,8 @@ beforeEach(() => {
   ui.zone = "SAPIL_UAE";
   api.shopperGet.mockReset();
   api.shopperPost.mockReset();
+  // Any pick asks for a price after 350 ms: a test that does not mind the answer still needs one.
+  api.shopperPost.mockResolvedValue({ available: false });
   cart.addCartItems.mockReset();
   cart.query.mockReset();
   cart.lines = [];

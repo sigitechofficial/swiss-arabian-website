@@ -10,6 +10,7 @@ import {
   payableRoundingFrom,
   shippingDiscountAmount,
   useApplicablePromotions,
+  storeCreditAppliedFrom,
   visibleGiftCards,
 } from "@/features/promotions";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -204,6 +205,7 @@ export function useBagPage() {
     /** The standard delivery's own fee, before free delivery; null when not known. */
     deliveryListFee: shippingEstimated ? (totals?.shippingListFee ?? null) : null,
     giftCards,
+    storeCredit: storeCreditAppliedFrom(promotions),
     total,
     amountPayable,
     payableRounding,

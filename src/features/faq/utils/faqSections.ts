@@ -1,4 +1,4 @@
-import { readableText } from "@/lib/html/sanitizePageHtml";
+import { readableText } from "@/lib/html/readableText";
 
 export type FaqItem = {
   id: string;
@@ -11,6 +11,26 @@ export type FaqItem = {
 };
 export type FaqSection = { id: string; title: string; introHtml: string; items: FaqItem[] };
 export type FaqContent = { introHtml: string; sections: FaqSection[] };
+
+/** A `<p>` and what is inside it. */
+const PARAGRAPH = /<p(\s[^>]*)?>([\s\S]*?)<\/p>/gi;
+const LINE_BREAK = /<br\s*\/?>/i;
+
+/**
+ * Shopify FAQ answers often write paragraphs as lines in one `<p>`, split by `<br>`. Each line is
+ * its own paragraph here, so answers get the page's paragraph spacing; an empty line (a trailing
+ * `<br>`) is dropped.
+ */
+export function paragraphsFromLineBreaks(html: string): string {
+  return html.replace(PARAGRAPH, (whole, attrs: string | undefined, inner: string) => {
+    if (!LINE_BREAK.test(inner)) return whole;
+    const lines = inner
+      .split(new RegExp(LINE_BREAK.source, "gi"))
+      .map((line) => line.trim())
+      .filter((line) => line.replace(/&nbsp;|\s/g, "") !== "");
+    return lines.map((line) => `<p${attrs ?? ""}>${line}</p>`).join("");
+  });
+}
 
 const HEADING = /<h([2-4])(?:\s[^>]*)?>([\s\S]*?)<\/h\1>/gi;
 /** "3.", "3)", "(3)", "٣." (Arabic-Indic digits) at the start of a question. */
@@ -53,7 +73,7 @@ export function faqSectionsFromHtml(html: string | null | undefined): FaqContent
     section.items.push({
       id: `${section.id}-${section.items.length + 1}`,
       questionHtml,
-      answerHtml: content,
+      answerHtml: paragraphsFromLineBreaks(content),
       text: `${readableText(questionHtml)} ${readableText(content)}`,
     });
   });

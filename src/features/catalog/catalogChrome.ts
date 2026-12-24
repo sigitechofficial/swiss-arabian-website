@@ -49,6 +49,17 @@ export const catalogIntroPhone =
 /** Two lines on phones ("Read more" opens the rest), so the first products show (UAE-G834). */
 export const catalogIntroClamped = "max-[767px]:line-clamp-2";
 
+/** A link under the banner's description (an offer list: back to every fragrance), on the dark panel. */
+export const catalogAction =
+  "mt-4 inline-block w-fit text-label font-semibold text-[var(--beige)] underline underline-offset-4 hover:text-[var(--cream)]";
+
+/** The same link on the page's light background (under a wide store banner). */
+export const catalogActionOnLight =
+  "mt-3 inline-block w-fit text-label font-semibold text-copper underline underline-offset-4";
+
+/** On phones the panel is the page itself (light, start-aligned): the copper link. */
+export const catalogActionPhone = "max-[767px]:mt-2 max-[767px]:text-copper";
+
 export const catalogIntroToggle =
   "mt-1 hidden cursor-pointer border-0 bg-transparent p-0 text-label font-semibold text-copper underline underline-offset-2 max-[767px]:inline-block";
 

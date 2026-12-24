@@ -36,6 +36,7 @@ const responseSchema = z.object({
       scriptHost: id(/^[a-z0-9.-]+\.[a-z]{2,}$/),
     })
     .nullable(),
+  metaPixel: z.object({ pixelId: id(/^\d{10,20}$/) }).nullable(),
   paymentPromos: z.object({
     tabby: z
       .object({
@@ -109,6 +110,7 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
     marketCode: pick(shape.marketCode, data.marketCode, null),
     analytics: pick(shape.analytics, data.analytics, null),
     insiderTag: pick(shape.insiderTag, data.insiderTag, null),
+    metaPixel: pick(shape.metaPixel, data.metaPixel, null),
     paymentPromos: {
       tabby: pick(promoShape.tabby, promos.tabby, null),
       tamara: pick(promoShape.tamara, promos.tamara, null),
@@ -168,9 +170,9 @@ export async function loadSiteIntegrations(
   try {
     return await unstable_cache(
       () => fetchSiteIntegrations(host, market),
-      // "v4": the answer gained pageDesigns ("v3": paymentBadgeNames, UAE-G1230; "v2":
+      // "v5": the answer gained metaPixel ("v4": pageDesigns ("v3": paymentBadgeNames, UAE-G1230; "v2":
       // paymentBadges); a kept answer without it is never read as the new shape.
-      ["site-integrations", "v4", host, market ?? ""],
+      ["site-integrations", "v5", host, market ?? ""],
       {
         revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
         tags: [siteIntegrationsTag(host)],

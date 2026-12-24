@@ -189,6 +189,30 @@ function FactCards({
   );
 }
 
+/** An info card's text, with its link after it when the card has one ("… Track an order"). */
+function CardText({
+  card,
+  className,
+}: {
+  card: Extract<D2Section, { type: "INFO_CARDS" }>["config"]["items"][number];
+  className: string;
+}) {
+  const href = card.linkLabel ? d2Href(card.link as D2Link | null) : null;
+  return (
+    <p className={className}>
+      <Lines text={card.body} />
+      {href ? (
+        <>
+          {" "}
+          <CmsCtaLink href={href} className="text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark">
+            {card.linkLabel}
+          </CmsCtaLink>
+        </>
+      ) : null}
+    </p>
+  );
+}
+
 function InfoList({
   config,
 }: {
@@ -226,9 +250,7 @@ function InfoList({
               <h3 className="flex-[1_1_220px] text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
                 {row.title}
               </h3>
-              <p className="min-w-0 flex-[1.7_1_340px] text-body-lg leading-6.75 text-d2-cocoa">
-                <Lines text={row.body} />
-              </p>
+              <CardText card={row} className="min-w-0 flex-[1.7_1_340px] text-body-lg leading-6.75 text-d2-cocoa" />
             </li>
           ))}
         </ul>
@@ -343,9 +365,7 @@ function InfoGrid({
             className={`flex flex-col gap-2 border-t pt-6 ${config.layout === "columns" ? "border-d2-line" : "border-d2-line-sand"}`}
           >
             <h3 className="text-title leading-7 font-medium">{card.title}</h3>
-            <p className="text-body-lg leading-6.75 text-d2-cocoa">
-              <Lines text={card.body} />
-            </p>
+            <CardText card={card} className="text-body-lg leading-6.75 text-d2-cocoa" />
           </li>
         ))}
       </ul>
@@ -390,9 +410,7 @@ function InfoCards({
               ) : null}
               <span>{card.title}</span>
             </h3>
-            <p className="text-body-lg leading-6.75 text-d2-cocoa">
-              <Lines text={card.body} />
-            </p>
+            <CardText card={card} className="text-body-lg leading-6.75 text-d2-cocoa" />
           </li>
         ))}
       </ul>
@@ -659,7 +677,7 @@ export function D2SectionList({
   t: Translator;
   whatsappUrl: string | null;
   rules?: D2Rule[];
-  delivery?: { methods: D2EstimatorMethod[]; currencyCode: string | null } | null;
+  delivery?: { methods: D2EstimatorMethod[]; currencyCode: string | null; place?: string | null } | null;
   policyHtml?: string;
   /** The page's language (letter case rules for policy titles). */
   locale?: string;
@@ -724,6 +742,7 @@ export function D2SectionList({
                 currencyCode={delivery.currencyCode}
                 methodHeading={section.config.methodHeading}
                 whenHeading={section.config.whenHeading}
+                place={delivery.place ?? null}
                 valueHeading={section.config.valueHeading}
                 resultEyebrow={section.config.resultEyebrow}
               />

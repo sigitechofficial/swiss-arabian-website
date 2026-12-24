@@ -1,6 +1,7 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useLayoutEffect, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pageContainer } from "@/styles/siteChrome";
@@ -11,6 +12,7 @@ import {
   collectionBanner,
   collectionBannerImage,
   collectionHero,
+  collectionHeroSolo,
   collectionHeroMedia,
   collectionHeroWideBare,
   collectionHeroPanelBare,
@@ -23,10 +25,12 @@ import {
 import { getImageProps } from "next/image";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
-import { sanitizeCatalogHtml } from "@/features/catalog/utils/catalogHtml";
 import type { CatalogBannerSlide } from "../../api/catalog.service";
 import { BannerSlideshow } from "./BannerSlideshow";
 import {
+  catalogAction,
+  catalogActionOnLight,
+  catalogActionPhone,
   catalogBannerPhone,
   catalogBannerSlidePhone,
   catalogEmOnLight,
@@ -44,6 +48,9 @@ import {
   catalogIntroToggle,
   catalogTitlePhone,
 } from "../../catalogChrome";
+
+// The HTML cleaner is heavy: only a collection whose text is HTML loads it (the server still renders it).
+const CatalogIntroHtml = dynamic(() => import("./CatalogIntroHtml"));
 
 const HTML_TAG = /<\/?[a-z][a-z0-9]*\b[^>]*>/i;
 
@@ -66,6 +73,8 @@ type CatalogHeroMeta = {
   wide?: boolean;
   /** Banner slides with phone / tablet / desktop art (admin "Banners"); 2+ = slideshow. */
   heroSlides?: CatalogBannerSlide[];
+  /** A link under the description (an offer list: back to every fragrance). */
+  action?: { href: string; label: string } | null;
 };
 
 /** The banner spans the page container (max 1200px). */
@@ -129,11 +138,10 @@ function CollectionBanner({ meta, alt }: { meta: CatalogHeroMeta; alt: string })
  */
 function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }) {
   const copy = useShopCopy();
-  const ref = useRef<HTMLDivElement>(null);
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
   useLayoutEffect(() => {
-    const element = ref.current;
     if (!element || open) return;
     const measure = () => setLong(element.scrollHeight > element.clientHeight + 1);
     measure();
@@ -141,20 +149,15 @@ function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [intro, open]);
+  }, [element, intro, open]);
   const className = `${onLight ? catalogIntroOnLight : collectionIntro} ${catalogIntroPhone} ${open ? "" : catalogIntroClamped}`;
   return (
     <>
       {HTML_TAG.test(intro) ? (
         // Collection descriptions from Shopify are HTML ("<p>…</p>"): show them formatted, cleaned first.
-        <div
-          ref={ref}
-          id="collection-intro"
-          className={`${className} [&_p]:m-0 [&_p+p]:mt-3 [&_ul]:list-disc [&_ul]:ps-5`}
-          dangerouslySetInnerHTML={{ __html: sanitizeCatalogHtml(intro) }}
-        />
+        <CatalogIntroHtml intro={intro} className={className} introRef={setElement} />
       ) : (
-        <div ref={ref} id="collection-intro" className={className}>
+        <div ref={setElement} id="collection-intro" className={className}>
           <p className="m-0">{intro}</p>
         </div>
       )}
@@ -177,6 +180,9 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
   const copy = useShopCopy();
   // Under a wide banner the title panel is the page's light background, not the dark block.
   const onLight = Boolean(meta.wide && (meta.heroImage || meta.heroSlides?.length));
+  // The photo beside the title. Without one the title panel takes the whole width: a two-column
+  // box with an empty white half read as a missing banner (Azure dev, offer lists 2026-12-23).
+  const sideImage = Boolean(meta.heroImage && !meta.wide);
   return (
     <section className={`${collectionHead} ${catalogHeadPhone}`} aria-labelledby="collection-heading">
       <div className={pageContainer}>
@@ -206,8 +212,8 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
           <CollectionBanner meta={meta} alt={heroAlt} />
         ) : null}
 
-        <div className={`${onLight ? collectionHeroWideBare : collectionHero} ${catalogHeroPhone}`}>
-          {meta.heroImage && !meta.wide ? (
+        <div className={`${onLight ? collectionHeroWideBare : sideImage ? collectionHero : collectionHeroSolo} ${catalogHeroPhone}`}>
+          {sideImage ? (
             <MediaImage
               className={`${collectionHeroMedia} ${catalogHeroMediaPhone}`}
               src={meta.heroImage}
@@ -226,6 +232,11 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
               {meta.titleEm ? <em className={`${onLight ? catalogEmOnLight : collectionEm} ${catalogEmPhone}`}> {meta.titleEm}</em> : null}
             </h1>
             {meta.intro ? <CollectionIntro intro={meta.intro} onLight={onLight} /> : null}
+            {meta.action ? (
+              <LocaleLink className={`${onLight ? catalogActionOnLight : catalogAction} ${catalogActionPhone}`} href={meta.action.href}>
+                {meta.action.label}
+              </LocaleLink>
+            ) : null}
           </div>
         </div>
       </div>

@@ -37,6 +37,23 @@ describe("moneySummaryRows: one set of money rows for every summary, both brands
     expect(rows.find((row) => row.kind === "rounding")).toEqual({ kind: "rounding", amount: 0.005 });
   });
 
+  it("store credit is a payment after the gift cards, never a discount", () => {
+    const rows = moneySummaryRows({
+      subtotal: 100,
+      discount: 0,
+      total: 100,
+      giftCards: [{ key: "g1", amount: 30 }],
+      storeCredit: 50,
+      amountPayable: 20,
+    });
+    expect(kinds(rows)).toEqual(["subtotal", "total", "giftCard", "storeCredit", "amountDue"]);
+    expect(rows.find((row) => row.kind === "storeCredit")).toEqual({ kind: "storeCredit", amount: 50 });
+    expect(kinds(moneySummaryRows({ subtotal: 100, discount: 0, total: 100, storeCredit: 0, amountPayable: 100 }))).toEqual([
+      "subtotal",
+      "total",
+    ]);
+  });
+
   it("no tender rows when what is paid equals the total", () => {
     const rows = moneySummaryRows({ subtotal: 100, discount: 0, total: 100, giftCards: [{ key: "g", amount: 0 }], amountPayable: 100 });
     expect(kinds(rows)).toEqual(["subtotal", "total"]);

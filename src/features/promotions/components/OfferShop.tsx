@@ -61,7 +61,8 @@ export function OfferShop({ code }: { code: string }) {
     pending,
   } = offer;
   const addError = offer.addFailed ? shop.copy.add : null;
-  const addPiece = t("bundle.add");
+  // A set bundle's pieces go "to the bundle"; another offer's (buy X get Y) to the shopper's selection.
+  const addPiece = shop.offer.mechanic === "BUY_X_GET_Y" ? t("bundle.addToSelection") : t("bundle.add");
   const addedPiece = t("bundle.added");
   const soldOut = shop.copy.soldOut || t("bundle.soldOut");
   // QA-105: the header says what this offer gives and how to get it, for every mechanic
@@ -210,7 +211,7 @@ export function OfferShop({ code }: { code: string }) {
                       {/* QA-116b: always two lines tall. An empty place ("Choose MINI", one line) becoming a picked
                           product (its name, up to two) made the tray one line taller and moved the page. */}
                       <p className="m-0 mt-2 line-clamp-2 min-h-[2lh] text-center text-caption leading-snug text-[#3d3834]">
-                        {product?.title ?? `${shop.copy.choose} ${group.name}`}
+                        {product?.title ?? group.name}
                       </p>
                     </li>
                   );

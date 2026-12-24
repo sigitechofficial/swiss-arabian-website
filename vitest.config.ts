@@ -38,8 +38,8 @@ export default defineConfig({
       "@brand-styles": path.resolve(__dirname, `./src/brands/${BRAND_UI_THEME}/styles.css`),
       // Provided by the Next compiler; tests read the default locale.
       "next/root-params": path.resolve(__dirname, "./src/test/rootParamsStub.ts"),
-      // Fonts are self-hosted by the Next compiler; tests get empty class names (see the stub).
-      "next/font/google": path.resolve(__dirname, "./src/test/nextFontGoogleStub.ts"),
+      // Fonts are loaded by the Next compiler; tests get empty class names (see the stub).
+      "next/font/local": path.resolve(__dirname, "./src/test/nextFontLocalStub.ts"),
     },
   },
 });

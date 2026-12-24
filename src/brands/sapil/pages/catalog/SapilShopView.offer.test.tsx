@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams("offer=HOME50"),
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
-vi.mock("../../fonts", () => ({ sapilFontFamilies: {}, sapilFontVariables: "" }));
+vi.mock("../../fonts", () => ({ sapilFontFamilies: {} }));
 vi.mock("@/features/cart", () => ({ useAddToCart: () => ({ addToCart: vi.fn() }) }));
 vi.mock("@/features/catalog/hooks/useMarketDocument", () => ({ useMarketDocument: () => ({ data: null }) }));
 vi.mock("@/features/markets/hooks/useMarketMerchSettings", () => ({

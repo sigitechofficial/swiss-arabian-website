@@ -1,8 +1,9 @@
+import { ApiClientError } from "@/lib/api/apiError";
 import { useCartStore } from "@/stores/useCartStore";
 import type { ApiCart } from "../types/cart";
-import { getActiveCart } from "./cart.service";
+import { bagOpened, getActiveCart } from "./cart.service";
 import { isCurrentMarketCart, marketOfCart } from "../utils/cartMarket";
-import { storeCartId } from "../utils/guestToken";
+import { clearCartId, storeCartId } from "../utils/guestToken";
 
 /**
  * Takes in a cart the server sent: its id is saved under its own market, and it becomes the bag
@@ -25,8 +26,12 @@ export function applyServerCart(cart: ApiCart): boolean {
  * the shopper paid, so the bag icon never counts what was just ordered. When that payment
  * failed nothing was ordered: the bag stays on screen (owner, Azure dev 2026-12-23: it read empty, then
  * came back). Nothing changes when the server cannot be asked.
+ *
+ * Asked after the page load's own question: that answer can still hold the ordered bag, and would
+ * put it back. "No cart" is an answer too: the order closed the bag and no new one is open yet.
  */
 export async function takeBagFromServer(orderId: string, paymentFailed = false): Promise<boolean> {
+  await bagOpened();
   try {
     const cart = await getActiveCart();
     if (!paymentFailed && cart.pendingPayment?.orderId === orderId) {
@@ -34,7 +39,11 @@ export async function takeBagFromServer(orderId: string, paymentFailed = false):
       return true;
     }
     return applyServerCart(cart);
-  } catch {
-    return false;
+  } catch (error) {
+    if (paymentFailed || !(error instanceof ApiClientError) || error.status !== 404) return false;
+    useCartStore.getState().clear();
+    useCartStore.getState().setCartId(null);
+    clearCartId();
+    return true;
   }
 }

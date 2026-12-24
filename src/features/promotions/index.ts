@@ -13,6 +13,7 @@ export {
   visibleGiftCards,
   giftCardSignature,
   amountPayableFrom,
+  storeCreditAppliedFrom,
   payableRoundingFrom,
   checkoutQuoteSnapshot,
 } from "./types/promotions";

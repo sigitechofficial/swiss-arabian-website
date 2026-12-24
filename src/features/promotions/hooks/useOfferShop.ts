@@ -540,10 +540,12 @@ export function useOfferShop(code: string) {
     ready: unfilled.length === 0 && Boolean(preview?.readyToAdd) && !adding,
     /** A newer quote is on its way: figures are the last ones (shown with a sweep). */
     pending,
-    subtotal: moneyNumber(shownPreview?.subtotalAmount),
+    // Nothing picked yet: the picks come to nothing, not a price still loading (Azure dev
+    // 2026-12-23: "Initial price" and "Total" stayed grey placeholder bars until a first pick).
+    subtotal: selections.length === 0 ? 0 : moneyNumber(shownPreview?.subtotalAmount),
     savings: moneyNumber(shownPreview?.savingsAmount),
     // QA-108: the box's total is the pieces less this offer's own saving; other offers are the bag's.
-    total: offerTotal(shownPreview),
+    total: selections.length === 0 ? 0 : offerTotal(shownPreview),
     savingRows: offerSavingRows(shownPreview, moneyNumber(shownPreview?.savingsAmount)),
   };
 }

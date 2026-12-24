@@ -10,11 +10,13 @@ import { Breadcrumbs, Button, Field, Wrap } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
-import { AccountPanel, HelpLinksPanel, StatusPill, orderStatusPill, type HelpLink } from "../../components/account/AccountChrome";
+import { AccountPanel, HelpLinksPanel, OrderStatusPills, orderStatusPill, type HelpLink } from "../../components/account/AccountChrome";
+import { SapilStopOrder } from "../../components/orders/SapilStopOrder";
 import { FormMessage } from "../../components/account/FormCard";
 import { OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
 import { orderSteps } from "../../components/orders/orderParts";
-import { trackingUnitCount } from "@/features/orders/utils/orderStatus";
+import { customerOrderNoteText, trackingUnitCount } from "@/features/orders/utils/orderStatus";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
@@ -72,6 +74,7 @@ function TrackFrame({
 /** `/track`: find an order by its number and the email or phone given at checkout (UAE-G716). */
 export function SapilTrackLookupPage() {
   const t = useSapilCopy();
+  const shop = useShopCopy();
   const { isAuthenticated, orderNumber, setOrderNumber, contact, setContact, error, submit } = useTrackLookup();
   const date = useSapilDate();
   const recent = useTrackRecentOrders();
@@ -91,6 +94,7 @@ export function SapilTrackLookupPage() {
                     <b dir="ltr">{orderDisplayNumber(order)}</b>
                     <span className="block text-[12px] opacity-75">
                       {date(order.createdAt)} · {orderStatusPill(t, order.customerState).label}
+                      {customerOrderNoteText(order.customerState, shop)}
                     </span>
                   </span>
                   <span aria-hidden="true">→</span>
@@ -175,7 +179,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
               total: money(Number(summary.total), summary.currency),
             })}
             <span className="block mt-[10px]">
-              <StatusPill {...pill} />
+              <OrderStatusPills state={summary.customerState} />
             </span>
           </>
         }
@@ -185,6 +189,12 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
         notices={
           <>
             {guestProof ? <SapilAfterSalesStart state={afterSales} /> : null}
+            {guestProof ? (
+              <SapilStopOrder
+                target={{ orderNumber: summary.orderNumber, proof: guestProof }}
+                stopRequest={summary.stopRequest}
+              />
+            ) : null}
             <TrackingDetails summary={summary} timeline={tracking.timeline} />
           </>
         }

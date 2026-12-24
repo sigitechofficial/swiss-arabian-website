@@ -9,7 +9,8 @@ const delivered: OrderTrackingSummary = {
   orderNumber: "SA-1",
   displayNumber: null,
   paymentStatus: "PAID",
-  customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW" },
+  stopRequest: { canAsk: false, askedAt: null },
+  customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW", note: null },
   createdAt: "2026-11-13T07:50:00Z",
   currency: "AED",
   total: "114",
@@ -75,7 +76,7 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
       latestTrackingStatus: null,
       latestTrackingEventTime: null,
       deliveredAt: "2026-12-15T06:00:00Z",
-      customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW" },
+      customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW", note: null },
     } as typeof delivered;
     const { container } = render(<OrderTrackingPanel summary={deliveredQuietly} timeline={null} />);
     const text = container.textContent ?? "";
@@ -88,7 +89,7 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
     const shippedQuietly = {
       ...deliveredQuietly,
       deliveredAt: null,
-      customerState: { progressStep: 3, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
+      customerState: { progressStep: 3, stopped: null, active: true, payable: false, primaryAction: "TRACK", note: null },
     } as typeof delivered;
     const { container: shipped } = render(<OrderTrackingPanel summary={shippedQuietly} timeline={null} />);
     expect(shipped.textContent).toContain("No update from the courier yet");
@@ -101,7 +102,7 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
       <OrderTrackingPanel
         summary={{
           ...delivered,
-          customerState: { progressStep: 3, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
+          customerState: { progressStep: 3, stopped: null, active: true, payable: false, primaryAction: "TRACK", note: null },
         }}
         timeline={null}
       />,
@@ -114,7 +115,7 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
       <OrderTrackingPanel
         summary={{
           ...delivered,
-          customerState: { progressStep: 2, stopped: null, active: true, payable: false, primaryAction: "TRACK" },
+          customerState: { progressStep: 2, stopped: null, active: true, payable: false, primaryAction: "TRACK", note: null },
         }}
         timeline={null}
       />,
@@ -130,7 +131,7 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
 
   it("uses calm wording for an order under review", () => {
     const { container } = render(
-      <OrderTrackingPanel summary={{ ...delivered, customerState: { progressStep: null, stopped: "REVIEW", active: false, payable: false, primaryAction: "VIEW" }, shipments: [] }} timeline={null} />,
+      <OrderTrackingPanel summary={{ ...delivered, customerState: { progressStep: null, stopped: "REVIEW", active: false, payable: false, primaryAction: "VIEW", note: null }, shipments: [] }} timeline={null} />,
     );
     expect(container.textContent).toContain("We’re checking a detail on your order. We’ll update you soon.");
   });
@@ -141,7 +142,7 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
         <OrderTrackingPanel
           summary={{
             ...delivered,
-            customerState: { progressStep: 3, stopped: null, active, payable: false, primaryAction: active ? "TRACK" : "VIEW" },
+            customerState: { progressStep: 3, stopped: null, active, payable: false, primaryAction: active ? "TRACK" : "VIEW", note: null },
             shipments: delivered.shipments.map((row) => ({ ...row, estimatedDeliveryAt: null })),
             estimatedDeliveryAt: null,
             latestTrackingStatus: null,

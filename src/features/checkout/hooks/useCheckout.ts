@@ -16,6 +16,7 @@ import { loyaltyRedemptionSignature } from "@/features/loyalty/types/loyalty";
 import {
   appliedCoupon,
   giftCardSignature,
+  storeCreditAppliedFrom,
   giftSelectionSignature,
   shippingDiscountAmount,
 } from "@/features/promotions/types/promotions";
@@ -41,6 +42,7 @@ import {
   readEmployeeCheckout,
   staffDiscountPaymentBlocked,
 } from "@/features/employeeBenefits/types/employeeCheckout";
+import { metaAdMeasurement } from "@/lib/analytics/metaPixel";
 import { placeOrder } from "../api/orders.service";
 import {
   autoRetryDelay,
@@ -133,11 +135,13 @@ import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
 import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag, useBagLockScope } from "@/features/cart/utils/bagLock";
 import { deliveryPricingKey, withSelectedDeliveryFee } from "../utils/deliveryPricing";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
+import { useMetaInitiateCheckout } from "@/lib/analytics/useMetaEvents";
 
 /** Placement refused because the order changed while checking out (QA-048). */
 const ORDER_CHANGED_CODES: ReadonlySet<string> = new Set([
   "PRICING_CHANGED",
   "REDEMPTION_EXPIRED",
+  "STORE_CREDIT_CHANGED",
   "CHECKOUT_CART_UNAVAILABLE",
 ]);
 
@@ -182,6 +186,7 @@ function commerceSignature(lines: CartLine[]): string {
     merchandiseDiscount: state.totals?.discount ?? 0,
     shippingDiscount: shippingDiscountAmount(state.promotions),
     giftCards: giftCardSignature(state.promotions),
+    storeCredit: storeCreditAppliedFrom(state.promotions),
     loyalty: loyaltyRedemptionSignature(state.loyaltyRedemption),
     gifts: giftSelectionSignature(state.promotions),
   });
@@ -418,6 +423,7 @@ export function useCheckout({
     shippingDiscountAmount(s.promotions),
   );
   const giftCardsSig = useCartStore((s) => giftCardSignature(s.promotions));
+  const storeCreditUsed = useCartStore((s) => storeCreditAppliedFrom(s.promotions));
   // A gift chosen on checkout rebuilds the session too, so its line shows without a reload.
   const giftsSig = useCartStore((s) => giftSelectionSignature(s.promotions));
   const loyaltySig = useCartStore((s) =>
@@ -633,6 +639,7 @@ export function useCheckout({
       merchandiseDiscount: discountTotal,
       shippingDiscount,
       giftCards: giftCardsSig,
+      storeCredit: storeCreditUsed,
       loyalty: loyaltySig,
       gifts: giftsSig,
     });
@@ -663,6 +670,7 @@ export function useCheckout({
     discountTotal,
     shippingDiscount,
     giftCardsSig,
+    storeCreditUsed,
     loyaltySig,
     giftsSig,
     session,
@@ -700,6 +708,16 @@ export function useCheckout({
   useEffect(() => {
     if (sessionId) trackCheckoutStarted(sessionId, session?.cartId ?? cartId);
   }, [sessionId, session?.cartId, cartId]);
+  useMetaInitiateCheckout(
+    session
+      ? {
+          id: session.checkoutSessionId,
+          items: session.items ?? [],
+          total: session.totalsEstimate?.total,
+          currency: session.currency,
+        }
+      : null,
+  );
 
   useEffect(() => {
     if (!sessionId || !methodsKey) return;
@@ -1388,6 +1406,7 @@ export function useCheckout({
           idempotencyKey: `order-${id}`,
           expectedTotal: shownTotals?.total ?? undefined,
           expectedAmountPayable: shownTotals?.amountPayable ?? undefined,
+          adMeasurement: metaAdMeasurement(),
         });
         placedOrderId = order.orderId;
         placedOrderIdRef.current = order.orderId;

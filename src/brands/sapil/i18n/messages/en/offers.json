@@ -7,6 +7,7 @@
   "choose": "Choose {group}",
   "remove": "Remove {name}",
   "add": "Add to bundle",
+  "addToSelection": "Add to selection",
   "added": "Added",
   "soldOut": "Out of stock",
   "full": "Step complete",

@@ -1714,6 +1714,9 @@
             },
             "type": "array"
           },
+          "stopRequest": {
+            "$ref": "#/components/schemas/StorefrontStopRequestDto"
+          },
           "timeline": {
             "items": {
               "$ref": "#/components/schemas/GuestTimelineEntryDto"
@@ -1741,6 +1744,7 @@
           "estimatedDeliveryAt",
           "deliveredAt",
           "cancellationWindow",
+          "stopRequest",
           "timeline"
         ],
         "type": "object"
@@ -2366,6 +2370,10 @@
       },
       "PlaceOrderFromCheckoutDto": {
         "properties": {
+          "adMeasurement": {
+            "description": "For the ad platform's server-side conversion, sent only when the shopper allows marketing cookies: { marketingConsent: true, fbp, fbc, sourceUrl }.",
+            "type": "object"
+          },
           "checkoutSessionId": {
             "type": "string"
           },
@@ -3064,6 +3072,18 @@
         ],
         "type": "object"
       },
+      "SiteMetaPixelDto": {
+        "properties": {
+          "pixelId": {
+            "example": "544920484695641",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pixelId"
+        ],
+        "type": "object"
+      },
       "SitePaymentBadgeGroupsDto": {
         "properties": {
           "cards": {
@@ -3350,11 +3370,35 @@
           "canDelete": {
             "description": "True when nothing of the shopper is open (blockers is empty).",
             "type": "boolean"
+          },
+          "storeCredit": {
+            "description": "Store credit that can no longer be used once the account is deleted; does not stop it.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontAccountDeletionStoreCreditDto"
+            },
+            "type": "array"
           }
         },
         "required": [
           "canDelete",
-          "blockers"
+          "blockers",
+          "storeCredit"
+        ],
+        "type": "object"
+      },
+      "StorefrontAccountDeletionStoreCreditDto": {
+        "properties": {
+          "balance": {
+            "description": "Decimal string.",
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "balance",
+          "currencyCode"
         ],
         "type": "object"
       },
@@ -4254,6 +4298,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -4322,6 +4368,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -4397,6 +4445,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -4438,6 +4488,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -4551,6 +4603,9 @@
             },
             "type": "array"
           },
+          "stopRequest": {
+            "$ref": "#/components/schemas/StorefrontStopRequestDto"
+          },
           "subscription": {
             "allOf": [
               {
@@ -4566,6 +4621,7 @@
           "order",
           "subscription",
           "cancellationWindow",
+          "stopRequest",
           "refunds"
         ],
         "type": "object"
@@ -4748,6 +4804,15 @@
             "description": "Still under way (the orders list \"active\" group).",
             "type": "boolean"
           },
+          "note": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontOrderNote"
+              }
+            ],
+            "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+            "nullable": true
+          },
           "payable": {
             "description": "Placed and waiting for the customer's payment.",
             "type": "boolean"
@@ -4785,7 +4850,8 @@
           "stopped",
           "active",
           "payable",
-          "primaryAction"
+          "primaryAction",
+          "note"
         ],
         "type": "object"
       },
@@ -4879,6 +4945,13 @@
           "currency": {
             "type": "string"
           },
+          "items": {
+            "description": "The items refunded; empty when the refund is an amount.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCustomerRefundItemDto"
+            },
+            "type": "array"
+          },
           "parts": {
             "items": {
               "$ref": "#/components/schemas/StorefrontCustomerRefundPartDto"
@@ -4918,7 +4991,28 @@
           "currency",
           "requestedAt",
           "completedAt",
-          "parts"
+          "parts",
+          "items"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerRefundItemDto": {
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "orderLineId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "quantity": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "orderLineId",
+          "name",
+          "quantity"
         ],
         "type": "object"
       },
@@ -4976,6 +5070,21 @@
           "paidWith",
           "giftCardMaskedCode",
           "state"
+        ],
+        "type": "object"
+      },
+      "StorefrontCustomerStoreCreditDto": {
+        "properties": {
+          "accounts": {
+            "description": "Empty for a customer who never had store credit.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontStoreCreditAccountDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "accounts"
         ],
         "type": "object"
       },
@@ -5168,6 +5277,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -5727,6 +5838,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -5784,6 +5897,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -5893,6 +6008,8 @@
               "WRONG_VARIANT",
               "DAMAGED_ITEM",
               "DEFECTIVE_ITEM",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_PREFERENCE",
               "ADMIN_DECISION",
               "OTHER"
@@ -6061,6 +6178,62 @@
         },
         "type": "object"
       },
+      "StorefrontGuestOrderProofQueryDto": {
+        "properties": {
+          "cartId": {
+            "type": "string"
+          },
+          "contact": {
+            "description": "The email address or phone number given at checkout (UAE-G716): what a guest knows. Matched against the checkout contact of the order; a wrong one answers like an unknown order.",
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "customerId": {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "type": "string"
+          },
+          "guestToken": {
+            "description": "Guest cart token (maps to anonymousId)",
+            "type": "string"
+          },
+          "languageCode": {
+            "type": "string"
+          },
+          "link": {
+            "description": "The signed value of the \"view your order\" link in the order emails (UAE-G716). Opens only the order it was signed for.",
+            "type": "string"
+          },
+          "orderAccessToken": {
+            "description": "Preferred: one-time orderAccessToken from guest order creation (hashed on order.metadata.guestAccess).",
+            "type": "string"
+          },
+          "salesChannelCode": {
+            "type": "string"
+          },
+          "salesChannelId": {
+            "type": "string"
+          },
+          "shopDomain": {
+            "type": "string"
+          },
+          "trackingToken": {
+            "description": "Alias of orderAccessToken from guest order creation. Preferred over legacy guestToken.",
+            "type": "string"
+          },
+          "zoneCode": {
+            "type": "string"
+          },
+          "zoneId": {
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "StorefrontGuestReturnEstimateRequestDto": {
         "properties": {
           "contact": {
@@ -6092,6 +6265,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -7543,6 +7718,19 @@
         ],
         "type": "object"
       },
+      "StorefrontOrderNote": {
+        "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+        "enum": [
+          "RETURN_REQUESTED",
+          "RETURN_IN_PROGRESS",
+          "EXCHANGE_IN_PROGRESS",
+          "SEVERAL_REQUESTS",
+          "REFUND_IN_PROGRESS",
+          "PARTLY_REFUNDED",
+          "REFUNDED"
+        ],
+        "type": "string"
+      },
       "StorefrontOrderPaymentMethodDto": {
         "properties": {
           "acceptedCardBrands": {
@@ -7791,6 +7979,10 @@
           "discount": {
             "type": "string"
           },
+          "exchangeCreditApplied": {
+            "description": "On a replacement order: the part covered by the item sent back.",
+            "type": "string"
+          },
           "giftCardApplied": {
             "type": "string"
           },
@@ -7802,6 +7994,9 @@
             "type": "string"
           },
           "shipping": {
+            "type": "string"
+          },
+          "storeCreditApplied": {
             "type": "string"
           },
           "subtotal": {
@@ -8535,6 +8730,16 @@
             "format": "uuid",
             "type": "string"
           },
+          "searchListing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontProductSearchListingDto"
+              }
+            ],
+            "description": "What the market's website sends search engines for the page (title with the site name, meta description, address, may be listed). Use it for the page's <title>, meta description and canonical.",
+            "nullable": true,
+            "type": "object"
+          },
           "seo": {
             "$ref": "#/components/schemas/StorefrontProductSeoDto"
           },
@@ -8824,6 +9029,38 @@
         ],
         "type": "object"
       },
+      "StorefrontProductSearchListingDto": {
+        "properties": {
+          "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "indexable": {
+            "description": "false: the page says noindex (hidden from search).",
+            "type": "boolean"
+          },
+          "siteName": {
+            "example": "Swiss Arabian UAE",
+            "type": "string"
+          },
+          "title": {
+            "example": "ZAHRA – Swiss Arabian UAE",
+            "type": "string"
+          },
+          "url": {
+            "example": "https://uae.swissarabian.com/products/zahra",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "url",
+          "siteName",
+          "indexable"
+        ],
+        "type": "object"
+      },
       "StorefrontProductSeoDto": {
         "properties": {
           "canonicalUrl": {
@@ -8988,7 +9225,8 @@
           "gift_card",
           "points",
           "cash_on_delivery",
-          "original_order"
+          "original_order",
+          "store_credit"
         ],
         "type": "string"
       },
@@ -9211,6 +9449,8 @@
               "DEFECTIVE_ITEM",
               "SIZE_OR_VARIANT_ISSUE",
               "NOT_AS_DESCRIBED",
+              "SCENT_NOT_LIKED",
+              "SCENT_DOES_NOT_LAST",
               "CUSTOMER_CHANGED_MIND",
               "LATE_DELIVERY",
               "DUPLICATE_ORDER",
@@ -9916,6 +10156,15 @@
             "nullable": true,
             "type": "object"
           },
+          "metaPixel": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteMetaPixelDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
           "onsiteMessages": {
             "description": "On-site messages (pop-ups, banners) are on for this market (switchboard; was NEXT_PUBLIC_ONSITE_ENABLED). False when unknown. Shown only to shoppers who allow marketing cookies.",
             "example": true,
@@ -10138,7 +10387,7 @@
       "StorefrontStaffPurchaseBreakdownDto": {
         "properties": {
           "amountPayable": {
-            "description": "Decimal string. Commerce total after gift card and loyalty tenders.",
+            "description": "Decimal string. Commerce total after gift card, loyalty and store credit tenders.",
             "type": "string"
           },
           "commerceTotal": {
@@ -10180,6 +10429,10 @@
           "staffDiscount": {
             "description": "Financially applied staff discount. Decimal string. 0.00 when quote-only.",
             "type": "string"
+          },
+          "storeCreditApplied": {
+            "description": "Decimal string.",
+            "type": "string"
           }
         },
         "required": [
@@ -10193,6 +10446,7 @@
           "commerceTotal",
           "giftCardApplied",
           "loyaltyApplied",
+          "storeCreditApplied",
           "amountPayable"
         ],
         "type": "object"
@@ -10338,6 +10592,127 @@
         "required": [
           "retailMirror",
           "allowanceLedger"
+        ],
+        "type": "object"
+      },
+      "StorefrontStopRequestDto": {
+        "properties": {
+          "askedAt": {
+            "description": "When the customer asked, while the order can still be stopped; null when not asked.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "canAsk": {
+            "description": "The order can no longer be cancelled online and has not arrived: the customer may ask us to stop it.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "canAsk",
+          "askedAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontStoreCreditAccountDto": {
+        "properties": {
+          "balance": {
+            "description": "What can still be spent, decimal string.",
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "expiring": {
+            "description": "Parts of the balance that end, the first to end first.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontStoreCreditExpiryDto"
+            },
+            "type": "array"
+          },
+          "marketCode": {
+            "description": "The only market it can be spent in.",
+            "type": "string"
+          },
+          "marketName": {
+            "type": "string"
+          },
+          "movements": {
+            "description": "The latest movements, newest first.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontStoreCreditMovementDto"
+            },
+            "type": "array"
+          },
+          "timeZone": {
+            "description": "The market's time zone, for the dates.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketCode",
+          "marketName",
+          "currencyCode",
+          "timeZone",
+          "balance",
+          "expiring",
+          "movements"
+        ],
+        "type": "object"
+      },
+      "StorefrontStoreCreditExpiryDto": {
+        "properties": {
+          "amount": {
+            "description": "Decimal string.",
+            "type": "string"
+          },
+          "expiresAt": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "expiresAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontStoreCreditMovementDto": {
+        "properties": {
+          "amount": {
+            "description": "Decimal string; below zero when it was used.",
+            "type": "string"
+          },
+          "createdAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "event": {
+            "enum": [
+              "ORDER_REFUND",
+              "ORDER_PAYMENT",
+              "ORDER_CANCELLATION",
+              "ADJUSTMENT",
+              "EXPIRATION",
+              "OPENING_BALANCE"
+            ],
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "event",
+          "amount",
+          "orderNumber",
+          "createdAt"
         ],
         "type": "object"
       },
@@ -21051,6 +21426,33 @@
                         }
                       ],
                       "nullable": true
+                    },
+                    "storeCredit": {
+                      "description": "The shopper's store credit for this bag; null when there is none to use.",
+                      "nullable": true,
+                      "properties": {
+                        "available": {
+                          "description": "Decimal string.",
+                          "type": "string"
+                        },
+                        "refusal": {
+                          "enum": [
+                            "NO_ACCOUNT",
+                            "GIFT_CARD_IN_BAG"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "selected": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "available",
+                        "selected",
+                        "refusal"
+                      ],
+                      "type": "object"
                     }
                   },
                   "type": "object"
@@ -22558,6 +22960,33 @@
                         }
                       ],
                       "nullable": true
+                    },
+                    "storeCredit": {
+                      "description": "The shopper's store credit for this bag; null when there is none to use.",
+                      "nullable": true,
+                      "properties": {
+                        "available": {
+                          "description": "Decimal string.",
+                          "type": "string"
+                        },
+                        "refusal": {
+                          "enum": [
+                            "NO_ACCOUNT",
+                            "GIFT_CARD_IN_BAG"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "selected": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "available",
+                        "selected",
+                        "refusal"
+                      ],
+                      "type": "object"
                     }
                   },
                   "type": "object"
@@ -23163,6 +23592,371 @@
         ]
       }
     },
+    "/storefront/checkout/{checkoutSessionId}/store-credit": {
+      "delete": {
+        "operationId": "StorefrontCheckoutController_removeStoreCredit",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "staffPurchase": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/StorefrontStaffPurchaseDto"
+                        }
+                      ],
+                      "nullable": true
+                    },
+                    "storeCredit": {
+                      "description": "The shopper's store credit for this bag; null when there is none to use.",
+                      "nullable": true,
+                      "properties": {
+                        "available": {
+                          "description": "Decimal string.",
+                          "type": "string"
+                        },
+                        "refusal": {
+                          "enum": [
+                            "NO_ACCOUNT",
+                            "GIFT_CARD_IN_BAG"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "selected": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "available",
+                        "selected",
+                        "refusal"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Stop using store credit on this checkout",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      },
+      "post": {
+        "description": "Holds as much as the amount left to pay needs, and follows it when the bag changes. Taken from the balance when the order is placed. 409 STORE_CREDIT_NOT_AVAILABLE or STORE_CREDIT_GIFT_CARD_IN_BAG.",
+        "operationId": "StorefrontCheckoutController_useStoreCredit",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "properties": {
+                    "staffPurchase": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/StorefrontStaffPurchaseDto"
+                        }
+                      ],
+                      "nullable": true
+                    },
+                    "storeCredit": {
+                      "description": "The shopper's store credit for this bag; null when there is none to use.",
+                      "nullable": true,
+                      "properties": {
+                        "available": {
+                          "description": "Decimal string.",
+                          "type": "string"
+                        },
+                        "refusal": {
+                          "enum": [
+                            "NO_ACCOUNT",
+                            "GIFT_CARD_IN_BAG"
+                          ],
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "selected": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "available",
+                        "selected",
+                        "refusal"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Use the signed-in shopper's store credit on this checkout",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      }
+    },
     "/storefront/checkout/{checkoutSessionId}/validate": {
       "post": {
         "operationId": "StorefrontCheckoutController_validateCheckout",
@@ -23668,7 +24462,7 @@
     },
     "/storefront/customer/account-deletion": {
       "get": {
-        "description": "My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind.",
+        "description": "My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind. `storeCredit` is what the shopper would lose, to show before asking.",
         "operationId": "StorefrontCustomerAccountController_accountDeletionCheck",
         "parameters": [],
         "responses": {
@@ -25680,6 +26474,46 @@
         ]
       }
     },
+    "/storefront/customer/orders/{orderId}/stop-request": {
+      "post": {
+        "description": "Allowed while stopRequest.canAsk is true on the order. Cancels nothing: staff cancel the order or ask the courier to stop the parcel. Asking again returns the first request.",
+        "operationId": "StorefrontCustomerAccountController_requestStop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontStopRequestDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Tell us an order that can no longer be cancelled is not wanted",
+        "tags": [
+          "Storefront — Customer"
+        ]
+      }
+    },
     "/storefront/customer/orders/{orderId}/tracking": {
       "get": {
         "description": "Requires customer JWT. Merges tracking events across shipments for the order. No carrier API calls.",
@@ -27417,6 +28251,36 @@
           }
         ],
         "summary": "Stop one of my back-in-stock alerts",
+        "tags": [
+          "Storefront — Customer"
+        ]
+      }
+    },
+    "/storefront/customer/store-credit": {
+      "get": {
+        "operationId": "StorefrontCustomerAccountController_myStoreCredit",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontCustomerStoreCreditDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          },
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "My store credit: balance, dates and movements per market",
         "tags": [
           "Storefront — Customer"
         ]
@@ -32621,6 +33485,53 @@
           }
         ],
         "summary": "Guest order shipment summaries",
+        "tags": [
+          "Storefront Order Tracking"
+        ]
+      }
+    },
+    "/storefront/order-tracking/{orderNumber}/stop-request": {
+      "post": {
+        "description": "Proof in body, as for tracking. Allowed while stopRequest.canAsk is true on the summary. Cancels nothing: staff cancel the order or ask the courier to stop the parcel.",
+        "operationId": "StorefrontOrderTrackingController_requestStop",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderNumber",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorefrontGuestOrderProofQueryDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontStopRequestDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Guest: tell us an order that can no longer be cancelled is not wanted",
         "tags": [
           "Storefront Order Tracking"
         ]

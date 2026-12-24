@@ -36,7 +36,7 @@ vi.mock("@/features/checkout/utils/checkoutSession", async (importOriginal) => (
   getStoredOrderNumber: () => "SP-1001",
 }));
 
-import { SapilAmwalReturn, SapilPaymentCancel, SapilPaymentSuccess, SapilTabbyReturn, SapilTamaraReturn } from "./SapilPaymentScreens";
+import { SapilAmwalReturn, SapilPaymentCancel, SapilPaymentSuccess, SapilTabbyReturn, SapilTamaraReturn, SapilTelrReturn } from "./SapilPaymentScreens";
 
 async function renderIn(locale: "en" | "ar", ui: React.ReactNode) {
   state.path = locale === "ar" ? "/ar/checkout/payment/cancel" : "/checkout/payment/cancel";
@@ -91,7 +91,32 @@ describe("Sapil payment screens", () => {
     state.settlement = { kind: "failed", status: "DECLINED" };
     await renderIn("en", <SapilPaymentSuccess />);
     expect(screen.getByText("Payment declined")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Try again" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Try again" }).getAttribute("href")).toContain("/checkout/payment/cancel?orderId=order-1&retry=1");
+  });
+
+  it.each(["DECLINED", "FAILED"])("telr %s: Try again opens the payment, or the shopper picks another method", async (status) => {
+    state.stored = "order-1";
+    state.settlement = { kind: "failed", status };
+    const pushed: string[] = [];
+    state.push = (href) => pushed.push(href);
+    const calls: Array<[string, { declined?: boolean; provider?: string }]> = [];
+    state.returnToCheckout = async (orderId, opts) => {
+      calls.push([orderId, opts]);
+      return { kind: "checkout" };
+    };
+    await renderIn("en", <SapilTelrReturn />);
+    expect(screen.getByRole("link", { name: "Try again" }).getAttribute("href")).toContain("/checkout/payment/cancel?orderId=order-1&retry=1");
+    fireEvent.click(screen.getByRole("button", { name: "Choose another payment method" }));
+    await waitFor(() => expect(pushed).toEqual(["/checkout"]));
+    expect(calls).toEqual([["order-1", { declined: false, provider: null }]]);
+  });
+
+  it("cancel after Try again: says the payment is opening, with no second button to press", async () => {
+    state.stored = "order-1";
+    state.params = new URLSearchParams("orderId=order-1&retry=1");
+    await renderIn("en", <SapilPaymentCancel />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Opening payment…");
+    expect(screen.queryByRole("button", { name: "Retry payment" })).toBeNull();
   });
 
   it("tabby: a refusal shows Tabby's required wording", async () => {

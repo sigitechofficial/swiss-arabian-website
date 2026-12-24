@@ -28,7 +28,7 @@ import { pickPrVideo } from "../utils/pdpPrVideo";
 import { parsePdpReviews } from "../utils/pdpReviews";
 import { parseProductSets } from "../utils/pdpBundles";
 import { parseShippingPromise } from "../utils/pdpShipping";
-import { sanitizeCatalogHtml, stripHtml } from "../utils/catalogHtml";
+import { stripHtml } from "../utils/stripHtml";
 import { resolveCatalogImageUrl } from "../utils/resolveCatalogImageUrl";
 import { parseMoney } from "@/lib/format/money";
 import { readFewLeft } from "../utils/fewLeft";
@@ -330,9 +330,6 @@ function mapProduct(
   const sellabilityStatus = raw.sellabilityStatus ?? undefined;
   const inStock = readInStock(raw.inventorySummary);
   const imageUrls = mapGalleryUrls(raw.images, raw.image);
-  const descriptionHtml = sanitizeCatalogHtml(
-    raw.description || raw.shortDescription,
-  );
   const descriptionPlain =
     stripHtml(raw.description) ||
     stripHtml(raw.shortDescription) ||
@@ -346,7 +343,6 @@ function mapProduct(
     // A shopper-facing line: never the SKU (UAE-G847: search suggestions and cards showed codes).
     subtitle: stripHtml(raw.shortDescription) || undefined,
     description: descriptionPlain,
-    descriptionHtml: descriptionHtml || undefined,
     price,
     currency,
     imageUrl: imageUrls[0] ?? null,
@@ -427,9 +423,6 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
   const sellabilityStatus = variant?.sellabilityStatus ?? undefined;
   const inStock = readInStock(inventorySummary);
   const imageUrls = mapGalleryUrls(raw.media);
-  const descriptionSource =
-    product.description || product.shortDescription || "";
-  const descriptionHtml = sanitizeCatalogHtml(descriptionSource);
   const descriptionPlain =
     stripHtml(product.description) ||
     stripHtml(product.shortDescription) ||
@@ -461,7 +454,6 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     title: product.name,
     subtitle: brandName || rangeCollection?.name || undefined,
     description: descriptionPlain,
-    descriptionHtml: descriptionHtml || undefined,
     seoTitle: product.seoTitle?.trim() || undefined,
     seoDescription: product.seoDescription?.trim() || undefined,
     seo: (product as { seo?: ProductSeoPackage | null }).seo ?? null,

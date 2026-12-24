@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import { DecisionDialog } from "@/components/ui/DecisionDialog";
 import { toast } from "@/components/ui/Toaster";
 import { performLogout } from "@/features/auth/lib/performLogout";
+import { formatMoney } from "@/lib/format/money";
 import { ApiClientError } from "@/lib/api/apiError";
 import { useApiMutation, useApiQuery } from "@/lib/api/queryHooks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -198,6 +199,16 @@ function AccountDeleteDialog({ onClose }: { onClose: () => void }) {
         </>
       ) : ready ? (
         <>
+          {/* Money the shopper still has: said on its own, before the list (never found out later). */}
+          {(state?.storeCredit ?? []).map((credit) => (
+            <p
+              key={credit.currencyCode}
+              dir="auto"
+              className="m-0 mb-3 rounded-md border border-red-600/25 bg-red-50 px-3 py-2.5 text-body-sm font-semibold text-red-700"
+            >
+              {t("account.deleteStoreCredit", { amount: formatMoney(Number(credit.balance), credit.currencyCode) })}
+            </p>
+          ))}
           <ul className="m-0 flex list-disc flex-col gap-1.5 ps-5 text-body-sm">
             {WHAT_HAPPENS.map((key) => (
               <li key={key} dir="auto">

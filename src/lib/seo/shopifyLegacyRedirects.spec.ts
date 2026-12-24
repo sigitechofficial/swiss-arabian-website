@@ -25,6 +25,8 @@ describe("shopifyLegacyRedirect", () => {
     ["/pages/FAQ", "/faq"],
     ["/blogs/news/how-to-layer-oud", "/blog/how-to-layer-oud"],
     ["/blogs/news", "/blog"],
+    ["/blogs", "/blog"],
+    ["/blogs/", "/blog"],
     ["/blogs/blog/tagged/oud", "/blog/tag/oud"],
     [
       "/ar/collections/fusion-oud/products/shaghaf-oud-75ml",

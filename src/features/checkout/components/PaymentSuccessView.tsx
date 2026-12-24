@@ -4,6 +4,8 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useHydrated } from "@/hooks/useHydrated";
 import { storedOrderIdIf, useSettlePayment } from "../hooks/usePaymentReturn";
+import { useReturnToCheckout } from "../hooks/useReturnToCheckout";
+import { retryNowHref } from "../utils/paymentRetryHref";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { collectionTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
@@ -13,6 +15,7 @@ import {
   checkoutDone,
   checkoutDoneActions,
   checkoutEmpty,
+  checkoutError,
   checkoutLink,
 } from "@/styles/checkoutChrome";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
@@ -26,6 +29,8 @@ export function PaymentSuccessView() {
   const hydrated = useHydrated();
   const orderId = storedOrderIdIf(hydrated);
   const outcome = useSettlePayment(orderId);
+  // Pay another way: "Try again" opens the same payment, so the other choice is here.
+  const other = useReturnToCheckout(orderId, null);
 
   if (!hydrated || (orderId && (!outcome || outcome.kind === "paid"))) {
     return (
@@ -93,11 +98,24 @@ export function PaymentSuccessView() {
             ? t("checkout.state.cardDeclinedBody")
             : t("checkout.state.processFailedBody")}
         </p>
+        {other.failed ? (
+          <p className={checkoutError} role="alert">
+            {t("checkout.state.keptError")}
+          </p>
+        ) : null}
         <div className={checkoutDoneActions}>
-          <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/checkout/payment/cancel">
+          <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href={retryNowHref(orderId)}>
             <span>{t("tryAgain")}</span>
             <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
+          <button
+            type="button"
+            className={checkoutLink}
+            onClick={() => void other.go(false)}
+            disabled={other.returning}
+          >
+            {other.returning ? t("checkout.state.opening") : t("checkout.state.chooseAnother")}
+          </button>
           <LocaleLink className={checkoutLink} href="/">
             {t("checkout.state.returnHome")}
           </LocaleLink>

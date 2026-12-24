@@ -9,7 +9,7 @@ import {
   CheckoutStateShell,
 } from "@/features/checkout/components/CheckoutStateShell";
 import { formatMoney } from "@/lib/format/money";
-import { customerOrderStatusDisplay, formatOrderDate, trackingUnitCount } from "@/features/orders/utils/orderStatus";
+import { customerOrderNote, customerOrderStatusDisplay, formatOrderDate, trackingUnitCount } from "@/features/orders/utils/orderStatus";
 import {
   checkoutCta,
   checkoutCtaInline,
@@ -38,6 +38,7 @@ import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAft
 import { useGuestTracking } from "../hooks/useOrderTrackingLookup";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
 import { GuestCancelBlock } from "./GuestCancelBlock";
+import { StopOrderBlock } from "@/features/orders/components/StopOrderBlock";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
@@ -87,6 +88,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
 
   if (summary) {
     const { label, tone } = customerOrderStatusDisplay(summary.customerState, t);
+    const note = customerOrderNote(summary.customerState, t);
     const units = trackingUnitCount(summary);
     return (
       <CheckoutStateShell current={t("track.trackOrder")}>
@@ -101,8 +103,9 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
               {t("account.itemCount", { count: units })} ·{" "}
               {formatMoney(Number(summary.total), summary.currency)}
             </p>
-            <div className="mt-3 flex justify-center">
+            <div className="mt-3 flex flex-wrap justify-center gap-1.5">
               <AccountStatusPill label={label} tone={tone} />
+              {note ? <AccountStatusPill {...note} /> : null}
             </div>
             {guestProof ? (
               <div className="mt-5 flex justify-center">
@@ -112,6 +115,13 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
           </header>
 
           {guestProof ? <GuestCancelBlock summary={summary} proof={guestProof} fetchedAt={summaryUpdatedAt} /> : null}
+
+          {guestProof ? (
+            <StopOrderBlock
+              target={{ orderNumber: summary.orderNumber, proof: guestProof }}
+              stopRequest={summary.stopRequest}
+            />
+          ) : null}
 
           <OrderTrackingPanel summary={summary} timeline={timeline} />
 

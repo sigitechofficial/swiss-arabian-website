@@ -241,9 +241,9 @@ describe("subscription management controls", () => {
   });
 
   it("says the same thing about a box in its month, the top card, the year's counts and its order page (J-UX3, S1)", async () => {
-    const preparing = { progressStep: 2 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const };
-    const shipped = { progressStep: 3 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const };
-    const refundPending = { progressStep: null, stopped: "REFUND_PENDING" as const, active: false, payable: false, primaryAction: "VIEW" as const };
+    const preparing = { progressStep: 2 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const, note: null };
+    const shipped = { progressStep: 3 as const, stopped: null, active: true, payable: false, primaryAction: "TRACK" as const, note: null };
+    const refundPending = { progressStep: null, stopped: "REFUND_PENDING" as const, active: false, payable: false, primaryAction: "VIEW" as const, note: null };
     current = agreement({
       billingCycles: [
         aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-0", orderNumber: "UAE-REFUND", customerState: refundPending }),
@@ -273,7 +273,7 @@ describe("subscription management controls", () => {
   });
 
   it("names a box under review once, in its status, and keeps it as the box still coming (S4)", async () => {
-    const review = { progressStep: null, stopped: "REVIEW" as const, active: true, payable: false, primaryAction: "VIEW" as const };
+    const review = { progressStep: null, stopped: "REVIEW" as const, active: true, payable: false, primaryAction: "VIEW" as const, note: null };
     current = agreement({
       billingCycles: [aCycle({ cycleNumber: 1, status: "PAID", sku: "VPEA107501", orderId: "order-1", orderNumber: "UAE-REVIEW", customerState: review })],
     });
@@ -291,6 +291,7 @@ describe("subscription management controls", () => {
       progressStep,
       stopped,
       active: false,
+      note: null,
       payable: false,
       primaryAction: "VIEW" as const,
     });

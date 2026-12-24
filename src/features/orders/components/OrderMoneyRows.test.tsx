@@ -13,6 +13,7 @@ const totals = {
   loyaltyApplied: "0.00",
   amountPayable: "256.00",
   payableRounding: "0.00",
+  exchangeCreditApplied: "0.00",
 };
 const offers = [{ campaignCode: "QA10", title: "QA TEST 10% off gift sets", amount: "34.00", level: "ORDER" }] as never;
 
@@ -51,6 +52,13 @@ describe("Swiss Arabian order money rows (UAE-G1079)", () => {
   it("puts the order's own offers right above the total", () => {
     rows();
     expect(screen.getByTestId("offers-slot")).toBeInTheDocument();
+  });
+
+  // A replacement order: AED 110, the item sent back covered 70, the courier collects 40.
+  it("shows the exchange credit, so the total and what is collected add up", () => {
+    const text = rows([], { ...totals, total: "110.00", giftCardApplied: "0.00", exchangeCreditApplied: "70.00", amountPayable: "40.00" });
+    const total = text.findIndex((row) => row?.startsWith("Total"));
+    expect(text.slice(total + 1).join(" | ")).toMatch(/Exchange credit.*70\.00.*\|.*Test Payment.*40\.00/);
   });
 
   // QA 18 Dec (URD1-MXSV5TXR-65B123): a gift card paid everything, yet "Credit / Debit Card AED 0.00" was listed.

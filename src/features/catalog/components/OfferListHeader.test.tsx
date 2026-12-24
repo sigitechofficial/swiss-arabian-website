@@ -4,20 +4,32 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // O5: the top of an offer's product list, under the market prefix, in the page's language.
 vi.mock("next/navigation", () => ({ usePathname: () => "/~URD1/products" }));
 
-import { OfferListHeader } from "./OfferListHeader";
+import { OfferListHeader, offerListBanner } from "./OfferListHeader";
 
 const offer = { campaignCode: "HOME50", publicTitle: "Home fragrances 50% off", shortMessage: "On candles and diffusers.", badge: "50% off", endsAt: null };
 
 describe("OfferListHeader (O5)", () => {
   afterEach(cleanup);
 
-  it("names the offer's badge, links back to every fragrance and is not indexed (its title is the listing's banner)", () => {
+  it("shows nothing of its own and keeps the list out of search engines (the banner says the offer)", () => {
     const { container } = render(<OfferListHeader offer={offer} />);
-    expect(screen.getByText("50% off")).toBeInTheDocument();
-    // One heading on the page: the listing's banner carries the offer's title (local run 2026-12-13).
-    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
-    expect(screen.getByRole("link", { name: "Browse all fragrances" }).getAttribute("href")).toMatch(/\/products$/);
+    // Azure dev 2026-12-23: no strip above the breadcrumb; the badge and the link are in the banner.
+    expect(screen.queryByText("50% off")).toBeNull();
+    expect(screen.queryByRole("link")).toBeNull();
+    expect(container.querySelector("[data-offer-list='HOME50']")).not.toBeNull();
     expect(container.ownerDocument.querySelector('meta[name="robots"]')?.getAttribute("content")).toBe("noindex, follow");
   });
 
+  it("puts the badge above the title and the way back to every fragrance under the message", () => {
+    expect(offerListBanner(offer, "Browse all fragrances")).toEqual({
+      title: "Home fragrances 50% off",
+      description: "On candles and diffusers.",
+      eyebrow: "50% off",
+      action: { href: "/products", label: "Browse all fragrances" },
+    });
+  });
+
+  it("leaves the badge out when it repeats the title", () => {
+    expect(offerListBanner({ ...offer, publicTitle: "20% off", badge: "20% OFF" }, "Browse all").eyebrow).toBeNull();
+  });
 });
