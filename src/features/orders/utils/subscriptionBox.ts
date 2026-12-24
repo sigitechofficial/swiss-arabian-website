@@ -29,7 +29,7 @@ export function subscriptionHref(link: OrderSubscriptionLink): string {
 }
 
 /**
- * What a cancelled box's card says first: it was cancelled, and where the money is. Null for a box
+ * What a cancelled box's card says first: it was cancelled, and whether it is refunded. Null for a box
  * that wasn't cancelled. The backend gives these states to cancelled orders only: a box sent back
  * after delivery keeps its delivered step.
  */
