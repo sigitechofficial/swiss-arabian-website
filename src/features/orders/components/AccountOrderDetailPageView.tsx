@@ -1,7 +1,7 @@
 "use client";
 
 import { OrderMoneyRows } from "./OrderMoneyRows";
-import { subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
+import { cancelledBoxMessage, subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
 import { useFailureToast, useSuccessToast } from "@/components/ui/Toaster";
 import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -380,6 +380,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   const billingAddress = order.addresses.find((a) => a.addressType === "BILLING");
   const trackingSummary = trackingFromHook ?? trackingSummaryFromDetail(data);
   const payable = order.customerState.payable;
+  const cancelledBox = cancelledBoxMessage(order.customerState);
   const needsSupport = order.customerState.stopped === "FAILED" || order.customerState.stopped === "REVIEW";
   const activeLines = order.lines.filter((line) => !line.cancelled);
   const itemCount = activeLines.reduce((sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1), 0);
@@ -442,9 +443,10 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             <h2 id="order-subscription-box" className="m-0 text-body font-semibold text-sa-primary">
               {subscriptionBoxLine(data.subscription, t, locale)}
             </h2>
-            {/* Once it has shipped, there is no box to stop: only the coming months can change. */}
+            {cancelledBox ? <p className="m-0 text-label font-semibold leading-relaxed text-sa-primary">{t(cancelledBox)}</p> : null}
+            {/* Once it has shipped or was cancelled, there is no box to stop: only the coming months can change. */}
             <p className="m-0 text-label leading-relaxed text-sa-secondary">
-              {t(order.shipments.length > 0 || (order.customerState.progressStep ?? 0) >= 3 ? "orders.subBox.helpShipped" : "orders.subBox.help")}
+              {t(cancelledBox || order.shipments.length > 0 || (order.customerState.progressStep ?? 0) >= 3 ? "orders.subBox.helpShipped" : "orders.subBox.help")}
             </p>
             <LocaleLink href={subscriptionHref(data.subscription)} className="w-fit text-label font-semibold text-terra underline underline-offset-2">
               {t("orders.subBox.manage")}

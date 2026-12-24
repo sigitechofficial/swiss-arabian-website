@@ -1,4 +1,5 @@
-import type { Translator } from "@/lib/i18n/messages";
+import type { MessageKey, Translator } from "@/lib/i18n/messages";
+import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import { monthNameOf } from "@/features/subscriptions/utils/subscriptionMonthlyTracker";
 
 /** The subscription a box order belongs to (backend `subscription` on orders; D51). */
@@ -25,4 +26,22 @@ export function subscriptionBoxLine(link: OrderSubscriptionLink, t: Translator, 
 
 export function subscriptionHref(link: OrderSubscriptionLink): string {
   return `/account/subscription/${encodeURIComponent(link.subscriptionId)}`;
+}
+
+/**
+ * What a cancelled box's card says first: it was cancelled, and where the money is. Null for a box
+ * that wasn't cancelled. The backend gives these states to cancelled orders only: a box sent back
+ * after delivery keeps its delivered step.
+ */
+export function cancelledBoxMessage(state: Pick<CustomerOrderState, "stopped">): MessageKey | null {
+  switch (state.stopped) {
+    case "CANCELLED":
+      return "orders.subBox.cancelled";
+    case "REFUND_PENDING":
+      return "orders.subBox.cancelledRefundPending";
+    case "REFUNDED":
+      return "orders.subBox.cancelledRefunded";
+    default:
+      return null;
+  }
 }
