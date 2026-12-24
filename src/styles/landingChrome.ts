@@ -36,8 +36,7 @@ export const homeToneNext =
 /** The hero's media box (the dimming gradient is added only under live words, UAE-G826). */
 const heroMediaBase = "absolute inset-0 isolate overflow-hidden bg-[#14100c]";
 
-/** The words sit at the start side, so the dark side of the gradient does too (right in Arabic). */
-export const heroMedia = `${heroMediaBase} before:pointer-events-none before:absolute before:inset-0 before:z-[1] before:bg-[linear-gradient(90deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] before:content-[''] min-[701px]:rtl:before:bg-[linear-gradient(270deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] max-[700px]:before:bg-[linear-gradient(0deg,rgba(24,16,11,0.78)_0%,rgba(24,16,11,0.35)_55%,rgba(24,16,11,0.3)_100%)]`;
+export const heroMedia = `${heroMediaBase} before:pointer-events-none before:absolute before:inset-0 before:z-[1] before:bg-[linear-gradient(90deg,rgba(24,16,11,0.8)_0%,rgba(24,16,11,0.45)_46%,rgba(24,16,11,0.12)_100%)] before:content-[''] max-[700px]:before:bg-[linear-gradient(0deg,rgba(24,16,11,0.78)_0%,rgba(24,16,11,0.35)_55%,rgba(24,16,11,0.3)_100%)]`;
 
 /** The hero's media box without the dimming gradient: a banner that carries its own words (UAE-G826). */
 export const heroMediaPlain = heroMediaBase;
