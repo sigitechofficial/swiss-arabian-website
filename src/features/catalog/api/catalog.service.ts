@@ -200,6 +200,7 @@ type ApiCatalogProduct = {
   houseCollection?: string | null;
   featuredNote?: string | null;
   fragranceFamilyCodes?: string[] | null;
+  targetGender?: "MEN" | "WOMEN" | "UNISEX" | null;
   tileColor?: string | null;
   /** The bottle's type and size as the shop writes it ("EDP - 75ML"). Older backends omit it. */
   formatLabel?: string | null;
@@ -360,6 +361,7 @@ function mapProduct(
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
     merchBadge: productBadgeFromApi(raw.merchBadge),
     tileColor: tileColorKey(raw.tileColor),
+    targetGender: raw.targetGender ?? null,
     formatLabel: raw.formatLabel?.trim() || null,
     scentGroupCode: raw.scentGroupCode?.trim() || null,
     ...markdownFields(raw.priceSummary),

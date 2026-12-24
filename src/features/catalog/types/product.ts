@@ -42,6 +42,8 @@ export type ProductSummary = {
   featuredNote?: string | null;
   /** Server-side fragrance_family_text codes (not PDP pyramid notes). */
   fragranceFamilyCodes?: string[];
+  /** Who the scent is for, as set in the admin; null when not set. */
+  targetGender?: "MEN" | "WOMEN" | "UNISEX" | null;
   /** The bottle's type and size as the shop writes it ("EDP - 75ML"); null when not set. */
   formatLabel?: string | null;
   /** One fragrance in other bottles or sizes shares this code (linked in the admin); null = on its own. */

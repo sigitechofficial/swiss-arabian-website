@@ -2,17 +2,18 @@
 
 import type { ComponentType } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { fetchProducts } from "@/features/catalog/api/catalog.service";
+import { fetchProductBySlug, fetchProducts } from "@/features/catalog/api/catalog.service";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
 import { cardOfferFor } from "@/features/promotions/types/discovery";
+import { buyBoxNoteChips, noteNames } from "@/features/catalog/utils/pdpMetafields";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
-import { type CardExtras, LabelCard, PhotoCard, PlateCard, QuietCard, RisingBottleCard, RowCard, SideSizesCard, WideCard } from "./cards";
+import { type CardExtras, LabelCard, NotesCard, OpeningCard, PhotoCard, PlateCard, PyramidCard, QuietCard, RisingBottleCard, RowCard, SideSizesCard, WideCard } from "./cards";
 
-/** One scent with linked sizes, then products with several photos. */
-const WANTED = ["shaghaf-oud-edp-75ml", "vanilla-01", "soul-of-bali", "shaghaf-oud-azraq"];
+/** A perfume for everyone, one for men, one for women, and a fourth; the rest only stand in for a missing one. */
+const WANTED = ["shaghaf-oud-azraq", "edge-for-men", "areej-al-sheila", "bergamot-and-cedarwood", "shaghaf-oud-edp-75ml", "vanilla-01"];
 
 const FOUR = "grid-cols-4 gap-x-6 gap-y-8 max-[1023px]:grid-cols-2 max-[767px]:gap-x-3";
 const TWO = "grid-cols-2 gap-6 max-[1023px]:grid-cols-1 max-[767px]:gap-4";
@@ -24,7 +25,7 @@ const DESIGNS: Design[] = [
   {
     id: "2",
     name: "2. Like Ajmal, in our style",
-    about: "The bottle rises out of a rounded panel. On hover the photo changes and \"Add to bag\" opens into quantity and Add.",
+    about: "The bottle rises out of a rounded panel, with its stars, type, who it is for and three notes. On hover the notes open into sizes and quantity.",
     Card: RisingBottleCard,
   },
   {
@@ -36,7 +37,7 @@ const DESIGNS: Design[] = [
   {
     id: "4",
     name: "4. Quiet card",
-    about: "Only the bottle, its name and price. A small + adds it; it opens into - 1 +.",
+    about: "The bottle and a few quiet lines under it. A small + adds it; it opens into - 1 +.",
     Card: QuietCard,
   },
   {
@@ -55,7 +56,7 @@ const DESIGNS: Design[] = [
   {
     id: "7",
     name: "7. Scene card",
-    about: "The product's scene photo leads, with a small name plate over its foot. Hover shows the plain bottle.",
+    about: "The product's scene photo leads, with the details under it. Hover shows the plain bottle.",
     Card: PlateCard,
   },
   {
@@ -71,40 +72,83 @@ const DESIGNS: Design[] = [
     grid: "grid-cols-2 gap-x-10 max-[1023px]:grid-cols-1",
     Card: RowCard,
   },
+  {
+    id: "10",
+    name: "10. Notes card (new)",
+    about: "The three main notes have their own place, each with a small drawing, always in view.",
+    Card: NotesCard,
+  },
+  {
+    id: "11",
+    name: "11. Scent pyramid card (new)",
+    about: "Top, heart and base notes on the card, so a shopper knows the scent without opening the product.",
+    Card: PyramidCard,
+  },
+  {
+    id: "12",
+    name: "12. Opening card (new)",
+    about: "Calm at first. On hover the bottle moves up and the notes, sizes and quantity open under it, covering nothing.",
+    Card: OpeningCard,
+  },
 ];
 
-/** Pretend values, so the page shows every tag: a product with all of them, and a sold-out one. */
-const PRETEND: Record<string, Partial<CatalogProduct> & CardExtras> = {
-  "shaghaf-oud-edp-75ml": { rating: { average: 4.7, count: 27 } },
-  "vanilla-01": { rating: { average: 5, count: 3 } },
-  "soul-of-bali": { merchBadge: "new", inStock: false },
-  "shaghaf-oud-azraq": { fewLeft: 3, rating: { average: 4.8, count: 1204 }, offer: "Bundle: buy 3, get 15% off", offerPercent: 15 },
-};
+/** Made-up badges, offers and sizes by place in the row, so every market shows every kind, and several on one card. */
+const SAMPLES: ReadonlyArray<(product: CatalogProduct) => Partial<CatalogProduct> & CardExtras> = [
+  (product) => ({ merchBadge: "bestSeller", ...sale(product, 30), sampleSizes: true, offer: "Bundle: buy 2, get 1 free" }),
+  () => ({ merchBadge: "new", fewLeft: 3, offer: "Buy 3, get 15% off", offerPercent: 15 }),
+  (product) => ({ merchBadge: "bestSeller", fewLeft: 5, ...sale(product, 25), offer: "Free gift" }),
+  () => ({ merchBadge: "new", inStock: false }),
+];
+
+function sale(product: CatalogProduct, percentOff: number): Partial<CatalogProduct> {
+  if (product.price == null) return {};
+  const compareAtPrice = Math.round(product.price / (1 - percentOff / 100));
+  return { markdown: { percentOff, compareAtPrice }, compareAtPrice };
+}
 
 function pick(products: CatalogProduct[]): CatalogProduct[] {
-  const wanted = WANTED.flatMap((slug) => products.find((p) => p.slug === slug) ?? []);
+  const wanted = WANTED.flatMap((slug) => products.find((p) => p.slug === slug && p.imageUrl) ?? []);
   const others = products.filter((p) => p.imageUrl && !wanted.includes(p));
   return [...wanted, ...others].slice(0, 4);
+}
+
+/** The four products with what lists do not send yet: their real stars and notes, from each product's own page. */
+async function loadCards(market: ReturnType<typeof useSelectedCatalogMarket>): Promise<(CatalogProduct & CardExtras)[]> {
+  const pages = await Promise.all([1, 2].map((page) => fetchProducts(market?.zoneCode, { page, limit: 100 }, market)));
+  const picked = pick(pages.flatMap((page) => page.products) as CatalogProduct[]);
+  return Promise.all(
+    picked.map(async (product) => {
+      const detail = await fetchProductBySlug(product.slug, market?.zoneCode, market).catch(() => null);
+      const fields = detail?.pdpMetafields;
+      const reviews = detail?.reviews;
+      return {
+        ...product,
+        rating: reviews?.starsVisible ? { average: reviews.summary.averageRating, count: reviews.summary.reviewCount } : null,
+        notes: buyBoxNoteChips(fields),
+        pyramid: { Top: noteNames(fields?.top_note), Heart: noteNames(fields?.middle_note), Base: noteNames(fields?.base_note) },
+      };
+    }),
+  );
 }
 
 export function CardDesigns() {
   const market = useSelectedCatalogMarket();
   const { data, isError } = useQuery({
     queryKey: ["card-designs", market?.zoneCode, market?.languageCode],
-    queryFn: () => fetchProducts(market?.zoneCode, { page: 1, limit: 100 }, market),
+    queryFn: () => loadCards(market),
     enabled: Boolean(market),
   });
-  const picked = pick((data?.products ?? []) as CatalogProduct[]);
+  const picked = data ?? [];
   const discovery = usePromotionDiscovery(picked.map((product) => product.id));
-  const products = picked.map((product) => {
+  const products = picked.map((product, index) => {
     const { promotionBadge: offer, promotionPercent: offerPercent } = cardOfferFor(discovery.data, product.id);
-    return { ...product, offer, offerPercent, ...PRETEND[product.slug] };
+    return { ...product, offer, offerPercent, ...SAMPLES[index]?.(product) };
   });
 
   return (
     <div className="mx-auto w-full max-w-[1240px] px-[var(--chrome-edge,1rem)] py-10">
       <h1 className="m-0 text-title font-medium">Product card designs</h1>
-      <p className="mt-2 mb-0 text-body text-[var(--ink-2)]">Samples to choose from, not final. Stars, bundle, low stock and sold out are examples, and some sizes and prices are made up.</p>
+      <p className="mt-2 mb-0 text-body text-[var(--ink-2)]">Samples to choose from, not final. The stars and notes are real. The badges, offers, low stock and sold out are examples, and the five sizes and the sale prices are made up.</p>
       {isError ? <p>The products did not load. Please refresh the page.</p> : null}
       <WishlistStatusScope>
         {DESIGNS.map(({ id, name, about, grid = FOUR, Card }) => (

@@ -155,6 +155,9 @@ export const railTagStack = `${cardTagStack} max-[767px]:top-2.5 max-[767px]:ins
 
 export const railCorner = "max-[767px]:top-1.5 max-[767px]:inset-e-1.5";
 
+/** Several small badges one under the other on a product photo, clear of the bottle (card designs, 2026-12-25). */
+export const cardPhotoPill = "rounded-full px-2 py-[0.3em] text-micro leading-[1.25] font-semibold whitespace-nowrap";
+
 export const cardStockChip =
   "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
 
