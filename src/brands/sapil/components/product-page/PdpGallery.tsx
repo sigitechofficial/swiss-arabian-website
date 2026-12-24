@@ -61,7 +61,10 @@ export function PdpGallery({
   return (
     <div
       data-sapil="gallery"
-      className="sticky top-[96px] flex flex-col gap-[14px] max-900:static"
+      // The size Swiss Arabian's product image has (owner 2026-12-24: "too big"): a square no
+      // larger than min(62svh, 500px), centred, thumbnails under it at its width (pdpChrome
+      // --bottle-h). Phones: full width, square, as Swiss Arabian's.
+      className="sticky top-[96px] mx-auto flex w-full max-w-[min(62svh,500px)] flex-col gap-[14px] max-900:static max-749:max-w-none"
       aria-label={t("product.gallery")}
       role="group"
     >
@@ -76,7 +79,7 @@ export function PdpGallery({
             <div
               key={src}
               style={tintStyle("--sapil-tile", tile)}
-              className="relative shrink-0 w-full aspect-[1/1.05] bg-sapil-tile overflow-clip snap-start [scroll-snap-stop:always]"
+              className="relative shrink-0 w-full aspect-square bg-sapil-tile overflow-clip snap-start [scroll-snap-stop:always]"
               aria-hidden={i === current ? undefined : true}
             >
               <MediaImage
@@ -119,7 +122,7 @@ export function PdpGallery({
       </div>
       <div
         style={tintStyle("--sapil-tile", tile)}
-        className="relative aspect-[1/1.05] rounded-[32px] bg-sapil-tile overflow-hidden grid place-items-center max-900:rounded-[24px] max-749:hidden"
+        className="relative aspect-square rounded-[32px] bg-sapil-tile overflow-hidden grid place-items-center max-900:rounded-[24px] max-749:hidden"
       >
         {main ? (
           <MediaImage
@@ -127,7 +130,7 @@ export function PdpGallery({
             src={main}
             alt={t("product.imageAlt", { name })}
             fill
-            sizes="(max-width: 900px) 100vw, 760px"
+            sizes="(max-width: 749px) 100vw, 500px"
             loading="eager"
             fetchPriority={current === 0 ? "high" : undefined}
             onError={() => onImageError(main)}
