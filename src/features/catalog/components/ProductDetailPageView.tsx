@@ -131,7 +131,7 @@ export function ProductDetailPageView({
           <h1 className="font-display text-display leading-[1.05] font-medium tracking-[0.005em]">
             {copy("productMissing")}
           </h1>
-          <p className="mt-4 max-w-[62ch] text-base leading-[1.7] text-[var(--ink-2,#5b5148)]">
+          <p className="mt-4 max-w-measure-62 text-base leading-[1.7] text-[var(--ink-2,#5b5148)]">
             <LocaleLink href="/products">{copy("backToProducts")}</LocaleLink>
           </p>
         </section>

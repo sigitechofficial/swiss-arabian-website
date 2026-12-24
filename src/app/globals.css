@@ -838,6 +838,21 @@ html[data-overlay-open] [data-assistant-launcher] {
  * The look is the sign-in field from before QA-51 (the owner, 2026-12-11: "can we please try the
  * earlier fields, and also use the same on checkout"); QA-51's 0.5px outline is commit 122a4787.
  */
+/* A text block's line length, "max-w-measure-46" (46 characters), in place of max-w-[46ch]. A ch is the
+   width of the font's "0": Swiss Arabian's Arabic face (GE SS) draws a narrow 0 (0.26em against Benton
+   Sans Wide's 0.89em), so on Arabic pages every ch limit came out 3.4 times narrower than designed: a
+   hero title of four words broke one word to a line and the banner cut it off (Abeeha, 2026-12-24).
+   --measure-ch is one character of the Latin design on every page: 1ch where the page's own face draws
+   it, the brand's --brand-arabic-measure on an Arabic-script page (root-tokens.css; a brand whose sans
+   carries both scripts sets none and keeps its own ch). */
+html[data-script="Arab"] {
+  --measure-ch: var(--brand-arabic-measure, 1ch);
+}
+
+@utility max-w-measure-* {
+  max-width: calc(var(--measure-ch, 1ch) * --value(integer));
+}
+
 /* The one loading effect for content that is on its way (owner, 2026-12-23): a block the size of
    what is coming, with a light band moving across. Each brand sets the two colours once; a block on
    another colour sets them on itself. Buttons do not shimmer: they show a turning ring. */

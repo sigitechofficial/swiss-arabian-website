@@ -263,7 +263,7 @@ export const megaPromoMediaCover =
   "[&_img]:object-cover [&_img]:object-[center_30%]";
 
 export const megaPromoCopy =
-  "my-[0.9rem] mb-4 max-w-[34ch] text-body-sm leading-[1.55] text-[#5b5148]";
+  "my-[0.9rem] mb-4 max-w-measure-34 text-body-sm leading-[1.55] text-[#5b5148]";
 
 export const pill =
   "inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-full px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.08em] uppercase no-underline transition-[background,border-color,color] duration-300";

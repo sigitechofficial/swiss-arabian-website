@@ -50,18 +50,22 @@ export const heroGlow =
 export const heroInner =
   "animate-home-rise motion-reduce:animate-none pointer-events-none relative z-[2] w-full py-[clamp(1.75rem,5vh,3.25rem)] [&_a]:pointer-events-auto [&_button]:pointer-events-auto";
 
+/**
+ * The hero's words as one block. The photo and its dimming are drawn for words on the left (the dark
+ * side: heroMedia's gradient runs from the left, heroGlow lights the right), so on a right-to-left page
+ * the block stays on that side from tablet up, its text still reading from the right; it no longer
+ * lands on the product in the photo (Abeeha, 2026-12-24). Phones stack the words under a vertical dim.
+ */
+export const heroWords = "min-[701px]:w-fit min-[701px]:max-w-full min-[701px]:rtl:ms-auto";
+
 export const heroEyebrow =
   "m-0 inline-flex items-center gap-3 text-caption! font-semibold! tracking-[0.26em] text-[#f0c4ad]! uppercase before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";
 
-/**
- * The words' widths are in em, not ch: ch is the font's "0", which in the Arabic typeface is a small
- * dot, so 13ch left room for one Arabic word a line. The values are what 13, 14 and 38ch gave in English.
- */
 export const heroTitle =
-  "my-[0.85rem] mb-4 max-w-[11.5em] text-[clamp(1.7rem,3.2vw,2.85rem)]! leading-[1.12]! font-normal! tracking-normal! max-[700px]:max-w-[12.4em] max-[700px]:text-[clamp(1.55rem,7vw,2.1rem)]!";
+  "my-[0.85rem] mb-4 max-w-measure-13 text-[clamp(1.7rem,3.2vw,2.85rem)]! leading-[1.12]! font-normal! tracking-normal! max-[700px]:max-w-measure-14 max-[700px]:text-[clamp(1.55rem,7vw,2.1rem)]!";
 
 export const heroLead =
-  "m-0 max-w-[33.7em] text-body! leading-[1.65]! text-white/78!";
+  "m-0 max-w-measure-38 text-body! leading-[1.65]! text-white/78!";
 
 export const heroCta =
   "mt-[1.65rem] flex flex-col items-stretch gap-3 max-[700px]:w-full min-[701px]:flex-row min-[701px]:flex-wrap min-[701px]:items-center";
@@ -158,7 +162,7 @@ export const homeSectionSpace = "py-[clamp(2rem,4vw,3rem)]";
 
 export const sectionBlock = homeSectionSpace;
 
-export const sectionHead = "mb-[clamp(2rem,5vw,3.5rem)] max-w-[60ch]";
+export const sectionHead = "mb-[clamp(2rem,5vw,3.5rem)] max-w-measure-60";
 
 /**
  * A section's title with its "View all" link. On phones they stay on one row too (QA-44, the
@@ -178,7 +182,7 @@ export const sectionTitle =
 export const sectionTitleFlush = "mt-0 mb-0";
 
 export const lead =
-  "max-w-[62ch] text-base leading-[1.7] text-[var(--ink-2,#5b5148)]";
+  "max-w-measure-62 text-base leading-[1.7] text-[var(--ink-2,#5b5148)]";
 
 /** Phones: a 12px label with a 44px-tall tap area (padding, not a bigger font; QA-44). */
 export const linkUnderline =
