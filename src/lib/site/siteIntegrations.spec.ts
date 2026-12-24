@@ -23,6 +23,8 @@ const full = {
   analytics: { gtmContainerId: "GTM-ABC1234", ga4MeasurementId: null },
   insiderTag: { accountId: "10015366", scriptHost: "swissarabianuatnew.api.useinsider.com" },
   metaPixel: { pixelId: "544920484695641" },
+  tiktokPixel: { pixelId: "CM2ABC3C77U9K1234567" },
+  snapchatPixel: { pixelId: "1a2b3c4d-1234-5678-9abc-1a2b3c4d5e6f" },
   paymentPromos: { tabby: { merchantCode: "SAUAE", publicKey: "pk_test_abc", minAmount: "10.00", maxAmount: "5000" }, tamara: null },
   paymentBadges: ["VISA", "APPLE_PAY", "CASH"],
   paymentBadgeNames: { VISA: "Visa", APPLE_PAY: "Apple Pay" },
@@ -147,7 +149,7 @@ describe("loadSiteIntegrations", () => {
     const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/storefront\/site\/integrations\?market=KSA$/);
     const call = cacheCalls[cacheCalls.length - 1];
-    expect(call.keys).toEqual(["site-integrations", "v5", "swissarabian.com", "KSA"]);
+    expect(call.keys).toEqual(["site-integrations", "v6", "swissarabian.com", "KSA"]);
     expect(call.options.tags).toEqual([siteIntegrationsTag("swissarabian.com")]);
   });
 

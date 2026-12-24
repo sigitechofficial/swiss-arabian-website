@@ -22,7 +22,7 @@ import { moreDetailsFields } from "../utils/storefrontMetafields";
 import { returnPromiseLine, shippingDaysLine, shippingTabCopy, shippingThresholdLine } from "../utils/pdpShipping";
 import { useMarketDocument } from "./useMarketDocument";
 import { useProductSource } from "./productSource";
-import { useMetaViewContent } from "@/lib/analytics/useMetaEvents";
+import { useAdViewContent } from "@/lib/analytics/useAdEvents";
 
 /** The bag line of a product (lives with the cart's line limit; kept here for existing imports). */
 export { cartLineForProduct };
@@ -102,7 +102,7 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
     [lines, product],
   );
 
-  useMetaViewContent(product);
+  useAdViewContent(product);
 
   useEffect(() => {
     if (!product) return;

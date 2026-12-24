@@ -4,7 +4,7 @@ import { toastApiError } from "@/lib/api/toastApiError";
 import { insiderAddToCart, insiderRemoveFromCart } from "@/lib/insider";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import { cartLineToInsiderItem } from "../utils/insiderCartItem";
-import { reportBagAddition } from "../utils/metaBagEvent";
+import { reportBagAddition } from "../utils/adBagEvent";
 import type { ApiCart } from "../types/cart";
 import { bagLocked, bagLockedError } from "../utils/bagLock";
 import { getStoredCartId, storeCartId } from "../utils/guestToken";

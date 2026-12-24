@@ -1,13 +1,14 @@
 "use client";
 
 /**
- * The shared pages' Meta Pixel events (`metaPixel.ts`). Each hook sends once per product, checkout,
+ * The shared pages' ad events (`adEvents.ts`: Meta, TikTok, Snap). Each hook sends once per product, checkout,
  * search or order, and again only for another one; it waits for marketing consent, so a shopper who
  * allows it while on the page is counted from there.
  */
 import { useEffect, useRef } from "react";
 import { useConsentFor } from "@/lib/consent/useConsent";
-import { metaInitiateCheckout, metaPurchase, metaSearch, metaViewContent, type MetaItem } from "./metaPixel";
+import { adInitiateCheckout, adPurchase, adSearch, adViewContent } from "./adEvents";
+import type { AdItem } from "./adPixel";
 
 function useOnce(key: string | null | undefined, send: () => boolean): void {
   const marketing = useConsentFor("marketing");
@@ -22,20 +23,20 @@ function useOnce(key: string | null | undefined, send: () => boolean): void {
   }, [marketing, key]);
 }
 
-export function useMetaViewContent(
+export function useAdViewContent(
   product: { sku?: string | null; price?: number | null; currency?: string | null } | null | undefined,
 ): void {
   useOnce(product?.sku, () =>
-    metaViewContent({ sku: product?.sku, unitPrice: product?.price }, product?.currency),
+    adViewContent({ sku: product?.sku, unitPrice: product?.price }, product?.currency),
   );
 }
 
 /** `term` null: no results are showing. */
-export function useMetaSearch(term: string | null): void {
-  useOnce(term, () => metaSearch(term ?? ""));
+export function useAdSearch(term: string | null): void {
+  useOnce(term, () => adSearch(term ?? ""));
 }
 
-export function useMetaInitiateCheckout(
+export function useAdInitiateCheckout(
   checkout:
     | {
         id: string;
@@ -46,9 +47,9 @@ export function useMetaInitiateCheckout(
     | null,
 ): void {
   useOnce(checkout?.id, () =>
-    metaInitiateCheckout(
+    adInitiateCheckout(
       (checkout?.items ?? []).map(
-        (item): MetaItem => ({ sku: item.sku, quantity: Number.parseInt(item.quantity ?? "", 10) || 1 }),
+        (item): AdItem => ({ sku: item.sku, quantity: Number.parseInt(item.quantity ?? "", 10) || 1 }),
       ),
       checkout?.total == null ? null : Number(checkout.total),
       checkout?.currency,
@@ -57,13 +58,13 @@ export function useMetaInitiateCheckout(
 }
 
 /** Orders already reported from this browser (removed when marketing cookies are refused). */
-export const META_PURCHASES_KEY = "sa_meta_purchases";
+export const AD_PURCHASES_KEY = "sa_ad_purchases";
 /** An older order is a shopper looking it up again, not a new sale. */
 const PURCHASE_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 
 function reportedOrders(): string[] {
   try {
-    const value: unknown = JSON.parse(window.localStorage.getItem(META_PURCHASES_KEY) ?? "[]");
+    const value: unknown = JSON.parse(window.localStorage.getItem(AD_PURCHASES_KEY) ?? "[]");
     return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
   } catch {
     return [];
@@ -71,7 +72,7 @@ function reportedOrders(): string[] {
 }
 
 /** `order` null: not confirmed (still pending, failed, cancelled or refunded). */
-export function useMetaPurchase(
+export function useAdPurchase(
   order:
     | {
         orderId: string;
@@ -87,7 +88,7 @@ export function useMetaPurchase(
     const age = Date.now() - Date.parse(order.createdAt);
     const reported = reportedOrders();
     if (!(age < PURCHASE_MAX_AGE_MS) || reported.includes(order.orderId)) return false;
-    const sent = metaPurchase(
+    const sent = adPurchase(
       order.orderId,
       order.lines.map((line) => ({ sku: line.sku, quantity: Number.parseInt(line.quantity, 10) || 1 })),
       Number(order.totals.total),
@@ -95,9 +96,9 @@ export function useMetaPurchase(
     );
     if (sent) {
       try {
-        window.localStorage.setItem(META_PURCHASES_KEY, JSON.stringify([...reported, order.orderId].slice(-20)));
+        window.localStorage.setItem(AD_PURCHASES_KEY, JSON.stringify([...reported, order.orderId].slice(-20)));
       } catch {
-        // storage blocked: the event id still lets Meta drop a repeat
+        // storage blocked: the event id still lets the ad company drop a repeat
       }
     }
     return sent;

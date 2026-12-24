@@ -42,7 +42,7 @@ import {
   readEmployeeCheckout,
   staffDiscountPaymentBlocked,
 } from "@/features/employeeBenefits/types/employeeCheckout";
-import { metaAdMeasurement } from "@/lib/analytics/metaPixel";
+import { adMeasurement } from "@/lib/analytics/adMeasurement";
 import { placeOrder } from "../api/orders.service";
 import {
   autoRetryDelay,
@@ -135,7 +135,7 @@ import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
 import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag, useBagLockScope } from "@/features/cart/utils/bagLock";
 import { deliveryPricingKey, withSelectedDeliveryFee } from "../utils/deliveryPricing";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
-import { useMetaInitiateCheckout } from "@/lib/analytics/useMetaEvents";
+import { useAdInitiateCheckout } from "@/lib/analytics/useAdEvents";
 
 /** Placement refused because the order changed while checking out (QA-048). */
 const ORDER_CHANGED_CODES: ReadonlySet<string> = new Set([
@@ -708,7 +708,7 @@ export function useCheckout({
   useEffect(() => {
     if (sessionId) trackCheckoutStarted(sessionId, session?.cartId ?? cartId);
   }, [sessionId, session?.cartId, cartId]);
-  useMetaInitiateCheckout(
+  useAdInitiateCheckout(
     session
       ? {
           id: session.checkoutSessionId,
@@ -1412,7 +1412,7 @@ export function useCheckout({
           idempotencyKey: `order-${id}`,
           expectedTotal: shownTotals?.total ?? undefined,
           expectedAmountPayable: shownTotals?.amountPayable ?? undefined,
-          adMeasurement: metaAdMeasurement(),
+          adMeasurement: adMeasurement(),
         });
         placedOrderId = order.orderId;
         placedOrderIdRef.current = order.orderId;

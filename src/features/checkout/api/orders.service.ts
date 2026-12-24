@@ -1,4 +1,4 @@
-import type { AdMeasurement } from "@/lib/analytics/metaPixel";
+import type { AdMeasurement } from "@/lib/analytics/adMeasurement";
 import { shopperGet, shopperPost } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {

@@ -443,7 +443,7 @@ describe("tracker", () => {
 
     it("no banner; analytics and marketing run from the first page; Cookie settings still offered", () => {
       noChoice();
-      const integrations = { analytics: null, insiderTag: null, metaPixel: null, onsiteMessages: true, firstPartyTracking: true };
+      const integrations = { analytics: null, insiderTag: null, metaPixel: null, tiktokPixel: null, snapchatPixel: null, onsiteMessages: true, firstPartyTracking: true };
       expect(consentBannerNeeded({ ...integrations, consentRequired: false })).toBe(false);
       expect(consentBannerNeeded({ ...integrations, consentRequired: true })).toBe(true);
       expect(consentSettingsOffered(integrations)).toBe(true);
