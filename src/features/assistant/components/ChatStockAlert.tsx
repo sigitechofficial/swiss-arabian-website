@@ -101,7 +101,7 @@ function StockAlertForm({ product, name }: { product: StockAlertProduct | null; 
           aria-busy={Boolean(busy) || undefined}
           type="submit"
           disabled={busy || !product}
-          className="h-9 shrink-0 cursor-pointer rounded-full bg-brand-ink px-3.5 text-caption font-semibold text-white transition hover:opacity-90 disabled:cursor-default disabled:opacity-60"
+          className="h-9 shrink-0 cursor-pointer rounded-full bg-brand-strong px-3.5 text-caption font-semibold text-white transition hover:opacity-90 disabled:cursor-default disabled:opacity-60"
         >
           <BusyLabel busy={Boolean(busy)} status={copy("stockAlert.saving")}>{copy("stockAlert.notifyMe")}</BusyLabel>
         </button>

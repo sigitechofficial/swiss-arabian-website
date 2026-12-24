@@ -295,6 +295,9 @@ html[data-script="Arab"] {
   --color-brand-surface: var(--brand-surface);
   /* The chat launcher's spark icon on its dark pill, set per brand at :root (root-tokens.css). UAE-G377. */
   --color-brand-spark: var(--brand-spark);
+  /* The brand's strong fill for the same widgets (chat launcher, the shopper's bubble, Send, filled
+     buttons): the brand's own (Sapil: its logo blue, owner 2026-12-24), else its ink. Text stays ink. */
+  --color-brand-strong: var(--brand-strong, var(--brand-ink));
   --color-gold-text: var(--sa-text-gold);
   --color-ash: var(--sa-bg-ash);
   --color-sa-primary: var(--sa-text-primary);

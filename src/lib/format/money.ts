@@ -15,6 +15,7 @@
  *   (UAE-G900): see `CURRENCY_SIGNS`.
  */
 import { intlLocale } from "@/lib/i18n/locales";
+import { brandTrimsWholeAmounts } from "@/lib/brand/moneyStyle";
 
 /** An amount as the API sends it: a number, or a decimal string ("10.120"). */
 export type MoneyAmount = number | string;
@@ -38,7 +39,8 @@ export type MoneyFormatOptions = {
   locale?: string | null;
   /**
    * Leave the decimals off whole amounts ("AED 63" instead of "AED 63.00"). An amount
-   * with a fraction always shows all of the currency's decimals ("KWD 10.120").
+   * with a fraction always shows all of the currency's decimals ("KWD 10.120"). Left out: the
+   * brand's own way (`money.trimWholeAmounts` in `brands/<brand>.ts`; Sapil trims, Swiss Arabian not).
    */
   trimWholeAmounts?: boolean;
   /**
@@ -334,7 +336,7 @@ export function formatMoney(
   currency: string | null | undefined,
   options: MoneyFormatOptions = {},
 ): string {
-  const r = resolve(amount, currency, options.trimWholeAmounts ?? false);
+  const r = resolve(amount, currency, options.trimWholeAmounts ?? brandTrimsWholeAmounts());
   if (!r) return "";
   if (options.display === "localized" && r.valid) {
     const sign = CURRENCY_SIGNS[r.code];
@@ -366,7 +368,7 @@ export function formatMoneyParts(
   currency: string | null | undefined,
   options: MoneyFormatOptions = {},
 ): MoneyParts | null {
-  const r = resolve(amount, currency, options.trimWholeAmounts ?? false);
+  const r = resolve(amount, currency, options.trimWholeAmounts ?? brandTrimsWholeAmounts());
   if (!r) return null;
   const sign = r.valid ? CURRENCY_SIGNS[r.code] : undefined;
   if (sign) {

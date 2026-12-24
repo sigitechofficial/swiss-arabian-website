@@ -371,7 +371,7 @@ function SizeChooser({
             disabled={out}
             onClick={() => onPick(size)}
             // The size on its own line, the price under it: nothing is cut off in a narrow card.
-            className="flex min-h-9 cursor-pointer flex-col items-start justify-center rounded-xl border border-brand-ink/20 bg-white px-3 py-1.5 text-start text-brand-ink transition-colors duration-200 hover:border-brand-ink hover:bg-brand-ink hover:text-white disabled:cursor-default disabled:opacity-45 disabled:hover:border-brand-ink/20 disabled:hover:bg-white disabled:hover:text-brand-ink"
+            className="flex min-h-9 cursor-pointer flex-col items-start justify-center rounded-xl border border-brand-ink/20 bg-white px-3 py-1.5 text-start text-brand-ink transition-colors duration-200 hover:border-brand-strong hover:bg-brand-strong hover:text-white disabled:cursor-default disabled:opacity-45 disabled:hover:border-brand-ink/20 disabled:hover:bg-white disabled:hover:text-brand-ink"
           >
             <span dir="auto" className="text-caption font-semibold leading-tight">
               <bdi>{size.label}</bdi>
@@ -505,7 +505,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
           className={`${pill} ${
             view.state === "added"
               ? "border border-emerald-700/30 bg-emerald-50 text-emerald-800"
-              : "bg-brand-ink text-white hover:opacity-90 disabled:opacity-60"
+              : "bg-brand-strong text-white hover:opacity-90 disabled:opacity-60"
           }`}
         >
           {copy(view.state === "adding" ? "assistant.adding" : view.state === "added" ? "assistant.addedShort" : "assistant.add")}
@@ -515,7 +515,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
           type="button"
           data-assistant-notify
           onClick={() => onNotify(card)}
-          className={`${pill} border border-brand-ink/25 bg-white text-brand-ink hover:border-brand-ink hover:bg-brand-ink hover:text-white`}
+          className={`${pill} border border-brand-ink/25 bg-white text-brand-ink hover:border-brand-strong hover:bg-brand-strong hover:text-white`}
         >
           {copy("stockAlert.notifyMe")}
         </button>
@@ -1519,7 +1519,7 @@ export function AssistantWidget({
                     dir="auto"
                     className={
                       bubble.role === "user"
-                        ? "sa-assistant-text rounded-[1.15rem] rounded-ee-md bg-brand-ink px-4 py-2.5 text-white"
+                        ? "sa-assistant-text rounded-[1.15rem] rounded-ee-md bg-brand-strong px-4 py-2.5 text-white"
                         : bubble.isError
                           ? "sa-assistant-text rounded-xl border-s-2 border-red-700 bg-red-50 px-3 py-2 text-red-900"
                           : // Replies read as open text, like a note from the advisor, not as a boxed form.
@@ -1558,7 +1558,7 @@ export function AssistantWidget({
                         <button
                           type="button"
                           onClick={() => void answerMemory(bubble.id, true)}
-                          className="cursor-pointer rounded-full bg-brand-ink px-4 py-2 text-caption font-semibold text-white transition hover:opacity-90"
+                          className="cursor-pointer rounded-full bg-brand-strong px-4 py-2 text-caption font-semibold text-white transition hover:opacity-90"
                         >
                           {copy("assistant.memory.yes")}
                         </button>
@@ -1615,7 +1615,7 @@ export function AssistantWidget({
                               <button
                                 type="button"
                                 onClick={() => void confirmAdd(bubble, action)}
-                                className="cursor-pointer rounded-full bg-brand-ink px-4 py-2 text-caption font-semibold text-white transition hover:opacity-90"
+                                className="cursor-pointer rounded-full bg-brand-strong px-4 py-2 text-caption font-semibold text-white transition hover:opacity-90"
                               >
                                 {action.confirmLabel}
                               </button>
@@ -1716,7 +1716,7 @@ export function AssistantWidget({
                               type="button"
                               disabled={busy}
                               onClick={() => void submit(label, true)}
-                              className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-caption font-medium text-brand-ink transition hover:border-brand-ink hover:bg-brand-ink hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
+                              className="max-w-full cursor-pointer truncate rounded-full border border-black/[0.12] bg-white px-2.5 py-1 text-caption font-medium text-brand-ink transition hover:border-brand-strong hover:bg-brand-strong hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-black/40 disabled:opacity-50"
                             >
                               {label}
                             </button>
@@ -1729,7 +1729,7 @@ export function AssistantWidget({
                   {bubble.bagLinks ? <ChatBagNext accent={accent} /> : null}
                   {bubble.bagLinks ? (
                     <div className="flex flex-wrap gap-2" data-assistant-bag-links>
-                      <LocaleLink href="/cart" className="rounded-full bg-brand-ink px-4 py-2 text-caption font-semibold text-white no-underline transition hover:opacity-90">
+                      <LocaleLink href="/cart" className="rounded-full bg-brand-strong px-4 py-2 text-caption font-semibold text-white no-underline transition hover:opacity-90">
                         {copy("assistant.viewBag")}
                       </LocaleLink>
                       <LocaleLink href="/checkout" className="rounded-full border border-black/15 bg-white px-4 py-2 text-caption font-semibold text-brand-ink no-underline transition hover:border-black/35">
@@ -1818,7 +1818,7 @@ export function AssistantWidget({
                 type="button"
                 onClick={jumpToEnd}
                 data-assistant-jump
-                className={`flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-caption font-semibold shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] ${unseenReply ? "bg-brand-ink text-white" : "bg-white text-brand-ink ring-1 ring-black/10"}`}
+                className={`flex w-fit cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-caption font-semibold shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)] ${unseenReply ? "bg-brand-strong text-white" : "bg-white text-brand-ink ring-1 ring-black/10"}`}
               >
                 {copy(unseenReply ? "assistant.newReply" : "assistant.moreBelow")}
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1878,7 +1878,7 @@ export function AssistantWidget({
                 disabled={busy || draft.trim().length === 0}
                 aria-label={copy("assistant.send")}
                 title={copy("assistant.send")}
-                className="absolute end-2 bottom-2 flex size-8 cursor-pointer items-center justify-center rounded-full bg-brand-ink text-white transition hover:opacity-90 disabled:cursor-default disabled:bg-black/15"
+                className="absolute end-2 bottom-2 flex size-8 cursor-pointer items-center justify-center rounded-full bg-brand-strong text-white transition hover:opacity-90 disabled:cursor-default disabled:bg-black/15"
               >
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" className="rtl:-scale-x-100">
                   <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
