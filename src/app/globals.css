@@ -112,10 +112,12 @@
    Digits 0-9 are left out (unicode-range): GE SS draws U+0030-0039 with the Eastern Arabic shapes
    (٠-٩, the same outlines as U+0660-0669), so prices, quantities, phone and order numbers read
    "٨٩.٠٠" on Arabic pages although the site writes Latin digits everywhere (platform rule 4; the
-   price style, 2026-12-24). They come from the Latin face next in the stack, as on English pages. */
+   price style, 2026-12-24). They come from the Latin face next in the stack, as on English pages,
+   with the marks that sit inside numbers (. , : / % +): GE SS's full stop is a narrow dot that all
+   but vanished between Benton's digits ("53.13" read "5313" in the bag at label size). */
 @font-face {
   font-family: "GE SS";
-  unicode-range: U+0000-002F, U+003A-10FFFF;
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
   src: url("/fonts/ge-ss-text-200.woff2") format("woff2");
   font-weight: 200;
   font-style: normal;
@@ -123,7 +125,7 @@
 }
 @font-face {
   font-family: "GE SS";
-  unicode-range: U+0000-002F, U+003A-10FFFF;
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
   src: url("/fonts/ge-ss-text-300.woff2") format("woff2");
   font-weight: 300 400;
   font-style: normal;
@@ -131,7 +133,7 @@
 }
 @font-face {
   font-family: "GE SS";
-  unicode-range: U+0000-002F, U+003A-10FFFF;
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
   src: url("/fonts/ge-ss-text-300-italic.woff2") format("woff2");
   font-weight: 300 400;
   font-style: italic;
@@ -139,7 +141,7 @@
 }
 @font-face {
   font-family: "GE SS";
-  unicode-range: U+0000-002F, U+003A-10FFFF;
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
   src: url("/fonts/ge-ss-text-500.woff2") format("woff2");
   font-weight: 500;
   font-style: normal;
@@ -147,7 +149,7 @@
 }
 @font-face {
   font-family: "GE SS";
-  unicode-range: U+0000-002F, U+003A-10FFFF;
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
   src: url("/fonts/ge-ss-text-700.woff2") format("woff2");
   font-weight: 700;
   font-style: normal;
