@@ -24,16 +24,19 @@ type Props = {
   audience: SubscriptionAudience | null;
   /** The longest list the market allows (the setting). */
   queueLimit: number | null;
-  /** List positions up to this one were used by months already charged or paid and stay as they
-   * are. A skipped month uses no position (its fragrance goes in the next box). */
-  lockedThrough: number;
-  /** The saved list in month order (position 1 is the first month). */
+  /** Items at the start of the saved list that are boxes already sent: they are kept as they are
+   * (from year 2 on the list holds only the picks to come: 0). */
+  lockedItems: number;
+  /** The saved list in month order. */
   saved: SubscriptionQueueItem[];
   /** Each list position's month, named for the reader: index 0 is position 1 ("April"). Skipped
    * months are left out, so each name is the month that position's fragrance is sent in. */
   positionMonths: string[];
-  /** What happened to each locked month, for the reader ("Paid", "Skipped"): index 0 is position 1. */
-  lockedLabels: string[];
+  /** This year's boxes that can't change (charged or paid), in order: what each one held and its
+   * status for the reader ("Paid"). They take the first `positionMonths`. */
+  lockedBoxes: ReadonlyArray<{ month: string; name: string | null; imageUrl: string | null; status: string }>;
+  /** Fragrances already sent this year, with their month: each can be picked once a year. */
+  sent: ReadonlyArray<{ variantId: string; month: string }>;
   onSaved: () => Promise<void>;
 };
 
@@ -58,16 +61,17 @@ function PicksBody({
   planCode,
   audience,
   queueLimit,
-  lockedThrough,
+  lockedItems,
   saved,
   positionMonths,
-  lockedLabels,
+  lockedBoxes,
+  sent,
   onSaved,
   onClose,
 }: Props) {
   const t = useShopCopy();
-  const locked = saved.filter((item) => item.position <= lockedThrough);
-  const savedPicks = saved.filter((item) => item.position > lockedThrough).map((item) => item.variantId);
+  const locked = saved.filter((item) => item.position <= lockedItems);
+  const savedPicks = saved.filter((item) => item.position > lockedItems).map((item) => item.variantId);
   const [picks, setPicks] = useState<string[]>(savedPicks);
   const [busy, setBusy] = useState(false);
   const products = useApiQuery(
@@ -81,9 +85,12 @@ function PicksBody({
     [products.data, pickerFilter],
   );
   // One fragrance per month left this year, and never more than the market's list allows.
-  const max = Math.max(0, Math.min(queueLimit ?? 0, positionMonths.length) - lockedThrough);
-  const monthOfPick = (index: number) => positionMonths[lockedThrough + index] ?? "";
-  const lockedMonth = new Map(locked.map((item) => [item.variantId, positionMonths[item.position - 1] ?? ""]));
+  const max = Math.max(0, Math.min(queueLimit ?? 0, positionMonths.length) - lockedBoxes.length);
+  const monthOfPick = (index: number) => positionMonths[lockedBoxes.length + index] ?? "";
+  const lockedMonth = new Map([
+    ...locked.map((item) => [item.variantId, positionMonths[item.position - 1] ?? ""] as const),
+    ...sent.map((box) => [box.variantId, box.month] as const),
+  ]);
   const changed = picks.length !== savedPicks.length || picks.some((id, index) => id !== savedPicks[index]);
   const open = max - picks.length;
 
@@ -148,17 +155,18 @@ function PicksBody({
           <span className="text-label tabular-nums text-[#6E5A50]">{t("subs.picks.chosenCount", { chosen: picks.length, max })}</span>
         </div>
         <ol className="m-0 flex list-none flex-col gap-2 p-0">
-          {locked.map((item) => {
-            const { name, imageUrl } = info(item.variantId);
+          {lockedBoxes.map((box, index) => {
+            const listed = locked[index];
+            const { name, imageUrl } = listed ? info(listed.variantId) : box;
             return (
-              <li key={`locked-${item.variantId}`} className="flex items-center gap-3 rounded-[14px] border border-[#EFE6D8] bg-[#FBF8F2] p-2.5">
+              <li key={`locked-${index}`} className="flex items-center gap-3 rounded-[14px] border border-[#EFE6D8] bg-[#FBF8F2] p-2.5">
                 <FragranceThumb imageUrl={imageUrl} size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="text-caption font-semibold tracking-[0.04em] text-[#6E5A50]">{positionMonths[item.position - 1]}</span>
+                  <span className="text-caption font-semibold tracking-[0.04em] text-[#6E5A50]">{box.month}</span>
                   <span className="text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{name}</span>
                 </span>
                 <span className="shrink-0 rounded-full bg-[#F3EBDA] px-3 py-1 text-caption font-semibold text-[#6E5A50]">
-                  {lockedLabels[item.position - 1] ?? ""}
+                  {box.status}
                 </span>
               </li>
             );
