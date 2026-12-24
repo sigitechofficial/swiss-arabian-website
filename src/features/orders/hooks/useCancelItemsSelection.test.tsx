@@ -57,4 +57,18 @@ describe("useCancelItemsSelection", () => {
     await waitFor(() => expect(result.current.error).toBe("Keep at least one item."));
     expect(result.current.canConfirm).toBe(false);
   });
+
+  // The backend words this one in English, Arabic and French (x-storefront-language).
+  it.each([
+    "We can’t cancel these items online, because the refund needs a check first. Please contact us and we’ll help you.",
+    "لا يمكن إلغاء هذه المنتجات عبر الإنترنت لأن استرداد المبلغ يحتاج إلى مراجعة أولًا. يُرجى التواصل معنا وسنساعدك.",
+  ])("tells the customer to contact us when the refund is not possible online: %s", async (message) => {
+    previewCancelItems.mockRejectedValue(
+      new ApiClientError(422, { code: "ORDER_PARTIAL_CANCEL_REFUND_NOT_POSSIBLE", message }),
+    );
+    const { result } = renderHook(() => useCancelItemsSelection("o1", lines), { wrapper });
+    act(() => result.current.change("a", 2, 1));
+    await waitFor(() => expect(result.current.error).toBe(message));
+    expect(result.current.canConfirm).toBe(false);
+  });
 });

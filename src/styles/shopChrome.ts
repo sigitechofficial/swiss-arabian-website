@@ -90,10 +90,10 @@ export const ocEm = "text-[var(--copper,#8c4435)] not-italic";
 export const doneEm = "text-[var(--copper,#8c4435)] not-italic";
 
 export const collectionIntro =
-  "mt-[0.9rem] max-w-[52ch] text-body leading-[1.7] text-[rgba(250,246,238,0.78)]";
+  "mt-[0.9rem] max-w-measure-52 text-body leading-[1.7] text-[rgba(250,246,238,0.78)]";
 
 export const cartLede =
-  "mt-4 max-w-[48ch] text-label leading-[1.55] font-normal text-[var(--ink-2,#5b5148)]";
+  "mt-4 max-w-measure-48 text-label leading-[1.55] font-normal text-[var(--ink-2,#5b5148)]";
 
 export const stateIntro =
   "m-0 mb-6 max-w-none text-body leading-[1.7] text-[var(--ink-2,#5b5148)]";

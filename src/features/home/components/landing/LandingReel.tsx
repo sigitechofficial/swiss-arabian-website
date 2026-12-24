@@ -21,6 +21,11 @@ import { tileGround } from "@/styles/productCard";
 /** Browsers without `scrollend` treat the strip as settled this long after the last scroll event. */
 const SETTLE_FALLBACK_MS = 140;
 
+/** The films start to load when the row is this close to the screen, so they are ready on arrival. */
+const NEAR_SCREEN = "300px 0px";
+/** The centre film plays while at least this much of the row is on screen. */
+const PLAY_THRESHOLD = 0.25;
+
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
@@ -128,6 +133,12 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
   const targetRef = useRef<number | null>(null);
   /** The card whose video was last started, so a settle on the same card does not restart it. */
   const playingRef = useRef<number | null>(null);
+  /** The row is on screen: only then does a film play. */
+  const onScreenRef = useRef(false);
+  /** The shopper paused the centre film: coming back to the row does not start it again. */
+  const pausedByShopperRef = useRef(false);
+  /** The row has been close to the screen: before that no film is downloaded at all. */
+  const [loadFilms, setLoadFilms] = useState(false);
   const [active, setActive] = useState(startIndex);
   const [playing, setPlaying] = useState<Record<number, boolean>>({});
   const [muted, setMuted] = useState<Record<number, boolean>>({});
@@ -165,6 +176,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
 
   const playIndex = useCallback(async (index: number) => {
     playingRef.current = index;
+    pausedByShopperRef.current = false;
     videoRefs.current.forEach((video, i) => {
       if (!video || i === index) return;
       video.pause();
@@ -181,6 +193,8 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     if (!video || prefersReducedMotion()) return;
     video.muted = true;
     setMuted((prev) => ({ ...prev, [index]: true }));
+    // Off screen it waits: it starts when the row comes into view (below).
+    if (!onScreenRef.current) return;
     try {
       await video.play();
       setPlaying((prev) => ({ ...prev, [index]: true }));
@@ -224,6 +238,42 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     setPlaying({});
     setMuted({});
   });
+
+  // Load and play only for shoppers who reach the row: films load when it comes close, the centre one
+  // plays while it is on screen and waits (with its sound setting kept) while it is not.
+  useEffect(() => {
+    const slider = sliderRef.current;
+    if (!slider || !trackCount) return;
+    const setOnScreen = (onScreen: boolean) => {
+      onScreenRef.current = onScreen;
+      const video = playingRef.current === null ? null : videoRefs.current[playingRef.current];
+      if (!video) return;
+      if (!onScreen) video.pause();
+      else if (!pausedByShopperRef.current && !prefersReducedMotion()) void video.play().catch(() => undefined);
+    };
+    if (typeof IntersectionObserver === "undefined") {
+      onScreenRef.current = true;
+      const timer = window.setTimeout(() => setLoadFilms(true), 0);
+      return () => window.clearTimeout(timer);
+    }
+    const near = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        setLoadFilms(true);
+        near.disconnect();
+      },
+      { rootMargin: NEAR_SCREEN },
+    );
+    const visible = new IntersectionObserver(([entry]) => setOnScreen(Boolean(entry?.isIntersecting)), {
+      threshold: PLAY_THRESHOLD,
+    });
+    near.observe(slider);
+    visible.observe(slider);
+    return () => {
+      near.disconnect();
+      visible.disconnect();
+    };
+  }, [trackCount]);
 
   // Centre the start card once the cards are laid out, and keep the resting card
   // centred when the strip changes width (rotation, window resize).
@@ -308,6 +358,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
       scrollToIndex(index, "smooth");
       return;
     }
+    pausedByShopperRef.current = !video.paused;
     if (video.paused) {
       playingRef.current = index;
       video.muted = muted[index] !== false;
@@ -400,7 +451,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                       muted
                       loop
                       playsInline
-                      preload={isBesideOrAt(index, active, setSize) ? "metadata" : "none"}
+                      preload={loadFilms && isBesideOrAt(index, active, setSize) ? "metadata" : "none"}
                       poster={imageUrl ?? undefined}
                       src={videoUrl}
                       onLoadedMetadata={showOpeningFrame}

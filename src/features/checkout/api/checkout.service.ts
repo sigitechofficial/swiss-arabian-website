@@ -266,6 +266,17 @@ export async function removeCheckoutGiftCard(
   );
 }
 
+/** Pay with store credit, or stop. The server works out how much the order uses. */
+export async function setCheckoutStoreCredit(
+  checkoutSessionId: string,
+  use: boolean,
+): Promise<CheckoutSessionResponse> {
+  const path = `/storefront/checkout/${checkoutSessionId}/store-credit?${buildGuestParam().toString()}`;
+  return use
+    ? shopperPost<CheckoutSessionResponse>(path, {})
+    : shopperDelete<CheckoutSessionResponse>(path);
+}
+
 /**
  * Why the backend could not open the card form (`ready: false`), so the page can say why and staff
  * can see it: no card-form provider chosen on the session, Paymob's wallet method (paid on

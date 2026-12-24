@@ -44,6 +44,7 @@ import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvid
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { checkoutCtaLabel } from "../utils/checkoutCtaLabel";
+import { StoreCreditOption } from "@/features/storeCredit/components/StoreCreditOption";
 
 export function CheckoutPageView() {
   const t = useShopCopy();
@@ -89,6 +90,7 @@ export function CheckoutPageView() {
     promoSnapshot,
     shipDiscount,
     giftCards,
+    storeCredit,
     amountPayable,
     payableRounding,
     warnings,
@@ -316,6 +318,13 @@ export function CheckoutPageView() {
                     tabbyPrescore={tabbyPrescore}
                     tabbyLang={payLang}
                     tamaraPrecheck={tamaraPrecheck}
+                    before={
+                      <StoreCreditOption
+                        session={session}
+                        applied={storeCredit}
+                        onCheckoutSession={checkout.adoptSession}
+                      />
+                    }
                     onPayNow={() => {
                       const form = document.getElementById("checkout-form");
                       if (form instanceof HTMLFormElement) form.requestSubmit();
@@ -343,6 +352,7 @@ export function CheckoutPageView() {
                 amountPayable={amountPayable}
                 payableRounding={payableRounding}
                 giftCards={giftCards}
+                storeCredit={storeCredit}
                 warnings={warnings}
                 earnPreview={earnPreview.preview}
               />

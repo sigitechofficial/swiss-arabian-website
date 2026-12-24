@@ -106,9 +106,13 @@ export function usePromotionQuickAdd({ surface = "cart", holdPosition = false }:
     /**
      * QA-122: the progress line right above already says what to add ("Add 1 Hair mist to complete your
      * bundle…"), so the list's own heading would say it twice; it stays as the list's name for screen
-     * readers. Bestsellers (no progress line) keep a visible heading.
+     * readers. Bestsellers (no progress line) keep a visible heading. With another offer's "Add 1 more
+     * item" goal drawn between that line and these picks (`quantityGoal`), the heading shows again, so
+     * the picks say which offer they complete (owner 2026-12-23).
      */
-    headingVisible: !data?.progress?.primary,
+    headingVisible:
+      !data?.progress?.primary ||
+      (data.progress.primary.mechanic !== "QUANTITY" && data.progress.secondary.some((line) => line.mechanic === "QUANTITY")),
     heading: recommendations?.heading ?? "",
     addLabel: recommendations?.addLabel ?? "",
     products,

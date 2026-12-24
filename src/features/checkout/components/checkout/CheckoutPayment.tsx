@@ -5,7 +5,7 @@ import {
   PaymentLoadingSpinner,
   PaymentOptionsLoading,
 } from "../PaymentFormLoading";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 
 import { CheckoutNoOptions } from "./CheckoutNoOptions";
 import { useFailureToast } from "@/components/ui/Toaster";
@@ -81,6 +81,8 @@ type CheckoutPaymentProps = {
   tabbyLang?: TabbyLang;
   /** Tamara pre-check for this shopper and total. */
   tamaraPrecheck?: TamaraPrecheck;
+  /** Above the methods, also when nothing is left to pay (store credit). */
+  before?: ReactNode;
 };
 
 export function CheckoutPayment({
@@ -109,6 +111,7 @@ export function CheckoutPayment({
   tabbyPrescore = { state: "idle" },
   tabbyLang = "en",
   tamaraPrecheck = { state: "idle" },
+  before,
 }: CheckoutPaymentProps) {
   const t = useShopCopy();
   // U115: a failed action is also a toast (the line on the page stays).
@@ -166,6 +169,7 @@ export function CheckoutPayment({
           <p className="m-0 text-label text-[var(--ink-2,#5b5148)]">{t("checkout.pay.secure")}</p>
         </header>
         <div className="flex flex-col gap-3">
+        {before}
         {covered ? (
           <p className={payMockNote}>{t("checkout.pay.covered")}</p>
         ) : (

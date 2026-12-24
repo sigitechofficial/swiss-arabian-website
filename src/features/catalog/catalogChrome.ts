@@ -189,7 +189,7 @@ export const bannerSlideshowDot =
  * invisible on Concentrated Perfume Oils and Private (dev QA, 2026-12-12).
  */
 export const catalogIntroOnLight =
-  "mt-[0.9rem] max-w-[52ch] text-body leading-[1.7] text-[var(--ink-2)]";
+  "mt-[0.9rem] max-w-measure-52 text-body leading-[1.7] text-[var(--ink-2)]";
 
 export const catalogEyebrowOnLight =
   "m-0 mb-3 text-[length:var(--fs-eyebrow,0.68rem)] font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";

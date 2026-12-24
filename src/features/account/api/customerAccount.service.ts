@@ -147,6 +147,8 @@ export type AccountDeletionBlockerKind =
 export type AccountDeletionCheck = {
   canDelete: boolean;
   blockers: Array<{ kind: AccountDeletionBlockerKind | string; count: number }>;
+  /** Store credit the shopper would lose, one per currency; absent on an older server. */
+  storeCredit?: Array<{ balance: string; currencyCode: string }>;
 };
 
 /** Whether the signed-in shopper can delete their account now, and what is still open if not. */

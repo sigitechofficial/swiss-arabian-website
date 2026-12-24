@@ -105,6 +105,57 @@
   font-display: swap;
 }
 
+/* Swiss Arabian's Arabic typeface: GE SS Text (Boutros), supplied by Swiss Arabian (brand guidelines:
+   "GE SS Bold & Light"). Arabic letters, digits and punctuation only: Latin letters fall through to the
+   next family in the stack (Benton). Light is the normal weight too (300–400), as the guidelines pair
+   Light with Bold. Built from the supplied OTFs, unchanged apart from the woff2 packing.
+   Digits 0-9 are left out (unicode-range): GE SS draws U+0030-0039 with the Eastern Arabic shapes
+   (٠-٩, the same outlines as U+0660-0669), so prices, quantities, phone and order numbers read
+   "٨٩.٠٠" on Arabic pages although the site writes Latin digits everywhere (platform rule 4; the
+   price style, 2026-12-24). They come from the Latin face next in the stack, as on English pages,
+   with the marks that sit inside numbers (. , : / % +): GE SS's full stop is a narrow dot that all
+   but vanished between Benton's digits ("53.13" read "5313" in the bag at label size). */
+@font-face {
+  font-family: "GE SS";
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
+  src: url("/fonts/ge-ss-text-200.woff2") format("woff2");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GE SS";
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
+  src: url("/fonts/ge-ss-text-300.woff2") format("woff2");
+  font-weight: 300 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GE SS";
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
+  src: url("/fonts/ge-ss-text-300-italic.woff2") format("woff2");
+  font-weight: 300 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GE SS";
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
+  src: url("/fonts/ge-ss-text-500.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "GE SS";
+  unicode-range: U+0000-0024, U+0026-002A, U+002D, U+003B-10FFFF;
+  src: url("/fonts/ge-ss-text-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Stand-in while Benton loads: Arial stretched to Benton's width and line height,
    so text does not re-wrap (layout shift) when the real font arrives. */
 @font-face {
@@ -119,12 +170,12 @@
 /* Every text style of the site reads --font-site (--font-sans and --font-display too): on an
    Arabic-script page it starts with the Arabic typeface, so a heading or label with its own
    font-family no longer starts with the Latin face and leaves Arabic to a random system font
-   (UAE-G836). Until the brand's licensed Arabic face is shipped as a web font, the systems' own
-   Arabic faces follow it: Geeza Pro (Apple), Noto (Android), Segoe UI (Windows). Unlayered and more
+   (UAE-G836). Latin words on the page (names, codes) take the Latin brand face after it; the systems'
+   own Arabic faces stay as the last resort: Geeza Pro (Apple), Noto (Android), Segoe UI (Windows). Unlayered and more
    specific than :root, so it wins over the site typeface below. The page's script (`data-script`, from
    the language's locale data: src/lib/i18n/locales.ts) decides it, not a list of languages. */
 html[data-script="Arab"] {
-  --font-site: "Currency Signs", var(--brand-font-arabic, "GE SS"), "Geeza Pro", "Noto Sans Arabic",
+  --font-site: "Currency Signs", var(--brand-font-arabic, "GE SS"), "Benton Sans Wide", "Geeza Pro", "Noto Sans Arabic",
     "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif;
 }
 
@@ -535,7 +586,7 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     :is(body, button, input, textarea) {
     /* The brand's Arabic-script typeface: Swiss Arabian's "GE SS" unless the brand sets its own
        (Sapil: its sans, src/brands/sapil/BrandHead.tsx), for what renders outside its subtree. */
-    font-family: "Currency Signs", var(--brand-font-arabic, "GE SS"), sans-serif;
+    font-family: "Currency Signs", var(--brand-font-arabic, "GE SS"), "Benton Sans Wide", sans-serif;
   }
 
   /* Letters join in Arabic-script text: never any added spacing, whatever a style's tracking
@@ -798,6 +849,21 @@ html[data-overlay-open] [data-assistant-launcher] {
  * The look is the sign-in field from before QA-51 (the owner, 2026-12-11: "can we please try the
  * earlier fields, and also use the same on checkout"); QA-51's 0.5px outline is commit 122a4787.
  */
+/* A text block's line length, "max-w-measure-46" (46 characters), in place of max-w-[46ch]. A ch is the
+   width of the font's "0": Swiss Arabian's Arabic face (GE SS) draws a narrow 0 (0.26em against Benton
+   Sans Wide's 0.89em), so on Arabic pages every ch limit came out 3.4 times narrower than designed: a
+   hero title of four words broke one word to a line and the banner cut it off (Abeeha, 2026-12-24).
+   --measure-ch is one character of the Latin design on every page: 1ch where the page's own face draws
+   it, the brand's --brand-arabic-measure on an Arabic-script page (root-tokens.css; a brand whose sans
+   carries both scripts sets none and keeps its own ch). */
+html[data-script="Arab"] {
+  --measure-ch: var(--brand-arabic-measure, 1ch);
+}
+
+@utility max-w-measure-* {
+  max-width: calc(var(--measure-ch, 1ch) * --value(integer));
+}
+
 /* The one loading effect for content that is on its way (owner, 2026-12-23): a block the size of
    what is coming, with a light band moving across. Each brand sets the two colours once; a block on
    another colour sets them on itself. Buttons do not shimmer: they show a turning ring. */

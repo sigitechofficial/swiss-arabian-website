@@ -70,7 +70,7 @@ import {
   paymentKindsText,
   type CheckoutAddress,
 } from "../../components/checkout/CheckoutSections";
-import { EarnNote, GiftCardBox, MissThisRow } from "../../components/checkout/CheckoutExtras";
+import { EarnNote, GiftCardBox, MissThisRow, StoreCreditBox } from "../../components/checkout/CheckoutExtras";
 import { exampleForNumber, isValidMobile } from "../../components/commerce/SapilPhoneField";
 import {
   DEFAULT_TILE,
@@ -373,6 +373,7 @@ export function SapilCheckoutPage() {
               amount: Number(card.amount),
               currency: card.currencyCode ?? null,
             })),
+            storeCredit: f.storeCredit,
             payableRounding: f.payableRounding,
             amountPayable: f.amountPayable,
             totalSavings: savings?.amount ?? 0,
@@ -612,6 +613,7 @@ export function SapilCheckoutPage() {
                 panelFor={panelFor}
                 disabled={f.submitting}
                 covered={payment.covered}
+                before={<StoreCreditBox session={session} applied={f.storeCredit} onCheckoutSession={checkout.adoptSession} />}
                 emptyMessage={
                   optionsNotKnownYet(checkout.status) ? (
                     <PaymentOptionsLoading palette={SAPIL_PAYMENT_LOADING} announce={false} label={t("checkout.paymentLoading")} />

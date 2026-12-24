@@ -26,6 +26,9 @@
   --brand-overlay-scrim: color-mix(in srgb, var(--sa-text-primary) 46%, transparent);
   --brand-shadow-overlay: 0 16px 48px rgba(44, 36, 29, 0.22);
   --brand-font-heading: var(--font-display, var(--font-site));
+  /* One character of the Latin design on an Arabic page: Benton Sans Wide's "0" (0.886em), so text
+     blocks keep the English layout's width in Arabic (globals.css max-w-measure-*). */
+  --brand-arabic-measure: 0.886em;
   /* Product tiles: the design's soft gradient behind the bottle, on cards and on the trending rail
      (styles/productCard.ts). Set only here, so a brand without them keeps plain white tiles. */
   --tile-product: linear-gradient(180deg, #ffffff 0%, #f1e7d4 100%);

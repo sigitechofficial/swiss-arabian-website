@@ -89,11 +89,12 @@ export function orderConfirmationDetails(order: OrderResponse, state: OrderPayme
       : null,
     currentStep,
     showProgress: !ended && state !== "failed" && currentStep >= 0,
-    /** Part of the total was paid by gift card or reward points: show how the rest was paid. */
+    /** Part of the total was paid by gift card, reward points or store credit: show how the rest was paid. */
     paidByOtherTenders:
       order.totals?.amountPayable != null &&
       (Number(order.totals?.giftCardApplied ?? 0) > 0 ||
         Number(order.totals?.loyaltyApplied ?? 0) > 0 ||
+        Number(order.totals?.storeCreditApplied ?? 0) > 0 ||
         // The total was paid rounded down (KWD 10.125 → 10.120): show what was collected.
         Number(order.totals?.payableRounding ?? 0) < 0),
   };

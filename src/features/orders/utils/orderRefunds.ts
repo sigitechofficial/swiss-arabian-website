@@ -25,6 +25,8 @@ export type CustomerRefundPart = {
   state: CustomerRefundPartState;
 };
 
+export type CustomerRefundItem = { name: string; quantity: number };
+
 export type CustomerRefund = {
   refundId: string | null;
   refundNumber: string | null;
@@ -35,6 +37,8 @@ export type CustomerRefund = {
   requestedAt: string | null;
   completedAt: string | null;
   parts: CustomerRefundPart[];
+  /** The items refunded; empty when the refund is an amount. */
+  items: CustomerRefundItem[];
 };
 
 const STATES: readonly CustomerRefundState[] = [
@@ -51,6 +55,7 @@ const PART_TYPES: readonly CustomerRefundPartType[] = [
   "points",
   "cash_on_delivery",
   "original_order",
+  "store_credit",
 ];
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -91,6 +96,13 @@ function readPart(raw: unknown, currency: string | null): CustomerRefundPart | n
   };
 }
 
+function readItem(raw: unknown): CustomerRefundItem | null {
+  const row = asRecord(raw);
+  const name = text(row?.name);
+  const quantity = Number(row?.quantity);
+  return name && quantity > 0 ? { name, quantity } : null;
+}
+
 export function readCustomerRefund(raw: unknown): CustomerRefund | null {
   const row = asRecord(raw);
   if (!row) return null;
@@ -111,6 +123,12 @@ export function readCustomerRefund(raw: unknown): CustomerRefund | null {
     parts: Array.isArray(row.parts)
       ? row.parts.flatMap((part) => {
           const read = readPart(part, currency);
+          return read ? [read] : [];
+        })
+      : [],
+    items: Array.isArray(row.items)
+      ? row.items.flatMap((item) => {
+          const read = readItem(item);
           return read ? [read] : [];
         })
       : [],
@@ -188,6 +206,8 @@ export function refundPartText(
       return t("orders.refund.part.cod", { amount });
     case "original_order":
       return t("orders.refund.part.originalOrder", { amount });
+    case "store_credit":
+      return t("orders.refund.part.storeCredit", { amount });
     default:
       // D201: "to Apple Pay · Visa •••• 4242" when the payment recorded how it was made.
       if (part.paidWith) return t("orders.refund.part.paidWith", { amount, paidWith: part.paidWith });

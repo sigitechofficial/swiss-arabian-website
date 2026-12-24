@@ -150,6 +150,7 @@ export function SapilCartPage() {
               amount: Number(card.amount),
               currency: card.currencyCode ?? null,
             })),
+            storeCredit: bag.storeCredit,
             payableRounding: bag.payableRounding,
             amountPayable: bag.amountPayable,
             totalSavings: savings?.amount ?? 0,

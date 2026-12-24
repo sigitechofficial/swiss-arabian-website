@@ -63,18 +63,25 @@ export function orderPaidWithText(
   return titleCase(method.methodCode ?? method.providerCode ?? "") || "—";
 }
 
-/** The provider code of an order that gift cards and / or points paid in full (backend's settlement row). */
+/** The provider code of an order that gift cards, points and / or store credit paid in full (backend's settlement row). */
 const STORED_VALUE_PROVIDER = "platform_stored_value";
 
+/** A replacement order the item sent back paid for in full. */
+const EXCHANGE_CREDIT_PROVIDER = "platform_exchange";
+
 /**
- * How an order was paid, for its order page: an order that gift cards and / or reward points paid
+ * How an order was paid, for its order page: an order that gift cards, reward points and / or store credit paid
  * in full says so (QA 18 Dec: it read "Payment: Test payment", the method picked at checkout, which
  * took nothing); any other order is named by its payment method.
  */
 export function orderPaymentText(
   order: {
     selectedPaymentMethod?: OrderPaymentSummary | null;
-    totals?: { giftCardApplied?: string | null; loyaltyApplied?: string | null } | null;
+    totals?: {
+      giftCardApplied?: string | null;
+      loyaltyApplied?: string | null;
+      storeCreditApplied?: string | null;
+    } | null;
   },
   t: Translator,
   language: string | null,
@@ -82,8 +89,14 @@ export function orderPaymentText(
   if (order.selectedPaymentMethod?.providerCode === STORED_VALUE_PROVIDER) {
     const giftCard = Number(order.totals?.giftCardApplied ?? 0) > 0;
     const points = Number(order.totals?.loyaltyApplied ?? 0) > 0;
+    if (Number(order.totals?.storeCreditApplied ?? 0) > 0) {
+      if (giftCard && points) return t("checkout.confirmation.paidGiftCardPointsAndStoreCredit");
+      if (giftCard) return t("checkout.confirmation.paidGiftCardAndStoreCredit");
+      return points ? t("checkout.confirmation.paidPointsAndStoreCredit") : t("checkout.confirmation.paidStoreCredit");
+    }
     if (giftCard && points) return t("checkout.confirmation.paidGiftCardAndPoints");
     return points ? t("checkout.confirmation.paidPoints") : t("checkout.confirmation.paidGiftCard");
   }
+  if (order.selectedPaymentMethod?.providerCode === EXCHANGE_CREDIT_PROVIDER) return t("orders.exchangeCredit");
   return orderPaidWithText(order.selectedPaymentMethod, t, language);
 }

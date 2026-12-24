@@ -1810,6 +1810,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/checkout/{checkoutSessionId}/store-credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Use the signed-in shopper's store credit on this checkout
+         * @description Holds as much as the amount left to pay needs, and follows it when the bag changes. Taken from the balance when the order is placed. 409 STORE_CREDIT_NOT_AVAILABLE or STORE_CREDIT_GIFT_CARD_IN_BAG.
+         */
+        post: operations["StorefrontCheckoutController_useStoreCredit"];
+        /** Stop using store credit on this checkout */
+        delete: operations["StorefrontCheckoutController_removeStoreCredit"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/checkout/{checkoutSessionId}/validate": {
         parameters: {
             query?: never;
@@ -1913,7 +1934,7 @@ export interface paths {
         };
         /**
          * Can I delete my account now?
-         * @description My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind.
+         * @description My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind. `storeCredit` is what the shopper would lose, to show before asking.
          */
         get: operations["StorefrontCustomerAccountController_accountDeletionCheck"];
         put?: never;
@@ -2926,6 +2947,23 @@ export interface paths {
         post?: never;
         /** Stop one of my back-in-stock alerts */
         delete: operations["StorefrontCustomerAccountController_cancelStockAlert"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/customer/store-credit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** My store credit: balance, dates and movements per market */
+        get: operations["StorefrontCustomerAccountController_myStoreCredit"];
+        put?: never;
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -6479,6 +6517,8 @@ export interface components {
             zoneCode: string;
         };
         PlaceOrderFromCheckoutDto: {
+            /** @description For the ad platform's server-side conversion, sent only when the shopper allows marketing cookies: { marketingConsent: true, fbp, fbc, sourceUrl }. */
+            adMeasurement?: Record<string, never>;
             checkoutSessionId: string;
             /** @description Deprecated when Authorization Bearer is sent */
             customerId?: string;
@@ -6747,6 +6787,10 @@ export interface components {
             /** @example swissarabian.api.useinsider.com */
             scriptHost: string;
         };
+        SiteMetaPixelDto: {
+            /** @example 544920484695641 */
+            pixelId: string;
+        };
         SitePaymentBadgeGroupsDto: {
             /**
              * @example [
@@ -6872,6 +6916,13 @@ export interface components {
             blockers: components["schemas"]["StorefrontAccountDeletionBlockerDto"][];
             /** @description True when nothing of the shopper is open (blockers is empty). */
             canDelete: boolean;
+            /** @description Store credit that can no longer be used once the account is deleted; does not stop it. */
+            storeCredit: components["schemas"]["StorefrontAccountDeletionStoreCreditDto"][];
+        };
+        StorefrontAccountDeletionStoreCreditDto: {
+            /** @description Decimal string. */
+            balance: string;
+            currencyCode: string;
         };
         StorefrontAcquisitionDto: Record<string, never>;
         StorefrontAddWishlistItemDto: {
@@ -7265,6 +7316,8 @@ export interface components {
             /** Format: date-time */
             completedAt: string | null;
             currency: string;
+            /** @description The items refunded; empty when the refund is an amount. */
+            items: components["schemas"]["StorefrontCustomerRefundItemDto"][];
             parts: components["schemas"]["StorefrontCustomerRefundPartDto"][];
             refundId: string;
             refundNumber: string;
@@ -7273,6 +7326,11 @@ export interface components {
             /** Format: date-time */
             requestedAt: string;
             state: components["schemas"]["StorefrontRefundState"];
+        };
+        StorefrontCustomerRefundItemDto: {
+            name: string;
+            orderLineId: string | null;
+            quantity: number;
         };
         StorefrontCustomerRefundPartDto: {
             amount: string;
@@ -7286,6 +7344,10 @@ export interface components {
             points: string | null;
             state: components["schemas"]["StorefrontRefundPartState"];
             type: components["schemas"]["StorefrontRefundPartType"];
+        };
+        StorefrontCustomerStoreCreditDto: {
+            /** @description Empty for a customer who never had store credit. */
+            accounts: components["schemas"]["StorefrontStoreCreditAccountDto"][];
         };
         StorefrontExchangeDetailDto: {
             additionalPaymentRequired: boolean;
@@ -8181,11 +8243,14 @@ export interface components {
             amountPayable?: string;
             commerceTotal?: string;
             discount: string;
+            /** @description On a replacement order: the part covered by the item sent back. */
+            exchangeCreditApplied?: string;
             giftCardApplied?: string;
             loyaltyApplied?: string;
             /** @description amountPayable minus the exact amount left to pay (≤ 0): the payable rounding. */
             payableRounding?: string;
             shipping: string;
+            storeCreditApplied?: string;
             subtotal: string;
             tax: string;
             taxIncluded?: boolean;
@@ -8371,6 +8436,8 @@ export interface components {
             productCode: string | null;
             /** Format: uuid */
             productId: string;
+            /** @description What the market's website sends search engines for the page (title with the site name, meta description, address, may be listed). Use it for the page's <title>, meta description and canonical. */
+            searchListing?: components["schemas"]["StorefrontProductSearchListingDto"] | null;
             seo?: components["schemas"]["StorefrontProductSeoDto"];
             seoDescription?: string | null;
             seoTitle?: string | null;
@@ -8422,6 +8489,17 @@ export interface components {
             variants: components["schemas"]["StorefrontVariantSummaryDto"][];
             warnings: string[];
         };
+        StorefrontProductSearchListingDto: {
+            description: string | null;
+            /** @description false: the page says noindex (hidden from search). */
+            indexable: boolean;
+            /** @example Swiss Arabian UAE */
+            siteName: string;
+            /** @example ZAHRA – Swiss Arabian UAE */
+            title: string;
+            /** @example https://uae.swissarabian.com/products/zahra */
+            url: string;
+        };
         StorefrontProductSeoDto: {
             canonicalUrl?: string;
             customSections?: components["schemas"]["StorefrontSeoCustomSectionDto"][];
@@ -8471,7 +8549,7 @@ export interface components {
         /** @enum {string} */
         StorefrontRefundPartState: "pending" | "done";
         /** @enum {string} */
-        StorefrontRefundPartType: "card" | "gift_card" | "points" | "cash_on_delivery" | "original_order";
+        StorefrontRefundPartType: "card" | "gift_card" | "points" | "cash_on_delivery" | "original_order" | "store_credit";
         /** @enum {string} */
         StorefrontRefundState: "processing" | "waiting_for_review" | "manual_payout" | "completed" | "not_approved" | "cancelled";
         StorefrontRequestLineDto: {
@@ -8761,6 +8839,7 @@ export interface components {
              * @example KSA
              */
             marketCode?: Record<string, never> | null;
+            metaPixel?: components["schemas"]["SiteMetaPixelDto"] | null;
             /**
              * @description On-site messages (pop-ups, banners) are on for this market (switchboard; was NEXT_PUBLIC_ONSITE_ENABLED). False when unknown. Shown only to shoppers who allow marketing cookies.
              * @example true
@@ -8861,7 +8940,7 @@ export interface components {
             websiteHold: "HELD" | "RELEASED" | "NONE";
         };
         StorefrontStaffPurchaseBreakdownDto: {
-            /** @description Decimal string. Commerce total after gift card and loyalty tenders. */
+            /** @description Decimal string. Commerce total after gift card, loyalty and store credit tenders. */
             amountPayable: string;
             /** @description Decimal string. */
             commerceTotal: string;
@@ -8883,6 +8962,8 @@ export interface components {
             shipping: string;
             /** @description Financially applied staff discount. Decimal string. 0.00 when quote-only. */
             staffDiscount: string;
+            /** @description Decimal string. */
+            storeCreditApplied: string;
         };
         StorefrontStaffPurchaseDto: {
             accounting: components["schemas"]["StorefrontStaffPurchaseAccountingDto"];
@@ -8942,6 +9023,36 @@ export interface components {
             askedAt: string | null;
             /** @description The order can no longer be cancelled online and has not arrived: the customer may ask us to stop it. */
             canAsk: boolean;
+        };
+        StorefrontStoreCreditAccountDto: {
+            /** @description What can still be spent, decimal string. */
+            balance: string;
+            currencyCode: string;
+            /** @description Parts of the balance that end, the first to end first. */
+            expiring: components["schemas"]["StorefrontStoreCreditExpiryDto"][];
+            /** @description The only market it can be spent in. */
+            marketCode: string;
+            marketName: string;
+            /** @description The latest movements, newest first. */
+            movements: components["schemas"]["StorefrontStoreCreditMovementDto"][];
+            /** @description The market's time zone, for the dates. */
+            timeZone: string | null;
+        };
+        StorefrontStoreCreditExpiryDto: {
+            /** @description Decimal string. */
+            amount: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        StorefrontStoreCreditMovementDto: {
+            /** @description Decimal string; below zero when it was used. */
+            amount: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** @enum {string} */
+            event: "ORDER_REFUND" | "ORDER_PAYMENT" | "ORDER_CANCELLATION" | "ADJUSTMENT" | "EXPIRATION" | "OPENING_BALANCE";
+            id: string;
+            orderNumber: string | null;
         };
         StorefrontSubscriberBenefitsViewDto: {
             benefits: components["schemas"]["PublicBenefitViewDto"][];
@@ -12726,6 +12837,14 @@ export interface operations {
                 content: {
                     "application/json": {
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
+                        /** @description The shopper's store credit for this bag; null when there is none to use. */
+                        storeCredit?: {
+                            /** @description Decimal string. */
+                            available: string;
+                            /** @enum {string|null} */
+                            refusal: "NO_ACCOUNT" | "GIFT_CARD_IN_BAG" | null;
+                            selected: boolean;
+                        } | null;
                     } & {
                         [key: string]: unknown;
                     };
@@ -13149,6 +13268,14 @@ export interface operations {
                 content: {
                     "application/json": {
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
+                        /** @description The shopper's store credit for this bag; null when there is none to use. */
+                        storeCredit?: {
+                            /** @description Decimal string. */
+                            available: string;
+                            /** @enum {string|null} */
+                            refusal: "NO_ACCOUNT" | "GIFT_CARD_IN_BAG" | null;
+                            selected: boolean;
+                        } | null;
                     } & {
                         [key: string]: unknown;
                     };
@@ -13317,6 +13444,110 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontCheckoutController_useStoreCredit: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
+                        /** @description The shopper's store credit for this bag; null when there is none to use. */
+                        storeCredit?: {
+                            /** @description Decimal string. */
+                            available: string;
+                            /** @enum {string|null} */
+                            refusal: "NO_ACCOUNT" | "GIFT_CARD_IN_BAG" | null;
+                            selected: boolean;
+                        } | null;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+        };
+    };
+    StorefrontCheckoutController_removeStoreCredit: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
+                        /** @description The shopper's store credit for this bag; null when there is none to use. */
+                        storeCredit?: {
+                            /** @description Decimal string. */
+                            available: string;
+                            /** @enum {string|null} */
+                            refusal: "NO_ACCOUNT" | "GIFT_CARD_IN_BAG" | null;
+                            selected: boolean;
+                        } | null;
+                    } & {
+                        [key: string]: unknown;
+                    };
+                };
             };
         };
     };
@@ -15727,6 +15958,25 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontCustomerAccountController_myStoreCredit: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontCustomerStoreCreditDto"];
+                };
             };
         };
     };

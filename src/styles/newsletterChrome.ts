@@ -30,11 +30,11 @@ export const nlEyebrow = "m-0 text-caption font-semibold tracking-[0.18em] text-
 export const nlTitle =
   "m-0 font-[family-name:var(--font-display)] text-[clamp(1.6rem,3.2vw,2.3rem)] leading-[1.15] font-normal text-[var(--ink)]";
 
-export const nlBody = "m-0 max-w-[46ch] text-body leading-relaxed text-[var(--ink-2)]";
+export const nlBody = "m-0 max-w-measure-46 text-body leading-relaxed text-[var(--ink-2)]";
 
-export const nlQuiet = "m-0 max-w-[46ch] text-body-sm leading-relaxed text-[var(--ink-2)]";
+export const nlQuiet = "m-0 max-w-measure-46 text-body-sm leading-relaxed text-[var(--ink-2)]";
 
-export const nlNote = "m-0 max-w-[46ch] text-caption leading-relaxed text-[var(--ink-2)]";
+export const nlNote = "m-0 max-w-measure-46 text-caption leading-relaxed text-[var(--ink-2)]";
 
 export const nlPerks = "m-0 grid w-full list-none gap-2.5 p-0 py-1";
 

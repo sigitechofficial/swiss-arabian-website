@@ -12,6 +12,7 @@ const priceUp: OrderChanges = {
   offersEnded: [],
   offersAdded: [],
   giftCardsRemoved: [],
+  storeCredit: null,
   total: { from: 100, to: 150 },
   amountPayable: null,
   currency: "AED",

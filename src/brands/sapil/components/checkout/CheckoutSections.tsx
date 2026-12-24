@@ -773,6 +773,7 @@ export function PaymentSection({
   emptyMessage,
   kindsText,
   payNow,
+  before,
 }: {
   /** offered groups only (no "coming soon" rows) */
   groups: PayGroup[];
@@ -788,6 +789,8 @@ export function PaymentSection({
   kindsText: string | null;
   /** Paymob's in-page form: the button that opens it */
   payNow?: ReactNode;
+  /** Above the methods, also when nothing is left to pay (store credit). */
+  before?: ReactNode;
 }) {
   const t = useSapilCopy();
   const rows = groups.flatMap((group) => group.rows);
@@ -801,6 +804,7 @@ export function PaymentSection({
           : t("checkout.paymentSecure")
       }
     >
+      {before}
       {covered ? (
         <p className="text-[15px] text-sapil-ok">
           {t("checkout.paymentCovered")}
