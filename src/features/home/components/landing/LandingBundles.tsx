@@ -82,7 +82,7 @@ const shopConc =
 // On the dark glass card (desktop), the struck price and the percentage get light colours: their
 // own colours are for a light background (the phone sheet keeps them) and were barely readable.
 const shopPrice =
-  "mt-[0.3rem] block text-body-sm font-semibold text-[var(--beige,#e8d8bb)] max-[1023px]:text-copper min-[1024px]:[&_s]:text-white/65 min-[1024px]:[&_s~span]:text-[#f0c4ad]";
+  "mt-[0.3rem] block text-body-sm font-semibold text-[var(--beige,#e8d8bb)] max-[1023px]:text-copper min-[1024px]:[&_s]:text-white/65 min-[1024px]:[&_s~span]:text-[var(--copper-light)]";
 
 const shopCta = `${pillSolid} mx-[1.85rem] mt-4 mb-[1.4rem] box-border flex w-[calc(100%-3.7rem)]`;
 

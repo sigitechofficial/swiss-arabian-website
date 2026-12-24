@@ -58,7 +58,7 @@ export const heroInner =
 export const heroWords = "min-[701px]:w-fit min-[701px]:max-w-full min-[701px]:rtl:ms-auto";
 
 export const heroEyebrow =
-  "m-0 inline-flex items-center gap-3 text-caption! font-semibold! tracking-[0.26em] text-[#f0c4ad]! uppercase before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";
+  "m-0 inline-flex items-center gap-3 text-caption! font-semibold! tracking-[0.26em] text-[var(--copper-light)]! uppercase before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";
 
 export const heroTitle =
   "my-[0.85rem] mb-4 max-w-measure-13 text-[clamp(1.7rem,3.2vw,2.85rem)]! leading-[1.12]! font-normal! tracking-normal! max-[700px]:max-w-measure-14 max-[700px]:text-[clamp(1.55rem,7vw,2.1rem)]!";
@@ -328,7 +328,7 @@ export const storyInner =
   "relative z-[2] max-w-[42rem] px-[var(--gutter,1.5rem)] py-[clamp(3.5rem,10vw,6rem)]";
 
 export const storyEyebrow =
-  "m-0 mb-[1.1rem] inline-flex items-center justify-center gap-3 text-caption! font-semibold! tracking-[0.28em] text-[#f0c4ad]! uppercase before:h-px before:w-[34px] before:bg-current before:opacity-75 before:content-['']";
+  "m-0 mb-[1.1rem] inline-flex items-center justify-center gap-3 text-caption! font-semibold! tracking-[0.28em] text-[var(--copper-light)]! uppercase before:h-px before:w-[34px] before:bg-current before:opacity-75 before:content-['']";
 
 export const storyTitle =
   "m-0 mb-[1.15rem] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.4vw,2.5rem)]! leading-[1.05] font-medium tracking-[0.005em] text-white! [text-shadow:0_1px_24px_rgba(0,0,0,0.28)] [&_em]:font-normal [&_em]:text-inherit [&_em]:italic";
