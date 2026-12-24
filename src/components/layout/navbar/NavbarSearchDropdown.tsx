@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { getBrand } from "@/lib/brand";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
@@ -93,7 +94,7 @@ function ProductRow({
             />
           ) : null}
         </span>
-        <span className={navSearchDropName}>{product.title}</span>
+        <span className={navSearchDropName}>{titleWords(product.title)}</span>
         <ChevronGlyph />
       </LocaleLink>
     </li>
@@ -318,7 +319,7 @@ export function NavbarSearchDropdown({
                             />
                           </span>
                         ) : null}
-                        <span>{product.title}</span>
+                        <span>{titleWords(product.title)}</span>
                       </LocaleLink>
                     </li>
                   ))}

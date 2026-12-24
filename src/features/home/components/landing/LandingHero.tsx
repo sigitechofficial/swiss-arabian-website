@@ -1,6 +1,7 @@
 "use client";
 
 import { ContentText } from "@/lib/i18n/ContentLanguage";
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { pageContainer } from "@/styles/siteChrome";
@@ -152,7 +153,7 @@ export function LandingHero({
     secondary: secondaryProp !== undefined,
   };
   const mark = (fromCms: boolean, text: ReactNode) =>
-    fromCms ? <ContentText>{text}</ContentText> : text;
+    fromCms ? <ContentText>{typeof text === "string" ? titleWords(text) : text}</ContentText> : text;
   // Dimmed only under live words: a banner that prints its own words stays as designed (UAE-G826).
   const liveWords = Boolean(
     shownEyebrow || shownTitle || shownLead || shownPrimary || shownSecondary,

@@ -2,6 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from "react";
 import { otherLanguageAttrs } from "./locales";
+import { titleWords } from "./wordCase";
 
 type ContentLanguageAttrs = ReturnType<typeof otherLanguageAttrs>;
 
@@ -46,9 +47,10 @@ export function ContentText({ children }: { children: ReactNode }) {
 
 /**
  * The CMS's own value marked as content (see `ContentText`), else the shop's own default unmarked:
- * `{contentOr(heading, t("landing.reviews.heading"))}`. A blank value counts as none.
+ * `{contentOr(heading, t("landing.reviews.heading"))}`. A blank value counts as none;
+ * one typed all in capitals reads with only its words' first letters in capitals (`titleWords`).
  */
 export function contentOr(value: ReactNode, fallback: ReactNode): ReactNode {
   const given = typeof value === "string" ? value.trim() !== "" : value != null && value !== false;
-  return given ? <ContentText>{value}</ContentText> : fallback;
+  return given ? <ContentText>{typeof value === "string" ? titleWords(value) : value}</ContentText> : fallback;
 }

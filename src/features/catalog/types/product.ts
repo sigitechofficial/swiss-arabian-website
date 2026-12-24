@@ -44,6 +44,8 @@ export type ProductSummary = {
   fragranceFamilyCodes?: string[];
   /** The bottle's type and size as the shop writes it ("EDP - 75ML"); null when not set. */
   formatLabel?: string | null;
+  /** One fragrance in other bottles or sizes shares this code (linked in the admin); null = on its own. */
+  scentGroupCode?: string | null;
   /**
    * Pastel behind the product photo (design token key: pink, peach, butter,
    * mint, sky, lilac, sand, sage, lime), set in admin or derived from the

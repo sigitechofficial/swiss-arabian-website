@@ -31,6 +31,7 @@ export function merchCardToSummary(
 
   return {
     id: card.productId,
+    scentGroupCode: card.scentGroupCode?.trim() || null,
     slug,
     title: card.name,
     subtitle: card.shortDescription ?? undefined,

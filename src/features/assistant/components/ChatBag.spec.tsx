@@ -68,7 +68,7 @@ describe("ChatBag: the bag's lines in the chat (user, 2026-12-15)", () => {
     expect(line.querySelector("[data-line-offer-tags='ROSE01']")).not.toBeNull();
     expect(within(line).getByText("Bundle · 20% off")).toBeInTheDocument();
     expect(within(line).getByText("CPO - 12 ML")).toBeInTheDocument();
-    expect(within(line).getByRole("link", { name: "ROSE 01" })).toHaveAttribute("href", expect.stringContaining("/products/rose-01"));
+    expect(within(line).getByRole("link", { name: "Rose 01" })).toHaveAttribute("href", expect.stringContaining("/products/rose-01"));
     expect(document.querySelector("[data-gift='drawer']")).not.toBeNull();
   });
 

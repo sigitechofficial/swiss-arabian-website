@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { EMPTY_PLAN_PRODUCT_FILTER, filterPlanProducts, type PlanProductFilter } from "../utils/planProductFilters";
 import { PlanProductFilters } from "./PlanProductFilters";
 import { useMemo, useState } from "react";
@@ -163,7 +164,7 @@ function PicksBody({
                 <FragranceThumb imageUrl={imageUrl} size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-caption font-semibold tracking-[0.04em] text-[#6E5A50]">{box.month}</span>
-                  <span className="text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{name}</span>
+                  <span className="text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{titleWords(name ?? "")}</span>
                 </span>
                 <span className="shrink-0 rounded-full bg-[#F3EBDA] px-3 py-1 text-caption font-semibold text-[#6E5A50]">
                   {box.status}
@@ -178,7 +179,7 @@ function PicksBody({
                 <FragranceThumb imageUrl={imageUrl} size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-caption font-semibold tracking-[0.04em] text-[#8E4636]">{monthOfPick(index)}</span>
-                  <span className="text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{name}</span>
+                  <span className="text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{titleWords(name ?? "")}</span>
                 </span>
                 <span className="flex shrink-0 gap-1.5">
                   <button
@@ -238,7 +239,7 @@ function PicksBody({
             return (
               <li key={item.variantId} className="flex items-center gap-3 rounded-[14px] border border-[#E6DCCB] bg-white p-2.5">
                 <FragranceThumb imageUrl={item.imageUrl} />
-                <span className="min-w-0 flex-1 text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{item.name}</span>
+                <span className="min-w-0 flex-1 text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{titleWords(item.name)}</span>
                 {sentIn ? (
                   <span className="shrink-0 rounded-full bg-[#F3EBDA] px-3 py-2 text-caption font-semibold text-[#6E5A50]">
                     {t("subs.choice.sentIn", { month: sentIn })}

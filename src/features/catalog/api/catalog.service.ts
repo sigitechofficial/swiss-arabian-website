@@ -203,6 +203,7 @@ type ApiCatalogProduct = {
   tileColor?: string | null;
   /** The bottle's type and size as the shop writes it ("EDP - 75ML"). Older backends omit it. */
   formatLabel?: string | null;
+  scentGroupCode?: string | null;
 };
 
 type ApiProductDetailVariant = {
@@ -360,6 +361,7 @@ function mapProduct(
     merchBadge: productBadgeFromApi(raw.merchBadge),
     tileColor: tileColorKey(raw.tileColor),
     formatLabel: raw.formatLabel?.trim() || null,
+    scentGroupCode: raw.scentGroupCode?.trim() || null,
     ...markdownFields(raw.priceSummary),
     ...mapListingFacetFields(raw),
   };

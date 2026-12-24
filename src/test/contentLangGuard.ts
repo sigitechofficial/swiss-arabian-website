@@ -36,9 +36,19 @@ export function holders(root: HTMLElement, text: string): HTMLElement[] {
 }
 
 
-/** CMS strings shown alone but not under `lang`, and marked elements that are not CMS text. */
-export function contentLangProblems(root: HTMLElement, sections: CmsSection[], lang: string) {
-  const { cms, both } = sectionTexts(sections);
+/**
+ * CMS strings shown alone but not under `lang`, and marked elements that are not CMS text.
+ * `asShown`: how the brand writes a CMS string on the page, when not as typed.
+ */
+export function contentLangProblems(
+  root: HTMLElement,
+  sections: CmsSection[],
+  lang: string,
+  asShown: (text: string) => string = (text) => text,
+) {
+  const texts = sectionTexts(sections);
+  const cms = texts.cms.map(asShown);
+  const both = texts.both.map(asShown);
   const unmarked: string[] = [];
   for (const text of cms) {
     // Only elements showing that text alone: a CMS value inside one of the shop's own sentences

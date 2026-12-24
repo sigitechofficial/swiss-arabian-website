@@ -2,6 +2,7 @@
 
 import { DESIGN_PREVIEW_NAV, DESIGN_SHELL_HIDDEN_MENUS } from "@/features/landing-pages/designNav";
 import { useNavigation } from "@/features/navigation";
+import { titleWordsNav } from "@/features/navigation/utils/titleWordsNav";
 import { useMarket } from "@/providers/MarketProvider";
 import { siteHeader } from "@/styles/siteChrome";
 import type { NavbarVariant } from "./types";
@@ -24,9 +25,9 @@ export function Navbar({ variant = "classic" }: { variant?: NavbarVariant }) {
   // The header design comparisons (/lp/*) draw a fixed menu; the shop draws the market's.
   const base = designPreview ? DESIGN_PREVIEW_NAV : chromeItems;
 
-  const navItems = navInShell
-    ? base.filter((item) => !DESIGN_SHELL_HIDDEN_MENUS.has(item.label))
-    : base;
+  const navItems = titleWordsNav(
+    navInShell ? base.filter((item) => !DESIGN_SHELL_HIDDEN_MENUS.has(item.label)) : base,
+  );
 
   return (
     <header

@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { m, type Variants } from "framer-motion";
 import { hasProductPrice } from "@/features/catalog/utils/productPrice";
@@ -39,7 +40,7 @@ function ProductTile({ product }: { product: MegaProduct }) {
           decoding="async"
         />
       </span>
-      <span className={megaProdName}>{product.name}</span>
+      <span className={megaProdName}>{titleWords(product.name)}</span>
       {product.notes ? (
         <span className={megaProdMeta}>{product.notes}</span>
       ) : null}

@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { ContentLanguageProvider } from "@/lib/i18n/ContentLanguage";
+import { titleWords } from "@/lib/i18n/wordCase";
 import type { CmsSection } from "../types/cmsHome.types";
 import { contentLangProblems } from "@/test/contentLangGuard";
 import saHome from "../__fixtures__/saHome.en.json";
@@ -33,7 +34,7 @@ describe("Swiss Arabian home in the CMS fallback language", () => {
       </QueryClientProvider>,
     );
     const root = container.querySelector<HTMLElement>("[data-page]")!;
-    const problems = contentLangProblems(root, sections, "ar");
+    const problems = contentLangProblems(root, sections, "ar", titleWords);
     expect(problems.checked).toBeGreaterThan(10);
     expect(problems.unmarked).toEqual([]);
     expect(problems.strays).toEqual([]);

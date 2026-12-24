@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { OrderMoneyRows } from "@/features/orders/components/OrderMoneyRows";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { intlLocale } from "@/lib/i18n/locales";
@@ -406,7 +407,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                       )}
                     </span>
                     <span className={ocLineBody}>
-                      <span className={ocLineName}>{name}</span>
+                      <span className={ocLineName}>{titleWords(name)}</span>
                       <span className={ocLineSub}>
                         {[line.cancelled ? t("orders.line.cancelled") : null, line.isGift ? t("checkout.confirmation.freeGift") : null, variant, t("checkout.confirmation.qty", { qty })]
                           .filter(Boolean)

@@ -1,16 +1,14 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useState } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { formatMoney } from "@/lib/format/money";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { bottle } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import {
-  compositionEm,
-  compositionEyebrow,
   compositionTitle,
   setContents,
   setList,
@@ -50,13 +48,7 @@ export function PdpSetContents({ set }: { set: ProductSet }) {
   return (
     <section className={setContents} aria-labelledby="set-contents-heading">
       <div className={pageContainer}>
-        <p className={compositionEyebrow}>{t("pdp.set.eyebrow")}</p>
-        <h2 id="set-contents-heading" className={compositionTitle}>
-          <TextWithLinks
-            text={t("pdp.set.title", linkSlots(["em"]))}
-            links={{ em: <em className={compositionEm}>{t("pdp.set.titleEm")}</em> }}
-          />
-        </h2>
+        <h2 id="set-contents-heading" className={compositionTitle}>{t("pdp.set.eyebrow")}</h2>
         <ul className={setList} role="list">
           {shown.map((piece) => {
             const href = piece.product.slug ? `/products/${piece.product.slug}` : null;
@@ -75,10 +67,10 @@ export function PdpSetContents({ set }: { set: ProductSet }) {
                 <div className="min-w-0">
                   {href ? (
                     <LocaleLink href={href} className={setPieceName}>
-                      {piece.product.name}
+                      {titleWords(piece.product.name)}
                     </LocaleLink>
                   ) : (
-                    <span className={setPieceName}>{piece.product.name}</span>
+                    <span className={setPieceName}>{titleWords(piece.product.name)}</span>
                   )}
                   <p className={setPieceMeta}>
                     {price

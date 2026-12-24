@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useQuery } from "@tanstack/react-query";
@@ -107,7 +108,7 @@ export function PdpScentFamily({
                     height={240}
                   />
                 </span>
-                <span>{product.title}</span>
+                <span>{titleWords(product.title)}</span>
                 {sharedTitles.has(titleKey(product)) && product.formatLabel ? (
                   <span className="text-[var(--ink-2)]">
                     {product.formatLabel}

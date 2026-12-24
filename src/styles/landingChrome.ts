@@ -58,7 +58,7 @@ export const heroInner =
 export const heroWords = "min-[701px]:w-fit min-[701px]:max-w-full min-[701px]:rtl:ms-auto";
 
 export const heroEyebrow =
-  "m-0 inline-flex items-center gap-3 text-caption! font-semibold! tracking-[0.26em] text-[var(--copper-light)]! uppercase before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";
+  "m-0 inline-flex items-center gap-3 text-caption! font-semibold! tracking-[0.26em] text-[var(--copper-light)]! capitalize before:h-px before:w-7 before:bg-current before:opacity-70 before:content-['']";
 
 export const heroTitle =
   "my-[0.85rem] mb-4 max-w-measure-13 text-[clamp(1.7rem,3.2vw,2.85rem)]! leading-[1.12]! font-normal! tracking-normal! max-[700px]:max-w-measure-14 max-[700px]:text-[clamp(1.55rem,7vw,2.1rem)]!";
@@ -70,7 +70,7 @@ export const heroCta =
   "mt-[1.65rem] flex flex-col items-stretch gap-3 max-[700px]:w-full min-[701px]:flex-row min-[701px]:flex-wrap min-[701px]:items-center";
 
 const heroBtn =
-  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-[1.45rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.14em] uppercase no-underline transition-[background,color,border-color] duration-300 min-[701px]:w-auto";
+  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-[1.45rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.14em] capitalize no-underline transition-[background,color,border-color] duration-300 min-[701px]:w-auto";
 
 export const heroBtnSolid = `${heroBtn} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
 
@@ -157,42 +157,46 @@ export const featureCardCopyBesidePhoto = `${featureCardCopy} relative z-10 pe-[
  * Full-width banners (hero, bundle campaign, story) carry no space of their own, and the
  * thin "why choose us" strip keeps its compact band.
  */
-export const homeSectionSpace = "py-[clamp(2rem,4vw,3rem)]";
+export const homeSectionSpace = "py-[clamp(1.5rem,3vw,2rem)]";
 
 export const sectionBlock = homeSectionSpace;
 
-export const sectionHead = "mb-[clamp(2rem,5vw,3.5rem)] max-w-measure-60";
+/** The one gap between a section's heading and its content. */
+const headSpace = "mb-[clamp(1.25rem,2.5vw,1.5rem)]";
+
+export const sectionHead = `${headSpace} max-w-measure-60`;
 
 /**
  * A section's title with its "View all" link. On phones they stay on one row too (QA-44, the
  * owner: "view all button is going under, and that's taking too much of space").
  */
 export const sectionHeadRow =
-  "flex max-w-none items-end justify-between gap-6 max-[760px]:items-center max-[760px]:gap-3 [&>*:first-child]:min-w-0";
+  "flex max-w-none items-center justify-between gap-6 max-[760px]:gap-3 [&>*:first-child]:min-w-0";
 
 // Homepage section titles (h2) share one look whatever case the admin text was typed in (C117:
-// "NEW LAUNCHES" next to "Shop by categories"): capitals, like the menu.
+// "NEW LAUNCHES" next to "Shop by categories"): the first letter of each word in capitals, like the
+// menu (Swiss Arabian, 2026-12-24); `titleWords` lowers what was typed all in capitals.
 // Phones: the scale's 16px step with tighter letters, so every title stays on one line at 375
 // (QA-44; in the site's wide face "Shop by Fragrance Notes" needs 356px at 18px, 316px at 16px, of
 // 343px).
 export const sectionTitle =
-  "my-3 mb-4 text-[clamp(1.6rem,3vw,2.35rem)]! leading-[1.05] font-medium tracking-[0.02em] uppercase max-[767px]:text-body-lg! max-[767px]:tracking-[0.01em]";
+  "my-3 mb-4 first:mt-0 last:mb-0 text-[clamp(1.375rem,2.2vw,1.75rem)]! leading-[1.15] font-medium tracking-[0.02em] capitalize max-[767px]:text-body-lg! max-[767px]:tracking-[0.01em]";
 
-export const sectionTitleFlush = "mt-0 mb-0";
+export const sectionTitleFlush = "mt-0! mb-0!";
 
 export const lead =
   "max-w-measure-62 text-base leading-[1.7] text-[var(--ink-2,#5b5148)]";
 
 /** Phones: a 12px label with a 44px-tall tap area (padding, not a bigger font; QA-44). */
 export const linkUnderline =
-  "relative pb-0.5 max-[767px]:inline-flex max-[767px]:min-h-11 max-[767px]:items-center max-[767px]:text-caption! max-[767px]:after:bottom-3 text-label font-semibold tracking-[0.08em] text-copper uppercase after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-copper after:transition-transform after:duration-400 after:ease-[cubic-bezier(0.22,0.61,0.36,1)] after:content-[''] hover:after:scale-x-100";
+  "relative pb-0.5 max-[767px]:inline-flex max-[767px]:min-h-11 max-[767px]:items-center max-[767px]:text-caption! max-[767px]:after:bottom-3 text-label font-semibold tracking-[0.08em] text-copper capitalize after:absolute after:inset-x-0 after:bottom-0 after:h-px after:origin-left after:scale-x-0 after:bg-copper after:transition-transform after:duration-400 after:ease-[cubic-bezier(0.22,0.61,0.36,1)] after:content-[''] hover:after:scale-x-100";
 
 export const linkUnderlineLight = "text-white! after:bg-[var(--beige,#e8d8bb)]";
 
 export const collectionsSection = homeTone;
 
 export const collectionGrid =
-  "grid auto-rows-[calc(600px+1rem)] grid-cols-4 gap-4 max-[1100px]:auto-rows-[420px] max-[1100px]:grid-cols-2 max-[760px]:auto-rows-[280px] max-[480px]:auto-rows-[320px] max-[480px]:grid-cols-1";
+  "grid auto-rows-[26rem] grid-cols-4 gap-4 max-[1100px]:auto-rows-[420px] max-[1100px]:grid-cols-2 max-[760px]:auto-rows-[280px] max-[480px]:auto-rows-[320px] max-[480px]:grid-cols-1";
 
 export const collectionCard =
   "group/card relative isolate flex min-h-0 items-end overflow-hidden rounded-[4px] text-white after:absolute after:inset-0 after:-z-[1] after:bg-[linear-gradient(0deg,rgba(30,18,12,0.7),rgba(30,18,12,0.05)_60%)] after:content-['']";
@@ -204,17 +208,16 @@ export const collectionArtProduct =
   "origin-[center_18%] scale-[1.04] object-[center_18%] group-hover/card:scale-110 max-[1100px]:scale-[1.02] max-[1100px]:group-hover/card:scale-[1.08]";
 
 /**
- * Tiles whose picture carries its own words (UAE C83): two across on phones and tablets, in the
- * picture's own portrait shape (9:13), shown whole; four on desktop, taller (7:15, about 616px in
- * the 1200px container: the height the tiles had before C83; the owner's choice on 2026-12-18 over
- * 8:15 and over a whole picture on a blurred fill). It trims the picture's sides, so a banner made
- * for these tiles keeps its printed words and products inside the middle 70% of its width.
+ * Tiles whose picture carries its own words (UAE C83), in the picture's own portrait shape (9:13),
+ * shown whole: two across on phones and tablets, four on desktop. There a tile is 416px tall in the
+ * 1200px container (`collectionGrid`'s rows match), so it fits on a laptop screen under the menu
+ * (Swiss Arabian, 2026-12-24; it replaces the 616px of 2026-12-18).
  */
 export const collectionGridArtwork =
   "grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[480px]:gap-3";
 
 export const collectionCardArtwork =
-  "group/card relative isolate flex aspect-[7/15] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white max-[1100px]:aspect-[9/13]";
+  "group/card relative isolate flex aspect-[9/13] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white";
 
 export const collectionArtWhole =
   "absolute inset-0 -z-[2] size-full object-cover object-center transition-transform duration-[800ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/card:scale-[1.03] motion-reduce:transition-none";
@@ -228,7 +231,7 @@ export const collectionTitle =
 
 export const notesShop = `${homeTone} ${homeSectionSpace}`;
 
-export const notesHead = "mb-[clamp(1.25rem,3vw,2rem)] max-w-none";
+export const notesHead = `${headSpace} max-w-none`;
 
 export const notesStrip =
   "m-0 flex list-none items-start gap-[clamp(1rem,2vw,1.75rem)] overflow-x-auto p-0 [scroll-padding-inline:0] [scroll-snap-type:x_mandatory] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_li]:w-[clamp(96px,14vw,128px)] [&_li]:shrink-0 [&_li]:[scroll-snap-align:start]";
@@ -240,28 +243,36 @@ export const notesArt =
   "block aspect-square w-full overflow-hidden rounded-full bg-[#f4ece0] [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-500 group-hover/note:[&_img]:scale-[1.06]";
 
 export const notesLabel =
-  "text-center text-caption leading-[1.3] font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] uppercase";
+  "text-center text-caption leading-[1.3] font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] capitalize";
 
-// Phones and touch screens swipe the row (the next card peeks in), so the arrow buttons would only
-// add a 70 px band under each row; mouse users keep them.
 /**
- * The rail's arrows, on every screen (QA-45, the owner: "we used to have chevrons"). On phones a
- * compact row: 44px buttons and a smaller gap above (the 10 Dec batch hid them to save the
- * ~70px band they took).
+ * The rail's arrows, from 768px up. Phones swipe the row (the next card peeks in) and show none
+ * (Swiss Arabian, 2026-12-24; it replaces QA-45, which had brought them back there).
  */
-export const stripControls =
-  "mt-6 flex items-center justify-end max-[767px]:mt-2 max-[767px]:[&_button]:size-11";
+const stripControls =
+  "mt-6 flex items-center justify-end max-[767px]:hidden";
 
 /** Above the row, whose room for the card shadows reaches under the arrows. */
 export const railControls = `${stripControls} relative z-[1]`;
 
 export const stripArrows = "flex gap-2";
 
+/**
+ * A row whose arrows sit beside its heading from 768px up (phones have none), so they add no band
+ * of their own under the row. Goes on the box that holds the heading, the row and the arrows, in
+ * that order.
+ */
+export const headedStrip =
+  "min-[768px]:grid min-[768px]:grid-cols-[minmax(0,1fr)_auto] min-[768px]:[&>header]:self-center min-[768px]:[&>ul]:col-span-2 min-[768px]:[&>ul]:row-start-2 min-[768px]:[&>ul]:min-w-0";
+
+/** The arrows of a `headedStrip`. */
+export const headedStripControls = `${headSpace} col-start-2 row-start-1 ms-6 flex items-center self-center max-[767px]:hidden`;
+
 export const arrowOutline =
   "inline-flex size-[46px] cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-transparent text-[var(--ink,#241f1b)]! transition-[border-color,color,opacity] duration-400 hover:border-copper hover:text-copper! disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-[var(--line,#d9ccb4)] disabled:hover:text-[var(--ink,#241f1b)]! [&_svg]:size-[21px] rtl:[&_svg]:-scale-x-100";
 
 export const eyebrow =
-  "text-caption! font-semibold! tracking-[0.18em] text-copper uppercase";
+  "text-caption! font-semibold! tracking-[0.18em] text-copper capitalize";
 
 export const trendingSection = `${homeTone} ${sectionBlock}`;
 
@@ -270,14 +281,14 @@ export const trendTitleRow =
 
 export const productsBand = `${homeTone} ${homeSectionSpace}`;
 
-export const productsBandHead = `${sectionHead} ${sectionHeadRow} mb-[clamp(1.25rem,3vw,2rem)]`;
+export const productsBandHead = `${headSpace} ${sectionHeadRow}`;
 
 export const productsBandTitleEm = "text-inherit not-italic";
 
 export const reviewsSection =
   `${homeTone} ${homeSectionSpace} text-center`;
 
-export const reviewsHead = "mx-auto mb-[clamp(2rem,5vw,3rem)] max-w-[640px]";
+export const reviewsHead = `mx-auto ${headSpace} max-w-[640px]`;
 
 export const reviewsRating =
   "inline-flex flex-wrap items-center justify-center gap-3 text-body text-[var(--ink-2,#5b5148)] [&_strong]:text-[var(--ink,#241f1b)]";
@@ -310,10 +321,10 @@ export const reviewFoot =
   "flex flex-col gap-[0.15rem] border-t border-[var(--line,#d9ccb4)] pt-3";
 
 export const reviewName =
-  "text-label font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] uppercase";
+  "text-label font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] capitalize";
 
 export const reviewProduct =
-  "text-caption tracking-[0.06em] text-copper uppercase";
+  "text-caption tracking-[0.06em] text-copper capitalize";
 
 export const story =
   "relative flex min-h-[clamp(460px,72vh,640px)] items-center justify-center overflow-hidden bg-[#5a3826] text-center text-white";
@@ -328,10 +339,10 @@ export const storyInner =
   "relative z-[2] max-w-[42rem] px-[var(--gutter,1.5rem)] py-[clamp(3.5rem,10vw,6rem)]";
 
 export const storyEyebrow =
-  "m-0 mb-[1.1rem] inline-flex items-center justify-center gap-3 text-caption! font-semibold! tracking-[0.28em] text-[var(--copper-light)]! uppercase before:h-px before:w-[34px] before:bg-current before:opacity-75 before:content-['']";
+  "m-0 mb-[1.1rem] inline-flex items-center justify-center gap-3 text-caption! font-semibold! tracking-[0.28em] text-[var(--copper-light)]! capitalize before:h-px before:w-[34px] before:bg-current before:opacity-75 before:content-['']";
 
 export const storyTitle =
-  "m-0 mb-[1.15rem] font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.4vw,2.5rem)]! leading-[1.05] font-medium tracking-[0.005em] text-white! [text-shadow:0_1px_24px_rgba(0,0,0,0.28)] [&_em]:font-normal [&_em]:text-inherit [&_em]:italic";
+  "m-0 mb-[1.15rem] font-[family-name:var(--font-display)] text-[clamp(1.5rem,2.6vw,2rem)]! leading-[1.1] font-medium tracking-[0.005em] text-white! capitalize [text-shadow:0_1px_24px_rgba(0,0,0,0.28)] [&_em]:font-normal [&_em]:text-inherit [&_em]:italic";
 
 /** Phones: four lines, the rest is on the page the button opens. */
 export const storyTextTeaser = "max-[750px]:line-clamp-4";
@@ -340,7 +351,7 @@ export const storyText =
   "mx-auto mb-7 max-w-[36rem] text-[clamp(0.95rem,1.5vw,1.05rem)] leading-[1.65] text-[#f3e6dd]";
 
 export const storyCta =
-  "inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-[1.6rem] text-caption! font-medium! tracking-[0.12em] text-white! uppercase no-underline transition-[background,transform] duration-250 hover:-translate-y-px hover:bg-copper-deep hover:text-white!";
+  "inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-[1.6rem] text-caption! font-medium! tracking-[0.12em] text-white! capitalize no-underline transition-[background,transform] duration-250 hover:-translate-y-px hover:bg-copper-deep hover:text-white!";
 
 export const plansSection = `${homeTone} ${sectionBlock}`;
 
@@ -359,7 +370,7 @@ export const planHead =
 export const planName = "text-body-lg font-semibold tracking-[0.02em]";
 
 export const planBadge =
-  "rounded-[2px] bg-copper px-[0.52rem] py-[0.28rem] text-caption! font-semibold! tracking-[0.1em] text-white! uppercase whitespace-nowrap";
+  "rounded-[2px] bg-copper px-[0.52rem] py-[0.28rem] text-caption! font-semibold! tracking-[0.1em] text-white! capitalize whitespace-nowrap";
 
 export const planPrice = "flex items-baseline gap-[0.35rem]";
 
@@ -377,7 +388,7 @@ export const planFeatures =
   "grid flex-1 content-start list-none gap-2 p-0 [&_li]:relative [&_li]:ps-[1.45rem] [&_li]:text-label [&_li]:text-[var(--ink,#241f1b)] [&_li]:before:absolute [&_li]:before:start-0 [&_li]:before:top-[0.22em] [&_li]:before:h-[6px] [&_li]:before:w-[11px] [&_li]:before:-rotate-45 [&_li]:before:border-b-[1.6px] [&_li]:before:border-s-[1.6px] rtl:[&_li]:before:border-s-0 rtl:[&_li]:before:border-e-[1.6px] [&_li]:before:border-copper [&_li]:before:content-['']";
 
 const planBtn =
-  "mt-2 inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-8 text-label! font-semibold! tracking-[0.08em] uppercase no-underline transition-[background,color,border-color] duration-300";
+  "mt-2 inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-8 text-label! font-semibold! tracking-[0.08em] capitalize no-underline transition-[background,color,border-color] duration-300";
 
 export const planCta = `${planBtn} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
 

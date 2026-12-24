@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useGiftAwards, useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
 import { GiftGoal } from "@/features/promotions/components/GiftGoal";
 import { deliverySaving, offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
@@ -175,7 +176,7 @@ export function CheckoutSummary({
               </div>
               <div className={colineBody}>
                 <div className={colineTop}>
-                  <h3 className={colineName}>{line.title}</h3>
+                  <h3 className={colineName}>{titleWords(line.title)}</h3>
                   <PromoLinePrice
                     className={colinePrice}
                     snapshot={promoSnapshot}

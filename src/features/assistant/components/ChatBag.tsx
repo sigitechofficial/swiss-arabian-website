@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { Minus, Plus } from "lucide-react";
 import type { AccentClass } from "./accentClass";
 import { useBag } from "@/features/cart/hooks/useBag";
@@ -71,7 +72,7 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
                   <p className={drawerLineName}>
                     {href ? (
                       <LocaleLink href={href} className="text-inherit no-underline hover:text-copper">
-                        {line.title}
+                        {titleWords(line.title)}
                       </LocaleLink>
                     ) : (
                       line.title

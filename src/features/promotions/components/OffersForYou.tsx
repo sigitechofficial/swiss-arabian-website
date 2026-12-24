@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -237,7 +238,7 @@ function OffersDialog({
             </span>
           </div>
           <p className="m-0 mt-1 truncate text-label opacity-85" title={product.title}>
-            {t("promo.onProduct", { title: product.title })}
+            {t("promo.onProduct", { title: titleWords(product.title) })}
           </p>
           <span
             aria-hidden="true"

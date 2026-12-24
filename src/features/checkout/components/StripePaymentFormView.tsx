@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useBagLockScope } from "@/features/cart/utils/bagLock";
 import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
 import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
@@ -112,7 +113,7 @@ export function OrderSummary({
               </div>
               <div className={colineBody}>
                 <div className={colineTop}>
-                  <h3 className={colineName}>{title}</h3>
+                  <h3 className={colineName}>{titleWords(title)}</h3>
                   <p className={colinePrice} dir="ltr">
                     {formatMoney(Number(line.lineTotal), line.currencyCode || currency)}
                   </p>

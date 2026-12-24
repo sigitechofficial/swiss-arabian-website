@@ -29,3 +29,12 @@ export function bottleLabels(
   });
   return distinct(labels) ? labels : null;
 }
+
+/** A bottle's label at a card's width: "EDP - 75ML" reads "EDP 75ML", "'- 12ML" (no type) "12ML". */
+export function shortBottleLabel(label: string): string {
+  const short = label
+    .replace(/^[^\p{L}\p{N}(]+/u, "")
+    .replace(/\s+[-–]\s+/g, " ")
+    .trim();
+  return short || label;
+}

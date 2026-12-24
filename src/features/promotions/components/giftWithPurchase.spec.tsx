@@ -169,7 +169,7 @@ describe("gift with purchase", () => {
       <GiftWithPurchase currency="AED" snapshot={promo} selectable={false} />,
     );
     expect(
-      screen.getByRole("heading", { name: "ROSE 01" }),
+      screen.getByRole("heading", { name: "Rose 01" }),
     ).toBeInTheDocument();
     expect(document.querySelector("article img")?.getAttribute("src")).toContain("url=%2Frose.png");
     expect(screen.getByText(`${aed("17.00")}`)).toBeInTheDocument();

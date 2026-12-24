@@ -52,7 +52,7 @@ export function NewsletterSection({
       />
       <div className="mx-auto max-w-xl px-4 sm:px-6">
         {eyebrow ? (
-          <p className="text-caption font-semibold uppercase tracking-[0.3em] text-gold-text">
+          <p className="text-caption font-semibold capitalize tracking-[0.3em] text-gold-text">
             {contentOr(eyebrowProp, eyebrow)}
           </p>
         ) : null}

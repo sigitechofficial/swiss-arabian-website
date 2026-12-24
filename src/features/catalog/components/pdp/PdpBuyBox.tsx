@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useRef, useState } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { EarnPreviewNote } from "@/features/loyalty/components/EarnPreviewNote";
@@ -95,7 +96,7 @@ export function PdpBuyBox({
   return (
     <div className={pdpPanel}>
       <h1 className={pdpName} id="product-name">
-        {product.title}
+        {titleWords(product.title)}
       </h1>
       <p className={pdpFormat}>{formatLabel}</p>
       {showReviewRating && reviewSummary ? (

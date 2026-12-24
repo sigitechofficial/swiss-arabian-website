@@ -38,7 +38,7 @@ const product = {
 
 /**
  * 2.6 (user, 2026-12-18: "why count is 1 on product page but 5 in cart?"). The picker is how many
- * Add to bag adds (owner, 2026-12-11), so it is labelled "Quantity to add", and the bag's own count
+ * Add to bag adds (owner, 2026-12-11), so it is named "Quantity to add" for screen readers, and the bag's own count
  * sits beside it with a way to the bag, never as a second "quantity".
  */
 describe("product page: quantity to add and what the bag holds", () => {
@@ -61,7 +61,8 @@ describe("product page: quantity to add and what the bag holds", () => {
 
   it("labels the picker as the quantity to add", () => {
     render(<PdpBuyBar product={product} cartLine={undefined} />);
-    expect(screen.getByText("Quantity to add")).toBeTruthy();
+    // For screen readers only: the page does not show the words (Swiss Arabian, 2026-12-24).
+    expect(screen.getByText("Quantity to add").className).toBe("sr-only");
     // The number is read out with that label.
     expect(screen.getByLabelText("Quantity to add").textContent).toBe("1");
     expect(document.querySelector("[data-in-bag]")).toBeNull();

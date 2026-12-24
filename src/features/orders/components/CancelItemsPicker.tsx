@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { Minus, Plus } from "lucide-react";
 import type { CancelItemInput } from "@/features/account/api/customerOrders.service";
 import { formatMoney } from "@/lib/format/money";
@@ -54,7 +55,7 @@ export function CancelItemsPicker({
               className="flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-lg,4px)] bg-white/70 px-3 py-2"
             >
               <div className="min-w-0 flex-1">
-                <p className="m-0 text-label font-semibold break-words text-[var(--ink,#241f1b)]">{line.name}</p>
+                <p className="m-0 text-label font-semibold break-words text-[var(--ink,#241f1b)]">{titleWords(line.name)}</p>
                 <p className={orderLineMeta}>
                   {formatMoney(line.unitPrice, currency)} · {t("orders.qty", { count: line.quantity })}
                 </p>

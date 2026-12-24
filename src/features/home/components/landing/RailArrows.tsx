@@ -16,10 +16,13 @@ export function RailArrows({
   railRef,
   previousLabel,
   nextLabel,
+  className = railControls,
 }: {
   railRef: RefObject<HTMLElement | null>;
   previousLabel: string;
   nextLabel: string;
+  /** Where the arrows sit: under the row, or beside its heading (`headedStripControls`). */
+  className?: string;
 }) {
   const [reach, setReach] = useState({ back: false, on: false });
 
@@ -38,9 +41,13 @@ export function RailArrows({
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(rail);
     for (const card of rail.children) observer?.observe(card);
+    // Cards that arrive after the row (products still loading) count too.
+    const arrivals = new MutationObserver(measure);
+    arrivals.observe(rail, { childList: true });
     return () => {
       rail.removeEventListener("scroll", measure);
       observer?.disconnect();
+      arrivals.disconnect();
     };
   }, [railRef]);
 
@@ -61,7 +68,7 @@ export function RailArrows({
   );
 
   return (
-    <div className={railControls}>
+    <div className={className}>
       <div className={stripArrows}>
         {arrow(-1, previousLabel, reach.back, "M15 5l-7 7 7 7")}
         {arrow(1, nextLabel, reach.on, "M9 5l7 7-7 7")}

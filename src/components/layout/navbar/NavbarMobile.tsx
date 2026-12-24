@@ -32,6 +32,7 @@ import {
   primaryNavLinkAccent,
 } from "@/styles/siteChrome";
 import { productTile } from "@/styles/productCard";
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { NavbarMobileFooter } from "./NavbarMobileFooter";
 import { useMenuShowcase } from "../useMenuShowcase";
@@ -58,18 +59,6 @@ function SearchIcon() {
   );
 }
 
-/**
- * Menu labels typed in capitals (as imported from the old store) read in normal case inside a
- * category panel, where only the group headings stay in capitals ("SHAGHAF OUD" → "Shaghaf Oud").
- * Labels with any lower-case letter, and non-Latin ones, are shown as typed.
- */
-export function menuLinkCase(label: string): string {
-  if (!/[A-Z]/.test(label) || /[a-z]/.test(label)) return label;
-  return label
-    .toLowerCase()
-    .replace(/(^|[\s\-/&(])([a-z])/g, (_, lead: string, letter: string) => lead + letter.toUpperCase());
-}
-
 /** The category's best sellers, as its desktop mega panel shows them (useMenuShowcase). */
 function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void }) {
   const t = useShopCopy();
@@ -77,7 +66,7 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
   if (waiting || !products.length) return null;
   return (
     <section className={mobileNavFeatured} aria-labelledby={`mfeat-${group.id}`}>
-      <h4 id={`mfeat-${group.id}`}>{t("nav.featured", { category: menuLinkCase(group.label) })}</h4>
+      <h4 id={`mfeat-${group.id}`}>{t("nav.featured", { category: group.label })}</h4>
       <ul className={mobileNavFeaturedList} role="list">
         {products.map((product) => (
           <li key={product.id}>
@@ -85,7 +74,7 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
               <span className={`${productTile} aspect-square`}>
                 <SizedImage width={152} src={product.image} alt="" height={152} decoding="async" />
               </span>
-              <span className="text-label font-semibold uppercase">{product.name}</span>
+              <span className="text-label font-semibold capitalize">{titleWords(product.name)}</span>
               {product.notes ? <span className="text-caption text-[var(--ink-2)]">{product.notes}</span> : null}
               {hasProductPrice(product) ? (
                 <span className="text-label font-semibold">
@@ -308,7 +297,7 @@ export function NavbarMobile({
                         // CMS links may have no label in a language: the position keeps keys unique.
                         <li key={`${index}:${link.label}`}>
                           <LocaleLink href={link.href} onClick={close}>
-                            {menuLinkCase(link.label)}
+                            {link.label}
                           </LocaleLink>
                         </li>
                       ))}

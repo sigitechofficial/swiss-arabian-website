@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import type { MessageKey } from "@/lib/i18n/messages";
-import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { pageContainer } from "@/styles/siteChrome";
@@ -17,8 +16,6 @@ import {
   compTabActive,
   compTabs,
   composition,
-  compositionEm,
-  compositionEyebrow,
   compositionIntro,
   compositionTitle,
   notes,
@@ -195,13 +192,7 @@ export function PdpComposition({
   return (
     <section className={composition} data-band="cream" aria-labelledby="composition-heading">
       <div className={pageContainer}>
-        <p className={compositionEyebrow}>{t("pdp.composition.eyebrow")}</p>
-        <h2 className={compositionTitle} id="composition-heading">
-          <TextWithLinks
-            text={t("pdp.composition.title", linkSlots(["em"]))}
-            links={{ em: <em className={compositionEm}>{t("pdp.composition.titleEm")}</em> }}
-          />
-        </h2>
+        <h2 className={compositionTitle} id="composition-heading">{t("pdp.composition.eyebrow")}</h2>
 
         <div className={compTabs} role="tablist" aria-label={t("pdp.composition.tabs")}>
           {compositionTabs.map((tab) => (

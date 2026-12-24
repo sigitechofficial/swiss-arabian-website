@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { ContentModal } from "@/components/ui/ContentModal";
 import { Select } from "@/components/ui/select/Select";
 import { intlLocale } from "@/lib/i18n/locales";
@@ -22,7 +23,6 @@ import {
   reviewStarsLabel,
 } from "../utils/pdpReviews";
 import {
-  compositionEm,
   compositionEyebrow,
   reviews as reviewsSection,
   reviewsCopy,
@@ -206,11 +206,9 @@ export function PdpReviews({
       <div className={pageContainer}>
         <header className={reviewsHead}>
           <div className={reviewsCopy}>
-            <p className={compositionEyebrow}>{t.eyebrow}</p>
             {/* Not a heading: SEO keeps headings to the product's own content (audit p12). */}
             <p className={reviewsTitle} id="pdp-reviews-heading">
-              {t.titleA}
-              <em className={compositionEm}>{t.titleB}</em>
+              {t.eyebrow}
             </p>
           </div>
         </header>
@@ -592,7 +590,7 @@ function WriteReviewPanel({
           ) : null}
           <div className="min-w-0 flex-1">
             <p className={`${compositionEyebrow} m-0`}>{t.write}</p>
-            <p className={c.rvPanelTitle}>{productTitle}</p>
+            <p className={c.rvPanelTitle}>{titleWords(productTitle)}</p>
           </div>
           <button
             type="button"

@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { railSourceOf } from "@/features/merchandising/hooks/useBagAddOns";
@@ -60,7 +61,7 @@ export function CheckoutAddonRow({
       )}
       {/* min-w-0: the text keeps to its column and never runs under the add button. */}
       <div className="min-w-0">
-        <p className={checkoutAddonName}>{product.title}</p>
+        <p className={checkoutAddonName}>{titleWords(product.title)}</p>
         <p className={checkoutAddonPrice}>
           {/* This shopper's price (D56); no price reads nothing, never "0.00". */}
           <ShopperPrice product={product} nowClassName="" />

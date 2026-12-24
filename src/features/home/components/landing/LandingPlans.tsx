@@ -1,7 +1,7 @@
 "use client";
 
 import { ContentText, contentOr } from "@/lib/i18n/ContentLanguage";
-import { useId, useRef } from "react";
+import { useId } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { RailArrows } from "./RailArrows";
@@ -26,6 +26,7 @@ import {
   sectionHead,
   sectionTitle,
 } from "@/styles/landingChrome";
+import { useDragStrip } from "@/lib/layout/dragScroll";
 import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer } from "@/styles/siteChrome";
 
@@ -59,7 +60,7 @@ export function LandingPlans({
 }: LandingPlansProps = {}) {
   // One id per section instance: a page may show the same section twice (UAE-G880).
   const titleId = useId();
-  const railRef = useRef<HTMLUListElement>(null);
+  const [railRef, attachStrip] = useDragStrip<HTMLUListElement>();
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
   const eyebrowText = eyebrowProp === undefined ? t("landing.plans.eyebrow") : eyebrowProp;
@@ -89,7 +90,7 @@ export function LandingPlans({
         {/* A scrolling row: focusable so a keyboard can scroll it too. */}
         <ul
           className={cardRail}
-          ref={railRef}
+          ref={attachStrip}
           data-reveal="row"
           role="list"
           aria-labelledby={titleId}

@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { intlLocale } from "@/lib/i18n/locales";
 import type { Translator } from "@/lib/i18n/messages";
@@ -243,7 +244,7 @@ function EarlyAccessDetail({ zoneCode }: { zoneCode: string }) {
               href={`/early-access/${encodeURIComponent(item.product.slug)}`}
               className="w-fit text-label font-semibold text-terra underline underline-offset-2"
             >
-              {item.product.title}
+              {titleWords(item.product.title)}
             </LocaleLink>
             <span className="text-label text-sa-secondary">{t("subs.benefits.earlyAccess.everyoneFrom", { date })}</span>
           </li>

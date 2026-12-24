@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { OrderMoneyRows } from "./OrderMoneyRows";
 import { cancelledBoxMessage, subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
 import { useFailureToast, useSuccessToast } from "@/components/ui/Toaster";
@@ -171,7 +172,7 @@ function RefundEntry({
         <ul className="m-0 grid list-none gap-1 p-0">
           {refund.items.map((item, index) => (
             <li key={index} className="min-w-0 break-words">
-              <bdi>{item.quantity} ×</bdi> <bdi>{item.name}</bdi>
+              <bdi>{item.quantity} ×</bdi> <bdi>{titleWords(item.name)}</bdi>
             </li>
           ))}
         </ul>

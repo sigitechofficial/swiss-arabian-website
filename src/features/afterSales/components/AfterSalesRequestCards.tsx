@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -186,7 +187,7 @@ function RequestCard({
           <ul className="m-0 mb-2 flex list-none flex-col gap-2 p-0">
             {items.map((line) => (
               <li key={line.key}>
-                <span className="block font-semibold text-sa-primary">{line.name}</span>
+                <span className="block font-semibold text-sa-primary">{titleWords(line.name)}</span>
                 {line.detail}
               </li>
             ))}

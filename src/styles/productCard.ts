@@ -97,10 +97,20 @@ export const cardAddSlot = "pointer-events-none absolute top-0 left-0 aspect-[4/
 export const cardAddButton =
   "group/add pointer-events-none absolute bottom-[0.6rem] left-1/2 z-[5] inline-flex max-w-[calc(100%-1.75rem)] translate-x-[-50%] translate-y-2 cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border border-[rgba(42,35,28,0.08)] bg-[#fffaf3] px-[1.2rem] py-[0.7rem] text-caption! font-semibold! tracking-[0.055em] whitespace-nowrap text-[#2a231c]! opacity-0 shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] transition-[opacity,transform,background-color,color,border-color,box-shadow] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 hover:border-copper! hover:bg-copper! hover:text-white! focus-visible:border-copper! focus-visible:bg-copper! focus-visible:text-white! aria-pressed:border-copper! aria-pressed:bg-copper! aria-pressed:text-white! min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:bottom-3 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:px-[1.05rem] [@media(hover:none)]:py-[0.72rem] [@media(hover:none)]:opacity-100 [@media(hover:none)]:border-copper! [@media(hover:none)]:bg-copper! [@media(hover:none)]:text-white! max-[767px]:pointer-events-auto max-[767px]:bottom-3 max-[767px]:translate-y-0 max-[767px]:px-[1.05rem] max-[767px]:py-[0.72rem] max-[767px]:opacity-100 max-[767px]:border-copper! max-[767px]:bg-copper! max-[767px]:text-white!";
 
-// The bag line holds its limit: the same button, quiet and off ("Limit 9 per order"; phones "Max 9").
-// Tied to :disabled so it outranks the hover and touch/phone copper of cardAddButton at every size.
-export const cardAddButtonFull =
-  "disabled:cursor-not-allowed disabled:border-[var(--line)]! disabled:bg-[var(--cream-2)]! disabled:text-[var(--ink-2)]! disabled:hover:border-[var(--line)]! disabled:hover:bg-[var(--cream-2)]! disabled:hover:text-[var(--ink-2)]!";
+/**
+ * In the bag: - 1 + in the Add button's own place and height, always shown (not on hover only), so a
+ * shopper sees on the card what the bag holds.
+ */
+export const cardQty =
+  "pointer-events-auto absolute bottom-[0.6rem] inset-x-0 z-[5] mx-auto flex h-11 w-max max-w-[calc(100%-1rem)] items-center rounded-full bg-copper text-white shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] [@media(hover:none)]:bottom-3 max-[767px]:bottom-3";
+
+export const cardQtyButton =
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-white hover:bg-copper-deep focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white [&_svg]:size-4";
+
+export const cardQtyValue = "min-w-7 text-center text-label font-semibold tabular-nums";
+
+/** "Max 9 in bag" in the place of the count and +: it may take two short lines, never a wider card. */
+export const cardQtyNote = "min-w-0 pe-4 text-center text-caption leading-tight font-semibold [text-wrap:balance]";
 
 export const cardAddPlus = "group-aria-pressed/add:hidden";
 
@@ -124,7 +134,7 @@ export const cardSaleTag =
 
 /** The merch label ("New", "Best seller"): the design's square sand label; a long one wraps inside it, never past its card. */
 export const cardTags =
-  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:bg-[var(--beige)] [&>span]:px-2.5 [&>span]:py-1 [&>span]:leading-normal [&>span]:font-semibold [&>span]:tracking-[0.12em] [&>span]:text-[var(--ink)] [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-1.5 max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-normal";
+  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:bg-[var(--beige)] [&>span]:px-2.5 [&>span]:py-1 [&>span]:leading-normal [&>span]:font-semibold [&>span]:tracking-[0.12em] [&>span]:text-[var(--ink)] [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-1.5 max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-normal";
 
 /**
  * The collection card's pills (merch badge, stock chip, "Only 3 left"), on the photo's top-start
@@ -146,7 +156,7 @@ export const railTagStack = `${cardTagStack} max-[767px]:top-2.5 max-[767px]:ins
 export const railCorner = "max-[767px]:top-1.5 max-[767px]:inset-e-1.5";
 
 export const cardStockChip =
-  "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:uppercase [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
+  "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
 
 /**
  * The offer under a card's price ("Buy 3, 15% off"): a filled copper pill with a small tag mark
@@ -167,7 +177,7 @@ export const cardFewLeft =
  * them and the names and prices of one row stay level (owner, 2026-12-21).
  */
 export const cardScent =
-  "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper uppercase max-[767px]:min-h-[2lh] max-[767px]:line-clamp-2";
+  "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper capitalize max-[767px]:min-h-[2lh] max-[767px]:line-clamp-2";
 
 /** Always two lines tall, so the prices of one row sit level whether a name takes one line or two. */
 export const cardName =
@@ -183,6 +193,24 @@ export const cardPriceDense = "text-caption font-semibold text-[var(--copper,#8c
 export const relatedName = `${cardName} line-clamp-2 min-h-[2lh] leading-[1.35] max-[480px]:text-label`;
 
 export const relatedPrice = `${cardPrice} max-[480px]:text-caption`;
+
+/**
+ * The scent's bottles. With a mouse: on hover (or keyboard focus), over the foot of the photo, just
+ * above the Add button, so the card keeps its height (it lies on the photo's own box, as cardAddSlot).
+ * Touch screens and phone widths have no hover: always shown, in a row under the price.
+ */
+export const cardSizesSlot =
+  "pointer-events-none absolute inset-x-0 top-0 z-[5] flex aspect-[4/5] items-end px-2 pb-[4rem] opacity-0 transition-opacity duration-[var(--dur,0.4s)] group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mt-1.5 [@media(hover:none)]:aspect-auto [@media(hover:none)]:h-11 [@media(hover:none)]:p-0 [@media(hover:none)]:opacity-100 max-[767px]:static max-[767px]:mt-1.5 max-[767px]:aspect-auto max-[767px]:h-11 max-[767px]:p-0 max-[767px]:opacity-100";
+
+/** One line, scrolled when the bottles do not fit; centred over the photo. */
+export const cardSizes =
+  "relative mx-auto flex max-w-full gap-1.5 max-[767px]:gap-1 overflow-x-auto [scrollbar-width:none] group-hover:pointer-events-auto group-focus-within:pointer-events-auto [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:mx-0 max-[767px]:pointer-events-auto max-[767px]:mx-0 [&::-webkit-scrollbar]:hidden";
+
+/** One bottle: its size, and its price under it. */
+export const cardSize =
+  "flex h-11 shrink-0 cursor-pointer flex-col items-center justify-center rounded-[0.625rem] border border-[var(--line)] bg-white px-2.5 text-caption leading-[1.3] whitespace-nowrap text-[var(--ink)] hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper aria-pressed:border-copper aria-pressed:shadow-[inset_0_0_0_1px_var(--copper)] max-[767px]:px-1";
+
+export const cardSizePrice = "font-semibold text-copper";
 
 export const cardNote = "mt-[2px] text-caption text-[var(--ink-2,#5b5148)]";
 

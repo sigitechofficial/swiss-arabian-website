@@ -201,6 +201,8 @@ export function addItemOptimisticOutcome(input: {
   }
   const currency = input.line.currency;
   const line = currency ? { ...input.line, currency } : null;
+  // An edit made before this add must still reach the cart before it: a later one does not replace it.
+  waitingEdits.delete(key);
 
   if (line) {
     useCartStore.getState().addLine({
@@ -243,7 +245,15 @@ export function addItemOptimisticOutcome(input: {
   );
 }
 
-/** Set a server-backed line's quantity (0 removes it) — instant, synced behind. */
+/** A quantity edit still waiting its turn; `base` is the line's quantity before the first of its taps. */
+type WaitingEdit = { base: number; superseded: boolean };
+const waitingEdits = new Map<string, WaitingEdit>();
+
+/**
+ * Set a server-backed line's quantity (0 removes it) — instant, synced behind. Quick taps on - and +
+ * send only the last number: one call per tap took so long that a shopper who left the page early
+ * lost the rest of their taps (2026-12-24).
+ */
 export function setQuantityOptimistic(variantId: string, quantity: number) {
   if (bagLocked()) {
     toastApiError(bagLockedError());
@@ -256,8 +266,15 @@ export function setQuantityOptimistic(variantId: string, quantity: number) {
 
   store.updateQuantity(variantId, quantity);
 
+  const waiting = waitingEdits.get(variantId);
+  if (waiting) waiting.superseded = true;
+  const edit: WaitingEdit = { base: waiting?.base ?? snapshot.quantity, superseded: false };
+  waitingEdits.set(variantId, edit);
+
   enqueue(
     async () => {
+      if (edit.superseded) return null;
+      if (waitingEdits.get(variantId) === edit) waitingEdits.delete(variantId);
       const cartItemId = knownItemId ?? serverItemId(variantId);
       const cartId = currentCartId();
       // Never reached the server (its add failed) — nothing to sync.
@@ -269,13 +286,13 @@ export function setQuantityOptimistic(variantId: string, quantity: number) {
     () => {
       const current = useCartStore.getState();
       if (current.lines.some((l) => l.variantId === variantId)) {
-        current.updateQuantity(variantId, snapshot.quantity);
+        current.updateQuantity(variantId, edit.base);
       } else {
-        current.addLine(snapshot);
+        current.addLine({ ...snapshot, quantity: edit.base });
       }
     },
     () => {
-      const delta = quantity - snapshot.quantity;
+      const delta = quantity - edit.base;
       if (delta > 0) {
         insiderAddToCart(cartLineToInsiderItem(snapshot, delta));
         reportBagAddition(latestCart, [{ cartItemId: knownItemId, variantId, sku: variantId, quantity: delta }]);

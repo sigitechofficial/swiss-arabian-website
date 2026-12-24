@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useRef } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
@@ -336,7 +337,7 @@ export function OfferShop({ code }: { code: string }) {
                             ) : null}
                           </span>
                           <span className="mt-2.5 line-clamp-2 text-label leading-snug text-[#2a201a]">
-                            {product.title}
+                            {titleWords(product.title)}
                           </span>
                         </LocaleLink>
                       ) : (
@@ -353,7 +354,7 @@ export function OfferShop({ code }: { code: string }) {
                             ) : null}
                           </span>
                           <span className="mt-2.5 line-clamp-2 block text-label leading-snug text-[#2a201a]">
-                            {product.title}
+                            {titleWords(product.title)}
                           </span>
                         </div>
                       )}

@@ -4,6 +4,7 @@ import { ContentText, contentOr } from "@/lib/i18n/ContentLanguage";
 import { useId } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { chromeNavLinks, useNavigation } from "@/features/navigation";
 import { useMarket } from "@/providers/MarketProvider";
@@ -130,7 +131,7 @@ export function LandingCollections({
                     ) : null}
                     <span className={wordsInPicture ? collectionBodyArtwork : collectionBody}>
                       {/* The picture already says it: the name is for screen readers only. */}
-                      <span className={wordsInPicture ? "sr-only" : collectionTitle}>{fromCms ? <ContentText>{item.label}</ContentText> : item.label}</span>
+                      <span className={wordsInPicture ? "sr-only" : collectionTitle}>{fromCms ? <ContentText>{titleWords(item.label)}</ContentText> : titleWords(item.label)}</span>
                       <span className={`${linkUnderline} ${linkUnderlineLight}`}>
                         {contentOr(item.ctaLabel, contentOr(exploreLabel, ctaDefault))}
                       </span>

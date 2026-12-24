@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { intlLocale } from "@/lib/i18n/locales";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
 import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
@@ -139,10 +140,10 @@ function ProductReviewCard({
         <div className="min-w-0">
           {product.slug ? (
             <Link href={withLocalePrefix(`/products/${product.slug}`, t.locale, localeConfig)} className="text-label tracking-[0.08em] uppercase">
-              {product.name}
+              {titleWords(product.name)}
             </Link>
           ) : (
-            <span className="text-label tracking-[0.08em] uppercase">{product.name}</span>
+            <span className="text-label tracking-[0.08em]">{titleWords(product.name)}</span>
           )}
           {done ? (
             <p className="m-0 mt-1 text-caption text-[#2e6b3f]">

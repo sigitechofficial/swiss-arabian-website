@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { itemPrice } from "../utils/itemPrice";
 
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
@@ -11,6 +12,7 @@ import { pageContainer } from "@/styles/siteChrome";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { MoneySummary } from "./MoneySummary";
 import { companionCopy } from "../types/companions";
+import { railHeading } from "../hooks/useEmptyBagRecovery";
 import { companionCard, companionRef, useProductCompanions } from "../hooks/useProductCompanions";
 import { useCardOffers } from "../hooks/useCardOffers";
 import {
@@ -119,7 +121,7 @@ export function ProductCompanions({
                 <p className="m-0 mb-1.5 text-caption font-bold tracking-[0.08em] text-copper uppercase">
                   {t("promotions.companions.eyebrow")}
                 </p>
-                <div data-heading id="companion-heading">{bundle.heading}</div>
+                <div data-heading id="companion-heading">{railHeading(bundle.heading)}</div>
               </div>
             </div>
             <div className="grid items-start gap-5 max-[900px]:grid-cols-1 min-[901px]:grid-cols-[minmax(0,1fr)_300px]">
@@ -174,7 +176,7 @@ export function ProductCompanions({
                         </span>
                         <span className="flex flex-1 flex-col gap-1 px-2 pt-3">
                           <span className="font-[family-name:var(--font-display)] text-body-lg leading-snug text-ink">
-                            {product.title}
+                            {titleWords(product.title)}
                           </span>
                           {itemPrice(product, currency) ? (
                             <span className="text-label font-semibold text-copper">
@@ -232,7 +234,7 @@ export function ProductCompanions({
         >
           <div className={pageContainer}>
             <div className={relatedHead}>
-              <p className={relatedTitle}>{group.heading}</p>
+              <p className={relatedTitle}>{railHeading(group.heading)}</p>
               {group.seeAllPath ? (
                 <LocaleLink className={relatedAll} href={group.seeAllPath}>
                   {copy.seeAll}

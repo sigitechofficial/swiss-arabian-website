@@ -9,6 +9,7 @@ export type StorefrontHomepageContextView = {
 
 export type StorefrontProductCard = {
   productId: string;
+  scentGroupCode?: string | null;
   variantId: string | null;
   sku: string | null;
   slug: string | null;

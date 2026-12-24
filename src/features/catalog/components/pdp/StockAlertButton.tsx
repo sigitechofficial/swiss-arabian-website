@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useId, useState } from "react";
 import { ContentModal } from "@/components/ui/ContentModal";
@@ -49,7 +50,7 @@ export function StockAlertButton({ product, appearance = "pdp" }: StockAlertButt
       >
         <form onSubmit={(event) => void submit(event)} aria-labelledby={titleId}>
           <p id={titleId} className="m-0 text-body font-medium">
-            {product.title}
+            {titleWords(product.title)}
           </p>
           {done ? (
             <p className="mt-6 mb-0 text-body leading-relaxed" role="status">

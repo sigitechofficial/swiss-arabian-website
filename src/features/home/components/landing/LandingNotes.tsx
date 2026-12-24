@@ -1,8 +1,7 @@
 "use client";
 
 import { contentOr } from "@/lib/i18n/ContentLanguage";
-import { useId, useRef } from "react";
-import { scrollStrip } from "@/lib/layout/stripScroll";
+import { useId } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
@@ -12,7 +11,6 @@ const NOTE_IMAGE_WIDTH = 128;
 import { useFragranceNotes } from "@/features/merchandising";
 import { fragranceNotesPlpHref } from "@/features/merchandising/utils/visibleFragranceNoteTiles";
 import {
-  arrowOutline,
   notesArt,
   notesHead,
   notesItem,
@@ -20,11 +18,13 @@ import {
   notesShop,
   notesStrip,
   sectionTitle as sectionTitleClass,
-  stripArrows,
-  stripControls,
+  headedStrip,
+  headedStripControls,
 } from "@/styles/landingChrome";
+import { useDragStrip } from "@/lib/layout/dragScroll";
+import { RailArrows } from "./RailArrows";
 import { revealOnScroll } from "@/lib/motion/revealOnScroll";
-import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
+import { pageContainer } from "@/styles/siteChrome";
 import { SizedImage } from "@/components/ui/SizedImage";
 
 export type LandingNotesProps = {
@@ -36,18 +36,15 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
   // One id per section instance: a page may show the same section twice (UAE-G880).
   const titleId = useId();
   const t = useShopCopy();
-  const stripRef = useRef<HTMLUListElement>(null);
+  const [stripRef, attachStrip] = useDragStrip<HTMLUListElement>();
   const { tiles, sectionTitle, isReady } = useFragranceNotes();
   const title = heading?.trim() || sectionTitle || t("merch.notes.title");
-
-  // Towards later / earlier items in either reading direction (UAE-G872).
-  const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 160);
 
   if (!isReady || !tiles.length) return null;
 
   return (
     <section ref={revealOnScroll} className={notesShop} aria-labelledby={titleId}>
-      <div className={pageContainer}>
+      <div className={`${pageContainer} ${headedStrip}`}>
         <header className={notesHead} data-reveal>
           <h2 className={`${sectionTitleClass} mt-0`} id={titleId}>
             {contentOr(heading, title)}
@@ -59,7 +56,7 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
           role="list"
           tabIndex={0}
           aria-label={`${title}, scrollable`}
-          ref={stripRef}
+          ref={attachStrip}
         >
           {tiles.map((tile) => {
             const imageUrl = resolveCatalogImageUrl(tile.imageUrl);
@@ -79,42 +76,12 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
           })}
         </ul>
 
-        <div className={stripControls}>
-          <div className={stripArrows}>
-            <button
-              className={arrowOutline}
-              type="button"
-              onClick={() => scrollBy(-1)}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                aria-hidden="true"
-              >
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
-              <span className={visuallyHidden}>{t("landing.notes.left")}</span>
-            </button>
-            <button
-              className={arrowOutline}
-              type="button"
-              onClick={() => scrollBy(1)}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                aria-hidden="true"
-              >
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-              <span className={visuallyHidden}>{t("landing.notes.right")}</span>
-            </button>
-          </div>
-        </div>
+        <RailArrows
+          railRef={stripRef}
+          previousLabel={t("landing.notes.left")}
+          nextLabel={t("landing.notes.right")}
+          className={headedStripControls}
+        />
       </div>
     </section>
   );

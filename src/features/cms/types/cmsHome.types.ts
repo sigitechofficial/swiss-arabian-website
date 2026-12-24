@@ -38,6 +38,7 @@ export type CmsLink = {
 /** Backend StorefrontProductCard (as returned inside CMS section data.products). */
 export type CmsProductCard = {
   productId: string;
+  scentGroupCode?: string | null;
   variantId?: string | null;
   sku?: string | null;
   slug?: string | null;

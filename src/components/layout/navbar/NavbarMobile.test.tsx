@@ -2,7 +2,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ChromeNavItem } from "@/features/home/constants/chromeNav";
 import { useAuthStore } from "@/stores/useAuthStore";
-import { NavbarMobile, menuLinkCase } from "./NavbarMobile";
+import { titleWordsNav } from "@/features/navigation/utils/titleWordsNav";
+import { NavbarMobile } from "./NavbarMobile";
 import type { NavbarChrome } from "./useNavbarChrome";
 
 vi.mock("@/lib/i18n/useShopCopy", () => ({
@@ -24,7 +25,8 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
   ),
 }));
 
-const items: ChromeNavItem[] = [
+// As the header hands them over.
+const items: ChromeNavItem[] = titleWordsNav([
   {
     type: "mega",
     id: "perfumes",
@@ -33,7 +35,7 @@ const items: ChromeNavItem[] = [
     groups: [{ heading: "TYPE", links: [{ label: "SHAGHAF OUD", href: "/products/shaghaf-oud" }] }],
   } as unknown as ChromeNavItem,
   { type: "link", label: "SALE", href: "/collections/sale" },
-];
+]);
 
 function chrome(overrides: Partial<NavbarChrome> = {}): NavbarChrome {
   return {
@@ -85,16 +87,10 @@ describe("NavbarMobile", () => {
   it("opens a category in its own panel, its links in normal case", () => {
     const nav = chrome();
     const { rerender } = render(<NavbarMobile chrome={nav} items={items} />);
-    fireEvent.click(screen.getByText("PERFUMES"));
+    fireEvent.click(screen.getByText("Perfumes"));
     expect(nav.setMobileGroup).toHaveBeenCalledWith("perfumes");
     rerender(<NavbarMobile chrome={chrome({ mobileGroup: "perfumes" })} items={items} />);
     expect(screen.getByText("Shaghaf Oud").closest("a")?.getAttribute("href")).toBe("/products/shaghaf-oud");
     expect(document.querySelector("[data-panel]")?.getAttribute("data-panel")).toBe("open");
-  });
-
-  it("keeps labels typed with lower case, and Arabic, as typed", () => {
-    expect(menuLinkCase("ROSE 01")).toBe("Rose 01");
-    expect(menuLinkCase("Oud & Raspberry")).toBe("Oud & Raspberry");
-    expect(menuLinkCase("شغف عود")).toBe("شغف عود");
   });
 });

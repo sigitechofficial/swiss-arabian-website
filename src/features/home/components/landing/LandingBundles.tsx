@@ -2,6 +2,7 @@
 
 import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { contentOr } from "@/lib/i18n/ContentLanguage";
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { useLayoutEffect, useState } from "react";
@@ -44,7 +45,7 @@ const bundleActions =
   "mt-0 flex flex-row flex-wrap items-center justify-start gap-3 max-[767px]:flex-col max-[767px]:items-stretch min-[768px]:max-[1023px]:gap-6";
 
 const bundlePill =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.08em] text-white! uppercase no-underline shadow-[0_2px_12px_rgba(20,10,6,0.22)] transition-[background,border-color,color] duration-300 max-[767px]:w-full min-[1024px]:h-11 min-[1024px]:shadow-none";
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full border px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.08em] text-white! capitalize no-underline shadow-[0_2px_12px_rgba(20,10,6,0.22)] transition-[background,border-color,color] duration-300 max-[767px]:w-full min-[1024px]:h-11 min-[1024px]:shadow-none";
 
 const bundlePillSolid =
   `${bundlePill} border-copper bg-copper hover:border-copper-deep hover:bg-copper-deep hover:text-white! min-[1024px]:border-transparent min-[1024px]:bg-white min-[1024px]:text-[var(--ink,#241f1b)]! min-[1024px]:hover:border-transparent min-[1024px]:hover:bg-white min-[1024px]:hover:text-[var(--ink,#241f1b)]!`;
@@ -59,7 +60,7 @@ const shopHead =
   "flex items-center justify-between gap-3 border-b border-white/14 px-[1.85rem] pt-[1.15rem] pb-[0.9rem] max-[1023px]:border-[rgba(36,31,27,0.12)]";
 
 const shopTitle =
-  "text-caption font-bold tracking-[0.14em] text-white/92 uppercase max-[1023px]:text-[var(--ink,#241f1b)]";
+  "text-caption font-bold tracking-[0.14em] text-white/92 capitalize max-[1023px]:text-[var(--ink,#241f1b)]";
 
 const shopClose =
   "inline-flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/16 bg-white/8 text-white/75 transition-[background,color] duration-300 hover:bg-white/20 hover:text-white max-[1023px]:border-[rgba(36,31,27,0.12)] max-[1023px]:bg-[rgba(36,31,27,0.06)] max-[1023px]:text-[rgba(36,31,27,0.7)] max-[1023px]:hover:bg-[rgba(36,31,27,0.12)] max-[1023px]:hover:text-[var(--ink,#241f1b)] [&_svg]:size-[15px]";
@@ -78,7 +79,7 @@ const shopName =
   "line-clamp-2 break-words text-body-sm leading-[1.3] font-semibold text-white/96 transition-colors duration-300 group-hover/item:text-[var(--beige,#e8d8bb)] max-[1023px]:text-[var(--ink,#241f1b)] max-[1023px]:group-hover/item:text-copper";
 
 const shopConc =
-  "mt-[0.2rem] block truncate text-caption tracking-[0.09em] text-white/60 uppercase max-[1023px]:text-[rgba(36,31,27,0.55)]";
+  "mt-[0.2rem] block truncate text-caption tracking-[0.09em] text-white/60 capitalize max-[1023px]:text-[rgba(36,31,27,0.55)]";
 
 // Under the name (C41): beside it, the price left the name 119 px on laptops and tablets.
 // On the dark glass card (desktop), the struck price and the percentage get light colours: their
@@ -258,7 +259,7 @@ export function LandingBundles({
                   width={60}
                 />
                 <span className="min-w-0 flex-1">
-                  <span className={shopName} title={product.title}>{product.title}</span>
+                  <span className={shopName} title={titleWords(product.title)}>{titleWords(product.title)}</span>
                   {shortLabel(product.subtitle) ? (
                     <span className={shopConc} title={shortLabel(product.subtitle) ?? undefined}>{shortLabel(product.subtitle)}</span>
                   ) : null}

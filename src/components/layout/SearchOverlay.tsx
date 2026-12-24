@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { getBrand } from "@/lib/brand";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useEffect, useMemo, useRef } from "react";
@@ -213,7 +214,7 @@ export function SearchOverlay() {
               className="max-h-[min(62vh,480px)] overflow-y-auto overscroll-contain rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] max-[640px]:max-h-none max-[640px]:min-h-0 max-[640px]:flex-1 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:shadow-none max-[640px]:bg-[var(--brand-surface)] [&::-webkit-scrollbar]:hidden">
               {/* An empty field offers the shopper's recent searches and popular ones (UAE-G847). */}
               {hasQuery ? null : <SearchIdle recents={recents} newest={newest} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
-              <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase" hidden={!hasQuery || hits.length === 0}>
+              <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] capitalize" hidden={!hasQuery || hits.length === 0}>
                 {t("search.overlay.suggestions")}
               </p>
               <ul className="m-0 list-none px-2 pt-1 pb-3 max-[640px]:px-4" id="ai-search-results" role="listbox">
@@ -237,7 +238,7 @@ export function SearchOverlay() {
                       {/* Name, then its line, then the price on a line of its own: a long line never hides
                           the price (UAE-G847). */}
                       <span className="min-w-0 flex-1">
-                        <span className="block text-body font-semibold text-[var(--ink)] max-[640px]:text-label max-[640px]:tracking-[0.06em] max-[640px]:uppercase">{product.title}</span>
+                        <span className="block text-body font-semibold text-[var(--ink)] max-[640px]:text-label max-[640px]:tracking-[0.06em] max-[640px]:capitalize">{titleWords(product.title)}</span>
                         {/* Its type and size ("EDP - 75ML"), as the shop writes it; never the short
                             description (cut off on a phone) or the stock code. */}
                         {product.formatLabel ? (
@@ -312,7 +313,7 @@ function SearchIdle({
   onLeave: () => void;
 }) {
   const t = useShopCopy();
-  const kicker = "m-0 px-[18px] pt-4 pb-1 text-caption tracking-[0.08em] text-[var(--ink-2)] uppercase";
+  const kicker = "m-0 px-[18px] pt-4 pb-1 text-caption tracking-[0.08em] text-[var(--ink-2)] capitalize";
   const row =
     "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border-0 bg-transparent px-3 text-start text-body-sm text-[var(--ink)] no-underline hover:bg-[var(--cream-2)]";
   return (
@@ -368,7 +369,7 @@ function SearchIdle({
                       <SizedImage width={120} src={product.imageUrl} alt="" height={150} />
                     </span>
                   ) : null}
-                  <span className="line-clamp-2">{product.title}</span>
+                  <span className="line-clamp-2">{titleWords(product.title)}</span>
                   {product.price != null ? (
                     <span className="font-semibold">
                       <ShopperPrice product={product} nowClassName="" />

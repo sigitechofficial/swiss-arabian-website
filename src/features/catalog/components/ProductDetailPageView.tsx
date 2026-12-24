@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useEffect, useMemo, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -163,7 +164,7 @@ export function ProductDetailPageView({
                   <LocaleLink href={`/collections/${moreFromCollection.slug}`}>{moreFromCollection.name}</LocaleLink>
                 </li>
               ) : null}
-              <li aria-current="page">{product.title}</li>
+              <li aria-current="page">{titleWords(product.title)}</li>
             </ol>
           </nav>
           <div className={pdpSplit}>

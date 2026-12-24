@@ -1,3 +1,4 @@
+import { titleWords } from "@/lib/i18n/wordCase";
 import type { GiftCatalogHit } from "../hooks/useGiftCatalog";
 import type { PromotionGiftLine } from "../types/promotions";
 import { firstCurrencyCode, formatMoney } from "@/lib/format/money";
@@ -75,7 +76,7 @@ export function GiftCartItem({
   changeHref?: string | null;
 }) {
   const t = useShopCopy();
-  const title = giftCardTitle(line, product, t);
+  const title = titleWords(giftCardTitle(line, product, t));
   // The gift's own product page, like any bag line (tester 2026-12-12); plain text when it has none.
   const name = product?.slug ? (
     <LocaleLink href={`/products/${product.slug}`} className="hover:underline underline-offset-2">

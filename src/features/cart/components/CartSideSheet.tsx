@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { SkeletonBagLine } from "@/components/ui/Skeleton";
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
@@ -318,7 +319,7 @@ export function CartSideSheet() {
                       </div>
                       <div className={drawerLineBody}>
                         <div className={drawerLineTop}>
-                          <p className={drawerLineName}>{line.title}</p>
+                          <p className={drawerLineName}>{titleWords(line.title)}</p>
                           {line.isSellable === false ? (
                             <p className={drawerLinePrice}>{copy("cart.unavailable.UNAVAILABLE")}</p>
                           ) : (
@@ -406,7 +407,7 @@ export function CartSideSheet() {
                         <span className={cartRecPh} aria-hidden="true" />
                       )}
                       <div className={cartRecCopy}>
-                        <p className={cartRecName}>{product.title}</p>
+                        <p className={cartRecName}>{titleWords(product.title)}</p>
                         <p className={cartRecPrice}>
                           <ShopperPrice product={product} unavailable={copy("cart.unavailable.UNAVAILABLE")} nowClassName="" />
                         </p>

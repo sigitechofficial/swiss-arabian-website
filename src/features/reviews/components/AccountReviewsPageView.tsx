@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import Image from "next/image";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { intlLocale } from "@/lib/i18n/locales";
@@ -221,10 +222,10 @@ function AccountReviewCard({
                 href={`/products/${slug}`}
                 className="text-body font-semibold text-sa-primary hover:text-terra"
               >
-                {name}
+                {titleWords(name)}
               </LocaleLink>
             ) : (
-              <p className="text-body font-semibold text-sa-primary">{name}</p>
+              <p className="text-body font-semibold text-sa-primary">{titleWords(name)}</p>
             )}
             <AccountStatusPill
               label={STATUS_LABEL[review.status] ? t(STATUS_LABEL[review.status]) : review.status}

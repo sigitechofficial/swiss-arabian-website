@@ -17,8 +17,6 @@ function reviewsWording(t: Translator, brand: string) {
     t(`reviews.${key}` as MessageKey, values);
   return {
     eyebrow: r("eyebrow"),
-    titleA: r("titleA"),
-    titleB: r("titleB"),
     none: r("none"),
     writeFirst: r("writeFirst"),
     write: r("write"),

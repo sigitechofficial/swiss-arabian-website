@@ -35,9 +35,9 @@ describe("LandingCollections: tiles whose picture shows the title (UAE C83)", ()
     const link = screen.getByRole("link");
     expect(link).toHaveAccessibleName(/Best Sellers/);
     expect(screen.getByText("Best Sellers").className).toContain("sr-only");
-    // Taller on desktop; the picture's own shape on phones and tablets.
-    expect(link.className).toContain(" aspect-[7/15]");
-    expect(link.className).toContain("max-[1100px]:aspect-[9/13]");
+    // The picture's own shape on every screen, so none of its printed words are cut.
+    expect(link.className).toContain(" aspect-[9/13]");
+    expect(link.className).not.toMatch(/:aspect-\[/);
     const img = container.querySelector("img");
     expect(img?.className).not.toContain("scale-[1.38]");
     expect(screen.getByText("Shop Now")).toBeInTheDocument();

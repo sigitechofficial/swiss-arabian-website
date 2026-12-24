@@ -1,7 +1,8 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { CardScent } from "@/features/home/components/landing/CardScent";
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type ComponentProps, type CSSProperties, type ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -39,6 +40,7 @@ import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
 import { CardCorner } from "@/features/catalog/components/CardCorner";
 import { ShopperPrice } from "../ShopperPrice";
+import { CardBottles } from "../CardBottles";
 
 export type CardImagePriority = "high" | "eager" | "lazy";
 
@@ -47,7 +49,27 @@ const CARD_IMAGE_SIZES = "(max-width: 1080px) 50vw, 268px";
 /** CSS width the hover image is fetched for (2x of this on retina). */
 const CARD_IMAGE_WIDTH = 320;
 
-export function CatalogProductCard({
+/**
+ * The collection card. A scent sold in several bottles offers them (CardBottles), except where the
+ * card stands for one exact product: a control of its own, or nothing to add.
+ */
+export function CatalogProductCard(props: Omit<ComponentProps<typeof BottleCard>, "sizes">) {
+  const { product, action, addControl, hideAdd } = props;
+  return (
+    <CardBottles product={product} enabled={!action && !addControl && !hideAdd}>
+      {(shown, sizes) =>
+        shown.id === product.id ? (
+          <BottleCard {...props} sizes={sizes} />
+        ) : (
+          // The offer line was worked out for the listed bottle, not this one.
+          <BottleCard {...props} product={shown} sizes={sizes} promotionBadge={null} promotionPercent={null} />
+        )
+      }
+    </CardBottles>
+  );
+}
+
+function BottleCard({
   product,
   action,
   hideAdd = false,
@@ -58,7 +80,10 @@ export function CatalogProductCard({
   promotionPercent,
   dense = true,
   imagePriority = "lazy",
+  sizes,
 }: {
+  /** The scent's bottles to choose from, under the price. */
+  sizes?: ReactNode;
   /**
    * Cards in the first visible row: `"high"` for the likely LCP image,
    * `"eager"` for the rest of the row. Everything below stays lazy.
@@ -85,7 +110,8 @@ export function CatalogProductCard({
   // Live catalog media 404s for some products, which would otherwise render a
   // broken-image icon and its alt text. Fall back to the same bottle
   // placeholder the card already uses when a product has no image at all.
-  const [imageFailed, setImageFailed] = useState(false);
+  const [failedImage, setFailedImage] = useState<string | null>(null);
+  const imageFailed = failedImage != null && failedImage === product.imageUrl;
   const showImage = Boolean(product.imageUrl) && !imageFailed;
 
   // Only swap to the hover image once it has really loaded — a broken hover
@@ -122,7 +148,7 @@ export function CatalogProductCard({
               sizes={CARD_IMAGE_SIZES}
               loading={imagePriority === "lazy" ? "lazy" : "eager"}
               fetchPriority={imagePriority === "high" ? "high" : undefined}
-              onError={() => setImageFailed(true)}
+              onError={() => setFailedImage(product.imageUrl ?? null)}
             />
           ) : (
             <span className={`${bottle} ${cardBottle}`} aria-hidden="true" />
@@ -139,7 +165,7 @@ export function CatalogProductCard({
           <StockAlertButton product={product} appearance="card" />
         </div>
       ) : hideAdd ? null : (
-        <div className={cardAddSlot}>{addControl ?? <AddToBagButton product={product} variant="product" />}</div>
+        <div className={cardAddSlot}>{addControl ?? <AddToBagButton key={product.id} product={product} variant="product" />}</div>
       )}
       {/* Pills: in the photo's corner from tablets, under the photo on phones (cardTagStack). */}
       <div className={cardTagStack}>
@@ -159,7 +185,7 @@ export function CatalogProductCard({
         {/* The scent's two main notes above the name, as on the homepage cards (owner 2026-12-18); the
             line is kept for a product without any, so a row's names and prices stay level. */}
         <CardScent codes={product.fragranceFamilyCodes} reserve />
-        <p className={dense ? cardNameDense : relatedName}>{product.title}</p>
+        <p className={dense ? cardNameDense : relatedName}>{titleWords(product.title)}</p>
         <p className={dense ? cardPriceDense : relatedPrice}>
           {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the
               amount may go under the currency rather than push the page sideways (UAE-G873). The
@@ -171,6 +197,7 @@ export function CatalogProductCard({
             showPercent={false}
           />
         </p>
+        {sizes}
         {promotionBadge && !waiting && !inCorner ? (
           <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>
             <OfferLineMark />

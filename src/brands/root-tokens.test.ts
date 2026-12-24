@@ -163,7 +163,9 @@ describe("brand tokens for on-site campaigns", () => {
     expect(value("--brand-strong")).toBe(rootAccent("sapil"));
     expect(value("--brand-spark")).toBe("#ffffff");
     expect(css).toMatch(/html:root\s*\{[^}]*--copper:\s*#005696;/);
-    expect(read("brands/sapil/theme.css")).toMatch(/--color-copper:\s*var\(--brand-accent\);/);
+    // Through the vars, not a blue of its own: `next dev` loads Sapil's theme on Swiss Arabian's pages too.
+    expect(read("brands/sapil/theme.css")).toMatch(/--color-copper:\s*var\(--copper\);/);
+    expect(read("brands/sapil/theme.css")).toMatch(/--color-copper-deep:\s*var\(--copper-deep\);/);
     // Swiss Arabian sets no strong fill: its launcher, bubbles and filled buttons stay its ink.
     expect(read("brands/swiss-arabian/root-tokens.css")).not.toContain("--brand-strong");
     expect(read("app/globals.css")).toContain("--color-brand-strong: var(--brand-strong, var(--brand-ink));");

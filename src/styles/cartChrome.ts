@@ -138,7 +138,7 @@ export const emptyBagMedia =
 export const emptyBagPh = "block size-[72px] self-center rounded-lg bg-[#f3ebe0]";
 
 export const emptyBagName =
-  "m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] uppercase";
+  "m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] capitalize";
 
 /** 32px to see, 44px to tap (the invisible ring, UAE-G837). */
 export const emptyBagAdd =
@@ -149,7 +149,7 @@ export const cartRecPh = "block size-[92px] self-center rounded-none bg-[#f3ebe0
 export const cartRecCopy = "flex min-w-0 flex-col pe-[52px]";
 
 export const cartRecName =
-  "m-0 text-caption leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] uppercase";
+  "m-0 text-caption leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] capitalize";
 
 export const cartRecPrice = "mt-1 mb-0 text-caption font-normal text-[var(--ink,#1a1512)]";
 

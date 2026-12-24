@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { useEffect, useId, useRef, useState } from "react";
 import {
@@ -161,7 +162,7 @@ export function GiftChoiceModal({
               id={`${titleId}-${index}`}
               className={`m-0! ${cardNameDense} ${giftChoiceName}`}
             >
-              {gift.title}
+              {titleWords(gift.title)}
             </p>
             <p
               className={`m-0 mt-1 flex flex-wrap items-baseline gap-x-2 ${cardPrice}`}

@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useFailureToast } from "@/components/ui/Toaster";
 import { afterSalesSentCopy } from "@/features/afterSales/utils/afterSalesSent";
 import { Check, Minus, Plus } from "lucide-react";
@@ -458,7 +459,7 @@ function ItemsStep({ flow }: { flow: AfterSalesFlow }) {
               <Thumb src={line.imageUrl} />
               <div className="min-w-0 flex-1">
                 <label htmlFor={id} className="block cursor-pointer text-body-sm font-semibold text-[var(--ink,#241f1b)]">
-                  {name}
+                  {titleWords(name)}
                 </label>
                 <p className={hint}>
                   {[distinctVariantName(line.productName, line.variantName), t("afterSales.flow.items.bought", { count: line.orderedQty })]
@@ -543,7 +544,7 @@ function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
             <legend className="mb-3 flex items-center gap-3">
               <Thumb src={line.imageUrl} />
               <span>
-                <span className="block text-body-sm font-semibold text-[var(--ink,#241f1b)]">{name}</span>
+                <span className="block text-body-sm font-semibold text-[var(--ink,#241f1b)]">{titleWords(name)}</span>
                 <span className={`${hint} block`}>{t("afterSales.flow.replacement.forUnits", { count: quantity })}</span>
               </span>
             </legend>
@@ -600,7 +601,7 @@ function ReviewStep({ flow }: { flow: AfterSalesFlow }) {
           <ul className="m-0 flex list-none flex-col gap-1 p-0">
             {flow.picked.map(({ line, quantity }) => (
               <li key={line.orderLineId}>
-                {line.productName ?? line.sku} <span className="whitespace-nowrap">× {quantity}</span>
+                {titleWords(line.productName ?? line.sku)} <span className="whitespace-nowrap">× {quantity}</span>
                 {kind === "exchange" ? (
                   <span className={`${hint} mt-0 block`}>{t("afterSales.flow.review.instead", { option: replacement(line.orderLineId) })}</span>
                 ) : null}
@@ -677,7 +678,7 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
           <ul className="m-0 flex list-none flex-col gap-1.5 p-0">
             {flow.picked.map(({ line, quantity }) => (
               <li key={line.orderLineId} className={sumRow}>
-                <span className="min-w-0">{line.productName ?? line.sku}</span>
+                <span className="min-w-0">{titleWords(line.productName ?? line.sku)}</span>
                 <span className="whitespace-nowrap tabular-nums">× {quantity}</span>
               </li>
             ))}

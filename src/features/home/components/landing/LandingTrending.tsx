@@ -1,9 +1,9 @@
 "use client";
 
 import { contentOr } from "@/lib/i18n/ContentLanguage";
-import { type CSSProperties, useId, useRef } from "react";
-import { scrollStrip } from "@/lib/layout/stripScroll";
+import { type CSSProperties, useId } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useLoadedImages } from "@/features/catalog/hooks/useLoadedImages";
 import type { ProductSummary } from "@/features/catalog/types/product";
@@ -13,6 +13,7 @@ import { CardCorner } from "@/features/catalog/components/CardCorner";
 import { ProductCardTags } from "@/features/catalog/components/ProductCardTags";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
+import { CardBottles } from "@/features/catalog/components/CardBottles";
 import { AddToBagButton } from "./AddToBagButton";
 import { CardScent } from "./CardScent";
 import { StockAlertButton } from "@/features/catalog/components/pdp/StockAlertButton";
@@ -36,19 +37,20 @@ import {
   railTagStack,
 } from "@/styles/productCard";
 import {
-  arrowOutline,
   bottle,
   linkUnderline,
   sectionHead,
   sectionTitle,
   sectionTitleFlush,
-  stripArrows,
-  stripControls,
+  headedStrip,
+  headedStripControls,
   trendTitleRow,
   trendingSection,
 } from "@/styles/landingChrome";
+import { useDragStrip } from "@/lib/layout/dragScroll";
+import { RailArrows } from "./RailArrows";
 import { revealOnScroll } from "@/lib/motion/revealOnScroll";
-import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
+import { pageContainer } from "@/styles/siteChrome";
 
 export type LandingTrendingProps = {
   /** When provided, skips the trending collection fetch. */
@@ -70,7 +72,7 @@ export function LandingTrending({
   const titleId = useId();
   const t = useShopCopy();
   const title = titleProp ?? t("landing.trending.title");
-  const stripRef = useRef<HTMLUListElement>(null);
+  const [stripRef, attachStrip] = useDragStrip<HTMLUListElement>();
   const fetched = useHomeCollectionProducts("trending", 8);
   const fromCms = productsProp !== undefined;
   const products = fromCms ? productsProp : fetched.products;
@@ -89,12 +91,9 @@ export function LandingTrending({
 
   const namesScents = products.some((product) => Boolean(product.fragranceFamilyCodes?.length));
 
-  // Towards later / earlier items in either reading direction (UAE-G872).
-  const scrollBy = (direction: 1 | -1) => scrollStrip(stripRef.current, direction, 280);
-
   return (
     <section ref={revealOnScroll} className={trendingSection} aria-labelledby={titleId}>
-      <div className={pageContainer}>
+      <div className={`${pageContainer} ${headedStrip}`}>
         <header className={`${sectionHead} flex max-w-none flex-col items-stretch`} data-reveal>
           <div className={trendTitleRow}>
             <h2 className={`${sectionTitle} ${sectionTitleFlush}`} id={titleId}>
@@ -120,18 +119,19 @@ export function LandingTrending({
           tabIndex={0}
           aria-label={t("landing.trending.strip")}
           aria-busy={pending}
-          ref={stripRef}
+          ref={attachStrip}
         >
           {pending ? <HomeStripSkeleton /> : null}
           {/* One wishlist request for the whole rail. */}
           <WishlistStatusScope>
-          {products.map((product) => {
+          {products.map((card) => (
+            <CardBottles key={card.id} product={card}>
+            {(product, sizes) => {
             const hover = hoverImageUrl(product);
             const hasIngredientsHover = Boolean(hover && loadedHovers.has(hover));
             return (
               <li
                 className={withHoverPicture(trendCard, hasIngredientsHover)}
-                key={product.id}
                 style={
                   hasIngredientsHover
                     ? ({ "--ingredients-bg": `url(${hover})` } as CSSProperties)
@@ -200,59 +200,32 @@ export function LandingTrending({
                   {product.price == null || product.isSellable === false || product.inStock === false ? (
                     <StockAlertButton product={product} appearance="card" />
                   ) : (
-                    <AddToBagButton product={product} variant="trend" />
+                    <AddToBagButton key={product.id} product={product} variant="trend" />
                   )}
                 </div>
                 <div className={trendBody}>
                   <CardScent codes={product.fragranceFamilyCodes} reserve={namesScents} />
-                  <p className={cardName}>{product.title}</p>
+                  <p className={cardName}>{titleWords(product.title)}</p>
                   <p className={cardPrice}>
                     {/* This shopper's price (list, markdown, automatic discount: the one rule, D56). */}
                     <ShopperPrice product={product} unavailable={t("cart.unavailable.UNAVAILABLE")} showPercent={false} />
                   </p>
+                  {sizes}
                 </div>
               </li>
             );
-          })}
+            }}
+            </CardBottles>
+          ))}
           </WishlistStatusScope>
         </ul>
 
-        <div className={stripControls}>
-          <div className={stripArrows}>
-            <button
-              className={arrowOutline}
-              type="button"
-              onClick={() => scrollBy(-1)}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                aria-hidden="true"
-              >
-                <path d="M15 5l-7 7 7 7" />
-              </svg>
-              <span className={visuallyHidden}>{t("landing.trending.left")}</span>
-            </button>
-            <button
-              className={arrowOutline}
-              type="button"
-              onClick={() => scrollBy(1)}
-            >
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.4"
-                aria-hidden="true"
-              >
-                <path d="M9 5l7 7-7 7" />
-              </svg>
-              <span className={visuallyHidden}>{t("landing.trending.right")}</span>
-            </button>
-          </div>
-        </div>
+        <RailArrows
+          railRef={stripRef}
+          previousLabel={t("landing.trending.left")}
+          nextLabel={t("landing.trending.right")}
+          className={headedStripControls}
+        />
       </div>
     </section>
   );

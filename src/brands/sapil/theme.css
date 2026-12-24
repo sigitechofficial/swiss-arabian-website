@@ -177,9 +177,11 @@
 /* 2 · Tailwind theme (inline: utilities read the scoped vars) */
 @theme inline {
   /* `bg-copper`, `text-copper` … in shared widgets (the chat's product cards): Sapil's blue, not
-     Swiss Arabian's copper (owner 2026-12-24). The --copper var itself: root-tokens.css. */
-  --color-copper: var(--brand-accent);
-  --color-copper-deep: #00477c;
+     Swiss Arabian's copper (owner 2026-12-24). The blue is set on the --copper vars, in
+     root-tokens.css, which only a Sapil page loads. Read them here, never a blue: `next dev` loads
+     this file for Swiss Arabian's pages too (next.config.ts brandStyles), and they stay copper. */
+  --color-copper: var(--copper);
+  --color-copper-deep: var(--copper-deep);
   --spacing: 0.25rem;
 
   --color-sapil-paper: var(--sapil-paper);

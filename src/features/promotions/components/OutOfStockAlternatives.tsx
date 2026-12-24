@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { itemPrice } from "../utils/itemPrice";
 
@@ -72,10 +73,10 @@ export function OutOfStockAlternatives({ productId }: { productId: string }) {
                         })
                       }
                     >
-                      <p className={cartRecName}>{product.title}</p>
+                      <p className={cartRecName}>{titleWords(product.title)}</p>
                     </LocaleLink>
                   ) : (
-                    <p className={cartRecName}>{product.title}</p>
+                    <p className={cartRecName}>{titleWords(product.title)}</p>
                   )}
                   {itemPrice(product, currency) ? (
                     <p className={cartRecPrice}>{itemPrice(product, currency)}</p>

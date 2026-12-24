@@ -1,5 +1,6 @@
 "use client";
 
+import { railHeading } from "@/features/promotions/hooks/useEmptyBagRecovery";
 import { LandingProductsBand } from "@/features/home/components/landing/LandingProductsBand";
 import { LandingTrending } from "@/features/home/components/landing/LandingTrending";
 import type { ProductSummary } from "@/features/catalog/types/product";
@@ -30,12 +31,14 @@ export function CmsProductStripSection({
   collectionSlug,
 }: Props) {
   if (!products.length) return null;
+  // Typed in the admin, sometimes as a sentence ("Our Best Sellers."): a heading has no full stop.
+  const heading = title && railHeading(title);
 
   if (variant === "productsBand") {
     return (
       <LandingProductsBand
         products={products}
-        title={title}
+        title={heading}
         viewAllHref={viewAllHref}
         viewAllLabel={viewAllLabel}
         collectionSlug={collectionSlug}
@@ -46,7 +49,7 @@ export function CmsProductStripSection({
   return (
     <LandingTrending
       products={products}
-      title={title}
+      title={heading}
       viewAllHref={viewAllHref}
       viewAllLabel={viewAllLabel}
       collectionSlug={collectionSlug}

@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { BellRing } from "lucide-react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
@@ -100,10 +101,10 @@ function StockAlertRow({
             href={href}
             className="line-clamp-2 text-label font-semibold text-sa-primary hover:text-terra hover:underline"
           >
-            {item.productName}
+            {titleWords(item.productName)}
           </LocaleLink>
         ) : (
-          <span className="line-clamp-2 text-label font-semibold text-sa-primary">{item.productName}</span>
+          <span className="line-clamp-2 text-label font-semibold text-sa-primary">{titleWords(item.productName)}</span>
         )}
         {date ? <p className="m-0 mt-1 text-caption text-sa-secondary">{t("stockAlertsSince", { date })}</p> : null}
       </div>

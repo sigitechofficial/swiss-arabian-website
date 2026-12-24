@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "@/components/ui/Toaster";
 import { removeCartItem } from "@/features/cart/api/cart.service";
@@ -58,7 +59,7 @@ export function CartUnavailableItems() {
               </span>
             ) : null}
             <div className="min-w-0 flex-1">
-              <p className="m-0 truncate text-sm font-semibold">{line.title}</p>
+              <p className="m-0 truncate text-sm font-semibold">{titleWords(line.title)}</p>
               <p className="m-0 text-xs text-ink/70">
                 {copy(
                   line.heldStatus === "UNAVAILABLE"

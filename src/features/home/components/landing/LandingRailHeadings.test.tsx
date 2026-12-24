@@ -41,7 +41,7 @@ describe("homepage rail titles", () => {
       </>,
     );
     const headings = screen.getAllByRole("heading", { level: 2 });
-    expect(headings.map((h) => h.textContent)).toEqual(["NEW LAUNCHES", "BEST SELLERS", "TRENDING"]);
+    expect(headings.map((h) => h.textContent)).toEqual(["New Launches", "Best Sellers", "Trending"]);
     const ids = headings.map((h) => h.id);
     expect(new Set(ids).size).toBe(3);
     for (const heading of headings) {

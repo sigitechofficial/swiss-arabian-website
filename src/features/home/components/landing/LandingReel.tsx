@@ -47,7 +47,7 @@ const reelSection =
   `overflow-hidden ${homeTone} ${homeSectionSpace}`;
 
 const reelHeading =
-  "m-0 font-display text-[clamp(1.6rem,3vw,2.35rem)] leading-[1.12] font-medium tracking-[0.005em] text-[var(--ink,#241f1b)]";
+  "m-0 font-display text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.12] font-medium tracking-[0.005em] text-[var(--ink,#241f1b)]";
 
 const reelMark = "mx-auto -mt-1 mb-1 block w-fit max-w-full min-[750px]:mb-2";
 
@@ -71,7 +71,7 @@ const reelWrap =
   "relative mx-auto [--reel-gap:calc(var(--reel-w)*0.14+10px)] [--reel-w:max(min(56%,190px),min(56%,calc((100svh-var(--site-header-h,6rem)-9rem)*0.5625/1.28)))] min-[750px]:[--reel-gap:calc(var(--reel-w)*0.14+18px)] min-[750px]:[--reel-h:max(17rem,min(calc((100svh-8.45rem)/1.28),calc(var(--reel-w)*16/9)))] min-[750px]:[--reel-w:min(306px,calc((100vw-6.5rem)/3.28))] min-[1000px]:max-w-[calc(var(--reel-w)*3+var(--reel-gap)*2+10rem)]";
 
 const reelArrow =
-  "absolute top-[55%] z-[5] flex size-12 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-white/55 bg-white p-0 text-[#202124] shadow-[0_12px_30px_rgba(0,0,0,0.12)] min-[750px]:size-[54px] [&_svg]:block [&_svg]:size-[48%] rtl:[&_svg]:-scale-x-100";
+  "absolute top-[55%] z-[5] flex size-12 -translate-y-1/2 max-[749px]:hidden cursor-pointer items-center justify-center rounded-full border border-white/55 bg-white p-0 text-[#202124] shadow-[0_12px_30px_rgba(0,0,0,0.12)] min-[750px]:size-[54px] [&_svg]:block [&_svg]:size-[48%] rtl:[&_svg]:-scale-x-100";
 
 // The space above is what the centre reel grows into: 0.28 of a side reel's height.
 const reelSlider =

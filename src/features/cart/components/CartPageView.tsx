@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
 import { deliverySaving, offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
 import { PageLoading } from "@/components/ui/PageLoading";
@@ -295,7 +296,7 @@ export function CartPageView() {
                                   line.slug ? `/products/${line.slug}` : "#"
                                 }
                               >
-                                {line.title}
+                                {titleWords(line.title)}
                               </LocaleLink>
                             </h3>
                             {line.isSellable === false ? (

@@ -69,7 +69,7 @@ describe("CheckoutSummary (user, 2026-12-15)", () => {
     const giftCard = document.querySelector("[data-gift-card-form]") as HTMLElement;
     expect(coupon.closest("[data-summary-fold]")).toBeNull();
     expect(giftCard.closest("[data-summary-fold]")).toBeNull();
-    expect(screen.getByText("ROSE 01").closest("[data-summary-fold]")).not.toBeNull();
+    expect(screen.getByText("Rose 01").closest("[data-summary-fold]")).not.toBeNull();
     expect(
       (document.querySelector("[data-money-summary]") as HTMLElement).closest("[data-summary-fold]"),
     ).not.toBeNull();

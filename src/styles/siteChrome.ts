@@ -38,7 +38,7 @@ export const topbarTicker =
   "grid min-w-0 items-center justify-items-center overflow-hidden max-[1200px]:justify-self-stretch";
 
 export const topbarTickerLine =
-  "col-start-1 row-start-1 m-0 w-full max-w-full min-w-0 overflow-hidden text-center text-ellipsis whitespace-nowrap text-caption leading-[1.2] font-normal tracking-[0.08em] text-white uppercase max-[1200px]:text-start max-[1200px]:tracking-[0.04em] max-[600px]:text-center! max-[600px]:text-caption motion-reduce:transform-none!";
+  "col-start-1 row-start-1 m-0 w-full max-w-full min-w-0 overflow-hidden text-center text-ellipsis whitespace-nowrap text-caption leading-[1.2] font-normal tracking-[0.08em] text-white capitalize max-[1200px]:text-start max-[1200px]:tracking-[0.04em] max-[600px]:text-center! max-[600px]:text-caption motion-reduce:transform-none!";
 
 /**
  * Ship-to and language in the top bar, on every screen size (the user's decision, 2026-12-11:
@@ -56,7 +56,7 @@ export const topbarMenu = "group/menu relative";
 // C86: an invisible touch area around the small top-bar switch, about 44 px high, without
 // changing how the bar looks.
 export const topbarMenuTrigger =
-  "relative before:absolute before:-inset-x-2 before:-inset-y-3.5 before:content-[''] inline-flex cursor-pointer items-center gap-[0.28rem] border-0 bg-transparent text-caption! font-normal! tracking-[0.08em] whitespace-nowrap text-white/82 uppercase [font:inherit]! hover:text-white! group-data-[open]/menu:text-white! max-[480px]:gap-[0.3rem] [[lang=ar]]:font-[family-name:'GE_SS',sans-serif] [[lang=ar]]:tracking-[0.04em] [[lang=ar]]:normal-case [&_img]:shadow-[0_0_0_1px_rgba(255,255,255,0.28)]";
+  "relative before:absolute before:-inset-x-2 before:-inset-y-3.5 before:content-[''] inline-flex cursor-pointer items-center gap-[0.28rem] border-0 bg-transparent text-caption! font-normal! tracking-[0.08em] whitespace-nowrap text-white/82 capitalize [font:inherit]! hover:text-white! group-data-[open]/menu:text-white! max-[480px]:gap-[0.3rem] [[lang=ar]]:font-[family-name:'GE_SS',sans-serif] [[lang=ar]]:tracking-[0.04em] [[lang=ar]]:normal-case [&_img]:shadow-[0_0_0_1px_rgba(255,255,255,0.28)]";
 
 export const topbarMenuTriggerBoutique = "text-white!";
 
@@ -127,7 +127,7 @@ export const bagCountInButton = "top-1 inset-e-1";
 export const bagCountOnTool = "top-[-7px] inset-e-[-8px] leading-none";
 
 export const navTool =
-  "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-micro! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! uppercase no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
+  "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-micro! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! capitalize no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
 
 /**
  * Account and wishlist step out of the phone header when it has no room (UAE-G873: at 200% text the
@@ -137,7 +137,7 @@ export const navTool =
 export const navToolOptional = "@max-[20rem]/navshell:hidden";
 
 export const navToolLabel =
-  "text-micro leading-none font-normal tracking-[0.08em] uppercase max-[1200px]:hidden";
+  "text-micro leading-none font-normal tracking-[0.08em] capitalize max-[1200px]:hidden";
 
 export const navToolIcon =
   "relative inline-flex size-6 items-center justify-center overflow-visible";
@@ -167,7 +167,7 @@ export const shopByList =
  * Hover: a light tint. Current page: copper text on a light copper tint. Keyboard focus keeps a ring.
  */
 export const shopByChip =
-  "inline-flex min-h-11 items-center rounded-full text-[var(--ink)] no-underline outline-none [&>span]:inline-flex [&>span]:h-8 [&>span]:items-center [&>span]:rounded-full [&>span]:bg-white [&>span]:px-3.5 [&>span]:text-caption [&>span]:font-medium [&>span]:tracking-[0.04em] [&>span]:whitespace-nowrap [&>span]:uppercase [&>span]:transition-colors hover:[&>span]:bg-[var(--cream-2)] aria-[current=page]:[&>span]:bg-[color-mix(in_oklab,var(--copper)_12%,white)] aria-[current=page]:[&>span]:text-copper focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-copper";
+  "inline-flex min-h-11 items-center rounded-full text-[var(--ink)] no-underline outline-none [&>span]:inline-flex [&>span]:h-8 [&>span]:items-center [&>span]:rounded-full [&>span]:bg-white [&>span]:px-3.5 [&>span]:text-caption [&>span]:font-medium [&>span]:tracking-[0.04em] [&>span]:whitespace-nowrap [&>span]:capitalize [&>span]:transition-colors hover:[&>span]:bg-[var(--cream-2)] aria-[current=page]:[&>span]:bg-[color-mix(in_oklab,var(--copper)_12%,white)] aria-[current=page]:[&>span]:text-copper focus-visible:[&>span]:ring-2 focus-visible:[&>span]:ring-copper";
 
 export const primaryNav =
   "relative block border-t border-[#ecdfc9] max-[1200px]:hidden min-[1201px]:pt-[0.35rem]";
@@ -187,12 +187,14 @@ export const primaryNav =
  * then "increase the menu font size by 1px"): exceptions to the 12px floor of the type scale,
  * allowed in this file by the type-scale guard. Desktop only: phones and tablets
  * show icons, and the phone menu keeps its own size.
+ * The items' gap and letter spacing are what lets the UAE's eleven stay on one line in the 1200px
+ * container; a longer menu still wraps rather than running off the page.
  */
 export const primaryNavList =
-  `${pageContainer} m-0 flex list-none flex-wrap items-center justify-between gap-x-4 gap-y-0 py-0`;
+  `${pageContainer} m-0 flex list-none flex-wrap items-center justify-between gap-x-2 gap-y-0 py-0`;
 
 export const primaryNavLink =
-  "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-menu! font-medium! tracking-[0.08em] whitespace-nowrap text-[#241f1b] uppercase no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
+  "inline-block py-[0.85rem] font-[family-name:var(--font-sans)] text-menu! font-medium! tracking-[0.05em] whitespace-nowrap text-[#241f1b] capitalize no-underline transition-colors duration-300 hover:text-copper aria-[current=page]:text-copper group-data-[open]/nav:text-copper";
 
 export const primaryNavLinkAccent = "text-copper";
 
@@ -210,7 +212,7 @@ export const megaInner =
 export const megaCols = "flex flex-wrap gap-x-[clamp(2rem,4vw,4.5rem)] gap-y-8";
 
 export const megaHeading =
-  "m-0 mb-[0.9rem] border-b border-[#ecdfc9] pb-[0.6rem] text-caption font-semibold tracking-[0.14em] text-copper uppercase";
+  "m-0 mb-[0.9rem] border-b border-[#ecdfc9] pb-[0.6rem] text-caption font-semibold tracking-[0.14em] text-copper capitalize";
 
 export const megaList =
   "m-0 list-none p-0 [&_a]:flex [&_a]:items-center [&_a]:gap-[0.4rem] [&_a]:py-[0.42rem] [&_a]:text-body-sm [&_a]:whitespace-nowrap [&_a]:text-[#5b5148] [&_a]:no-underline [&_a]:transition-[color,transform] [&_a]:duration-200 [&_a]:hover:translate-x-[3px] [&_a]:hover:text-copper";
@@ -266,7 +268,7 @@ export const megaPromoCopy =
   "my-[0.9rem] mb-4 max-w-measure-34 text-body-sm leading-[1.55] text-[#5b5148]";
 
 export const pill =
-  "inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-full px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.08em] uppercase no-underline transition-[background,border-color,color] duration-300";
+  "inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-full px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.08em] capitalize no-underline transition-[background,border-color,color] duration-300";
 
 export const pillSolid = `${pill} border border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
 
@@ -315,7 +317,7 @@ export const mobileNavClose = roundCloseButton;
 export const mobileNavList = "m-0 flex list-none flex-col p-0 pb-4";
 
 export const mobileNavLink =
-  "flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent py-1 text-start font-[family-name:var(--font-sans)] text-label! font-semibold tracking-[0.1em] text-[var(--ink)]! uppercase no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 rtl:[&_svg]:-scale-x-100";
+  "flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent py-1 text-start font-[family-name:var(--font-sans)] text-label! font-semibold tracking-[0.1em] text-[var(--ink)]! capitalize no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 rtl:[&_svg]:-scale-x-100";
 
 /** A category's own panel (the second pane of mobileNavTrack). */
 export const mobileNavPanel =
@@ -334,20 +336,20 @@ export const mobileNavGroupLabel = "mt-5 mb-1 text-caption text-[var(--ink-2)]";
 
 /** The category's best sellers at the end of its panel (the desktop mega panel shows the same). */
 export const mobileNavFeatured =
-  "mt-6 border-t border-[var(--line)] pt-5 [&_h4]:m-0 [&_h4]:mb-3 [&_h4]:text-caption [&_h4]:font-semibold [&_h4]:tracking-[0.1em] [&_h4]:uppercase";
+  "mt-6 border-t border-[var(--line)] pt-5 [&_h4]:m-0 [&_h4]:mb-3 [&_h4]:text-caption [&_h4]:font-semibold [&_h4]:tracking-[0.1em] [&_h4]:capitalize";
 export const mobileNavFeaturedList = "m-0 grid list-none grid-cols-2 gap-3 p-0";
 export const mobileNavFeaturedItem =
   "flex flex-col gap-1 text-[var(--ink)] no-underline";
 
 export const mobileNavPanelHead =
-  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-1 grid min-h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(0.5rem,2vw,1rem)] pt-[env(safe-area-inset-top,0px)] [&_h3]:m-0 [&_h3]:text-center [&_h3]:text-label [&_h3]:font-semibold [&_h3]:tracking-[0.1em] [&_h3]:uppercase";
+  "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-1 grid min-h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(0.5rem,2vw,1rem)] pt-[env(safe-area-inset-top,0px)] [&_h3]:m-0 [&_h3]:text-center [&_h3]:text-label [&_h3]:font-semibold [&_h3]:tracking-[0.1em] [&_h3]:capitalize";
 
 export const mobileNavSub =
   "m-0 list-none p-0 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body [&_a]:text-[var(--ink)] [&_a]:no-underline [&_a]:hover:text-copper";
 
 /** A group heading in a category panel ("Type", "Collections"), with space and a line above it. */
 export const mobileNavSubLabel =
-  "mt-3 border-t border-[var(--line)] pt-5 pb-1 text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase first:mt-0 first:border-t-0 first:pt-1 [&_a]:min-h-0! [&_a]:text-caption! [&_a]:font-[inherit]! [&_a]:text-inherit! [&_a]:hover:text-copper!";
+  "mt-3 border-t border-[var(--line)] pt-5 pb-1 text-caption font-semibold tracking-[0.1em] text-[var(--ink)] capitalize first:mt-0 first:border-t-0 first:pt-1 [&_a]:min-h-0! [&_a]:text-caption! [&_a]:font-[inherit]! [&_a]:text-inherit! [&_a]:hover:text-copper!";
 
 export const navSearchDrop =
   "absolute top-[calc(100%+14px)] start-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:start-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
@@ -363,7 +365,7 @@ export const navSearchDropScroll = "overflow-y-auto overscroll-contain pb-5 [scr
 export const navSearchDropBlock = "px-5 pt-[1.1rem]";
 
 export const navSearchDropKicker =
-  "m-0 mb-2 text-caption font-semibold tracking-[0.12em] text-[#8a7d70] uppercase";
+  "m-0 mb-2 text-caption font-semibold tracking-[0.12em] text-[#8a7d70] capitalize";
 
 export const navSearchDropHits =
   "m-0 list-none p-0 [&_li+li]:border-t [&_li+li]:border-[#f0e8da] [&_a]:grid [&_a]:grid-cols-[44px_minmax(0,1fr)_10px] [&_a]:items-center [&_a]:gap-3 [&_a]:py-2 [&_a]:text-caption [&_a]:text-[#241f1b] [&_a]:no-underline [&_a]:hover:text-copper";
@@ -380,22 +382,22 @@ export const navSearchDropEmpty =
   "mt-[0.15rem] mb-[0.35rem] text-caption leading-[1.4] text-[#8a7d70]";
 
 export const navSearchDropAll =
-  "mt-[0.35rem] inline-block w-auto cursor-pointer border-0 bg-transparent p-0 text-caption! font-semibold! tracking-[0.1em] text-copper! underline! underline-offset-[3px] uppercase [font-family:inherit]!";
+  "mt-[0.35rem] inline-block w-auto cursor-pointer border-0 bg-transparent p-0 text-caption! font-semibold! tracking-[0.1em] text-copper! underline! underline-offset-[3px] capitalize [font-family:inherit]!";
 
 export const navSearchDropNewHead =
-  "flex items-baseline justify-between gap-4 [&_a]:text-caption [&_a]:font-semibold [&_a]:tracking-[0.1em] [&_a]:text-copper [&_a]:underline [&_a]:underline-offset-[3px] [&_a]:uppercase";
+  "flex items-baseline justify-between gap-4 [&_a]:text-caption [&_a]:font-semibold [&_a]:tracking-[0.1em] [&_a]:text-copper [&_a]:underline [&_a]:underline-offset-[3px] [&_a]:capitalize";
 
 export const navSearchDropCards =
   "m-0 mt-3 grid list-none grid-cols-4 gap-[0.65rem] p-0 [&_a]:flex [&_a]:flex-col [&_a]:gap-[0.45rem] [&_a]:text-[#241f1b] [&_a]:no-underline [&_img]:block [&_img]:aspect-[4/5] [&_img]:w-full [&_img]:object-contain [&_span]:text-caption [&_span]:leading-[1.3]";
 
 export const siteFooter =
-  "border-t border-[rgb(165_134_79/0.3)] bg-copper px-0 pt-[clamp(2.75rem,6vw,4.5rem)] pb-9 font-[family-name:var(--font-sans)] text-body leading-[1.5] text-white/88 max-[1023px]:pt-9 max-[1023px]:pb-7 max-[767px]:pt-8 max-[767px]:pb-6 [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_h1]:text-[length:inherit] [&_h2]:text-[length:inherit] [&_h2]:leading-[1.15] [&_h2]:font-[inherit]";
+  "border-t border-[rgb(165_134_79/0.3)] bg-copper px-0 pt-10 pb-9 font-[family-name:var(--font-sans)] text-body leading-[1.5] text-white/88 max-[1023px]:pt-9 max-[1023px]:pb-7 max-[767px]:pt-8 max-[767px]:pb-6 [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_h1]:text-[length:inherit] [&_h2]:text-[length:inherit] [&_h2]:leading-[1.15] [&_h2]:font-[inherit]";
 
 export const footerNewsletter =
   "mb-[clamp(2.5rem,5vw,4rem)] flex flex-col items-center gap-6 text-center";
 
 export const footerNewsletterTitle =
-  "m-0 text-caption font-semibold tracking-[0.18em] text-white uppercase";
+  "m-0 text-caption font-semibold tracking-[0.18em] text-white capitalize";
 
 export const footerNewsletterRow =
   "flex w-[min(100%,26rem)] items-end justify-center gap-2 max-[767px]:w-full";
@@ -412,7 +414,7 @@ export const footerCols =
 export const footerColTitle =
   "mb-[0.85rem] text-label font-semibold tracking-[0.02em] text-white max-[1023px]:text-label";
 
-export const footerColTitleCaps = "tracking-[0.12em] uppercase";
+export const footerColTitleCaps = "tracking-[0.12em] capitalize";
 
 export const footerColLinks =
   "[&_a]:inline-block [&_a]:py-[0.28rem] [&_a]:text-body-sm [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_a]:hover:no-underline max-[1023px]:[&_a]:py-[0.3rem] max-[1023px]:[&_a]:text-label max-[1023px]:[&_a]:leading-[1.35] max-[767px]:[&_a]:text-caption max-[767px]:[&_a]:inline-flex max-[767px]:[&_a]:min-h-11 max-[767px]:[&_a]:items-center max-[767px]:[&_a]:py-0";

@@ -5,6 +5,7 @@ import { related, relatedGrid, relatedHead, relatedTitle } from "@/styles/pdpChr
 import { pageContainer } from "@/styles/siteChrome";
 import { useRecentlyViewedProducts } from "../hooks/useRecentlyViewedProducts";
 import { useCardOffers } from "../hooks/useCardOffers";
+import { railHeading } from "../hooks/useEmptyBagRecovery";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 /** Swiss Arabian's "Recently viewed" row on the product page (data: useRecentlyViewedProducts). */
@@ -19,7 +20,7 @@ export function RecentlyViewed({ excludeProductId }: { excludeProductId: string 
       <div className={pageContainer}>
         <div className={relatedHead}>
           <h2 className={relatedTitle} id="recently-viewed-heading">
-            {heading || t("promo.recentlyViewed")}
+            {heading ? railHeading(heading) : t("promo.recentlyViewed")}
           </h2>
         </div>
         <ul className={relatedGrid} role="list">

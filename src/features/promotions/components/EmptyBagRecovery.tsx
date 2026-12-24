@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { itemPrice } from "../utils/itemPrice";
 
@@ -64,10 +65,10 @@ export function EmptyBagRecovery({
                       onClick={() => trackClick(group)}
                       className="after:absolute after:inset-0 after:content-['']"
                     >
-                      <p className={emptyBagName}>{product.title}</p>
+                      <p className={emptyBagName}>{titleWords(product.title)}</p>
                     </LocaleLink>
                   ) : (
-                    <p className={emptyBagName}>{product.title}</p>
+                    <p className={emptyBagName}>{titleWords(product.title)}</p>
                   )}
                   {itemPrice(product, currency) ? (
                     <p className={cartRecPrice}>{itemPrice(product, currency)}</p>

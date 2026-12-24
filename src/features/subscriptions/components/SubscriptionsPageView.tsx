@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { filterPlanProducts, type PlanProductFilter } from "../utils/planProductFilters";
 import { PlanProductFilters } from "./PlanProductFilters";
 import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
@@ -678,7 +679,7 @@ function SubscriptionsPage({
                       <div className="flex min-w-0 flex-1 flex-col gap-1 px-3.5 py-3">
                         {/* The scent above the name, as on every product card; the product code means nothing to a shopper. */}
                         <CardScent codes={item.families?.map((family) => family.code)} reserve />
-                        <h3 className="m-0 mb-2 line-clamp-2 min-h-[2.7em] overflow-hidden text-label leading-[1.35] font-semibold break-words whitespace-normal" title={item.name}>{item.name}</h3>
+                        <h3 className="m-0 mb-2 line-clamp-2 min-h-[2.7em] overflow-hidden text-label leading-[1.35] font-semibold break-words whitespace-normal" title={item.name}>{titleWords(item.name)}</h3>
                         <button
                           type="button"
                           aria-pressed={queued}
@@ -726,7 +727,7 @@ function SubscriptionsPage({
                         {item ? (
                           <>
                             <span className="size-2.5 shrink-0 rounded-full" style={{ background: tintFor(item.name) }} />
-                            <span className="min-w-0 flex-1 truncate text-label font-semibold" title={item.name}>{item.name}</span>
+                            <span className="min-w-0 flex-1 truncate text-label font-semibold" title={item.name}>{titleWords(item.name)}</span>
                             <button type="button" aria-label={t("subs.club.remove", { name: item.name })} onClick={() => toggleFragrance(item.variantId)} className="grid h-10 w-8 shrink-0 cursor-pointer place-items-center text-[var(--ink-2,#5b5148)]">×</button>
                           </>
                         ) : (
@@ -767,7 +768,7 @@ function SubscriptionsPage({
                     <span className="w-9 shrink-0 text-[length:var(--fs-eyebrow)] font-semibold text-[var(--copper,#8c4435)]">{t("subs.club.monthShort", { month: index + 1 })}</span>
                     {item ? (
                       <>
-                        <span className="min-w-0 flex-1 truncate text-label font-semibold">{item.name}</span>
+                        <span className="min-w-0 flex-1 truncate text-label font-semibold">{titleWords(item.name)}</span>
                         <button type="button" aria-label={t("subs.club.remove", { name: item.name })} onClick={() => toggleFragrance(item.variantId)} className="grid h-10 w-8 place-items-center text-[var(--ink-2,#5b5148)]">×</button>
                       </>
                     ) : (

@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { itemPrice } from "../utils/itemPrice";
 
@@ -78,12 +79,12 @@ export function PromotionQuickAdd({
                   onClick={trackClick}
                 >
                   <p className="m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.03em] text-[var(--ink,#1a1512)] uppercase">
-                    {product.title}
+                    {titleWords(product.title)}
                   </p>
                 </LocaleLink>
               ) : (
                 <p className="m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.03em] text-[var(--ink,#1a1512)] uppercase">
-                  {product.title}
+                  {titleWords(product.title)}
                 </p>
               )}
               {itemPrice(product, currency) ? (
