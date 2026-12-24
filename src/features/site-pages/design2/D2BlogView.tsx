@@ -1,3 +1,4 @@
+import { readingHeadingSize } from "@/styles/headingSize";
 import { SizedImage } from "@/components/ui/SizedImage";
 import type { BlogListPage, BlogPost } from "@/features/blog/data/blogContent";
 import { paginationItems } from "@/features/blog/components/BlogPagination";
@@ -63,7 +64,7 @@ export function D2BlogView({
           >
             <div className="flex max-w-180 flex-col gap-2">
               <p className="d2-eyebrow text-d2-copper">{t("designPages.latestArticle", { date: meta(featured) })}</p>
-              <h2 className="text-title-lg leading-8 font-normal text-balance md:text-display-sm md:leading-9">
+              <h2 className={`${readingHeadingSize} font-normal text-balance`}>
                 <LocaleLink href={`/blog/${featured.slug}`} className="hover:text-d2-copper">
                   {featured.title}
                 </LocaleLink>
@@ -83,7 +84,7 @@ export function D2BlogView({
 
       <section className="d2-gutter py-16 md:py-20">
         <div className="flex flex-wrap items-baseline justify-between gap-4">
-          <h2 className="text-display-sm leading-8 font-normal md:text-display md:leading-10.5">{t("blog.all.label")}</h2>
+          <h2 className={`${readingHeadingSize} font-normal`}>{t("blog.all.label")}</h2>
           <p className="text-body text-d2-cocoa">{t("blog.all.count", { count: total })}</p>
         </div>
         {data.sections.length > 1 ? (
@@ -131,7 +132,7 @@ export function D2BlogView({
             {tile && tile.type === "CTA_BAND" ? (
               <li className="flex flex-col justify-end gap-3 rounded-2xl bg-d2-espresso p-7 text-white">
                 {tile.config.eyebrow ? <p className="d2-eyebrow text-d2-gold-light">{tile.config.eyebrow}</p> : null}
-                <h3 className="text-title-lg leading-8 font-normal">{tile.config.heading}</h3>
+                <h3 className="text-title leading-7 font-normal">{tile.config.heading}</h3>
                 {tile.config.body ? <p className="text-body leading-6 text-d2-on-dark">{tile.config.body}</p> : null}
                 {tileHref ? (
                   <CmsCtaLink href={tileHref} className="mt-2 inline-flex min-h-10 items-center self-start rounded-full bg-d2-gold-light px-5 text-body font-medium text-d2-espresso hover:bg-d2-ivory">

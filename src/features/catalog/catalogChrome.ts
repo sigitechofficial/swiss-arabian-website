@@ -13,18 +13,18 @@ export const catalogMain = "min-w-0";
 export const catalogHeadPhone = "max-[767px]:pb-3";
 
 export const catalogHeroPhone =
-  "max-[767px]:mt-3 max-[767px]:rounded-none max-[767px]:border-0 max-[767px]:bg-transparent";
+  "max-[767px]:mt-1 max-[767px]:rounded-none max-[767px]:border-0 max-[767px]:bg-transparent";
 
 /** The collection photo beside the title, as a short strip on phones (UAE-G834). */
 export const catalogHeroMediaPhone =
   "max-[767px]:h-[110px] max-[767px]:max-h-none max-[767px]:min-h-0 max-[767px]:rounded-[4px]";
 
 export const catalogHeroPanelPhone =
-  "max-[767px]:items-start max-[767px]:bg-transparent max-[767px]:px-0 max-[767px]:pt-3 max-[767px]:pb-0 max-[767px]:text-start max-[767px]:text-[var(--ink)]";
+  "max-[767px]:items-start max-[767px]:bg-transparent max-[767px]:px-0 max-[767px]:pt-0 max-[767px]:pb-0 max-[767px]:text-start max-[767px]:text-[var(--ink)]";
 
 /** The store banner on phones: edge to edge, full width, natural height (never cropped). */
 export const catalogBannerPhone =
-  "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:mt-2 max-[767px]:rounded-none max-[767px]:border-0";
+  "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:mt-1 max-[767px]:rounded-none max-[767px]:border-0";
 
 /*
  * The same, for a banner inside the slideshow: the slideshow itself goes edge to edge on phones
@@ -32,7 +32,7 @@ export const catalogBannerPhone =
  * slide, so the next slide showed at the side (dev QA, 2026-12-12).
  */
 export const catalogBannerSlidePhone =
-  "max-[767px]:mt-2 max-[767px]:rounded-none max-[767px]:border-0";
+  "max-[767px]:mt-1 max-[767px]:rounded-none max-[767px]:border-0";
 
 export const catalogBannerSlideshowPhone = "max-[767px]:-mx-[var(--chrome-edge,1rem)]";
 

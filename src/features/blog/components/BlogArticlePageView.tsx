@@ -106,7 +106,7 @@ export async function BlogArticlePageView({
                 );
               case "h2":
                 return (
-                  <h2 key={key} className={`${index === 0 ? "" : "mt-11"} font-sans text-title-lg font-bold text-sa-primary sm:text-display-sm`}>
+                  <h2 key={key} className={`${index === 0 ? "" : "mt-11"} font-sans text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold text-sa-primary`}>
                     {block.text}
                   </h2>
                 );

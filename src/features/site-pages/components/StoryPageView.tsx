@@ -50,7 +50,7 @@ export function StoryPageView({ title, content }: { title: string; content: Stor
               <div className="flex flex-col gap-3">
                 {chapter.titleHtml ? (
                   <h2
-                    className="m-0 font-[family-name:var(--font-display)] text-[clamp(1.35rem,2.4vw,1.85rem)] leading-[1.2] font-normal tracking-[0.02em] text-[var(--ink)]"
+                    className="m-0 font-[family-name:var(--font-display)] text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.2] font-normal tracking-[0.02em] text-[var(--ink)]"
                     dangerouslySetInnerHTML={{ __html: chapter.titleHtml }}
                   />
                 ) : null}

@@ -93,7 +93,7 @@ export function ProductDetailPageView({
     return () => cancelAnimationFrame(id);
   }, [slug]);
 
-  const moreFromHeading = moreFromCollection?.name.replace(/\.$/, "") ?? "";
+  const moreFromHeading = titleWords(moreFromCollection?.name.replace(/\.$/, "") ?? "");
 
   // Related cards preload their own hover art (card-sized, when idle, and
   // only on hover-capable screens) via `useLoadedImages`.
@@ -154,14 +154,16 @@ export function ProductDetailPageView({
     <div>
       <section className={pdpHero} aria-labelledby="product-name" data-reveal={reveal ? "play" : undefined}>
         <div className={pageContainer}>
-          <nav className="pt-3 pb-4" aria-label={copy("account.breadcrumbNav")}>
+          <nav className="py-2 max-[767px]:py-1" aria-label={copy("account.breadcrumbNav")}>
             <ol className={crumbsList} role="list">
               <li>
                 <LocaleLink href="/">{copy("home")}</LocaleLink>
               </li>
               {moreFromCollection ? (
                 <li>
-                  <LocaleLink href={`/collections/${moreFromCollection.slug}`}>{moreFromCollection.name}</LocaleLink>
+                  <LocaleLink className="capitalize" href={`/collections/${moreFromCollection.slug}`}>
+                    {titleWords(moreFromCollection.name)}
+                  </LocaleLink>
                 </li>
               ) : null}
               <li aria-current="page">{titleWords(product.title)}</li>
@@ -203,7 +205,7 @@ export function ProductDetailPageView({
         content={content}
         metafields={metafields}
         formatLabel={formatLabel}
-        collectionName={moreFromCollection?.name ?? null}
+        collectionName={moreFromCollection ? titleWords(moreFromCollection.name) : null}
         notesHeading={notesHeading}
         notesRows={notesRows}
         notesBlurb={notesBlurb(metafields)}

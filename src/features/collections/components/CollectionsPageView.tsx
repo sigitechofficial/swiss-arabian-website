@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { PageLoading } from "@/components/ui";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -34,7 +35,7 @@ export function CollectionsPageView({
             href={`/collections/${collection.slug}`}
             className="flex h-full flex-col rounded-lg border border-sa-border bg-surface p-6"
           >
-            <h2 className="text-lg font-bold text-sa-primary">{collection.name}</h2>
+            <h2 className="text-lg font-bold text-sa-primary">{titleWords(collection.name)}</h2>
             {/* Descriptions are HTML from the store: show a short plain-text summary. */}
             {stripHtml(collection.description) ? (
               <p className="mt-1 line-clamp-3 text-sm text-sa-secondary">

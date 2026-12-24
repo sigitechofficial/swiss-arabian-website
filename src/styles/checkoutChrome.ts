@@ -2,7 +2,7 @@ import { tileGround } from "./productCard";
 import { surfaceCard } from "./shopChrome";
 /** Tailwind classes for checkout, confirmation, tracking, and form fields. */
 
-export const checkoutHead = "mt-5 mb-6";
+export const checkoutHead = "mt-1 mb-6 min-[768px]:mt-2";
 
 export const checkoutSummaryToggle =
   "group mb-4 hidden w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-lg,4px)] border border-[var(--line,#d9ccb4)] bg-white px-4 py-3.5 text-label! font-medium! text-[var(--ink,#241f1b)]! aria-expanded:mb-0 aria-expanded:rounded-b-none aria-expanded:border-copper max-[860px]:flex max-[860px]:order-1 max-[860px]:box-border";

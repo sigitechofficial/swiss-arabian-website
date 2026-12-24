@@ -222,6 +222,20 @@ describe("PdpScentFamily", () => {
     expect(screen.queryByTestId("scent-preview")).toBeNull();
   });
 
+  it("asks for best sellers and leads with a new launch, minis last (owner, 2026-12-25)", async () => {
+    const [mini, best, launch] = scents(3);
+    fetchProducts.mockResolvedValue({
+      products: [{ ...mini, slug: "scent-miniature" }, best, { ...launch, merchBadge: "new" }],
+      pagination: { total: 3 },
+    });
+    render(wrap(<PdpScentFamily current={current} familyCode="woody" zoneCode="UAE" />));
+    await screen.findByRole("list");
+    expect(fetchProducts).toHaveBeenCalledWith("UAE", expect.objectContaining({ sort: "bestselling", onlySellable: true }));
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("aria-label"))).toEqual(
+      [launch, best, mini].map((product) => product.title),
+    );
+  });
+
   it("drops a tile whose photo does not load", async () => {
     fetchProducts.mockResolvedValue({ products: scents(3), pagination: { total: 3 } });
     render(wrap(<PdpScentFamily current={current} familyCode="woody" zoneCode="UAE" />));
@@ -251,6 +265,7 @@ describe("PdpScentFamily", () => {
       expect(screen.getAllByRole("link")).toHaveLength(23);
       expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
       expect(screen.getByRole("link", { name: "Scent 13" })).toHaveFocus();
+      expect(screen.queryByTestId("scent-preview")).toBeNull();
       first.unmount();
 
       fetchCollectionProducts.mockResolvedValue({ products: scents(14), pagination: { total: 14 } });

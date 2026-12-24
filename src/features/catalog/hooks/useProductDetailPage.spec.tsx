@@ -2,9 +2,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import type { CartLine } from "@/stores/useCartStore";
-import type { ProductDetail } from "../types/product";
-import { fetchProductBySlug } from "../api/catalog.service";
+import { useCartStore, type CartLine } from "@/stores/useCartStore";
+import type { ProductDetail, ProductSummary } from "../types/product";
+import { fetchCollectionProducts, fetchProductBySlug } from "../api/catalog.service";
 import { cartLineForProduct, useProductDetailPage } from "./useProductDetailPage";
 
 const insider = vi.hoisted(() => vi.fn());
@@ -75,6 +75,27 @@ describe("useProductDetailPage", () => {
 
     act(() => result.current.markImageFailed("a.webp"));
     expect(result.current.galleryImages).toEqual(["b.webp"]);
+  });
+
+  it("keeps a product of the row in its place once it is in the bag", async () => {
+    const item = (n: number) =>
+      ({ id: `r${n}`, slug: `scent-${n}`, title: `Scent ${n}`, price: 50, currency: "AED", variantId: `rv${n}` }) as ProductSummary;
+    vi.mocked(fetchCollectionProducts).mockResolvedValueOnce({
+      products: [1, 2, 3, 4, 5].map(item),
+      pagination: { page: 1, limit: 12, total: 5, totalPages: 1 },
+      facets: null,
+    } as unknown as Awaited<ReturnType<typeof fetchCollectionProducts>>);
+    const { result } = renderHook(
+      () => useProductDetailPage({ product: detail, serverZoneCode: "URD1", slug: "berry-crush" }),
+      { wrapper },
+    );
+    const row = () => result.current.related.map((product) => product.slug);
+    const four = ["scent-1", "scent-2", "scent-3", "scent-4"];
+    await waitFor(() => expect(row()).toEqual(four));
+    const before = useCartStore.getState().lines;
+    act(() => useCartStore.setState({ lines: [{ variantId: "rv1", slug: "scent-1", quantity: 1 } as CartLine] }));
+    expect(row()).toEqual(four);
+    act(() => useCartStore.setState({ lines: before }));
   });
 
   it("reports the server's stock count to Insider and none when the server sent none (UAE-G453)", () => {

@@ -273,12 +273,6 @@ export function CartSideSheet() {
               </BagGoalsLoading>
             </div>
           ) : null}
-          {/* QA-118: the products that complete the offer sit right under the progress steps that ask
-              for them (above the lines), as before QA-60 moved the steps to the top; below every line
-              they were out of sight. A pick adds its line below, so the picks stay where they are. */}
-          {lines.length > 0 ? (
-            <PromotionQuickAdd surface="drawer" holdPosition />
-          ) : null}
           {lines.length > 0 ? null : (
             <div className={drawerEmpty}>
               <div className={drawerEmptyHero}>
@@ -382,6 +376,11 @@ export function CartSideSheet() {
                 })}
             {lines.length > 0 ? (
               <GiftWithPurchase currency={currency} surface="drawer" chooser={false} />
+            ) : null}
+            {/* The shopper's own products come first, suggestions under them (Swiss team, 2026-12-25;
+                QA-118 had them above the lines). A pick adds its line above, so the rail holds its place. */}
+            {lines.length > 0 ? (
+              <PromotionQuickAdd surface="drawer" holdPosition />
             ) : null}
           </div>
 

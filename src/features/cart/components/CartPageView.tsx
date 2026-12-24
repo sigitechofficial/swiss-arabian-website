@@ -250,26 +250,13 @@ export function CartPageView() {
                 >
                   <PopperBurstLayer burst={popperBurst} />
                 </div>
-                {/* QA-122: the free delivery and offer progress comes first, with the products that
-                    complete it right under it, in a card of its own (owner); hidden when there is
-                    nothing to say. The 22px inset keeps the first pick off the card's edge. */}
+                {/* QA-122: the free delivery and offer progress comes first, in a card of its own
+                    (owner); hidden when there is nothing to say. */}
                 <div className={`${cartLinesCard} mb-4 px-[22px] pt-5 pb-4 empty:hidden`}>
                   <BagGoalsLoading>
                     <PromotionProgressRail surface="cart" inset={false} />
-                    <PromotionQuickAdd surface="cart" />
                   </BagGoalsLoading>
                 </div>
-                {/* "Don't miss this" sits above the bag items (owner, 2026-12-17). */}
-                {missThis.length ? (
-                  <MissThisSwiper
-                    products={missThis}
-                    addingSlug={null}
-                    onAdd={(p) => addFromCart(p)}
-                  />
-                ) : missThisLoading ? (
-                  // The rail's place while its first answer loads: nothing below jumps when it lands.
-                  <MissThisSlot />
-                ) : null}
                 <div
                   aria-live="polite"
                   className={`${cartLinesCard} ${linesFlash ? drawerPanelFlash : ""}`}
@@ -374,6 +361,22 @@ export function CartPageView() {
                     <GiftWithPurchase snapshot={promotions} currency={currency} surface="page" chooser={false} />
                   )}
                 </div>
+                {/* The products that complete an offer; the 22px inset keeps the first pick off the card's edge. */}
+                <div className={`${cartLinesCard} px-[22px] pt-5 pb-4 empty:hidden`}>
+                  <PromotionQuickAdd surface="cart" />
+                </div>
+                {/* "Don't miss this" sits under the bag items: the shopper's own products come first (Swiss
+                    team, 2026-12-25; it was above them since 2026-12-17). */}
+                {missThis.length ? (
+                  <MissThisSwiper
+                    products={missThis}
+                    addingSlug={null}
+                    onAdd={(p) => addFromCart(p)}
+                  />
+                ) : missThisLoading ? (
+                  // The rail's place while its first answer loads: on phones the summary below does not jump when it lands.
+                  <MissThisSlot />
+                ) : null}
               </div>
 
               <aside

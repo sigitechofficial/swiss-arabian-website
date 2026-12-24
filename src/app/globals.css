@@ -214,7 +214,7 @@ html[data-script="Arab"] {
   --fs-body-lg: 1rem;
   --fs-h4: 1.05rem;
   --fs-h3: clamp(1.2rem, 1.8vw, 1.55rem);
-  --fs-h2: clamp(1.6rem, 3vw, 2.35rem);
+  --fs-h2: clamp(1.375rem, 2.2vw, 1.75rem); /* the same as sectionHeadingSize (styles/headingSize.ts) */
   --fs-h1: clamp(2.05rem, 5vw, 4.05rem);
   --tracking-wide: 0.18em;
   --tracking-mid: 0.08em;
@@ -261,7 +261,8 @@ html[data-script="Arab"] {
    stock), the owner's choice on 2026-12-11 (QA-38: "you could have made it smaller"), so the pill
    fits beside the heart on a two-column card. The guard allows it only in styles/productCard.ts.
    text-micro is also the desktop header's small words, and text-menu (11px) its menu items, the
-   owner's choice on 2026-12-18; the guard allows both in styles/siteChrome.ts only. */
+   owner's choice on 2026-12-18; the guard allows both in styles/siteChrome.ts only, and text-micro
+   for the scent tile names on phones (styles/pdpChrome.ts, owner 2026-12-25). */
 @theme {
   --text-micro: 0.625rem;
   --text-menu: 0.6875rem;

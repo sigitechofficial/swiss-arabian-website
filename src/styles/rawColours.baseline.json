@@ -58,7 +58,7 @@
   "features/promotions/components/PromotionQuickAdd.tsx": 4,
   "features/reviews/components/AccountReviewsPageView.tsx": 2,
   "features/reviews/components/ReviewRequestPageView.tsx": 13,
-  "features/search/components/SearchPageView.tsx": 14,
+  "features/search/components/SearchPageView.tsx": 13,
   "features/seo-footer/SeoTextBody.tsx": 1,
   "features/site-pages/components/SitePageView.tsx": 2,
   "features/stores/components/map/GoogleStoreMap.tsx": 3,

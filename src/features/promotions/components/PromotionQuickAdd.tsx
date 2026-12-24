@@ -78,12 +78,12 @@ export function PromotionQuickAdd({
                   href={`/products/${product.slug}`}
                   onClick={trackClick}
                 >
-                  <p className="m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.03em] text-[var(--ink,#1a1512)] uppercase">
+                  <p className="m-0 line-clamp-2 text-caption leading-[1.3] font-medium text-[var(--ink,#1a1512)]">
                     {titleWords(product.title)}
                   </p>
                 </LocaleLink>
               ) : (
-                <p className="m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.03em] text-[var(--ink,#1a1512)] uppercase">
+                <p className="m-0 line-clamp-2 text-caption leading-[1.3] font-medium text-[var(--ink,#1a1512)]">
                   {titleWords(product.title)}
                 </p>
               )}

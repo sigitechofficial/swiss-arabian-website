@@ -1,3 +1,4 @@
+import { readingHeadingSize } from "@/styles/headingSize";
 import { Check, X } from "lucide-react";
 import type { Translator } from "@/lib/i18n/messages";
 import { D2PolicyTopics } from "./D2PolicyTopics";
@@ -19,7 +20,7 @@ export type D2Rule = { key: string; text: string; mark: "yes" | "no" | null };
 /** The policy text in Design 2's type: headings in the page's sizes, text in its reading size. */
 export const policyBodyClass = [
   "site-page-body",
-  "[&_h2]:mt-10! [&_h2]:mb-3! [&_h2]:text-title-lg! [&_h2]:font-normal! [&_h2]:text-d2-espresso! first:[&_h2]:mt-0!",
+  "[&_h2]:mt-10! [&_h2]:mb-3! [&_h2]:text-title! [&_h2]:font-normal! [&_h2]:text-d2-espresso! first:[&_h2]:mt-0!",
   "[&_h3]:mt-7! [&_h3]:mb-2! [&_h3]:text-title-sm! [&_h3]:font-medium! [&_h3]:text-d2-espresso! first:[&_h3]:mt-0!",
   "[&_p]:text-body-lg! [&_p]:leading-7! [&_p]:text-d2-cocoa!",
   "[&_li]:text-body-lg! [&_li]:leading-7! [&_li]:text-d2-cocoa!",
@@ -88,12 +89,12 @@ function ChecklistCards({
   return (
     <section className="d2-gutter py-16 md:py-20">
       {heading ? (
-        <h2 className="mb-8 text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">{heading}</h2>
+        <h2 className={`mb-8 ${readingHeadingSize} font-normal text-balance`}>{heading}</h2>
       ) : null}
       <div className={`grid grid-cols-1 gap-5 ${shown.length > 1 ? "md:grid-cols-2" : ""}`}>
         {shown.map((column) => (
           <div key={column.id} className="flex flex-col gap-5 d2-card p-6 md:p-8">
-            {column.heading ? <h3 className="text-title-lg leading-8 font-normal">{column.heading}</h3> : null}
+            {column.heading ? <h3 className="text-title leading-7 font-normal">{column.heading}</h3> : null}
             <ul className="flex flex-col">
               {column.items.map((item) => (
                 <li
@@ -145,7 +146,7 @@ export function D2NumberedRows({
           ) : null}
           {eyebrow ? <p className="d2-eyebrow text-d2-copper">{eyebrow}</p> : null}
           {heading ? (
-            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">{heading}</h2>
+            <h2 className={`${readingHeadingSize} font-normal text-balance`}>{heading}</h2>
           ) : null}
           {intro ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{intro}</p> : null}
         </div>
@@ -243,7 +244,7 @@ export function D2PolicyText({
     return (
       <section className="d2-gutter py-16 md:py-20">
         {config.heading ? (
-          <h2 className="mb-8 text-display-sm leading-8 font-normal md:text-display md:leading-10.5">{config.heading}</h2>
+          <h2 className={`mb-8 ${readingHeadingSize} font-normal`}>{config.heading}</h2>
         ) : null}
         <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
           {parts.map((part) => (
@@ -260,7 +261,7 @@ export function D2PolicyText({
     return (
       <section className="d2-gutter py-16 md:py-20">
         {config.heading ? (
-          <h2 className="mb-8 text-display-sm leading-8 font-normal md:text-display md:leading-10.5">{config.heading}</h2>
+          <h2 className={`mb-8 ${readingHeadingSize} font-normal`}>{config.heading}</h2>
         ) : null}
         <D2PolicyTopics
           topics={intro ? [{ id: "introduction", title: t("designPages.policyIntroduction"), html: intro }, ...parts] : parts}

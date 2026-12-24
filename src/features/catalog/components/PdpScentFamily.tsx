@@ -12,20 +12,27 @@ import {
   fetchScentGroup,
 } from "../api/catalog.service";
 import type { CatalogProduct } from "../constants/catalogProducts";
+import { orderScentFamily } from "../utils/scentFamilyOrder";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { tileGround } from "@/styles/productCard";
+import { scentTileName } from "@/styles/pdpChrome";
 import { ShopperPrice } from "./ShopperPrice";
 
-/** Every scent of a collection in one request; a larger one ends with "See all". */
-const COLLECTION_LIMIT = 48;
+/** One request, best sellers first; a collection with more ends with "See all". */
+const REQUEST_LIMIT = 48;
 /** A scent type is far wider than a collection: a few, then "See all". */
 const FAMILY_TILES = 12;
-/** The product and its own bottles are left out, so a few more are asked for. */
-const FAMILY_LIMIT = 18;
 const PREVIEW_WIDTH = 192;
-/** Rows shown before "Show more". */
+/** Rows shown before "Show more" (tablets and laptops; phones swipe). */
 const ROWS = 2;
+
+/**
+ * Phones: one row to swipe, out to the screen's edges, 3.3 tiles in view on any phone: the cut one
+ * shows there is more (owner, 2026-12-25).
+ */
+const phoneRow =
+  "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:flex max-[767px]:w-auto max-[767px]:snap-x max-[767px]:snap-proximity max-[767px]:scroll-px-[var(--chrome-edge,1rem)] max-[767px]:overflow-x-auto max-[767px]:px-[var(--chrome-edge,1rem)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
 type Preview = { id: string; left: number };
 
@@ -34,6 +41,8 @@ type Preview = { id: string; left: number };
  * has none: small photos, two rows, then "Show more" (Swiss team, 2026-12-24: all scents, smaller, no names). With a
  * mouse or the keyboard a tile opens a preview with its name, price and "View"; touch screens have
  * no hover, so there each tile keeps its name.
+ * Phones: one row to swipe with every scent in it, names on two lines at most (owner, 2026-12-25).
+ * Order: `orderScentFamily` (new launches, best sellers, then minis and sets).
  * A suggestion, not a choice of this product: the same fragrance in other bottles and sizes is the
  * "Bottles and sizes" row (PdpOtherBottles, UAE-G168), so this row leaves out the product and its
  * own bottles and marks nothing as selected (UAE-G201).
@@ -80,9 +89,13 @@ export function PdpScentFamily({
   }, []);
   // "Show more" goes away when pressed: the keyboard goes on from the first tile it brought in.
   const firstNew = useRef<number | null>(null);
+  const movingFocus = useRef(false);
   useEffect(() => {
     if (!expanded || firstNew.current === null) return;
+    // Moving there is not asking for its preview: on a phone it would cover the page after a tap.
+    movingFocus.current = true;
     list.current?.querySelectorAll<HTMLElement>("a")[firstNew.current]?.focus({ preventScroll: true });
+    movingFocus.current = false;
     firstNew.current = null;
   }, [expanded]);
   const query = useQuery({
@@ -91,7 +104,8 @@ export function PdpScentFamily({
       if (collectionSlug) {
         const result = await fetchCollectionProducts(collectionSlug, zoneCode, {
           page: 1,
-          limit: COLLECTION_LIMIT,
+          limit: REQUEST_LIMIT,
+          sort: "bestselling",
           onlySellable: true,
         });
         return { ...result, seeAll: result.pagination.total > result.products.length };
@@ -99,7 +113,9 @@ export function PdpScentFamily({
       const result = await fetchProducts(zoneCode, {
         fragranceFamily: familyCode ?? undefined,
         page: 1,
-        limit: FAMILY_LIMIT,
+        // More than are shown: a new launch is found wherever its sales put it.
+        limit: REQUEST_LIMIT,
+        sort: "bestselling",
         onlySellable: true,
       });
       return { ...result, seeAll: false };
@@ -131,7 +147,8 @@ export function PdpScentFamily({
       seen.add(product.id);
       return true;
     });
-  const items = collectionSlug ? others : others.slice(0, FAMILY_TILES);
+  const ordered = orderScentFamily(others);
+  const items = collectionSlug ? ordered : ordered.slice(0, FAMILY_TILES);
   const seeAllHref = collectionSlug
     ? query.data?.seeAll
       ? `/collections/${collectionSlug}`
@@ -191,18 +208,18 @@ export function PdpScentFamily({
         }}
       >
         <ul
-          className="m-0 grid w-full min-w-0 list-none grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] items-start gap-2 p-0"
+          className={`m-0 grid w-full min-w-0 list-none items-start gap-2 p-0 min-[768px]:grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] ${phoneRow}`}
           ref={attachList}
         >
           {shown.map((product) => {
             const name = titleWords(product.title);
             const format = sharedTitles.has(titleKey(product)) ? product.formatLabel : null;
             return (
-              <li className="min-w-0" key={product.id}>
+              <li className="min-w-0 max-[767px]:w-[calc((100%+var(--chrome-edge,1rem)-1.5rem)/3.3)] max-[767px]:shrink-0 max-[767px]:snap-start" key={product.id}>
                 {/* Pressed at once on tap (QA-35: no sign of life until the next page arrived); the
                     top progress bar then runs until it does. */}
                 <LocaleLink
-                  className="group/scent grid min-w-0 gap-1 text-caption leading-snug text-inherit no-underline transition-opacity duration-150 active:opacity-60 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper"
+                  className="group/scent grid min-w-0 grid-cols-1 gap-1 text-caption leading-snug text-inherit no-underline transition-opacity duration-150 active:opacity-60 motion-reduce:transition-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper"
                   href={`/products/${product.slug}`}
                   aria-label={format ? `${name}, ${format}` : name}
                   aria-describedby={open?.id === product.id ? previewId : undefined}
@@ -211,7 +228,7 @@ export function PdpScentFamily({
                   }}
                   onFocus={(event) => {
                     // A tap or click focuses the tile too: only the keyboard asks for the preview.
-                    if (event.currentTarget.matches(":focus-visible")) show(event.currentTarget, product.id);
+                    if (!movingFocus.current && event.currentTarget.matches(":focus-visible")) show(event.currentTarget, product.id);
                   }}
                 >
                   <span
@@ -226,9 +243,9 @@ export function PdpScentFamily({
                       onError={() => setMissingPhotos((ids) => new Set(ids).add(product.id))}
                     />
                   </span>
-                  <span className="hidden max-[767px]:line-clamp-2 [@media(hover:none)]:line-clamp-2">{name}</span>
+                  <span className={`hidden hyphens-auto wrap-break-word max-[767px]:line-clamp-2 min-[768px]:[@media(hover:none)]:block ${scentTileName}`}>{name}</span>
                   {format ? (
-                    <span className="hidden text-[var(--ink-2)] max-[767px]:block [@media(hover:none)]:block">
+                    <span className="hidden text-[var(--ink-2)] min-[768px]:[@media(hover:none)]:block">
                       {format}
                     </span>
                   ) : null}

@@ -1,3 +1,4 @@
+import { readingHeadingSize } from "@/styles/headingSize";
 import { Check, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { SizedImage } from "@/components/ui/SizedImage";
@@ -130,7 +131,7 @@ function SectionHeading({
     <div className="flex max-w-180 flex-col gap-2.5">
       {eyebrow ? <p className="d2-eyebrow text-d2-copper">{eyebrow}</p> : null}
       {heading ? (
-        <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+        <h2 className={`${readingHeadingSize} font-normal text-balance`}>
           {heading}
         </h2>
       ) : null}
@@ -231,7 +232,7 @@ function InfoList({
             <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
           ) : null}
           {config.heading ? (
-            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+            <h2 className={`${readingHeadingSize} font-normal text-balance`}>
               {config.heading}
             </h2>
           ) : null}
@@ -268,7 +269,7 @@ function PicturePair({
     <section className="bg-d2-linen d2-gutter py-16 md:py-24">
       <div className="flex flex-col gap-12">
         <div className="flex flex-wrap gap-x-18 gap-y-5">
-          <h2 className="flex-[1_1_380px] text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+          <h2 className={`flex-[1_1_380px] ${readingHeadingSize} font-normal text-balance`}>
             {config.heading}
           </h2>
           {config.body ? (
@@ -325,7 +326,7 @@ function ImageWithText({
           {config.eyebrow ? (
             <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
           ) : null}
-          <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+          <h2 className={`${readingHeadingSize} font-normal text-balance`}>
             {config.heading}
           </h2>
           {config.body ? (
@@ -496,7 +497,7 @@ export function D2LinkList({
               </p>
             ) : null}
             {config.heading ? (
-              <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+              <h2 className={`${readingHeadingSize} font-normal text-balance`}>
                 {config.heading}
               </h2>
             ) : null}
@@ -531,7 +532,7 @@ export function D2LinkList({
             <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
           ) : null}
           {config.heading ? (
-            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+            <h2 className={`${readingHeadingSize} font-normal text-balance`}>
               {config.heading}
             </h2>
           ) : null}
@@ -585,7 +586,7 @@ function CtaBand({
             {config.eyebrow ? (
               <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
             ) : null}
-            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+            <h2 className={`${readingHeadingSize} font-normal text-balance`}>
               {config.heading}
             </h2>
             {config.body ? (
@@ -621,7 +622,7 @@ function CtaBand({
           {config.eyebrow ? (
             <p className="d2-eyebrow text-d2-on-copper">{config.eyebrow}</p>
           ) : null}
-          <h2 className="text-display-sm leading-8 font-normal md:text-display md:leading-10.5">
+          <h2 className={`${readingHeadingSize} font-normal`}>
             {config.heading}
           </h2>
           {config.body ? (

@@ -28,6 +28,7 @@ import {
   relatedGrid,
   relatedHead,
   relatedTitle,
+  pdpSectionSpace,
 } from "@/styles/pdpChrome";
 import { MediaImage } from "@/components/ui/MediaImage";
 
@@ -112,17 +113,12 @@ export function ProductCompanions({
         <RecommendationSection
           surface="pdp_bought_together"
           products={pieces.filter((p) => p.sku !== data.current?.sku).map(companionRef)}
-          className="bg-warm py-16"
+          className={`bg-warm ${pdpSectionSpace}`}
           aria-labelledby="companion-heading"
         >
           <div className={pageContainer}>
-            <div className="mb-8 flex items-end justify-between gap-6 max-[900px]:grid max-[900px]:grid-cols-1 [&_[data-heading]]:m-0 [&_[data-heading]]:text-[clamp(1.6rem,3vw,2.2rem)] [&_[data-heading]]:font-medium">
-              <div>
-                <p className="m-0 mb-1.5 text-caption font-bold tracking-[0.08em] text-copper uppercase">
-                  {t("promotions.companions.eyebrow")}
-                </p>
-                <div data-heading id="companion-heading">{railHeading(bundle.heading)}</div>
-              </div>
+            <div className={relatedHead}>
+              <h2 className={relatedTitle} id="companion-heading">{railHeading(bundle.heading)}</h2>
             </div>
             <div className="grid items-start gap-5 max-[900px]:grid-cols-1 min-[901px]:grid-cols-[minmax(0,1fr)_300px]">
               <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4 p-0">

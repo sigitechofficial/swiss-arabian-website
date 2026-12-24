@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import dynamic from "next/dynamic";
 import { useLayoutEffect, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -192,7 +193,7 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
               <LocaleLink href="/">{copy("home")}</LocaleLink>
             </li>
             <li aria-current="page">
-              {[meta.title, meta.titleEm].filter(Boolean).join(" ")}
+              {titleWords([meta.title, meta.titleEm].filter(Boolean).join(" "))}
             </li>
           </ol>
         </nav>
@@ -225,11 +226,11 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
               loading="eager"
             />
           ) : null}
-          <div className={`${onLight ? collectionHeroPanelBare : collectionHeroPanel} ${catalogHeroPanelPhone}`}>
+          <div className={`${onLight ? collectionHeroPanelBare : collectionHeroPanel} ${catalogHeroPanelPhone} ${sideImage ? "max-[767px]:pt-3!" : ""}`}>
             {meta.eyebrow ? <p className={`${onLight ? catalogEyebrowOnLight : collectionEyebrow} ${catalogEyebrowPhone}`}>{meta.eyebrow}</p> : null}
             <h1 className={`${collectionTitle} ${catalogTitlePhone}`} id="collection-heading">
-              {meta.title}
-              {meta.titleEm ? <em className={`${onLight ? catalogEmOnLight : collectionEm} ${catalogEmPhone}`}> {meta.titleEm}</em> : null}
+              {titleWords(meta.title)}
+              {meta.titleEm ? <em className={`${onLight ? catalogEmOnLight : collectionEm} ${catalogEmPhone}`}> {titleWords(meta.titleEm)}</em> : null}
             </h1>
             {meta.intro ? <CollectionIntro intro={meta.intro} onLight={onLight} /> : null}
             {meta.action ? (

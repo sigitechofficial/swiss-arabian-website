@@ -1,6 +1,5 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { useUiStore } from "@/stores/useUiStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { PdpBuyBar } from "./PdpBuyBar";
 
@@ -38,10 +37,10 @@ const product = {
 
 /**
  * 2.6 (user, 2026-12-18: "why count is 1 on product page but 5 in cart?"). The picker is how many
- * Add to bag adds (owner, 2026-12-11), so it is named "Quantity to add" for screen readers, and the bag's own count
- * sits beside it with a way to the bag, never as a second "quantity".
+ * Add to bag adds (owner, 2026-12-11), so it is named "Quantity to add" for screen readers; the bag's own count
+ * is on the bag icon only.
  */
-describe("product page: quantity to add and what the bag holds", () => {
+describe("product page: quantity to add", () => {
   beforeAll(() => {
     vi.stubGlobal(
       "ResizeObserver",
@@ -56,7 +55,6 @@ describe("product page: quantity to add and what the bag holds", () => {
     cleanup();
     purchase.inBag = 0;
     purchase.full = false;
-    useUiStore.getState().setCartOpen(false);
   });
 
   it("labels the picker as the quantity to add", () => {
@@ -65,15 +63,14 @@ describe("product page: quantity to add and what the bag holds", () => {
     expect(screen.getByText("Quantity to add").className).toBe("sr-only");
     // The number is read out with that label.
     expect(screen.getByLabelText("Quantity to add").textContent).toBe("1");
-    expect(document.querySelector("[data-in-bag]")).toBeNull();
   });
 
-  it("says what the bag holds beside it, with a way to the bag", () => {
+  it("leaves what the bag holds to the bag icon: no second count on the page (owner, 2026-12-25)", () => {
     purchase.inBag = 5;
     render(<PdpBuyBar product={product} cartLine={undefined} />);
-    expect(document.querySelector("[data-in-bag]")?.textContent).toContain("In your bag: 5");
-    fireEvent.click(screen.getByRole("button", { name: "View bag" }));
-    expect(useUiStore.getState().cartOpen).toBe(true);
+    expect(screen.queryByText(/In your bag/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "View bag" })).toBeNull();
+    expect(screen.getByLabelText("Quantity to add").textContent).toBe("1");
   });
 
   it("turns Add to bag off and says why once the bag holds the per-order limit (owner, 2026-12-21)", () => {

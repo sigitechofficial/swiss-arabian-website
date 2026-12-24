@@ -11,7 +11,7 @@ vi.mock("@/features/promotions", async (importOriginal) => ({
   GiftWithPurchase: () => null,
   MoneySummary: () => <dl data-money-summary />,
   PromoLinePrice: () => <p data-promo-line-price />,
-  PromotionProgressRail: () => null,
+  PromotionProgressRail: () => <div data-progress-rail />,
 }));
 vi.mock("@/features/loyalty/components/LoyaltyCheckoutReservation", () => ({ LoyaltyCheckoutReservation: () => null }));
 vi.mock("@/features/employeeBenefits/components/StaffDiscountSummary", () => ({ StaffDiscountSummary: () => null }));
@@ -24,7 +24,6 @@ vi.mock("@/features/promotions/utils/setBundlePresentation", async (importOrigin
   ...(await importOriginal<typeof import("@/features/promotions/utils/setBundlePresentation")>()),
   setBundleLinePill: () => ({ kind: "part", percentOff: 20 }),
 }));
-vi.mock("@/features/promotions/components/BagGoalsLoading", () => ({ BagGoalsLoading: () => null }));
 vi.mock("@/features/promotions/components/BundleLinePill", () => ({
   BundleLinePill: ({ pill }: { pill: unknown }) => (pill ? <p data-bundle-line-pill /> : null),
 }));
@@ -87,7 +86,7 @@ describe("CheckoutSummary (user, 2026-12-15)", () => {
 });
 
 // 2026-12-20 (local SA checkout at 375): the gift row asking for a gift to choose sat in the folded part.
-describe("a gift still to choose on phones", () => {
+describe("a gift still to choose", () => {
   it("is asked for in the part that stays open while the summary is folded", () => {
     const open = vi.fn();
     gifts.views = [{ kind: "choose", key: "g", open }];
@@ -100,10 +99,10 @@ describe("a gift still to choose on phones", () => {
     gifts.views = [];
   });
 
-  it("is not repeated there once the summary is open (the offer rail asks)", () => {
+  it("is asked for once with the summary open as well", () => {
     gifts.views = [{ kind: "choose", key: "g", open: vi.fn() }];
     renderSummary(true);
-    expect(document.querySelector("[data-summary-gift]")).toBeNull();
+    expect(document.querySelectorAll("[data-summary-gift]")).toHaveLength(1);
     gifts.views = [];
   });
 
@@ -111,4 +110,10 @@ describe("a gift still to choose on phones", () => {
     renderSummary(false);
     expect(document.querySelector("[data-summary-gift]")).toBeNull();
   });
+});
+
+// 2026-12-25 (owner): the bag's reward steps repeated at checkout what the lines and totals already say.
+it("leaves the offers' progress steps to the bag", () => {
+  renderSummary(true);
+  expect(document.querySelector("[data-progress-rail]")).toBeNull();
 });

@@ -51,4 +51,23 @@ describe("PdpBuyBox order", () => {
       expect(order[i - 1].compareDocumentPosition(order[i]) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     }
   });
+
+  it("draws no empty line under the name when the product has no bottle type or size", () => {
+    render(
+      <PdpBuyBox
+        product={{ id: "p1", sku: "S1", title: "Scent" } as unknown as CatalogProduct}
+        formatLabel=" "
+        description={null}
+        reviewSummary={null}
+        showReviewRating={false}
+        metafields={null}
+        daysLine={null}
+        thresholdLine={null}
+        zoneCode="URD1"
+        cartLine={undefined}
+        familyCode={null}
+      />,
+    );
+    expect(screen.getByRole("heading", { level: 1 }).nextElementSibling).not.toBeEmptyDOMElement();
+  });
 });

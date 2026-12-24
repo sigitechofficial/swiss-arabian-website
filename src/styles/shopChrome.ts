@@ -1,8 +1,12 @@
 /** Tailwind stand-ins for breadcrumbs, collection heads, and the catalog grid. */
 
-export const crumbs = "pt-[clamp(1.25rem,3vh,2rem)]";
+/**
+ * Space above the breadcrumb, the same on every page: 6px on phones, 10px on laptops to the
+ * eye (the text's own line adds 2px). What follows it keeps the same distance (Swiss Arabian: too much empty space).
+ */
+export const crumbs = "pt-1 min-[768px]:pt-2";
 
-export const cartCrumbs = "pt-[clamp(1.75rem,4.5vh,2.75rem)]";
+export const cartCrumbs = crumbs;
 
 const crumbItems =
   "m-0 flex list-none items-center gap-2 p-0 font-normal text-[var(--ink-2,#6b5f53)] [&_a]:text-inherit [&_a]:no-underline [&_a]:transition-colors [&_a]:duration-[var(--dur,0.4s)] [&_a]:ease-[var(--ease,ease)] [&_a:hover]:text-[var(--copper,#8c4435)] [&_li+li]:before:me-2 [&_li+li]:before:text-[var(--line,#d9ccb4)] [&_li+li]:before:content-['/'] [&_li[aria-current=page]]:text-[var(--ink,#241f1b)]";
@@ -26,15 +30,15 @@ export const collectionHead = "bg-[var(--cream,#faf6ee)] pb-[clamp(2rem,4vw,3rem
 export const collectionHeadFlush = "bg-[var(--cream,#faf6ee)] pb-0";
 
 export const collectionHero =
-  "mt-[clamp(1rem,2.5vh,1.75rem)] grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] overflow-hidden rounded-[4px] border border-[var(--line,#d9ccb4)] bg-white max-[860px]:grid-cols-1";
+  "mt-1 min-[768px]:mt-2 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] overflow-hidden rounded-[4px] border border-[var(--line,#d9ccb4)] bg-white max-[860px]:grid-cols-1";
 
 /** The title panel alone, full width: a banner with no photo beside it. */
 export const collectionHeroSolo =
-  "mt-[clamp(1rem,2.5vh,1.75rem)] grid grid-cols-1 overflow-hidden rounded-[4px] border border-[var(--line)] bg-white";
+  "mt-1 min-[768px]:mt-2 grid grid-cols-1 overflow-hidden rounded-[4px] border border-[var(--line)] bg-white";
 
 /** Store banner artwork (wide): full width, natural height, never cropped. */
 export const collectionBanner =
-  "mt-[clamp(1rem,2.5vh,1.75rem)] block overflow-hidden rounded-[4px] border border-[var(--line)] bg-white";
+  "mt-1 min-[768px]:mt-2 block overflow-hidden rounded-[4px] border border-[var(--line)] bg-white";
 
 export const collectionBannerImage = "block h-auto w-full";
 

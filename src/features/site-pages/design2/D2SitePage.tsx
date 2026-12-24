@@ -1,3 +1,4 @@
+import { readingHeadingSize } from "@/styles/headingSize";
 import type { ReactNode } from "react";
 import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 import type { Translator } from "@/lib/i18n/messages";
@@ -19,7 +20,7 @@ export function D2LeadCard({ config, primaryHref }: { config: CtaConfig; primary
       <div className="relative -mt-7 flex flex-col gap-5 d2-card px-5 py-6 md:-mt-14 md:flex-row md:items-center md:justify-between md:gap-10 md:p-8">
         <div className="flex max-w-150 flex-col gap-1.5">
           {config.eyebrow ? <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p> : null}
-          <h2 className="text-title-lg leading-8 font-normal">{config.heading}</h2>
+          <h2 className={`${readingHeadingSize} font-normal`}>{config.heading}</h2>
           {config.body ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{config.body}</p> : null}
         </div>
         <div className="flex shrink-0 flex-wrap gap-3">

@@ -20,14 +20,12 @@ import {
   GiftWithPurchase,
   MoneySummary,
   PromoLinePrice,
-  PromotionProgressRail,
   bundleLinesFirst,
   visibleGiftCards,
   type PromotionSnapshotV1,
 } from "@/features/promotions";
 import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
-import { BagGoalsLoading } from "@/features/promotions/components/BagGoalsLoading";
 import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
 import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -107,8 +105,8 @@ export function CheckoutSummary({
 }: CheckoutSummaryProps) {
   const t = useShopCopy();
   const hasOwn = useShopHasOwnText();
-  // A gift still to choose, asked for where the summary is folded on phones too (2026-12-20: the gift
-  // row sat inside the folded part, so a phone shopper could pay without ever seeing it).
+  // A gift still to choose, asked for outside the part that folds on phones (2026-12-20: inside it, a
+  // phone shopper could pay without ever seeing it).
   const giftToChoose = useGiftAwards(promoSnapshot ?? null, currency).views.find((view) => view.kind === "choose");
   const locale = useShopLocale();
   const cartPromotions = useCartStore((state) => state.promotions);
@@ -193,15 +191,10 @@ export function CheckoutSummary({
             </article>
           );
         })}
-        {/* A gift still to choose is asked for in the offer rail below, as in the bag (one prompt, one design). */}
+        {/* A gift still to choose is asked for in its own row below (one prompt, as in the bag). */}
         <GiftWithPurchase snapshot={promoSnapshot} currency={currency} selectable={false} chooser={false} />
       </div>
       </ScrollMoreList>
-      {subtotal != null && subtotal > 0 ? (
-        <BagGoalsLoading>
-          <PromotionProgressRail surface="checkout" />
-        </BagGoalsLoading>
-      ) : null}
       {leftOutCount > 0 ? (
         <p className={`${checkoutNote} ${checkoutSummaryNote}`}>
           {t("checkout.summary.leftOut", { count: leftOutCount })}
@@ -216,10 +209,12 @@ export function CheckoutSummary({
         )}
       />
       </div>
+      {/* The offers' progress steps stay in the bag (owner, 2026-12-25): here the line tags, the offer
+          rows and the total savings already say what was earned. Only a gift to choose is still asked for. */}
       {/* Open from the start (owner, 2026-12-11), and never folded with the summary on phones; with
           the totals folded, the last field drops its divider (nothing follows it). */}
-      {!open && giftToChoose ? (
-        <div className="hidden px-[22px] pt-4 pb-1 max-[860px]:block" data-gift-goal="" data-summary-gift="">
+      {giftToChoose ? (
+        <div className="mb-4" data-gift-goal="" data-summary-gift="">
           <GiftGoal names={[]} choose={giftToChoose.open} t={t} hasOwn={hasOwn} />
         </div>
       ) : null}

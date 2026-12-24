@@ -342,7 +342,7 @@ export const storyEyebrow =
   "m-0 mb-[1.1rem] inline-flex items-center justify-center gap-3 text-caption! font-semibold! tracking-[0.28em] text-[var(--copper-light)]! capitalize before:h-px before:w-[34px] before:bg-current before:opacity-75 before:content-['']";
 
 export const storyTitle =
-  "m-0 mb-[1.15rem] font-[family-name:var(--font-display)] text-[clamp(1.5rem,2.6vw,2rem)]! leading-[1.1] font-medium tracking-[0.005em] text-white! capitalize [text-shadow:0_1px_24px_rgba(0,0,0,0.28)] [&_em]:font-normal [&_em]:text-inherit [&_em]:italic";
+  "m-0 mb-[1.15rem] font-[family-name:var(--font-display)] text-[clamp(1.375rem,2.2vw,1.75rem)]! leading-[1.1] font-medium tracking-[0.005em] text-white! capitalize [text-shadow:0_1px_24px_rgba(0,0,0,0.28)] [&_em]:font-normal [&_em]:text-inherit [&_em]:italic";
 
 /** Phones: four lines, the rest is on the page the button opens. */
 export const storyTextTeaser = "max-[750px]:line-clamp-4";

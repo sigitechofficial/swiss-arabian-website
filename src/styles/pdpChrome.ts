@@ -1,4 +1,5 @@
 import { tileGround } from "./productCard";
+import { sectionHeadingSize } from "@/styles/headingSize";
 import { tapAreaOverlay } from "@/styles/tapArea";
 
 /** Tailwind stand-ins for the product detail page. */
@@ -6,7 +7,7 @@ import { tapAreaOverlay } from "@/styles/tapArea";
 const play = "group-data-[reveal=play]:";
 
 /** The design's stage behind the product (`--pdp-stage`); a brand without it keeps the page's own colour. */
-export const pdpHero = "group relative flex items-start bg-(image:--pdp-stage) pt-3 pb-[clamp(2rem,3.5vw,3rem)]";
+export const pdpHero = "group relative flex items-start bg-(image:--pdp-stage) pb-[clamp(2rem,3.5vw,3rem)]";
 
 export const pdpSplit =
   "grid w-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-[clamp(1.5rem,4vw,4rem)] max-[1023px]:grid-cols-1 max-[1023px]:gap-8";
@@ -93,6 +94,9 @@ const pdpNameSize =
 
 export const pdpName = `${pdpNameSize} font-[family-name:var(--font-display)]`;
 
+/** Phones: the names under "More scents from this family", 10px (owner, 2026-12-25). */
+export const scentTileName = "max-[767px]:text-micro";
+
 export const pdpFormat = "m-0 text-body text-[#6f6152]";
 
 export const pdpRating =
@@ -112,14 +116,6 @@ export const pdpPromise =
 
 export const pdpStatus = "m-0 min-h-5 text-label text-copper";
 
-/** Above the buy bar: what the picker means ("Quantity to add") and what the bag holds already
- * ("In your bag: 5 · View bag"), so the picker's 1 never reads as the bag's count (2.6, 2026-12-18). */
-export const pdpQtyHead =
-  "mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 text-label text-[var(--ink-2)]";
-
-export const pdpViewBag =
-  "cursor-pointer border-0 bg-transparent p-0 text-label text-copper underline underline-offset-[3px] hover:text-copper-deep";
-
 export const buySlot = "max-[767px]:block";
 
 /**
@@ -133,12 +129,14 @@ export const buySlot = "max-[767px]:block";
  * moves under the stepper at full width instead of running out of the screen.
  */
 export const pdpBuy =
-  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:gap-2 max-[767px]:border-t max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem] max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]";
+  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:gap-2 max-[767px]:border-t max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem] max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]";
 
-export const pdpBuyInline = "max-[767px]:-mx-[var(--chrome-edge,1rem)]";
+/** In the page it lies on the section's own colour, as on a desktop; the border keeps its height the same. */
+export const pdpBuyInline = "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:border-transparent";
 
+/** Over the page's content it needs its own ground and edge. */
 export const pdpBuyDocked =
-  "max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:m-0 max-[767px]:box-border max-[767px]:w-full";
+  "max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:m-0 max-[767px]:box-border max-[767px]:w-full";
 
 export const pdpQty =
   "inline-flex flex-none items-center rounded-full border border-[var(--line,#d9ccb4)] bg-white max-[767px]:flex-none";
@@ -155,15 +153,27 @@ export const pdpAdd =
 export const pdpWish =
   "inline-flex size-12 flex-none cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-white text-[#2a201a]! transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-[#2a201a] aria-pressed:border-[#d4576f]! aria-pressed:text-[#d4576f]! max-[767px]:size-11 [&_svg]:size-[22px] aria-pressed:[&_svg]:fill-current";
 
+/**
+ * The space above and below every product page section: 32px on phones, 48px on laptops. Two sections
+ * meet with both, so 64px each left a hole of 128px on a phone (Swiss Arabian: too much empty space).
+ */
+export const pdpSectionSpace = "py-[clamp(2rem,4vw,3rem)]";
+
 export const composition =
-  "bg-[var(--cream,#faf6ee)] py-16 text-[var(--ink,#241f1b)]";
+  `bg-[var(--cream,#faf6ee)] ${pdpSectionSpace} text-[var(--ink,#241f1b)]`;
 
 export const compositionEyebrow =
   "text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
 
+/**
+ * The product page's section headings on phones: a step above the shopping pages' 16px and firmer,
+ * because here they stand over closed rows, not over products (Swiss Arabian, 2026-12-25).
+ */
+const pdpHeadingSize = `${sectionHeadingSize} max-[767px]:text-title-sm! max-[767px]:font-medium!`;
+
 /** A section's one heading: no small label above it saying the same thing (Swiss Arabian, 2026-12-24). */
 export const compositionTitle =
-  "capitalize font-[family-name:var(--font-display)] text-[clamp(1.85rem,3vw,2.65rem)] leading-[1.05] font-normal tracking-[-0.02em]";
+  `capitalize font-[family-name:var(--font-display)] ${pdpHeadingSize} leading-[1.05] font-normal tracking-[-0.02em] max-[767px]:mb-4`;
 
 export const compositionIntro =
   "mt-6 max-w-measure-58 text-title-sm leading-[1.75] text-[var(--ink-2,#5b5148)]";
@@ -172,7 +182,7 @@ export const compTabs =
   "my-8 flex flex-wrap gap-x-[0.4rem] gap-y-[0.35rem] border-b border-[var(--line,#d9ccb4)] max-[767px]:hidden";
 
 export const compTab =
-  "mb-[-1px] cursor-pointer appearance-none rounded-t-[6px] border-0 border-b-[3px] border-transparent bg-transparent px-[0.95rem] pt-[0.7rem] pb-[0.75rem] text-caption! font-semibold! tracking-[var(--tracking-mid,0.08em)] text-[var(--ink-2,#5b5148)]! uppercase transition-[color,border-color,background-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:text-copper!";
+  "mb-[-1px] cursor-pointer appearance-none rounded-t-[6px] border-0 border-b-[3px] border-transparent bg-transparent px-[0.95rem] pt-[0.7rem] pb-[0.75rem] text-label! font-semibold! text-[var(--ink-2,#5b5148)]! transition-[color,border-color,background-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:text-copper!";
 
 export const compTabActive =
   "border-b-copper bg-[rgb(140_68_53/0.1)] font-bold! text-copper!";
@@ -186,7 +196,7 @@ export const compItem =
 export const compHeading = "m-0 hidden max-[767px]:block";
 
 export const compAccBtn =
-  "group flex min-h-12 w-full cursor-pointer appearance-none items-center justify-between gap-3 border-0 bg-transparent px-0 py-[0.85rem] text-start text-caption! font-semibold! tracking-[var(--tracking-mid,0.08em)] text-[var(--ink,#241f1b)]! uppercase focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#241f1b)]";
+  "group flex min-h-12 w-full cursor-pointer appearance-none items-center justify-between gap-3 border-0 bg-transparent px-0 py-[0.85rem] text-start text-label! font-medium! text-[var(--ink,#241f1b)]! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#241f1b)]";
 
 export const compMark =
   "w-[1em] flex-none text-body-lg leading-none font-normal text-[var(--ink,#241f1b)] before:content-['+'] group-aria-expanded:before:content-['-']";
@@ -246,7 +256,7 @@ export const pdpCode = "mt-8 text-caption text-[var(--ink-2,#5b5148)]";
 // Straight after another cream band (the composition) the reviews carry on in the same band: only
 // that band's bottom space separates them, not both bands' (128px of empty cream on every screen).
 export const reviews =
-  "scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)] bg-[var(--cream,#faf6ee)] py-16 text-[var(--ink,#241f1b)] [[data-band=cream]+&]:pt-0";
+  `scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)] bg-[var(--cream,#faf6ee)] ${pdpSectionSpace} text-[var(--ink,#241f1b)] [[data-band=cream]+&]:pt-0`;
 
 export const reviewsHead =
   "mb-8 flex flex-wrap items-baseline justify-between gap-6";
@@ -254,7 +264,7 @@ export const reviewsHead =
 export const reviewsCopy = "min-w-0 flex-[1_1_16rem]";
 
 export const reviewsTitle =
-  "capitalize font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em]";
+  `capitalize font-[family-name:var(--font-display)] ${pdpHeadingSize} leading-[1.1] font-normal tracking-[-0.02em]`;
 
 export const reviewsEmpty =
   "m-0 max-w-measure-42 text-body leading-[1.6] text-[var(--ink-2,#6b5f53)]";
@@ -305,7 +315,7 @@ export const reviewSubmit =
 
 export const reviewErr = "text-caption text-[#b42318]";
 
-export const related = "bg-[var(--cream-2,#f3ebda)] py-16";
+export const related = `bg-[var(--cream-2,#f3ebda)] ${pdpSectionSpace}`;
 
 /** A long title wraps and "See all" drops under it on phones, never past the screen (UAE-G944). */
 // Phones: title and "See all" on one row, the title smaller (QA-44).
@@ -313,7 +323,7 @@ export const relatedHead =
   "mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 max-[767px]:mb-4 max-[767px]:flex-nowrap max-[767px]:items-center max-[767px]:gap-x-3";
 
 export const relatedTitle =
-  "capitalize m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-[clamp(1.6rem,2.6vw,2.3rem)] leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)] max-[767px]:text-title-sm";
+  `capitalize m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] ${pdpHeadingSize} leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)]`;
 
 export const relatedEm = "text-inherit not-italic";
 
@@ -424,7 +434,7 @@ export const pdpShareBtn =
 export const pdpShareStatus = "text-caption text-copper";
 
 /* "What's in the set" (pre-packed set contents and value, UAE-G81). */
-export const setContents = "bg-white py-16 text-[var(--ink,#241f1b)]";
+export const setContents = `bg-white ${pdpSectionSpace} text-[var(--ink,#241f1b)]`;
 
 export const setList = "mt-8 grid list-none gap-3 p-0 sm:grid-cols-2";
 

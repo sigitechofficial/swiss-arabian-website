@@ -1,5 +1,6 @@
 "use client";
 
+import { readingHeadingSize } from "@/styles/headingSize";
 import { Plus, Search } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { FaqContent } from "@/features/faq/utils/faqSections";
@@ -133,7 +134,7 @@ export function D2FaqView({
             >
               <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1 border-t border-d2-espresso pt-4.5 d2-sticky-side">
                 {section.title ? (
-                  <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+                  <h2 className={`${readingHeadingSize} font-normal text-balance`}>
                     {readableTitle(section.title, locale)}
                   </h2>
                 ) : null}
@@ -191,7 +192,7 @@ export function D2FaqView({
         <div className="flex flex-wrap gap-x-18 gap-y-7">
           <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5">
             <p className="d2-eyebrow text-d2-copper">{t("faq.help.eyebrow")}</p>
-            <h2 className="text-display-sm leading-8 font-normal text-balance md:text-display md:leading-10.5">
+            <h2 className={`${readingHeadingSize} font-normal text-balance`}>
               {t("faq.help.title")}
             </h2>
           </div>

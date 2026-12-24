@@ -101,7 +101,8 @@ export function PdpBuyBox({
       <h1 className={pdpName} id="product-name">
         {titleWords(product.title)}
       </h1>
-      <p className={pdpFormat}>{formatLabel}</p>
+      {/* An empty line would still take its row and gap under the name. */}
+      {formatLabel.trim() ? <p className={pdpFormat}>{formatLabel}</p> : null}
       {showReviewRating && reviewSummary ? (
         <a className={pdpRating} href="#pdp-reviews">
           <span className={`${stars} text-caption tracking-[0.08em]`} aria-hidden="true">

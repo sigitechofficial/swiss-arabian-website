@@ -17,9 +17,9 @@ export const accountTabsList =
 export const accountTab =
   "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-[11px] text-caption whitespace-nowrap text-[var(--ink-2,#5b5148)] no-underline transition-colors duration-200 hover:bg-[rgb(140_68_53/0.08)] hover:text-[var(--ink,#241f1b)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--copper,#8c4435)] aria-[current=page]:bg-[var(--copper,#8c4435)] aria-[current=page]:px-3.5 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_12px_rgba(140,68,53,0.22)] [&_svg]:shrink-0 [&_svg]:text-[var(--copper,#8c4435)] aria-[current=page]:[&_svg]:text-white";
 
-export const accountCrumbs = "pt-[clamp(1.25rem,3vh,2rem)]";
+export { crumbs as accountCrumbs } from "./shopChrome";
 
-export const accountHead = "flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-4 pb-7";
+export const accountHead = "flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-1 pb-7 min-[768px]:pt-2";
 
 export const accountEyebrow =
   "m-0 mb-2.5 text-caption font-semibold tracking-[0.18em] text-[var(--copper,#8c4435)] uppercase";

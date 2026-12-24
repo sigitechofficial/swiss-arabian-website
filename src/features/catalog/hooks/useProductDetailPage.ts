@@ -161,17 +161,19 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
     retry: false,
   });
 
-  /** Up to 4 more products of `moreFromCollection` (not this one, not in the bag). */
+  /**
+   * Up to 4 more products of `moreFromCollection` (not this one). What the bag holds stays in the
+   * row: its card shows how many, with - and +. Leaving it out made the card vanish on Add and put
+   * another product, with its own Add to bag, under the shopper's finger (owner, 2026-12-25).
+   */
   const related = useMemo(() => {
     if (!product) return [];
-    const inCart = new Set(lines.map((line) => line.slug).filter(Boolean));
     return (moreFromFeed?.products ?? [])
       .filter((item) => item.id !== product.id && item.slug !== product.slug)
       .filter((item) => item.isSellable !== false)
-      .filter((item) => !inCart.has(item.slug))
       .map((item) => toCatalogProduct(item))
       .slice(0, 4);
-  }, [moreFromFeed, product, lines]);
+  }, [moreFromFeed, product]);
 
   /** Up to 4 picks of the "you may also like" merchandising rail (not already in `related`). */
   const youMayAlsoLike = useMemo(() => {

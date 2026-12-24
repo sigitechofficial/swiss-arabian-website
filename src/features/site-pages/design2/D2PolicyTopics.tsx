@@ -1,5 +1,6 @@
 "use client";
 
+import { readingHeadingSize } from "@/styles/headingSize";
 import { useId, useRef, useState } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
@@ -84,7 +85,7 @@ export function D2PolicyTopics({
             hidden={!all && position !== index}
             className="border-t border-d2-espresso pt-6 not-first:mt-12"
           >
-            <h2 className="text-display-sm leading-8 font-normal md:text-display md:leading-10.5">{topic.title}</h2>
+            <h2 className={`${readingHeadingSize} font-normal`}>{topic.title}</h2>
             <div className={`${bodyClassName} mt-5`} dangerouslySetInnerHTML={{ __html: topic.html }} />
           </article>
         ))}

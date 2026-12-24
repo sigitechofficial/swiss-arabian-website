@@ -183,7 +183,7 @@ export const drawerViewLink =
 /** The total inside the Checkout button. */
 export const drawerCheckoutAmount = "font-semibold";
 
-export const cartPageHead = "mt-3 mb-6 flex flex-wrap items-baseline gap-x-3 gap-y-1";
+export const cartPageHead = "mt-1 mb-6 min-[768px]:mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1";
 
 export const cartPageCount = "text-label text-[var(--ink-2,#5b5148)]";
 

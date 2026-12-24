@@ -7,8 +7,7 @@ import { visuallyHidden } from "@/styles/siteChrome";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
 import { StockAlertButton } from "./StockAlertButton";
-import { buySlot, pdpAdd, pdpBuy, pdpBuyDocked, pdpBuyInline, pdpQty, pdpQtyBtn, pdpQtyHead, pdpQtyValue, pdpStatus, pdpViewBag, pdpWish } from "@/styles/pdpChrome";
-import { useUiStore } from "@/stores/useUiStore";
+import { buySlot, pdpAdd, pdpBuy, pdpBuyDocked, pdpBuyInline, pdpQty, pdpQtyBtn, pdpQtyValue, pdpStatus, pdpWish } from "@/styles/pdpChrome";
 import type { CartLine } from "@/stores/useCartStore";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
@@ -61,7 +60,6 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
   const copy = useShopCopy();
   const [status, setStatus] = useState("");
   const qtyLabelId = useId();
-  const setCartOpen = useUiStore((s) => s.setCartOpen);
   const [buyDocked, setBuyDocked] = useState(false);
   const [buyBarHeight, setBuyBarHeight] = useState<number | null>(null);
   const buySlotRef = useRef<HTMLDivElement>(null);
@@ -145,24 +143,11 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
     <>
       {!needsAlert ? (
         // The picker is how many Add to bag adds: named for screen readers only (Swiss Arabian,
-        // 2026-12-24: no "Quantity to add" on the page). The bag's own count stays above it, with a
-        // way to the bag (2.6, 2026-12-18: "count is 1 on product page but 5 in cart").
-        <>
-          <span id={qtyLabelId} className={visuallyHidden}>
-            {copy("pdp.quantityToAdd")}
-          </span>
-          {purchase.inBag > 0 ? (
-            <div className={pdpQtyHead} data-in-bag>
-              <span>
-                {copy("pdp.inBagCount", { count: purchase.inBag })}
-                <span aria-hidden="true">{" · "}</span>
-                <button type="button" className={pdpViewBag} onClick={() => setCartOpen(true)}>
-                  {copy("pdp.viewBag")}
-                </button>
-              </span>
-            </div>
-          ) : null}
-        </>
+        // 2026-12-24: no "Quantity to add" on the page). What the bag already holds is on the bag's
+        // own icon, not repeated here (owner, 2026-12-25).
+        <span id={qtyLabelId} className={visuallyHidden}>
+          {copy("pdp.quantityToAdd")}
+        </span>
       ) : null}
       <div
         ref={buySlotRef}

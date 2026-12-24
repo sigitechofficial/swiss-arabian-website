@@ -263,7 +263,7 @@ export function PdpComposition({
                   {collectionName?.trim() ? (
                     <div className={specsRow}>
                       <dt>{t("pdp.composition.collection")}</dt>
-                      <dd>{collectionName.trim()}</dd>
+                      <dd className="capitalize">{collectionName.trim()}</dd>
                     </div>
                   ) : null}
                 </dl>

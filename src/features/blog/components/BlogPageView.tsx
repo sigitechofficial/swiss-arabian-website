@@ -62,7 +62,7 @@ export async function BlogPageView(props: BlogListPage) {
         ) : null}
 
         <header className="flex items-end justify-between gap-4 border-b border-sa-border pb-6">
-          <h2 className="font-sans text-title-lg font-light tracking-[0.02em] text-sa-primary sm:text-display-sm">
+          <h2 className="font-sans text-[clamp(1.375rem,2.2vw,1.75rem)] font-light tracking-[0.02em] text-sa-primary">
             {kind === "journal" ? t("blog.all.title") : heading.title}
           </h2>
           <p className="shrink-0 pb-1 text-caption font-semibold uppercase tracking-[0.14em] text-sa-muted">

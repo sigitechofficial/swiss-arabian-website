@@ -1,5 +1,6 @@
 "use client";
 
+import { sectionHeadingSize } from "@/styles/headingSize";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -35,7 +36,6 @@ import {
 } from "@/features/catalog/catalogChrome";
 import { CatalogSortMenu } from "@/features/catalog/components/catalog/CatalogSortMenu";
 import { crumbs, crumbsList, searchProductGrid } from "@/styles/shopChrome";
-import { productsBand } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import { useAdSearch } from "@/lib/analytics/useAdEvents";
 
@@ -99,6 +99,7 @@ export function SearchPageView({
   // The page's number format with Latin digits, like prices across the site.
   const numbers = new Intl.NumberFormat(intlLocale(locale), { numberingSystem: "latn" });
   const countLabel = t("catalog.productCount", { count: total });
+  const noMatch = hasQuery && !tooShortQuery && !isError && !isLoading && !products.length;
 
   return (
     <div className="bg-[var(--cream,#faf6ee)] pb-[clamp(3rem,6vw,5rem)]">
@@ -121,11 +122,12 @@ export function SearchPageView({
           </ol>
         </nav>
 
-        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3 border-b border-[var(--line,#e4d8c6)] py-4 pb-5">
+        <header className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-1 pb-4 min-[768px]:pt-2 ${products.length ? "border-b border-[var(--line,#e4d8c6)]" : ""}`}>
           <div>
-            <p className="mb-1.5 text-caption font-semibold tracking-[0.14em] text-[var(--copper,#8c4435)] uppercase">{t("nav.search")}</p>
             <h1 className="m-0 font-[family-name:var(--font-display,inherit)] text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.2] font-medium text-[var(--ink,#241f1b)]" id="search-heading">
-              {hasQuery ? (
+              {noMatch ? (
+                t("search.empty.nothing", { query: trimmed })
+              ) : hasQuery ? (
                 <TextWithLinks
                   text={t("search.resultsFor", linkSlots(["query"]))}
                   links={{ query: <em className="font-normal text-[var(--copper,#8c4435)] italic">“{trimmed}”</em> }}
@@ -142,13 +144,13 @@ export function SearchPageView({
                   : hasQuery && !isLoading
                     ? products.length
                       ? countLabel
-                      : t("search.noMatches")
+                      : t("search.empty.tryShorter")
                     : hasQuery && isLoading
                       ? t("search.searching")
                       : t("search.hint")}
             </p>
           </div>
-          {hasQuery ? (
+          {hasQuery && !noMatch ? (
             <LocaleLink className="text-caption font-semibold tracking-[0.1em] text-[var(--copper,#8c4435)] uppercase underline! underline-offset-[3px]" href="/search">
               {t("search.clear")}
             </LocaleLink>
@@ -156,8 +158,8 @@ export function SearchPageView({
         </header>
 
         {hasQuery && !tooShortQuery && (products.length || isFetching) ? (
-          <div className={`${toolbar} py-4 pb-[1.15rem]`}>
-            <p className={catalogCount} aria-live="polite">
+          <div className={`${toolbar} py-3`}>
+            <p className={`${catalogCount} me-auto text-start!`} aria-live="polite">
               {isLoading
                 ? t("search.searchingCatalog")
                 : t("search.showing", { shown: numbers.format(products.length), total: numbers.format(total) })}
@@ -188,7 +190,6 @@ export function SearchPageView({
           </p>
         ) : cards.length ? (
           <section
-            className={productsBand}
             aria-labelledby="search-heading"
             onClickCapture={(event) => {
               const search = searchRef.current;
@@ -217,10 +218,7 @@ export function SearchPageView({
             />
           </section>
         ) : (
-          <SearchDiscover
-            query={tooShortQuery || !hasQuery ? "" : trimmed}
-            newest={newest}
-          />
+          <SearchDiscover newest={newest} />
         )}
       </div>
     </div>
@@ -228,10 +226,8 @@ export function SearchPageView({
 }
 
 function SearchDiscover({
-  query,
   newest,
 }: {
-  query: string;
   newest: ReturnType<typeof useNewLaunchesPreview>;
 }) {
   const t = useShopCopy();
@@ -239,38 +235,30 @@ function SearchDiscover({
   const cardOffer = useCardOffers(newestCards.map((product) => product.id));
   return (
     <div>
-      <div className="mx-auto flex max-w-[460px] flex-col items-center px-4 pt-8 pb-6 text-center">
-        <p className={emptyEyebrow}>{query ? t("search.empty.noMatches") : t("search.empty.start")}</p>
-        <h2 className={emptyTitle}>
-          {query ? t("search.empty.nothing", { query }) : t("search.empty.title")}
-        </h2>
-        <p className={emptyText}>
-          {query
-            ? t("search.empty.tryShorter")
-            : t("search.empty.typeHint")}
-        </p>
-        <ul className="mt-5 flex list-none flex-wrap justify-center gap-2 p-0" role="list">
-          {SEARCH_IDLE_SHORTCUTS.map((item) => (
-            <li key={item.href}>
-              <LocaleLink className="inline-flex min-h-9 items-center rounded-full border border-[var(--line,#d9ccb4)] bg-white px-[0.95rem] text-caption font-medium tracking-[0.04em] text-[var(--ink,#241f1b)] no-underline hover:border-[var(--copper,#8c4435)] hover:text-[var(--copper,#8c4435)]" href={item.href}>{t(item.label)}</LocaleLink>
-            </li>
-          ))}
-        </ul>
-        <LocaleLink className={`${emptyCta} mt-5`} href="/products">
-          {t("search.browseAll")}
-        </LocaleLink>
-      </div>
+      {/* The page's title and its line already say what happened: here only the ways on. */}
+      <ul className="m-0 flex list-none flex-wrap gap-2 p-0 pb-4" role="list">
+        {SEARCH_IDLE_SHORTCUTS.map((item) => (
+          <li key={item.href}>
+            <LocaleLink className="inline-flex min-h-10 items-center rounded-full border px-4 text-caption font-medium no-underline border-[var(--line,#d9ccb4)] bg-white text-[var(--ink,#241f1b)] hover:border-[var(--copper,#8c4435)] hover:text-[var(--copper,#8c4435)]" href={item.href}>{t(item.label)}</LocaleLink>
+          </li>
+        ))}
+        <li>
+          <LocaleLink className="inline-flex min-h-10 items-center rounded-full border px-4 text-caption font-medium no-underline border-copper bg-copper text-white! transition-colors hover:bg-copper-deep" href="/products">
+            {t("search.browseAll")}
+          </LocaleLink>
+        </li>
+      </ul>
 
       {newest.length ? (
-        <section className="pt-2 pb-[clamp(1rem,2.5vw,1.5rem)]" aria-labelledby="search-new-in">
-          <div className="mb-4 flex items-baseline justify-between gap-4">
-            <h2 className="m-0 text-caption font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase" id="search-new-in">
+        <section className="pt-4 pb-[clamp(1rem,2.5vw,1.5rem)]" aria-labelledby="search-new-in">
+          <div className="mb-4 flex items-baseline justify-between gap-4 min-[768px]:mb-6">
+            <h2 className={`m-0 font-[family-name:var(--font-display)] ${sectionHeadingSize} leading-[1.1] font-medium text-[var(--ink,#241f1b)] capitalize`} id="search-new-in">
               {t("search.newIn")}
             </h2>
             <LocaleLink className="text-caption font-semibold tracking-[0.1em] text-[var(--copper,#8c4435)] uppercase underline! underline-offset-[3px]" href="/collections/new-launches">{t("search.seeAll")}</LocaleLink>
           </div>
           <WishlistStatusScope>
-            <ul className={searchProductGrid} role="list">
+            <ul className={`${searchProductGrid} pt-0!`} role="list">
               {newestCards.map((product) => (
                 <CatalogProductCard
                   key={product.id}
