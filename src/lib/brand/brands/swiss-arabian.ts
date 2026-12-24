@@ -76,6 +76,7 @@ export const swissArabian = defineBrand({
     },
   },
   catalog: { newInCollection: "new-launches" },
+  money: { trimWholeAmounts: false },
   features: {
     storeLocator: true,
     blog: true,

@@ -213,9 +213,9 @@ export function Toaster() {
   // The brand's colours: its ink for news and success, its danger and warning colours (UAE-G899:
   // a fixed green that was not the brand's).
   const toneClass = {
-    success: "bg-brand-ink",
+    success: "bg-brand-strong",
     error: "bg-[var(--sa-action-danger,var(--brand-ink))]",
-    info: "bg-brand-ink",
+    info: "bg-brand-strong",
     warning: "bg-[var(--sa-action-warning,var(--brand-ink))]",
   }[state.tone];
 

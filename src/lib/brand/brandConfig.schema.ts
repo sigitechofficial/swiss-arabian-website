@@ -111,6 +111,14 @@ export const brandConfigSchema = z.object({
     /** The "New in" collection: the search's idle "New in" row and its "See all" link. */
     newInCollection: z.string().regex(/^[a-z0-9-]+$/, "a collection slug"),
   }),
+  /**
+   * How the brand writes prices in the platform's shared widgets (chat, offers, toasts), which use
+   * `@/lib/format/money` without their own options. `trimWholeAmounts`: "⃃63", not "⃃63.00"
+   * (Sapil, owner 2026-12-24: the chat's prices like the rest of Sapil); a fraction keeps its decimals.
+   */
+  money: z.object({
+    trimWholeAmounts: z.boolean(),
+  }),
   /** Settings that must be set when NEXT_PUBLIC_APP_ENV=production. */
 });
 

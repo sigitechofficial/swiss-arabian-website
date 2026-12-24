@@ -91,10 +91,11 @@ describe("pdpMetafields", () => {
     expect(notesSectionTitle({ ingredient_heading: "Accords" }, "Notes")).toBe("Accords");
   });
 
-  it("shows the page's own word for an English-only notes heading on an Arabic page", () => {
+  it("always shows the page's own notes title on an Arabic page, whatever the product imported", () => {
     const ar = "المكونات العطرية";
     expect(notesSectionTitle({ ingredient_heading: "Notes" }, ar, "ar")).toBe(ar);
-    expect(notesSectionTitle({ ingredient_heading: "مكونات العطر" }, ar, "ar")).toBe("مكونات العطر");
+    expect(notesSectionTitle({ ingredient_heading: "ملحوظات" }, ar, "ar")).toBe(ar);
+    expect(notesSectionTitle({}, ar, "ar")).toBe(ar);
     // A Latin-script language cannot be told apart: the product's heading stands.
     expect(notesSectionTitle({ ingredient_heading: "Notes" }, "Notes olfactives", "fr")).toBe("Notes");
     expect(notesSectionTitle({ ingredient_heading: "Accords" }, "Notes", "en")).toBe("Accords");

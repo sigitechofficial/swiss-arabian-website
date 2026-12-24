@@ -126,27 +126,22 @@ export function buyBoxNoteChips(
 }
 
 /**
- * The product's own heading for its notes, else `fallback` (the page's word for "Notes"). On a page
- * whose language has its own script (Arabic), a heading with none of that script is the English
- * value shown for want of a translation (an imported "Notes"): the page's own word reads instead.
+ * The notes tab's title. On a page whose language writes in its own script (Arabic), always the
+ * page's own word ("المكونات العطرية"): an imported heading is Shopify's wording ("Notes",
+ * "ملحوظات"), and the shop speaks with one voice there (decided 24 Dec). On a Latin-script page,
+ * the product's own heading ("Accords"), else the page's word.
  */
 export function notesSectionTitle(
   metafields: StorefrontPdpMetafields | null | undefined,
   fallback: string,
   locale?: string | null,
 ): string {
-  const heading = text(metafields?.ingredient_heading);
-  if (!heading) return fallback;
-  return writtenForLocale(heading, locale) ? heading : fallback;
+  if (writesInOwnScript(locale)) return fallback;
+  return text(metafields?.ingredient_heading) ?? fallback;
 }
 
-/** False when the locale writes in a script other than Latin and `value` has no letter of it. */
-function writtenForLocale(value: string, locale: string | null | undefined): boolean {
+/** True when the locale writes in a script other than Latin (Arabic, Urdu…). */
+function writesInOwnScript(locale: string | null | undefined): boolean {
   const script = localeScript(locale);
-  if (!script || script === "Latn") return true;
-  try {
-    return new RegExp(`\\p{Script=${script}}`, "u").test(value);
-  } catch {
-    return true;
-  }
+  return Boolean(script) && script !== "Latn";
 }

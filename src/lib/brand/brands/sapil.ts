@@ -42,6 +42,8 @@ export const sapil = defineBrand({
   },
   // TODO(brand): which sections Sapil launches with. The Journal is built from the v9 blog design.
   catalog: { newInCollection: "new-arrivals" },
+  // "⃃63", never "⃃63.00", in the shared widgets too (the chat, offers), as on Sapil's own pages.
+  money: { trimWholeAmounts: true },
   features: {
     storeLocator: false,
     blog: true,

@@ -139,6 +139,10 @@
 
 /* 2 · Tailwind theme (inline: utilities read the scoped vars) */
 @theme inline {
+  /* `bg-copper`, `text-copper` … in shared widgets (the chat's product cards): Sapil's blue, not
+     Swiss Arabian's copper (owner 2026-12-24). The --copper var itself: root-tokens.css. */
+  --color-copper: var(--brand-accent);
+  --color-copper-deep: #00477c;
   --spacing: 0.25rem;
 
   --color-sapil-paper: var(--sapil-paper);

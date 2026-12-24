@@ -23,9 +23,11 @@ const MOBILE_SHEET_BREAKPOINT = "(max-width: 1023px)";
  * Phones: the photo's own shape (535 × 690, so 129vw tall) up to 68% of the screen. The height is
  * set, not an aspect ratio with a max height: that shrank the banner's width with it, leaving half
  * the row empty (Azure dev, 2026-12-24); the photo covers the full width and crops instead.
+ * Until the photo arrives (it loads when the shopper nears it), the brand's dark ink (close to the photo) stands
+ * behind the white words and the glass card: the old beige left them unreadable for a second or two.
  */
 const bundleSection =
-  "group/campaign relative grid min-h-[clamp(440px,46vw,620px)] place-items-center overflow-hidden max-[1023px]:block max-[1023px]:min-h-0 max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:pointer-events-none max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:invisible max-[767px]:h-[min(129vw,68vh,620px)] max-[767px]:w-full min-[768px]:max-[1023px]:aspect-[16/10] min-[1024px]:place-items-end min-[1024px]:bg-[#e6c9a8]";
+  "group/campaign relative grid min-h-[clamp(440px,46vw,620px)] place-items-center overflow-hidden max-[1023px]:block max-[1023px]:min-h-0 max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:pointer-events-none max-[1023px]:data-[open=true]:[&_[data-campaign-actions]]:invisible max-[767px]:h-[min(129vw,68vh,620px)] max-[767px]:w-full min-[768px]:max-[1023px]:aspect-[16/10] bg-ink min-[1024px]:place-items-end";
 
 const bundlePicture = "absolute inset-0 m-0 block size-full";
 

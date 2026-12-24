@@ -5,7 +5,9 @@
  * header and buttons were white on white). Imported by Sapil's BrandHead, so only a Sapil build
  * carries it; Sapil's scoped tokens in theme.css are unchanged.
  * --brand-accent is the Sapil logo blue (theme.css --sapil-accent; a test keeps them equal).
- * --brand-spark is the chat launcher's spark icon on its dark pill (UAE-G377).
+ * --brand-spark is the chat launcher's spark icon, white on its pill; --brand-strong is the shared
+ *   widgets' strong fill (the launcher, the shopper's bubble, Send, filled buttons), the logo blue
+ *   (owner 2026-12-24: the chat in Sapil's blue and white, not Swiss Arabian's black).
  * --brand-ink is Sapil ink (theme.css --sapil-ink; a test keeps them equal; UAE-G478).
  * --brand-surface is Sapil paper (theme.css --sapil-paper; a test keeps them equal).
  * On-site campaigns in the brand's style (QA-88, QA-94) also read: --brand-on-accent (white on the
@@ -17,7 +19,8 @@
   --brand-accent: #005696;
   --brand-ink: #1e1b18;
   --brand-surface: #f7f3ee;
-  --brand-spark: #e8c48f;
+  --brand-spark: #ffffff;
+  --brand-strong: #005696;
   --brand-on-accent: #ffffff;
   --brand-line: #d6cdc0;
   --brand-muted: #6f665b;
@@ -27,4 +30,13 @@
   /* Overlays (ContentModal, sheets): the backdrop and the panel shadow (owner 2026-12-12). */
   --brand-overlay-scrim: rgba(30, 27, 24, 0.4);
   --brand-shadow-overlay: 0 24px 64px rgba(30, 27, 24, 0.18);
+}
+
+/* Shared widgets still drawn in Swiss Arabian's palette (the chat's product cards: Add button, "% off"
+   badge; focus rings) read its copper: on Sapil that is the logo blue (owner 2026-12-24). html:root,
+   one step stronger than :root, so it wins over Swiss Arabian's palette whichever loads last. */
+html:root {
+  --copper: #005696;
+  --copper-deep: #00477c;
+  --copper-soft: #005696;
 }

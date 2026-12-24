@@ -76,7 +76,7 @@ export function ComparisonTable({
       values: [a.offerBadge ?? null, b.offerBadge ?? null],
       render: (p) =>
         p.offerBadge ? (
-          <span className="inline-flex rounded-full bg-brand-ink/90 px-2 py-0.5 text-xs font-semibold text-white">
+          <span className="inline-flex rounded-full bg-brand-strong/90 px-2 py-0.5 text-xs font-semibold text-white">
             {p.offerBadge}
           </span>
         ) : null,

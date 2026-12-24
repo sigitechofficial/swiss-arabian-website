@@ -156,6 +156,19 @@ describe("brand tokens for on-site campaigns", () => {
     expect(value(css, "--brand-muted")).toBe(value(theme, "--sapil-muted"));
   });
 
+  // Owner 2026-12-24: Sapil's chat in its blue and white, not Swiss Arabian's black pill and copper cards.
+  it("Sapil's chat fills (launcher, bubble, Send, buttons) and the copper its cards read are its logo blue; Swiss Arabian keeps its own", () => {
+    const css = read("brands/sapil/root-tokens.css");
+    const value = (token: string) => css.match(new RegExp(`${token}:\\s*([^;]+);`))?.[1]?.trim();
+    expect(value("--brand-strong")).toBe(rootAccent("sapil"));
+    expect(value("--brand-spark")).toBe("#ffffff");
+    expect(css).toMatch(/html:root\s*\{[^}]*--copper:\s*#005696;/);
+    expect(read("brands/sapil/theme.css")).toMatch(/--color-copper:\s*var\(--brand-accent\);/);
+    // Swiss Arabian sets no strong fill: its launcher, bubbles and filled buttons stay its ink.
+    expect(read("brands/swiss-arabian/root-tokens.css")).not.toContain("--brand-strong");
+    expect(read("app/globals.css")).toContain("--color-brand-strong: var(--brand-strong, var(--brand-ink));");
+  });
+
   it("each brand names its heading typeface", () => {
     expect(read("brands/swiss-arabian/root-tokens.css")).toContain("--brand-font-heading:");
     expect(read("brands/sapil/BrandHead.tsx")).toContain("--brand-font-heading:${SAPIL_DISPLAY}");
