@@ -62,9 +62,13 @@ export function PdpGallery({
     <div
       data-sapil="gallery"
       // The size Swiss Arabian's product image has (owner 2026-12-24: "too big"): a square no
-      // larger than min(62svh, 500px), centred, thumbnails under it at its width (pdpChrome
-      // --bottle-h). Phones: full width, square, as Swiss Arabian's.
-      className="sticky top-[96px] mx-auto flex w-full max-w-[min(62svh,500px)] flex-col gap-[14px] max-900:static max-749:max-w-none"
+      // larger than min(62svh, 500px), with the thumbnails in a column on its start side, as on
+      // Swiss Arabian (pdpChrome thumbsCol: 56px wide, 12px gap), the pair centred. Phones: the
+      // picture full width and square, swiped, with dots.
+      className={cx(
+        "sticky top-[96px] mx-auto flex w-full flex-row items-start gap-[12px] max-900:static max-749:max-w-none max-749:flex-col max-749:items-stretch",
+        images.length > 1 ? "max-w-[calc(min(62svh,500px)+68px)]" : "max-w-[min(62svh,500px)]",
+      )}
       aria-label={t("product.gallery")}
       role="group"
     >
@@ -122,7 +126,7 @@ export function PdpGallery({
       </div>
       <div
         style={tintStyle("--sapil-tile", tile)}
-        className="relative aspect-square rounded-[32px] bg-sapil-tile overflow-hidden grid place-items-center max-900:rounded-[24px] max-749:hidden"
+        className="relative min-w-0 flex-1 aspect-square rounded-[32px] bg-sapil-tile overflow-hidden grid place-items-center max-900:rounded-[24px] max-749:hidden"
       >
         {main ? (
           <MediaImage
@@ -139,7 +143,9 @@ export function PdpGallery({
         ) : null}
       </div>
       {images.length > 1 ? (
-        <div className="flex gap-[10px] flex-wrap max-749:hidden">
+        // A column as tall as the image (contain:size keeps its own length from stretching the row),
+        // scrolling when there are more pictures than fit, before the image (start side).
+        <div className="order-first flex w-[56px] flex-none flex-col gap-[8px] self-stretch overflow-y-auto [contain:size] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-749:hidden">
           {images.map((src, i) => (
             <button
               key={src}
@@ -148,9 +154,9 @@ export function PdpGallery({
               aria-label={t("product.imageN", { n: i + 1 })}
               onClick={() => setIndex(i)}
               style={tintStyle("--sapil-tile", tile)}
-              className="relative w-[84px] h-[84px] rounded-[16px] bg-sapil-tile overflow-hidden opacity-[.65] [transition:opacity_.2s,box-shadow_.2s] hover:opacity-100 hover:shadow-[0_0_0_2px_var(--sapil-ink)] aria-pressed:opacity-100 aria-pressed:shadow-[0_0_0_2px_var(--sapil-ink)] max-900:w-[64px] max-900:h-[64px] max-900:rounded-[12px]"
+              className="relative m-[2px] w-[52px] h-[52px] flex-none rounded-[12px] bg-sapil-tile overflow-hidden opacity-[.65] [transition:opacity_.2s,box-shadow_.2s] hover:opacity-100 hover:shadow-[0_0_0_2px_var(--sapil-accent)] aria-pressed:opacity-100 aria-pressed:shadow-[0_0_0_2px_var(--sapil-accent)]"
             >
-              <MediaImage src={src} alt={t("product.imageAlt", { name })} fill sizes="84px" className="object-cover" onError={() => onImageError(src)} />
+              <MediaImage src={src} alt={t("product.imageAlt", { name })} fill sizes="52px" className="object-cover" onError={() => onImageError(src)} />
             </button>
           ))}
         </div>
