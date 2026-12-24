@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { MERCH_RAIL_SLUGS } from "@/features/merchandising";
 import { ProductCompanions } from "@/features/promotions/components/ProductCompanions";
@@ -46,6 +47,7 @@ export function ProductDetailPageView({
   share?: { url: string; image?: string | null } | null;
 }) {
   const copy = useShopCopy();
+  const locale = useShopLocale();
   const page = useProductDetailPage({ product: serverDetail, serverZoneCode, slug: routeSlug });
   const {
     detail: apiProduct,
@@ -142,7 +144,7 @@ export function ProductDetailPageView({
   const formatLabel =
     metafields?.size?.trim() ||
     (product.concentration ? concentrationLabel(copy, product.concentration) : "");
-  const notesHeading = notesSectionTitle(metafields, copy("pdp.composition.tab.notes"));
+  const notesHeading = notesSectionTitle(metafields, copy("pdp.composition.tab.notes"), locale);
   const notesRows = livePyramid;
   // A pre-packed set: what the variant on the page contains here (UAE-G81).
   const set = setForVariant(apiProduct?.sets, product.variantId);
