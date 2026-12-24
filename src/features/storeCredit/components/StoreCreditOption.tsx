@@ -8,7 +8,7 @@ export function StoreCreditOption(props: StoreCreditOptionProps) {
   const option = useStoreCreditOption(props);
   if (!option) return null;
   return (
-    <div className="rounded-xl border border-[var(--line,#d9ccb4)] bg-white px-4 py-3.5" data-store-credit="">
+    <div className="rounded-xl border border-[var(--line)] bg-white px-4 py-3.5" data-store-credit="">
       <label className="flex cursor-pointer items-start gap-3 has-disabled:cursor-default">
         <input
           type="checkbox"
