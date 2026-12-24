@@ -11621,7 +11621,7 @@
             "type": "string"
           },
           "planAmount": {
-            "description": "The plan price of the box, before a discount.",
+            "description": "The plan’s price of the box, before a discount.",
             "example": "199.00",
             "type": "string"
           },

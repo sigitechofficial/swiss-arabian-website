@@ -9292,7 +9292,7 @@ export interface components {
             /** @example 199.00 */
             discountAmount: string;
             /**
-             * @description The plan price of the box, before a discount.
+             * @description The plan’s price of the box, before a discount.
              * @example 199.00
              */
             planAmount: string;
