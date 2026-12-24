@@ -66,8 +66,8 @@ const BUY_ROW_GAP = 12;
 
 /**
  * True while the folded button would sit on the buy box's Add to bag row
- * (`data-sapil="buy-row"`). On a desktop the row is in the right-hand column,
- * the same corner as the button. Measured on scroll and resize, once per
+ * (`data-sapil="buy-row"`). On a desktop the row is in the end column, the
+ * same corner as the button. Measured on scroll and resize, once per
  * frame; any width where they don't meet keeps the button.
  */
 function useCoversBuyRow(buttonRef: RefObject<HTMLButtonElement | null>): boolean {
