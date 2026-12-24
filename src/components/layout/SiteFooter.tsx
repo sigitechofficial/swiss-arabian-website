@@ -4,6 +4,7 @@ import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup } from "@/features/newslet
 import { NewsletterResult } from "@/features/newsletter/components/NewsletterResult";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
+import { CardDesignsLink } from "@/features/landing-pages/card-designs/CardDesignsLink";
 import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -253,6 +254,7 @@ export function SiteFooter() {
               brand: localized(getBrand().name, locale),
             })}
             <CookieSettingsLink className="ms-2 before:me-2 before:content-['·'] before:no-underline before:inline-block" />
+            <CardDesignsLink className="ms-2 before:me-2 before:content-['·'] before:no-underline before:inline-block" />
           </p>
           {/* What this market's checkout accepts, from its own payment setup (owner, 2026-12-17: the
               same five showed in every country). Nothing known: no row. */}
