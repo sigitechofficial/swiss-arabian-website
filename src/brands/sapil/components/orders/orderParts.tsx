@@ -42,6 +42,7 @@ type OrderTotals = {
   total: string;
   giftCardApplied?: string | null;
   loyaltyApplied?: string | null;
+  storeCreditApplied?: string | null;
   exchangeCreditApplied?: string | null;
   amountPayable?: string | null;
   /** The market's payable rounding (≤ 0): the total was paid rounded down. */
@@ -66,6 +67,7 @@ function orderRows(totals: OrderTotals, taxDisplay: OrderTaxDisplay | null | und
     total,
     loyalty: Number(totals.loyaltyApplied ?? 0) > 0 ? { amount: Number(totals.loyaltyApplied) } : null,
     giftCards: Number(totals.giftCardApplied ?? 0) > 0 ? [{ key: "gc", amount: Number(totals.giftCardApplied) }] : [],
+    storeCredit: Number(totals.storeCreditApplied ?? 0),
     exchangeCredit: Number(totals.exchangeCreditApplied ?? 0),
     payableRounding: totals.payableRounding != null ? Number(totals.payableRounding) : null,
     amountPayable: totals.amountPayable != null ? Number(totals.amountPayable) : null,

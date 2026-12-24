@@ -345,6 +345,7 @@
   "odPaymentCard": "الدفع",
   "odPaid": "تم دفع {amount}",
   "odPaidGiftCard": "المدفوع ببطاقة الهدية",
+  "odPaidStoreCredit": "المدفوع برصيد المتجر",
   "odExchangeCredit": "رصيد الاستبدال",
   "odPaidPoints": "المدفوع بنقاط المكافآت",
   "odRounding": "التقريب",

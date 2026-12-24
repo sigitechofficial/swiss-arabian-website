@@ -167,6 +167,15 @@ function RefundEntry({
         ) : null}
         <AccountStatusPill label={label} tone={tone} />
       </div>
+      {refund.items.length > 0 ? (
+        <ul className="m-0 grid list-none gap-1 p-0">
+          {refund.items.map((item, index) => (
+            <li key={index} className="min-w-0 break-words">
+              <bdi>{item.quantity} ×</bdi> <bdi>{item.name}</bdi>
+            </li>
+          ))}
+        </ul>
+      ) : null}
       {refund.parts.length > 0 ? (
         <div>
           <p className={`${orderFactLabel} m-0`}>{t("orders.refund.goesTo")}</p>

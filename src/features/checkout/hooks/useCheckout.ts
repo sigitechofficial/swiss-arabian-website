@@ -16,6 +16,7 @@ import { loyaltyRedemptionSignature } from "@/features/loyalty/types/loyalty";
 import {
   appliedCoupon,
   giftCardSignature,
+  storeCreditAppliedFrom,
   giftSelectionSignature,
   shippingDiscountAmount,
 } from "@/features/promotions/types/promotions";
@@ -140,6 +141,7 @@ import { useMetaInitiateCheckout } from "@/lib/analytics/useMetaEvents";
 const ORDER_CHANGED_CODES: ReadonlySet<string> = new Set([
   "PRICING_CHANGED",
   "REDEMPTION_EXPIRED",
+  "STORE_CREDIT_CHANGED",
   "CHECKOUT_CART_UNAVAILABLE",
 ]);
 
@@ -184,6 +186,7 @@ function commerceSignature(lines: CartLine[]): string {
     merchandiseDiscount: state.totals?.discount ?? 0,
     shippingDiscount: shippingDiscountAmount(state.promotions),
     giftCards: giftCardSignature(state.promotions),
+    storeCredit: storeCreditAppliedFrom(state.promotions),
     loyalty: loyaltyRedemptionSignature(state.loyaltyRedemption),
     gifts: giftSelectionSignature(state.promotions),
   });
@@ -420,6 +423,7 @@ export function useCheckout({
     shippingDiscountAmount(s.promotions),
   );
   const giftCardsSig = useCartStore((s) => giftCardSignature(s.promotions));
+  const storeCreditUsed = useCartStore((s) => storeCreditAppliedFrom(s.promotions));
   // A gift chosen on checkout rebuilds the session too, so its line shows without a reload.
   const giftsSig = useCartStore((s) => giftSelectionSignature(s.promotions));
   const loyaltySig = useCartStore((s) =>
@@ -635,6 +639,7 @@ export function useCheckout({
       merchandiseDiscount: discountTotal,
       shippingDiscount,
       giftCards: giftCardsSig,
+      storeCredit: storeCreditUsed,
       loyalty: loyaltySig,
       gifts: giftsSig,
     });
@@ -665,6 +670,7 @@ export function useCheckout({
     discountTotal,
     shippingDiscount,
     giftCardsSig,
+    storeCreditUsed,
     loyaltySig,
     giftsSig,
     session,

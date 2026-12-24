@@ -3,7 +3,7 @@ import type {
   CheckoutItemSummary,
   CheckoutSessionResponse,
 } from "../types/checkout";
-import { visibleGiftCards, type PromotionApplied } from "@/features/promotions/types/promotions";
+import { storeCreditAppliedFrom, visibleGiftCards, type PromotionApplied } from "@/features/promotions/types/promotions";
 
 /**
  * What changed between the checkout the shopper saw and the one the server
@@ -27,8 +27,10 @@ export type OrderChanges = {
   offersAdded: string[];
   /** Gift cards no longer on the order (cancelled, paused, expired): their masked codes (BUG-019). */
   giftCardsRemoved: string[];
+  /** What store credit pays, when it changed (spent in another tab, taken back, expired); else null. */
+  storeCredit: { from: number; to: number } | null;
   total: { from: number; to: number };
-  /** Amount left to pay after gift cards and points; null when not shown. */
+  /** Amount left to pay after gift cards, points and store credit; null when not shown. */
   amountPayable: { from: number; to: number } | null;
   /** The quote's currency; null when neither quote names one. */
   currency: string | null;
@@ -110,6 +112,8 @@ export function describeOrderChanges(
   const offersBefore = appliedOffers(before);
   const offersAfter = appliedOffers(after);
   const giftCardsAfter = after ? giftCardCodes(after) : null;
+  const storeCreditFrom = storeCreditAppliedFrom(before.promotions ?? before.promotionSnapshot);
+  const storeCreditTo = after ? storeCreditAppliedFrom(after.promotions ?? after.promotionSnapshot) : storeCreditFrom;
   const payableFrom = before.totalsEstimate?.amountPayable;
   const payableTo = after?.totalsEstimate?.amountPayable;
   const totalFrom = money(before.totalsEstimate?.total);
@@ -128,6 +132,7 @@ export function describeOrderChanges(
     giftCardsRemoved: giftCardsAfter
       ? giftCardCodes(before).filter((code) => !giftCardsAfter.includes(code))
       : [],
+    storeCredit: storeCreditFrom !== storeCreditTo ? { from: storeCreditFrom, to: storeCreditTo } : null,
     total: { from: totalFrom, to: totalTo },
     amountPayable:
       payableFrom != null && payableTo != null && money(payableTo) !== totalTo

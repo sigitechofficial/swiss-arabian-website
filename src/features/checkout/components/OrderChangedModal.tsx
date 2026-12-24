@@ -70,6 +70,16 @@ export function OrderChangedModal({ changes, onConfirm, onReview, onBackToBag }:
       key: `gift-card-${code}`,
       text: copy("checkout.orderChanged.giftCardRemoved", { code }),
     })),
+    ...(changes.storeCredit
+      ? [
+          {
+            key: "store-credit",
+            text: copy("checkout.orderChanged.storeCredit"),
+            from: money(changes.storeCredit.from),
+            to: money(changes.storeCredit.to),
+          },
+        ]
+      : []),
   ];
   const payNow = changes.amountPayable?.to ?? changes.total.to;
 

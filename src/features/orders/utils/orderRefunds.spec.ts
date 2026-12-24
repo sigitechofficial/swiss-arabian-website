@@ -27,6 +27,15 @@ const split = {
 };
 
 describe("order refunds", () => {
+  it("reads the refunded items by name, and none for an older payload or an amount", () => {
+    const [named, amount] = readCustomerRefunds([
+      { ...split, items: [{ orderLineId: "l1", name: "Oud 50 ml", quantity: 2 }, { quantity: 1 }] },
+      split,
+    ]);
+    expect(named.items).toEqual([{ name: "Oud 50 ml", quantity: 2 }]);
+    expect(amount.items).toEqual([]);
+  });
+
   it("reads a split refund and words each part for the customer", () => {
     const [refund] = readCustomerRefunds([split]);
     expect(refund.state).toBe("completed");
@@ -140,6 +149,19 @@ describe("exchange credit refund part", () => {
         "AED",
       ),
     ).toMatch(/to how you paid for your original order$/);
+  });
+});
+
+describe("store credit refund part", () => {
+  it("says it went to store credit, not to the card", () => {
+    const [refund] = readCustomerRefunds([{
+      refundId: "rf-2",
+      state: "completed",
+      requestedAmount: "80.00",
+      currency: "AED",
+      parts: [{ type: "store_credit", amount: "80.00", currency: "AED", state: "completed" }],
+    }]);
+    expect(refundPartText(refund.parts[0], "AED")).toMatch(/to your store credit$/);
   });
 });
 

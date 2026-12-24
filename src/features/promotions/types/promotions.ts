@@ -128,6 +128,8 @@ export type PromotionSnapshotV1 = {
     amountPayable?: string;
     /** amountPayable minus the exact amount left to pay (≤ 0): the market's payable rounding. */
     payableRounding?: string;
+    /** Paid from the shopper's store credit: a payment, not a discount. */
+    storeCreditApplied?: string;
   };
   rejected: PromotionRejected[];
   /** Tender — not merchandise discount. */
@@ -582,6 +584,12 @@ export function giftCardSignature(
  * Server payable when sent. Never subtract gift-card tender on the client.
  * Explicit checkout or cart payable values win over a promotion snapshot.
  */
+/** What store credit pays of this quote; 0 when it is not used. */
+export function storeCreditAppliedFrom(snapshot: PromotionSnapshotV1 | null | undefined): number {
+  const amount = Number(snapshot?.totals?.storeCreditApplied ?? 0);
+  return Number.isFinite(amount) && amount > 0 ? amount : 0;
+}
+
 export function amountPayableFrom(
   snapshot: PromotionSnapshotV1 | null | undefined,
   extras: Array<string | null | undefined> = [],

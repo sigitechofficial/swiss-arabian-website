@@ -434,6 +434,7 @@
       "odDeliveryCard",
       "odPaymentCard",
       "odPaid",
+      "odPaidStoreCredit",
       "odPaidGiftCard",
       "odExchangeCredit",
       "odPaidPoints",

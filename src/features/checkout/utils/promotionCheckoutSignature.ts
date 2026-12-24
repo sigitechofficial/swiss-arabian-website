@@ -1,4 +1,4 @@
-/** Bag plus coupon, merchandise discount, shipping discount, gift-card tender, and loyalty. */
+/** Bag plus coupon, merchandise discount, shipping discount, gift-card tender, loyalty and store credit. */
 
 export type CheckoutSignatureLine = {
   cartItemId?: string | null;
@@ -20,6 +20,8 @@ export function promotionCheckoutSignature(input: {
   shippingDiscount?: number;
   giftCards?: string;
   loyalty?: string;
+  /** What store credit pays. */
+  storeCredit?: number;
   /** Free gifts chosen per offer (giftSelectionSignature). */
   gifts?: string;
 }): string {
@@ -30,6 +32,7 @@ export function promotionCheckoutSignature(input: {
     `s:${input.shippingDiscount ?? 0}`,
     `g:${input.giftCards ?? ""}`,
     `l:${input.loyalty ?? ""}`,
+    `sc:${input.storeCredit ?? 0}`,
     `w:${input.gifts ?? ""}`,
   ].join("|");
 }

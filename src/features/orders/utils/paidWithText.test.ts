@@ -112,6 +112,19 @@ describe("orderPaymentText", () => {
     expect(paid("86.00", "40.00")).toBe("Paid by gift card and reward points");
   });
 
+  it("names store credit, alone or with a gift card and points", () => {
+    const paid = (storeCreditApplied: string, giftCardApplied = "0", loyaltyApplied = "0") =>
+      orderPaymentText(
+        { selectedPaymentMethod: storedValue as never, totals: { giftCardApplied, loyaltyApplied, storeCreditApplied } },
+        t,
+        "en",
+      );
+    expect(paid("126.00")).toBe("Paid with store credit");
+    expect(paid("26.00", "100.00")).toBe("Paid with a gift card and store credit");
+    expect(paid("26.00", "0", "100.00")).toBe("Paid with reward points and store credit");
+    expect(paid("26.00", "50.00", "50.00")).toBe("Paid with a gift card, reward points and store credit");
+  });
+
   it("names the exchange credit that paid a replacement order in full, in the page's language", () => {
     const order = { selectedPaymentMethod: { providerCode: "platform_exchange", methodCode: "exchange_credit" } as never };
     expect(orderPaymentText(order, t, "en")).toBe("Exchange credit");

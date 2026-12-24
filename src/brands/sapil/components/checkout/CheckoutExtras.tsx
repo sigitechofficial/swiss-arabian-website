@@ -9,7 +9,8 @@ import { useGiftCardMutations } from "@/features/promotions/hooks/useGiftCardMut
 import type { visibleGiftCards } from "@/features/promotions";
 import { ApiClientError } from "@/lib/api/apiError";
 import { brandFeatureEnabled } from "@/lib/brand/features";
-import { Button } from "../../ui";
+import { useStoreCreditOption, type StoreCreditOptionProps } from "@/features/storeCredit/hooks/useStoreCreditOption";
+import { Button, Checkbox } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
@@ -140,6 +141,35 @@ function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
         })}
       </ul>
     </section>
+  );
+}
+
+/* ——— store credit (Swiss `StoreCreditOption`), shared rule and words ——— */
+
+export function StoreCreditBox(props: StoreCreditOptionProps) {
+  const option = useStoreCreditOption(props);
+  if (!option) return null;
+  return (
+    <div className="mb-[20px] rounded-[16px] border border-sapil-line-2 px-[16px] py-[14px]" data-store-credit="">
+      <Checkbox
+        className="!mt-0 !items-start [&>span]:min-w-0 [&>span]:flex-1"
+        checked={option.selected}
+        disabled={option.disabled}
+        aria-busy={option.busy || undefined}
+        onChange={(event) => option.toggle(event.target.checked)}
+      >
+        <b className="flex justify-between gap-[12px] font-[600] text-sapil-ink">
+          <span>{option.label}</span>
+          <bdi className="shrink-0 tabular-nums">{option.balance}</bdi>
+        </b>
+        <small className="block text-[12px] text-sapil-ink-2">{option.note}</small>
+      </Checkbox>
+      {option.error ? (
+        <p role="alert" className="mt-[8px] text-[13px] text-sapil-sale">
+          {option.error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 

@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
-import { amountPayableFrom, bundleLinesFirst, visibleGiftCards } from "@/features/promotions";
+import { amountPayableFrom, bundleLinesFirst, storeCreditAppliedFrom, visibleGiftCards } from "@/features/promotions";
 import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
@@ -51,14 +51,16 @@ export function useBag() {
         totals?.amountPayable != null ? String(totals.amountPayable) : null,
       ]);
   /**
-   * The drawer's button shows what the order costs (owner, 2026-12-21). A gift card or points
+   * The drawer's button shows what the order costs (owner, 2026-12-21). A gift card, points or store credit
    * applied at checkout pay part of it, and stay on the bag on every page: the amount left to pay
    * then read "Checkout · 0.00" beside priced products, with nothing in the drawer saying why.
    * Those payments are shown at checkout; the drawer shows the order's total, as checkout's
    * "Total" row does. With no such payment it shows the amount payable, rounded as it is paid.
    */
   const paidByTender =
-    visibleGiftCards(promotions).length > 0 || (loyaltyAppliedPoints ?? 0) > 0;
+    visibleGiftCards(promotions).length > 0 ||
+    (loyaltyAppliedPoints ?? 0) > 0 ||
+    storeCreditAppliedFrom(promotions) > 0;
   const amountDue =
     payable != null && paidByTender && totals?.total != null && Number.isFinite(totals.total)
       ? totals.total

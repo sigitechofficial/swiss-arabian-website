@@ -337,6 +337,7 @@
   "odPaymentCard": "Payment",
   "odPaid": "Paid {amount}",
   "odPaidGiftCard": "Paid by gift card",
+  "odPaidStoreCredit": "Paid with store credit",
   "odExchangeCredit": "Exchange credit",
   "odPaidPoints": "Paid with reward points",
   "odRounding": "Rounding",

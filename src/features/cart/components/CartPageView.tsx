@@ -126,6 +126,7 @@ export function CartPageView() {
     shippingEstimated,
     deliveryListFee,
     giftCards,
+    storeCredit,
     total,
     amountPayable,
     payableRounding,
@@ -430,6 +431,7 @@ export function CartPageView() {
                     payableRounding={payableRounding}
                     loyalty={loyaltyLineFromQuote(loyaltyRedemption)}
                     giftCards={giftCards}
+                    storeCredit={storeCredit}
                     busy={checkoutBusy}
                     totalSavings={savingsTotal ?? 0}
                   />

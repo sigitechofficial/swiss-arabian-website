@@ -66,6 +66,17 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     expect(screen.queryByRole("button", { name: "account.deleteConfirm" })).toBeNull();
   });
 
+  it("says what store credit is lost before the shopper confirms, and still lets them delete", async () => {
+    api.getAccountDeletionCheck.mockResolvedValue({
+      canDelete: true,
+      blockers: [],
+      storeCredit: [{ balance: "80.00", currencyCode: "AED" }],
+    });
+    await openDialog();
+    expect(await screen.findByText("account.deleteStoreCredit")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "account.deleteConfirm" })).toBeInTheDocument();
+  });
+
   it("deletes only after the word is typed, then signs out and goes home", async () => {
     api.getAccountDeletionCheck.mockResolvedValue({ canDelete: true, blockers: [] });
     api.deleteMyAccount.mockResolvedValue({ deleted: true, anonymizedAt: "2026-12-21T10:00:00.000Z" });
