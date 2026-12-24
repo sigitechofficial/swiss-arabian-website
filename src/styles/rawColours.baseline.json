@@ -45,7 +45,7 @@
   "features/cms/components/CmsHomePageView.tsx": 2,
   "features/cms/components/CmsPreviewHomeView.tsx": 5,
   "features/cms/components/sections/CmsImageBanner.tsx": 1,
-  "features/home/components/landing/LandingBundles.tsx": 10,
+  "features/home/components/landing/LandingBundles.tsx": 9,
   "features/home/components/landing/LandingReel.tsx": 9,
   "features/loyalty/components/RewardsTierSection.tsx": 22,
   "features/onsite/design/OnsiteDesignView.tsx": 14,
