@@ -48,7 +48,14 @@ const BRAND_PAGE_DESIGNS: Readonly<Record<string, Partial<Record<PageKey, readon
     "sales-partner": [2],
     "product-catalogue": [2],
   },
-  sapil: {},
+  // Sapil's policy pages in its v2 design (owner 2026-12-24): Design 1 stays the default.
+  sapil: {
+    "policy.exchange-return": [2],
+    "policy.refund": [2],
+    "policy.shipping": [2],
+    "policy.terms": [2],
+    "policy.privacy": [2],
+  },
 };
 
 /** Every page this build carries, with its designs (Design 1 always): reported to the backend. */

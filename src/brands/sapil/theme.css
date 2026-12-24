@@ -111,6 +111,43 @@
   --sapil-sale: #9a3b2a;
   --sapil-on-dark: #cfc8bd;
   --sapil-white: #fff;
+  /* Policy pages v2 (owner 2026-12-24, "Sapil policy pages redesign"; Design 2 under Website → Page
+     designs): the design's own colours, used by policies-v2.css. */
+  --sapil-pol-page: #f7f3ec;
+  --sapil-pol-ink: #1e1b18;
+  --sapil-pol-body: #4a423a;
+  --sapil-pol-muted: #5b5148;
+  --sapil-pol-line: #ddd5c8;
+  --sapil-pol-field: #8a8378;
+  --sapil-pol-link-hover: #003e6d;
+  --sapil-pol-sand: #f5e9dc;
+  --sapil-pol-butter: #fdf2d0;
+  --sapil-pol-sky: #e0edfc;
+  --sapil-pol-sky-text: #40464e;
+  --sapil-pol-sky-shadow: #bfd3ea;
+  --sapil-pol-sky-cap: #0b4f86;
+  --sapil-pol-sky-body: #3078b8;
+  --sapil-pol-sky-body-2: #3c8fd0;
+  --sapil-pol-sky-shine: #7db9e8;
+  --sapil-pol-pink: #fbe6ef;
+  --sapil-pol-pink-text: #54434a;
+  --sapil-pol-pink-shadow: #e8c6d4;
+  --sapil-pol-pink-cap: #8e1f4d;
+  --sapil-pol-pink-body: #d4507f;
+  --sapil-pol-pink-shine: #d98aaa;
+  --sapil-pol-pink-num: #a8325f;
+  --sapil-pol-mint: #dff3ea;
+  --sapil-pol-mint-text: #3c4b45;
+  --sapil-pol-mint-shadow: #bbdccd;
+  --sapil-pol-mint-cap: #0f5a46;
+  --sapil-pol-mint-body: #35987a;
+  --sapil-pol-mint-shine: #7cc3ab;
+  --sapil-pol-lilac: #ede6fb;
+  --sapil-pol-lilac-text: #474152;
+  --sapil-pol-lilac-shadow: #d0c5e8;
+  --sapil-pol-lilac-cap: #44307c;
+  --sapil-pol-lilac-body: #7d62c4;
+  --sapil-pol-lilac-shine: #a893db;
   /* contextual tints (components override these per element) */
   --sapil-tile: var(--sapil-p-peach);
   --sapil-mood: var(--sapil-p-pink);

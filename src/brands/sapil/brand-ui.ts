@@ -48,6 +48,7 @@ export { SapilCollectionsPage as CollectionsPageView } from "./pages/content/Sap
 export { SapilReviewRequestPage as ReviewRequestPageView } from "./pages/content/SapilReviewRequestPage";
 export { SapilOfferPage as OfferPageView } from "./pages/content/SapilOfferPage";
 export { SapilReturnTermsPage as ReturnTermsPageView } from "./pages/content/SapilReturnTermsPage";
+export { SapilPoliciesHub as PoliciesHubPageView } from "./components/policies/SapilPoliciesHub";
 export { SapilSeoFaqSection as SeoFaqSection } from "./components/content/SapilSeoFaqSection";
 export {
   SapilUnsubscribePage as UnsubscribeView,

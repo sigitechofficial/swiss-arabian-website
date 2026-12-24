@@ -20,6 +20,7 @@ import product from "./messages/en/product.json";
 import shell from "./messages/en/shell.json";
 import review from "./messages/en/review.json";
 import offers from "./messages/en/offers.json";
+import policies from "./messages/en/policies.json";
 
 export const ENGLISH = {
   common,
@@ -33,6 +34,7 @@ export const ENGLISH = {
   account,
   review,
   offers,
+  policies,
 } as const;
 
 export type SapilArea = keyof typeof ENGLISH;

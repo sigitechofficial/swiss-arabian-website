@@ -29,6 +29,7 @@ import {
 import { loadD2PolicyData } from "./design2/loadD2PolicyData";
 import { D2PolicyPage, policyPageKey } from "./design2/D2PolicyPage";
 import { loadD2Page } from "./design2/loadD2Page";
+import { pageDesign } from "@/lib/site/pageDesigns";
 import { fixedPathForPage, isCatalogueHandle, isContactHandle } from "./utils/pickMarketPage";
 import { D2SitePage } from "./design2/D2SitePage";
 import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
@@ -51,6 +52,20 @@ export type SitePageViewProps = {
    * policies (imported shops keep e.g. /pages/privacy-policy as a page with a policy type).
    */
   isPolicy?: boolean;
+};
+
+/**
+ * What a brand's own Design 2 policy view gets (Sapil, owner 2026-12-24: its v2 policy pages with
+ * their words in the design itself, no admin sections). Shown when Design 2 is chosen for the page
+ * under Website → Page designs; Design 1 stays the default.
+ */
+export type D2PolicyViewProps = {
+  page: SitePage;
+  /** EXCHANGE, REFUND, SHIPPING, TERMS or PRIVACY. */
+  policyType: string;
+  /** The market's policy addresses by type, for links between the pages. */
+  policyPaths: MarketPolicies;
+  locale: ShopLocale;
 };
 
 /** The saved version an admin preview link shows. */
@@ -129,9 +144,12 @@ export async function SitePageRouteBase({
   previewParams,
   View,
   PreviewNotice,
+  D2PolicyView,
 }: SitePageRouteProps & {
   View: ComponentType<SitePageViewProps>;
   PreviewNotice: ComponentType<{ preview: SitePagePreviewInfo }>;
+  /** The brand's own Design 2 policy view (Sapil); Swiss Arabian's `D2PolicyPage` when left out. */
+  D2PolicyView?: ComponentType<D2PolicyViewProps>;
 }) {
   const { locale, zoneCode, page, preview } = await load(
     kind,
@@ -159,7 +177,9 @@ export async function SitePageRouteBase({
   // Website → Page designs: a policy in Design 2 when chosen and published (never for a preview
   // of a saved version, which shows the text as Design 1 does).
   const designKey = !preview && isPolicy ? policyPageKey(policyType) : null;
-  const design2 = designKey ? await loadD2Page(designKey, locale, zoneCode) : null;
+  // A brand with its own Design 2 view needs only the choice; Swiss Arabian's reads its sections.
+  const brandDesign2 = Boolean(D2PolicyView && designKey && (await pageDesign(designKey)) === 2);
+  const design2 = designKey && !brandDesign2 ? await loadD2Page(designKey, locale, zoneCode) : null;
   // The product catalogue page in Design 2; its download button opens the file its own text links.
   const catalogue =
     !preview && !isPolicy && isCatalogueHandle(handle) ? await loadD2Page("product-catalogue", locale, zoneCode) : null;
@@ -180,6 +200,8 @@ export async function SitePageRouteBase({
       />
       {catalogue ? (
         <D2SitePage t={t} sections={catalogue} fallbackTitle={page.title} primaryHref={catalogueFile} />
+      ) : brandDesign2 && D2PolicyView && policyType ? (
+        <D2PolicyView page={page} policyType={policyType} policyPaths={marketPolicies} locale={locale} />
       ) : design2 ? (
         <D2PolicyPage
           t={t}

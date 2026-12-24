@@ -14,3 +14,5 @@
 /* The Swiss Arabian Design 2 pages' styles: this entry also serves Swiss Arabian pages in next dev (the kit routes). */
 @import "../swiss-arabian/design2.css";
 @import "./theme.css";
+/* The policy pages v2 (Design 2 under Website → Page designs, and the /policies hub). */
+@import "./policies-v2.css";

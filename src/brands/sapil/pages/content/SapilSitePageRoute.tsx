@@ -6,6 +6,7 @@ import {
 import { intlLocale } from "@/lib/i18n/locales";
 import { sapilTranslator } from "../../i18n/server";
 import { SapilSitePage } from "./SapilSitePage";
+import { SapilPolicyV2 } from "../../components/policies/SapilPolicyV2";
 
 /** Admin preview notice, in Sapil's wording and look (butter band above the page). */
 async function SapilSitePagePreviewNotice({ preview }: { preview: SitePagePreviewInfo }) {
@@ -35,5 +36,13 @@ async function SapilSitePagePreviewNotice({ preview }: { preview: SitePagePrevie
 
 /** Sapil's /pages/[handle] and /policies/[handle]: shared loading, Sapil's view. */
 export function SapilSitePageRoute(props: SitePageRouteProps) {
-  return <SitePageRouteBase {...props} View={SapilSitePage} PreviewNotice={SapilSitePagePreviewNotice} />;
+  // Design 2 (Website → Page designs): Sapil's v2 policy pages; Design 1 stays the default.
+  return (
+    <SitePageRouteBase
+      {...props}
+      View={SapilSitePage}
+      PreviewNotice={SapilSitePagePreviewNotice}
+      D2PolicyView={SapilPolicyV2}
+    />
+  );
 }

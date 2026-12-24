@@ -73,6 +73,8 @@ export { GuestTrackingPageView } from "@/features/tracking/components/GuestTrack
 export { AfterSalesFlowPageView } from "@/features/afterSales/components/flow/AfterSalesFlowPageView";
 export { TrackLookupView } from "@/features/tracking/components/TrackLookupView";
 export { ReturnTermsPageView } from "@/features/afterSales/components/ReturnTermsPageView";
+// No policies hub on Swiss Arabian: /policies answers "not found".
+export { NoPoliciesHub as PoliciesHubPageView } from "@/features/site-pages/NoPoliciesHub";
 export { SeoFaqSection } from "@/features/seo-faq/SeoFaqSection";
 export { UnsubscribeView } from "@/features/journeys/components/UnsubscribeView";
 export { NewsletterLinkView } from "@/features/newsletter/components/NewsletterLinkView";
