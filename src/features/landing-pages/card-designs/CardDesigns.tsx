@@ -10,6 +10,7 @@ import { cardOfferFor } from "@/features/promotions/types/discovery";
 import { buyBoxNoteChips, noteNames } from "@/features/catalog/utils/pdpMetafields";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
+import { roundMoney } from "@/lib/format/money";
 import { type CardExtras, LabelCard, NotesCard, OpeningCard, PhotoCard, PlateCard, PyramidCard, QuietCard, RisingBottleCard, RowCard, SideSizesCard, WideCard } from "./cards";
 
 /** A perfume for everyone, one for men, one for women, and a fourth; the rest only stand in for a missing one. */
@@ -102,7 +103,7 @@ const SAMPLES: ReadonlyArray<(product: CatalogProduct) => Partial<CatalogProduct
 
 function sale(product: CatalogProduct, percentOff: number): Partial<CatalogProduct> {
   if (product.price == null) return {};
-  const compareAtPrice = Math.round(product.price / (1 - percentOff / 100));
+  const compareAtPrice = roundMoney(product.price / (1 - percentOff / 100), product.currency);
   return { markdown: { percentOff, compareAtPrice }, compareAtPrice };
 }
 

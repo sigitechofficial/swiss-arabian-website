@@ -19,6 +19,7 @@ import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDi
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { roundMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useCartStore } from "@/stores/useCartStore";
@@ -78,7 +79,7 @@ function useBottles(product: CatalogProduct & CardExtras): Bottles {
       product: {
         ...product,
         price,
-        markdown: product.markdown && { ...product.markdown, compareAtPrice: Math.round(price / (1 - product.markdown.percentOff / 100)) },
+        markdown: product.markdown && { ...product.markdown, compareAtPrice: roundMoney(price / (1 - product.markdown.percentOff / 100), product.currency) },
       },
     }));
     return { choices, chosen: pretend, shown: choices.find((c) => c.key === pretend)!.product, choose: setPretend };
