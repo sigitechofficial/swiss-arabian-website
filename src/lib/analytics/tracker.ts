@@ -1,5 +1,6 @@
 import { getAccessToken } from "@/lib/auth/token";
 import { withoutMarketSegment } from "@/lib/site/marketLink";
+import { pagePathWithoutKeys } from "./pageWithoutKeys";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { env } from "@/lib/config/env";
 import { storefrontContextQuery } from "@/lib/storefront/context";
@@ -352,10 +353,15 @@ export function track(
     sessionId: getSessionId(now),
     sequence,
     properties: cleanProperties({
-      // A market on the shared address (`/~KWT/x`) reports `/x`: the market is its own field.
-      pagePath: withoutMarketSegment(window.location.pathname),
       captureSource: "browser",
       ...properties,
+      // A market on the shared address (`/~KWT/x`) reports `/x`: the market is its own field. The key to one
+      // shopper's order, review or account stays in the browser, also when the event names its page itself.
+      pagePath: pagePathWithoutKeys(
+        typeof properties.pagePath === "string"
+          ? properties.pagePath
+          : withoutMarketSegment(window.location.pathname),
+      ),
     }),
     ...(acquisition ? { acquisition } : {}),
   };

@@ -163,6 +163,14 @@ describe("tracker", () => {
     expect(JSON.stringify(event)).not.toContain("a@b.c");
   });
 
+  it("sends no key to one shopper's order or review, whichever way the page is named (UAE-G1390)", () => {
+    window.history.pushState({}, "", "/~KWT/ar/review/made-up-token?x=1");
+    track("page_viewed");
+    track("web_vital_recorded", { pagePath: "/track/SA-made-up/return" });
+    const pages = queuedEventsForTests().map((event) => event.properties?.pagePath);
+    expect(pages).toEqual(["/ar/review/[token]", "/track/[orderNumber]/return"]);
+  });
+
   it("does nothing when tracking is switched off", () => {
     state.enabled = false;
     setFirstPartyTracking(state.enabled);

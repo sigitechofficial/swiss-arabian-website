@@ -1,4 +1,5 @@
 import { withoutMarketSegment } from "@/lib/site/marketLink";
+import { pagePathWithoutKeys } from "./pageWithoutKeys";
 
 /**
  * Where a visit came from (campaign tags, ad click, referring site), read once from the address the
@@ -83,7 +84,9 @@ export function readAcquisition(
   referrer: string,
 ): AcquisitionContext | null {
   const params = new URLSearchParams(location.search);
-  const context: AcquisitionContext = { landingPath: withoutMarketSegment(location.pathname) };
+  const context: AcquisitionContext = {
+    landingPath: pagePathWithoutKeys(withoutMarketSegment(location.pathname)),
+  };
   let found = false;
   for (const [param, field] of UTM_FIELDS) {
     const value = tag(params, param);
