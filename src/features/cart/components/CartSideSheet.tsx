@@ -1,5 +1,6 @@
 "use client";
 
+import { LineRemoveButton } from "@/features/cart/components/LineRemoveButton";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { SkeletonBagLine } from "@/components/ui/Skeleton";
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
@@ -28,7 +29,7 @@ import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { useGiftChoiceStore } from "@/features/promotions/giftChoiceStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { useCartStore } from "@/stores/useCartStore";
-import { showsDistinctSize } from "../utils/showsDistinctSize";
+import { distinctSize } from "../utils/distinctSize";
 import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAddToCart } from "../hooks/useAddToCart";
@@ -78,10 +79,10 @@ import {
   drawerLineMeta,
   drawerLineName,
   drawerLinePrice,
-  drawerLineQty,
+  lineQty,
   cartQtyLimit,
-  drawerLineRemove,
   drawerLineTop,
+  lineNameBlock,
   drawerPanel,
   drawerPanelFlash,
   drawerTotalRow,
@@ -267,7 +268,7 @@ export function CartSideSheet() {
           {lines.length > 0 ? (
             // QA-114: the frame shows only around something. With every offer and free delivery
             // reached the rail draws nothing, and the bordered padding stood alone under the title.
-            <div className="border-b border-[var(--line)] px-5 py-3 empty:hidden max-[767px]:px-4">
+            <div className="border-b border-[var(--line)] px-4 py-3 empty:hidden">
               <BagGoalsLoading>
                 <PromotionProgressRail surface="drawer" inset={false} />
               </BagGoalsLoading>
@@ -299,7 +300,11 @@ export function CartSideSheet() {
               ? null
               : !linesInPageLanguage
                 ? // QA-115: the kept lines are in the other language until this language's answer lands.
-                  lines.map((line) => <SkeletonBagLine key={line.variantId} />)
+                  lines.map((line) => (
+                    <div className="px-4" key={line.variantId}>
+                      <SkeletonBagLine />
+                    </div>
+                  ))
                 : orderedLines.map((line) => {
                   return (
                     <article
@@ -313,7 +318,12 @@ export function CartSideSheet() {
                       </div>
                       <div className={drawerLineBody}>
                         <div className={drawerLineTop}>
-                          <p className={drawerLineName}>{titleWords(line.title)}</p>
+                          <div className={lineNameBlock}>
+                            <p className={drawerLineName}>{titleWords(line.title)}</p>
+                            {distinctSize(line.title, line.sizeLabel) ? (
+                              <p className={drawerLineMeta}><bdi>{distinctSize(line.title, line.sizeLabel)}</bdi></p>
+                            ) : null}
+                          </div>
                           {line.isSellable === false ? (
                             <p className={drawerLinePrice}>{copy("cart.unavailable.UNAVAILABLE")}</p>
                           ) : (
@@ -324,14 +334,11 @@ export function CartSideSheet() {
                             />
                           )}
                         </div>
-                        {showsDistinctSize(line.title, line.sizeLabel) ? (
-                          <p className={drawerLineMeta}><bdi>{line.sizeLabel}</bdi></p>
-                        ) : null}
-                        <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
+                        <LineOfferTags amounts="several" snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
                         {/* QA-122: one pill in the page language, sized to its words. */}
                         <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                         <div className={drawerLineActions}>
-                          <div className={drawerLineQty}>
+                          <div className={lineQty}>
                             <button
                               type="button"
                               onClick={() =>
@@ -356,14 +363,7 @@ export function CartSideSheet() {
                               <Plus size={13} />
                             </button>
                           </div>
-                          <button
-                            type="button"
-                            className={drawerLineRemove}
-                            onClick={() => removeLine(line)}
-                            aria-label={copy("cart.line.removeNamed", { name: line.title })}
-                          >
-                            {copy("account.remove")}
-                          </button>
+                          <LineRemoveButton name={line.title} onRemove={() => removeLine(line)} />
                         </div>
                         {lineLimitNote(line, copy) ? (
                           <p className={cartQtyLimit} role="status">
@@ -391,6 +391,8 @@ export function CartSideSheet() {
                 {recs.map((product, recIndex) => {
                   const canAdd = Boolean(product.variantId || product.sku);
                   const pressed = addedRecs.has(product.id);
+                  // The bottle's own size; a product without one names none (never a fixed "50 ml").
+                  const size = distinctSize(product.title, product.formatLabel);
                   return (
                     <article
                       className={cartRec}
@@ -410,7 +412,11 @@ export function CartSideSheet() {
                         <p className={cartRecPrice}>
                           <ShopperPrice product={product} unavailable={copy("cart.unavailable.UNAVAILABLE")} nowClassName="" />
                         </p>
-                        <p className={cartRecSize}>{copy("cart.drawer.recSize")}</p>
+                        {size ? (
+                          <p className={cartRecSize}>
+                            <bdi>{size}</bdi>
+                          </p>
+                        ) : null}
                       </div>
                       <button
                         type="button"

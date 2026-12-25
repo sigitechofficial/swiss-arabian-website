@@ -1,7 +1,7 @@
 import { sanitizePageHtml, withoutRepeatedTitle } from "@/lib/html/sanitizePageHtml";
 import type { SitePage } from "../api/sitePages.service";
 import type { ShopLocale } from "@/lib/i18n/locales";
-import { surfaceCard } from "@/styles/shopChrome";
+import { surfaceCard, surfaceCardPad } from "@/styles/shopChrome";
 
 /**
  * A text page or policy. The body is the market's HTML, cleaned before it is
@@ -32,14 +32,14 @@ export function SitePageView({
     : "";
   return (
     <article className="mx-auto w-full max-w-3xl px-4 py-12 sm:py-16">
-      <h1 className="text-[clamp(1.75rem,4vw,2.5rem)] font-normal leading-tight text-[var(--ink,#241f1b)]">
+      <h1 className="capitalize text-[clamp(1.75rem,4vw,2.5rem)] font-normal leading-tight text-[var(--ink,#241f1b)]">
         {page.title}
       </h1>
       {body ? (
         <div
           // A policy (terms, privacy, refunds…) sits in the shop's content card, as the return
           // terms do; a plain page (our story, contact) keeps the page's own open layout.
-          className={isPolicy ? `site-page-body mt-8 ${surfaceCard} p-5 sm:p-7` : "site-page-body mt-8"}
+          className={isPolicy ? `site-page-body mt-8 ${surfaceCard} ${surfaceCardPad}` : "site-page-body mt-8"}
           dangerouslySetInnerHTML={{ __html: body }}
         />
       ) : null}

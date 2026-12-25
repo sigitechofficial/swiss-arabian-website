@@ -13,12 +13,13 @@ describe("fetchBagAddOns (QA-70)", () => {
 
   it("asks for the bag's rail with its products, subtotal and free-delivery gap", async () => {
     apiGet.mockResolvedValue({ available: true, products: [{ productId: "p1", railSource: "pinned" }] });
-    const view = await fetchBagAddOns({ productIds: ["a", "b"], bagSubtotal: 450, freeDeliveryRemaining: "50.00" });
+    const view = await fetchBagAddOns({ placement: "checkout", productIds: ["a", "b"], bagSubtotal: 450, freeDeliveryRemaining: "50.00" });
     const url = String(apiGet.mock.calls[0][0]);
     expect(url.startsWith("/storefront/bag-add-ons?")).toBe(true);
     const qs = new URLSearchParams(url.split("?")[1]);
     expect(qs.get("zoneCode")).toBe("URD1");
     expect(qs.get("languageCode")).toBe("ar");
+    expect(qs.get("placement")).toBe("checkout");
     expect(qs.get("productIds")).toBe("a,b");
     expect(qs.get("bagSubtotal")).toBe("450");
     expect(qs.get("freeDeliveryRemaining")).toBe("50.00");
@@ -27,14 +28,14 @@ describe("fetchBagAddOns (QA-70)", () => {
 
   it("sends the products another list shows, sorted, so the same set is the same request", async () => {
     apiGet.mockResolvedValue({ available: true, products: [] });
-    await fetchBagAddOns({ productIds: ["a"], excludeProductIds: ["z", "m"], bagSubtotal: null, freeDeliveryRemaining: null });
+    await fetchBagAddOns({ placement: "checkout", productIds: ["a"], excludeProductIds: ["z", "m"], bagSubtotal: null, freeDeliveryRemaining: null });
     const qs = new URLSearchParams(String(apiGet.mock.calls[0][0]).split("?")[1]);
     expect(qs.get("excludeProductIds")).toBe("m,z");
   });
 
   it("leaves out an empty bag's subtotal and a closed gap", async () => {
     apiGet.mockResolvedValue({ available: false, products: null });
-    const view = await fetchBagAddOns({ productIds: [], bagSubtotal: null, freeDeliveryRemaining: "0" });
+    const view = await fetchBagAddOns({ placement: "checkout", productIds: [], bagSubtotal: null, freeDeliveryRemaining: "0" });
     const qs = new URLSearchParams(String(apiGet.mock.calls[0][0]).split("?")[1]);
     expect(qs.has("productIds")).toBe(false);
     expect(qs.has("bagSubtotal")).toBe(false);

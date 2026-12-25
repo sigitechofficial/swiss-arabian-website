@@ -86,13 +86,17 @@ export function parseAnnouncementBar(sections: CmsSection[], tokens: ContentToke
   };
 }
 
+/** The language a region was served in when it is not the page's, else null. */
+export function otherContentLanguage(served: string | null | undefined, page: string): string | null {
+  const base = (code: string | null | undefined) => code?.trim().toLowerCase().split(/[-_]/)[0] ?? "";
+  return base(served) && base(served) !== base(page) ? base(served) : null;
+}
+
 export function useAnnouncementBar(): AnnouncementBarContent {
   const { data } = useCmsGlobalRegion("announcement-bar");
   const locale = useShopLocale();
   const tokens = useContentTokenValues();
-  const served = data?.page?.locale?.trim().toLowerCase().split(/[-_]/)[0] ?? "";
-  const pageLanguage = locale.trim().toLowerCase().split(/[-_]/)[0] ?? "";
-  const otherLanguage = served && served !== pageLanguage ? served : null;
+  const otherLanguage = otherContentLanguage(data?.page?.locale, locale);
   return useMemo(
     () => ({ ...parseAnnouncementBar(data?.sections ?? [], tokens), otherLanguage }),
     [data, tokens, otherLanguage],
@@ -107,14 +111,16 @@ export type FooterContent = {
   showPaymentBadges: boolean;
 };
 
-const text = (value: unknown) => (typeof value === "string" && value.trim() ? value.trim() : null);
-
 /**
  * The market's footer region (newsletter wording, copyright). Social links are the brand's
  * profiles from Brand identity (useBrandSocialLinks, UAE-G456), not a footer setting.
+ * Wording served in another language than the page's is left out: the shop has its own
+ * translation of each, and an Arabic page changed to an English newsletter form while loading.
  */
-export function parseFooterContent(sections: CmsSection[]): FooterContent {
+export function parseFooterContent(sections: CmsSection[], otherLanguage: string | null = null): FooterContent {
   const data = (firstSectionOfType(sections, "FOOTER")?.data ?? {}) as Record<string, unknown>;
+  const text = (value: unknown) =>
+    !otherLanguage && typeof value === "string" && value.trim() ? value.trim() : null;
   return {
     newsletterHeading: text(data.newsletterHeading),
     newsletterPlaceholder: text(data.newsletterPlaceholder),
@@ -126,5 +132,9 @@ export function parseFooterContent(sections: CmsSection[]): FooterContent {
 
 export function useFooterContent(): FooterContent {
   const { data } = useCmsGlobalRegion("footer");
-  return useMemo(() => parseFooterContent(data?.sections ?? []), [data]);
+  const locale = useShopLocale();
+  return useMemo(
+    () => parseFooterContent(data?.sections ?? [], otherContentLanguage(data?.page?.locale, locale)),
+    [data, locale],
+  );
 }

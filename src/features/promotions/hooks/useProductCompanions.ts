@@ -47,6 +47,7 @@ export function companionCard(product: CompanionProduct, currency: string | null
     concentration: null,
     houseCollection: null,
     featuredNote: null,
+    fragranceFamilyCodes: product.fragranceFamilyCodes,
   });
 }
 
@@ -70,6 +71,7 @@ export function useProductCompanions({
   marketCode,
   omitGroupIds = [],
   omitCollectionSlugs = [],
+  maxPieces,
 }: {
   productId: string;
   marketCode?: string | null;
@@ -80,6 +82,8 @@ export function useProductCompanions({
    * a group of the same collection is left out, so one collection is never offered twice.
    */
   omitCollectionSlugs?: string[];
+  /** Most cards in the bundle, this product included; what is left out is never ticked. Unset: all. */
+  maxPieces?: number;
 }) {
   const t = useShopCopy();
   const browsed = useBrowsedCollectionSlug();
@@ -101,9 +105,13 @@ export function useProductCompanions({
   const [preview, setPreview] = useState<Preview | null>(null);
 
   const shownCollections = new Set(omitCollectionSlugs.map((slug) => `/collections/${encodeURIComponent(slug)}`));
-  const groups = (data?.groups ?? []).filter(
-    (group) => !omitGroupIds.includes(group.id) && !(group.seeAllPath && shownCollections.has(group.seeAllPath)),
-  );
+  const groups = (data?.groups ?? [])
+    .filter((group) => !omitGroupIds.includes(group.id) && !(group.seeAllPath && shownCollections.has(group.seeAllPath)))
+    .map((group, index) =>
+      index === 0 && maxPieces
+        ? { ...group, products: group.products.slice(0, maxPieces - (data?.current?.inStock ? 1 : 0)) }
+        : group,
+    );
 
   // Pre-select once per product, when its data arrives: the product itself and every in-stock bottle
   // of the first group the page shows, so the shopper sees the set bought together and its combined

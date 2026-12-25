@@ -61,6 +61,8 @@ export type ApiCartItem = {
   variantId: string | null;
   sku: string;
   productName: string | null;
+  /** The product page's address; absent from older backends. */
+  slug?: string | null;
   variantName: string | null;
   /** The size the product page shows ("EDP - 80ML"); absent from older backends (C52). */
   size?: string | null;

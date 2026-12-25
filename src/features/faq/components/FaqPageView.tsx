@@ -10,5 +10,5 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
  */
 export function FaqPageView() {
   const t = useShopCopy();
-  return <FeaturePlaceholder title={t("pages.faq.title")} description={t("pages.faq.comingSoon")} />;
+  return <FeaturePlaceholder title={t("pages.faq.title")} description={t("pages.faq.comingSoon")} action={{ href: "/contact", label: t("contact") }} />;
 }

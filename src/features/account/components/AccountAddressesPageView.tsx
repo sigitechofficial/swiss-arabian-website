@@ -1,5 +1,6 @@
 "use client";
 
+import { countryUsesPostalCode } from "@/lib/address/postalCodes";
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -97,6 +98,7 @@ function AddressForm({
     address2: initial?.address2 ?? "",
     city: initial?.city ?? "",
     province: initial?.province ?? "",
+    postalCode: initial?.postalCode ?? "",
     // A new address starts on the selected market's country (none while unknown: the field asks).
     countryCode: initial?.countryCode || addressCountries.marketCountry,
     phone: initial ? (initial.phoneE164 ?? "") : (accountPhone ?? ""),
@@ -170,6 +172,9 @@ function AddressForm({
                 }
                 if (parsed.address2) {
                   setValue("address2", parsed.address2, { shouldDirty: true });
+                }
+                if (parsed.postalCode) {
+                  setValue("postalCode", parsed.postalCode, { shouldDirty: true });
                 }
                 if (parsed.city) {
                   setValue("city", parsed.city, {
@@ -262,6 +267,11 @@ function AddressForm({
         <Field label={t("address.city")} error={errors.city?.message}>
           <input className={accountInputClass} autoComplete="address-level2" {...register("city")} />
         </Field>
+        {countryUsesPostalCode(countryCode) ? (
+          <Field label={t("checkout.form.postalOptional")}>
+            <input className={accountInputClass} autoComplete="postal-code" {...register("postalCode")} />
+          </Field>
+        ) : null}
         <Field label={t("address.phoneOptional")} error={errors.phone?.message} group>
           <Controller
             name="phone"
@@ -326,7 +336,7 @@ function AddressCard({
     t("address.address");
   const line = [address.address1, address.address2].filter(Boolean).join(", ");
   const province = address.province && address.countryCode ? regionLabel(address.countryCode, address.province, t) : address.province;
-  const place = [address.city, province].filter(Boolean).join(", ");
+  const place = [address.city, province, address.postalCode].filter(Boolean).join(", ");
   const country = countryLabel(address.countryCode, locale, address.country);
   const isDefault = address.isDefaultShipping || address.isDefaultBilling;
   // Which address a button acts on (UAE-G903: every card had the same Edit / Remove).

@@ -567,7 +567,7 @@ function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
                   <Thumb src={option.imageUrl ?? line.imageUrl} />
                   <span className="min-w-0">
                     <span className="block text-label font-semibold text-[var(--ink,#241f1b)]">
-                      {option.sameItem ? t("afterSales.flow.replacement.same") : option.variantName ?? option.productName ?? option.sku}
+                      {option.sameItem ? t("afterSales.flow.replacement.same") : option.variantName ?? titleWords(option.productName ?? option.sku)}
                     </span>
                     {option.sameItem && distinctVariantName(option.productName ?? name, option.variantName) ? (
                       <span className={`${hint} mt-0 block`}>{distinctVariantName(option.productName ?? name, option.variantName)}</span>
@@ -592,7 +592,7 @@ function ReviewStep({ flow }: { flow: AfterSalesFlow }) {
   const replacement = (orderLineId: string) => {
     const option = lineOptions(flow.replacementOptions, orderLineId).find((o) => o.sku === flow.draft.replacements[orderLineId]);
     if (!option) return "";
-    return option.sameItem ? t("afterSales.flow.replacement.same") : option.variantName ?? option.productName ?? option.sku;
+    return option.sameItem ? t("afterSales.flow.replacement.same") : option.variantName ?? titleWords(option.productName ?? option.sku);
   };
   return (
     <>

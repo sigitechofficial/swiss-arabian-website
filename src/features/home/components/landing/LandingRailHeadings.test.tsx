@@ -17,6 +17,7 @@ vi.mock("@/features/wishlist/components/WishlistStatusScope", () => ({
   WishlistStatusScope: ({ children }: { children: React.ReactNode }) => children,
 }));
 vi.mock("@/features/wishlist/components/WishlistHeartButton", () => ({ WishlistHeartButton: () => null }));
+vi.mock("@/features/promotions/hooks/useCardOffers", () => ({ useCardOffers: () => () => ({}) }));
 vi.mock("./AddToBagButton", () => ({ AddToBagButton: () => null }));
 vi.mock("@/features/catalog/components/ProductCardTags", () => ({ ProductCardTags: () => null }));
 vi.mock("@/components/ui/MediaImage", () => ({ MediaImage: () => null }));

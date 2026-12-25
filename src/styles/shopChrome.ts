@@ -77,7 +77,7 @@ export const collectionTitle =
   "m-0 font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.08] font-medium tracking-[-0.01em]";
 
 export const pageTitle =
-  "m-0 font-[family-name:var(--font-display)] text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] font-normal tracking-[-0.015em]";
+  "capitalize m-0 font-[family-name:var(--font-display)] text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] font-normal tracking-[-0.015em]";
 
 export const doneTitle =
   "m-0 mb-3 font-[family-name:var(--font-display)] text-[clamp(1.45rem,3vw,2rem)] leading-[1.08] font-normal tracking-[-0.015em] text-[var(--ink,#241f1b)]";
@@ -126,6 +126,9 @@ export const offerProductGrid = `${productGrid} ![grid-template-columns:repeat(a
  * 2026-12-15: return terms "exact same as we have on other pages").
  */
 export const surfaceCard = "rounded-[var(--radius-lg,4px)] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
+
+/** The space inside every white card, all four sides: 16px, 8px on phones (owner, 2026-12-25). */
+export const surfaceCardPad = "p-4 max-[767px]:p-2";
 
 /** A content modal's footer action ("Not now", "Close"): an outline pill, full width on phones. */
 export const contentModalFooterButton =

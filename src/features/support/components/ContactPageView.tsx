@@ -6,7 +6,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { SupportContact } from "../api/supportContact.service";
 import { SupportContactLinks } from "./SupportContactLinks";
 import { contactSections } from "../utils/contactSections";
-import { surfaceCard } from "@/styles/shopChrome";
+import { surfaceCard, surfaceCardPad } from "@/styles/shopChrome";
 import {
   pageHeroBadge,
   pageHeroCardTitle,
@@ -27,11 +27,11 @@ const contactBody = [
   "[&>div]:m-0! [&>div+div]:mt-5!",
   // (surfaceCard, written out: Tailwind only sees whole class names.)
   "[&>div:not(:has(>div))]:rounded-[var(--radius-lg,4px)] [&>div:not(:has(>div))]:bg-white [&>div:not(:has(>div))]:shadow-[0_8px_28px_rgba(0,0,0,0.04)]",
-  "[&>div:not(:has(>div))]:p-5 sm:[&>div:not(:has(>div))]:p-7",
+  "[&>div:not(:has(>div))]:p-4 max-[767px]:[&>div:not(:has(>div))]:p-2",
   // A section of blocks: a row of cards.
   "[&>div:has(>div)]:grid [&>div:has(>div)]:gap-5 sm:[&>div:has(>div)]:grid-cols-2",
   "[&>div>div]:rounded-[var(--radius-lg,4px)] [&>div>div]:bg-white [&>div>div]:shadow-[0_8px_28px_rgba(0,0,0,0.04)]",
-  "[&>div>div]:p-5 sm:[&>div>div]:p-6 [&>div>div>*+*]:mt-1.5!",
+  "[&>div>div]:p-4 max-[767px]:[&>div>div]:p-2 [&>div>div>*+*]:mt-1.5!",
   // Their pictures are icons.
   "[&>div>div_img]:size-12! [&>div>div_img]:rounded-none! [&>div>div_img]:object-contain",
   // The first heading in a card sits at its top.
@@ -69,7 +69,7 @@ export function ContactPageView({
           <p className={pageHeroIntro}>{t("support.intro")}</p>
         </header>
 
-        <section className={`${surfaceCard} p-5 sm:p-7`} aria-labelledby="support-channels">
+        <section className={`${surfaceCard} ${surfaceCardPad}`} aria-labelledby="support-channels">
           <h2 id="support-channels" className={`${pageHeroCardTitle} mb-4`}>
             {t("support.channels")}
           </h2>

@@ -100,6 +100,14 @@ describe("useProductCompanions", () => {
     expect(result.current.selected).toEqual(["CUR"]);
   });
 
+  it("keeps to the most cards asked for, and never ticks one it left out", async () => {
+    api.fetchProductCompanions.mockResolvedValue({ ...companions, groups: [{ ...companions.groups[0], products: ["B1", "B2", "B3", "B4"].map((sku) => product(sku)) }] });
+    api.previewProductCompanions.mockResolvedValue({ beforeSavings: "100", promotionSaving: null, yourTotal: "100", message: null, readyToAdd: true });
+    const { result } = renderHook(() => useProductCompanions({ productId: "p-max", maxPieces: 4 }), { wrapper });
+    await waitFor(() => expect(result.current.selected).toEqual(["CUR", "B1", "B2", "B3"]));
+    expect(result.current.pieces.map((piece) => piece.sku)).toEqual(["CUR", "B1", "B2", "B3"]);
+  });
+
   it("asks for the collection the shopper is browsing, so it matches the page (UAE-G183)", async () => {
     sessionStorage.setItem("sa-browsed-collection", JSON.stringify({ slug: "womens-collection", name: "Women's Collection" }));
     try {

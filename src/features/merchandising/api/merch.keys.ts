@@ -9,7 +9,8 @@ export const merchKeys = {
     productIds: string,
     subtotal: number | null,
     remaining: string | null,
-    excluded = "",
+    excluded: string,
+    placement: string,
   ) =>
     [
       ...merchKeys.all,
@@ -21,6 +22,7 @@ export const merchKeys = {
       subtotal ?? "none",
       remaining ?? "none",
       excluded || "none",
+      placement,
     ] as const,
   collection: (slug: string, zone?: string | null, currency?: string | null) =>
     [...merchKeys.all, "collection", slug, zone ?? "default", currency ?? "default"] as const,

@@ -7,7 +7,9 @@ import { RecommendationSection } from "@/components/shared/RecommendationSection
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { scentLabels } from "@/features/home/components/landing/CardScent";
 import { bottle } from "@/styles/landingChrome";
+import { cardName, cardPrice, cardScent } from "@/styles/productCard";
 import { pageContainer } from "@/styles/siteChrome";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { MoneySummary } from "./MoneySummary";
@@ -32,15 +34,22 @@ import {
 } from "@/styles/pdpChrome";
 import { MediaImage } from "@/components/ui/MediaImage";
 
+/** This product and three others (owner, 2026-12-25: five were too many). */
+const MAX_PIECES = 4;
+
+/** One row; on phones it scrolls sideways. */
+const pieceRow =
+  "m-0 grid list-none grid-cols-4 gap-4 p-0 max-[767px]:-mx-1 max-[767px]:flex max-[767px]:snap-x max-[767px]:scroll-px-1 max-[767px]:overflow-x-auto max-[767px]:px-1 max-[767px]:py-1 max-[767px]:[scrollbar-width:none] max-[767px]:[&::-webkit-scrollbar]:hidden max-[767px]:[&>li]:w-[44%] max-[767px]:[&>li]:shrink-0 max-[767px]:[&>li]:snap-start";
+
 function pieceCardClass(on: boolean, inStock: boolean) {
   const baseClass =
-    "group relative flex h-full flex-col overflow-hidden rounded-2xl border bg-white p-2 transition-[border-color,box-shadow,background-color] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-copper/35";
+    "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white p-2 transition-[border-color,box-shadow,background-color] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-copper/35";
   if (!inStock)
     return `${baseClass} cursor-not-allowed border-ink/10 opacity-50`;
   if (on) {
-    return `${baseClass} border-copper bg-sand shadow-[0_0_0_1px_var(--color-copper),0_16px_36px_rgba(140,68,53,0.16)]`;
+    return `${baseClass} border-copper bg-sand shadow-[0_0_0_1px_var(--color-copper),0_16px_36px_rgba(140,68,53,0.16)] max-[767px]:shadow-[0_0_0_1px_var(--color-copper)]`;
   }
-  return `${baseClass} border-ink/10 shadow-[0_8px_22px_rgba(60,40,25,0.05)] hover:border-copper/45 hover:shadow-[0_14px_30px_rgba(140,68,53,0.12)]`;
+  return `${baseClass} border-ink/10 shadow-[0_8px_22px_rgba(60,40,25,0.05)] hover:border-copper/45 hover:shadow-[0_14px_30px_rgba(140,68,53,0.12)] max-[767px]:shadow-none`;
 }
 
 /** The card's tick: filled when the card is selected (drawn from the state, not a sibling input). */
@@ -100,10 +109,14 @@ export function ProductCompanions({
     discount,
     ready,
     addSelected,
-  } = useProductCompanions({ productId, marketCode, omitGroupIds, omitCollectionSlugs });
+  } = useProductCompanions({ productId, marketCode, omitGroupIds, omitCollectionSlugs, maxPieces: MAX_PIECES });
   const copy = companionCopy(data?.copy ?? {}, t);
   // Gap 37: related rows show the same offer line and promo price as the collection grid.
   const cardOffer = useCardOffers((later ?? []).flatMap((group) => group.products.map((product) => product.productId)));
+  // On a phone two notes can take two lines; the row keeps that room only when a card needs it.
+  const noteLine = pieces.some((piece) => scentLabels(piece.fragranceFamilyCodes).length > 1)
+    ? cardScent
+    : `${cardScent} max-[767px]:min-h-[1lh]!`;
   if (pending) return null;
   if (empty || !data) return <>{fallback}</>;
 
@@ -120,8 +133,8 @@ export function ProductCompanions({
             <div className={relatedHead}>
               <h2 className={relatedTitle} id="companion-heading">{railHeading(bundle.heading)}</h2>
             </div>
-            <div className="grid items-start gap-5 max-[900px]:grid-cols-1 min-[901px]:grid-cols-[minmax(0,1fr)_300px]">
-              <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-4 p-0">
+            <div className="grid items-start gap-5 max-[1199px]:grid-cols-1 min-[1200px]:grid-cols-[minmax(0,1fr)_300px]">
+              <ul className={pieceRow}>
                 {pieces.map((product) => {
                   const current = product.sku === data.current?.sku;
                   const on = selected.includes(product.sku);
@@ -149,9 +162,9 @@ export function ProductCompanions({
                           aria-label={product.title}
                           onChange={() => toggle(product.sku)}
                         />
-                        <span className="flex items-center justify-between gap-2 px-1.5 py-1">
+                        <span className="flex items-center justify-between gap-1 px-1.5 py-1 max-[767px]:px-0.5">
                           <span
-                            className={`text-caption font-bold tracking-[0.08em] uppercase transition-colors ${on ? "text-copper" : "text-sa-secondary"}`}
+                            className={`text-caption font-semibold whitespace-nowrap capitalize transition-colors ${on ? "text-copper" : "text-sa-secondary"}`}
                           >
                             {label}
                           </span>
@@ -170,12 +183,16 @@ export function ProductCompanions({
                             <span className={`${bottle} block aspect-square w-full`} aria-hidden="true" />
                           )}
                         </span>
-                        <span className="flex flex-1 flex-col gap-1 px-2 pt-3">
-                          <span className="font-[family-name:var(--font-display)] text-body-lg leading-snug text-ink">
+                        <span className="flex flex-1 flex-col px-2 pt-2.5">
+                          {/* Its height stays without notes, so the names of the row are level. */}
+                          <span className={noteLine}>
+                            <bdi>{scentLabels(product.fragranceFamilyCodes).join(" · ")}</bdi>
+                          </span>
+                          <span className={cardName}>
                             {titleWords(product.title)}
                           </span>
                           {itemPrice(product, currency) ? (
-                            <span className="text-label font-semibold text-copper">
+                            <span className={cardPrice}>
                               {itemPrice(product, currency)}
                             </span>
                           ) : null}
@@ -245,7 +262,6 @@ export function ProductCompanions({
                   <CatalogProductCard
                     key={product.sku}
                     product={card}
-                    dense={false}
                     hideAdd={!product.inStock}
                     {...cardOffer(product.productId)}
                   />

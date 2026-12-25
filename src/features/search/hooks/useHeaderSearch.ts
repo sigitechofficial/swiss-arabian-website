@@ -73,6 +73,8 @@ export function useHeaderSearch({ limit }: { limit: number }) {
     searching: search.isSearching,
     /** The server answered exactly what is typed with no product. */
     noMatches: search.isSettled && hits.length === 0,
+    /** The search could not be done: say so, not nothing. */
+    failed: search.isError && !search.isSearching && hits.length === 0,
     goToResults,
     goToHit,
   };

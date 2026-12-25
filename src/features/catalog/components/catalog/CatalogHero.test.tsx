@@ -36,6 +36,16 @@ describe("collection banner on phones (QA-36)", () => {
   });
 });
 
+describe("a banner taller than it is wide", () => {
+  const art = { ...meta, heroImageMobile: undefined, heroSize: { width: 450, height: 650, mobileWidth: null, mobileHeight: null } };
+  it("stands beside the title, not across the page", () => {
+    const { container } = render(<CatalogHero meta={art as never} heroAlt="Heritage" />);
+    expect(container.querySelector("picture")).toBeNull();
+    const heading = container.querySelector("#collection-heading");
+    expect(container.querySelector("img")?.parentElement?.contains(heading)).toBe(true);
+  });
+});
+
 // The HTML cleaner is loaded only for a description written as HTML (page size, 2026-12-23).
 describe("collection description", () => {
   it("shows an HTML description formatted and cleaned, with Read more when it is long", async () => {

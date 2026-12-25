@@ -1,3 +1,5 @@
+import { pageContainer } from "@/styles/siteChrome";
+
 /**
  * The SEO text above the footer (home page) and under a collection: supporting copy, so a quiet
  * heading aligned with its text, as on the live store. It used the home page's section title
@@ -6,4 +8,5 @@
 export const seoTextHeading =
   "m-0 mb-3 text-title-sm leading-snug font-semibold tracking-[0.01em] text-[var(--ink)] sm:text-title";
 
-export const seoTextInner = "mx-auto w-full max-w-5xl px-4 py-8 sm:px-6";
+/** In line with the page; only the lines of text are kept to a readable length. */
+export const seoTextInner = `${pageContainer} py-8 [&>*]:max-w-5xl`;

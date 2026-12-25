@@ -123,8 +123,8 @@ export function LandingCollections({
                         sizes={
                           wordsInPicture
                             ? "(max-width: 1100px) 50vw, 25vw"
-                            : // 4 tiles across (art is scaled up ~1.4x), 2 on tablets, 1 on phones.
-                              "(max-width: 480px) 100vw, (max-width: 1100px) 50vw, 35vw"
+                            : // 4 tiles across (art is scaled up ~1.4x), 2 on tablets and phones.
+                              "(max-width: 1100px) 50vw, 35vw"
                         }
                         loading="lazy"
                       />

@@ -190,7 +190,7 @@ export function PdpComposition({
   }, [tabsPaused, resetKey, compositionTabs, defaultTab]);
 
   return (
-    <section className={composition} data-band="cream" aria-labelledby="composition-heading">
+    <section className={composition} aria-labelledby="composition-heading">
       <div className={pageContainer}>
         <h2 className={compositionTitle} id="composition-heading">{t("pdp.composition.eyebrow")}</h2>
 

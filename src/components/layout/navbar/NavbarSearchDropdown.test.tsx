@@ -5,8 +5,9 @@ import { NavbarSearchDropdown } from "./NavbarSearchDropdown";
 vi.mock("@/lib/i18n/useShopCopy", () => ({ useShopCopy: () => (key: string) => key }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }));
 vi.mock("@/lib/brand", () => ({ getBrand: () => ({ catalog: { newInCollection: "new-launches" } }) }));
+const search = vi.hoisted(() => ({ state: { products: [], isSearching: false, isSettled: false, isError: false } }));
 vi.mock("@/features/search", () => ({
-  useCatalogSearch: () => ({ products: [] }),
+  useCatalogSearch: () => search.state,
   SEARCH_IDLE_SHORTCUTS: [],
   SEARCH_MIN_QUERY_LENGTH: 2,
 }));
@@ -56,5 +57,26 @@ describe("NavbarSearchDropdown", () => {
     render(<NavbarSearchDropdown />);
     fireEvent.focus(screen.getByRole("combobox"));
     expect(document.querySelector<HTMLElement>("[data-search-drop-scroll]")?.style.maxHeight).toBe("160px");
+  });
+
+  it.each([
+    ["still searching", { isSearching: true }, "search.searching"],
+    ["the search failed", { isError: true }, "search.unreachable"],
+    ["the server found nothing", { isSettled: true }, "search.drop.empty"],
+  ])("says so when %s", (_name, state, message) => {
+    search.state = { products: [], isSearching: false, isSettled: false, isError: false, ...state };
+    render(<NavbarSearchDropdown />);
+    fireEvent.focus(screen.getByRole("combobox"));
+    fireEvent.change(screen.getByRole("combobox"), { target: { value: "oud" } });
+    expect(screen.getByRole("status")).toHaveTextContent(message);
+  });
+
+  it("closes when Tab moves on past it", () => {
+    render(<><NavbarSearchDropdown /><button type="button">next</button></>);
+    const box = screen.getByRole("combobox");
+    fireEvent.focus(box);
+    expect(document.querySelector("[data-search-drop-scroll]")).not.toBeNull();
+    fireEvent.blur(box, { relatedTarget: screen.getByRole("button", { name: "next" }) });
+    expect(document.querySelector("[data-search-drop-scroll]")).toBeNull();
   });
 });

@@ -67,6 +67,8 @@ type CheckoutDeliveryProps = {
    * only repeat it). Absent: the fields, for a new address.
    */
   savedAddress?: ReactNode;
+  /** The chosen saved address has no postcode of its own: a delivery that needs one asks for it here. */
+  savedAddressLacksPostal?: boolean;
 };
 
 export function CheckoutDelivery({
@@ -86,6 +88,7 @@ export function CheckoutDelivery({
   beforeFields,
   addressPicker,
   savedAddress,
+  savedAddressLacksPostal = false,
 }: CheckoutDeliveryProps) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -244,6 +247,7 @@ export function CheckoutDelivery({
         ) : null}
         <FieldErrorText name="delCountry" className="col-span-full -mt-2" />
         {addressPicker}
+        {savedAddress && savedAddressLacksPostal && postalRequired ? postalField : null}
         {savedAddress ?? (
           <>
             <label className={fldFull}>

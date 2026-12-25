@@ -18,25 +18,24 @@ import {
   cardMediaLink,
   cardMediaLinkSwap,
   cardMediaSwap,
-  cardNameDense,
+  cardName,
   cardNote,
   cardFewLeft,
   cardOfferLine,
   cardStockChip,
-  cardPriceDense,
+  cardPrice,
   cardTagStack,
   gridCard,
   withHoverPicture,
-  productCard,
-  relatedName,
-  relatedPrice,
+  railTagStack,
+  stripCard,
 } from "@/styles/productCard";
-import type { CatalogProduct } from "../../constants/catalogProducts";
+import type { ProductSummary } from "../../types/product";
 import { useLoadedImages } from "../../hooks/useLoadedImages";
 import { ProductCardTags } from "../ProductCardTags";
 import { StockAlertButton } from "../pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
+import { hoverImageUrl, STRIP_IMAGE_SIZES } from "@/features/home/utils/stripImages";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
 import { CardCorner } from "@/features/catalog/components/CardCorner";
 import { ShopperPrice } from "../ShopperPrice";
@@ -46,12 +45,13 @@ export type CardImagePriority = "high" | "eager" | "lazy";
 
 /** Grid cards are at most 268px wide (3 columns), half the screen at 2 columns. */
 const CARD_IMAGE_SIZES = "(max-width: 1080px) 50vw, 268px";
-/** CSS width the hover image is fetched for (2x of this on retina). */
-const CARD_IMAGE_WIDTH = 320;
 
 /**
- * The collection card. A scent sold in several bottles offers them (CardBottles), except where the
- * card stands for one exact product: a control of its own, or nothing to add.
+ * The shop's one product card: homepage rails, collections, search, the product page's rows and the
+ * wishlist (owner, 2026-12-25; there were four, each with its own text sizes and missing parts). Change
+ * it here and it changes everywhere; `rail` only sets its width in a sideways rail.
+ * A scent sold in several bottles offers them (CardBottles), except where the card stands for one
+ * exact product: a control of its own, or nothing to add.
  */
 export function CatalogProductCard(props: Omit<ComponentProps<typeof BottleCard>, "sizes">) {
   const { product, action, addControl, hideAdd } = props;
@@ -78,7 +78,8 @@ function BottleCard({
   promotionBadge,
   promotionLabel,
   promotionPercent,
-  dense = true,
+  rail = false,
+  reserveScent = true,
   imagePriority = "lazy",
   sizes,
 }: {
@@ -89,7 +90,7 @@ function BottleCard({
    * `"eager"` for the rest of the row. Everything below stays lazy.
    */
   imagePriority?: CardImagePriority;
-  product: CatalogProduct;
+  product: ProductSummary;
   /** Top-right control above the card link (e.g. the wishlist heart). */
   action?: ReactNode;
   /** Unsellable products keep the card but lose the add-to-bag pill. */
@@ -100,8 +101,10 @@ function BottleCard({
   promotionBadge?: string | null;
   promotionLabel?: string | null;
   promotionPercent?: number | null;
-  /** Catalog grids use the tighter name/price scale. Related strips do not. */
-  dense?: boolean;
+  /** In a sideways rail: whole cards and a peek of the next. */
+  rail?: boolean;
+  /** Keeps the scent line's height on a card without notes; false in a rail where no product has any. */
+  reserveScent?: boolean;
 }) {
   const t = useShopCopy();
   // "50% off" on this very price is in the photo's corner (CardCorner): said once.
@@ -117,17 +120,13 @@ function BottleCard({
   // Only swap to the hover image once it has really loaded — a broken hover
   // URL would otherwise fade the bottle out onto a blank card. It is fetched
   // card-sized through the image optimiser, and only on hover-capable screens.
-  const hoverCandidate = product.imageUrls?.[1];
-  const hover =
-    hoverCandidate && hoverCandidate !== product.imageUrl
-      ? optimizedImageUrl(hoverCandidate, CARD_IMAGE_WIDTH)
-      : null;
+  const hover = hoverImageUrl(product);
   const loadedImages = useLoadedImages([hover], { hoverOnly: true });
   const hasIngredientsHover = !imageFailed && Boolean(hover && loadedImages.has(hover));
   const waiting = product.price == null || product.isSellable === false || product.inStock === false;
   return (
     <li
-      className={withHoverPicture(dense ? gridCard : productCard, hasIngredientsHover)}
+      className={withHoverPicture(rail ? stripCard : gridCard, hasIngredientsHover)}
       style={hasIngredientsHover ? ({ "--ingredients-bg": `url(${hover})` } as CSSProperties) : undefined}
     >
       <LocaleLink className={cardLink} href={`/products/${product.slug}`} aria-label={product.title} />
@@ -145,7 +144,7 @@ function BottleCard({
               alt={product.title}
               width={600}
               height={600}
-              sizes={CARD_IMAGE_SIZES}
+              sizes={rail ? STRIP_IMAGE_SIZES : CARD_IMAGE_SIZES}
               loading={imagePriority === "lazy" ? "lazy" : "eager"}
               fetchPriority={imagePriority === "high" ? "high" : undefined}
               onError={() => setFailedImage(product.imageUrl ?? null)}
@@ -159,16 +158,17 @@ function BottleCard({
         product={product}
         heart={action}
         tagged={Boolean(product.merchBadge)}
+        rail={rail}
       />
       {waiting ? (
         <div className={cardAddSlot}>
           <StockAlertButton product={product} appearance="card" />
         </div>
       ) : hideAdd ? null : (
-        <div className={cardAddSlot}>{addControl ?? <AddToBagButton key={product.id} product={product} variant="product" />}</div>
+        <div className={cardAddSlot}>{addControl ?? <AddToBagButton key={product.id} product={product} />}</div>
       )}
       {/* Pills: in the photo's corner from tablets, under the photo on phones (cardTagStack). */}
-      <div className={cardTagStack}>
+      <div className={rail ? railTagStack : cardTagStack}>
         {waiting && product.price != null ? (
           <p className={cardStockChip}>
             <span>{t("cart.unavailable.OUT_OF_STOCK")}</span>
@@ -184,9 +184,9 @@ function BottleCard({
       <div>
         {/* The scent's two main notes above the name, as on the homepage cards (owner 2026-12-18); the
             line is kept for a product without any, so a row's names and prices stay level. */}
-        <CardScent codes={product.fragranceFamilyCodes} reserve />
-        <p className={dense ? cardNameDense : relatedName}>{titleWords(product.title)}</p>
-        <p className={dense ? cardPriceDense : relatedPrice}>
+        <CardScent codes={product.fragranceFamilyCodes} reserve={reserveScent} />
+        <p className={cardName}>{titleWords(product.title)}</p>
+        <p className={cardPrice}>
           {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the
               amount may go under the currency rather than push the page sideways (UAE-G873). The
               price is this shopper's (list, markdown and automatic discount by the one rule, D56). */}

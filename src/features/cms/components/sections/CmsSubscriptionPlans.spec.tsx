@@ -69,10 +69,10 @@ describe("CMS subscription plans section", () => {
     resetTestMarket();
   });
 
-  it("shows the live monthly total, the programme name and the editor's wording by plan code", async () => {
+  it("shows the live monthly total and the editor's wording by plan code, with no small line of its own above the heading", async () => {
     renderSection({ plans: [{ planCode: "MONTHLY_65", benefits: ["Free atomizer"], ctaLabel: "Join now" }] });
     expect(await screen.findByText(`${aed("75.00")}`)).toBeInTheDocument();
-    expect(screen.getByText("Scent Club")).toBeInTheDocument();
+    expect(screen.queryByText("Scent Club")).not.toBeInTheDocument();
     expect(screen.getByText("Free atomizer")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Join now" })).toHaveAttribute("href", "/subscriptions/MONTHLY_65");
     expect(screen.getByText("/month")).toBeInTheDocument();

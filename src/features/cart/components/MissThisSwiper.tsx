@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
@@ -90,12 +91,15 @@ export function CheckoutAddonRow({
 
 export function MissThisSwiper({
   products,
+  title,
   addingSlug,
   onAdd,
   canAdd,
   surface = "bag_add_ons",
 }: {
   products: CatalogProduct[];
+  /** One of the market's own rows (its title from the admin); without it, "Don't miss this". */
+  title?: string;
   addingSlug: string | null;
   onAdd: (product: CatalogProduct) => void;
   /** Omit to allow adding every product (cart page behaviour). */
@@ -104,6 +108,7 @@ export function MissThisSwiper({
   surface?: string;
 }) {
   const t = useShopCopy();
+  const headingId = useId();
   const tracked = products.map((product) => ({
     id: product.id,
     variantId: product.variantId,
@@ -117,11 +122,11 @@ export function MissThisSwiper({
       ref={ref}
       onClickCapture={onClickCapture}
       className={checkoutMiss}
-      aria-labelledby="checkout-miss-heading"
+      aria-labelledby={headingId}
     >
       <div className={checkoutMissHead}>
-        <h3 className={checkoutMissTitle} id="checkout-miss-heading">
-          {t("cart.addon.title")}
+        <h3 className={checkoutMissTitle} id={headingId}>
+          {title ? <bdi>{titleWords(title)}</bdi> : t("cart.addon.title")}
         </h3>
       </div>
       <div className={checkoutMissList}>
@@ -143,12 +148,12 @@ export function MissThisSwiper({
 
 /**
  * The rail's place while its first answer loads (QA-70): the rail's own frame at its height
- * (101px at every width: title row and one row of cards), so nothing under it jumps when it lands.
+ * (86px at every width: title row and one row of cards), so nothing under it jumps when it lands.
  * Drawn as grey cards: left blank, the page looked broken while it loaded (owner, 2026-12-17).
  */
 export function MissThisSlot() {
   return (
-    <div className={`${checkoutMiss} min-h-[101px]`} aria-hidden="true" data-testid="miss-this-slot">
+    <div className={`${checkoutMiss} min-h-[86px]`} aria-hidden="true" data-testid="miss-this-slot">
       <div className={checkoutMissHead}>
         <SkeletonLine className="w-32 text-caption" />
       </div>

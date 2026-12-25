@@ -11,7 +11,7 @@ import type { OrderLineView, OrderStep, OrderTotalRow } from "./SapilOrderView";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
 import { OrderLineOffers, orderLinePrices } from "@/features/orders/components/OrderLineOffers";
 import { SapilBundlePill, SapilLineOfferTags } from "../bag/SapilOfferTags";
-import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
+import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { moneySummaryRows } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../checkout/summaryRows";
 
@@ -50,7 +50,7 @@ type OrderTotals = {
 };
 
 /** The order's frozen money through the one rule for every summary (UAE-G1079). */
-function orderRows(totals: OrderTotals, taxDisplay: OrderTaxDisplay | null | undefined) {
+export function orderRows(totals: OrderTotals, taxDisplay: OrderTaxDisplay | null | undefined) {
   const total = Number(totals.total);
   return moneySummaryRows({
     subtotal: Number(totals.subtotal),
@@ -150,7 +150,7 @@ export function orderLines(
     const giftWorth = giftLineWorth(line);
     const name = line.productName ?? line.sku;
     const qty = Number.parseInt(line.quantity, 10) || 1;
-    const variant = showsDistinctSize(name, line.variantName) ? line.variantName : null;
+    const variant = distinctSize(name, line.variantName);
     return {
       key: line.orderLineId,
       name,

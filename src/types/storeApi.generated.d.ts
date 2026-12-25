@@ -787,7 +787,7 @@ export interface paths {
         };
         /**
          * The bag and checkout "Don't miss this" rail for a bag
-         * @description Public. Cards for the bag page and checkout, each tagged railSource: pinned (the market’s chosen collection, in its order), together (bought in the same orders as the bag’s products in this market), addon (best sellers at or under min(market cap, 30% of bagSubtotal); the ones that close freeDeliveryRemaining first). Never a product in the bag, unsellable or out of stock; at most the market’s max count. Names in the request language. Settings: admin → Markets → Bag & checkout add-ons. `available: false` = hide the rail.
+         * @description Public. Cards for the bag page and checkout, each tagged railSource: pinned (the market’s chosen collection, in its order), together (bought in the same orders as the bag’s products in this market), addon (best sellers at or under min(market cap, 30% of bagSubtotal); the ones that close freeDeliveryRemaining first). Never a product in the bag, unsellable or out of stock; at most the market’s max count. Names in the request language. Settings: admin → Markets → Bag & checkout add-ons. `available: false` = hide the rail. `sections` are the market’s own rows under it, each one collection with its own title.
          */
         get: operations["StorefrontBagAddOnsController_get"];
         put?: never;
@@ -5886,6 +5886,17 @@ export interface components {
             /** @enum {string} */
             status: "OK" | "NOT_SET" | "MISSING" | "EMPTY";
         };
+        BagAddOnsSectionViewDto: {
+            /** @description The collection handle */
+            collection: string;
+            id: string;
+            /** @description Empty = leave the row out */
+            products: components["schemas"]["BagAddOnCardDto"][];
+            /** @enum {string} */
+            status: "OK" | "NOT_SET" | "MISSING" | "EMPTY";
+            /** @description The row's title in the request's language */
+            title: string;
+        };
         BatchCartItemDto: {
             quantity: number;
             sku?: string;
@@ -6958,11 +6969,13 @@ export interface components {
             /** @description The most an add-on may cost for this bag; null = no add-ons */
             addOnPriceCeiling: string | null;
             autoEnabled: boolean;
-            /** @description False when there is nothing to show: the rail is hidden */
+            /** @description False when the rail has nothing to show and is hidden; `sections` may still have products */
             available: boolean;
             context: components["schemas"]["BagAddOnsContextDto"];
             pinned: components["schemas"]["BagAddOnsPinnedDto"];
             products: components["schemas"]["BagAddOnCardDto"][];
+            /** @description The market's own rows under the rail for this page, in order; a product shows once */
+            sections: components["schemas"]["BagAddOnsSectionViewDto"][];
         };
         StorefrontBlogAuthorInfoDto: {
             avatar: string;
@@ -7754,6 +7767,10 @@ export interface components {
              */
             percentOff: number;
         };
+        StorefrontMarketBagAddOnsDto: {
+            showAtCheckout: boolean;
+            showOnBag: boolean;
+        };
         StorefrontMarketCashOnDeliveryDto: {
             /** @description COD enabled for the market (products in no-cod-products still block it at checkout). */
             available: boolean;
@@ -7863,6 +7880,8 @@ export interface components {
             } | null;
         };
         StorefrontMarketDto: {
+            /** @description The pages where the market shows its "Don't miss this" rail or one of its own rows (admin Market → Bag & checkout add-ons). For the page layout only; GET /storefront/bag-add-ons decides. */
+            bagAddOns: components["schemas"]["StorefrontMarketBagAddOnsDto"];
             catalogContext: components["schemas"]["StorefrontMarketCatalogContextDto"];
             /** @example AE */
             countryCode: string;
@@ -11047,6 +11066,8 @@ export interface operations {
                 currencyCode?: string;
                 /** @description Optional shop domain for channel resolution (not Shopify-root) */
                 shopDomain?: string;
+                /** @description The page asking. The market can switch the rail off on the bag page or at checkout: that page then gets `available: false`. Without it no switch applies. */
+                placement?: "bag" | "checkout";
                 /** @description The bag's product ids, comma-separated (the current market's bag only). Left out of the rail. */
                 productIds?: string[];
                 /** @description Products another list on the same page already shows (the offer quick-add picks), comma-separated product UUIDs, at most 24: left out like bag items, and the rail is filled from the next candidates. A bad id or more than 24 → 400. */

@@ -73,7 +73,7 @@ export const filtersRail = (open: boolean) =>
 export const filtersHead =
   "mb-[var(--sp-3)] flex items-center justify-between gap-3 max-[860px]:relative max-[860px]:z-[1] max-[860px]:m-0 max-[860px]:border-b max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream,#faf6ee)] max-[860px]:px-5 max-[860px]:pt-4 max-[860px]:pb-[0.85rem]";
 
-export const filtersTitle = "m-0 font-[family-name:var(--font-display)] text-title-sm font-medium";
+export const filtersTitle = "m-0 font-[family-name:var(--font-display)] text-title-sm font-medium capitalize";
 
 export const filtersClose =
   "hidden size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line,rgba(36,31,27,0.16))] bg-white p-0 text-[var(--ink,#241f1b)]! [&_svg]:block [&_svg]:size-4 max-[860px]:relative max-[860px]:z-[2] max-[860px]:inline-flex! max-[860px]:size-10 max-[860px]:border-[rgba(36,31,27,0.18)] max-[860px]:shadow-[0_1px_2px_rgba(10,6,3,0.06)] max-[860px]:[&_svg]:size-[18px]";
@@ -85,7 +85,7 @@ export const filtersBody =
 export const filtersGroup = "mt-[var(--sp-4)] first:mt-0";
 
 export const filtersLabel =
-  "mb-[0.45rem] text-caption font-semibold tracking-[var(--tracking-mid)] text-copper uppercase";
+  "mb-[0.45rem] text-caption font-semibold tracking-[0.02em] text-copper capitalize";
 
 export const filtersList = "m-0 list-none p-0";
 
@@ -98,7 +98,7 @@ export const filtersFoot =
   "hidden max-[860px]:block max-[860px]:flex-none max-[860px]:border-t max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream,#faf6ee)] max-[860px]:px-5 max-[860px]:pt-[0.85rem] max-[860px]:pb-[calc(0.85rem+env(safe-area-inset-bottom,0px))]";
 
 export const filtersApply =
-  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full border border-copper bg-copper px-5 py-3 text-label font-semibold tracking-[0.06em] text-white! uppercase transition-colors hover:border-copper-deep hover:bg-copper-deep";
+  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center rounded-full border border-copper bg-copper px-5 py-3 text-label font-semibold tracking-[0.02em] text-white! capitalize transition-colors hover:border-copper-deep hover:bg-copper-deep";
 
 export const priceRange = "mt-[0.2rem]";
 
@@ -138,7 +138,7 @@ export const catalogSort =
   "inline-flex min-w-0 flex-none items-center gap-[0.6rem] max-[860px]:max-w-[50%] max-[860px]:gap-0";
 
 export const catalogSortLabel =
-  "text-caption font-semibold tracking-[var(--tracking-mid)] text-copper uppercase max-[860px]:sr-only";
+  "text-caption font-semibold tracking-[0.02em] text-copper capitalize max-[860px]:sr-only";
 
 
 export const emptyState =
@@ -147,7 +147,7 @@ export const emptyState =
 export const emptyArt = "mb-6 h-auto w-[clamp(140px,22vw,180px)] opacity-90";
 
 export const emptyEyebrow =
-  "mb-2 text-caption font-semibold tracking-[var(--tracking-mid,0.12em)] text-copper uppercase";
+  "mb-2 text-caption font-semibold tracking-[0.02em] text-copper capitalize";
 
 export const emptyTitle =
   "m-0 font-[family-name:var(--font-display)] text-[clamp(1.35rem,2.6vw,1.75rem)] font-normal text-[var(--ink)]";
@@ -155,7 +155,7 @@ export const emptyTitle =
 export const emptyText = "mt-3 text-body-sm leading-[1.65] text-[var(--ink-2)]";
 
 export const emptyCta =
-  "mt-7 inline-flex min-h-12 items-center justify-center rounded-full border border-copper bg-copper px-7 text-caption font-medium tracking-[0.06em] text-white! uppercase no-underline transition-colors hover:bg-copper-deep";
+  "mt-7 inline-flex min-h-12 items-center justify-center rounded-full border border-copper bg-copper px-7 text-caption font-medium tracking-[0.02em] text-white! capitalize no-underline transition-colors hover:bg-copper-deep";
 
 export const gridEmpty = "py-[var(--sp-6)] text-center text-base text-[var(--ink-2,#6b5f53)]";
 
@@ -192,6 +192,6 @@ export const catalogIntroOnLight =
   "mt-[0.9rem] max-w-measure-52 text-body leading-[1.7] text-[var(--ink-2)]";
 
 export const catalogEyebrowOnLight =
-  "m-0 mb-3 text-[length:var(--fs-eyebrow,0.68rem)] font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
+  "m-0 mb-3 text-[length:var(--fs-eyebrow,0.68rem)] font-semibold tracking-[0.02em] text-copper capitalize";
 
 export const catalogEmOnLight = "text-copper";

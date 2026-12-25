@@ -1,3 +1,4 @@
+import { noLineAfterDeepTone } from "@/styles/landingChrome";
 import { seoTextHeading, seoTextInner } from "./seoTextStyles";
 import { resolveServerCatalogMarket } from "@/lib/seo/catalogPage";
 import { dir } from "@/lib/i18n/locales";
@@ -20,7 +21,7 @@ export async function FooterSeoText() {
       lang={lang}
       dir={dir(lang)}
       data-footer-seo-text
-      className="border-t border-[var(--line,rgba(0,0,0,0.08))] bg-[var(--cream)]"
+      className={`border-t border-[var(--line,rgba(0,0,0,0.08))] bg-[var(--cream)] ${noLineAfterDeepTone}`}
     >
       <div className={seoTextInner}>
         {text.heading ? (

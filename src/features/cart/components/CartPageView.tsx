@@ -1,5 +1,6 @@
 "use client";
 
+import { LineRemoveButton } from "@/features/cart/components/LineRemoveButton";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
 import { deliverySaving, offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
@@ -10,7 +11,6 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { Minus, Plus, ShoppingBag } from "lucide-react";
 import { railSourceOf, useBagAddOnsState } from "@/features/merchandising";
 import {
-  concentrationLabel,
   type CatalogProduct,
 } from "@/features/catalog/constants/catalogProducts";
 import { StaffDiscountSummary } from "@/features/employeeBenefits/components/StaffDiscountSummary";
@@ -25,6 +25,7 @@ import {
   cartCrumbsList,
   collectionHeadFlush,
   pageTitle,
+  surfaceCardPad,
 } from "@/styles/shopChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import {
@@ -45,13 +46,13 @@ import {
   cartRowMeta,
   cartRowName,
   cartRowPrice,
-  cartRowRemove,
   cartRowTop,
+  lineNameBlock,
   cartSummary,
   cartSummaryPlace,
   cartSummaryTitle,
   cartTotals,
-  cartRowQty,
+  lineQty,
   confettiLayer,
   drawerPanelFlash,
   drawerEmptyCopy,
@@ -59,9 +60,8 @@ import {
   drawerEmptyIcon,
   drawerEmptyTitle,
 } from "@/styles/cartChrome";
-import { showsDistinctSize } from "../utils/showsDistinctSize";
+import { distinctSize } from "../utils/distinctSize";
 import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
-import type { Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { addItemOptimistic } from "../api/optimisticCart";
 import { useBagPage } from "../hooks/useBagPage";
@@ -92,13 +92,6 @@ import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
 import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
 import { SizedImage } from "@/components/ui/SizedImage";
-
-function sizeLabelFor(product: CatalogProduct, t: Translator) {
-  const concentration = product.concentration
-    ? concentrationLabel(t, product.concentration)
-    : t("cart.line.fragrance");
-  return t("cart.line.size", { concentration });
-}
 
 export function CartPageView() {
   const copy = useShopCopy();
@@ -177,7 +170,7 @@ export function CartPageView() {
 
   // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
   // Never a product the offer quick-add list below shows: one product, one list.
-  const { products: missThis, loading: missThisLoading } = useBagAddOnsState({ excludeQuickAdd: true });
+  const { products: missThis, sections: missThisSections, loading: missThisLoading } = useBagAddOnsState({ placement: "bag", excludeQuickAdd: true });
   // Total savings: the line offers plus each free gift's value (owner: "Count the gift").
   const savingsTotal = useSavingsTotal(
     promotions,
@@ -200,7 +193,8 @@ export function CartPageView() {
         imageUrl: product.imageUrl ?? undefined,
         unitPrice: product.price ?? 0,
         currency: product.currency,
-        sizeLabel: sizeLabelFor(product, copy),
+        // The bottle's own size, never a fixed "50 ml".
+        sizeLabel: distinctSize(product.title, product.formatLabel) ?? undefined,
       },
     });
   }
@@ -252,7 +246,7 @@ export function CartPageView() {
                 </div>
                 {/* QA-122: the free delivery and offer progress comes first, in a card of its own
                     (owner); hidden when there is nothing to say. */}
-                <div className={`${cartLinesCard} mb-4 px-[22px] pt-5 pb-4 empty:hidden`}>
+                <div className={`${cartLinesCard} mb-4 ${surfaceCardPad} empty:hidden`}>
                   <BagGoalsLoading>
                     <PromotionProgressRail surface="cart" inset={false} />
                   </BagGoalsLoading>
@@ -267,25 +261,32 @@ export function CartPageView() {
                         className={cartRow}
                         key={line.cartItemId ?? line.variantId}
                       >
-                        <LocaleLink
-                          className={cartRowMedia}
-                          href={line.slug ? `/products/${line.slug}` : "#"}
-                        >
-                          {line.imageUrl ? (
-                            <SizedImage width={120} src={line.imageUrl} alt="" />
-                          ) : null}
-                        </LocaleLink>
+                        {/* The name beside it is the same link: the photo is for the mouse only. */}
+                        {line.slug ? (
+                          <LocaleLink className={cartRowMedia} href={`/products/${line.slug}`} tabIndex={-1} aria-hidden="true">
+                            {line.imageUrl ? <SizedImage width={120} src={line.imageUrl} alt="" /> : null}
+                          </LocaleLink>
+                        ) : (
+                          <span className={cartRowMedia}>
+                            {line.imageUrl ? <SizedImage width={120} src={line.imageUrl} alt="" /> : null}
+                          </span>
+                        )}
                         <div className={cartRowBody}>
                           <div className={cartRowTop}>
-                            <h3 className={cartRowName}>
-                              <LocaleLink
-                                href={
-                                  line.slug ? `/products/${line.slug}` : "#"
-                                }
-                              >
-                                {titleWords(line.title)}
-                              </LocaleLink>
-                            </h3>
+                            <div className={lineNameBlock}>
+                              <h3 className={cartRowName}>
+                                {line.slug ? (
+                                  <LocaleLink href={`/products/${line.slug}`}>{titleWords(line.title)}</LocaleLink>
+                                ) : (
+                                  titleWords(line.title)
+                                )}
+                              </h3>
+                              {distinctSize(line.title, line.sizeLabel) ? (
+                                <p className={cartRowMeta}>
+                                  <bdi>{distinctSize(line.title, line.sizeLabel)}</bdi>
+                                </p>
+                              ) : null}
+                            </div>
                             {line.isSellable === false ? (
                               <p className={cartRowPrice}>
                                 {copy("cart.unavailable.UNAVAILABLE")}
@@ -298,19 +299,14 @@ export function CartPageView() {
                               />
                             )}
                           </div>
-                          {showsDistinctSize(line.title, line.sizeLabel) ? (
-                            <p className={cartRowMeta}>
-                              <bdi>{line.sizeLabel}</bdi>
-                            </p>
-                          ) : null}
                           {/* QA-113: the offer tags span the row (as in the drawer). In one cell their long names widened
                               the stepper's column to fit them, leaving Remove a 0px column over the "+". */}
-                          <LineOfferTags snapshot={promotions} line={line} currency={currency ?? null} className="col-span-2 mt-1" />
+                          <LineOfferTags amounts="several" snapshot={promotions} line={line} currency={currency ?? null} className="col-span-2 mt-1" />
                           {/* QA-122: one pill in the page language, sized to its words (was two, the second
                               stretched across the stepper's column). */}
                           <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                           <div className={cartRowActions}>
-                            <span className={cartRowQty}>
+                            <span className={lineQty}>
                               {/* Named after the line's product (UAE-G903: every line had the same three buttons). */}
                               <button
                                 type="button"
@@ -339,14 +335,7 @@ export function CartPageView() {
                                 <Plus size={13} />
                               </button>
                             </span>
-                            <button
-                              type="button"
-                              className={cartRowRemove}
-                              onClick={() => removeLine(line)}
-                              aria-label={copy("cart.line.removeNamed", { name: line.title })}
-                            >
-                              {copy("account.remove")}
-                            </button>
+                            <LineRemoveButton name={line.title} onRemove={() => removeLine(line)} />
                           </div>
                           {lineLimitNote(line, copy) ? (
                             <p className={cartQtyLimit} role="status">
@@ -362,21 +351,33 @@ export function CartPageView() {
                   )}
                 </div>
                 {/* The products that complete an offer; the 22px inset keeps the first pick off the card's edge. */}
-                <div className={`${cartLinesCard} px-[22px] pt-5 pb-4 empty:hidden`}>
+                <div className={`${cartLinesCard} ${surfaceCardPad} empty:hidden`}>
                   <PromotionQuickAdd surface="cart" />
                 </div>
                 {/* "Don't miss this" sits under the bag items: the shopper's own products come first (Swiss
                     team, 2026-12-25; it was above them since 2026-12-17). */}
-                {missThis.length ? (
-                  <MissThisSwiper
-                    products={missThis}
-                    addingSlug={null}
-                    onAdd={(p) => addFromCart(p)}
-                  />
-                ) : missThisLoading ? (
-                  // The rail's place while its first answer loads: on phones the summary below does not jump when it lands.
-                  <MissThisSlot />
-                ) : null}
+                {/* One block: the rows sit close together, whatever gap the page has between its cards. */}
+                <div className="empty:hidden">
+                  {missThis.length ? (
+                    <MissThisSwiper
+                      products={missThis}
+                      addingSlug={null}
+                      onAdd={(p) => addFromCart(p)}
+                    />
+                  ) : missThisLoading ? (
+                    // The rail's place while its first answer loads: on phones the summary below does not jump when it lands.
+                    <MissThisSlot />
+                  ) : null}
+                  {missThisSections.map((section) => (
+                    <MissThisSwiper
+                      key={section.id}
+                      title={section.title}
+                      products={section.products}
+                      addingSlug={null}
+                      onAdd={(p) => addFromCart(p)}
+                    />
+                  ))}
+                </div>
               </div>
 
               <aside

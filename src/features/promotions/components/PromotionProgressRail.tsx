@@ -342,8 +342,8 @@ function PromotionUnlockNoteAlone({
 /** The rail's own padding where its parent has none. */
 function railInset(surface: string, inset: boolean): string {
   if (!inset) return "pb-0";
-  if (surface === "drawer") return "px-[22px] pt-3";
-  return surface === "cart" ? "px-[22px] pt-5 pb-1" : "mb-4";
+  if (surface === "drawer") return "px-4 pt-3";
+  return surface === "cart" ? "px-4 pt-5 pb-1" : "mb-4";
 }
 
 /** A money amount ("⁦⃃10.00⁩", "AED 10") or a percentage inside a server sentence, set in bold. */

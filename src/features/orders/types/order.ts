@@ -16,6 +16,8 @@ export type OrderSummaryView = {
   headline: string;
   statusLabel: string;
   statusTone: AccountStatusTone;
+  /** What else is going on beside the status ("Partly refunded"); null when nothing is. */
+  note: { label: string; tone: AccountStatusTone } | null;
   thumbnail: string;
   isActive: boolean;
 };

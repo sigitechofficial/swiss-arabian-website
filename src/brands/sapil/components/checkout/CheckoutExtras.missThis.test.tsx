@@ -52,6 +52,11 @@ describe("Sapil checkout 'Don't miss this' prices (D56)", () => {
     expect(priceOf("Perfume Amber")?.querySelector("s")?.textContent).toBe("was AED 220");
   });
 
+  it("a market's own row is named by its own title", () => {
+    render(<MissThisRow title="Complete your home" products={[product({})]} canAdd={() => true} onAdd={() => undefined} />);
+    expect(screen.getByRole("region", { name: "Complete your home" })).toBeTruthy();
+  });
+
   it("a product with no price shows none (never 0.00)", () => {
     render(<MissThisRow products={[product({ price: null })]} canAdd={() => false} onAdd={() => undefined} />);
     expect(priceOf("Perfume Amber")).toBeNull();

@@ -42,7 +42,7 @@ export function AuthShell({ heading, subtitle, notice, children }: AuthShellProp
               </LocaleLink>
             </div>
             <div className="mt-9 flex flex-col items-center gap-2 text-center">
-              <h1 className="font-sans text-[clamp(1.25rem,2.6vw,1.5rem)] font-normal leading-[1.15] tracking-[-0.01em] text-sa-primary">
+              <h1 className="capitalize font-sans text-[clamp(1.25rem,2.6vw,1.5rem)] font-normal leading-[1.15] tracking-[-0.01em] text-sa-primary">
                 {heading}
               </h1>
               <p className="max-w-sm text-label leading-normal text-sa-secondary">{subtitle}</p>

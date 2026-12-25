@@ -498,6 +498,45 @@
         ],
         "type": "object"
       },
+      "BagAddOnsSectionViewDto": {
+        "properties": {
+          "collection": {
+            "description": "The collection handle",
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "products": {
+            "description": "Empty = leave the row out",
+            "items": {
+              "$ref": "#/components/schemas/BagAddOnCardDto"
+            },
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "OK",
+              "NOT_SET",
+              "MISSING",
+              "EMPTY"
+            ],
+            "type": "string"
+          },
+          "title": {
+            "description": "The row's title in the request's language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "collection",
+          "status",
+          "products"
+        ],
+        "type": "object"
+      },
       "BatchCartItemDto": {
         "properties": {
           "quantity": {
@@ -3507,7 +3546,7 @@
             "type": "boolean"
           },
           "available": {
-            "description": "False when there is nothing to show: the rail is hidden",
+            "description": "False when the rail has nothing to show and is hidden; `sections` may still have products",
             "type": "boolean"
           },
           "context": {
@@ -3521,6 +3560,13 @@
               "$ref": "#/components/schemas/BagAddOnCardDto"
             },
             "type": "array"
+          },
+          "sections": {
+            "description": "The market's own rows under the rail for this page, in order; a product shows once",
+            "items": {
+              "$ref": "#/components/schemas/BagAddOnsSectionViewDto"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -3529,7 +3575,8 @@
           "products",
           "addOnPriceCeiling",
           "pinned",
-          "autoEnabled"
+          "autoEnabled",
+          "sections"
         ],
         "type": "object"
       },
@@ -6497,6 +6544,21 @@
         ],
         "type": "object"
       },
+      "StorefrontMarketBagAddOnsDto": {
+        "properties": {
+          "showAtCheckout": {
+            "type": "boolean"
+          },
+          "showOnBag": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "showOnBag",
+          "showAtCheckout"
+        ],
+        "type": "object"
+      },
       "StorefrontMarketCashOnDeliveryDto": {
         "properties": {
           "available": {
@@ -6747,6 +6809,14 @@
       },
       "StorefrontMarketDto": {
         "properties": {
+          "bagAddOns": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontMarketBagAddOnsDto"
+              }
+            ],
+            "description": "The pages where the market shows its \"Don't miss this\" rail or one of its own rows (admin Market → Bag & checkout add-ons). For the page layout only; GET /storefront/bag-add-ons decides."
+          },
           "catalogContext": {
             "$ref": "#/components/schemas/StorefrontMarketCatalogContextDto"
           },
@@ -6880,7 +6950,8 @@
           "priceEditTiers",
           "maxQuantityPerLine",
           "delivery",
-          "returnWindows"
+          "returnWindows",
+          "bagAddOns"
         ],
         "type": "object"
       },
@@ -15062,7 +15133,7 @@
     },
     "/storefront/bag-add-ons": {
       "get": {
-        "description": "Public. Cards for the bag page and checkout, each tagged railSource: pinned (the market’s chosen collection, in its order), together (bought in the same orders as the bag’s products in this market), addon (best sellers at or under min(market cap, 30% of bagSubtotal); the ones that close freeDeliveryRemaining first). Never a product in the bag, unsellable or out of stock; at most the market’s max count. Names in the request language. Settings: admin → Markets → Bag & checkout add-ons. `available: false` = hide the rail.",
+        "description": "Public. Cards for the bag page and checkout, each tagged railSource: pinned (the market’s chosen collection, in its order), together (bought in the same orders as the bag’s products in this market), addon (best sellers at or under min(market cap, 30% of bagSubtotal); the ones that close freeDeliveryRemaining first). Never a product in the bag, unsellable or out of stock; at most the market’s max count. Names in the request language. Settings: admin → Markets → Bag & checkout add-ons. `available: false` = hide the rail. `sections` are the market’s own rows under it, each one collection with its own title.",
         "operationId": "StorefrontBagAddOnsController_get",
         "parameters": [
           {
@@ -15130,6 +15201,19 @@
             "name": "shopDomain",
             "required": false,
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "The page asking. The market can switch the rail off on the bag page or at checkout: that page then gets `available: false`. Without it no switch applies.",
+            "in": "query",
+            "name": "placement",
+            "required": false,
+            "schema": {
+              "enum": [
+                "bag",
+                "checkout"
+              ],
               "type": "string"
             }
           },

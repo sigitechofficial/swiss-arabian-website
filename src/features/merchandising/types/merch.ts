@@ -114,6 +114,9 @@ export type FragranceNotesView = {
 /** Where a "Don't miss this" card comes from (QA-70); sent on analytics and kept on the bag line. */
 export type RailSource = "pinned" | "together" | "addon";
 
+/** The page asking for the rail: the admin switches each on or off per market. */
+export type BagAddOnsPlacement = "bag" | "checkout";
+
 /** `GET /storefront/bag-add-ons`: the bag and checkout rail for the current bag. */
 export type BagAddOnsView = {
   context: {
@@ -124,5 +127,11 @@ export type BagAddOnsView = {
   };
   available: boolean;
   products: Array<StorefrontProductCard & { railSource: RailSource }>;
+  /** The market's own rows under the rail, titled in the page's language. Older backends omit it. */
+  sections?: Array<{
+    id: string;
+    title: string;
+    products: Array<StorefrontProductCard & { railSource: RailSource }>;
+  }>;
   addOnPriceCeiling: string | null;
 };

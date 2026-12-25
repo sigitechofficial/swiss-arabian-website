@@ -50,7 +50,7 @@ export function toSapilSummaryRows(
     discount: order ? t("account.odDiscount") : surface === "bag" ? t("bag.discount") : t("checkout.discount"),
     total: order ? t("account.odTotal") : t("checkout.total"),
     free: order ? t("account.odFree") : surface === "bag" ? t("bag.deliveryFree") : t("checkout.deliveryFree"),
-    giftCard: (code: string) => (order ? t("account.odPaidGiftCard") : t("checkout.giftCard", { code })),
+    giftCard: (code: string) => (order || !code ? t("account.odPaidGiftCard") : t("checkout.giftCard", { code })),
     points: (points: number | null) => (order || points == null ? t("account.odPaidPoints") : t("checkout.rewardPoints", { points })),
     rounding: order ? t("account.odRounding") : t("checkout.rounding"),
   };

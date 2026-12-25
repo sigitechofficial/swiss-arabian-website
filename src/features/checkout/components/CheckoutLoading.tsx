@@ -3,7 +3,7 @@
 import { SkeletonBagLine, SkeletonBlock, SkeletonField, SkeletonLine } from "@/components/ui/Skeleton";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { checkoutForm, checkoutLayout, checkoutSummary } from "@/styles/checkoutChrome";
-import { surfaceCard } from "@/styles/shopChrome";
+import { surfaceCard, surfaceCardPad } from "@/styles/shopChrome";
 
 /**
  * Checkout until the browser's bag is read: the form and the order in their places (owner,
@@ -18,7 +18,7 @@ export function CheckoutLoading() {
         <SkeletonLine className="w-1/2" />
       </div>
       <div className={checkoutForm}>
-        <div className={`${surfaceCard} flex flex-col gap-5 p-6 max-[767px]:p-5`}>
+        <div className={`${surfaceCard} flex flex-col gap-5 ${surfaceCardPad}`}>
           <SkeletonLine className="h-5 w-28" />
           <SkeletonField />
           <SkeletonField />
@@ -28,7 +28,7 @@ export function CheckoutLoading() {
             <SkeletonField />
           </div>
         </div>
-        <div className={`${surfaceCard} flex flex-col gap-4 p-6 max-[767px]:p-5`}>
+        <div className={`${surfaceCard} flex flex-col gap-4 ${surfaceCardPad}`}>
           <SkeletonLine className="h-5 w-36" />
           <SkeletonBlock className="h-14 w-full" />
         </div>

@@ -19,7 +19,6 @@ import {
   giftChoiceLater,
   giftChoiceList,
   giftChoiceMedia,
-  giftChoiceName,
   giftChoiceAdded,
   giftChoiceAddedList,
   giftChoiceChosen,
@@ -30,7 +29,7 @@ import {
 import {
   cardImg,
   cardMedia,
-  cardNameDense,
+  cardName,
   cardPrice,
 } from "@/styles/productCard";
 import { formatMoney } from "@/lib/format/money";
@@ -160,7 +159,7 @@ export function GiftChoiceModal({
             </div>
             <p
               id={`${titleId}-${index}`}
-              className={`m-0! ${cardNameDense} ${giftChoiceName}`}
+              className={`m-0! ${cardName}`}
             >
               {titleWords(gift.title)}
             </p>

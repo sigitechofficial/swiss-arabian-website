@@ -268,7 +268,7 @@ export const useCartStore = create<CartState>()(
               cartItemId: item.cartItemId,
               productId: item.productId ?? undefined,
               variantId: vid ?? item.cartItemId,
-              slug: local?.slug ?? "",
+              slug: item.slug ?? local?.slug ?? "",
               title: item.productName ?? local?.title ?? "",
               imageUrl:
                 local?.imageUrl ?? item.image ?? item.images?.[0]?.url ?? undefined,

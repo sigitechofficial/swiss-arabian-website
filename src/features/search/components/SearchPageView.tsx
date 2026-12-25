@@ -151,7 +151,7 @@ export function SearchPageView({
             </p>
           </div>
           {hasQuery && !noMatch ? (
-            <LocaleLink className="text-caption font-semibold tracking-[0.1em] text-[var(--copper,#8c4435)] uppercase underline! underline-offset-[3px]" href="/search">
+            <LocaleLink className="text-caption font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)] capitalize underline! underline-offset-[3px]" href="/search">
               {t("search.clear")}
             </LocaleLink>
           ) : null}
@@ -255,7 +255,7 @@ function SearchDiscover({
             <h2 className={`m-0 font-[family-name:var(--font-display)] ${sectionHeadingSize} leading-[1.1] font-medium text-[var(--ink,#241f1b)] capitalize`} id="search-new-in">
               {t("search.newIn")}
             </h2>
-            <LocaleLink className="text-caption font-semibold tracking-[0.1em] text-[var(--copper,#8c4435)] uppercase underline! underline-offset-[3px]" href="/collections/new-launches">{t("search.seeAll")}</LocaleLink>
+            <LocaleLink className="text-caption font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)] capitalize underline! underline-offset-[3px]" href="/collections/new-launches">{t("search.seeAll")}</LocaleLink>
           </div>
           <WishlistStatusScope>
             <ul className={`${searchProductGrid} pt-0!`} role="list">

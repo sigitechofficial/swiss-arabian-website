@@ -1,4 +1,5 @@
 import { tileGround } from "./productCard";
+import { headSpace, homeSectionSpace } from "./landingChrome";
 import { sectionHeadingSize } from "@/styles/headingSize";
 import { tapAreaOverlay } from "@/styles/tapArea";
 
@@ -7,7 +8,7 @@ import { tapAreaOverlay } from "@/styles/tapArea";
 const play = "group-data-[reveal=play]:";
 
 /** The design's stage behind the product (`--pdp-stage`); a brand without it keeps the page's own colour. */
-export const pdpHero = "group relative flex items-start bg-(image:--pdp-stage) pb-[clamp(2rem,3.5vw,3rem)]";
+export const pdpHero = "group relative flex items-start bg-(image:--pdp-stage) pb-[clamp(1rem,2vw,1.5rem)]";
 
 export const pdpSplit =
   "grid w-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-[clamp(1.5rem,4vw,4rem)] max-[1023px]:grid-cols-1 max-[1023px]:gap-8";
@@ -154,10 +155,10 @@ export const pdpWish =
   "inline-flex size-12 flex-none cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-white text-[#2a201a]! transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-[#2a201a] aria-pressed:border-[#d4576f]! aria-pressed:text-[#d4576f]! max-[767px]:size-11 [&_svg]:size-[22px] aria-pressed:[&_svg]:fill-current";
 
 /**
- * The space above and below every product page section: 32px on phones, 48px on laptops. Two sections
- * meet with both, so 64px each left a hole of 128px on a phone (Swiss Arabian: too much empty space).
+ * The space above and below every product page section: the home page's own (owner, 2026-12-25; was
+ * 32px on phones and 48px on laptops). Under a heading it is the home page's too (`headSpace`).
  */
-export const pdpSectionSpace = "py-[clamp(2rem,4vw,3rem)]";
+export const pdpSectionSpace = homeSectionSpace;
 
 export const composition =
   `bg-[var(--cream,#faf6ee)] ${pdpSectionSpace} text-[var(--ink,#241f1b)]`;
@@ -173,13 +174,13 @@ const pdpHeadingSize = `${sectionHeadingSize} max-[767px]:text-title-sm! max-[76
 
 /** A section's one heading: no small label above it saying the same thing (Swiss Arabian, 2026-12-24). */
 export const compositionTitle =
-  `capitalize font-[family-name:var(--font-display)] ${pdpHeadingSize} leading-[1.05] font-normal tracking-[-0.02em] max-[767px]:mb-4`;
+  `capitalize font-[family-name:var(--font-display)] ${pdpHeadingSize} leading-[1.05] font-normal tracking-[-0.02em] max-[767px]:mb-3`;
 
 export const compositionIntro =
-  "mt-6 max-w-measure-58 text-title-sm leading-[1.75] text-[var(--ink-2,#5b5148)]";
+  "mt-4 max-w-measure-58 text-title-sm leading-[1.75] text-[var(--ink-2,#5b5148)]";
 
 export const compTabs =
-  "my-8 flex flex-wrap gap-x-[0.4rem] gap-y-[0.35rem] border-b border-[var(--line,#d9ccb4)] max-[767px]:hidden";
+  "mt-2 mb-5 flex flex-wrap gap-x-[0.4rem] gap-y-[0.35rem] border-b border-[var(--line,#d9ccb4)] max-[767px]:hidden";
 
 export const compTab =
   "mb-[-1px] cursor-pointer appearance-none rounded-t-[6px] border-0 border-b-[3px] border-transparent bg-transparent px-[0.95rem] pt-[0.7rem] pb-[0.75rem] text-label! font-semibold! text-[var(--ink-2,#5b5148)]! transition-[color,border-color,background-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:text-copper!";
@@ -251,15 +252,13 @@ export const moreDetailsBlock = "max-w-[48rem] pt-2 pb-8";
 export const moreDetailsHeading =
   "m-0 mb-2 text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
 
-export const pdpCode = "mt-8 text-caption text-[var(--ink-2,#5b5148)]";
+export const pdpCode = "mt-5 text-caption text-[var(--ink-2,#5b5148)]";
 
-// Straight after another cream band (the composition) the reviews carry on in the same band: only
-// that band's bottom space separates them, not both bands' (128px of empty cream on every screen).
 export const reviews =
-  `scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)] bg-[var(--cream,#faf6ee)] ${pdpSectionSpace} text-[var(--ink,#241f1b)] [[data-band=cream]+&]:pt-0`;
+  `scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)] bg-[var(--cream,#faf6ee)] ${pdpSectionSpace} text-[var(--ink,#241f1b)]`;
 
 export const reviewsHead =
-  "mb-8 flex flex-wrap items-baseline justify-between gap-6";
+  `${headSpace} flex flex-wrap items-baseline justify-between gap-6`;
 
 export const reviewsCopy = "min-w-0 flex-[1_1_16rem]";
 
@@ -320,7 +319,7 @@ export const related = `bg-[var(--cream-2,#f3ebda)] ${pdpSectionSpace}`;
 /** A long title wraps and "See all" drops under it on phones, never past the screen (UAE-G944). */
 // Phones: title and "See all" on one row, the title smaller (QA-44).
 export const relatedHead =
-  "mb-8 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 max-[767px]:mb-4 max-[767px]:flex-nowrap max-[767px]:items-center max-[767px]:gap-x-3";
+  `${headSpace} flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 max-[767px]:flex-nowrap max-[767px]:items-center max-[767px]:gap-x-3`;
 
 export const relatedTitle =
   `capitalize m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] ${pdpHeadingSize} leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)]`;
@@ -436,7 +435,7 @@ export const pdpShareStatus = "text-caption text-copper";
 /* "What's in the set" (pre-packed set contents and value, UAE-G81). */
 export const setContents = `bg-white ${pdpSectionSpace} text-[var(--ink,#241f1b)]`;
 
-export const setList = "mt-8 grid list-none gap-3 p-0 sm:grid-cols-2";
+export const setList = "mt-4 grid list-none gap-3 p-0 sm:grid-cols-2";
 
 export const setPiece =
   "grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 rounded-[10px] border border-[var(--line,#d9ccb4)] p-3";

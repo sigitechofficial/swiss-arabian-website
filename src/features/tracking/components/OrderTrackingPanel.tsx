@@ -1,5 +1,6 @@
 "use client";
 
+import { titleWords } from "@/lib/i18n/wordCase";
 import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
 import type { ReactNode } from "react";
 import { Check } from "lucide-react";
@@ -260,7 +261,7 @@ export function OrderTrackingPanel({
                   <ul className={`${orderLineMeta} mt-3! flex list-none flex-col gap-0.5 p-0`}>
                     {shipment.items.map((item) => (
                       <li key={`${shipment.shipmentId}-${item.sku}`}>
-                        {Number.parseInt(item.quantity, 10) || 1} × {item.productName ?? item.sku}
+                        {Number.parseInt(item.quantity, 10) || 1} × {titleWords(item.productName ?? item.sku)}
                       </li>
                     ))}
                   </ul>

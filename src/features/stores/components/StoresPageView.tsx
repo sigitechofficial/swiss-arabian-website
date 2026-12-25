@@ -73,7 +73,7 @@ export function StoresPageView({ data }: { data: StoreLocatorData }) {
         <Reveal fade>
           <header className="mt-6 max-w-[720px]">
             <p className="text-caption font-semibold uppercase tracking-[0.18em] text-gold-text">{t("stores.eyebrow")}</p>
-            <h1 className="mt-3 font-sans text-[clamp(2rem,4.5vw,3rem)] font-medium tracking-[-0.02em] text-sa-primary">
+            <h1 className="capitalize mt-3 font-sans text-[clamp(2rem,4.5vw,3rem)] font-medium tracking-[-0.02em] text-sa-primary">
               {t("stores.title", { brand })}
             </h1>
             <p className="mt-4 text-body leading-relaxed text-sa-secondary">{t("stores.lead")}</p>
@@ -101,7 +101,7 @@ export function StoreAreaPageView({ data }: { data: StoreAreaData }) {
         />
         <header className="mt-6 max-w-[720px]">
           <p className="text-caption font-semibold uppercase tracking-[0.18em] text-gold-text">{t("stores.eyebrow")}</p>
-          <h1 className="mt-3 font-sans text-[clamp(2rem,4.5vw,3rem)] font-medium tracking-[-0.02em] text-sa-primary">
+          <h1 className="capitalize mt-3 font-sans text-[clamp(2rem,4.5vw,3rem)] font-medium tracking-[-0.02em] text-sa-primary">
             {t("stores.storesIn", { area: data.area.name })}
           </h1>
           <p className="mt-4 whitespace-pre-line text-body leading-relaxed text-sa-secondary">

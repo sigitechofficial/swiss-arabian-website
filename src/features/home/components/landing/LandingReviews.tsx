@@ -7,6 +7,8 @@ import { RailArrows } from "./RailArrows";
 import {
   cardRail,
   eyebrow,
+  headedStrip,
+  headedStripControls,
   reviewBody,
   reviewCard,
   reviewFoot,
@@ -106,7 +108,7 @@ export function LandingReviews({
 
   return (
     <section ref={revealOnScroll} className={reviewsSection} id="reviews" aria-labelledby={titleId}>
-      <div className={pageContainer}>
+      <div className={`${pageContainer} ${headedStrip}`}>
         <header className={reviewsHead} data-reveal>
           {eyebrowText ? <p className={eyebrow}>{contentOr(eyebrowProp, eyebrowText)}</p> : null}
           <h2 className={sectionTitle} id={titleId}>
@@ -163,6 +165,7 @@ export function LandingReviews({
           railRef={railRef}
           previousLabel={t("landing.reviews.previous")}
           nextLabel={t("landing.reviews.next")}
+          className={headedStripControls}
         />
       </div>
     </section>

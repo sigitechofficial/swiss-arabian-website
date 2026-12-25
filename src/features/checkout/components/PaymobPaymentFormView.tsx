@@ -141,7 +141,7 @@ export function PaymobPaymentFormView() {
   }
 
   const total = session.order
-    ? formatMoney(Number(session.order.totals.total), session.order.currency)
+    ? formatMoney(Number(session.order.totals.amountPayable ?? session.order.totals.total), session.order.currency)
     : null;
 
   return (

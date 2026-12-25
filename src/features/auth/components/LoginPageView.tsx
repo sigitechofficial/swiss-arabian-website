@@ -269,7 +269,7 @@ function AuthFooterLinks() {
       <p className="mt-6 text-center text-label font-normal text-sa-secondary">
         {t("auth.newTo")}{" "}
         <LocaleLink
-          className="font-medium text-terra hover:text-[var(--sa-action-primary-hover)]"
+          className="font-medium text-copper hover:text-[var(--sa-action-primary-hover)]"
           href={registerHref}
         >
           {t("auth.createAccount")}

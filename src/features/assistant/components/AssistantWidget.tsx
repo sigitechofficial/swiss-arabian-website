@@ -67,9 +67,9 @@ import {
   cardMediaLink,
   cardMediaLinkSwap,
   cardMediaSwap,
-  cardNameDense,
+  cardName,
   cardOfferLine,
-  cardPriceDense,
+  cardPrice,
   cardStockChip,
   cardTagStack,
   gridCard,
@@ -610,11 +610,11 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
           />
         ) : null}
         <div>
-          <p dir="auto" className={cardNameDense} title={card.name}>
+          <p dir="auto" className={cardName} title={card.name}>
             {displayProductName(card.name)}
           </p>
           {showPrice ? (
-            <p className={`m-0 ${cardPriceDense}`}>
+            <p className={`m-0 ${cardPrice}`}>
               <AssistantPrice productId={card.productId} priceSummary={card.priceSummary} showPercent={false} />
             </p>
           ) : null}

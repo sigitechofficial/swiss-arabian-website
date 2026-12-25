@@ -212,7 +212,7 @@ export function OfferShop({ code }: { code: string }) {
                       {/* QA-116b: always two lines tall. An empty place ("Choose MINI", one line) becoming a picked
                           product (its name, up to two) made the tray one line taller and moved the page. */}
                       <p className="m-0 mt-2 line-clamp-2 min-h-[2lh] text-center text-caption leading-snug text-[#3d3834]">
-                        {product?.title ?? group.name}
+                        {product ? titleWords(product.title) : group.name}
                       </p>
                     </li>
                   );
@@ -471,7 +471,7 @@ function OfferPiecePrice({ product, currency }: { product: OfferShopProduct; cur
     <p className="m-0 mt-2 text-label font-semibold text-copper" data-offer-piece-price>
       {price.pending ? <PendingPrice text={formatMoney(price.now, price.currency)} /> : <bdi dir="ltr">{formatMoney(price.now, price.currency)}</bdi>}
       {price.was != null && !price.pending ? (
-        <s className="ms-[6px] font-medium text-[rgb(33_33_33/0.45)]">
+        <s className="ms-[6px] font-medium text-[var(--ink-2)]">
           <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
           <bdi dir="ltr">{formatMoney(price.was, price.currency)}</bdi>
         </s>

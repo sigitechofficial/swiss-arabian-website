@@ -1,5 +1,6 @@
 "use client";
 
+import { countryUsesPostalCode } from "@/lib/address/postalCodes";
 import { useMemo, useState } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAfterSalesList, AFTER_SALES_KIND_FILTERS, AFTER_SALES_STATUS_FILTERS } from "@/features/afterSales/hooks/useAfterSalesList";
@@ -604,6 +605,7 @@ function AddressForm({
       address2: initial?.address2 ?? "",
       city: initial?.city ?? "",
       province: initial?.province ?? "",
+      postalCode: initial?.postalCode ?? "",
       // A new address starts on the selected market's country (none while unknown: the field asks).
       countryCode: initial?.countryCode || addressCountries.marketCountry,
       phone: initial?.phoneE164 ?? "",
@@ -672,6 +674,15 @@ function AddressForm({
             {...form.register("city")}
             error={errors.city ? t("checkout.areaError") : undefined}
           />
+          {countryUsesPostalCode(country) ? (
+            <Field
+              id="ad-postal"
+              autoComplete="postal-code"
+              label={t("account.addressesPostal")}
+              optional={t("account.optional")}
+              {...form.register("postalCode")}
+            />
+          ) : null}
           <SapilPhoneField
             id="ad-phone"
             label={t("account.addressesPhone")}
@@ -760,6 +771,7 @@ export function SapilAccountAddressesPage() {
                     {[
                       address.city,
                       place.region(address.countryCode, address.province),
+                      address.postalCode,
                       place.country(address.countryCode, address.country),
                     ]
                       .filter(Boolean)

@@ -7,7 +7,7 @@ import {
 
 const priceSize = "text-caption leading-none";
 
-const struck = `${priceSize} font-medium text-[rgb(33_33_33/0.45)] line-through`;
+const struck = `${priceSize} font-medium text-[var(--ink-2)] line-through`;
 
 type PromoLinePriceProps = {
   snapshot: PromotionSnapshotV1 | null | undefined;

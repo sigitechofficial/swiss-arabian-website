@@ -40,10 +40,8 @@ function Sign({ d }: { d: string }) {
  */
 export function AddToBagButton({
   product,
-  variant: _variant = "product",
 }: {
   product: ProductSummary;
-  variant?: "product" | "trend";
 }) {
   const copy = useShopCopy();
   const { addToCart } = useAddToCart();

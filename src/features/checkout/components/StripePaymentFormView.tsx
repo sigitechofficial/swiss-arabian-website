@@ -1,20 +1,22 @@
 "use client";
 
+import { lineNameBlock } from "@/styles/cartChrome";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useBagLockScope } from "@/features/cart/utils/bagLock";
 import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
-import { TaxSummaryRow } from "@/features/cart/components/TaxSummaryRow";
+import { OrderMoneyRows } from "@/features/orders/components/OrderMoneyRows";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { CheckoutElementsProvider, useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 import { stripeSessionPayable } from "@/lib/stripe/sessionPayable";
 import { SkeletonLine } from "@/components/ui/Skeleton";
-import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
+import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { formatMoney } from "@/lib/format/money";
 import type { OrderResponse } from "../types/checkout";
 import { useCardPaymentSession } from "../hooks/useCardPaymentSession";
 import { useStripePromise, useStripeSessionOptions } from "../hooks/useStripeSessionOptions";
+import { paymentPageTotals } from "../utils/paymentPageTotals";
 import { retryNowHref } from "../utils/paymentRetryHref";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { collectionTitle, pageTitle, stateEyebrow } from "@/styles/shopChrome";
@@ -81,7 +83,7 @@ export function OrderSummary({
   if (!order) return null;
 
   const { totals, currency } = order;
-  const shipping = Number(totals.shipping);
+  const money = paymentPageTotals(totals, currency, payable);
 
   return (
     <aside className={`${checkoutSummary} ${stripePaySummary}`} aria-label={t("orders.summary")}>
@@ -113,41 +115,35 @@ export function OrderSummary({
               </div>
               <div className={colineBody}>
                 <div className={colineTop}>
-                  <h3 className={colineName}>{titleWords(title)}</h3>
+                  <div className={lineNameBlock}>
+                    <h3 className={colineName}>{titleWords(title)}</h3>
+                    {distinctSize(title, line.variantName) ? (
+                      <p className={colineMeta}>{distinctSize(title, line.variantName)}</p>
+                    ) : null}
+                  </div>
                   <p className={colinePrice} dir="ltr">
                     {formatMoney(Number(line.lineTotal), line.currencyCode || currency)}
                   </p>
                 </div>
-                {showsDistinctSize(title, line.variantName ?? undefined) ? (
-                  <p className={colineMeta}>{line.variantName}</p>
-                ) : null}
               </div>
             </article>
           );
         })}
       </div>
       <dl className={checkoutTotals}>
-        <div>
-          <dt>{t("orders.subtotal")}</dt>
-          <dd dir="ltr">{formatMoney(Number(totals.subtotal), currency)}</dd>
-        </div>
-        {Number(totals.discount) > 0 ? (
-          <div>
-            <dt>{t("orders.discount")}</dt>
-            <dd dir="ltr">−{formatMoney(Number(totals.discount), currency)}</dd>
+        <OrderMoneyRows
+          totals={money.totals}
+          taxDisplay={order.taxDisplay}
+          currency={currency}
+          paymentLabel={t("checkout.orderChanged.amountPayable")}
+          totalClassName={checkoutTotalsLine}
+        />
+        {money.otherCurrency ? (
+          <div className={checkoutTotalsLine}>
+            <dt>{t("checkout.orderChanged.amountPayable")}</dt>
+            <dd dir="ltr">{formatMoney(money.otherCurrency.amount, money.otherCurrency.currency)}</dd>
           </div>
         ) : null}
-        <div>
-          <dt>{t("orders.shipping")}</dt>
-          <dd dir="ltr">{shipping > 0 ? formatMoney(shipping, currency) : t("orders.free")}</dd>
-        </div>
-        <TaxSummaryRow display={order.taxDisplay} amount={totals.tax} currency={currency} />
-        <div className={checkoutTotalsLine}>
-          <dt>{t("orders.total")}</dt>
-          <dd dir="ltr">
-            {formatMoney(payable?.amount ?? Number(totals.total), payable?.currency ?? currency)}
-          </dd>
-        </div>
       </dl>
     </aside>
   );

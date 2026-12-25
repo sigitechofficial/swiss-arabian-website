@@ -1,10 +1,11 @@
 "use client";
 
+import { LineRemoveButton } from "@/features/cart/components/LineRemoveButton";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { Minus, Plus } from "lucide-react";
 import type { AccentClass } from "./accentClass";
 import { useBag } from "@/features/cart/hooks/useBag";
-import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
+import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { atLineLimit, lineLimitNote } from "@/features/cart/utils/lineLimit";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
@@ -24,9 +25,9 @@ import {
   drawerLineMeta,
   drawerLineName,
   drawerLinePrice,
-  drawerLineQty,
-  drawerLineRemove,
+  lineQty,
   drawerLineTop,
+  lineNameBlock,
 } from "@/styles/cartChrome";
 import { SizedImage } from "@/components/ui/SizedImage";
 
@@ -69,30 +70,32 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
               </div>
               <div className={drawerLineBody}>
                 <div className={drawerLineTop}>
-                  <p className={drawerLineName}>
-                    {href ? (
-                      <LocaleLink href={href} className="text-inherit no-underline hover:text-copper">
-                        {titleWords(line.title)}
-                      </LocaleLink>
-                    ) : (
-                      line.title
-                    )}
-                  </p>
+                  <div className={lineNameBlock}>
+                    <p className={drawerLineName}>
+                      {href ? (
+                        <LocaleLink href={href} className="text-inherit no-underline">
+                          {titleWords(line.title)}
+                        </LocaleLink>
+                      ) : (
+                        line.title
+                      )}
+                    </p>
+                    {distinctSize(line.title, line.sizeLabel) ? (
+                      <p className={drawerLineMeta}>
+                        <bdi>{distinctSize(line.title, line.sizeLabel)}</bdi>
+                      </p>
+                    ) : null}
+                  </div>
                   {line.isSellable === false ? (
                     <p className={drawerLinePrice}>{t("cart.unavailable.UNAVAILABLE")}</p>
                   ) : (
                     <PromoLinePrice className={drawerLinePrice} snapshot={promotions} line={line} />
                   )}
                 </div>
-                {showsDistinctSize(line.title, line.sizeLabel) ? (
-                  <p className={drawerLineMeta}>
-                    <bdi>{line.sizeLabel}</bdi>
-                  </p>
-                ) : null}
-                <LineOfferTags snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
+                <LineOfferTags amounts="several" snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
                 <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                 <div className={drawerLineActions}>
-                  <div className={drawerLineQty}>
+                  <div className={lineQty}>
                     <button
                       type="button"
                       onClick={() => setLineQuantity(line, Math.max(1, line.quantity - 1))}
@@ -113,14 +116,7 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
                       <Plus size={13} />
                     </button>
                   </div>
-                  <button
-                    type="button"
-                    className={drawerLineRemove}
-                    onClick={() => removeLine(line)}
-                    aria-label={t("cart.line.removeNamed", { name: line.title })}
-                  >
-                    {t("account.remove")}
-                  </button>
+                  <LineRemoveButton name={line.title} onRemove={() => removeLine(line)} />
                 </div>
                 {limit ? (
                   <p className={cartQtyLimit} role="status">

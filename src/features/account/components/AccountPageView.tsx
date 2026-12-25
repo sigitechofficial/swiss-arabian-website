@@ -98,8 +98,9 @@ function RecentOrderPanel({ recentQuery }: { recentQuery: Dashboard["recentQuery
                 {t("account.itemCount", { count: order.itemCount })}
               </span>
             </p>
-            <p className="m-0 mt-2.5">
+            <p className="m-0 mt-2.5 flex flex-wrap gap-1.5">
               <AccountStatusPill label={order.statusLabel} tone={order.statusTone} />
+              {order.note ? <AccountStatusPill label={order.note.label} tone={order.note.tone} /> : null}
             </p>
           </div>
           <LocaleLink className={accountOrderCta} href={`/account/orders/${order.id}`}>

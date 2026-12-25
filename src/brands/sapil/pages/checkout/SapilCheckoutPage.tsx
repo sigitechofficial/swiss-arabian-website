@@ -1,5 +1,6 @@
 "use client";
 
+import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { SAPIL_PAYMENT_LOADING } from "@/brands/sapil/components/checkout/sapilPaymentLoading";
 import { PaymentFormLoading, PaymentOptionsLoading } from "@/features/checkout/components/PaymentFormLoading";
 import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
@@ -328,7 +329,7 @@ export function SapilCheckoutPage() {
       tile: DEFAULT_TILE,
       quantity: line.quantity,
       max: line.maxQuantity,
-      meta: line.sizeLabel && line.sizeLabel !== line.title ? line.sizeLabel : undefined,
+      meta: distinctSize(line.title, line.sizeLabel) ?? undefined,
       offers: <SapilLineOfferTags snapshot={f.promoSnapshot} line={line} currency={line.currency ?? currency} />,
       price: money(prices.sale ?? prices.list, line.currency),
       was: prices.sale != null ? money(prices.list, line.currency) : undefined,
@@ -537,6 +538,15 @@ export function SapilCheckoutPage() {
           <GooglePlacesProvider>
             <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} className="flex flex-col gap-[20px]">
               <MissThisRow products={f.missThis} canAdd={f.canAddToOrder} onAdd={(product) => f.addFromCheckout(product)} />
+              {f.missThisSections.map((section) => (
+                <MissThisRow
+                  key={section.id}
+                  title={section.title}
+                  products={section.products}
+                  canAdd={f.canAddToOrder}
+                  onAdd={(product) => f.addFromCheckout(product)}
+                />
+              ))}
               <DeliverySection
                 email={f.email}
                 onEmail={(value) => {

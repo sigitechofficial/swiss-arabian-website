@@ -78,6 +78,7 @@ export function CheckoutPageView() {
     leftOutCount,
     updating,
     missThis,
+    missThisSections,
     missThisLoading,
     canAddToOrder,
     addFromCheckout,
@@ -203,16 +204,31 @@ export function CheckoutPageView() {
                       </ul>
                     </div>
                   ) : null}
-                  {missThis.length ? (
-                    <MissThisSwiper
-                      products={missThis}
-                      addingSlug={null}
-                      onAdd={(p) => void addFromCheckout(p)}
-                      canAdd={canAddToOrder}
-                    />
-                  ) : missThisLoading ? (
-                    <MissThisSlot />
-                  ) : null}
+                  {/* One block: the rows sit close together, whatever gap the page has between its cards.
+                      16px to the contact card, as between the rows (owner, 2026-12-25): the form's 20px gap and the
+                      list's 4px, less 8px. */}
+                  <div className="-mb-2 empty:hidden">
+                    {missThis.length ? (
+                      <MissThisSwiper
+                        products={missThis}
+                        addingSlug={null}
+                        onAdd={(p) => void addFromCheckout(p)}
+                        canAdd={canAddToOrder}
+                      />
+                    ) : missThisLoading ? (
+                      <MissThisSlot />
+                    ) : null}
+                    {missThisSections.map((section) => (
+                      <MissThisSwiper
+                        key={section.id}
+                        title={section.title}
+                        products={section.products}
+                        addingSlug={null}
+                        onAdd={(p) => void addFromCheckout(p)}
+                        canAdd={canAddToOrder}
+                      />
+                    ))}
+                  </div>
 
                   <CheckoutContact
                     email={email}
@@ -266,6 +282,7 @@ export function CheckoutPageView() {
                         <SavedAddressSummary address={activeSavedAddress} countryCode={countryCode} />
                       ) : undefined
                     }
+                    savedAddressLacksPostal={Boolean(activeSavedAddress && !activeSavedAddress.postalCode?.trim())}
                   />
                   <CheckoutQuestions
                     questions={questions}

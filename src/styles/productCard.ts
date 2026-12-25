@@ -4,7 +4,7 @@
 // tile is 4:5). Before, the main photo used object-cover and the hover photo was drawn 126% wide,
 // so wide shots (a box beside the bottle) lost their sides.
 const ingredients =
-  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-ground,var(--tile-product,none))] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
+  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-product,none)] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
 // `isolate`: the labels, heart and button stack inside their own card, never over a page bar (the
 // product page's docked "Add" bar) that the card scrolls under.
@@ -31,9 +31,7 @@ const railCard =
 
 export const stripCard = `${productCard} ${railCard} snap-start motion-reduce:transform-none!`;
 
-export const trendCard = `group relative isolate [--tile-ground:var(--tile-trend)] flex ${railCard} snap-start flex-col overflow-hidden motion-reduce:transform-none!`;
-
-// The design's tile: a soft gradient behind the bottle (--tile-product, --tile-trend: the brand's
+// The design's tile: a soft gradient behind the bottle (--tile-product: the brand's
 // root-tokens.css; a brand without them keeps a plain white tile). Catalogue photos are on white, so
 // every photo is multiplied onto the tile, or its white square would cover the gradient.
 const mediaFrame =
@@ -58,12 +56,7 @@ export const tileGround =
 
 export const cardMedia = `${mediaFrame} p-0`;
 
-export const cardMediaInset = `${mediaFrame} p-[20%]`;
-
 export const cardMediaSwap = "isolate";
-
-export const trendMedia =
-  "relative isolate block aspect-[4/5] max-[767px]:aspect-[5/7] overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-trend,none)] p-[20%]";
 
 // Touch screens and phone widths show the Add to bag button on the photo all the time. The square
 // catalogue photo is drawn at the top of the 4:5 tile at full width, so the free strip under it holds
@@ -79,11 +72,6 @@ export const cardMediaLinkSwap = "relative block h-full w-full overflow-hidden";
 export const cardImg = `h-full w-full object-contain p-0 mix-blend-multiply transition-transform duration-[0.6s] ease-[var(--ease,ease)] ${photoOnTop}`;
 
 export const cardImgSwap = `relative z-[1] h-full w-full object-contain p-0 mix-blend-multiply transition-opacity duration-[0.6s] ease-[ease] will-change-[opacity] motion-reduce:transition-none [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-0 ${photoOnTop}`;
-
-export const trendImg =
-  "h-full w-full object-contain p-0 mix-blend-multiply transition-transform duration-500 ease-[var(--ease,ease)] group-hover:scale-110 group-focus-within:scale-110";
-
-export const trendImgSwap = cardImgSwap;
 
 /** Card media: fill the frame and draw a lighter bottle mark than the placeholder plate. */
 export const cardBottle = "aspect-auto! h-full! bg-none! after:w-[58%]! after:opacity-45!";
@@ -184,18 +172,9 @@ export const cardScent =
 
 /** Always two lines tall, so the prices of one row sit level whether a name takes one line or two. */
 export const cardName =
-  "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-body-lg leading-[1.35] text-[var(--ink,#241f1b)] line-clamp-2";
+  "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-body-sm max-[480px]:text-label leading-[1.35] font-medium text-[var(--ink,#241f1b)] line-clamp-2";
 
-export const cardNameDense =
-  "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-body-sm leading-[1.35] text-[var(--ink,#241f1b)] line-clamp-2";
-
-export const cardPrice = "text-label font-semibold text-[var(--copper,#8c4435)]";
-
-export const cardPriceDense = "text-caption font-semibold text-[var(--copper,#8c4435)]";
-
-export const relatedName = `${cardName} line-clamp-2 min-h-[2lh] leading-[1.35] max-[480px]:text-label`;
-
-export const relatedPrice = `${cardPrice} max-[480px]:text-caption`;
+export const cardPrice = "text-caption font-semibold text-[var(--copper,#8c4435)]";
 
 /**
  * The scent's bottles. With a mouse: on hover (or keyboard focus), over the foot of the photo, just
@@ -216,8 +195,6 @@ export const cardSize =
 export const cardSizePrice = "font-semibold text-copper";
 
 export const cardNote = "mt-[2px] text-caption text-[var(--ink-2,#5b5148)]";
-
-export const trendBody = "pt-4";
 
 export const productStrip =
   "m-0 flex list-none items-stretch [--strip-gap:clamp(1rem,2vw,1.5rem)] max-[767px]:[--strip-gap:0.75rem] gap-[var(--strip-gap)] overflow-x-auto p-0 [scrollbar-width:none] snap-x snap-mandatory [scroll-padding-inline:0] rtl:[direction:rtl] [&::-webkit-scrollbar]:hidden";

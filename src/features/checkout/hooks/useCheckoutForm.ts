@@ -146,7 +146,7 @@ export function useCheckoutForm() {
   const lastGivenCountry = normalizeCountryCode(checkout.session?.savedAddress?.shipping?.countryCode);
   if (lastGivenCountry && lastGivenCountry !== savedDestination) setSavedDestination(lastGivenCountry);
   // The market's "Don't miss this" rail for this bag: pinned, bought together, add-ons (QA-70).
-  const { products: dontMissRail, loading: missThisLoading } = useBagAddOnsState();
+  const { products: dontMissRail, sections: dontMissSections, loading: missThisLoading } = useBagAddOnsState({ placement: "checkout" });
   const { catalogContext } = useMarket();
   // The market's country (the checkout session's when the market is not loaded yet); empty while
   // neither is known — the session then keeps its own market's country (never a default one).
@@ -376,6 +376,9 @@ export function useCheckoutForm() {
   const paying = useBagLocked();
   const canAddToOrder = (p: CatalogProduct) => !paying && Boolean(p.sku || p.variantId);
   const missThis = upsells;
+  const missThisSections = dontMissSections
+    .map((section) => ({ ...section, products: section.products.filter((p) => !inCart.has(p.slug)) }))
+    .filter((section) => section.products.length > 0);
 
   const session = checkout.session;
 
@@ -696,6 +699,7 @@ export function useCheckoutForm() {
     /** The order total is being brought up to date after a bag change (summary busy, Pay waits). */
     updating: checkout.updating,
     missThis,
+    missThisSections,
     missThisLoading,
     canAddToOrder,
     addFromCheckout,

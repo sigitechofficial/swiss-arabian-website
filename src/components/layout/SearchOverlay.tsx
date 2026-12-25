@@ -64,6 +64,7 @@ export function SearchOverlay() {
     hasQuery,
     searching,
     noMatches,
+    failed,
     goToResults,
     goToHit,
   } = useHeaderSearch({ limit: OVERLAY_LIMIT });
@@ -287,8 +288,8 @@ export function SearchOverlay() {
                   ))}
                 </div>
               ) : null}
-              <p className="m-0 px-[18px] pt-2 pb-[18px] text-body-sm text-[var(--ink-2)]" role="status" hidden={!hasQuery || !noMatches}>
-                {t("search.overlay.empty")}
+              <p className="m-0 px-[18px] pt-2 pb-[18px] text-body-sm text-[var(--ink-2)]" role="status" hidden={!hasQuery || !(noMatches || failed)}>
+                {failed ? t("search.unreachable") : t("search.overlay.empty")}
               </p>
             </div>
           </m.div>
@@ -364,11 +365,10 @@ function SearchIdle({
             {newest.slice(0, 3).map((product) => (
               <li key={product.id}>
                 <LocaleLink href={`/products/${product.slug}`} onClick={onLeave} className="flex flex-col gap-1.5 text-caption text-[var(--ink)] no-underline">
-                  {product.imageUrl ? (
-                    <span className={`${productTile} aspect-[4/5]`}>
-                      <SizedImage width={120} src={product.imageUrl} alt="" height={150} />
-                    </span>
-                  ) : null}
+                  {/* No photo: the empty tile, so the names stay in line. */}
+                  <span className={`${productTile} aspect-[4/5]`}>
+                    {product.imageUrl ? <SizedImage width={120} src={product.imageUrl} alt="" height={150} /> : null}
+                  </span>
                   <span className="line-clamp-2">{titleWords(product.title)}</span>
                   {product.price != null ? (
                     <span className="font-semibold">

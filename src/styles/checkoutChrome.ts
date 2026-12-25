@@ -1,5 +1,5 @@
 import { tileGround } from "./productCard";
-import { surfaceCard } from "./shopChrome";
+import { surfaceCard, surfaceCardPad } from "./shopChrome";
 /** Tailwind classes for checkout, confirmation, tracking, and form fields. */
 
 export const checkoutHead = "mt-1 mb-6 min-[768px]:mt-2";
@@ -25,10 +25,11 @@ export const checkoutForm =
 export const stripePayForm = "gap-4";
 
 export const cbox =
-  "rounded-[var(--radius-lg,4px)] bg-white p-[26px] max-[767px]:p-5";
+  `rounded-[var(--radius-lg,4px)] bg-white ${surfaceCardPad}`;
 
+/** A section card's heading: bold, with no line under it (owner, 2026-12-25). "Your Order" matches. */
 export const cboxHead =
-  "mb-[18px] flex items-center gap-3.5 border-b border-[var(--line,#d9ccb4)] pb-3.5 [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-medium [&_h2]:tracking-[0.02em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:uppercase";
+  "mb-3 flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-bold [&_h2]:tracking-[0.02em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize";
 
 export const stripePayHead = "flex-wrap";
 
@@ -63,10 +64,10 @@ export const fldHint =
 
 export const fldSelect = "relative [&_select]:w-full [&_select]:cursor-pointer [&_select]:appearance-none [&_select]:pe-9 [&_b]:pointer-events-none [&_b]:absolute [&_b]:top-1/2 [&_b]:inset-e-3.5 [&_b]:-translate-y-1/2 [&_b]:text-[var(--ink-2,#5b5148)]";
 
-export const payOptions = "mb-4 grid gap-2.5";
+export const payOptions = "mb-4 grid gap-2.5 last:mb-0";
 
 export const payOpt =
-  "grid cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-3 rounded-[10px] border border-[var(--line,#d9ccb4)] bg-[#fffdf8] px-4 py-3.5 transition-[border-color,background] duration-300 hover:border-[var(--ink-2,#5b5148)] has-[:checked]:border-copper has-[:checked]:bg-[rgba(140,68,53,0.04)] [&_input]:accent-copper";
+  "grid cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-3 rounded-[10px] border border-[var(--line,#d9ccb4)] bg-white px-4 py-3.5 transition-[border-color,background] duration-300 hover:border-[var(--ink-2,#5b5148)] has-[:checked]:border-copper has-[:checked]:bg-[rgba(140,68,53,0.04)] [&_input]:accent-copper";
 
 export const payOptActive = "border-copper bg-[rgba(140,68,53,0.04)]";
 
@@ -91,7 +92,7 @@ export const payOptBadge =
 export const payMockNote = "mt-3 mb-0 text-label text-[var(--ink-2,#5b5148)] italic";
 
 const ctaShared =
-  "inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-4 font-[family-name:var(--font-display)]! text-caption! font-medium! tracking-[0.06em] uppercase no-underline transition-[background,border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] disabled:cursor-not-allowed disabled:opacity-55 [&_b]:font-normal [&_b]:text-inherit relative overflow-hidden aria-busy:cursor-progress aria-busy:opacity-100";
+  "inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-4 font-[family-name:var(--font-display)]! text-label! font-semibold! tracking-[0.02em] capitalize no-underline transition-[background,border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] disabled:cursor-not-allowed disabled:opacity-55 [&_b]:font-normal [&_b]:text-inherit relative overflow-hidden aria-busy:cursor-progress aria-busy:opacity-100";
 
 export const checkoutCta =
   `${ctaShared} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
@@ -109,7 +110,7 @@ export const checkoutLegal =
 /** Scrolls with the page (not sticky) so the whole order reads top to bottom. */
 /** Desktop: stays in view while the shopper fills the left column (Azure dev QA-5); only the item list scrolls inside it, so the totals stay in view (QA-73). */
 export const checkoutSummary =
-  `${surfaceCard} px-[22px] py-7 min-[861px]:sticky min-[861px]:top-6 min-[861px]:flex min-[861px]:flex-col max-[767px]:px-5 max-[767px]:py-5 max-[860px]:static max-[860px]:order-2 max-[860px]:hidden max-[860px]:w-full max-[860px]:max-w-none max-[860px]:box-border [&_h2]:m-0 [&_h2]:mb-3.5 [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-medium [&_h2]:tracking-[0.04em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:uppercase`;
+  `${surfaceCard} ${surfaceCardPad} min-[861px]:sticky min-[861px]:top-6 min-[861px]:flex min-[861px]:flex-col max-[860px]:static max-[860px]:order-2 max-[860px]:hidden max-[860px]:w-full max-[860px]:max-w-none max-[860px]:box-border [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-bold [&_h2]:tracking-[0.02em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize`;
 
 /** `block!` so it beats the summary's own `max-[860px]:hidden` (same variant, same property). */
 export const checkoutSummaryOpen =
@@ -157,7 +158,7 @@ export const colineTop = "flex min-w-0 items-start justify-between gap-3";
 export const colineName =
   "m-0 min-w-0 text-label leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2";
 
-export const colineMeta = "m-0 text-caption leading-snug text-[rgb(33_33_33/0.55)]";
+export const colineMeta = "m-0 text-caption leading-snug text-[var(--ink-2)]";
 
 export const colineNote = "m-0 text-caption leading-snug text-[var(--copper,#8c4435)]";
 
@@ -175,7 +176,7 @@ export const checkoutTotalsLine =
 export const checkoutAddons = "m-0 mb-4";
 
 export const checkoutAddonsTitle =
-  "m-0 mb-2.5 text-caption font-medium tracking-[0.04em] text-[var(--ink-2,#5b5148)] uppercase";
+  "m-0 mb-2.5 text-caption font-bold tracking-[0.04em] text-[var(--ink,#241f1b)] capitalize";
 
 export const checkoutAddon =
   "grid grid-cols-[44px_1fr_auto] items-center gap-2.5 py-1.5";
@@ -192,24 +193,26 @@ export const checkoutAddonPrice =
 export const checkoutAddonAdd =
   "cursor-pointer rounded-full border border-[var(--line,#d9ccb4)] bg-white px-2.5 py-[5px] text-caption! font-medium! tracking-normal whitespace-nowrap text-[var(--ink,#241f1b)]! [font-family:inherit]! hover:border-copper hover:text-copper! disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-[var(--line,#d9ccb4)] disabled:hover:text-[var(--ink,#241f1b)]!";
 
+/** The line and space under a row part it from the next row; after the last one the page's own gap is enough. */
 export const checkoutMiss =
-  "mb-4 border-b border-[var(--line,#d9ccb4)] pb-3.5";
+  "mb-4 border-b border-[var(--line,#d9ccb4)] pb-3 last:mb-0 last:border-b-0 last:pb-0";
 
 export const checkoutMissHead = "mb-2 flex items-center justify-between gap-3";
 
 export const checkoutMissTitle =
-  "m-0 text-caption font-medium tracking-[0.04em] text-[var(--ink-2,#5b5148)] uppercase";
+  "m-0 text-caption font-bold tracking-[0.04em] text-[var(--ink,#241f1b)] capitalize";
 
 export const checkoutMissNav =
   "flex gap-1.5 [&_button]:inline-flex [&_button]:size-7 [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:rounded-full [&_button]:border [&_button]:border-[var(--line,#d9ccb4)] [&_button]:bg-white [&_button]:p-0 [&_button]:text-[var(--ink,#241f1b)]! [&_button]:[font:inherit]! [&_button]:hover:border-copper [&_button]:hover:text-copper! [&_svg]:size-3.5";
 
+/** The 2px at the sides keeps a card's edge from being cut; pulled out so cards line up with the title. */
 export const checkoutMissList =
-  "flex touch-pan-x snap-x snap-mandatory gap-2.5 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth px-0.5 pt-0.5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  "-mx-0.5 flex touch-pan-x scroll-px-0.5 snap-x snap-mandatory gap-2.5 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-smooth px-0.5 pt-0.5 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
 /** Full card chrome when the row sits in the “don’t miss this” scroller. */
 /** The picture tile is sized to its 36px column: the shared add-on tile is 44px and ran under the name. */
 export const checkoutMissCard =
-  "grid w-[min(68%,210px)] shrink-0 snap-start grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2 rounded-[10px] border border-[rgba(217,204,180,0.45)] bg-[#fffefb] px-2.5 py-2 max-[767px]:w-[min(78%,220px)] [&>:first-child]:size-9 [&_img]:size-9 [&_img]:rounded-lg [&_img]:bg-[var(--cream-2,#f3ebda)] [&_img]:object-contain [&_[data-addon-ph]]:size-9 [&_[data-addon-ph]]:rounded-lg [&_[data-addon-ph]]:bg-[var(--cream-2,#f3ebda)] [&_p:first-child]:truncate [&_p:last-child]:mt-px [&_p:last-child]:text-caption [&_p:last-child]:leading-[1.2]";
+  "grid w-[min(72%,250px)] shrink-0 snap-start grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2 rounded-[10px] border border-[rgba(217,204,180,0.45)] bg-[#fffefb] px-2.5 py-2 max-[767px]:w-[min(78%,220px)] [&>:first-child]:size-9 [&_img]:size-9 [&_img]:rounded-lg [&_img]:bg-[var(--cream-2,#f3ebda)] [&_img]:object-contain [&_[data-addon-ph]]:size-9 [&_[data-addon-ph]]:rounded-lg [&_[data-addon-ph]]:bg-[var(--cream-2,#f3ebda)] [&_p:first-child]:line-clamp-2 [&_p:last-child]:mt-px [&_p:last-child]:text-caption [&_p:last-child]:leading-[1.2]";
 
 export const checkoutBadges =
   "m-0 text-center text-caption font-normal tracking-[0.03em] text-[var(--ink-2,#5b5148)] uppercase";
@@ -292,7 +295,7 @@ export const ocBody =
 export const ocStack = "grid gap-5";
 
 export const ocCard =
-  "rounded-[var(--radius-lg,4px)] border border-[var(--line,#d9ccb4)] bg-white p-6 max-[640px]:p-5 [&_h2]:m-0 [&_h2]:mb-[18px] [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-caption [&_h2]:font-medium [&_h2]:tracking-[0.08em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:uppercase";
+  `rounded-[var(--radius-lg,4px)] border border-[var(--line,#d9ccb4)] bg-white ${surfaceCardPad} [&_h2]:m-0 [&_h2]:mb-[18px] [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-caption [&_h2]:font-medium [&_h2]:tracking-[0.08em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize`;
 
 export const ocCardCount = "font-normal text-[var(--ink-2,#5b5148)]";
 
@@ -358,4 +361,4 @@ export const stripePayTrust =
   "m-0 flex items-center justify-center gap-2 text-center text-caption leading-[1.5] text-[var(--ink-2,#5b5148)] [&_svg]:shrink-0 [&_svg]:text-[#2f7d4a]";
 
 export const stripePayOrderNo =
-  "-mt-1 mb-3.5 text-caption tracking-[0.04em] text-[var(--ink-2,#5b5148)] uppercase [&_span]:font-medium [&_span]:text-[var(--ink,#241f1b)]";
+  "mt-1 mb-0 text-caption tracking-[0.04em] text-[var(--ink-2)] uppercase [&_span]:font-medium [&_span]:text-[var(--ink,#241f1b)]";

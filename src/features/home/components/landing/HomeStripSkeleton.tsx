@@ -1,10 +1,12 @@
+import { stripCard } from "@/styles/productCard";
+
 export function HomeStripSkeleton({ count = 5 }: { count?: number }) {
   return (
     <>
       {Array.from({ length: count }, (_, index) => (
         <li
           key={index}
-          className="flex-[0_0_clamp(190px,20vw,260px)] snap-start"
+          className={stripCard}
           aria-hidden="true"
         >
           <div className="mb-4 aspect-[4/5] max-[767px]:aspect-[5/7] loading-shape rounded-[4px]" />

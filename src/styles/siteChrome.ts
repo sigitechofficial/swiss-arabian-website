@@ -237,7 +237,7 @@ export const megaProdMedia =
  * pushed its price below its neighbours'; a longer one stops at two lines.
  */
 export const megaProdName =
-  "line-clamp-2 min-h-[2lh] text-body-sm font-medium tracking-[0.01em] text-[#241f1b] transition-colors duration-200 group-hover/prod:text-copper";
+  "line-clamp-2 min-h-[2lh] text-body-sm font-medium tracking-[0.01em] text-[#241f1b]";
 
 export const megaProdMeta =
   "mt-[0.2rem] truncate text-caption text-[#8a7a68]";
@@ -368,7 +368,7 @@ export const navSearchDropKicker =
   "m-0 mb-2 text-caption font-semibold tracking-[0.12em] text-[#8a7d70] capitalize";
 
 export const navSearchDropHits =
-  "m-0 list-none p-0 [&_li+li]:border-t [&_li+li]:border-[#f0e8da] [&_a]:grid [&_a]:grid-cols-[44px_minmax(0,1fr)_10px] [&_a]:items-center [&_a]:gap-3 [&_a]:py-2 [&_a]:text-caption [&_a]:text-[#241f1b] [&_a]:no-underline [&_a]:hover:text-copper";
+  "m-0 list-none p-0 [&_li+li]:border-t [&_li+li]:border-[#f0e8da] [&_a]:grid [&_a]:grid-cols-[44px_minmax(0,1fr)_10px] [&_a]:items-center [&_a]:gap-3 [&_a]:py-2 [&_a]:text-caption [&_a]:text-[#241f1b] [&_a]:no-underline";
 
 export const navSearchDropQueries =
   "m-0 list-none p-0 [&_li+li]:border-t [&_li+li]:border-[#f0e8da] [&_a]:flex [&_a]:w-full [&_a]:items-center [&_a]:justify-between [&_a]:gap-3 [&_a]:bg-transparent [&_a]:py-[0.55rem] [&_a]:text-start [&_a]:text-caption [&_a]:text-[#241f1b] [&_a]:no-underline [&_button]:flex [&_button]:w-full [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-between [&_button]:gap-3 [&_button]:border-0 [&_button]:bg-transparent [&_button]:py-[0.55rem] [&_button]:text-start [&_button]:text-caption! [&_button]:text-[#241f1b]! [&_button]:[font:inherit]! [&_a]:hover:text-copper [&_button]:hover:text-copper!";

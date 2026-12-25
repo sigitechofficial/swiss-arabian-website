@@ -1,5 +1,6 @@
 "use client";
 
+import { lineNameBlock } from "@/styles/cartChrome";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useGiftAwards, useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
 import { GiftGoal } from "@/features/promotions/components/GiftGoal";
@@ -24,7 +25,7 @@ import {
   visibleGiftCards,
   type PromotionSnapshotV1,
 } from "@/features/promotions";
-import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
+import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
 import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
@@ -174,7 +175,12 @@ export function CheckoutSummary({
               </div>
               <div className={colineBody}>
                 <div className={colineTop}>
-                  <h3 className={colineName}>{titleWords(line.title)}</h3>
+                  <div className={lineNameBlock}>
+                    <h3 className={colineName}>{titleWords(line.title)}</h3>
+                    {distinctSize(line.title, line.sizeLabel) ? (
+                      <p className={colineMeta}><bdi>{distinctSize(line.title, line.sizeLabel)}</bdi></p>
+                    ) : null}
+                  </div>
                   <PromoLinePrice
                     className={colinePrice}
                     snapshot={promoSnapshot}
@@ -182,10 +188,7 @@ export function CheckoutSummary({
                     line={line}
                   />
                 </div>
-                {showsDistinctSize(line.title, line.sizeLabel) ? (
-                  <p className={colineMeta}><bdi>{line.sizeLabel}</bdi></p>
-                ) : null}
-                <LineOfferTags snapshot={promoSnapshot} line={line} currency={currency} />
+                <LineOfferTags amounts="several" snapshot={promoSnapshot} line={line} currency={currency} />
                 <BundleLinePill pill={bundle} className="mt-1" />
               </div>
             </article>

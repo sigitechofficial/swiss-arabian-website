@@ -64,6 +64,7 @@ function ChevronGlyph() {
       stroke="currentColor"
       strokeWidth="1.4"
       aria-hidden="true"
+      className="rtl:-scale-x-100"
     >
       <path d="M4.5 2.5 8 6 4.5 9.5" />
     </svg>
@@ -120,7 +121,8 @@ export function NavbarSearchDropdown({
 
   const trimmed = query.trim();
   const isIdle = trimmed.length < SEARCH_MIN_QUERY_LENGTH;
-  const { products: hits } = useCatalogSearch(query, { limit: 6 });
+  const search = useCatalogSearch(query, { limit: 6 });
+  const hits = search.products;
   const newest = useNewLaunchesPreview(open);
 
   const close = () => {
@@ -188,6 +190,10 @@ export function NavbarSearchDropdown({
     <div
       className={`${navSearch} ${navSearchMinimal}`}
       data-nav-search
+      // Tab past the panel closes it. No new focus (a click on plain page) is the outside click's job.
+      onBlur={(event) => {
+        if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
       ref={rootRef}
     >
       <label
@@ -278,7 +284,14 @@ export function NavbarSearchDropdown({
                   ))}
                 </ul>
               ) : (
-                <p className={navSearchDropEmpty}>{t("search.drop.empty")}</p>
+                // "No matches" only once the server answered exactly what is typed.
+                <p className={navSearchDropEmpty} role="status">
+                  {search.isSettled
+                    ? t("search.drop.empty")
+                    : search.isError && !search.isSearching
+                      ? t("search.unreachable")
+                      : t("search.searching")}
+                </p>
               )}
               {isIdle ? null : (
                 <button
@@ -309,16 +322,10 @@ export function NavbarSearchDropdown({
                         href={`/products/${product.slug}`}
                         onClick={close}
                       >
-                        {product.imageUrl ? (
-                          <span className={`${productTile} aspect-[4/5]`}>
-                            <SizedImage
-                              width={120}
-                              src={product.imageUrl}
-                              alt=""
-                              height={150}
-                            />
-                          </span>
-                        ) : null}
+                        {/* No photo: the empty tile, so the names stay in line. */}
+                        <span className={`${productTile} aspect-[4/5]`}>
+                          {product.imageUrl ? <SizedImage width={120} src={product.imageUrl} alt="" height={150} /> : null}
+                        </span>
                         <span>{titleWords(product.title)}</span>
                       </LocaleLink>
                     </li>

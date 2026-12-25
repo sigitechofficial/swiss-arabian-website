@@ -34,14 +34,14 @@ export function PromotionQuickAdd({
 
   const inDrawer = surface === "drawer";
   return (
-    <div className={inDrawer ? cartRecs : "px-0 pt-2 pb-1"} ref={rootRef}>
+    <div className={inDrawer ? cartRecs : "p-0"} ref={rootRef}>
       <h3
         className={
           !headingVisible
             ? "sr-only"
             : inDrawer
               ? cartRecsTitle
-              : "mt-0 mb-3 text-caption font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase"
+              : "mt-0 mb-3 text-caption font-semibold tracking-[0.04em] text-[var(--ink,#241f1b)] capitalize"
         }
       >
         {heading}
@@ -50,7 +50,8 @@ export function PromotionQuickAdd({
         className={
           inDrawer
             ? cartRecsSwiper
-            : "flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
+            : // Runs to the card's own edges (its padding, `surfaceCardPad`), so a card is not cut short of them.
+              "-mx-4 flex gap-3 overflow-x-auto scroll-px-4 px-4 max-[767px]:-mx-2 max-[767px]:scroll-px-2 max-[767px]:px-2 [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden"
         }
         role="list"
       >

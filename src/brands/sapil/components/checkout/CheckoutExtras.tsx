@@ -1,7 +1,7 @@
 "use client";
 
 import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
-import { useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import type { CheckoutSessionResponse } from "@/features/checkout/types/checkout";
 import { formatPoints, type LoyaltyEarnPreviewView } from "@/features/loyalty/types/loyalty";
@@ -31,6 +31,8 @@ import { SizedImage } from "@/components/ui/SizedImage";
  */
 type MissThisProps = {
   products: CatalogProduct[];
+  /** One of the market's own rows (its title from the admin); without it, "Don't miss this". */
+  title?: string;
   canAdd: (product: CatalogProduct) => boolean;
   onAdd: (product: CatalogProduct) => void;
 };
@@ -75,9 +77,10 @@ export function MissThisRow(props: MissThisProps) {
   return props.products.length ? <MissThisRail {...props} /> : null;
 }
 
-function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
+function MissThisRail({ products, title, canAdd, onAdd }: MissThisProps) {
   const t = useSapilCopy();
   const money = useSapilMoney();
+  const headingId = useId();
   const { railRef, ...rail } = useRail<HTMLUListElement>(12);
   const overflows = !(rail.atStart && rail.atEnd);
   // Item impressions and clicks, each with how the card got into the rail (pinned / together /
@@ -93,10 +96,10 @@ function MissThisRail({ products, canAdd, onAdd }: MissThisProps) {
     })),
   );
   return (
-    <section ref={ref} onClickCapture={onClickCapture} aria-labelledby="checkout-miss-heading" className="bg-sapil-white rounded-[24px] p-[20px] max-900:rounded-[20px] max-900:p-[16px]">
+    <section ref={ref} onClickCapture={onClickCapture} aria-labelledby={headingId} className="bg-sapil-white rounded-[24px] p-[20px] max-900:rounded-[20px] max-900:p-[16px]">
       <div className="flex items-center justify-between gap-[12px] mb-[12px]">
-        <h2 id="checkout-miss-heading" className="font-sapil-sans font-[700] text-[17px] tracking-[-.01em]">
-          {t("checkout.missThis")}
+        <h2 id={headingId} className="font-sapil-sans font-[700] text-[17px] tracking-[-.01em]">
+          {title ? <bdi>{title}</bdi> : t("checkout.missThis")}
         </h2>
         {/* Phones swipe the row: no arrows there (owner 2026-12-14); tablets and desktops keep them. */}
         {overflows ? (

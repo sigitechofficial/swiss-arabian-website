@@ -1,4 +1,4 @@
-import { surfaceCard } from "./shopChrome";
+import { surfaceCard, surfaceCardPad } from "./shopChrome";
 import { pageHeroBadge, pageHeroEyebrow, pageHeroHeader, pageHeroIntro, pageHeroTitle } from "./pageHeroChrome";
 
 export {
@@ -26,7 +26,7 @@ export const trackNumberTitle =
   "m-0 font-[family-name:var(--font-display)] text-[clamp(1.15rem,4.6vw,2.1rem)] leading-[1.15] font-normal tracking-[0.01em] whitespace-nowrap text-[var(--ink)]";
 
 /** A form or list on the tracking screens. */
-export const trackCard = `${surfaceCard} p-5 sm:p-8`;
+export const trackCard = `${surfaceCard} ${surfaceCardPad}`;
 
 export const trackCardBody = "flex flex-col gap-4";
 

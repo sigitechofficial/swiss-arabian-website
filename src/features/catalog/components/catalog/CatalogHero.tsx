@@ -179,11 +179,17 @@ function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }
 
 export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt: string }) {
   const copy = useShopCopy();
+  // Art taller than it is wide is no banner: at full width it filled two desktop screens before the
+  // first product (450 x 650 drawn 1,730px tall). It stands beside the title instead.
+  const portrait =
+    !((meta.heroSlides?.length ?? 0) > 1) &&
+    Boolean(meta.heroSize?.width && meta.heroSize.height && meta.heroSize.height > meta.heroSize.width);
+  const wide = Boolean(meta.wide && !portrait);
   // Under a wide banner the title panel is the page's light background, not the dark block.
-  const onLight = Boolean(meta.wide && (meta.heroImage || meta.heroSlides?.length));
+  const onLight = Boolean(wide && (meta.heroImage || meta.heroSlides?.length));
   // The photo beside the title. Without one the title panel takes the whole width: a two-column
   // box with an empty white half read as a missing banner (Azure dev, offer lists 2026-12-23).
-  const sideImage = Boolean(meta.heroImage && !meta.wide);
+  const sideImage = Boolean(meta.heroImage && !wide);
   return (
     <section className={`${collectionHead} ${catalogHeadPhone}`} aria-labelledby="collection-heading">
       <div className={pageContainer}>
@@ -198,7 +204,7 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
           </ol>
         </nav>
 
-        {meta.wide && meta.heroSlides?.length ? (
+        {wide && meta.heroSlides?.length ? (
           <BannerSlideshow
             slides={meta.heroSlides}
             // A slide without its own description is described by the collection's name (not
@@ -209,7 +215,7 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
             pictureClassName={`${collectionBanner} ${catalogBannerSlidePhone}`}
             imgClassName={collectionBannerImage}
           />
-        ) : meta.wide && meta.heroImage ? (
+        ) : wide && meta.heroImage ? (
           <CollectionBanner meta={meta} alt={heroAlt} />
         ) : null}
 

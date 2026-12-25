@@ -7,7 +7,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { pageContainer } from "@/styles/siteChrome";
 import { related as relatedSection, relatedAll, relatedGrid, relatedHead, relatedTitle } from "@/styles/pdpChrome";
 import type { CatalogProduct } from "../../constants/catalogProducts";
-import { PdpRelatedCard } from "./PdpRelatedCard";
+import { CatalogProductCard } from "../catalog/CatalogProductCard";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 
@@ -45,7 +45,7 @@ export function PdpRelatedRail({
         <ul className={relatedGrid} role="list">
           <WishlistStatusScope>
             {products.map((item) => (
-              <PdpRelatedCard key={item.id} product={item} {...cardOffer(item.id)} />
+              <CatalogProductCard key={item.id} product={item} {...cardOffer(item.id)} />
             ))}
           </WishlistStatusScope>
         </ul>

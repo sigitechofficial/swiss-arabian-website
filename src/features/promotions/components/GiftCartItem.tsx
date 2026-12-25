@@ -97,7 +97,7 @@ export function GiftCartItem({
   // bag line like the others on each surface (that surface's own row), with the same parts everywhere:
   // the struck value and "Free", the "Free gift" pill and the quantity.
   const meta = (
-    <p className="m-0 flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]">
+    <p className="m-0 flex items-center gap-2 text-caption text-[var(--ink-2)]">
       <span className={drawerLineTag}>{t("checkout.confirmation.freeGift")}</span>
       <span>{t("checkout.confirmation.qty", { qty: line.quantity })}</span>
     </p>
@@ -105,7 +105,7 @@ export function GiftCartItem({
   // In the gift's own row, where the other lines have "Remove" (owner, 2026-12-17). One wrapping row: in
   // a narrow bag (the chat's) the link goes under the quantity, never over it.
   const changeClass =
-    "relative ms-auto cursor-pointer border-0 bg-transparent p-0 text-caption whitespace-nowrap text-[rgb(33_33_33/0.55)] underline after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] hover:text-[var(--ink)]";
+    "relative ms-auto cursor-pointer border-0 bg-transparent p-0 text-caption whitespace-nowrap text-[var(--ink-2)] underline after:absolute after:inset-x-0 after:-inset-y-2.5 after:content-[''] hover:text-[var(--ink)]";
   const details = (
     <div className="col-span-2 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
       {meta}
@@ -188,7 +188,7 @@ function GiftPrice({
   return (
     <p className={`${className} flex flex-col items-end gap-1`} dir="ltr">
       {list != null ? (
-        <span className="text-caption font-medium leading-none text-[rgb(33_33_33/0.45)] line-through">
+        <span className="text-caption font-medium leading-none text-[var(--ink-2)] line-through">
           {formatMoney(list, currency)}
         </span>
       ) : null}

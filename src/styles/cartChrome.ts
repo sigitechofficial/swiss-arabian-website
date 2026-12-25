@@ -1,6 +1,5 @@
 import { tileGround } from "./productCard";
-import { contentModalFooterButton, surfaceCard } from "./shopChrome";
-import { tapArea } from "@/styles/tapArea";
+import { contentModalFooterButton, surfaceCard, surfaceCardPad } from "./shopChrome";
 
 /** Tailwind stand-ins for the bag drawer, bag page, and shared summary chrome. */
 
@@ -24,16 +23,17 @@ export const confettiRibbon = "rounded-[1px]";
 export const confettiDiamond = "[clip-path:polygon(50%_0,100%_50%,50%_100%,0_50%)]";
 
 export const drawerHead =
-  "flex items-center justify-between gap-3 border-b border-[rgb(33_33_33/0.08)] px-[22px] pt-5 pb-3 [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-title-sm [&_h2]:font-semibold [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#1a1512)]";
+  "flex items-center justify-between gap-3 border-b border-[rgb(33_33_33/0.08)] px-4 py-3 [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-title-sm [&_h2]:font-semibold [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#1a1512)]";
 
+/** Pulled out so the cross itself, not its tap area, ends on the panel's 16px gutter. */
 export const drawerClose =
-  "grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-inherit transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[rgb(33_33_33/0.06)]";
+  "-me-4 grid size-11 cursor-pointer place-items-center rounded-full border-0 bg-transparent text-inherit transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[rgb(33_33_33/0.06)]";
 
 /** Bundle / promotion progress, pinned between the header and the scrolling lines. */
 export const drawerRail = "relative z-[1] shrink-0 pb-2 empty:hidden";
 
 export const drawerBody =
-  "min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-0 pt-2 pb-4 [scrollbar-color:rgb(26_21_18/0.22)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[rgb(26_21_18/0.22)] [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-[rgb(26_21_18/0.36)]";
+  "min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-0 pt-0 pb-4 [scrollbar-color:rgb(26_21_18/0.22)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[rgb(26_21_18/0.22)] [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-[rgb(26_21_18/0.36)]";
 
 export const drawerItems = "flex flex-col";
 
@@ -42,7 +42,7 @@ export const drawerItems = "flex flex-col";
 export const drawerEmpty = "flex flex-col pb-2";
 
 export const drawerEmptyHero =
-  "mx-[22px] mt-2 mb-1 flex flex-col items-center border-b border-[rgb(33_33_33/0.08)] pt-6 pb-7 text-center";
+  "mx-4 mt-2 mb-1 flex flex-col items-center border-b border-[rgb(33_33_33/0.08)] pt-6 pb-7 text-center";
 
 export const drawerEmptyIcon =
   "mb-3 grid size-14 place-items-center rounded-full bg-[rgb(140_68_53/0.08)] text-[var(--copper,#8c4435)]";
@@ -62,7 +62,7 @@ export const drawerEmptyCta =
 export const emptyBagCardFit = "w-[78%]! lg:w-[calc(50%-5px)]!";
 
 export const drawerLine =
-  "grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-start gap-3.5 overflow-hidden border-b border-[rgb(33_33_33/0.06)] px-[22px] py-4";
+  "grid min-w-0 grid-cols-[76px_minmax(0,1fr)] items-start gap-3.5 overflow-hidden border-b border-[rgb(33_33_33/0.06)] px-4 py-4";
 
 export const drawerLineImg =
   `${tileGround} ` +
@@ -70,12 +70,12 @@ export const drawerLineImg =
 
 /**
  * Two columns so the first bundle tag and the quantity stepper share a width:
- * tags and actions flatten into the grid (display: contents). The 7.25rem floor
+ * tags and actions flatten into the grid (display: contents). The 6.25rem floor
  * matches the "Part of bundle" tag, so lines without a tag get the same stepper.
  * The stepper always starts its own row, so a lone tag (a set still missing a
  * slot has no "25% off" segment) does not pull it up beside the tag.
  */
-export const drawerLineBody = "grid min-w-0 grid-cols-[minmax(7.25rem,max-content)_minmax(0,1fr)] items-center gap-1.5";
+export const drawerLineBody = "grid min-w-0 grid-cols-[minmax(6.25rem,max-content)_minmax(0,1fr)] items-center gap-1.5";
 
 /**
  * Name and price. On phones the price goes under the name and the name has three lines, so an
@@ -90,8 +90,15 @@ export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-betwee
 export const drawerLineName =
   "m-0 min-w-0 text-label leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2 max-[480px]:line-clamp-3";
 
+/**
+ * A line's name with its size right under it, the price beside them both: the size follows the name,
+ * however many lines the price (old and new on sale) or the name takes (owner, 2026-12-25). Bag
+ * drawer, bag page, chat bag and checkout.
+ */
+export const lineNameBlock = "flex min-w-0 flex-col gap-1.5";
+
 export const drawerLineMeta =
-  "col-span-2 m-0 text-caption leading-snug text-[rgb(33_33_33/0.55)]";
+  "m-0 text-caption leading-snug text-[var(--ink-2)]";
 
 export const drawerLineNote = "contents";
 
@@ -99,25 +106,30 @@ export const drawerLineNote = "contents";
 export const drawerLineTag =
   "inline-flex items-center justify-center justify-self-stretch rounded-full bg-[rgb(140_68_53/0.1)] px-2 py-0.5 text-caption leading-[1.4] font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)]";
 
-
 export const drawerLineActions = "contents";
 
-export const drawerLineQty =
-  "col-start-1 mt-1 inline-flex items-center justify-between justify-self-stretch overflow-hidden rounded-full border border-[rgb(33_33_33/0.14)] [&_button]:inline-flex [&_button]:h-11 [&_button]:w-11 [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-base [&_button]:text-inherit [&_button]:[font:inherit] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-35 [&_span]:min-w-6 [&_span]:flex-1 [&_span]:text-center [&_span]:text-label";
+/**
+ * A bag line's quantity control (bag drawer, bag page, chat bag): a 36px pill around the same minus,
+ * number and plus (owner, 2026-12-25: the 46px pill looked bulky). Each button's press area reaches
+ * past the pill to 44px, so the pill must not clip.
+ */
+export const lineQty =
+  "col-start-1 mt-1 inline-flex items-center justify-between justify-self-stretch rounded-full border border-[rgb(33_33_33/0.14)] [&_button]:relative [&_button]:inline-flex [&_button]:h-[34px] [&_button]:w-8 [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-transparent [&_button]:p-0 [&_button]:text-[var(--ink)]! [&_button]:before:absolute [&_button]:before:-inset-x-1.5 [&_button]:before:-inset-y-[5px] [&_button]:before:content-[''] [&_button]:hover:bg-[var(--cream-2)] [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-35 [&_span]:min-w-6 [&_span]:flex-1 [&_span]:text-center [&_span]:text-label";
+
+/** A bag line's bin button: its icon ends at the price's edge, its press area is 44px. */
+export const lineRemove =
+  "relative -me-[9px] mt-1 grid size-9 cursor-pointer place-items-center justify-self-end rounded-full border-0 bg-transparent p-0 text-[rgb(33_33_33/0.6)] before:absolute before:-inset-1 before:content-[''] hover:bg-[var(--cream-2)] hover:text-[var(--ink)]";
 
 export const drawerLinePrice =
   "m-0 shrink-0 text-body-sm leading-none font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
 
-export const drawerLineRemove = `${tapArea} ` +
-  "mt-1 cursor-pointer justify-self-end border-0 bg-transparent text-caption text-[rgb(33_33_33/0.5)] underline [font:inherit]";
-
-export const cartRecs = "px-0 pt-4 pb-1";
+export const cartRecs = "px-0 pt-4";
 
 export const cartRecsTitle =
-  "mx-[22px] mt-0 mb-3 text-caption font-semibold tracking-[0.14em] text-[var(--ink,#241f1b)] uppercase";
+  "mx-4 mt-0 mb-3 text-caption font-semibold tracking-[0.04em] text-[var(--ink,#241f1b)] capitalize";
 
 export const cartRecsSwiper =
-  "flex gap-2.5 overflow-x-auto scroll-px-[22px] px-[22px] pt-0 pb-2 [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden";
+  "flex gap-2.5 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden";
 
 export const cartRec =
   "relative grid min-h-[108px] w-[min(78%,280px)] shrink-0 snap-start grid-cols-[92px_1fr] items-stretch gap-2.5 border border-[rgb(33_33_33/0.06)] bg-[var(--cream,#faf6ee)] p-2.5";
@@ -154,7 +166,7 @@ export const cartRecName =
 export const cartRecPrice = "mt-1 mb-0 text-caption font-normal text-[var(--ink,#1a1512)]";
 
 export const cartRecSize =
-  "mt-auto pt-2 text-caption tracking-[0.08em] text-[rgb(33_33_33/0.55)] uppercase";
+  "mt-auto pt-2 text-caption tracking-[0.02em] text-[var(--ink-2)]";
 
 /**
  * The round "+" that adds a suggested product, the same on every row of the bag and checkout (owner,
@@ -166,7 +178,7 @@ export const roundAdd =
 export const cartRecAdd = `${roundAdd} absolute! inset-e-3 bottom-3`;
 
 export const drawerFoot =
-  "shrink-0 border-t border-[rgb(33_33_33/0.08)] bg-[var(--cream,#faf6ee)] px-[22px] pt-3 pb-[max(16px,env(safe-area-inset-bottom))]";
+  "shrink-0 border-t border-[rgb(33_33_33/0.08)] bg-[var(--cream,#faf6ee)] px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))]";
 
 export const drawerTotalRow =
   "mt-3.5 mb-1 flex items-baseline justify-between border-t border-[rgb(28_25_23/0.1)] pt-3.5 font-sans text-body text-[var(--ink,#1a1512)] [&_strong]:font-semibold [&_strong]:text-[var(--copper,#8c4435)]";
@@ -200,13 +212,12 @@ export const cartSummaryPlace = "min-[861px]:col-start-2 min-[861px]:row-start-1
 export const cartExtrasCol =
   "flex min-w-0 flex-col gap-6 empty:hidden max-[860px]:order-last min-[861px]:col-start-1 min-[861px]:row-start-2";
 
-
 /** Bag lines in one card — same row rhythm as the drawer and checkout summary. */
 export const cartLinesCard =
-  "overflow-hidden rounded-[var(--radius-lg,4px)] bg-white pb-1 shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
+  "overflow-hidden rounded-[var(--radius-lg,4px)] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
 
 export const cartRow =
-  "grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-start gap-4 border-b border-[rgb(33_33_33/0.06)] px-[22px] py-5 max-[767px]:grid-cols-[72px_minmax(0,1fr)] max-[767px]:gap-3.5";
+  `grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-start gap-4 border-b border-[rgb(33_33_33/0.06)] last:border-b-0 ${surfaceCardPad} max-[767px]:grid-cols-[72px_minmax(0,1fr)] max-[767px]:gap-3.5`;
 
 export const cartRowMedia =
   `${tileGround} ` +
@@ -214,35 +225,29 @@ export const cartRowMedia =
 
 /**
  * Two columns so the "Part of bundle" tag and the quantity stepper share a width
- * (tags and actions flatten into the grid). The 7.25rem floor matches the tag,
+ * (tags and actions flatten into the grid). The 6.25rem floor matches the tag,
  * so lines without one get the same stepper — same as the bag drawer.
  */
 export const cartRowBody =
-  "grid min-w-0 grid-cols-[minmax(7.25rem,max-content)_minmax(0,1fr)] items-center gap-x-1.5 gap-y-2";
+  "grid min-w-0 grid-cols-[minmax(6.25rem,max-content)_minmax(0,1fr)] items-center gap-x-1.5 gap-y-2";
 
 export const cartRowTop = "col-span-2 flex min-w-0 items-start justify-between gap-4";
 
 export const cartRowName =
-  "m-0 min-w-0 text-label leading-[1.35] font-semibold text-[var(--ink,#1a1512)] [&_a]:text-inherit [&_a]:no-underline [&_a:hover]:text-[var(--copper,#8c4435)]";
+  "m-0 min-w-0 text-label leading-[1.35] font-semibold text-[var(--ink,#1a1512)] [&_a]:text-inherit [&_a]:no-underline";
 
 export const cartRowPrice =
   "m-0 shrink-0 text-end text-body leading-tight font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
 
-export const cartRowMeta = "col-span-2 m-0 text-caption leading-snug text-[rgb(33_33_33/0.55)]";
+export const cartRowMeta = "m-0 text-caption leading-snug text-[var(--ink-2)]";
 
 export const cartRowTags = "contents";
 
 export const cartRowActions = "contents";
 
-export const cartRowQty =
-  "col-start-1 mt-1 inline-flex items-center justify-between justify-self-stretch overflow-hidden rounded-full border border-[var(--line)] [&_button]:inline-flex [&_button]:size-[34px] [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-center [&_button]:border-0 [&_button]:bg-transparent [&_button]:text-[var(--ink)]! [&_button]:[font:inherit]! [&_button]:hover:bg-[var(--cream-2,#f3ebda)] [&_span]:min-w-7 [&_span]:flex-1 [&_span]:text-center [&_span]:text-caption [&_span]:font-semibold [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-35";
-
 /** "Only 6 available" under a line whose quantity has reached the stock in hand. */
 export const cartQtyLimit =
   "col-span-2 m-0 text-caption leading-snug text-[var(--copper-deep,#6d3428)]";
-
-export const cartRowRemove =
-  "mt-1 cursor-pointer justify-self-end border-0 bg-transparent p-0 text-caption text-[rgb(33_33_33/0.55)] underline [font:inherit] hover:text-[var(--ink,#1a1512)]";
 
 export const cartMiss = "mb-[18px]";
 
@@ -277,19 +282,19 @@ export const clineRemove =
  * fits under the header on a laptop; never an inner scroll (it hid the checkout button).
  */
 export const cartSummary =
-  `${surfaceCard} flex min-w-0 flex-col gap-0 p-7 max-[860px]:static max-[767px]:p-5 min-[861px]:row-span-2 min-[861px]:sticky min-[861px]:top-[calc(var(--site-header-h,9.25rem)+12px)] min-[861px]:self-start`;
+  `${surfaceCard} ${surfaceCardPad} flex min-w-0 flex-col gap-0 max-[860px]:static min-[861px]:row-span-2 min-[861px]:sticky min-[861px]:top-[calc(var(--site-header-h,9.25rem)+12px)] min-[861px]:self-start`;
 
 export const cartSummaryTitle =
-  "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase";
+  "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-caption font-semibold tracking-[0.04em] text-[var(--ink)] capitalize";
 
 export const cartTotals =
   "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-2 [&>div]:text-body-sm [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-medium [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
 
 export const cartTotalsLine =
-  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-caption [&_dt]:font-semibold! [&_dt]:tracking-[0.08em] [&_dt]:text-[var(--ink)]! [&_dt]:uppercase [&_dd]:text-title-sm [&_dd]:font-bold!";
+  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-caption [&_dt]:font-semibold! [&_dt]:tracking-[0.08em] [&_dt]:text-[var(--ink)]! [&_dt]:capitalize [&_dd]:text-title-sm [&_dd]:font-bold!";
 
 export const cartCta =
-  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.04em] whitespace-nowrap text-white! uppercase no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
+  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.02em] whitespace-nowrap text-white! capitalize no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
 
 export const cartCtaDisabled = "pointer-events-none opacity-45";
 
@@ -301,7 +306,7 @@ export const cartCtaGlyph = "shrink-0 text-[0.95em] leading-none font-normal";
 export const cartLateNotes = "flex flex-col gap-3 empty:hidden [&:not(:empty)]:mb-4";
 
 export const cartContinue =
-  "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.02em] text-[var(--ink)]! no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";
+  "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.02em] text-[var(--ink)]! capitalize no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";
 
 export const cartHint =
   "my-1.5 text-label leading-[1.5] text-[var(--ink-2)] [&_strong]:text-[var(--ink)]";
@@ -320,28 +325,28 @@ export const cartEmptyHero =
  * column on the reading side (logical margin: in Arabic a left margin pushed
  * the rail past the screen edge and the page scrolled sideways).
  */
-export const cartEmptyRails = "-ms-[22px] min-w-0";
+export const cartEmptyRails = "-ms-4 min-w-0";
 
 export const cartEmptyNote = "m-0 mb-3 text-label text-[rgb(33_33_33/0.62)]";
 
 export const couponBox = "mb-[18px] min-w-0 border-b border-[var(--line)] pb-4";
 
 export const couponLabel =
-  "m-0 mb-2 font-sans text-caption font-semibold tracking-[0.08em] text-[var(--ink)] uppercase";
+  "m-0 mb-2 font-sans text-caption font-semibold tracking-[0.08em] text-[var(--ink)] capitalize";
 
 /**
  * "+ Redeem a gift card": the line that opens its field (a full touch target). Open, it is the field's
  * heading, as "Promo code" is, with no symbol (owner, 2026-12-17).
  */
 export const couponOpenLink =
-  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-semibold text-copper [&::-webkit-details-marker]:hidden group-open/fold:mb-2 group-open/fold:min-h-0 group-open/fold:text-caption group-open/fold:tracking-[0.08em] group-open/fold:text-[var(--ink)] group-open/fold:uppercase";
+  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-semibold text-copper [&::-webkit-details-marker]:hidden group-open/fold:mb-2 group-open/fold:min-h-0 group-open/fold:text-caption group-open/fold:tracking-[0.08em] group-open/fold:text-[var(--ink)] group-open/fold:capitalize";
 
 /**
  * Promo code, gift card and points: the site's one text field (field-box / field-text, QA-51), as
  * the delivery fields use it (user, 2026-12-15: the code fields had their own 0.5px grey edge).
  */
 export const couponForm =
-  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-caption! [&_button]:leading-none! [&_button]:font-semibold! [&_button]:tracking-[0.06em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button]:uppercase [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:field-box [&_input]:field-text";
+  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-caption! [&_button]:leading-none! [&_button]:font-semibold! [&_button]:tracking-[0.02em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button]:capitalize [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:field-box [&_input]:field-text";
 
 export const couponApplied =
   "mb-2.5 grid grid-cols-[1fr_auto] items-center gap-x-2.5 gap-y-1.5";
@@ -380,7 +385,7 @@ export const promoGiftsAwarded = "flex flex-col";
 export const promoGiftsDrawer = "flex flex-col";
 
 /** A gift notice or "choose your gift" among the bag's lines: in the lines' gutter. */
-export const promoGiftsGutter = "mx-[22px] my-3";
+export const promoGiftsGutter = "mx-4 my-3";
 
 export const giftDrawerLine =
   "grid min-w-0 grid-cols-[56px_minmax(0,1fr)] items-center gap-3 rounded-[12px] border border-[rgb(33_33_33/0.08)] bg-white p-2.5";
@@ -390,7 +395,7 @@ export const giftDrawerMedia =
 
 export const giftDrawerBody = "flex min-w-0 flex-col gap-1.5";
 
-export const giftDrawerMeta = "flex items-center gap-2 text-caption text-[rgb(33_33_33/0.55)]";
+export const giftDrawerMeta = "flex items-center gap-2 text-caption text-[var(--ink-2)]";
 
 export const giftChoiceReveal =
   "animate-gift-choice-rise motion-reduce:animate-none";
@@ -408,10 +413,6 @@ export const giftChoiceList =
  */
 export const giftChoiceMedia =
   "aspect-[3/4]! cursor-pointer transition-shadow duration-300 max-[599px]:aspect-[5/7]! [@media(hover:hover)]:group-hover/gift:shadow-[0_14px_34px_rgba(60,40,25,0.16)] [&_img]:transition-transform [&_img]:duration-500 [@media(hover:hover)]:group-hover/gift:[&_img]:scale-[1.06] motion-reduce:[&_img]:transition-none";
-
-/** The gift's name: copper on hover, as the collection cards' names. */
-export const giftChoiceName =
-  "transition-colors duration-200 [@media(hover:hover)]:group-hover/gift:text-copper";
 
 /** The gift the bag has now: the accent edge on its tile. */
 export const giftChoiceChosen = "ring-2 ring-copper";
@@ -458,7 +459,7 @@ const shipCopyCheckout =
   "m-0 mb-2 text-caption font-normal tracking-normal text-[var(--ink-2)]";
 
 export const shipBarDrawer =
-  "group/ship relative overflow-visible px-[22px] pt-3.5 pb-0";
+  "group/ship relative overflow-visible px-4 pt-3.5 pb-0";
 
 export const shipBarBanner =
   "group/ship m-0 mb-[18px] rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white px-3.5 py-3";
@@ -498,7 +499,6 @@ export const shipFill = {
   checkout:
     "h-full rounded-[inherit] bg-[var(--copper)] transition-[width,background-color] duration-[350ms] ease-[var(--ease,ease)] group-data-[free]/ship:bg-[#2f7d4a]",
 } as const;
-
 
 export type ShipVariant = keyof typeof shipCopy;
 

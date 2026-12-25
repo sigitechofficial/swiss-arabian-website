@@ -2,7 +2,6 @@
 
 import { useBagLockScope } from "@/features/cart/utils/bagLock";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
-import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { useFailureToast } from "@/components/ui/Toaster";
 import type { ReactNode } from "react";
 import { CheckoutElementsProvider, PaymentElement } from "@stripe/react-stripe-js/checkout";
@@ -13,14 +12,18 @@ import { usePaymobCardForm, type PaymobPayError } from "@/features/checkout/hook
 import { useStripeCardPayment, type StripePayError } from "@/features/checkout/hooks/useStripeCardPayment";
 import { useStripePromise, useStripeSessionOptions } from "@/features/checkout/hooks/useStripeSessionOptions";
 import { usePaymobThreeDsModal } from "@/features/checkout/components/PaymobThreeDsModal";
-import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
+import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
+import { paymentPageTotals } from "@/features/checkout/utils/paymentPageTotals";
+import { payableDiffers } from "@/features/promotions/utils/moneySummaryRows";
 import { retryNowHref } from "@/features/checkout/utils/paymentRetryHref";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Button, Eyebrow, Serif } from "../../ui";
 import type { SapilLinkProps } from "../../ui/shared";
 import { OrderSummary, type SummaryLine, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
+import { toSapilSummaryRows } from "../../components/checkout/summaryRows";
+import { orderRows } from "../../components/orders/orderParts";
 import { SapilLink, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
 import { SAPIL_PAYMOB_STYLE, SAPIL_STRIPE_LOOK } from "../../components/checkout/paymentLook";
 import {
@@ -73,31 +76,28 @@ function PaidOrderSummary({ order, payable }: { order: OrderResponse | undefined
       href: "/products",
       imageSrc: line.imageUrl?.startsWith("http") ? line.imageUrl : undefined,
       quantity: Number.parseInt(line.quantity, 10) || 1,
-      meta: showsDistinctSize(name, line.variantName ?? undefined) ? line.variantName : undefined,
+      meta: distinctSize(name, line.variantName) ?? undefined,
       price: money(Number(line.lineTotal), line.currencyCode || currency),
     };
   });
-  const totals = order.totals;
-  const rows: SummaryTotalRow[] = [{ key: "sub", label: t("checkout.subtotal"), value: money(Number(totals.subtotal), currency) }];
-  if (Number(totals.discount) > 0) {
-    rows.push({ key: "disc", label: t("checkout.discount"), value: `−${money(Number(totals.discount), currency)}`, tone: "save" });
-  }
-  const shipping = Number(totals.shipping);
-  rows.push({ key: "ship", label: t("checkout.delivery"), value: shipping > 0 ? money(shipping, currency) : t("checkout.deliveryFree") });
-  const tax = taxSummary(order.taxDisplay, totals.tax, locale, t("account.odTax"));
-  if (tax?.kind === "ADDED") rows.push({ key: "tax", label: tax.name, value: money(tax.amount, currency) });
-  const grand = moneyParts(payable?.amount ?? Number(totals.total), payable?.currency ?? currency);
+  // The one rule for every summary: a gift card, points or store credit is named, and what is left to pay.
+  const { totals, otherCurrency } = paymentPageTotals(order.totals, currency, payable);
+  const summary = toSapilSummaryRows(orderRows(totals, order.taxDisplay), { surface: "checkout", t, money, currency, locale });
+  const total = Number(totals.total);
+  const partPaid = payableDiffers(total, totals.amountPayable != null ? Number(totals.amountPayable) : null);
+  const rows: SummaryTotalRow[] = otherCurrency
+    ? [...summary.rows, { key: "order-total", label: t("checkout.total"), value: money(summary.grand ?? total, currency) }]
+    : summary.rows;
+  const grand = otherCurrency
+    ? moneyParts(otherCurrency.amount, otherCurrency.currency)
+    : moneyParts(summary.grand ?? total, currency);
   return (
     <OrderSummary
       open
       lines={lines}
       rows={rows}
-      grand={{ label: t("checkout.total"), currency: grand.currency, amount: grand.amount }}
-      vatNote={
-        tax?.kind === "INCLUDED"
-          ? t("checkout.taxIncluded", { amount: money(tax.amount, currency), label: tax.name })
-          : undefined
-      }
+      grand={{ label: partPaid || otherCurrency ? t("checkout.toPay") : t("checkout.total"), currency: grand.currency, amount: grand.amount }}
+      vatNote={summary.taxIncludedNote}
       trust={[]}
       LinkComponent={LineName}
     />
@@ -316,7 +316,7 @@ export function SapilPaymobPaymentForm() {
     body = <ExpiredSession />;
   } else {
     const order = session.order;
-    const total = order ? money(Number(order.totals.total), order.currency) : null;
+    const total = order ? money(Number(order.totals.amountPayable ?? order.totals.total), order.currency) : null;
     const busy = card.phase === "confirming";
     body = (
       <>

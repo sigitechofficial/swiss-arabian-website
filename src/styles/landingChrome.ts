@@ -33,6 +33,13 @@ export const homeTone =
 export const homeToneNext =
   "[:has(>.home-tone:nth-child(odd_of_.home-tone):nth-last-child(1_of_.home-tone))~&]:bg-[var(--cream-2)]";
 
+/**
+ * The SEO text under the home page, on cream: no line above it when the last home section is on the
+ * deeper cream, whose colour already ends there (owner, 2026-12-25).
+ */
+export const noLineAfterDeepTone =
+  "[main:has(.home-tone:nth-child(even_of_.home-tone):nth-last-child(1_of_.home-tone)):not(:has([data-seo-faq]))~&]:border-t-0";
+
 /** The hero's media box (the dimming gradient is added only under live words, UAE-G826). */
 const heroMediaBase = "absolute inset-0 isolate overflow-hidden bg-[#14100c]";
 
@@ -110,7 +117,7 @@ export const heroArrowNext = "end-[var(--chrome-edge,1.5rem)] rtl:[&_svg]:-scale
 export const heroPlayToggle =
   "grid h-11 w-10 cursor-pointer place-items-center border-0 bg-transparent p-0 text-white! drop-shadow-[0_0_1px_rgba(0,0,0,0.6)] focus-visible:outline-2 focus-visible:-outline-offset-8 focus-visible:outline-white [&_svg]:size-3.5";
 
-export const featureCards = `${homeTone} py-[clamp(1.25rem,3vw,2rem)]`;
+export const featureCards = `${homeTone} py-[clamp(1rem,2vw,1.25rem)]`;
 
 /**
  * The trust boxes line up as a grid: each box spans two rows (title, text) that it shares with the
@@ -155,14 +162,15 @@ export const featureCardCopyBesidePhoto = `${featureCardCopy} relative z-10 pe-[
  * The home page's one vertical rhythm: every standard home section keeps this same space
  * above and below its content, so the gap between any two sections is always the same.
  * Full-width banners (hero, bundle campaign, story) carry no space of their own, and the
- * thin "why choose us" strip keeps its compact band.
+ * "why choose us" strip has the same. 16px on phones, 20px on desktop (owner, 2026-12-25: was
+ * 24 and 32), always more between two sections than between a heading and its own content.
  */
-export const homeSectionSpace = "py-[clamp(1.5rem,3vw,2rem)]";
+export const homeSectionSpace = "py-[clamp(1rem,2vw,1.25rem)]";
 
 export const sectionBlock = homeSectionSpace;
 
 /** The one gap between a section's heading and its content. */
-const headSpace = "mb-[clamp(1.25rem,2.5vw,1.5rem)]";
+export const headSpace = "mb-[clamp(0.75rem,1.6vw,1rem)]";
 
 export const sectionHead = `${headSpace} max-w-measure-60`;
 
@@ -196,7 +204,7 @@ export const linkUnderlineLight = "text-white! after:bg-[var(--beige,#e8d8bb)]";
 export const collectionsSection = homeTone;
 
 export const collectionGrid =
-  "grid auto-rows-[26rem] grid-cols-4 gap-4 max-[1100px]:auto-rows-[420px] max-[1100px]:grid-cols-2 max-[760px]:auto-rows-[280px] max-[480px]:auto-rows-[320px] max-[480px]:grid-cols-1";
+  "grid auto-rows-[26rem] grid-cols-4 gap-4 max-[1100px]:auto-rows-[420px] max-[1100px]:grid-cols-2 max-[760px]:auto-rows-[280px] max-[480px]:auto-rows-[220px] max-[480px]:gap-3";
 
 export const collectionCard =
   "group/card relative isolate flex min-h-0 items-end overflow-hidden rounded-[4px] text-white after:absolute after:inset-0 after:-z-[1] after:bg-[linear-gradient(0deg,rgba(30,18,12,0.7),rgba(30,18,12,0.05)_60%)] after:content-['']";
@@ -224,7 +232,7 @@ export const collectionArtWhole =
 
 export const collectionBodyArtwork = "grid justify-items-center p-[clamp(0.75rem,2.5vw,1.5rem)]";
 
-export const collectionBody = "grid gap-2 p-8";
+export const collectionBody = "grid gap-2 p-8 max-[480px]:gap-1 max-[480px]:p-3";
 
 export const collectionTitle =
   "text-[clamp(1.2rem,1.8vw,1.55rem)]! leading-[1.05] font-medium";
@@ -243,7 +251,7 @@ export const notesArt =
   "block aspect-square w-full overflow-hidden rounded-full bg-[#f4ece0] [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-500 group-hover/note:[&_img]:scale-[1.06]";
 
 export const notesLabel =
-  "text-center text-caption leading-[1.3] font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] capitalize";
+  "text-center text-body-sm leading-[1.3] font-medium tracking-[0.02em] text-[var(--ink,#241f1b)] capitalize";
 
 /**
  * The rail's arrows, from 768px up. Phones swipe the row (the next card peeks in) and show none
@@ -285,23 +293,24 @@ export const productsBandHead = `${headSpace} ${sectionHeadRow}`;
 
 export const productsBandTitleEm = "text-inherit not-italic";
 
-export const reviewsSection =
-  `${homeTone} ${homeSectionSpace} text-center`;
+export const reviewsSection = `${homeTone} ${homeSectionSpace}`;
 
-export const reviewsHead = `mx-auto ${headSpace} max-w-[640px]`;
+/** At the start, its arrows across from it, as Best Sellers (owner, 2026-12-25). */
+export const reviewsHead = headSpace;
 
 export const reviewsRating =
-  "inline-flex flex-wrap items-center justify-center gap-3 text-body text-[var(--ink-2,#5b5148)] [&_strong]:text-[var(--ink,#241f1b)]";
+  "inline-flex flex-wrap items-center gap-3 text-body text-[var(--ink-2,#5b5148)] [&_strong]:text-[var(--ink,#241f1b)]";
 
 export const stars = "leading-none tracking-[0.1em] text-[var(--gold,#b98a4b)]";
 
 /**
  * One row of cards for reviews and plans: three across on desktop, one with the next peeking in
  * from 900px down (UAE C84). More cards scroll (swipe, trackpad, keyboard or `RailArrows`); fewer
- * sit in the middle. The padding leaves room for the cards' shadows, which scrolling would cut.
+ * sit in the middle. The padding leaves room for the cards' shadows, which scrolling would cut;
+ * it ends under the heading and at the section's end, so the keyboard outline crosses neither.
  */
 export const cardRail =
-  "-mx-4 -mt-8 -mb-10 flex list-none snap-x snap-mandatory items-stretch gap-6 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 pt-8 pb-14 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[900px]:-mx-[var(--gutter,1.5rem)] max-[900px]:gap-4 max-[900px]:scroll-px-[var(--gutter,1.5rem)] max-[900px]:px-[var(--gutter,1.5rem)]";
+  "-mx-4 -mt-4 -mb-5 flex list-none snap-x snap-mandatory items-stretch gap-6 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 pt-4 pb-9 focus-visible:-outline-offset-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[900px]:-mx-[var(--gutter,1.5rem)] max-[900px]:gap-4 max-[900px]:scroll-px-[var(--gutter,1.5rem)] max-[900px]:px-[var(--gutter,1.5rem)]";
 
 const railCard =
   "w-[calc((100%-3rem)/3)] shrink-0 snap-start first:ms-auto last:me-auto max-[900px]:w-[85%] max-[900px]:max-w-[420px] max-[900px]:only:w-full";

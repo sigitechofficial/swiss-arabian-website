@@ -8,7 +8,6 @@ import { listSubscriptionPlans } from "@/features/subscriptions/api/subscription
 import { subscriptionKeys } from "@/features/subscriptions/api/subscription.keys";
 import { SubscriptionErrorNotice } from "@/features/subscriptions/components/SubscriptionStates";
 import {
-  programNameFrom,
   useSubscriptionSettings,
 } from "@/features/subscriptions/hooks/useSubscriptionContext";
 import type { PublicSubscriptionPlan } from "@/features/subscriptions/types/subscription.types";
@@ -152,8 +151,7 @@ function LiveSubscriptionPlans({ data }: { data: CmsSubscriptionPlansData }) {
 
   return (
     <LandingPlans
-      // Not set by the editor: the programme's name (or the neutral wording).
-      eyebrowText={data.eyebrow === undefined ? programNameFrom(settings, t) : data.eyebrow}
+      eyebrowText={data.eyebrow}
       heading={data.heading}
       description={data.description}
       plans={cards}

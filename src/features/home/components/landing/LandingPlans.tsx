@@ -44,6 +44,7 @@ export type LandingPlanCard = {
 };
 
 export type LandingPlansProps = {
+  /** The small line above the heading: only when the editor wrote one (owner, 2026-12-25). */
   eyebrowText?: string | null;
   heading?: string | null;
   description?: string | null;
@@ -52,7 +53,7 @@ export type LandingPlansProps = {
 };
 
 export function LandingPlans({
-  eyebrowText: eyebrowProp,
+  eyebrowText,
   heading: headingProp,
   description = null,
   plans,
@@ -63,7 +64,6 @@ export function LandingPlans({
   const [railRef, attachStrip] = useDragStrip<HTMLUListElement>();
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
-  const eyebrowText = eyebrowProp === undefined ? t("landing.plans.eyebrow") : eyebrowProp;
   const heading = headingProp === undefined ? t("landing.plans.heading") : headingProp;
   const cards: LandingPlanCard[] =
     // Only real plans (subscription service / CMS). Never built-in prices.
@@ -75,7 +75,7 @@ export function LandingPlans({
     <section ref={revealOnScroll} className={plansSection} aria-labelledby={titleId}>
       <div className={pageContainer}>
         <header className={sectionHead} data-reveal>
-          {eyebrowText ? <p className={eyebrow}>{contentOr(eyebrowProp, eyebrowText)}</p> : null}
+          {eyebrowText ? <p className={eyebrow}>{contentOr(eyebrowText, eyebrowText)}</p> : null}
           <h2 className={sectionTitle} id={titleId}>
             {contentOr(headingProp, heading)}
           </h2>

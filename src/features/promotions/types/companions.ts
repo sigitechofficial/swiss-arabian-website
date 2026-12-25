@@ -1,3 +1,4 @@
+import { readFragranceFamilyCodes } from "@/features/catalog/utils/fragranceFamilyCodes";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 
 export type CompanionProduct = {
@@ -9,6 +10,8 @@ export type CompanionProduct = {
   price: string | null;
   amount: string | null;
   inStock: boolean;
+  /** The scent's main notes, named on its card as on every product card. */
+  fragranceFamilyCodes?: string[];
 };
 
 export type CompanionGroup = {
@@ -77,6 +80,7 @@ function readProduct(value: unknown): CompanionProduct | null {
     price: asString(row.price),
     amount: asString(row.amount),
     inStock: row.inStock === true,
+    fragranceFamilyCodes: readFragranceFamilyCodes(row.fragranceFamilyCodes),
   };
 }
 

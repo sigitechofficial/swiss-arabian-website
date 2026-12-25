@@ -50,6 +50,18 @@ describe("a bag line's offer tags", () => {
     expect(container.textContent).toContain("−AED~10");
   });
 
+  // Owner, 2026-12-25: the old and new price already show what one offer saved.
+  it("name one offer without its amount where amounts are for several offers", () => {
+    const { container } = render(<LineOfferTags snapshot={snapshot} line={{ cartItemId: "l2" }} currency="AED" amounts="several" />);
+    expect(container.textContent).toBe("Spend more save more");
+    expect(screen.getByRole("listitem", { name: "Spend more save more" })).toBeTruthy();
+  });
+
+  it("keep the amount there when the line has another offer, its bundle included", () => {
+    const { container } = render(<LineOfferTags snapshot={snapshot} line={{ cartItemId: "l1" }} currency="AED" amounts="several" />);
+    expect(container.textContent).toMatch(/^Spend more save more · −.*5\.00/);
+  });
+
   it("still count the bundle in the lines' saving", () => {
     expect(linesSaving(snapshot)).toBeCloseTo(30.75);
   });

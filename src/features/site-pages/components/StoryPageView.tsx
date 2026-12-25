@@ -32,7 +32,7 @@ export function StoryPageView({ title, content }: { title: string; content: Stor
             ))}
           </header>
         ) : (
-          <h1 className="m-0 text-center font-[family-name:var(--font-display)] text-[clamp(1.9rem,3.4vw,2.6rem)] font-normal text-[var(--ink)]">
+          <h1 className="capitalize m-0 text-center font-[family-name:var(--font-display)] text-[clamp(1.9rem,3.4vw,2.6rem)] font-normal text-[var(--ink)]">
             {title}
           </h1>
         )}

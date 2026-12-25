@@ -27,7 +27,7 @@ export function CollectionsPageView({
 
   return (
     <section className="mx-auto w-full max-w-6xl px-4 py-12">
-      <h1 className="font-display text-4xl text-sa-primary">{title || t("pages.collections.heading")}</h1>
+      <h1 className="capitalize font-display text-4xl text-sa-primary">{title || t("pages.collections.heading")}</h1>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {(data ?? []).map((collection) => (
           <LocaleLink

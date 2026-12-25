@@ -9,7 +9,7 @@ export function WasAmount({ children }: { children: ReactNode }) {
   return (
     <>
       <span className="sr-only">{t("catalog.markdown.wasPrice")} </span>
-      <s className="me-2 font-medium text-[rgb(33_33_33/0.45)]">{children}</s>
+      <s className="me-2 font-medium text-[var(--ink-2)]">{children}</s>
     </>
   );
 }

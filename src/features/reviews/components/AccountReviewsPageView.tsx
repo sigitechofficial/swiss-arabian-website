@@ -220,7 +220,7 @@ function AccountReviewCard({
             {slug ? (
               <LocaleLink
                 href={`/products/${slug}`}
-                className="text-body font-semibold text-sa-primary hover:text-terra"
+                className="text-body font-semibold text-sa-primary"
               >
                 {titleWords(name)}
               </LocaleLink>

@@ -93,12 +93,12 @@ const shopRestore =
   "absolute end-[clamp(1rem,3vw,2.5rem)] bottom-[clamp(1.25rem,3vw,2.5rem)] z-[2] inline-flex size-12 cursor-pointer items-center justify-center rounded-full border border-white/30 bg-white/14 text-white shadow-[0_12px_30px_rgba(10,6,3,0.35)] backdrop-blur-xl backdrop-saturate-[1.6] transition-[background] duration-300 hover:bg-white/24 max-[1023px]:top-[var(--chrome-edge,1rem)] max-[1023px]:end-[var(--chrome-edge,1rem)] max-[1023px]:bottom-auto max-[1023px]:z-10 max-[1023px]:size-[52px] max-[1023px]:border-copper max-[1023px]:bg-copper max-[1023px]:shadow-[0_10px_28px_rgba(10,6,3,0.45)] max-[1023px]:hover:border-copper-deep max-[1023px]:hover:bg-copper-deep [&_svg]:size-[19px]";
 
 /**
- * The small line under a product name ("Eau de Parfum", "100 ml"). Products
+ * The small line under a product name ("100 ml"); none when the product has none. Products
  * picked in the admin carry their whole short description here, which filled
  * the card: only short text is shown.
  */
 function shortLabel(subtitle: string | null | undefined): string | null {
-  const text = stripHtml(subtitle ?? "Eau de Parfum").replace(/\s+/g, " ").trim();
+  const text = stripHtml(subtitle ?? "").replace(/\s+/g, " ").trim();
   return text && text.length <= 40 ? text : null;
 }
 

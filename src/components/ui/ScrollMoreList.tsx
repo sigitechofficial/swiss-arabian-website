@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
  * A list that scrolls on its own inside a fixed-height column (desktop checkout summary, QA-73):
  * only the items scroll, so the totals under it stay in view. While more items are below, a soft
  * fade marks the cut edge and a round "more" button sits over the fade; it scrolls the list one
- * view down and goes away at the end or when everything fits. The end is watched with an
+ * view down and goes away at the end or when everything fits. It stands in for the scrollbar,
+ * which is hidden: it pushed the prices out of line with the totals (owner, 2026-12-25). The end is watched with an
  * IntersectionObserver on a marker after the last item (no scroll handlers).
  */
 export function ScrollMoreList({
@@ -73,7 +74,7 @@ export function ScrollMoreList({
         aria-label={label}
         // Keyboard users scroll it with the arrow keys.
         tabIndex={0}
-        className={`min-h-0 overflow-y-auto overscroll-contain outline-none focus-visible:ring-2 focus-visible:ring-copper ${className ?? ""}`}
+        className={`min-h-0 overflow-y-auto overscroll-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden outline-none focus-visible:ring-2 focus-visible:ring-copper ${className ?? ""}`}
       >
         {children}
         {/* Room for the button, so the last item can scroll fully clear of it. */}

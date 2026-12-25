@@ -446,7 +446,7 @@ function SubscriptionsPage({
       </section>
 
       <section id="plans" className="bg-[var(--cream-2,#f3ebda)] px-6 py-24" aria-labelledby="plans-h">
-        <div className="mx-auto flex max-w-[1100px] flex-wrap items-stretch gap-12">
+        <div className="mx-auto flex max-w-[1100px] flex-wrap items-start gap-12">
           <div className="flex min-w-0 flex-1 basis-[420px] flex-col gap-8">
             <div className="flex flex-col gap-3">
               <p className="text-[length:var(--fs-eyebrow)] font-semibold tracking-[var(--tracking-wide)] text-[var(--copper,#8c4435)] uppercase">{t("subs.club.subscribeNow")}</p>
@@ -472,7 +472,7 @@ function SubscriptionsPage({
             {published.length > 1 ? (
               <fieldset className="m-0 flex flex-col gap-3 border-0 p-0">
                 <legend className="mb-3 p-0 text-[length:var(--fs-body)] font-semibold">{t("subs.club.whichPlan")}</legend>
-                <div ref={plansRef} className="grid gap-3 sm:grid-cols-2">
+                <div ref={plansRef} className="grid gap-3 sm:grid-cols-2 sm:[&>:last-child:nth-child(odd)]:col-span-2">
                   {published.map((plan) => {
                     const selected = plan.planCode === active?.planCode;
                     return (

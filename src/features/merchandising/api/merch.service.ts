@@ -2,6 +2,7 @@ import { apiGet } from "@/lib/api/apiClient";
 import { ApiClientError } from "@/lib/api/apiError";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
+  BagAddOnsPlacement,
   BagAddOnsView,
   FragranceNotesView,
   ShopableVideoView,
@@ -159,6 +160,8 @@ const EMPTY_BAG_ADD_ONS: BagAddOnsView = {
  * anything a shopper cannot add; a market without picks answers `available: false`.
  */
 export async function fetchBagAddOns(input: {
+  /** The page asking: a page the market switched off gets `available: false`. */
+  placement: BagAddOnsPlacement;
   productIds: readonly string[];
   /** Products another list on the page shows (the offer quick-add picks): left out, rail refilled. */
   excludeProductIds?: readonly string[];
@@ -166,6 +169,7 @@ export async function fetchBagAddOns(input: {
   freeDeliveryRemaining: string | number | null;
 }): Promise<BagAddOnsView> {
   const qs = new URLSearchParams(storefrontContextQuery());
+  qs.set("placement", input.placement);
   if (input.productIds.length) qs.set("productIds", input.productIds.join(","));
   if (input.excludeProductIds?.length) qs.set("excludeProductIds", [...input.excludeProductIds].sort().join(","));
   if (input.bagSubtotal != null && input.bagSubtotal > 0) qs.set("bagSubtotal", String(input.bagSubtotal));

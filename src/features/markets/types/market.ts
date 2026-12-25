@@ -71,6 +71,8 @@ export type StorefrontMarket = {
    * when the market takes none; older backends omit it (the sentence is then left out).
    */
   returnWindows?: StorefrontMarketReturnWindows | null;
+  /** The pages that show the "Don't miss this" rail or one of the market's own rows (admin Market → Bag & checkout add-ons). Older backends omit it. */
+  bagAddOns?: { showOnBag: boolean; showAtCheckout: boolean } | null;
 };
 
 export type StorefrontMarketReturnWindows = {

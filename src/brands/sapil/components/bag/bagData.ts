@@ -1,6 +1,6 @@
 "use client";
 
-import { showsDistinctSize } from "@/features/cart/utils/showsDistinctSize";
+import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { atLineLimit } from "@/features/cart/utils/lineLimit";
 import type { GiftAwardView } from "@/features/promotions/hooks/useGiftAwards";
 import type { PromotionSnapshotV1 } from "@/features/promotions";
@@ -49,7 +49,7 @@ export function toBagLineData(input: {
       name: line.title,
       href: lineHref(line),
       imageSrc: line.imageUrl,
-      detail: [showsDistinctSize(line.title, line.sizeLabel) ? line.sizeLabel : null, each].filter(Boolean).join(" · "),
+      detail: [distinctSize(line.title, line.sizeLabel), each].filter(Boolean).join(" · "),
       tile: DEFAULT_TILE,
       quantity: line.quantity,
       max: line.maxQuantity,

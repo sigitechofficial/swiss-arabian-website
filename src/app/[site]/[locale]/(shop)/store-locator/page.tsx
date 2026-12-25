@@ -66,5 +66,5 @@ export default async function StoresPage() {
       </>
     );
   }
-  return <FeaturePlaceholder title={t("pages.stores.title")} description={t("pages.stores.comingSoon")} />;
+  return <FeaturePlaceholder title={t("pages.stores.title")} description={t("pages.stores.comingSoon")} action={{ href: "/contact", label: t("contact") }} />;
 }

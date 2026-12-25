@@ -25,7 +25,7 @@ export function RecentlyViewed({ excludeProductId }: { excludeProductId: string 
         </div>
         <ul className={relatedGrid} role="list">
           {products.map((product) => (
-            <CatalogProductCard key={product.id} product={product} dense={false} {...cardOffer(product.id)} />
+            <CatalogProductCard key={product.id} product={product} {...cardOffer(product.id)} />
           ))}
         </ul>
       </div>

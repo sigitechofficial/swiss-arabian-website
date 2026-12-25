@@ -6,7 +6,7 @@ import { CheckoutStateShell } from "@/features/checkout/components/CheckoutState
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { checkoutCtaGhost } from "@/styles/checkoutChrome";
-import { surfaceCard } from "@/styles/shopChrome";
+import { surfaceCard, surfaceCardPad } from "@/styles/shopChrome";
 import {
   pageHeroBadge,
   pageHeroCardTitle,
@@ -96,7 +96,7 @@ export function MarketFaqView({ title, intro, content }: { title: string; intro?
               key={section.id}
               id={section.id}
               aria-labelledby={section.title ? `${section.id}-title` : undefined}
-              className={`${surfaceCard} scroll-mt-40 p-5 sm:p-7`}
+              className={`${surfaceCard} scroll-mt-40 ${surfaceCardPad}`}
             >
               {section.title ? (
                 <h2 id={`${section.id}-title`} className={`${pageHeroCardTitle} mb-2`}>
