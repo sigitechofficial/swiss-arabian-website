@@ -199,6 +199,21 @@ describe("trackWebVital", () => {
     ]);
   });
 
+  it("all figures of one page load carry one random word, another load another one, and nothing is stored (UAE-G1389)", () => {
+    const stored = () => [document.cookie, ...Object.values({ ...localStorage }), ...Object.values({ ...sessionStorage })].join(" ");
+    trackWebVital({ id: "v1", name: "LCP", value: 2000, navigationType: "navigate" }, "/");
+    trackWebVital({ id: "v2", name: "CLS", value: 0.01, navigationType: "navigate" }, "/");
+    window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    trackWebVital({ id: "v3", name: "LCP", value: 300, navigationType: "back-forward-cache" }, "/");
+    const [lcp, cls, restored] = queuedEventsForTests().map((e) => String(e.properties.pageLoad));
+    // Letters only: digits could be taken for a phone number, and the backend would refuse the event.
+    expect(lcp).toMatch(/^[a-z]{16}$/);
+    expect(cls).toBe(lcp);
+    expect(restored).toMatch(/^[a-z]{16}$/);
+    expect(restored).not.toBe(lcp);
+    expect(stored()).not.toContain(lcp);
+  });
+
   it("sends nothing without analytics consent", () => {
     setTrackingConsent("denied");
     trackWebVital({ id: "v1", name: "LCP", value: 2000 }, "/");

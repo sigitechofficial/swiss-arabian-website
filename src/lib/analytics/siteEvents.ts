@@ -212,6 +212,22 @@ function pageLoadIndex(metric: WebVitalMetric): number {
   return metric.navigationType === "back-forward-cache" ? Math.max(1, pageRestores) : 0;
 }
 
+// UAE-G1389: which measurements belong to one page load. A random word per page load, held in this page's memory only
+// (no cookie, no storage), so no two pages and no two visits share one. The backend joins the measurements with it
+// and does not keep it.
+const pageLoadWords = new Map<number, string>();
+function pageLoadWord(index: number): string {
+  let word = pageLoadWords.get(index);
+  if (!word) {
+    // Letters only: a run of digits could be taken for a phone number and refused.
+    const random = new Uint8Array(16);
+    crypto.getRandomValues(random);
+    word = Array.from(random, (n) => String.fromCharCode(97 + (n % 26))).join("");
+    pageLoadWords.set(index, word);
+  }
+  return word;
+}
+
 /**
  * One web performance metric of a page load (Largest Contentful Paint, Interaction to Next Paint,
  * Cumulative Layout Shift, First Contentful Paint, Time to First Byte). `path` is the page that load
@@ -219,7 +235,8 @@ function pageLoadIndex(metric: WebVitalMetric): number {
  */
 export function trackWebVital(metric: WebVitalMetric, path: string): void {
   if (!REPORTED_WEB_VITALS.has(metric.name) || !Number.isFinite(metric.value)) return;
-  const once = `${metric.name}:${pageLoadIndex(metric)}`;
+  const load = pageLoadIndex(metric);
+  const once = `${metric.name}:${load}`;
   if (sentWebVitals.has(once)) return;
   const value =
     metric.name === "CLS" ? Math.round(metric.value * 10_000) / 10_000 : Math.round(metric.value);
@@ -233,6 +250,7 @@ export function trackWebVital(metric: WebVitalMetric, path: string): void {
       target: webVitalTargetSelector(metric.target),
       pageType: pageTypeForLoad(path),
       pagePath: path,
+      pageLoad: pageLoadWord(load),
     },
     { dedupeKey: once },
   );
