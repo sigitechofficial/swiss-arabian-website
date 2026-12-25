@@ -46,7 +46,7 @@ const EMAIL = /^\S+@\S+\.[a-z]{2,}$/i;
  */
 export function pagePathWithoutKeys(address: string): string {
   const path = address
-    .replace(/[?#].*$/s, "")
+    .replace(/[?#][\s\S]*$/, "")
     .replace(/\/{2,}/g, "/")
     .split("/")
     .map(decodedOnce)
@@ -68,7 +68,7 @@ export function pagePathWithoutKeys(address: string): string {
 
 const slashesOf = (address: string) =>
   address
-    .replace(/[?#].*$/s, "")
+    .replace(/[?#][\s\S]*$/, "")
     .replace(/\/{2,}/g, "/")
     .split("/").length;
 
