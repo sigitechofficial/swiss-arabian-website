@@ -32,9 +32,14 @@ const WORD = /^[a-z]{1,15}(?:[-_][a-z]{1,15})*$/;
 const PUBLIC_PAGES = /^(products|collections|pages|blogs?|categories|policies|search|cdn)$/i;
 /** A part that is a key wherever it stands: a uuid, a long hash, a long mixed code, a signed token, an e-mail address. */
 const KEY =
-  /^(?:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|[0-9a-f]{24,}|eyJ[\w.-]{20,}|(?=\S*\d)(?=\S*[a-z])(?=\S*[A-Z])[A-Za-z0-9_]{20,}|\S+@\S+\.[a-z]{2,})$/;
+  /^(?:[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}|[0-9a-fA-F]{24,}|eyJ[\w.-]{20,}|(?=\S*\d)(?=\S*[a-z])(?=\S*[A-Z])[A-Za-z0-9_]{20,}|\S+@\S+\.[a-zA-Z]{2,})$/;
 /** An e-mail address is never a page's name. */
 const EMAIL = /^\S+@\S+\.[a-z]{2,}$/i;
+/** What can stand around or beside a key when a link is copied out of a text: blanks, marks, brackets, quotes. */
+const BESIDE_KEY = /[\s,;!?'"`()<>[\]{}|=&*\u00ab\u00bb\u2018-\u201f\u2039\u203a\u200b-\u200f\u202a-\u202e\u2060-\u2069]+/;
+const AT_THE_ENDS = /^[.:~_-]+|[.:~_-]+$/g;
+const holds = (key: RegExp, part: string) =>
+  key.test(part) || part.split(BESIDE_KEY).some((p) => key.test(p.replace(AT_THE_ENDS, "")));
 
 /**
  * UAE-G1390: a page address without what can open one shopper's order, review, account, cart or checkout, so a key
@@ -54,7 +59,11 @@ export function pagePathWithoutKeys(address: string): string {
   // An encoded "/", "?" or "#" can hide a page with a key: read as the browser's address it stands for.
   if (/[?#]/.test(path) || path.split("/").length > slashesOf(address)) return pagePathWithoutKeys(path);
 
-  const parts = path.split("/").filter(Boolean);
+  // Read without blanks around a part: a key stays a key with `%20` behind it.
+  const parts = path
+    .split("/")
+    .map((part) => part.trim())
+    .filter(Boolean);
   let start = 0;
   for (const before of BEFORE_PAGE) if (parts.length > start && before.test(parts[start])) start += 1;
   const page = parts.slice(start);
@@ -122,7 +131,7 @@ function pageWithoutKeys(page: string[]): { page: string[]; language?: string } 
     const code = rest.findIndex((p, i) => i > 2 || !WORD.test(p));
     return code < 0 ? null : { page: [first, ...rest.slice(0, code)] };
   }
-  const key = rest.findIndex((p) => (PUBLIC_PAGES.test(first) ? EMAIL.test(p) : KEY.test(p)));
+  const key = rest.findIndex((p) => holds(PUBLIC_PAGES.test(first) ? EMAIL : KEY, p));
   return key < 0 ? null : { page: [first, ...rest.slice(0, key), "[key]"] };
 }
 
