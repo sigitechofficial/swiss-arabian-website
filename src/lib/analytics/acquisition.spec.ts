@@ -24,6 +24,12 @@ describe("landing acquisition", () => {
     expect(JSON.stringify(context)).not.toContain("IwAR0secret");
   });
 
+  it("an e-mail's review link: the campaign is kept, the link's token is not (UAE-G1390)", () => {
+    expect(
+      readAcquisition(at("https://uae.swissarabian.com/ar/review/made-up-token?utm_source=email"), ""),
+    ).toEqual({ source: "email", landingPath: "/ar/review/[token]" });
+  });
+
   it("a Google ad click without tags still says a Google click was present", () => {
     expect(readAcquisition(at("https://uae.swissarabian.com/?gclid=abc"), "")).toEqual({ landingPath: "/", gclid: "1" });
   });
