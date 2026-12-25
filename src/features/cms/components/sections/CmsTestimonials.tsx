@@ -10,6 +10,10 @@ export type CmsTestimonialsData = {
   items?: Array<{
     id?: string;
     body?: string;
+    /** The language of `body`; null = not certain, missing = the section's own. */
+    language?: string | null;
+    /** What the shopper wrote, when `body` is a translation of it. */
+    original?: { body: string; language: string | null } | null;
     reviewerName?: string;
     productLabel?: string | null;
     rating?: number;
@@ -23,6 +27,8 @@ export function CmsTestimonials({ data }: { data: CmsTestimonialsData }) {
     .map((item, index) => ({
       id: item.id?.trim() || `rev-${index}`,
       body: item.body!.trim(),
+      language: item.language,
+      original: item.original,
       reviewerName: item.reviewerName!.trim(),
       productLabel: item.productLabel,
       rating: item.rating,

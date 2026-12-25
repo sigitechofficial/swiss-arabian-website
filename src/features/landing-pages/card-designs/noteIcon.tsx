@@ -1,6 +1,39 @@
 import { createElement } from "react";
 import { Apple, Bean, Candy, Cherry, Citrus, Coffee, Droplets, Flame, Flower2, Gem, Grape, Leaf, type LucideIcon, Sprout, TreePine, Waves } from "lucide-react";
 
+const PICTURES = "/assets/notes/ingredients";
+
+/**
+ * Real photos of ingredients, cut from our own product pictures. Only for a note the photo truly shows:
+ * "Pink pepper" is not black pepper and "Ambergris" is not amber, so those keep a drawing.
+ */
+const PHOTOS: ReadonlyArray<[RegExp, string]> = [
+  [/\b(oud|agarwood)\b/i, "oud"],
+  [/\bamber\b/i, "amber"],
+  [/\bpatchouli?\b/i, "patchouli"],
+  [/\blavender\b/i, "lavender"],
+  [/\bvetiver\b/i, "vetiver"],
+  [/\bcedar ?(wood)?\b/i, "cedarwood"],
+  [/\bsandal ?(wood)?\b/i, "sandalwood"],
+  [/^(?!.*\b(white|pink)\b).*\brose\b/i, "rose"],
+  [/\bhoney\b/i, "honey"],
+  [/\bleather\b/i, "leather"],
+  [/\bcinnamon\b/i, "cinnamon"],
+  [/\bsaffron\b/i, "saffron"],
+  [/^(black ?)?pepper$/i, "black-pepper"],
+  [/\bcloves?\b/i, "clove"],
+  [/\btobacco\b/i, "tobacco"],
+  [/\bvanilla\b/i, "vanilla"],
+  [/\bincense\b/i, "incense"],
+  [/\btonka\b/i, "tonka"],
+];
+
+/** The note's photo, or null when we have none that shows it. */
+export function notePhoto(note: string): string | null {
+  const name = PHOTOS.find(([words]) => words.test(note.trim()))?.[1];
+  return name ? `${PICTURES}/${name}.webp` : null;
+}
+
 /** A drawing for each kind of note. The first match wins; a note without one gets a drop. */
 const KINDS: ReadonlyArray<[RegExp, LucideIcon]> = [
   [/bergamot|lemon|orange|citrus|mandarin|grapefruit|lime|tangerine|neroli/i, Citrus],

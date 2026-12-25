@@ -73,6 +73,8 @@ export const rvDialogPhoto =
   "max-h-[60vh] w-full rounded-sm bg-[#f6f1e8] object-contain";
 export const rvMore =
   "cursor-pointer self-start border-0 bg-transparent p-0 text-caption text-copper underline underline-offset-[3px]";
+/** "Translated · Show Original" under a translated review. */
+export const rvTranslated = "m-0 text-caption text-[var(--ink-2)]";
 export const rvWho =
   "mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-[#e4dccd] pt-2 text-caption font-medium tracking-[0.06em] text-[var(--ink-2,#5b5148)] uppercase";
 export const rvActions =

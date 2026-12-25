@@ -1,4 +1,4 @@
-/** Nested `data.reviews` on PDP — published reviews of this market (setting), most useful first. */
+/** Nested `data.reviews` on PDP — the published reviews this market shows (its setting), most useful first. */
 export type StorefrontReviewSummary = {
   productId: string;
   averageRating: number;
@@ -18,6 +18,10 @@ export type StorefrontPublicReview = {
   rating: number;
   title: string | null;
   body: string | null;
+  /** The language it is written in; null when that is not certain. */
+  language: string | null;
+  /** Its approved translation in the page's language, when there is one. */
+  translation: { language: string; title: string | null; body: string | null } | null;
   /** Already shortened by the server ("Ajay P."). */
   displayName: string | null;
   verifiedPurchase: boolean;
@@ -38,7 +42,6 @@ export type ReviewSort = "useful" | "newest" | "rating_high" | "rating_low";
 
 /** How reviews show (Admin → Products → Reviews → Settings). */
 export type StorefrontReviewDisplay = {
-  marketOnly: boolean;
   showVerifiedBadge: boolean;
   showReplies: boolean;
   minReviewsToShowStars: number;

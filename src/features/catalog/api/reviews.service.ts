@@ -29,7 +29,7 @@ export async function createCustomerReview(
   return { status: data?.status ?? null };
 }
 
-/** A page of published reviews (this market, per the setting) with filters and order. */
+/** A page of the published reviews this market shows, with filters and order. */
 export async function fetchProductReviews(
   productId: string,
   opts: {
@@ -54,8 +54,12 @@ export async function fetchProductReviews(
 }
 
 /** Signed-in customers only. Marking twice is harmless. */
-export async function markReviewHelpful(reviewId: string, on: boolean): Promise<number | null> {
-  const path = `/storefront/catalog/reviews/${encodeURIComponent(reviewId)}/helpful`;
+export async function markReviewHelpful(
+  reviewId: string,
+  on: boolean,
+  market?: StorefrontContextInput | null,
+): Promise<number | null> {
+  const path = `/storefront/catalog/reviews/${encodeURIComponent(reviewId)}/helpful?${storefrontContextQuery(market ?? {})}`;
   const data = on
     ? await apiPost<{ helpfulCount?: number } | undefined>(path, {})
     : await apiDelete<{ helpfulCount?: number } | undefined>(path);
@@ -63,6 +67,12 @@ export async function markReviewHelpful(reviewId: string, on: boolean): Promise<
 }
 
 /** Signed-in customers only, once per review. 3 reports send it back to the team. */
-export async function reportReview(reviewId: string): Promise<void> {
-  await apiPost(`/storefront/catalog/reviews/${encodeURIComponent(reviewId)}/report`, {});
+export async function reportReview(
+  reviewId: string,
+  market?: StorefrontContextInput | null,
+): Promise<void> {
+  await apiPost(
+    `/storefront/catalog/reviews/${encodeURIComponent(reviewId)}/report?${storefrontContextQuery(market ?? {})}`,
+    {},
+  );
 }

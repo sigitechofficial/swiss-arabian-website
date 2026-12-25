@@ -11,7 +11,7 @@ export type ReviewFilters = { sort: ReviewSort; verified: boolean; rating: numbe
 /**
  * The product page's review list, shared by every brand: starts from the
  * reviews the product payload carries, then sorts / filters (verified, star
- * rating) and pages through `GET …/products/:id/reviews` (this market only).
+ * rating) and pages through `GET …/products/:id/reviews` (the reviews this market shows).
  * `shown` grows by `nextRow` with "View more"; pages load only when needed.
  */
 export function usePdpReviewList(
@@ -30,6 +30,8 @@ export function usePdpReviewList(
   const [starFilter, setStarFilter] = useState<number | null>(null);
   const [items, setItems] = useState<StorefrontPublicReview[]>(reviews?.items ?? []);
   const [total, setTotal] = useState(reviews?.total ?? 0);
+  // How far the server's list was read. Not `items.length`: a page can hold a review we have already.
+  const [read, setRead] = useState(reviews?.items.length ?? 0);
   const [shown, setShown] = useState(firstRow);
   const [loading, setLoading] = useState(false);
 
@@ -41,8 +43,15 @@ export function usePdpReviewList(
         { sort: next.sort, verified: next.verified, rating: next.rating, offset, limit: pageSize },
         market,
       );
-      setItems((prev) => (offset === 0 ? page.items : [...prev, ...page.items]));
+      setItems((prev) => {
+        if (offset === 0) return page.items;
+        // A review published meanwhile moves the pages by one: never show one twice.
+        const have = new Set(prev.map((r) => r.reviewId));
+        return [...prev, ...page.items.filter((r) => !have.has(r.reviewId))];
+      });
       setTotal(page.total);
+      // An empty page is the end, whatever the count says.
+      setRead(page.items.length ? offset + page.items.length : page.total);
     } catch (error) {
       onError(error);
     } finally {
@@ -65,8 +74,8 @@ export function usePdpReviewList(
 
   async function viewMore() {
     const nextShown = shown + nextRow;
-    if (nextShown > items.length && items.length < total) {
-      await load({ sort, verified: verifiedOnly, rating: starFilter }, items.length);
+    if (nextShown > items.length && read < total) {
+      await load({ sort, verified: verifiedOnly, rating: starFilter }, read);
     }
     setShown(nextShown);
   }
@@ -81,7 +90,7 @@ export function usePdpReviewList(
     loading,
     visible: items.slice(0, shown),
     /** More reviews exist (loaded or not) than are shown. */
-    hasMore: shown < items.length || items.length < total,
+    hasMore: shown < items.length || read < total,
     applyFilters,
     viewMore,
   };

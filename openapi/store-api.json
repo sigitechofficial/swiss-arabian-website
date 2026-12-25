@@ -8192,6 +8192,11 @@
           "helpfulCount": {
             "type": "number"
           },
+          "language": {
+            "description": "Language of title and body; null when it is not certain",
+            "nullable": true,
+            "type": "string"
+          },
           "photos": {
             "items": {
               "$ref": "#/components/schemas/StorefrontReviewPhotoDto"
@@ -8217,6 +8222,16 @@
             "nullable": true,
             "type": "object"
           },
+          "translation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReviewTranslationDto"
+              }
+            ],
+            "description": "The approved translation in the page's language; title and body stay the original",
+            "nullable": true,
+            "type": "object"
+          },
           "variant": {
             "allOf": [
               {
@@ -8236,6 +8251,8 @@
           "verifiedPurchase",
           "createdAt",
           "helpfulCount",
+          "language",
+          "translation",
           "reply",
           "photos",
           "variant"
@@ -9684,7 +9701,10 @@
       "StorefrontReviewDisplayDto": {
         "properties": {
           "marketOnly": {
-            "description": "Only this market's reviews are shown",
+            "description": "Retired, always false: no market is named to shoppers",
+            "enum": [
+              false
+            ],
             "type": "boolean"
           },
           "minReviewsToShowStars": {
@@ -9767,6 +9787,28 @@
         "required": [
           "text",
           "repliedAt"
+        ],
+        "type": "object"
+      },
+      "StorefrontReviewTranslationDto": {
+        "properties": {
+          "body": {
+            "nullable": true,
+            "type": "string"
+          },
+          "language": {
+            "example": "ar",
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "title",
+          "body"
         ],
         "type": "object"
       },
@@ -20104,7 +20146,7 @@
     },
     "/storefront/catalog/products/{productIdOrSlug}/reviews": {
       "get": {
-        "description": "Public. Returns only APPROVED, non-deleted reviews. Create/edit currently auto-approves so the review is public immediately. Optional zone/sales-channel context filters to visible products (404 when hidden). Sort: newest | rating_high | rating_low | helpful.",
+        "description": "Public. Returns only APPROVED, non-deleted reviews. Create/edit currently auto-approves so the review is public immediately. Optional zone/sales-channel context filters to visible products (404 when hidden). Sort: useful | newest | rating_high | rating_low | helpful.",
         "operationId": "StorefrontPublicProductReviewsController_listReviews",
         "parameters": [
           {
@@ -20508,6 +20550,96 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -20535,13 +20667,103 @@
         ]
       },
       "post": {
-        "description": "JWT-only. Only APPROVED non-deleted reviews. Duplicate mark is idempotent.",
+        "description": "JWT-only. Only reviews the shopper’s market shows (send zoneId or zoneCode). Duplicate mark is idempotent.",
         "operationId": "StorefrontProductReviewHelpfulController_markHelpful",
         "parameters": [
           {
             "in": "path",
             "name": "reviewId",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -20581,6 +20803,96 @@
             "in": "path",
             "name": "reviewId",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
             "schema": {
               "type": "string"
             }

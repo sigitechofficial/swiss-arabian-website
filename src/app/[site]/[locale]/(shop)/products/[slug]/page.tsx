@@ -207,8 +207,10 @@ export default async function ProductDetailPage({
             reviews: (product?.reviews?.items ?? []).map((r) => ({
               rating: r.rating,
               author: r.displayName?.trim() || t("reviews.customer"),
-              title: r.title,
-              body: r.body,
+              // The words the page shows: the translation in its language, else the original.
+              title: (r.translation ?? r).title,
+              body: (r.translation ?? r).body,
+              inLanguage: (r.translation ?? r).language,
               date: r.createdAt,
             })),
           })}

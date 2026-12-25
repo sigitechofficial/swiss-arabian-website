@@ -147,7 +147,7 @@ describe("the product's stars follow the server's one rule (UAE-G459)", () => {
     limit: 8,
     offset: 0,
     sort: "useful" as const,
-    display: { marketOnly: true, showVerifiedBadge: true, showReplies: true, minReviewsToShowStars: 1 },
+    display: { showVerifiedBadge: true, showReplies: true, minReviewsToShowStars: 1 },
     starsVisible,
   });
 

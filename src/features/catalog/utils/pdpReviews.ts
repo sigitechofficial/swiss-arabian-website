@@ -32,7 +32,6 @@ function asRecord(value: unknown): Record<string, unknown> {
 const SORTS: ReviewSort[] = ["useful", "newest", "rating_high", "rating_low"];
 
 export const DEFAULT_REVIEW_DISPLAY: StorefrontReviewDisplay = {
-  marketOnly: true,
   showVerifiedBadge: true,
   showReplies: true,
   minReviewsToShowStars: 1,
@@ -47,6 +46,14 @@ function parseBreakdown(raw: unknown): StorefrontReviewSummary["ratingBreakdown"
     "4": Math.max(0, Math.trunc(asNumber(row["4"]))),
     "5": Math.max(0, Math.trunc(asNumber(row["5"]))),
   };
+}
+
+function parseTranslation(raw: unknown): StorefrontPublicReview["translation"] {
+  const row = asRecord(raw);
+  const language = asText(row.language);
+  const title = asText(row.title);
+  const body = asText(row.body);
+  return language && (title || body) ? { language, title, body } : null;
 }
 
 export function parseReviewItem(raw: unknown): StorefrontPublicReview | null {
@@ -64,6 +71,8 @@ export function parseReviewItem(raw: unknown): StorefrontPublicReview | null {
     rating,
     title: asText(row.title),
     body: asText(row.body),
+    language: asText(row.language),
+    translation: parseTranslation(row.translation),
     displayName: asText(row.displayName),
     verifiedPurchase: row.verifiedPurchase === true,
     createdAt: asText(row.createdAt) ?? "",
@@ -119,7 +128,6 @@ export function parsePdpReviews(raw: unknown): StorefrontPdpReviews | null {
     sort: sort && SORTS.includes(sort) ? sort : "useful",
     starsVisible: row.starsVisible === true,
     display: {
-      marketOnly: display.marketOnly !== false,
       showVerifiedBadge: display.showVerifiedBadge !== false,
       showReplies: display.showReplies !== false,
       minReviewsToShowStars: Math.max(1, Math.trunc(asNumber(display.minReviewsToShowStars, 1))),

@@ -19,6 +19,9 @@ import {
   reviewsSection,
   sectionTitle,
 } from "@/styles/landingChrome";
+import { ReviewTranslationNote } from "@/features/catalog/components/ReviewTranslationNote";
+import { useReviewText } from "@/features/catalog/hooks/useReviewText";
+import { rvMore, rvTranslated } from "@/styles/pdpReviewsChrome";
 import { useDragStrip } from "@/lib/layout/dragScroll";
 import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer } from "@/styles/siteChrome";
@@ -26,6 +29,10 @@ import { pageContainer } from "@/styles/siteChrome";
 export type LandingReviewItem = {
   id: string;
   body: string;
+  /** The language of `body`; null = not certain, missing = the section's own. */
+  language?: string | null;
+  /** What the shopper wrote, when `body` is a translation of it. */
+  original?: { body: string; language: string | null } | null;
   reviewerName: string;
   productLabel?: string | null;
   rating?: number;
@@ -43,6 +50,26 @@ export type LandingReviewsProps = {
 function stars(rating: number) {
   const n = Math.min(5, Math.max(1, Math.round(rating)));
   return "★".repeat(n);
+}
+
+/** A real review's words in their own language, marked when translated (as on the product page). */
+function ReviewWords({
+  body,
+  language,
+  original,
+}: {
+  body: string;
+  language: string | null;
+  original: { body: string; language: string | null } | null;
+}) {
+  const written = { body, language };
+  const text = useReviewText(original ?? written, original ? written : null);
+  return (
+    <>
+      <p className={reviewBody} {...text.attrs}>{text.body}</p>
+      <ReviewTranslationNote text={text} className={rvTranslated} buttonClassName={rvMore} />
+    </>
+  );
 }
 
 export function LandingReviews({
@@ -63,6 +90,8 @@ export function LandingReviews({
     items?.slice(0, displayLimit).map((item) => ({
       id: item.id,
       body: item.body,
+      language: item.language,
+      original: item.original ?? null,
       name: item.reviewerName,
       // The product the CMS names, and the shop's own "verified buyer": each in its own language (B18-1).
       productLabel: item.productLabel?.trim() || null,
@@ -112,7 +141,11 @@ export function LandingReviews({
                   {stars(review.rating)}
                 </span>
               ) : null}
-              <p className={reviewBody}><ContentText>{review.body}</ContentText></p>
+              {review.language === undefined ? (
+                <p className={reviewBody}><ContentText>{review.body}</ContentText></p>
+              ) : (
+                <ReviewWords body={review.body} language={review.language} original={review.original} />
+              )}
               <div className={reviewFoot}>
                 <span className={reviewName}><ContentText>{review.name}</ContentText></span>
                 {review.productLabel || review.verified ? (

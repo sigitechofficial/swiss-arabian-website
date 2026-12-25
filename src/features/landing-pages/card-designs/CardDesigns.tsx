@@ -10,6 +10,7 @@ import { cardOfferFor } from "@/features/promotions/types/discovery";
 import { buyBoxNoteChips, noteNames } from "@/features/catalog/utils/pdpMetafields";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
+import { roundMoney } from "@/lib/format/money";
 import { type CardExtras, LabelCard, NotesCard, OpeningCard, PhotoCard, PlateCard, PyramidCard, QuietCard, RisingBottleCard, RowCard, SideSizesCard, WideCard } from "./cards";
 
 /** A perfume for everyone, one for men, one for women, and a fourth; the rest only stand in for a missing one. */
@@ -25,7 +26,7 @@ const DESIGNS: Design[] = [
   {
     id: "2",
     name: "2. Like Ajmal, in our style",
-    about: "The bottle rises out of a rounded panel, with its stars, type, who it is for and three notes. On hover the notes open into sizes and quantity.",
+    about: "The bottle rises out of a rounded panel, with its stars, type, who it is for and three notes. On hover the notes open into sizes and quantity. On a phone the three notes are small photos over their names, and the photo swipes.",
     Card: RisingBottleCard,
   },
   {
@@ -75,7 +76,7 @@ const DESIGNS: Design[] = [
   {
     id: "10",
     name: "10. Notes card (new)",
-    about: "The three main notes have their own place, each with a small drawing, always in view.",
+    about: "The three main notes have their own place, each with a small picture, always in view.",
     Card: NotesCard,
   },
   {
@@ -102,7 +103,7 @@ const SAMPLES: ReadonlyArray<(product: CatalogProduct) => Partial<CatalogProduct
 
 function sale(product: CatalogProduct, percentOff: number): Partial<CatalogProduct> {
   if (product.price == null) return {};
-  const compareAtPrice = Math.round(product.price / (1 - percentOff / 100));
+  const compareAtPrice = roundMoney(product.price / (1 - percentOff / 100), product.currency);
   return { markdown: { percentOff, compareAtPrice }, compareAtPrice };
 }
 

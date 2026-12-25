@@ -11,11 +11,13 @@ import { toastApiError } from "@/lib/api/toastApiError";
 import { useReviewsCopy } from "../i18n/reviewsCopy";
 import { useReviewActions } from "../hooks/useReviewActions";
 import { usePdpReviewList } from "../hooks/usePdpReviewList";
+import { useReviewText } from "../hooks/useReviewText";
 import { useWriteReview } from "../hooks/useWriteReview";
 import type {
   ReviewSort,
   StorefrontPdpReviews,
   StorefrontPublicReview,
+  StorefrontReviewDisplay,
 } from "../types/pdpReviews";
 import {
   DEFAULT_REVIEW_DISPLAY,
@@ -32,6 +34,7 @@ import {
 import * as c from "@/styles/pdpReviewsChrome";
 import { fld, fldFull } from "@/styles/checkoutChrome";
 import { stars } from "@/styles/landingChrome";
+import { ReviewTranslationNote } from "./ReviewTranslationNote";
 import { pageContainer } from "@/styles/siteChrome";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { SizedImage } from "@/components/ui/SizedImage";
@@ -64,7 +67,7 @@ function Who({
   const t = useReviewsCopy();
   return (
     <div className={c.rvWho}>
-      <span>{review.displayName ?? t.customer}</span>
+      <bdi>{review.displayName ?? t.customer}</bdi>
       {showBadge && review.verifiedPurchase ? (
         <span className={c.rvVerified}>
           {/* A drawn tick: the "✓" character came out lopsided in the small circle. */}
@@ -156,8 +159,9 @@ function ReviewActions({ review }: { review: StorefrontPublicReview }) {
 
 /**
  * Product page reviews (Option C): overall stats in the first column, the most
- * useful reviews in the other three; "View more" adds rows of four. Reviews are
- * this market's only (Admin → Reviews → Settings), with Swiss Arabian's replies.
+ * useful reviews in the other three; "View more" adds rows of four. The server decides
+ * which reviews the market shows (Admin → Reviews → Settings); nothing here says where
+ * one was written.
  */
 export function PdpReviews({
   productId,
@@ -173,7 +177,6 @@ export function PdpReviews({
   reviews: StorefrontPdpReviews | null | undefined;
 }) {
   const t = useReviewsCopy();
-  const timeZone = useMarketTimeZone();
   const summary = reviews?.summary;
   const display = reviews?.display ?? DEFAULT_REVIEW_DISPLAY;
   const reviewCount = summary?.reviewCount ?? 0;
@@ -235,7 +238,6 @@ export function PdpReviews({
               </div>
               <p className={c.rvCount}>
                 {t.count(reviewCount)}
-                {display.marketOnly ? t.inMarket : ""}
                 {display.showVerifiedBadge &&
                 summary!.verifiedPurchaseCount > 0 ? (
                   <>
@@ -330,58 +332,14 @@ export function PdpReviews({
               </div>
 
               <div className={c.rvCards}>
-                {visible.map((review) => {
-                  const long = (review.body?.length ?? 0) > 220;
-                  const hasReply = display.showReplies && review.reply;
-                  return (
-                    <article key={review.reviewId} className={c.rvCard}>
-                      <div className={c.rvCardTop}>
-                        <Stars rating={review.rating} />
-                        <span className={c.rvDate}>
-                          {reviewDate(
-                            review.createdAt,
-                            intlLocale(t.locale),
-                            timeZone,
-                          )}
-                        </span>
-                      </div>
-                      {review.title ? (
-                        <p className={c.rvTitle}>{review.title}</p>
-                      ) : null}
-                      {review.body ? (
-                        <p className={c.rvBody}>{review.body}</p>
-                      ) : null}
-                      {review.photos.length ? (
-                        <ReviewPhotoThumbs
-                          review={review}
-                          onOpen={() => setReading(review)}
-                        />
-                      ) : null}
-                      {hasReply ? (
-                        <div className={c.rvReply}>
-                          <span className={c.rvReplyLabel}>{t.replied}</span>
-                          <span className={c.rvReplyText}>
-                            {review.reply!.text}
-                          </span>
-                        </div>
-                      ) : null}
-                      {long || hasReply ? (
-                        <button
-                          type="button"
-                          className={c.rvMore}
-                          onClick={() => setReading(review)}
-                        >
-                          {t.readMore}
-                        </button>
-                      ) : null}
-                      <Who
-                        review={review}
-                        showBadge={display.showVerifiedBadge}
-                      />
-                      <ReviewActions review={review} />
-                    </article>
-                  );
-                })}
+                {visible.map((review) => (
+                  <ReviewCard
+                    key={review.reviewId}
+                    review={review}
+                    display={display}
+                    onRead={() => setReading(review)}
+                  />
+                ))}
               </div>
 
               {!visible.length && !loading ? (
@@ -431,6 +389,79 @@ export function PdpReviews({
         variantId={variantId}
       />
     </section>
+  );
+}
+
+function ReviewCard({
+  review,
+  display,
+  onRead,
+}: {
+  review: StorefrontPublicReview;
+  display: StorefrontReviewDisplay;
+  onRead: () => void;
+}) {
+  const t = useReviewsCopy();
+  const timeZone = useMarketTimeZone();
+  const text = useReviewText(review, review.translation);
+  const long = (text.body?.length ?? 0) > 220;
+  const hasReply = display.showReplies && review.reply;
+  return (
+    <article className={c.rvCard}>
+      <div className={c.rvCardTop}>
+        <Stars rating={review.rating} />
+        <span className={c.rvDate}>
+          {reviewDate(
+            review.createdAt,
+            intlLocale(t.locale),
+            timeZone,
+          )}
+        </span>
+      </div>
+      {text.title ? (
+        <p className={c.rvTitle} {...text.attrs}>
+          {text.title}
+        </p>
+      ) : null}
+      {text.body ? (
+        <p className={c.rvBody} {...text.attrs}>
+          {text.body}
+        </p>
+      ) : null}
+      <ReviewTranslationNote
+        text={text}
+        className={c.rvTranslated}
+        buttonClassName={c.rvMore}
+      />
+      {review.photos.length ? (
+        <ReviewPhotoThumbs
+          review={review}
+          onOpen={onRead}
+        />
+      ) : null}
+      {hasReply ? (
+        <div className={c.rvReply}>
+          <span className={c.rvReplyLabel}>{t.replied}</span>
+          <span className={c.rvReplyText} dir="auto">
+            {review.reply!.text}
+          </span>
+        </div>
+      ) : null}
+      {long || hasReply ? (
+        <button
+          type="button"
+          className={c.rvMore}
+          onClick={onRead}
+        >
+          {t.readMore}
+        </button>
+      ) : null}
+      <Who
+        review={review}
+        showBadge={display.showVerifiedBadge}
+      />
+      <ReviewActions review={review} />
+    </article>
   );
 }
 
@@ -488,6 +519,7 @@ function ReadReview({
   const t = useReviewsCopy();
   const timeZone = useMarketTimeZone();
   const titleId = useId();
+  const text = useReviewText(review, review.translation);
   return (
     // The site's one content modal (owner 2026-12-12): each brand's look, one behaviour.
     <ContentModal
@@ -507,12 +539,21 @@ function ReadReview({
             {reviewDate(review.createdAt, intlLocale(t.locale), timeZone)}
           </span>
         </div>
-        {review.title ? (
-          <h3 className="m-0 mb-2 text-body-lg font-semibold">
-            {review.title}
+        {text.title ? (
+          <h3 className="m-0 mb-2 text-body-lg font-semibold" {...text.attrs}>
+            {text.title}
           </h3>
         ) : null}
-        {review.body ? <p className={c.rvDialogBody}>{review.body}</p> : null}
+        {text.body ? (
+          <p className={c.rvDialogBody} {...text.attrs}>
+            {text.body}
+          </p>
+        ) : null}
+        <ReviewTranslationNote
+          text={text}
+          className={`${c.rvTranslated} mt-2`}
+          buttonClassName={c.rvMore}
+        />
         {review.photos.length ? (
           <div className={c.rvDialogPhotos}>
             {review.photos.map((p, i) => (
@@ -530,7 +571,9 @@ function ReadReview({
         {showReply && review.reply ? (
           <div className={`${c.rvReply} mt-4 text-label`}>
             <span className={c.rvReplyLabel}>{t.replied}</span>
-            {review.reply.text}
+            <span className="block" dir="auto">
+              {review.reply.text}
+            </span>
           </div>
         ) : null}
         <div className="mt-4">

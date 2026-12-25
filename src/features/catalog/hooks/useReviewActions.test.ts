@@ -7,6 +7,7 @@ const reportReview = vi.hoisted(() => vi.fn());
 const push = vi.hoisted(() => vi.fn());
 vi.mock("../api/reviews.service", () => ({ markReviewHelpful, reportReview }));
 vi.mock("@/lib/i18n/useLocaleRouter", () => ({ useLocaleRouter: () => ({ push }) }));
+vi.mock("@/features/markets/hooks/useSelectedCatalogMarket", () => ({ useSelectedCatalogMarket: () => "UAE" }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/products/royale-oud" }));
 
 import { useReviewActions } from "./useReviewActions";
@@ -33,11 +34,11 @@ describe("useReviewActions", () => {
     markReviewHelpful.mockResolvedValueOnce(3).mockResolvedValueOnce(null);
     const { result } = renderHook(() => useReviewActions(review, { anchor: "reviews", onError: vi.fn() }));
     await act(() => result.current.toggleHelpful());
-    expect(markReviewHelpful).toHaveBeenLastCalledWith("r1", true);
+    expect(markReviewHelpful).toHaveBeenLastCalledWith("r1", true, "UAE");
     expect(result.current).toMatchObject({ marked: true, count: 3 });
     // No count from the server: one less, locally.
     await act(() => result.current.toggleHelpful());
-    expect(markReviewHelpful).toHaveBeenLastCalledWith("r1", false);
+    expect(markReviewHelpful).toHaveBeenLastCalledWith("r1", false, "UAE");
     expect(result.current).toMatchObject({ marked: false, count: 2 });
   });
 
@@ -51,6 +52,7 @@ describe("useReviewActions", () => {
     await act(() => result.current.sendReport());
     expect(result.current).toMatchObject({ reported: true, confirming: false });
     expect(onReported).toHaveBeenCalledOnce();
+    expect(reportReview).toHaveBeenCalledWith("r1", "UAE");
 
     markReviewHelpful.mockRejectedValueOnce(new Error("down"));
     await act(() => result.current.toggleHelpful());

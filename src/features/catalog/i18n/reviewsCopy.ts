@@ -22,7 +22,6 @@ function reviewsWording(t: Translator, brand: string) {
     write: r("write"),
     overall: r("overall"),
     count: (n: number) => r("count", { count: n }),
-    inMarket: r("inMarket"),
     fromVerified: (n: number) => r("fromVerified", { count: n }),
     // "1 star: 1 review", "5 stars: 2 reviews" (each part pluralised on its own).
     barLabel: (stars: number, n: number) =>
@@ -42,6 +41,9 @@ function reviewsWording(t: Translator, brand: string) {
     },
     replied: r("replied", { brand }),
     readMore: r("readMore"),
+    translated: r("translated"),
+    showOriginal: r("showOriginal"),
+    showTranslation: r("showTranslation"),
     photoOf: (i: number, n: number) => r("photoOf", { index: i, count: n }),
     morePhotos: (n: number) => r("morePhotos", { count: n }),
     openPhotos: (n: number) => r("openPhotos", { count: n }),
