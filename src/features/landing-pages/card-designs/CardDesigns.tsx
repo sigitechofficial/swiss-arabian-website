@@ -9,6 +9,7 @@ import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionD
 import { cardOfferFor } from "@/features/promotions/types/discovery";
 import { buyBoxNoteChips, noteNames } from "@/features/catalog/utils/pdpMetafields";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
+import { roundMoney } from "@/lib/format/money";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { type CardExtras, LabelCard, NotesCard, OpeningCard, PhotoCard, PlateCard, PyramidCard, QuietCard, RisingBottleCard, RowCard, SideSizesCard, WideCard } from "./cards";
 
@@ -102,7 +103,7 @@ const SAMPLES: ReadonlyArray<(product: CatalogProduct) => Partial<CatalogProduct
 
 function sale(product: CatalogProduct, percentOff: number): Partial<CatalogProduct> {
   if (product.price == null) return {};
-  const compareAtPrice = Math.round(product.price / (1 - percentOff / 100));
+  const compareAtPrice = roundMoney(product.price / (1 - percentOff / 100), product.currency);
   return { markdown: { percentOff, compareAtPrice }, compareAtPrice };
 }
 
