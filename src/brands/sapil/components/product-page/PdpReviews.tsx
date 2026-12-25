@@ -4,6 +4,8 @@ import { Select } from "@/components/ui/select/Select";
 import { useState } from "react";
 import { usePdpReviewList } from "@/features/catalog/hooks/usePdpReviewList";
 import { useReviewActions } from "@/features/catalog/hooks/useReviewActions";
+import { ReviewTranslationNote } from "@/features/catalog/components/ReviewTranslationNote";
+import { useReviewText } from "@/features/catalog/hooks/useReviewText";
 import { useReviewsCopy } from "@/features/catalog/i18n/reviewsCopy";
 import type { ReviewSort, StorefrontPdpReviews, StorefrontPublicReview } from "@/features/catalog/types/pdpReviews";
 import { DEFAULT_REVIEW_DISPLAY, reviewDate } from "@/features/catalog/utils/pdpReviews";
@@ -24,7 +26,7 @@ const CHIP_OFF = "bg-sapil-white border-sapil-line hover:border-sapil-ink";
 
 /**
  * v9 `.reviews`: summary card (score, stars, count, star bars) and review
- * cards, two per row. The product's own reviews for this market (shared
+ * cards, two per row. The product's reviews this market shows (shared
  * `usePdpReviewList`); "More reviews" pages through the rest.
  */
 export function PdpReviews({
@@ -176,17 +178,14 @@ export function PdpReviews({
                           {name.slice(0, 1).toUpperCase()}
                         </span>
                         <div>
-                          <b className="block text-[16px] font-[600] leading-[1.2]">{name}</b>
+                          <b className="block text-[16px] font-[600] leading-[1.2]"><bdi>{name}</bdi></b>
                           {review.variant?.variantName ? <small className="text-[14px] text-sapil-muted">{review.variant.variantName}</small> : null}
                         </div>
                       </div>
                       <Stars rating={review.rating} label={rc.rated(review.rating)} size={16} className="my-[12px]" />
-                      {review.title ? (
-                        <p className="sapil-h font-sapil-sans font-[700] text-[18px] leading-[1.3] tracking-[-.01em] mb-[8px]">{review.title}</p>
-                      ) : null}
-                      {review.body ? <p className="text-[15px] leading-[1.55] text-sapil-ink-2 flex-1">{review.body}</p> : null}
+                      <SapilReviewWords review={review} />
                       {display.showReplies && review.reply ? (
-                        <p className="mt-[12px] text-[14px] text-sapil-ink-2 border-s-2 border-sapil-line ps-[12px]">{review.reply.text}</p>
+                        <p className="mt-[12px] text-[14px] text-sapil-ink-2 border-s-2 border-sapil-line ps-[12px]"><span dir="auto" className="block">{review.reply.text}</span></p>
                       ) : null}
                       <div className="flex justify-between items-center mt-[18px] text-[13px] text-sapil-muted">
                         {display.showVerifiedBadge && review.verifiedPurchase ? (
@@ -232,6 +231,30 @@ export function PdpReviews({
       </Wrap>
       <SapilWriteReview open={writing} onClose={() => setWriting(false)} productId={productId} productTitle={productTitle} />
     </section>
+  );
+}
+
+/** The review's words: its translation in the page's language, else the original (shared `useReviewText`). */
+function SapilReviewWords({ review }: { review: StorefrontPublicReview }) {
+  const text = useReviewText(review, review.translation);
+  return (
+    <>
+      {text.title ? (
+        <p {...text.attrs} className="sapil-h font-sapil-sans font-[700] text-[18px] leading-[1.3] tracking-[-.01em] mb-[8px]">
+          {text.title}
+        </p>
+      ) : null}
+      {text.body ? (
+        <p {...text.attrs} className="text-[15px] leading-[1.55] text-sapil-ink-2 flex-1">
+          {text.body}
+        </p>
+      ) : null}
+      <ReviewTranslationNote
+        text={text}
+        className="mt-[8px] text-[13px] text-sapil-muted"
+        buttonClassName="underline underline-offset-[3px] hover:text-sapil-ink"
+      />
+    </>
   );
 }
 

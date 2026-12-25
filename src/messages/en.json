@@ -214,7 +214,6 @@
     "one": "{count} review",
     "other": "{count} reviews"
   },
-  "reviews.inMarket": " in this market",
   "reviews.fromVerified": "{count} from verified buyers",
   "reviews.barLabel": "{stars}: {reviews}",
   "reviews.stars": {
@@ -234,6 +233,9 @@
   "reviews.sorts.rating_low": "Lowest rating",
   "reviews.replied": "{brand} replied",
   "reviews.readMore": "Read more",
+  "reviews.translated": "Translated",
+  "reviews.showOriginal": "Show Original",
+  "reviews.showTranslation": "Show Translation",
   "reviews.photoOf": "Customer photo {index} of {count}",
   "reviews.morePhotos": "+{count}",
   "reviews.openPhotos": {

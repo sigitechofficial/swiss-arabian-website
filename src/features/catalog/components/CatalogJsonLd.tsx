@@ -94,6 +94,8 @@ export function productJsonLd(input: {
     author: string;
     title?: string | null;
     body?: string | null;
+    /** The language of its words, when known. */
+    inLanguage?: string | null;
     date?: string | null;
   }>;
   inLanguage?: string;
@@ -158,6 +160,7 @@ export function productJsonLd(input: {
           author: { "@type": "Person", name: r.author.trim() },
           ...(r.title?.trim() ? { name: plainSchemaText(r.title) } : {}),
           ...(plainSchemaText(r.body) ? { reviewBody: plainSchemaText(r.body) } : {}),
+          ...(r.inLanguage ? { inLanguage: r.inLanguage } : {}),
           ...(r.date ? { datePublished: r.date.slice(0, 10) } : {}),
         }))
       : undefined,

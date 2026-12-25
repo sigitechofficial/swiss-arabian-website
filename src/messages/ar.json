@@ -240,7 +240,6 @@
     "few": "{count} تقييمات",
     "many": "{count} تقييمًا"
   },
-  "reviews.inMarket": " في هذا البلد",
   "reviews.fromVerified": "{count} من مشترين موثّقين",
   "reviews.barLabel": "{stars}: {reviews}",
   "reviews.stars": {
@@ -264,6 +263,9 @@
   "reviews.sorts.rating_low": "الأقل تقييمًا",
   "reviews.replied": "رد {brand}",
   "reviews.readMore": "اقرأ المزيد",
+  "reviews.translated": "مترجَم",
+  "reviews.showOriginal": "عرض النص الأصلي",
+  "reviews.showTranslation": "عرض الترجمة",
   "reviews.photoOf": "صورة العميل {index} من {count}",
   "reviews.morePhotos": "+{count}",
   "reviews.openPhotos": {

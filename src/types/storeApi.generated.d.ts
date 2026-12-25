@@ -1333,7 +1333,7 @@ export interface paths {
         };
         /**
          * List approved product reviews
-         * @description Public. Returns only APPROVED, non-deleted reviews. Create/edit currently auto-approves so the review is public immediately. Optional zone/sales-channel context filters to visible products (404 when hidden). Sort: newest | rating_high | rating_low | helpful.
+         * @description Public. Returns only APPROVED, non-deleted reviews. Create/edit currently auto-approves so the review is public immediately. Optional zone/sales-channel context filters to visible products (404 when hidden). Sort: useful | newest | rating_high | rating_low | helpful.
          */
         get: operations["StorefrontPublicProductReviewsController_listReviews"];
         put?: never;
@@ -1395,7 +1395,7 @@ export interface paths {
         put?: never;
         /**
          * Mark an approved review as helpful
-         * @description JWT-only. Only APPROVED non-deleted reviews. Duplicate mark is idempotent.
+         * @description JWT-only. Only reviews the shopper’s market shows (send zoneId or zoneCode). Duplicate mark is idempotent.
          */
         post: operations["StorefrontProductReviewHelpfulController_markHelpful"];
         /**
@@ -8300,11 +8300,15 @@ export interface components {
             createdAt: string;
             displayName?: Record<string, never> | null;
             helpfulCount: number;
+            /** @description Language of title and body; null when it is not certain */
+            language: string | null;
             photos: components["schemas"]["StorefrontReviewPhotoDto"][];
             rating: number;
             reply: components["schemas"]["StorefrontReviewReplyDto"] | null;
             reviewId: string;
             title?: Record<string, never> | null;
+            /** @description The approved translation in the page's language; title and body stay the original */
+            translation: components["schemas"]["StorefrontReviewTranslationDto"] | null;
             variant: components["schemas"]["StorefrontReviewVariantDto"] | null;
             verifiedPurchase: boolean;
         };
@@ -8656,8 +8660,11 @@ export interface components {
             updatedAt: string;
         };
         StorefrontReviewDisplayDto: {
-            /** @description Only this market's reviews are shown */
-            marketOnly: boolean;
+            /**
+             * @description Retired, always false: no market is named to shoppers
+             * @enum {boolean}
+             */
+            marketOnly: false;
             minReviewsToShowStars: number;
             showReplies: boolean;
             showVerifiedBadge: boolean;
@@ -8679,6 +8686,12 @@ export interface components {
             /** Format: date-time */
             repliedAt: string | null;
             text: string;
+        };
+        StorefrontReviewTranslationDto: {
+            body: string | null;
+            /** @example ar */
+            language: string;
+            title: string | null;
         };
         StorefrontReviewVariantDto: {
             sku: string | null;
@@ -12512,7 +12525,21 @@ export interface operations {
     };
     StorefrontProductReviewHelpfulController_markHelpful: {
         parameters: {
-            query?: never;
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
             header?: never;
             path: {
                 reviewId: string;
@@ -12546,7 +12573,21 @@ export interface operations {
     };
     StorefrontProductReviewHelpfulController_removeHelpful: {
         parameters: {
-            query?: never;
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
             header?: never;
             path: {
                 reviewId: string;
@@ -12580,7 +12621,21 @@ export interface operations {
     };
     StorefrontProductReviewHelpfulController_report: {
         parameters: {
-            query?: never;
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
             header?: never;
             path: {
                 reviewId: string;

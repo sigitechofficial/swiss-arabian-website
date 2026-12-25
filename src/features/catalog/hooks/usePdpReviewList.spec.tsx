@@ -15,6 +15,8 @@ const review = (id: string): StorefrontPublicReview => ({
   rating: 5,
   title: null,
   body: "Lovely",
+  language: "en",
+  translation: null,
   displayName: "Noura",
   verifiedPurchase: true,
   createdAt: "2026-10-01",
@@ -31,7 +33,7 @@ const payload = {
   limit: 4,
   offset: 0,
   sort: "useful",
-  display: { marketOnly: true, showVerifiedBadge: true, showReplies: true, minReviewsToShowStars: 1 },
+  display: { showVerifiedBadge: true, showReplies: true, minReviewsToShowStars: 1 },
   starsVisible: true,
 } as StorefrontPdpReviews;
 
@@ -46,6 +48,17 @@ describe("usePdpReviewList", () => {
     });
     expect(fetchProductReviews).toHaveBeenCalledWith("p1", expect.objectContaining({ offset: 4 }), expect.anything());
     expect(result.current.visible.map((r) => r.reviewId)).toEqual(["a", "b", "c", "d", "e", "f"]);
+    expect(result.current.hasMore).toBe(false);
+  });
+
+  it("never shows a review twice when a new one moved the pages", async () => {
+    fetchProductReviews.mockResolvedValueOnce({ items: [review("d"), review("e"), review("f")], total: 7, limit: 24, offset: 4 });
+    const { result } = renderHook(() => usePdpReviewList("p1", payload, { firstRow: 2, nextRow: 4 }));
+    await act(async () => {
+      await result.current.viewMore();
+    });
+    expect(result.current.items.map((r) => r.reviewId)).toEqual(["a", "b", "c", "d", "e", "f"]);
+    // Everything was read: the button must not stay and do nothing.
     expect(result.current.hasMore).toBe(false);
   });
 

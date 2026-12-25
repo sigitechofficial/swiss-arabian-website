@@ -210,7 +210,6 @@
     "many": "{count} d’avis",
     "other": "{count} avis"
   },
-  "reviews.inMarket": " sur ce marché",
   "reviews.fromVerified": "dont {count} par des acheteurs vérifiés",
   "reviews.barLabel": "{stars} : {reviews}",
   "reviews.stars": {
@@ -231,6 +230,9 @@
   "reviews.sorts.rating_low": "Note la plus basse",
   "reviews.replied": "Réponse de {brand}",
   "reviews.readMore": "Lire la suite",
+  "reviews.translated": "Traduit",
+  "reviews.showOriginal": "Voir l’original",
+  "reviews.showTranslation": "Voir la traduction",
   "reviews.photoOf": "Photo client {index} sur {count}",
   "reviews.morePhotos": "+{count}",
   "reviews.openPhotos": {
