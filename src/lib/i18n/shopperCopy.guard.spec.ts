@@ -88,7 +88,6 @@ const ALLOWED: Record<string, string[]> = {
   // "Pay" is part of the Apple Pay / Google Pay marks.
   "features/checkout/components/checkout/InlineMethodPayment.tsx": ["Pay"],
   // The concentration term (perfumery's own term, printed the same on every label).
-  "features/home/components/landing/LandingBundles.tsx": ["Eau de Parfum"],
   // The catalog's placeholder text, matched to hide it (not shown).
   "features/catalog/hooks/useProductDetailPage.ts": ["Product details will appear"],
   // Social network names.
