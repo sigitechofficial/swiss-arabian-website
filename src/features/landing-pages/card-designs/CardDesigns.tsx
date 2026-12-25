@@ -26,7 +26,7 @@ const DESIGNS: Design[] = [
   {
     id: "2",
     name: "2. Like Ajmal, in our style",
-    about: "The bottle rises out of a rounded panel, with its stars, type, who it is for and three notes. On hover the notes open into sizes and quantity.",
+    about: "The bottle rises out of a rounded panel, with its stars, type, who it is for and three notes. On hover the notes open into sizes and quantity. On a phone the three notes are small photos over their names, and the photo swipes.",
     Card: RisingBottleCard,
   },
   {
@@ -76,7 +76,7 @@ const DESIGNS: Design[] = [
   {
     id: "10",
     name: "10. Notes card (new)",
-    about: "The three main notes have their own place, each with a small drawing, always in view.",
+    about: "The three main notes have their own place, each with a small picture, always in view.",
     Card: NotesCard,
   },
   {

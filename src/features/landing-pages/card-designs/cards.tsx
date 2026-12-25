@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState, type ReactNode } from "react";
-import { Bell, Check, Minus, Plus, Star, X } from "lucide-react";
-import { NoteIcon } from "./noteIcon";
+import { Bell, Check, ChevronDown, Minus, Plus, Star, X } from "lucide-react";
+import { NoteIcon, notePhoto } from "./noteIcon";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
 import { setQuantityOptimistic } from "@/features/cart/api/optimisticCart";
@@ -217,13 +217,14 @@ function OfferLine({ product, className = "" }: CardProps & { className?: string
 const card = "group relative grid min-w-0 grid-rows-subgrid gap-y-0";
 
 /** "★ 4.7 (27)" on the photo, as Ajmal shows it. */
-function Stars({ product, className = "absolute inset-s-2.5 bottom-2 max-[767px]:inset-s-1 max-[767px]:bottom-1" }: CardProps & { className?: string }) {
+function Stars({ product, className = "absolute inset-s-2.5 bottom-2 max-[767px]:inset-s-1 max-[767px]:bottom-1", short = false }: CardProps & { className?: string; short?: boolean }) {
   if (!product.rating) return null;
   return (
     <span className={`pointer-events-none z-[5] inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-caption text-[var(--ink)] ${className}`}>
       <Star size={12} className="fill-copper text-copper" aria-hidden="true" />
       <bdi dir="ltr">
-        {product.rating.average} <span className="text-[var(--ink-2)]">({product.rating.count})</span>
+        {product.rating.average}
+        {short ? null : <span className="text-[var(--ink-2)]"> ({product.rating.count})</span>}
       </bdi>
     </span>
   );
@@ -247,20 +248,36 @@ function NoteWords({ product, className = "" }: CardProps & { className?: string
   );
 }
 
-/** The three notes with a small drawing each, like Ajmal's. */
+/**
+ * The three notes, each with its photo (a drawing where we have no photo of it). A column is never
+ * narrower than its longest word, and on a narrow card the words get smaller, so names do not touch.
+ */
 function NotePictures({ product, className = "" }: CardProps & { className?: string }) {
   if (!product.notes?.length) return <div className={className} />;
   return (
-    <ul className={`m-0 grid list-none grid-cols-3 p-0 text-center ${className}`}>
-      {product.notes.slice(0, 3).map((note) => (
-        <li key={note} className="min-w-0">
-          <span className="mx-auto grid size-9 place-items-center rounded-full bg-[var(--cream)] text-copper">
-            <NoteIcon note={note} />
-          </span>
-          <bdi className="mt-1 line-clamp-2 text-caption leading-[1.3] text-[var(--ink-2)]">{note}</bdi>
-        </li>
-      ))}
-    </ul>
+    <div className={`@container ${className}`}>
+      <ul className="m-0 flex list-none justify-evenly gap-x-1.5 p-0 text-center">
+        {product.notes.slice(0, 3).map((note) => (
+          <li key={note} className="flex flex-[0_1_33%] flex-col items-center">
+            <NotePicture note={note} />
+            <bdi className="mt-1 line-clamp-3 text-[length:clamp(0.625rem,5.4cqi,var(--text-caption))] leading-[1.3] text-[var(--ink-2)]">{note}</bdi>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function NotePicture({ note, size = "size-11" }: { note: string; size?: string }) {
+  const photo = notePhoto(note);
+  return (
+    <span className={`grid ${size} shrink-0 place-items-center overflow-hidden rounded-full bg-white text-copper`}>
+      {photo ? (
+        <MediaImage src={photo} alt="" width={44} height={44} className="size-[82%] object-contain" />
+      ) : (
+        <NoteIcon note={note} />
+      )}
+    </span>
   );
 }
 
@@ -301,14 +318,14 @@ function Heart({ product }: CardProps) {
   );
 }
 
-/** All the product's badges: the stock first, then New / Best Seller, then "30% off". */
-function Badges({ product, inline = false }: CardProps & { inline?: boolean }) {
+/** All the product's badges: the stock first, then New / Best Seller, then "30% off". `onlyFirst`: just the first. */
+function Badges({ product, inline = false, onlyFirst = false }: CardProps & { inline?: boolean; onlyFirst?: boolean }) {
   const t = useShopCopy();
   const percent = usePercent(product);
   const soldOut = waits(product);
   const pill = cardPhotoPill;
   return (
-    <div className={`flex items-start gap-1 ${inline ? "flex-wrap" : "flex-col"}`}>
+    <div className={`flex items-start gap-1 ${inline ? "flex-wrap" : "flex-col"} ${onlyFirst ? "[&>span:not(:first-child)]:hidden" : ""}`}>
       {soldOut ? <span className={`${pill} bg-[var(--ink)] text-white`}>{t("cart.unavailable.OUT_OF_STOCK")}</span> : null}
       {!soldOut && product.fewLeft ? <span className={`${pill} bg-[var(--ink)] text-white`}>{t("pdp.fewLeft", { count: product.fewLeft })}</span> : null}
       {product.merchBadge ? (
@@ -509,9 +526,88 @@ function PlusCountOrBell({ product }: CardProps) {
 /**
  * 2. Built like Ajmal's card: one rounded panel, the bottle rising out of its top, everything centred, the
  * type and who it is for above the name, three notes under the price. On hover the notes give their place
- * to the sizes and the quantity. Phones have no hover: the notes are words and the controls always there.
+ * to the sizes and the quantity. A tablet has no hover: the notes are words and the controls always there.
+ * A phone has its own lighter card.
  */
 export function RisingBottleCard({ product }: CardProps) {
+  const phone = useMediaQuery("(max-width: 767px)");
+  return phone ? <RisingBottlePhone product={product} /> : <RisingBottleWide product={product} />;
+}
+
+const risingName = "m-0 line-clamp-2 font-[family-name:var(--font-display)] leading-[1.3] font-semibold text-[var(--ink)]";
+
+/**
+ * The phone card: a photo to swipe (a phone cannot hover to the ingredients picture), one badge, the name,
+ * the notes as small photos with their names under them, the price, and one last line with the size and a +.
+ */
+function RisingBottlePhone({ product }: CardProps) {
+  const bottles = useBottles(product);
+  const { shown } = bottles;
+  const [listOpen, setListOpen] = useState(false);
+  return (
+    <li className={`${card} row-span-6 mb-5`}>
+      <div className="absolute inset-0 mt-[24%] rounded-[12px] bg-white bg-[image:var(--tile-product,none)]" />
+      <div className="relative row-span-6 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid gap-y-0 px-3 pb-2 text-center">
+        <div className="relative aspect-square w-full">
+          <Photos key={shown.id} product={shown} marks="inset-x-[32%]" />
+        </div>
+        <div className="pointer-events-none absolute inset-e-1.5 top-0 z-[7] mt-[calc(24%+0.375rem)] [&_button]:pointer-events-auto">
+          <Heart product={shown} />
+        </div>
+        <div className="mt-2.5 flex items-center justify-center gap-1">
+          <Badges product={shown} inline onlyFirst />
+          <Stars product={shown} className="px-0! bg-transparent!" short />
+        </div>
+        <ProductLink product={shown} className="mt-1.5">
+          <p className={`${risingName} text-body-sm`}>{titleWords(shown.title)}</p>
+        </ProductLink>
+        <div className="mt-1.5 text-caption leading-[1.35] text-[var(--ink-2)]">
+          {shown.notes?.length ? (
+            <>
+              <div className="flex justify-center gap-1.5" aria-hidden="true">
+                {shown.notes.slice(0, 3).map((note) => (
+                  <NotePicture key={note} note={note} size="size-8" />
+                ))}
+              </div>
+              <p className="mt-1 mb-0 line-clamp-3 text-balance">
+                <bdi>{shown.notes.join("\u00a0· ")}</bdi>
+              </p>
+            </>
+          ) : null}
+        </div>
+        <div className="mt-1.5">
+          <PriceLine product={shown} className="justify-center" />
+          <OfferLine product={shown} className="[&_p]:justify-center" />
+        </div>
+        <div className="mt-2 flex items-center justify-between gap-1 self-end border-0 border-t border-solid border-[var(--line)] pt-2">
+          {bottles.choices.length > 1 ? (
+            <button
+              type="button"
+              className={`flex h-10 min-w-0 cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 text-caption font-semibold whitespace-nowrap text-[var(--ink)] ${focus}`}
+              aria-expanded={listOpen}
+              onClick={() => setListOpen(true)}
+            >
+              <bdi>{bottles.choices.find((choice) => choice.key === bottles.chosen)?.label}</bdi>
+              <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
+            </button>
+          ) : (
+            <bdi className="text-caption whitespace-nowrap text-[var(--ink-2)]">{onlySize(shown)}</bdi>
+          )}
+          <div className="[&>div]:w-[4.75rem]! [&_[role=group]]:border [&_[role=group]]:border-solid [&_[role=group]]:border-[var(--ink)] [&_[role=group]]:bg-transparent [&_[role=group]]:text-[var(--ink)]">
+            <PlusOrCount product={shown} />
+          </div>
+        </div>
+        {listOpen ? (
+          <div className="absolute inset-0 z-[8] mt-[24%] overflow-hidden rounded-[12px] text-start">
+            <SizeList bottles={bottles} onClose={() => setListOpen(false)} />
+          </div>
+        ) : null}
+      </div>
+    </li>
+  );
+}
+
+function RisingBottleWide({ product }: CardProps) {
   const bottles = useBottles(product);
   const { shown } = bottles;
   const [listOpen, setListOpen] = useState(false);
@@ -520,7 +616,7 @@ export function RisingBottleCard({ product }: CardProps) {
     // No `isolate` or z-index around the photo: its white is multiplied onto the panel AND the page above it.
     <li className={`${card} row-span-7 mb-8`}>
       <div className="absolute inset-0 mt-[24%] rounded-[12px] bg-white bg-[image:var(--tile-product,none)] transition-shadow duration-300 group-hover:shadow-[0_14px_34px_rgba(60,40,25,0.12)]" />
-      <div className="relative row-span-7 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid justify-items-center gap-y-0 px-4 pb-4 text-center max-[767px]:px-2.5 max-[767px]:pb-2.5">
+      <div className="relative row-span-7 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid justify-items-center gap-y-0 px-4 pb-4 text-center">
         <ProductLink product={shown} className="mb-2 block aspect-square w-full max-w-[17rem]">
           <Photo
             product={shown}
@@ -528,30 +624,27 @@ export function RisingBottleCard({ product }: CardProps) {
           />
         </ProductLink>
         <div className="pointer-events-none absolute inset-x-2 top-0 z-[5] mt-[calc(24%+0.5rem)] flex items-start justify-between [&_button]:pointer-events-auto">
-          <div className={`max-[767px]:invisible ${stepAside}`}>
+          <div className={stepAside}>
             <Badges product={shown} />
           </div>
           <Heart product={shown} />
         </div>
         <div className="grid content-start justify-items-center gap-1.5">
-          <div className="min-[768px]:hidden [&>div]:justify-center">
-            <Badges product={shown} inline />
-          </div>
           <Stars product={shown} className="" />
           <Facts product={shown} />
         </div>
         <ProductLink product={shown} className="mt-1">
-          <p className={`${name} text-body-lg! max-[767px]:text-body-sm!`}>{titleWords(shown.title)}</p>
+          <p className={`${risingName} text-body-lg`}>{titleWords(shown.title)}</p>
         </ProductLink>
         <PriceLine product={shown} className="mt-1 justify-center" />
         <OfferLine product={shown} />
-        <NoteWords product={shown} className="mt-1 hidden max-[767px]:[display:-webkit-box] [@media(hover:none)]:[display:-webkit-box]" />
+        <NoteWords product={shown} className="mt-1 hidden [@media(hover:none)]:[display:-webkit-box]" />
         <div className="mt-3 grid w-full items-center">
           <NotePictures
             product={shown}
-            className="pointer-events-none col-start-1 row-start-1 self-start pt-2 transition-opacity duration-200 group-focus-within:opacity-0 group-hover:opacity-0 max-[767px]:hidden [@media(hover:none)]:hidden"
+            className="pointer-events-none col-start-1 row-start-1 self-start pt-2 transition-opacity duration-200 group-focus-within:opacity-0 group-hover:opacity-0 [@media(hover:none)]:hidden"
           />
-          <div className="col-start-1 row-start-1 grid gap-2 opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 max-[767px]:opacity-100 [@media(hover:none)]:opacity-100">
+          <div className="col-start-1 row-start-1 grid gap-2 opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
             <div className="flex min-h-11 w-full items-center justify-center [&>div]:w-full">
               <SizeRow bottles={bottles} look="cells" tight onMore={() => setListOpen(true)} />
             </div>
@@ -729,7 +822,7 @@ export function PhotoCard({ product }: CardProps) {
   );
 }
 
-function Photos({ product }: CardProps) {
+function Photos({ product, marks = "inset-x-0" }: CardProps & { marks?: string }) {
   const [failed, setFailed] = useState<string[]>([]);
   const [at, setAt] = useState(0);
   const scroller = useRef<HTMLDivElement | null>(null);
@@ -749,7 +842,7 @@ function Photos({ product }: CardProps) {
     <>
       <div
         ref={scroller}
-        className="flex size-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        className="flex size-full snap-x snap-mandatory gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         onScroll={(event) => {
           const box = event.currentTarget;
           setAt(Math.round(Math.abs(box.scrollLeft) / box.clientWidth));
@@ -785,7 +878,7 @@ function Photos({ product }: CardProps) {
         ))}
       </div>
       {photos.length > 1 ? (
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[6] flex gap-1" aria-hidden="true">
+        <div className={`pointer-events-none absolute bottom-0 z-[6] flex gap-1 ${marks}`} aria-hidden="true">
           {photos.map((src, index) => (
             <span key={src} className={`h-0.5 flex-1 ${index === at ? "bg-copper" : "bg-[var(--line)]"}`} />
           ))}
