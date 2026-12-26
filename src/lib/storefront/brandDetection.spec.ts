@@ -36,6 +36,7 @@ describe("isSapilStorefront / storefrontLogo per brand", () => {
     expect(isSapilStorefront("uae.swissarabian.com")).toBe(false);
     expect(storefrontLogo("uae.swissarabian.com")).toEqual({
       src: "/assets/swiss-arabian-online-perfume-store.png",
+      footerSrc: "/assets/sa-logo-footer.png",
       alt: "Swiss Arabian Online Perfume Store",
       name: "Swiss Arabian",
       width: 428,

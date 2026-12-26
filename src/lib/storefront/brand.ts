@@ -113,6 +113,8 @@ export function isSapilStorefront(host?: string | null): boolean {
 
 export type StorefrontLogo = {
   src: string;
+  /** The light logo for dark backgrounds (the footer), when the brand has one. */
+  footerSrc?: string;
   /** Descriptive alt text (SEO audit): "<brand> Online Perfume Store", in the page's language. */
   alt: string;
   /** The brand's name as the house writes it in its default language (structured data compares it). */
@@ -129,6 +131,7 @@ export function storefrontLogo(host?: string | null, locale?: string): Storefron
   const { logo, name, defaultLocale } = brandConfigFor(host);
   return {
     src: logo.src,
+    footerSrc: logo.footerSrc,
     // Before 2026-12-18 always the English text, so Arabic and French pages described the logo in English.
     alt: localized(logo.alt, locale ?? defaultLocale, defaultLocale),
     name: localized(name, defaultLocale, defaultLocale),

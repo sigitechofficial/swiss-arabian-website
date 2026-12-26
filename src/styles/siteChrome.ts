@@ -414,6 +414,13 @@ export const navSearchDropCards =
 export const siteFooter =
   "border-t border-[rgb(165_134_79/0.3)] bg-copper px-0 pt-10 pb-9 font-[family-name:var(--font-sans)] text-body leading-[1.5] text-white/88 max-[1023px]:pt-9 max-[1023px]:pb-7 max-[767px]:pt-8 max-[767px]:pb-6 [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_h1]:text-[length:inherit] [&_h2]:text-[length:inherit] [&_h2]:leading-[1.15] [&_h2]:font-[inherit]";
 
+/** The logo on the footer's leading side, beside the centred newsletter; above it below 1024px. */
+export const footerTop =
+  "grid items-start gap-y-7 min-[1024px]:grid-cols-[1fr_minmax(0,28rem)_1fr]";
+
+export const footerLogo =
+  "inline-flex w-fit justify-self-start [&_img]:h-auto [&_img]:w-[clamp(8.5rem,13vw,11.5rem)]";
+
 export const footerNewsletter =
   "mb-[clamp(2.5rem,5vw,4rem)] flex flex-col items-center gap-6 text-center";
 

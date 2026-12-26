@@ -8,7 +8,9 @@ import { CardDesignsLink } from "@/features/landing-pages/card-designs/CardDesig
 import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
-import { getBrand, localized } from "@/lib/brand";
+import { brandDisplayName, getBrand, localized } from "@/lib/brand";
+import { useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { useNavigation } from "@/features/navigation";
 import type { NavItem } from "@/features/navigation/types/navigation";
 import { useMarket } from "@/providers/MarketProvider";
@@ -21,6 +23,7 @@ import {
   footerColTitleCaps,
   footerCols,
   footerLegal,
+  footerLogo,
   footerNewsletter,
   footerNewsletterInput,
   footerNewsletterRow,
@@ -28,6 +31,7 @@ import {
   footerNewsletterTitle,
   footerPayments,
   footerSocial,
+  footerTop,
   pageContainer,
   siteFooter,
   socialLink,
@@ -147,6 +151,23 @@ function FooterNewsletter() {
   );
 }
 
+/** The brand's light logo, linking home like the header's (owner, 2026-12-26). */
+export function FooterLogo() {
+  const copy = useShopCopy();
+  const locale = useShopLocale();
+  const logo = useStorefrontLogo();
+  if (!logo.footerSrc) return null;
+  return (
+    <LocaleLink
+      className={footerLogo}
+      href="/"
+      aria-label={copy("auth.homeAria", { brand: brandDisplayName(locale) })}
+    >
+      <MediaImage src={logo.footerSrc} alt={logo.alt} width={184} height={92} />
+    </LocaleLink>
+  );
+}
+
 export function SiteFooter() {
   const copy = useShopCopy();
   const locale = useShopLocale();
@@ -163,7 +184,12 @@ export function SiteFooter() {
   return (
     <footer className={siteFooter}>
       <div className={pageContainer}>
-        <FooterNewsletter />
+        <div className={footerTop}>
+          <FooterLogo />
+          <div className="min-[1024px]:col-start-2">
+            <FooterNewsletter />
+          </div>
+        </div>
 
         <div className={footerCols}>
           {isLoading && columns.length === 0 ? (
