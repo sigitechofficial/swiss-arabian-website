@@ -1,20 +1,25 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { pageContainer } from "@/styles/siteChrome";
 import {
   compAccBtn,
+  compCode,
+  compColumns,
+  compColumnsStory,
+  compDetails,
+  compGroup,
+  compGroupTall,
+  compGroups,
   compHeading,
+  compHeadingText,
   compItem,
   compMark,
   compPanel,
-  compPanels,
-  compTab,
-  compTabActive,
-  compTabs,
+  compPanelClosed,
   composition,
   compositionIntro,
   compositionTitle,
@@ -22,7 +27,6 @@ import {
   notesLevel,
   notesNames,
   notesRow,
-  pdpCode,
   specs,
   specsRow,
 } from "@/styles/pdpChrome";
@@ -45,18 +49,15 @@ const NOTE_LEVEL = {
   Base: "pdp.notes.level.Base",
 } as const satisfies Record<PdpNoteRow["level"], MessageKey>;
 
-/** Composition tabs; `label` is a message key. */
-const TABS = [
-  { id: "story", label: "pdp.composition.tab.story" },
-  { id: "notes", label: "pdp.composition.tab.notes" },
-  { id: "details", label: "pdp.composition.tab.details" },
-  { id: "more", label: "moreDetails.title" },
-  { id: "wear", label: "pdp.composition.tab.wear" },
-  { id: "ship", label: "pdp.composition.tab.ship" },
-  { id: "auth", label: "pdp.composition.tab.auth" },
-] as const satisfies readonly { id: string; label: MessageKey }[];
+/**
+ * Story lengths (characters) at which another arrangement leaves the least empty space on laptops:
+ * a short story has room for the notes under it; a long one for shipping and the like; a very long
+ * one fills its column by itself.
+ */
+const LONG_STORY = 320;
+const VERY_LONG_STORY = 850;
 
-type TabId = (typeof TABS)[number]["id"];
+type ItemId = "story" | "notes" | "details" | "more" | "wear" | "ship" | "auth";
 
 type PdpCompositionProps = {
   product: CatalogProduct;
@@ -71,7 +72,7 @@ type PdpCompositionProps = {
   showNotes: boolean;
   shippingCopy: string;
   resetKey: string;
-  /** Website-visible fields without a layout of their own (`moreDetailsFields`): the "More details" tab. */
+  /** Website-visible fields without a layout of their own (`moreDetailsFields`): the "More details" part. */
   moreDetails?: readonly StorefrontMetafield[];
 };
 
@@ -80,29 +81,32 @@ function productCode(product: CatalogProduct): string | null {
   return product.sku?.trim() || null;
 }
 
+/**
+ * One part of the composition: a plain heading with its text on laptops, an accordion item below
+ * (closed at first). The panel is in the page either way; only CSS keeps a closed one out of sight,
+ * so the server's HTML is the page the shopper gets at every width (UAE-G864).
+ */
 function CompItem({
   label,
   open,
-  isDefault,
   onToggle,
   children,
 }: {
   label: string;
-  /** Picked by the shopper (or the desktop rotation). */
   open: boolean;
-  /** The desktop tabs' first panel before anything is picked; the phone accordion keeps it closed. */
-  isDefault: boolean;
   onToggle: () => void;
   children: ReactNode;
 }) {
+  const panelId = useId();
   return (
     <div className={compItem}>
       <h3 className={compHeading}>
-        <button type="button" className={compAccBtn} aria-expanded={open} onClick={onToggle}>
+        <button type="button" className={compAccBtn} aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
           {label} <span className={compMark} aria-hidden="true" />
         </button>
+        <span className={compHeadingText}>{label}</span>
       </h3>
-      <div className={`${compPanel} ${isDefault && !open ? "max-[767px]:hidden" : ""}`} role="tabpanel" hidden={!open && !isDefault}>
+      <div id={panelId} className={open ? compPanel : `${compPanel} ${compPanelClosed}`}>
         {children}
       </div>
     </div>
@@ -125,160 +129,116 @@ export function PdpComposition({
 }: PdpCompositionProps) {
   const t = useShopCopy();
   const moreDetailsWords = useShopMoreDetailsWords();
-  const hasMoreDetails = moreDetails.length > 0;
   const code = productCode(product);
 
-  // Details lists only the product's own facts (no house-wide "Origin", UAE-G363): empty without them.
-  const hasDetails = Boolean(
-    metafields?.fragrance_family_text?.trim() ||
-      metafields?.perfumer?.trim() ||
-      formatLabel.trim() ||
-      collectionName?.trim(),
-  );
-
-  // A tab with nothing to say is not shown: no empty "How to wear" or
-  // "Authenticity" panel, no story tab without a story (UAE-G216).
-  const compositionTabs = useMemo(() => {
-    return TABS.filter((tab) => {
-      if (tab.id === "story") return Boolean(content.story?.trim());
-      if (tab.id === "notes") return showNotes;
-      if (tab.id === "wear") return Boolean(content.wear?.trim());
-      if (tab.id === "ship") return Boolean(shippingCopy);
-      if (tab.id === "auth") return Boolean(content.authenticity?.trim());
-      if (tab.id === "details") return hasDetails;
-      if (tab.id === "more") return hasMoreDetails;
-      return true;
-    });
-  }, [content.story, content.wear, content.authenticity, showNotes, shippingCopy, hasDetails, hasMoreDetails]);
-
-  // Tabs on desktop (one panel stays open) and an accordion below 767px, where every item starts
-  // closed. The default is the same at every width, so the server's HTML is the page the shopper
-  // gets (UAE-G864: it rendered the first panel open, then phones closed it after loading): the
-  // first tab is selected, and on phones CSS keeps its panel closed until an item is tapped.
-  const defaultTab: TabId = compositionTabs[0]?.id ?? "story";
-  const [chosenTab, setChosenTab] = useState<TabId | null | undefined>(undefined);
-  const [tabsPaused, setTabsPaused] = useState(false);
-  const activeTab = chosenTab === undefined ? defaultTab : chosenTab;
-
-  // New product or different tab set: back to the default, rotation resumed.
-  const tabsKey = `${resetKey}|${compositionTabs.map((tab) => tab.id).join(",")}`;
-  const [lastTabsKey, setLastTabsKey] = useState(tabsKey);
-  if (lastTabsKey !== tabsKey) {
-    setLastTabsKey(tabsKey);
-    setChosenTab(undefined);
-    setTabsPaused(false);
+  // Below laptops one part is open at a time; another product starts with all of them closed.
+  const [openItem, setOpenItem] = useState<ItemId | null>(null);
+  const [lastResetKey, setLastResetKey] = useState(resetKey);
+  if (lastResetKey !== resetKey) {
+    setLastResetKey(resetKey);
+    setOpenItem(null);
   }
 
-  useEffect(() => {
-    if (tabsPaused || typeof window === "undefined") return;
-    const desktop = window.matchMedia("(min-width: 768px)");
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (!desktop.matches || reduce.matches) return;
+  const item = (id: ItemId, label: string, children: ReactNode) => (
+    <CompItem
+      key={id}
+      label={label}
+      open={openItem === id}
+      onToggle={() => setOpenItem((current) => (current === id ? null : id))}
+    >
+      {children}
+    </CompItem>
+  );
 
-    const tick = () => {
-      if (!desktop.matches) return;
-      setChosenTab((chosen) => {
-        const current = chosen === undefined ? defaultTab : chosen;
-        const index = compositionTabs.findIndex((tab) => tab.id === current);
-        const next = compositionTabs[(index < 0 ? 0 : index + 1) % Math.max(compositionTabs.length, 1)];
-        return next?.id ?? current ?? "story";
-      });
-    };
+  // The product's own facts only: no house-wide "Origin" (UAE-G363), no invented collection (UAE-G216).
+  const facts = [
+    { label: t("pdp.composition.family"), value: metafields?.fragrance_family_text?.trim() },
+    { label: t("pdp.composition.perfumer"), value: metafields?.perfumer?.trim() },
+    { label: t("pdp.composition.format"), value: formatLabel.trim() },
+    { label: t("pdp.composition.collection"), value: collectionName?.trim(), valueClass: "capitalize" },
+  ].filter((fact) => fact.value);
 
-    const id = window.setInterval(tick, 3000);
-    return () => window.clearInterval(id);
-  }, [tabsPaused, resetKey, compositionTabs, defaultTab]);
+  // A part with nothing to say is not shown: no empty "How to wear" or "Authenticity", no story
+  // heading without a story (UAE-G216).
+  const storyText = content.story.trim();
+  const story = storyText ? item("story", t("pdp.composition.tab.story"), <p className={compositionIntro}>{storyText}</p>) : null;
+
+  const notesItem = showNotes
+    ? item(
+        "notes",
+        notesHeading,
+        <>
+          <ul className={notes} role="list">
+            {notesRows.map((row) => (
+              <li className={notesRow} key={row.level}>
+                <p className={notesLevel}>{t(NOTE_LEVEL[row.level])}</p>
+                <p className={notesNames}>{noteNames(row.names).join(" · ")}</p>
+              </li>
+            ))}
+          </ul>
+          {notesBlurb ? <p className={compositionIntro}>{notesBlurb}</p> : null}
+        </>,
+      )
+    : null;
+
+  const details =
+    facts.length || code ? (
+      <div key="details" className={compDetails}>
+        {facts.length
+          ? item(
+              "details",
+              t("pdp.composition.tab.details"),
+              <dl className={specs}>
+                {facts.map((fact) => (
+                  <div className={specsRow} key={fact.label}>
+                    <dt>{fact.label}</dt>
+                    <dd className={fact.valueClass}>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>,
+            )
+          : null}
+        {code ? <p className={compCode}>{t("pdp.composition.code", { code })}</p> : null}
+      </div>
+    ) : null;
+
+  const rest = [
+    moreDetails.length
+      ? item(
+          "more",
+          t("moreDetails.title"),
+          <ProductMoreDetails fields={moreDetails} words={moreDetailsWords} classes={SHOP_MORE_DETAILS_CLASSES} />,
+        )
+      : null,
+    content.wear.trim() ? item("wear", t("pdp.composition.tab.wear"), <p>{content.wear}</p>) : null,
+    shippingCopy ? item("ship", t("pdp.composition.tab.ship"), <p>{shippingCopy}</p>) : null,
+    content.authenticity.trim()
+      ? item("auth", t("pdp.composition.tab.auth"), <p>{content.authenticity}</p>)
+      : null,
+  ].filter(Boolean);
+
+  // Laptops: two columns, in reading order. The notes and details stand beside the story; under a
+  // short story (or without one) the notes come first in its column. The rest goes under the story,
+  // or under the details when the story's column is full or there are no notes. The tall group spans
+  // both rows; the others fall into place around it.
+  const longStory = storyText.length >= LONG_STORY;
+  const notesBeside = Boolean(notesItem) && longStory;
+  const restUnderStory = notesBeside && storyText.length < VERY_LONG_STORY;
+  const lead = notesBeside ? [story] : [story, notesItem].filter(Boolean);
+  const beside = notesBeside ? [notesItem, details] : [details].filter(Boolean);
+
+  if (!lead.length && !beside.length && !rest.length) return null;
 
   return (
     <section className={composition} aria-labelledby="composition-heading">
       <div className={pageContainer}>
         <h2 className={compositionTitle} id="composition-heading">{t("pdp.composition.eyebrow")}</h2>
 
-        <div className={compTabs} role="tablist" aria-label={t("pdp.composition.tabs")}>
-          {compositionTabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              className={`${compTab} ${activeTab === tab.id ? compTabActive : ""}`}
-              role="tab"
-              aria-selected={activeTab === tab.id}
-              onClick={() => {
-                setTabsPaused(true);
-                setChosenTab(tab.id);
-              }}
-            >
-              {tab.id === "notes" ? notesHeading : t(tab.label)}
-            </button>
-          ))}
+        <div className={`${compGroups} ${longStory && !notesItem ? compColumnsStory : compColumns}`}>
+          {lead.length ? <div className={restUnderStory ? compGroup : compGroupTall}>{lead}</div> : null}
+          {beside.length ? <div className={restUnderStory ? compGroupTall : compGroup}>{beside}</div> : null}
+          {rest.length ? <div className={compGroup}>{rest}</div> : null}
         </div>
-
-        <div className={compPanels}>
-          {compositionTabs.map((tab) => (
-            <CompItem
-              key={tab.id}
-              label={tab.id === "notes" ? notesHeading : t(tab.label)}
-              open={chosenTab === tab.id}
-              isDefault={chosenTab === undefined && tab.id === defaultTab}
-              onToggle={() => {
-                setTabsPaused(true);
-                // An accordion: tapping the open item closes it.
-                setChosenTab((current) => (current === tab.id ? null : tab.id));
-              }}
-            >
-              {tab.id === "story" ? <p className={compositionIntro}>{content.story}</p> : null}
-              {tab.id === "notes" ? (
-                <>
-                  <ul className={notes} role="list">
-                    {notesRows.map((row) => (
-                      <li className={notesRow} key={row.level}>
-                        <p className={notesLevel}>{t(NOTE_LEVEL[row.level])}</p>
-                        <p className={notesNames}>{noteNames(row.names).join(" · ")}</p>
-                      </li>
-                    ))}
-                  </ul>
-                  {notesBlurb ? <p className={compositionIntro}>{notesBlurb}</p> : null}
-                </>
-              ) : null}
-              {tab.id === "details" ? (
-                <dl className={specs}>
-                  {metafields?.fragrance_family_text?.trim() ? (
-                    <div className={specsRow}>
-                      <dt>{t("pdp.composition.family")}</dt>
-                      <dd>{metafields.fragrance_family_text.trim()}</dd>
-                    </div>
-                  ) : null}
-                  {metafields?.perfumer?.trim() ? (
-                    <div className={specsRow}>
-                      <dt>{t("pdp.composition.perfumer")}</dt>
-                      <dd>{metafields.perfumer.trim()}</dd>
-                    </div>
-                  ) : null}
-                  {formatLabel.trim() ? (
-                    <div className={specsRow}>
-                      <dt>{t("pdp.composition.format")}</dt>
-                      <dd>{formatLabel.trim()}</dd>
-                    </div>
-                  ) : null}
-                  {/* The product's real collection; never an invented one (UAE-G216). */}
-                  {collectionName?.trim() ? (
-                    <div className={specsRow}>
-                      <dt>{t("pdp.composition.collection")}</dt>
-                      <dd className="capitalize">{collectionName.trim()}</dd>
-                    </div>
-                  ) : null}
-                </dl>
-              ) : null}
-              {tab.id === "more" ? (
-                <ProductMoreDetails fields={moreDetails} words={moreDetailsWords} classes={SHOP_MORE_DETAILS_CLASSES} />
-              ) : null}
-              {tab.id === "wear" ? <p>{content.wear}</p> : null}
-              {tab.id === "ship" && content.shipping ? <p>{content.shipping}</p> : null}
-              {tab.id === "auth" ? <p>{content.authenticity}</p> : null}
-            </CompItem>
-          ))}
-        </div>
-
-        {code ? <p className={pdpCode}>{t("pdp.composition.code", { code })}</p> : null}
       </div>
     </section>
   );

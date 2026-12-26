@@ -198,37 +198,56 @@ export const compositionTitle =
 export const compositionIntro =
   "mt-4 max-w-measure-58 text-title-sm leading-[1.75] text-[var(--ink-2,#5b5148)]";
 
-export const compTabs =
-  "mt-2 mb-5 flex flex-wrap gap-x-[0.4rem] gap-y-[0.35rem] border-b border-[var(--line,#d9ccb4)] max-[767px]:hidden";
+/**
+ * The composition's parts (owner, 2026-12-26: no tabs that switch by themselves, no empty half).
+ * Laptops: two columns with everything in view. Below them: one accordion, whose groups are not
+ * boxes of their own (`contents`), so its items follow each other in one list.
+ */
+export const compGroups =
+  "min-[1024px]:mt-6 min-[1024px]:grid min-[1024px]:grid-rows-[auto_1fr] min-[1024px]:gap-x-[clamp(2.5rem,5vw,5rem)] max-[1023px]:flex max-[1023px]:flex-col max-[1023px]:border-t max-[1023px]:border-[var(--line)] min-[768px]:max-[1023px]:mt-4";
 
-export const compTab =
-  "mb-[-1px] cursor-pointer appearance-none rounded-t-[6px] border-0 border-b-[3px] border-transparent bg-transparent px-[0.95rem] pt-[0.7rem] pb-[0.75rem] text-label! font-semibold! text-[var(--ink-2,#5b5148)]! transition-[color,border-color,background-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:text-copper!";
+/** The columns of the picture and the buy box above (`pdpSplit`). */
+export const compColumns = "min-[1024px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]";
 
-export const compTabActive =
-  "border-b-copper bg-[rgb(140_68_53/0.1)] font-bold! text-copper!";
+/** A long story with little beside it (a gift set has no notes): more width, so fewer lines. */
+export const compColumnsStory = "min-[1024px]:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]";
 
-export const compPanels =
-  "max-w-[42rem] max-[767px]:max-w-none max-[767px]:border-t max-[767px]:border-[var(--line,#d9ccb4)]";
+export const compGroup = "min-w-0 max-[1023px]:contents";
+
+/** The group that has a column to itself, next to the other two. */
+export const compGroupTall = `${compGroup} min-[1024px]:row-span-2`;
 
 export const compItem =
-  "max-[767px]:border-b max-[767px]:border-[var(--line,#d9ccb4)]";
+  "min-[1024px]:pb-8 max-[1023px]:border-b max-[1023px]:border-[var(--line)]";
 
-export const compHeading = "m-0 hidden max-[767px]:block";
+export const compHeading = "m-0";
+
+/** The heading on laptops, where there is nothing to open. */
+export const compHeadingText =
+  "block border-b border-[var(--line)] pb-2 text-body-lg font-semibold text-[var(--ink)] capitalize max-[1023px]:hidden";
 
 export const compAccBtn =
-  "group flex min-h-12 w-full cursor-pointer appearance-none items-center justify-between gap-3 border-0 bg-transparent px-0 py-[0.85rem] text-start text-label! font-medium! text-[var(--ink,#241f1b)]! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#241f1b)]";
+  "group flex min-h-12 w-full cursor-pointer appearance-none items-center justify-between gap-3 border-0 bg-transparent px-0 py-[0.85rem] text-start text-label! font-medium! text-[var(--ink,#241f1b)]! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#241f1b)] min-[1024px]:hidden";
 
 export const compMark =
   "w-[1em] flex-none text-body-lg leading-none font-normal text-[var(--ink,#241f1b)] before:content-['+'] group-aria-expanded:before:content-['-']";
 
 export const compPanel =
-  "block max-[767px]:pb-4 [&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.75] [&>p]:text-[var(--ink-2,#5b5148)]";
+  "max-[1023px]:pb-4 min-[1024px]:[&>p]:pt-3 [&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.75] [&>p]:text-[var(--ink-2,#5b5148)]";
+
+export const compPanelClosed = "max-[1023px]:hidden";
+
+/** Details with the product code as its last line; on the accordion the code stays under the whole list. */
+export const compDetails = "max-[1023px]:contents min-[1024px]:pb-8 min-[1024px]:[&>div]:pb-0";
+
+export const compCode =
+  "text-caption text-[var(--ink-2)] max-[1023px]:order-last max-[1023px]:mt-5 min-[1024px]:border-t min-[1024px]:border-[var(--line)] min-[1024px]:pt-[0.875rem]";
 
 /** The design's notes: level and names per layer; on phones the level sits above the names. */
 export const notes = "m-0 list-none p-0";
 
 export const notesRow =
-  "grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 border-t border-[var(--line,#d9ccb4)] py-4 first:border-t-0 min-[768px]:first:pt-0 max-[767px]:grid-cols-1 [&_p]:m-0";
+  "grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 border-t border-[var(--line,#d9ccb4)] py-4 first:border-t-0 min-[768px]:max-[1023px]:first:pt-0 max-[767px]:grid-cols-1 [&_p]:m-0";
 
 export const notesLevel =
   "text-caption font-semibold tracking-[0.16em] text-copper uppercase";
@@ -270,8 +289,6 @@ export const moreDetailsBlock = "max-w-[48rem] pt-2 pb-8";
 
 export const moreDetailsHeading =
   "m-0 mb-2 text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
-
-export const pdpCode = "mt-5 text-caption text-[var(--ink-2,#5b5148)]";
 
 export const reviews =
   `scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)] bg-[var(--cream,#faf6ee)] ${pdpSectionSpace} text-[var(--ink,#241f1b)]`;

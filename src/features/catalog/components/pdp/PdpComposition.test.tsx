@@ -1,25 +1,14 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { renderToString } from "react-dom/server";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { pickPdpMetafields } from "../../utils/pdpMetafields";
 import { toCatalogProduct } from "../../utils/toCatalogProduct";
 import { PdpComposition } from "./PdpComposition";
 
 /*
- * Swiss Arabian product page, "Details" tab: the rows come from the product's
- * PDP metafields (family, size) and its collection. Pins what `5a55282` showed.
+ * Swiss Arabian product page, "The composition": everything in view on laptops, an accordion
+ * below. The widths are CSS only, so the panels are always in the page.
  */
-
-function stubMatchMedia(matches: boolean) {
-  vi.stubGlobal(
-    "matchMedia",
-    vi.fn().mockImplementation((query: string) => ({
-      matches,
-      media: query,
-      addEventListener: () => undefined,
-      removeEventListener: () => undefined,
-    })),
-  );
-}
 
 const product = toCatalogProduct({
   id: "p1",
@@ -36,29 +25,37 @@ const metafields = pickPdpMetafields({
   perfumer: "Alberto Morillas",
 });
 
-function renderComposition(
-  fields = metafields,
-  {
-    story = "A story.",
-    collectionName = "Women's Collection",
-    item = product,
-  }: { story?: string; collectionName?: string | null; item?: typeof product } = {},
-) {
-  return render(
+type Props = Parameters<typeof PdpComposition>[0];
+
+function composition({ story = "", ...props }: Partial<Props> & { story?: string } = {}) {
+  return (
     <PdpComposition
-      product={item}
+      product={product}
       content={{ story, notes: [], wear: "", shipping: "", authenticity: "" }}
-      metafields={fields}
-      formatLabel={fields?.size ?? ""}
-      collectionName={collectionName}
+      metafields={metafields}
+      formatLabel="50 ML"
+      collectionName="Women's Collection"
       notesHeading="Notes"
-      notesRows={[]}
+      notesRows={[
+        { level: "Top", names: "Bergamot, Iris" },
+        { level: "Base", names: "Vanilla" },
+      ]}
       showNotes={false}
       shippingCopy=""
       resetKey="gharam"
-    />,
+      {...props}
+    />
   );
 }
+
+const headings = (root: ParentNode = document) =>
+  [...root.querySelectorAll("h3 > span")].map((heading) => heading.textContent);
+
+/** The headings of each group, in page order. */
+const groups = () =>
+  [...document.querySelector("h2")!.nextElementSibling!.children].map((group) => headings(group));
+
+const panelOf = (button: HTMLElement) => document.getElementById(button.getAttribute("aria-controls")!)!;
 
 function detailsRows() {
   const list = document.querySelector("dl");
@@ -70,15 +67,9 @@ function detailsRows() {
   });
 }
 
-describe("PdpComposition Details", () => {
-  beforeEach(() => vi.unstubAllGlobals());
-
-  it("lists family, perfumer, format and collection, and no house-wide origin (desktop tabs, UAE-G363)", () => {
-    stubMatchMedia(false);
-    renderComposition();
-    fireEvent.click(screen.getByRole("tab", { name: "Details" }));
-    const panel = document.querySelector("dl")!.closest("[role=tabpanel]") as HTMLElement;
-    expect(panel.hidden).toBe(false);
+describe("PdpComposition parts", () => {
+  it("lists family, perfumer, format and collection, and no house-wide origin (UAE-G363)", () => {
+    render(composition());
     expect(detailsRows()).toEqual([
       ["Family", "Amber, Fresh, Woody"],
       ["Perfumer", "Alberto Morillas"],
@@ -87,147 +78,132 @@ describe("PdpComposition Details", () => {
     ]);
   });
 
-  it("opens the same rows from the phone accordion", () => {
-    stubMatchMedia(true);
-    renderComposition();
-    const button = screen.getAllByRole("button", { name: /Details/ }).find((b) => b.hasAttribute("aria-expanded"))!;
-    fireEvent.click(button);
-    const panel = document.querySelector("dl")!.closest("[role=tabpanel]") as HTMLElement;
-    expect(panel.hidden).toBe(false);
-    expect(within(panel).getByText("Amber, Fresh, Woody")).toBeInTheDocument();
-    expect(detailsRows()).toHaveLength(4);
-  });
-
-  it("renders the same at every width: nothing expanded, the first panel kept closed on phones by CSS (UAE-G864)", () => {
-    stubMatchMedia(true);
-    const { container } = renderComposition();
-    // The accordion items start closed whatever the width (the server renders this too).
-    expect(container.querySelectorAll('[aria-expanded="true"]')).toHaveLength(0);
-    const panels = [...container.querySelectorAll<HTMLElement>("[role=tabpanel]")];
-    const shown = panels.filter((panel) => !panel.hidden);
-    expect(shown).toHaveLength(1);
-    expect(shown[0]!.className).toContain("max-[767px]:hidden");
-    // Tapping the item opens it for real; tapping again closes it.
-    const button = screen.getAllByRole("button").find((b) => b.hasAttribute("aria-expanded"))!;
-    fireEvent.click(button);
-    expect(button).toHaveAttribute("aria-expanded", "true");
-    fireEvent.click(button);
-    expect(button).toHaveAttribute("aria-expanded", "false");
-  });
-
   it("leaves the perfumer row out when the product has none", () => {
-    stubMatchMedia(false);
-    renderComposition(pickPdpMetafields({ fragrance_family_text: "Amber", size: "50 ML" }));
-    fireEvent.click(screen.getByRole("tab", { name: "Details" }));
+    render(composition({ metafields: pickPdpMetafields({ fragrance_family_text: "Amber", size: "50 ML" }) }));
     expect(detailsRows().map(([term]) => term)).toEqual(["Family", "Format", "Collection"]);
   });
 
-  it("shows no invented values: without facts of its own there is no Details tab (UAE-G216, G363)", () => {
-    stubMatchMedia(false);
-    renderComposition(pickPdpMetafields({ top_note: "Oud" }), { collectionName: null });
-    expect(screen.queryByRole("tab", { name: "Details" })).toBeNull();
-    expect(screen.queryByText("United Arab Emirates")).toBeNull();
-  });
-});
-
-describe("PdpComposition tabs (UAE-G216)", () => {
-  beforeEach(() => vi.unstubAllGlobals());
-
-  it("leaves out tabs with nothing in them", () => {
-    stubMatchMedia(false);
-    renderComposition(metafields, { story: "" });
-    const tabs = screen.getAllByRole("tab").map((tab) => tab.textContent);
-    expect(tabs).toEqual(["Details"]);
+  it("shows no invented values: without facts of its own there are no Details (UAE-G216, G363)", () => {
+    render(composition({ metafields: null, formatLabel: "", collectionName: null, story: "A story." }));
+    expect(headings()).toEqual(["Story"]);
+    expect(document.querySelector("dl")).toBeNull();
   });
 
-  it("keeps the story tab when there is a story", () => {
-    stubMatchMedia(false);
-    renderComposition();
-    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Story", "Details"]);
+  it("leaves out parts with nothing in them (UAE-G216)", () => {
+    render(composition());
+    expect(headings()).toEqual(["Details"]);
   });
 
-  it("shows the product's own SKU as its code", () => {
-    stubMatchMedia(false);
-    renderComposition();
-    expect(screen.getByText("Product code: GH-50")).toBeTruthy();
+  it("draws nothing at all when the product has nothing to say", () => {
+    const { container } = render(
+      composition({
+        product: { ...product, sku: undefined },
+        metafields: null,
+        formatLabel: "",
+        collectionName: null,
+      }),
+    );
+    expect(container).toBeEmptyDOMElement();
   });
 
-  it("shows no code for a product without a SKU (never a made-up one, UAE-G219)", () => {
-    stubMatchMedia(false);
-    renderComposition(metafields, {
-      item: toCatalogProduct({ id: "p2", slug: "turbo-lighter", title: "Turbo Lighter", price: 10, currency: "AED" }),
-    });
+  it("shows the product's own SKU as its code, and none without a SKU (UAE-G219)", () => {
+    const { rerender } = render(composition());
+    expect(screen.getByText("Product code: GH-50")).toBeInTheDocument();
+    rerender(composition({ product: { ...product, sku: undefined } }));
     expect(screen.queryByText(/Product code/)).toBeNull();
   });
-});
-
-describe("PdpComposition notes", () => {
-  beforeEach(() => vi.unstubAllGlobals());
 
   it("lists each layer's notes, with no longevity claim", () => {
-    stubMatchMedia(false);
-    render(
-      <PdpComposition
-        product={product}
-        content={{ story: "", notes: [], wear: "", shipping: "", authenticity: "" }}
-        metafields={null}
-        formatLabel=""
-        notesHeading="Notes"
-        notesRows={[
-          { level: "Top", names: "Bergamot, Iris" },
-          { level: "Base", names: "Vanilla" },
-        ]}
-        showNotes
-        shippingCopy=""
-        resetKey="gharam"
-      />,
-    );
+    render(composition({ showNotes: true }));
     expect(screen.getByText("Bergamot · Iris")).toBeInTheDocument();
     expect(screen.getByText("Vanilla")).toBeInTheDocument();
     expect(screen.queryByText(/stays on skin/)).toBeNull();
   });
+
+  it("lists the fields with no layout of their own under More details (UAE-G1145)", () => {
+    render(
+      composition({
+        shippingCopy: "Delivered in 2 days.",
+        moreDetails: [
+          {
+            key: "longevity_hours",
+            type: "INTEGER",
+            isList: false,
+            label: "Longevity (hours)",
+            group: null,
+            display: { kind: "number", value: 8, unit: null },
+          },
+        ],
+      }),
+    );
+    expect(headings()).toEqual(["Details", "More details", "Shipping"]);
+    const list = document.querySelector<HTMLElement>("[data-more-details]")!;
+    expect(within(list).getByText("Longevity (hours)", { selector: "dt" }).nextElementSibling).toHaveTextContent("8");
+  });
 });
 
-describe("PdpComposition More details (UAE-G1145)", () => {
-  beforeEach(() => vi.unstubAllGlobals());
-
-  const longevity = {
-    key: "longevity_hours",
-    type: "INTEGER",
-    isList: false,
-    label: "Longevity (hours)",
-    group: null,
-    display: { kind: "number", value: 8, unit: null },
-  } as const;
-
-  it("a tab of its own after Details, listing the fields with no layout of their own", () => {
-    stubMatchMedia(false);
-    render(
-      <PdpComposition
-        product={product}
-        content={{ story: "", notes: [], wear: "", shipping: "", authenticity: "" }}
-        metafields={metafields}
-        formatLabel="50 ML"
-        notesHeading="Notes"
-        notesRows={[]}
-        showNotes={false}
-        shippingCopy=""
-        resetKey="gharam"
-        moreDetails={[longevity]}
-      />,
-    );
-    expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual(["Details", "More details"]);
-    fireEvent.click(screen.getByRole("tab", { name: "More details" }));
-    const list = document.querySelector("[data-more-details]")!;
-    const panel = list.closest("[role=tabpanel]") as HTMLElement;
-    expect(panel.hidden).toBe(false);
-    expect(within(panel).getByText("Longevity (hours)", { selector: "dt" }).nextElementSibling).toHaveTextContent("8");
+describe("PdpComposition accordion (below laptops)", () => {
+  it("has every panel in the server's HTML once, closed by CSS only, and no tabs (UAE-G864)", () => {
+    const html = renderToString(composition({ story: "A story.", showNotes: true }));
+    expect(html.split("A story.")).toHaveLength(2);
+    expect(html).not.toMatch(/role="tab|aria-expanded="true"| hidden=/);
+    render(composition({ story: "A story.", showNotes: true }));
+    for (const button of screen.getAllByRole("button")) {
+      expect(panelOf(button)).toHaveClass("max-[1023px]:hidden");
+    }
   });
 
-  it("no such fields: no tab", () => {
-    stubMatchMedia(false);
-    renderComposition();
-    expect(screen.queryByRole("tab", { name: "More details" })).toBeNull();
-    expect(document.querySelector("[data-more-details]")).toBeNull();
+  it("opens one item at a time; tapping the open one closes it", () => {
+    render(composition({ story: "A story." }));
+    const story = screen.getByRole("button", { name: "Story" });
+    const details = screen.getByRole("button", { name: "Details" });
+    fireEvent.click(story);
+    expect(story).toHaveAttribute("aria-expanded", "true");
+    expect(panelOf(story)).not.toHaveClass("max-[1023px]:hidden");
+    fireEvent.click(details);
+    expect(story).toHaveAttribute("aria-expanded", "false");
+    expect(details).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(details);
+    expect(details).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("starts closed again for another product", () => {
+    const { rerender } = render(composition());
+    fireEvent.click(screen.getByRole("button", { name: "Details" }));
+    rerender(composition({ resetKey: "casablanca" }));
+    expect(screen.getByRole("button", { name: "Details" })).toHaveAttribute("aria-expanded", "false");
+  });
+});
+
+describe("PdpComposition on laptops", () => {
+  afterEach(() => vi.useRealTimers());
+  const parts = { showNotes: true, shippingCopy: "Delivered in 2 days." };
+
+  it("nothing switches by itself (owner, 2026-12-26)", () => {
+    vi.useFakeTimers();
+    const { container } = render(composition({ story: "A story.", ...parts }));
+    const before = container.innerHTML;
+    vi.advanceTimersByTime(10_000);
+    expect(container.innerHTML).toBe(before);
+  });
+
+  it.each([
+    ["no story", 0, [["Notes"], ["Details"], ["Shipping"]], 0],
+    ["a short story: the notes go under it", 100, [["Story", "Notes"], ["Details"], ["Shipping"]], 0],
+    ["a long story: shipping goes under it", 700, [["Story"], ["Notes", "Details"], ["Shipping"]], 1],
+    ["a very long story fills its column", 1200, [["Story"], ["Notes", "Details"], ["Shipping"]], 0],
+  ])("%s", (_name, length, expected, tall) => {
+    render(composition({ story: "a".repeat(length), ...parts }));
+    expect(groups()).toEqual(expected);
+    const spans = [...document.querySelector("h2")!.nextElementSibling!.children].map((group) =>
+      group.className.includes("row-span-2"),
+    );
+    expect(spans.indexOf(true)).toBe(tall);
+    expect(spans.filter(Boolean)).toHaveLength(1);
+  });
+
+  it("a gift set (no notes) keeps the details and shipping beside its story", () => {
+    render(composition({ story: "a".repeat(700), ...parts, showNotes: false }));
+    expect(groups()).toEqual([["Story"], ["Details"], ["Shipping"]]);
   });
 });
