@@ -75,9 +75,10 @@ export function D2SitePage({
       <D2Hero
         config={{ ...hero.config, title }}
         breadcrumb={{ homeLabel: t("home"), label: title, ariaLabel: t("designPages.breadcrumb") }}
+        compact={leadReplacesCta}
       />
       {lead ?? (ctaLead && ctaLead.type === "CTA_BAND" ? <D2LeadCard config={ctaLead.config} primaryHref={primaryHref} /> : null)}
-      <div className="pt-4">
+      <div className={leadReplacesCta ? "[&>section]:py-10 md:[&>section]:py-14" : "pt-4"}>
         <D2SectionList sections={rest} t={t} whatsappUrl={whatsappUrl} />
       </div>
     </div>

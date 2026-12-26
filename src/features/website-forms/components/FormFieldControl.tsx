@@ -189,7 +189,7 @@ export function FormFieldControl({
             return field.type === "CARDS" ? (
               <label key={option.value} className={wfCard}>
                 {input}
-                {option.icon ? <FormIcon name={option.icon} className="size-7 text-copper" /> : <span aria-hidden="true" />}
+                {option.icon ? <FormIcon name={option.icon} className="size-6 text-copper md:size-7" /> : <span aria-hidden="true" />}
                 <span className="min-w-0">
                   <span className={wfCardName} dir="auto">
                     {option.label}

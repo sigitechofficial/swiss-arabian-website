@@ -58,13 +58,15 @@ export type D2HeroProps = {
   breadcrumb: { homeLabel: string; label: string; ariaLabel: string };
   /** Under the intro: live lines such as the opening hours. */
   children?: ReactNode;
+  /** A lower banner, for a page whose form should be in view on arrival. */
+  compact?: boolean;
 };
 
 /**
  * The photo banner: the breadcrumb on the page background above it, then the dark band with the
  * picture on the end side fading in, the eyebrow, title and intro.
  */
-export function D2Hero({ config, breadcrumb, children }: D2HeroProps) {
+export function D2Hero({ config, breadcrumb, children, compact = false }: D2HeroProps) {
   return (
     <>
       <nav
@@ -80,7 +82,9 @@ export function D2Hero({ config, breadcrumb, children }: D2HeroProps) {
         <span aria-hidden="true">/</span>
         <span className="text-d2-espresso">{breadcrumb.label}</span>
       </nav>
-      <section className="relative flex flex-col overflow-hidden bg-(--hero) text-white [--hero-start:26%] [--hero:var(--color-d2-espresso)] lg:block lg:h-130">
+      <section
+        className={`relative flex flex-col overflow-hidden bg-(--hero) text-white [--hero:var(--color-d2-espresso)] lg:block ${compact ? "[--hero-start:50%] lg:h-70" : "[--hero-start:26%] lg:h-130"}`}
+      >
         {config.image ? (
           <SizedImage
             src={config.image}
@@ -89,15 +93,17 @@ export function D2Hero({ config, breadcrumb, children }: D2HeroProps) {
             sizes="(min-width: 1024px) 74vw, 100vw"
             loading="eager"
             fetchPriority="high"
-            className="h-65 w-full object-cover object-[50%_45%] md:h-90 lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]"
+            className={`${compact ? "h-46 md:h-60" : "h-65 md:h-90"} w-full object-cover object-[50%_45%] lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]`}
           />
         ) : null}
         <div
           aria-hidden="true"
           className="absolute inset-0 hidden d2-hero-fade lg:block"
         />
-        <div className="relative flex flex-col justify-end gap-8 px-5 pt-7 pb-15 md:pb-22 lg:absolute lg:inset-0 lg:d2-gutter lg:pt-8 lg:pb-26">
-          <div className="flex max-w-110 flex-col gap-3.5 lg:max-w-[min(34rem,44%)]">
+        <div
+          className={`relative flex flex-col justify-end gap-8 px-5 lg:absolute lg:inset-0 lg:d2-gutter ${compact ? "pt-5 pb-12 md:pb-20" : "pt-7 pb-15 md:pb-22 lg:pt-8 lg:pb-26"}`}
+        >
+          <div className={`flex max-w-110 flex-col ${compact ? "gap-2 lg:max-w-[min(48rem,62%)]" : "gap-3.5 lg:max-w-[min(34rem,44%)]"}`}>
             {config.eyebrow ? (
               <p className="d2-eyebrow text-d2-gold-light">{config.eyebrow}</p>
             ) : null}

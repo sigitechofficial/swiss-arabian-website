@@ -4,7 +4,7 @@ import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { wfLink, wfReviewPart, wfReviewRow } from "@/styles/websiteFormChrome";
+import { wfLink, wfReviewList, wfReviewPart, wfReviewRow } from "@/styles/websiteFormChrome";
 import type { FormField } from "../types";
 import type { WebsiteFormState } from "../hooks/useWebsiteForm";
 
@@ -41,7 +41,7 @@ export function FormAnswerText({ field, state }: { field: FormField; state: Webs
 export function FormReview({ state }: { state: WebsiteFormState }) {
   const t = useShopCopy();
   return (
-    <div className="mt-6">
+    <div className="mt-3">
       {state.steps.map((step) => {
         const answered = step.fields.filter((field) => !state.isBlank(field));
         const blank = step.fields.filter((field) => state.isBlank(field));
@@ -60,10 +60,10 @@ export function FormReview({ state }: { state: WebsiteFormState }) {
                 {t("forms.review.edit")}
               </button>
             </div>
-            <dl className="m-0">
+            <dl className={wfReviewList}>
               {answered.map((field) => (
                 <div key={field.key} className={wfReviewRow}>
-                  <dt className="text-label text-d2-cocoa">
+                  <dt className="text-label leading-[1.4] text-d2-cocoa">
                     <bdi>{field.label}</bdi>
                   </dt>
                   <dd className="m-0 min-w-0 text-body wrap-anywhere whitespace-pre-line">
