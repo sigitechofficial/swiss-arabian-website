@@ -10,8 +10,8 @@ export type ActiveFilterChip = {
 };
 
 /**
- * U111: what the listing is filtered by, above the grid ("Rose ×"), so the count line ("Showing 1
- * of 1") is never read without its reason. One chip per filter, each removable; "Clear all" once
+ * U111: what the listing is filtered by, above the grid ("Rose ×"), so the count line ("1
+ * product") is never read without its reason. One chip per filter, each removable; "Clear all" once
  * there is more than one. Nothing is drawn without an active filter.
  */
 export function CatalogActiveFilters({

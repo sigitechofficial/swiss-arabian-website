@@ -2,8 +2,6 @@
 
 import { sectionHeadingSize } from "@/styles/headingSize";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { intlLocale } from "@/lib/i18n/locales";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { usePathname, useRouter } from "next/navigation";
@@ -27,15 +25,17 @@ import { useCatalogSearch } from "../hooks/useCatalogSearch";
 import { useNewLaunchesPreview } from "../hooks/useNewLaunchesPreview";
 import { rememberSearchQuery } from "../utils/recentSearches";
 import {
-  catalogCount,
+  catalogStatus,
   emptyCta,
   emptyEyebrow,
   emptyText,
   emptyTitle,
-  toolbar,
+  toolbarRow,
 } from "@/features/catalog/catalogChrome";
+import { CatalogCount } from "@/features/catalog/components/catalog/CatalogCount";
 import { CatalogSortMenu } from "@/features/catalog/components/catalog/CatalogSortMenu";
 import { crumbs, crumbsList, searchProductGrid } from "@/styles/shopChrome";
+import { tapArea } from "@/styles/tapArea";
 import { pageContainer } from "@/styles/siteChrome";
 import { useAdSearch } from "@/lib/analytics/useAdEvents";
 
@@ -58,7 +58,6 @@ export function SearchPageView({
   sort?: CatalogSearchSort;
 }) {
   const t = useShopCopy();
-  const locale = useShopLocale();
   const router = useRouter();
   const pathname = usePathname() || "/";
   const trimmed = query.trim();
@@ -68,7 +67,6 @@ export function SearchPageView({
     products,
     total,
     isLoading,
-    isFetching,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -96,9 +94,6 @@ export function SearchPageView({
   }, [trimmed, hasQuery, tooShortQuery, isLoading, isError, total]);
   useAdSearch(hasQuery && !tooShortQuery && !isLoading && !isError ? trimmed : null);
 
-  // The page's number format with Latin digits, like prices across the site.
-  const numbers = new Intl.NumberFormat(intlLocale(locale), { numberingSystem: "latn" });
-  const countLabel = t("catalog.productCount", { count: total });
   const noMatch = hasQuery && !tooShortQuery && !isError && !isLoading && !products.length;
 
   return (
@@ -122,48 +117,44 @@ export function SearchPageView({
           </ol>
         </nav>
 
-        <header className={`flex flex-wrap items-end justify-between gap-x-6 gap-y-3 pt-1 pb-4 min-[768px]:pt-2 ${products.length ? "border-b border-[var(--line,#e4d8c6)]" : ""}`}>
-          <div>
-            <h1 className="m-0 font-[family-name:var(--font-display,inherit)] text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.2] font-medium text-[var(--ink,#241f1b)]" id="search-heading">
-              {noMatch ? (
-                t("search.empty.nothing", { query: trimmed })
-              ) : hasQuery ? (
-                <TextWithLinks
-                  text={t("search.resultsFor", linkSlots(["query"]))}
-                  links={{ query: <em className="font-normal text-[var(--copper,#8c4435)] italic">“{trimmed}”</em> }}
-                />
-              ) : (
-                t("search.find")
-              )}
-            </h1>
-            <p className="mt-1.5 text-sm leading-snug text-[var(--ink-2,#6b5f53)]" aria-live="polite">
-              {tooShortQuery
-                ? t("search.tooShort", { count: SEARCH_MIN_QUERY_LENGTH })
-                : isError
-                  ? t("search.unreachable")
-                  : hasQuery && !isLoading
-                    ? products.length
-                      ? countLabel
-                      : t("search.empty.tryShorter")
-                    : hasQuery && isLoading
-                      ? t("search.searching")
-                      : t("search.hint")}
-            </p>
-          </div>
+        <header className="flex items-baseline justify-between gap-x-6 pt-1 pb-1 min-[768px]:pt-2 min-[768px]:pb-2">
+          <h1 className="m-0 min-w-0 font-[family-name:var(--font-display,inherit)] text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.2] font-medium wrap-anywhere text-[var(--ink,#241f1b)]" id="search-heading">
+            {noMatch ? (
+              t("search.empty.nothing", { query: trimmed })
+            ) : hasQuery ? (
+              <TextWithLinks
+                text={t("search.resultsFor", linkSlots(["query"]))}
+                links={{ query: <em className="font-normal text-[var(--copper,#8c4435)] italic">“{trimmed}”</em> }}
+              />
+            ) : (
+              t("search.find")
+            )}
+          </h1>
           {hasQuery && !noMatch ? (
-            <LocaleLink className="text-caption font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)] capitalize underline! underline-offset-[3px]" href="/search">
+            <LocaleLink className={`${tapArea} shrink-0 text-caption font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)] capitalize underline! underline-offset-[3px]`} href="/search">
               {t("search.clear")}
             </LocaleLink>
           ) : null}
         </header>
 
-        {hasQuery && !tooShortQuery && (products.length || isFetching) ? (
-          <div className={`${toolbar} py-3`}>
-            <p className={`${catalogCount} me-auto text-start!`} aria-live="polite">
-              {isLoading
-                ? t("search.searchingCatalog")
-                : t("search.showing", { shown: numbers.format(products.length), total: numbers.format(total) })}
-            </p>
+        {/* One line for what the search found or is doing, with the sort beside it. */}
+        <div className={toolbarRow}>
+          <p className={catalogStatus} aria-live="polite">
+            {tooShortQuery ? (
+              t("search.tooShort", { count: SEARCH_MIN_QUERY_LENGTH })
+            ) : isError ? (
+              t("search.unreachable")
+            ) : !hasQuery ? (
+              t("search.hint")
+            ) : isLoading ? (
+              t("search.searching")
+            ) : products.length ? (
+              <CatalogCount shown={products.length} total={total} />
+            ) : (
+              t("search.empty.tryShorter")
+            )}
+          </p>
+          {hasQuery && !tooShortQuery && (products.length || isLoading) ? (
             <CatalogSortMenu
               label={t("search.sort")}
               value={sort}
@@ -172,8 +163,8 @@ export function SearchPageView({
                 router.push(localizeHref(searchHref({ q: trimmed, sort: next }), pathname));
               }}
             />
-          </div>
-        ) : null}
+          ) : null}
+        </div>
 
         {isError ? (
           <div className="mx-auto flex max-w-[460px] flex-col items-center px-4 pt-10 text-center">
@@ -184,11 +175,7 @@ export function SearchPageView({
               {t("tryAgain")}
             </button>
           </div>
-        ) : isLoading && hasQuery && !tooShortQuery ? (
-          <p className="m-0 pt-10 text-body-sm text-[var(--ink-2,#6b5f53)]" role="status">
-            {t("search.searchingCatalog")}
-          </p>
-        ) : cards.length ? (
+        ) : isLoading && hasQuery && !tooShortQuery ? null : cards.length ? (
           <section
             aria-labelledby="search-heading"
             onClickCapture={(event) => {
@@ -258,7 +245,7 @@ function SearchDiscover({
             <LocaleLink className="text-caption font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)] capitalize underline! underline-offset-[3px]" href="/collections/new-launches">{t("search.seeAll")}</LocaleLink>
           </div>
           <WishlistStatusScope>
-            <ul className={`${searchProductGrid} pt-0!`} role="list">
+            <ul className={searchProductGrid} role="list">
               {newestCards.map((product) => (
                 <CatalogProductCard
                   key={product.id}

@@ -122,8 +122,9 @@ export const stateIntro =
 
 export const gridBand = "bg-[var(--cream,#faf6ee)] pt-0 pb-[clamp(3rem,6vw,5rem)]";
 
+/** No space of its own above: what stands over the grid (filters and sort, a heading) brings it. */
 export const productGrid =
-  `m-0 grid list-none grid-cols-[repeat(3,minmax(0,288px))] pt-6 max-[767px]:pt-1 max-[1080px]:grid-cols-2 max-[560px]:grid-cols-2 max-[767px]:grid-flow-row-dense ${productGridGap}`;
+  `m-0 grid list-none grid-cols-[repeat(3,minmax(0,288px))] p-0 max-[1080px]:grid-cols-2 max-[560px]:grid-cols-2 max-[767px]:grid-flow-row-dense ${productGridGap}`;
 
 export const wishlistBand = "bg-transparent p-0";
 

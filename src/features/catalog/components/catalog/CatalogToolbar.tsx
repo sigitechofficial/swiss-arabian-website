@@ -3,6 +3,7 @@
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { SortOption } from "../../constants/catalogProducts";
 import { catalogCount, catalogCountLong, catalogCountShort, filtersButton, toolbar } from "../../catalogChrome";
+import { CatalogCount } from "./CatalogCount";
 import { CatalogSortMenu, type SortMenuOption } from "./CatalogSortMenu";
 import { useStickyUnderHeader } from "./useStickyUnderHeader";
 
@@ -46,7 +47,9 @@ export function CatalogToolbar({
       </button>
       {/* Phones show the short count, which fits between Filters and Sort (UAE-G896: "Showing 2…"). */}
       <p className={catalogCount} aria-live="polite">
-        <span className={catalogCountLong}>{t("search.showing", { shown, total })}</span>
+        <span className={catalogCountLong}>
+          <CatalogCount shown={shown} total={total} />
+        </span>
         <span className={catalogCountShort}>{t("catalog.countShort", { count: total })}</span>
       </p>
       <CatalogSortMenu label={t("catalog.toolbar.sortBy")} value={sort} options={sortOptions} onChange={onSort} />

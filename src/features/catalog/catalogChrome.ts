@@ -127,18 +127,25 @@ export const priceFill =
 export const priceInput =
   "pointer-events-none absolute inset-x-0 top-0 m-0 h-7 w-full appearance-none bg-transparent [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:border-0 [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:mt-[-6px] [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:bg-copper [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_var(--copper)] [&::-moz-range-track]:h-1 [&::-moz-range-track]:border-0 [&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-copper [&::-moz-range-thumb]:shadow-[0_0_0_1px_var(--copper)]";
 
+/** The count and the sort on one row above the products: the only space before the first row. */
+export const toolbarRow = "flex flex-nowrap items-center justify-between gap-[var(--sp-3)] pb-[var(--sp-4)]";
+
 /**
- * One row. Below 860 px it sticks under the site header (`--listing-sticky-top`, the header's
+ * The listing's row, with Filters. Below 860 px it sticks under the site header (`--listing-sticky-top`, the header's
  * bottom edge, set by CatalogToolbar) so Filters and Sort stay at hand (UAE C87).
  */
 export const toolbar =
-  "flex flex-nowrap items-center justify-between gap-[var(--sp-3)] pb-[var(--sp-4)] max-[860px]:sticky max-[860px]:top-[var(--listing-sticky-top,0px)] max-[860px]:z-20 max-[860px]:-mx-[var(--chrome-edge,1rem)] max-[860px]:mb-3 max-[860px]:gap-2 max-[860px]:border-b max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream)] max-[860px]:px-[var(--chrome-edge,1rem)] max-[860px]:py-2";
+  `${toolbarRow} max-[860px]:sticky max-[860px]:top-[var(--listing-sticky-top,0px)] max-[860px]:z-20 max-[860px]:-mx-[var(--chrome-edge,1rem)] max-[860px]:mb-3 max-[860px]:gap-2 max-[860px]:border-b max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream)] max-[860px]:px-[var(--chrome-edge,1rem)] max-[860px]:py-2`;
 
 export const filtersButton =
   "hidden cursor-pointer items-center gap-[0.4rem] rounded-full border border-[var(--brand-line)] bg-white px-4 text-label font-semibold tracking-[0.04em] text-[var(--ink)]! max-[860px]:inline-flex max-[860px]:min-h-9 max-[860px]:px-[0.85rem] max-[860px]:text-caption";
 
+/** The line beside the sort: how many products, or what the search is doing. */
+export const catalogStatus = "m-0 min-w-0 flex-1 text-body-sm text-[var(--ink-2,#6b5f53)]";
+
+/** The same line between Filters and Sort on phones: centred, on one line. */
 export const catalogCount =
-  "m-0 min-w-0 flex-1 truncate text-body-sm text-[var(--ink-2,#6b5f53)] max-[860px]:text-center max-[860px]:text-caption max-[359px]:whitespace-normal max-[359px]:leading-tight";
+  `${catalogStatus} truncate max-[860px]:text-center max-[860px]:text-caption max-[359px]:whitespace-normal max-[359px]:leading-tight`;
 
 export const catalogCountLong = "max-[860px]:hidden";
 
