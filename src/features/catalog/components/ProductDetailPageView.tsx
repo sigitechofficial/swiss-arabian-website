@@ -6,7 +6,6 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
-import { scentFamilyName, useNavigation } from "@/features/navigation";
 import { MERCH_RAIL_SLUGS } from "@/features/merchandising";
 import { ProductCompanions } from "@/features/promotions/components/ProductCompanions";
 import { RecentlyViewed } from "@/features/promotions/components/RecentlyViewed";
@@ -25,13 +24,17 @@ import { PdpGallery } from "./pdp/PdpGallery";
 import { PdpPrVideo } from "./pdp/PdpPrVideo";
 import { PdpRelatedRail } from "./pdp/PdpRelatedRail";
 import { PdpSetContents } from "./pdp/PdpSetContents";
+import { collectionHeadingName } from "../utils/collectionHeadingName";
 import { setForVariant } from "../utils/pdpBundles";
+import { policyLinkList } from "@/features/site-pages/policyLinks";
+import { useMarketShippingFacts } from "../hooks/useMarketShippingFacts";
+import type { MarketShippingFacts } from "../types/pdpShipping";
+import { shippingRows } from "../utils/pdpShipping";
 
 const EMPTY_CONTENT: ProductDetailContent = {
   story: "",
   notes: [],
   wear: "",
-  shipping: "",
   authenticity: "",
 };
 
@@ -40,6 +43,7 @@ export function ProductDetailPageView({
   serverZoneCode = null,
   slug: routeSlug,
   share = null,
+  shippingFacts: serverShippingFacts = null,
 }: {
   product: ProductDetail | null;
   /** Market the server rendered `product` for (the storefront's default market). */
@@ -47,6 +51,8 @@ export function ProductDetailPageView({
   slug: string;
   /** Canonical product address (absolute) and share image, from the server. */
   share?: { url: string; image?: string | null } | null;
+  /** Cash on delivery and policy pages of `serverZoneCode`, from the server. */
+  shippingFacts?: MarketShippingFacts | null;
 }) {
   const copy = useShopCopy();
   const locale = useShopLocale();
@@ -66,7 +72,6 @@ export function ProductDetailPageView({
     thresholdLine,
     returnLine,
     shippingPromise,
-    liveShippingCopy,
     cartLine,
     galleryImages,
     prVideo,
@@ -81,8 +86,9 @@ export function ProductDetailPageView({
 
   const content = useMemo<ProductDetailContent>(() => {
     const story = apiProduct?.description?.trim() || "";
-    return { ...EMPTY_CONTENT, story, shipping: liveShippingCopy ?? "" };
-  }, [apiProduct, liveShippingCopy]);
+    return { ...EMPTY_CONTENT, story };
+  }, [apiProduct]);
+  const shippingFacts = useMarketShippingFacts(serverShippingFacts, serverZoneCode);
 
   const [reveal, setReveal] = useState(false);
 
@@ -93,12 +99,6 @@ export function ProductDetailPageView({
     const id = requestAnimationFrame(() => setReveal(true));
     return () => cancelAnimationFrame(id);
   }, [slug]);
-
-  // The family's own name when the menu lists the product's collection as a scent family.
-  const { headerNav } = useNavigation(zoneCode || undefined);
-  const familyName = scentFamilyName(headerNav, apiProduct?.rangeCollection?.slug);
-
-  const moreFromHeading = titleWords(moreFromCollection?.name.replace(/\.$/, "") ?? "");
 
   // Related cards preload their own hover art (card-sized, when idle, and
   // only on hover-capable screens) via `useLoadedImages`.
@@ -195,8 +195,7 @@ export function ProductDetailPageView({
               orderCutoff={shippingPromise?.orderCutoff ?? null}
               zoneCode={zoneCode}
               cartLine={cartLine}
-              collectionSlug={apiProduct?.rangeCollection?.slug ?? null}
-              familyName={familyName}
+              collection={apiProduct?.rangeCollection ?? null}
               familyCode={apiProduct?.fragranceFamilyCodes?.[0] ?? null}
               share={share}
             />
@@ -216,7 +215,8 @@ export function ProductDetailPageView({
         notesRows={notesRows}
         notesBlurb={notesBlurb(metafields)}
         showNotes={livePyramid.length > 0}
-        shippingCopy={liveShippingCopy ?? ""}
+        shippingRows={shippingRows(shippingPromise, shippingFacts, copy)}
+        policyLinks={policyLinkList(shippingFacts.policies, ["SHIPPING", "REFUND", "EXCHANGE"])}
         resetKey={slug}
         moreDetails={moreDetails}
       />
@@ -258,7 +258,7 @@ export function ProductDetailPageView({
         <PdpRelatedRail
           id="related-heading"
           surface="pdp_more_from_collection"
-          heading={copy("pdp.related.moreFrom", { collection: moreFromHeading })}
+          heading={copy("pdp.related.moreFrom", { collection: collectionHeadingName(moreFromCollection.name) })}
           seeAllHref={`/collections/${moreFromCollection.slug}`}
           products={related}
         />

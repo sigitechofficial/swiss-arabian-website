@@ -1,8 +1,8 @@
-import { formatMoney } from "@/lib/format/money";
+import { formatMoney, parseMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
 import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
-import type { StorefrontShippingPromise } from "../types/pdpShipping";
+import type { MarketShippingFacts, StorefrontShippingPromise } from "../types/pdpShipping";
 import { parseOrderCutoff } from "./orderCutoff";
 import { deliveryDaysText } from "@/lib/format/deliveryDays";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
@@ -79,15 +79,51 @@ export function returnPromiseLine(promise: ReturnPromise | null, t: Translator =
   return t(promise.free ? "pdp.returns.free" : "pdp.returns.window", { days: promise.days });
 }
 
-export function shippingTabCopy(
+/** An amount above zero, whole amounts without decimals ("250"); null for none, zero or unreadable. */
+function positiveMoney(raw: string | null | undefined, currency: string): string | null {
+  const amount = parseMoney(raw);
+  return amount != null && amount > 0 ? formatMoney(amount, currency, { trimWholeAmounts: true }) : null;
+}
+
+export type ShippingRow = { key: "fee" | "cod" | "codFee"; label: string; value: string };
+
+/**
+ * The Shipping tab's facts (owner, 2026-12-27): the delivery fee and cash on delivery. The days, the
+ * free delivery amount and the returns are the lines under the Add button and are not said again.
+ * The fee comes from the same `shippingPromise` as those lines, so the two never disagree. What the
+ * market has not set is left out.
+ */
+export function shippingRows(
   promise: StorefrontShippingPromise | null,
+  market: Pick<MarketShippingFacts, "cashOnDelivery" | "currencyCode">,
   t: Translator = pageTranslator(),
-  locale: string = DEFAULT_LOCALE,
-  returns: ReturnPromise | null = null,
-): string | null {
-  if (!promise) return null;
-  const days = shippingDaysLine(promise, t, locale);
-  const free = shippingThresholdLine(promise, t);
-  const parts = [days, free, returnPromiseLine(returns, t)].filter(Boolean);
-  return parts.length ? parts.join(" ") : null;
+): ShippingRow[] {
+  const rows: ShippingRow[] = [];
+
+  const fee = promise ? parseMoney(promise.baseDeliveryFee) : null;
+  if (promise && fee != null && fee >= 0) {
+    const amount = positiveMoney(promise.freeDeliveryThreshold, promise.currencyCode);
+    const money = positiveMoney(promise.baseDeliveryFee, promise.currencyCode);
+    const value = !money ? t("orders.free") : amount ? t("pdp.shipping.feeBelow", { fee: money, amount }) : money;
+    rows.push({ key: "fee", label: t("returnEstimate.delivery"), value });
+  }
+
+  const cod = market.cashOnDelivery;
+  if (cod?.available) {
+    const currency = market.currencyCode ?? promise?.currencyCode ?? "";
+    const min = positiveMoney(cod.minOrderAmount, currency);
+    const max = positiveMoney(cod.maxOrderAmount, currency);
+    const value =
+      min && max
+        ? t("pdp.shipping.codBetween", { min, max })
+        : min
+          ? t("pdp.shipping.codFrom", { min })
+          : max
+            ? t("pdp.shipping.codUpTo", { max })
+            : t("pdp.shipping.codAvailable");
+    rows.push({ key: "cod", label: t("payments.cod"), value });
+    const codFee = positiveMoney(cod.fee, currency);
+    if (codFee) rows.push({ key: "codFee", label: t("pdp.shipping.codFee"), value: codFee });
+  }
+  return rows;
 }

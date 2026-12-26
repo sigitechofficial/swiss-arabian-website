@@ -18,6 +18,17 @@ export function slideY(translate: string | undefined, height: number): number {
   return sum;
 }
 
+/** The site header on the page now. */
+export function siteHeader(): HTMLElement | null {
+  return document.querySelector<HTMLElement>("[data-navbar]") ?? document.querySelector("header");
+}
+
+/** The header's bottom edge, counted from where it is pinned: its height and its slide. */
+export function headerBottom(header: HTMLElement): number {
+  const { height } = header.getBoundingClientRect();
+  return Math.max(0, Math.round(height + slideY(getComputedStyle(header).translate, height)));
+}
+
 /**
  * Keeps `--listing-sticky-top` on the element equal to the site header's bottom edge, so a
  * `sticky` bar sits right under the header (UAE C87). The header is fixed and changes height as
@@ -44,8 +55,7 @@ export function useStickyUnderHeader<T extends HTMLElement>() {
     const update = () => {
       watchHeader();
       if (!header) return false;
-      const { height } = header.getBoundingClientRect();
-      const bottom = Math.max(0, Math.round(height + slideY(getComputedStyle(header).translate, height)));
+      const bottom = headerBottom(header);
       if (bottom === last) return false;
       last = bottom;
       element.style.setProperty("--listing-sticky-top", `${bottom}px`);
@@ -75,7 +85,7 @@ export function useStickyUnderHeader<T extends HTMLElement>() {
     const watchHeader = () => {
       if (header?.isConnected) return;
       leaveHeader();
-      header = document.querySelector<HTMLElement>("[data-navbar]") ?? document.querySelector("header");
+      header = siteHeader();
       if (!header) return;
       slideEvents.forEach((name) => header?.addEventListener(name, schedule));
       resize?.observe(header);

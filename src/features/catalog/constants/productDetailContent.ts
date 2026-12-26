@@ -1,4 +1,4 @@
-/** Detail-page content shapes (Story / Notes / Details / Shipping) and the
+/** Detail-page content shapes (Story / Notes / How to wear / Authenticity) and the
  *  colour dot for a note word. Content itself comes from the API. */
 
 export type NoteRow = {
@@ -17,7 +17,6 @@ export type ProductDetailContent = {
   story: string;
   notes: NoteRow[];
   wear: string;
-  shipping: string;
   authenticity: string;
 };
 

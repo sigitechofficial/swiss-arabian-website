@@ -195,77 +195,104 @@ export const compositionEyebrow =
 export const compositionTitle =
   `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.05] tracking-[-0.02em] max-[767px]:mb-3`;
 
-export const compositionIntro =
-  "mt-4 max-w-measure-58 text-title-sm leading-[1.75] text-[var(--ink-2,#5b5148)]";
+/** The composition's tabs, from tablets up. */
+export const compTabs =
+  "mt-2 mb-3 flex flex-wrap gap-x-[0.4rem] gap-y-[0.35rem] border-b border-[var(--line)] max-[767px]:hidden";
+
+export const compTab =
+  "mb-[-1px] cursor-pointer appearance-none rounded-t-[6px] border-0 border-b-[3px] border-transparent bg-transparent px-[0.95rem] pt-[0.7rem] pb-[0.75rem] text-label! font-semibold! text-[var(--ink-2)]! transition-[color,border-color,background-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:text-copper!";
+
+export const compTabActive =
+  "border-b-copper bg-[rgb(140_68_53/0.1)] font-bold! text-copper!";
 
 /**
- * The composition's parts (owner, 2026-12-26: no tabs that switch by themselves, no empty half).
- * Laptops: two columns with everything in view. Below them: one accordion, whose groups are not
- * boxes of their own (`contents`), so its items follow each other in one list.
+ * One table look for Notes, Details, More details and Shipping (owner, 2026-12-27): every value
+ * starts at the same place, whatever the tab. `--comp-label-chars` is the longest label's length in
+ * the page's language, so no label wraps on laptops; phones keep more room for the values.
  */
-export const compGroups =
-  "min-[1024px]:mt-6 min-[1024px]:grid min-[1024px]:grid-rows-[auto_1fr] min-[1024px]:gap-x-[clamp(2.5rem,5vw,5rem)] max-[1023px]:flex max-[1023px]:flex-col max-[1023px]:border-t max-[1023px]:border-[var(--line)] min-[768px]:max-[1023px]:mt-4";
+export const compLabelColumn =
+  "[--comp-label:8rem] min-[768px]:[--comp-label:max(12rem,calc(var(--comp-label-chars,0)*0.72rem))]";
 
-/** The columns of the picture and the buy box above (`pdpSplit`). */
-export const compColumns = "min-[1024px]:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]";
-
-/** A long story with little beside it (a gift set has no notes): more width, so fewer lines. */
-export const compColumnsStory = "min-[1024px]:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]";
-
-export const compGroup = "min-w-0 max-[1023px]:contents";
-
-/** The group that has a column to itself, next to the other two. */
-export const compGroupTall = `${compGroup} min-[1024px]:row-span-2`;
+/**
+ * Tabs: every panel lies in the same grid cell, so the section is as tall as the tallest one and
+ * nothing below moves when they switch (owner, 2026-12-27). Phones: one accordion under a line.
+ */
+export const compPanels =
+  `${compLabelColumn} min-[768px]:grid max-[767px]:border-t max-[767px]:border-[var(--line)]`;
 
 export const compItem =
-  "min-[1024px]:pb-8 max-[1023px]:border-b max-[1023px]:border-[var(--line)]";
+  "min-w-0 min-[768px]:[grid-area:1/1] max-[767px]:border-b max-[767px]:border-[var(--line)]";
 
-export const compHeading = "m-0";
-
-/** The heading on laptops, where there is nothing to open. */
-export const compHeadingText =
-  "block border-b border-[var(--line)] pb-2 text-body-lg font-semibold text-[var(--ink)] capitalize max-[1023px]:hidden";
+export const compHeading = "m-0 min-[768px]:hidden";
 
 export const compAccBtn =
-  "group flex min-h-12 w-full cursor-pointer appearance-none items-center justify-between gap-3 border-0 bg-transparent px-0 py-[0.85rem] text-start text-label! font-medium! text-[var(--ink,#241f1b)]! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#241f1b)] min-[1024px]:hidden";
+  "group flex min-h-11 w-full cursor-pointer appearance-none items-center justify-between gap-3 border-0 bg-transparent px-0 py-2 text-start text-label! font-medium! text-[var(--ink,#241f1b)]! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink,#241f1b)]";
 
 export const compMark =
   "w-[1em] flex-none text-body-lg leading-none font-normal text-[var(--ink,#241f1b)] before:content-['+'] group-aria-expanded:before:content-['-']";
 
-export const compPanel =
-  "max-[1023px]:pb-4 min-[1024px]:[&>p]:pt-3 [&>p]:m-0 [&>p]:text-base [&>p]:leading-[1.75] [&>p]:text-[var(--ink-2,#5b5148)]";
+/** Wide enough to use the page, narrow enough to read (about 80 characters). */
+export const compPanel = "min-[768px]:max-w-[52rem] max-[767px]:pb-3";
 
-export const compPanelClosed = "max-[1023px]:hidden";
+/** Phones: a closed accordion item. */
+export const compPanelClosed = "max-[767px]:hidden";
 
-/** Details with the product code as its last line; on the accordion the code stays under the whole list. */
-export const compDetails = "max-[1023px]:contents min-[1024px]:pb-8 min-[1024px]:[&>div]:pb-0";
+/** Tabs: a panel that is not chosen keeps its height, out of sight and out of the keyboard's reach. */
+export const compPanelInactive = "min-[768px]:invisible";
 
-export const compCode =
-  "text-caption text-[var(--ink-2)] max-[1023px]:order-last max-[1023px]:mt-5 min-[1024px]:border-t min-[1024px]:border-[var(--line)] min-[1024px]:pt-[0.875rem]";
-
-/** The design's notes: level and names per layer; on phones the level sits above the names. */
-export const notes = "m-0 list-none p-0";
-
-export const notesRow =
-  "grid grid-cols-[5rem_minmax(0,1fr)] items-baseline gap-x-6 gap-y-1 border-t border-[var(--line,#d9ccb4)] py-4 first:border-t-0 min-[768px]:max-[1023px]:first:pt-0 max-[767px]:grid-cols-1 [&_p]:m-0";
-
-export const notesLevel =
-  "text-caption font-semibold tracking-[0.16em] text-copper uppercase";
-
-export const notesNames =
-  "font-[family-name:var(--font-display)] text-body-lg tracking-[-0.01em] text-[var(--ink,#241f1b)]";
-
-export const specs =
-  "m-0 p-0 [&_dt]:m-0 [&_dt]:text-caption [&_dt]:font-semibold [&_dt]:tracking-[0.14em] [&_dt]:text-copper [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink,#241f1b)]";
-
-export const specsRow =
-  "flex items-baseline justify-between gap-4 border-t border-[var(--line,#d9ccb4)] py-[0.875rem] first:border-t-0";
+export const compText = "m-0 text-base leading-[1.6] text-[var(--ink-2)]";
 
 /**
- * "More details" (UAE-G1145): the Details tab's rows (`specs`), for fields the admin adds. A value
+ * "Read more" on the last visible line, never on one of its own (owner, 2026-12-27). Five lines of
+ * `compText` are 8rem. The empty box at the end of the text (`compMoreSpace`) is as wide as the
+ * button and only its last line counts, so the text and its "…" stop before the button.
+ */
+export const compMoreTextCut = "m-0 line-clamp-5";
+
+export const compMoreTextInner = "block";
+
+export const compMoreTextOpen = "m-0 inline";
+
+export const compMoreSpace =
+  "invisible float-end h-32 ps-3 text-label font-semibold whitespace-nowrap [shape-outside:inset(6.5rem_0_0)] before:content-[attr(data-label)]";
+
+export const compMoreButton =
+  `${tapAreaOverlay} cursor-pointer appearance-none border-0 bg-transparent p-0 text-label! leading-[1.6rem]! font-semibold! whitespace-nowrap text-copper! underline underline-offset-[3px] hover:text-copper-deep! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`;
+
+export const compMoreButtonEnd = "absolute! end-0";
+
+/** A list: the last visible row leaves room for the button at its end. */
+export const compMoreRows = "[&_dl>div:last-child]:pe-28";
+
+export const compMoreRowsCut = "max-h-32 overflow-hidden";
+
+export const compMoreRowsShort = "[&_dl>div:nth-child(3)]:pe-28 [&_dl>div:nth-child(n+4)]:hidden";
+
+export const compMoreRowsFade = "[mask-image:linear-gradient(to_bottom,black_60%,transparent_85%)]";
+
+export const compCode = "mt-3 text-caption text-[var(--ink-2)]";
+
+export const compRows = "m-0 list-none p-0";
+
+export const compRow =
+  "grid grid-cols-[var(--comp-label)_minmax(0,1fr)] items-baseline gap-x-3 border-t border-[var(--line)] py-2 first:border-t-0 first:pt-0";
+
+export const compLabel = "m-0 text-caption font-semibold tracking-[0.14em] text-copper uppercase";
+
+export const compValue = "m-0 min-w-0 text-body text-[var(--ink)]";
+
+/** Several links in one value. */
+export const compValueLinks = `${compValue} flex flex-wrap gap-x-4 gap-y-1`;
+
+/** A value of a field added in the admin: any length, or a row of pictures. */
+export const compValueAny = `${compValue} whitespace-pre-line [overflow-wrap:anywhere] [&_ul]:justify-start!`;
+
+/**
+ * "More details" (UAE-G1145) on a collection page, for fields the admin adds. A value
  * may be long (an address, a paragraph): it wraps under its own name instead of pushing it away.
  */
-export const moreDetailsList = specs;
+export const moreDetailsList =
+  "m-0 p-0 [&_dt]:m-0 [&_dt]:text-caption [&_dt]:font-semibold [&_dt]:tracking-[0.14em] [&_dt]:text-copper [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink)]";
 
 export const moreDetailsRow =
   "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--line)] py-[0.875rem] first:border-t-0";
@@ -277,6 +304,8 @@ export const moreDetailsValue =
 
 export const moreDetailsLink =
   "text-copper underline underline-offset-[3px] hover:text-copper-deep focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+
+export const compLink = `${tapAreaOverlay} ${moreDetailsLink}`;
 
 export const moreDetailsImages = "m-0 flex list-none flex-wrap justify-end gap-3 p-0 max-[767px]:justify-start";
 

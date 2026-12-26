@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -12,10 +12,12 @@ import {
   fetchScentGroup,
 } from "../api/catalog.service";
 import type { CatalogProduct } from "../constants/catalogProducts";
+import { collectionHeadingName } from "../utils/collectionHeadingName";
 import { orderScentFamily } from "../utils/scentFamilyOrder";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { tileGround, photoCorner } from "@/styles/productCard";
+import { headerBottom, siteHeader } from "./catalog/useStickyUnderHeader";
 import { ShopperPrice } from "./ShopperPrice";
 
 /** One request, best sellers first; a collection with more ends with "See all". */
@@ -33,7 +35,18 @@ const ROWS = 2;
 const phoneRow =
   "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:flex max-[767px]:w-auto max-[767px]:snap-x max-[767px]:snap-proximity max-[767px]:scroll-px-[var(--chrome-edge,1rem)] max-[767px]:overflow-x-auto max-[767px]:px-[var(--chrome-edge,1rem)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
-type Preview = { id: string; left: number };
+type Preview = { id: string; left: number; below: boolean };
+
+/**
+ * Whether the preview opens below the tiles: above while its whole height fits between the header
+ * and the tiles, else below, else where there is more room. An open one keeps its side while it
+ * fits, so it does not jump from tile to tile.
+ */
+export function opensBelow(room: { above: number; below: number }, height: number, below = false): boolean {
+  if (below ? room.below >= height : room.above >= height) return below;
+  if (below ? room.above >= height : room.below >= height) return !below;
+  return room.below > room.above;
+}
 
 /**
  * Other scents of the product's own collection (Shaghaf, Harmony…), or of its scent type when it
@@ -48,28 +61,57 @@ type Preview = { id: string; left: number };
  */
 export function PdpScentFamily({
   current,
-  collectionSlug = null,
-  familyName = null,
+  collection = null,
   familyCode,
   zoneCode,
 }: {
   current: CatalogProduct;
   /**
    * The product's own collection (`rangeCollection`), never the one the shopper came from: "Best
-   * sellers" or a sale is not a family of scents.
+   * sellers" or a sale is not a family of scents. Its name is the heading ("More from Shaghaf").
    */
-  collectionSlug?: string | null;
-  /** The family's name ("Shaghaf") when that collection is a scent family; else the general heading. */
-  familyName?: string | null;
+  collection?: { slug: string; name: string } | null;
   /** A code the backend's fragranceFamily filter knows (the product's own, from the API). */
   familyCode: string | null;
   zoneCode: string;
 }) {
   const t = useShopCopy();
+  const collectionSlug = collection?.slug ?? null;
   const previewId = useId();
   const box = useRef<HTMLDivElement>(null);
   const [missingPhotos, setMissingPhotos] = useState<ReadonlySet<string>>(new Set());
   const [preview, setPreview] = useState<Preview | null>(null);
+  const card = useRef<HTMLDivElement>(null);
+  const openId = preview?.id;
+  // Placed before it is painted, and again while the page scrolls: never behind the header. Gone
+  // with its tiles once they are out of sight.
+  useLayoutEffect(() => {
+    if (!openId) return undefined;
+    const place = () => {
+      const tiles = box.current?.getBoundingClientRect();
+      const height = card.current?.offsetHeight;
+      if (!tiles || !height) return;
+      const header = siteHeader();
+      const top = header ? headerBottom(header) : 0;
+      const gone = tiles.bottom <= top || tiles.top >= window.innerHeight;
+      setPreview((now) => {
+        if (!now || gone) return null;
+        const below = opensBelow({ above: tiles.top - top, below: window.innerHeight - tiles.bottom }, height, now.below);
+        return below === now.below ? now : { ...now, below };
+      });
+    };
+    place();
+    window.addEventListener("scroll", place, { passive: true });
+    window.addEventListener("resize", place);
+    // The header slides on for a moment after the scroll has stopped.
+    const slid = siteHeader();
+    slid?.addEventListener("transitionend", place);
+    return () => {
+      slid?.removeEventListener("transitionend", place);
+      window.removeEventListener("scroll", place);
+      window.removeEventListener("resize", place);
+    };
+  }, [openId]);
   // How many tiles fit in a row, as the browser laid them out (0: not known, so all are shown).
   const [columns, setColumns] = useState(0);
   const [expanded, setExpanded] = useState(false);
@@ -177,7 +219,7 @@ export function PdpScentFamily({
   const open = preview ? shown.find((product) => product.id === preview.id) : undefined;
 
   /**
-   * Above all the tiles, so it hides none of them; centred on this one, kept inside the row's own
+   * Above all the tiles (or below them, `opensBelow`), so it hides none of them; centred on this one, kept inside the row's own
    * width. Measured, so it is right in either direction.
    */
   const show = (tile: HTMLElement, id: string) => {
@@ -185,14 +227,15 @@ export function PdpScentFamily({
     if (!row) return;
     const at = tile.getBoundingClientRect();
     const middle = at.left - row.left + at.width / 2 - PREVIEW_WIDTH / 2;
-    setPreview({ id, left: Math.max(0, Math.min(middle, row.width - PREVIEW_WIDTH)) });
+    const left = Math.max(0, Math.min(middle, row.width - PREVIEW_WIDTH));
+    setPreview((now) => ({ id, left, below: now?.below ?? false }));
   };
 
   return (
     <section className="m-0 min-w-0" aria-labelledby="pdp-scents-heading">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="m-0 text-body font-semibold" id="pdp-scents-heading">
-          {familyName ? t("pdp.related.moreFrom", { collection: titleWords(familyName) }) : t("pdp.sameFamily")}
+          {collection ? t("pdp.related.moreFrom", { collection: collectionHeadingName(collection.name) }) : t("pdp.sameFamily")}
         </h2>
         {seeAllHref ? (
           <LocaleLink className="shrink-0 text-body-sm text-copper underline-offset-4 hover:underline" href={seeAllHref}>
@@ -274,7 +317,11 @@ export function PdpScentFamily({
         </ul>
         {open && preview ? (
           // The gap to the tiles is padding, so the mouse can cross it to "View".
-          <div className="absolute bottom-full z-20 pb-2" style={{ left: preview.left, width: PREVIEW_WIDTH }}>
+          <div
+            ref={card}
+            className={`absolute z-20 ${preview.below ? "top-full pt-2" : "bottom-full pb-2"}`}
+            style={{ left: preview.left, width: PREVIEW_WIDTH }}
+          >
             {/* The tile itself is the link for the keyboard and screen readers. */}
             <LocaleLink
               className={`grid gap-1.5 ${photoCorner} border border-[var(--line)] bg-white p-3 text-body-sm text-[var(--ink)] no-underline shadow-lg`}

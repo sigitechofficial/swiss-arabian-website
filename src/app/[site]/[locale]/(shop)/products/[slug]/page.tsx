@@ -15,6 +15,7 @@ import {
 } from "@/lib/seo/catalogPage";
 import { loadBrandIdentityFor } from "@/lib/seo/brandIdentity";
 import { loadMarketReturnTerms } from "@/lib/seo/marketReturnTerms";
+import { loadMarketShippingFacts } from "@/lib/seo/marketShippingFacts";
 import { applySeoOverrides } from "@/lib/seo/pageSeo";
 import { effectiveProductSeo, parseSchemaOverride } from "@/lib/seo/productSeo";
 import { absoluteUrl, requestOrigin, requestSiteBase } from "@/lib/seo/requestOrigin";
@@ -135,9 +136,10 @@ export default async function ProductDetailPage({
   const name = product?.title || slug;
   const seo = effectiveProductSeo(product?.seo, market.zoneId);
   const schemaOverride = parseSchemaOverride(seo?.schemaOverride);
-  const [brand, returnPolicy] = await Promise.all([
+  const [brand, returnPolicy, shippingFacts] = await Promise.all([
     loadBrandIdentityFor(locale, market.zoneCode ?? ""),
     loadMarketReturnTerms(market.zoneCode),
+    loadMarketShippingFacts(zoneCode),
   ]);
   // Share buttons point at the same canonical address as the page head.
   const origin = await requestOrigin();
@@ -230,6 +232,7 @@ export default async function ProductDetailPage({
         serverZoneCode={zoneCode}
         slug={slug}
         share={share}
+        shippingFacts={shippingFacts}
       />
     </>
   );

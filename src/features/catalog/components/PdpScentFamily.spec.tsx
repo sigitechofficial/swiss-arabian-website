@@ -17,7 +17,7 @@ vi.mock("../api/catalog.service", () => ({
 vi.mock("./ShopperPrice", () => ({ ShopperPrice: () => <span>AED 100</span> }));
 
 import type { CatalogProduct } from "../constants/catalogProducts";
-import { PdpScentFamily } from "./PdpScentFamily";
+import { opensBelow, PdpScentFamily } from "./PdpScentFamily";
 
 const current = {
   id: "p1",
@@ -42,14 +42,15 @@ beforeEach(() => {
 
 /** UAE-G183: only products of the same family. UAE-G859: other products only, each with its photo. */
 describe("PdpScentFamily", () => {
-  it("names the family in its heading when the menu has a name for it, else speaks generally", async () => {
+  it("is named after the product's own collection; without one it speaks generally", async () => {
     fetchCollectionProducts.mockResolvedValue({ products: scents(1), pagination: { total: 1 } });
-    const row = (familyName: string | null) =>
-      wrap(<PdpScentFamily current={current} collectionSlug="shaghaf" familyName={familyName} familyCode={null} zoneCode="UAE" />);
-    const { unmount } = render(row("SHAGHAF"));
+    fetchProducts.mockResolvedValue({ products: scents(1), pagination: { total: 1 } });
+    const { unmount } = render(
+      wrap(<PdpScentFamily current={current} collection={{ slug: "shaghaf", name: "SHAGHAF." }} familyCode="woody" zoneCode="UAE" />),
+    );
     expect(await screen.findByRole("heading", { name: "More from Shaghaf" })).toBeInTheDocument();
     unmount();
-    render(row(null));
+    render(wrap(<PdpScentFamily current={current} familyCode="woody" zoneCode="UAE" />));
     expect(await screen.findByRole("heading", { name: "More scents from this family" })).toBeInTheDocument();
   });
 
@@ -186,7 +187,7 @@ describe("PdpScentFamily", () => {
 
   it("lists every scent of the product's collection, not its scent type", async () => {
     fetchCollectionProducts.mockResolvedValue({ products: scents(23), pagination: { total: 23 } });
-    render(wrap(<PdpScentFamily current={current} collectionSlug="shaghaf" familyCode="woody" zoneCode="UAE" />));
+    render(wrap(<PdpScentFamily current={current} collection={{ slug: "shaghaf", name: "shaghaf" }} familyCode="woody" zoneCode="UAE" />));
     await screen.findByRole("list");
     expect(screen.getAllByRole("listitem")).toHaveLength(23);
     expect(fetchCollectionProducts.mock.calls[0][0]).toBe("shaghaf");
@@ -196,7 +197,7 @@ describe("PdpScentFamily", () => {
 
   it("ends with See all when the collection has more than one request brings", async () => {
     fetchCollectionProducts.mockResolvedValue({ products: scents(48), pagination: { total: 60 } });
-    render(wrap(<PdpScentFamily current={current} collectionSlug="big" familyCode={null} zoneCode="UAE" />));
+    render(wrap(<PdpScentFamily current={current} collection={{ slug: "big", name: "big" }} familyCode={null} zoneCode="UAE" />));
     expect((await screen.findByRole("link", { name: "See all" })).getAttribute("href")).toContain("/collections/big");
   });
 
@@ -207,6 +208,41 @@ describe("PdpScentFamily", () => {
       "/products?fragranceFamily=woody",
     );
     expect(screen.getAllByRole("listitem")).toHaveLength(12);
+  });
+
+  it("opens above the tiles while its whole height fits under the header, else below, else on the larger side", () => {
+    expect(opensBelow({ above: 300, below: 500 }, 280)).toBe(false);
+    expect(opensBelow({ above: 200, below: 500 }, 280)).toBe(true);
+    expect(opensBelow({ above: 200, below: 150 }, 280)).toBe(false);
+    expect(opensBelow({ above: 100, below: 150 }, 280)).toBe(true);
+    // An open one stays where it is while it fits.
+    expect(opensBelow({ above: 300, below: 500 }, 280, true)).toBe(true);
+    expect(opensBelow({ above: 300, below: 200 }, 280, true)).toBe(false);
+  });
+
+  it("is placed by the real header and tiles, again on scroll, and goes away with its tiles", async () => {
+    let tilesTop = 400;
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(280);
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return this.tagName === "HEADER" ? new DOMRect(0, 0, 1000, 100) : new DOMRect(0, tilesTop, 500, 150);
+    });
+    fetchProducts.mockResolvedValue({ products: scents(3) });
+    render(
+      <>
+        <header />
+        {wrap(<PdpScentFamily current={current} familyCode="woody" zoneCode="UAE" />)}
+      </>,
+    );
+    fireEvent.pointerEnter(await screen.findByRole("link", { name: "Scent 1" }), { pointerType: "mouse" });
+    const place = () => screen.getByTestId("scent-preview").parentElement!;
+    expect(place()).toHaveClass("bottom-full");
+    tilesTop = 300;
+    fireEvent.scroll(window);
+    expect(place()).toHaveClass("top-full");
+    tilesTop = -100;
+    fireEvent.scroll(window);
+    expect(screen.queryByTestId("scent-preview")).toBeNull();
+    vi.restoreAllMocks();
   });
 
   it("a mouse on a tile opens its preview; leaving the row or Escape closes it; touch never opens it", async () => {
@@ -269,7 +305,7 @@ describe("PdpScentFamily", () => {
     });
     try {
       fetchCollectionProducts.mockResolvedValue({ products: scents(23), pagination: { total: 23 } });
-      const first = render(wrap(<PdpScentFamily current={current} collectionSlug="shaghaf" familyCode={null} zoneCode="UAE" />));
+      const first = render(wrap(<PdpScentFamily current={current} collection={{ slug: "shaghaf", name: "shaghaf" }} familyCode={null} zoneCode="UAE" />));
       const more = await screen.findByRole("button", { name: "Show more" });
       expect(screen.getAllByRole("link")).toHaveLength(13);
       fireEvent.click(more);
@@ -280,7 +316,7 @@ describe("PdpScentFamily", () => {
       first.unmount();
 
       fetchCollectionProducts.mockResolvedValue({ products: scents(14), pagination: { total: 14 } });
-      render(wrap(<PdpScentFamily current={current} collectionSlug="harmony" familyCode={null} zoneCode="UAE" />));
+      render(wrap(<PdpScentFamily current={current} collection={{ slug: "harmony", name: "harmony" }} familyCode={null} zoneCode="UAE" />));
       await screen.findByRole("list");
       expect(screen.getAllByRole("link")).toHaveLength(14);
       expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();

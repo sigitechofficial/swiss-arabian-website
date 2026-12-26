@@ -1,3 +1,12 @@
+import type { StorefrontMarketDelivery } from "@/features/markets/types/market";
+import type { MarketPolicies } from "@/features/site-pages/api/sitePages.service";
+
+/** What the Shipping tab says beyond the product's own `shippingPromise`. */
+export type MarketShippingFacts = Pick<StorefrontMarketDelivery, "cashOnDelivery" | "currencyCode"> & {
+  /** The market's published policy pages. */
+  policies: MarketPolicies;
+};
+
 /** `data.shippingPromise` on PDP only — listing cards do not include this. */
 export type StorefrontShippingPromise = {
   zoneDeliveryMethodId: string;

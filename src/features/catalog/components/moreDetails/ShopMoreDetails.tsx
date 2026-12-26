@@ -18,7 +18,7 @@ import type { StorefrontMetafield } from "../../types/storefrontMetafields";
 import { ProductMoreDetails, type MoreDetailsClasses } from "./ProductMoreDetails";
 import { useShopMoreDetailsWords } from "./useShopMoreDetailsWords";
 
-/** Swiss Arabian's look for "More details": the product page's Details rows (`specs`). */
+/** Swiss Arabian's look for "More details" on a collection page; the product page sets its own rows. */
 export const SHOP_MORE_DETAILS_CLASSES: MoreDetailsClasses = {
   list: moreDetailsList,
   row: moreDetailsRow,

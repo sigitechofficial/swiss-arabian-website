@@ -1,43 +1,48 @@
 "use client";
 
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import type { MessageKey } from "@/lib/i18n/messages";
+import { isRtl } from "@/lib/i18n/locales";
+import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { pageContainer } from "@/styles/siteChrome";
 import {
   compAccBtn,
   compCode,
-  compColumns,
-  compColumnsStory,
-  compDetails,
-  compGroup,
-  compGroupTall,
-  compGroups,
   compHeading,
-  compHeadingText,
   compItem,
+  compLabel,
+  compLink,
   compMark,
   compPanel,
   compPanelClosed,
+  compPanelInactive,
+  compPanels,
+  compRow,
+  compRows,
+  compTab,
+  compTabActive,
+  compTabs,
+  compValue,
+  compValueAny,
+  compValueLinks,
+  compText,
   composition,
-  compositionIntro,
   compositionTitle,
-  notes,
-  notesLevel,
-  notesNames,
-  notesRow,
-  specs,
-  specsRow,
 } from "@/styles/pdpChrome";
 import type { CatalogProduct } from "../../constants/catalogProducts";
 import type { ProductDetailContent } from "../../constants/productDetailContent";
 import type { PdpNoteRow, StorefrontPdpMetafields } from "../../types/pdpMetafields";
 import type { StorefrontMetafield } from "../../types/storefrontMetafields";
+import type { PolicyLink } from "@/features/site-pages/policyLinks";
+import type { ShippingRow } from "../../utils/pdpShipping";
 import { noteNames } from "../../utils/pdpMetafields";
 import { ProductMoreDetails } from "../moreDetails/ProductMoreDetails";
 import { SHOP_MORE_DETAILS_CLASSES } from "../moreDetails/ShopMoreDetails";
 import { useShopMoreDetailsWords } from "../moreDetails/useShopMoreDetailsWords";
+import { PdpReadMoreRows, PdpReadMoreText } from "./PdpReadMore";
 
 /**
  * The fragrance pyramid tiers, worded per language. No longevity bars (the owner, 2026-12-16): the
@@ -49,15 +54,20 @@ const NOTE_LEVEL = {
   Base: "pdp.notes.level.Base",
 } as const satisfies Record<PdpNoteRow["level"], MessageKey>;
 
-/**
- * Story lengths (characters) at which another arrangement leaves the least empty space on laptops:
- * a short story has room for the notes under it; a long one for shipping and the like; a very long
- * one fills its column by itself.
- */
-const LONG_STORY = 320;
-const VERY_LONG_STORY = 850;
+/** How long each tab stays before the next one shows by itself. */
+const TAB_TIME_MS = 3000;
+
+const MORE_DETAILS_CLASSES = {
+  ...SHOP_MORE_DETAILS_CLASSES,
+  list: compRows,
+  row: compRow,
+  term: compLabel,
+  value: compValueAny,
+};
 
 type ItemId = "story" | "notes" | "details" | "more" | "wear" | "ship" | "auth";
+
+type Item = { id: ItemId; label: string; content: ReactNode };
 
 type PdpCompositionProps = {
   product: CatalogProduct;
@@ -70,47 +80,17 @@ type PdpCompositionProps = {
   notesRows: PdpNoteRow[];
   notesBlurb?: string;
   showNotes: boolean;
-  shippingCopy: string;
+  /** The Shipping tab: the market's delivery facts and the policy pages it publishes. */
+  shippingRows?: readonly ShippingRow[];
+  policyLinks?: readonly PolicyLink[];
   resetKey: string;
-  /** Website-visible fields without a layout of their own (`moreDetailsFields`): the "More details" part. */
+  /** Website-visible fields without a layout of their own (`moreDetailsFields`): the "More details" tab. */
   moreDetails?: readonly StorefrontMetafield[];
 };
 
 /** The product's own SKU; none when the store has none (never made up, UAE-G219). */
 function productCode(product: CatalogProduct): string | null {
   return product.sku?.trim() || null;
-}
-
-/**
- * One part of the composition: a plain heading with its text on laptops, an accordion item below
- * (closed at first). The panel is in the page either way; only CSS keeps a closed one out of sight,
- * so the server's HTML is the page the shopper gets at every width (UAE-G864).
- */
-function CompItem({
-  label,
-  open,
-  onToggle,
-  children,
-}: {
-  label: string;
-  open: boolean;
-  onToggle: () => void;
-  children: ReactNode;
-}) {
-  const panelId = useId();
-  return (
-    <div className={compItem}>
-      <h3 className={compHeading}>
-        <button type="button" className={compAccBtn} aria-expanded={open} aria-controls={panelId} onClick={onToggle}>
-          {label} <span className={compMark} aria-hidden="true" />
-        </button>
-        <span className={compHeadingText}>{label}</span>
-      </h3>
-      <div id={panelId} className={open ? compPanel : `${compPanel} ${compPanelClosed}`}>
-        {children}
-      </div>
-    </div>
-  );
 }
 
 export function PdpComposition({
@@ -123,32 +103,46 @@ export function PdpComposition({
   notesRows,
   notesBlurb,
   showNotes,
-  shippingCopy,
+  shippingRows = [],
+  policyLinks = [],
   resetKey,
   moreDetails = [],
 }: PdpCompositionProps) {
   const t = useShopCopy();
   const moreDetailsWords = useShopMoreDetailsWords();
+  const rtl = isRtl(useShopLocale());
+  const idBase = useId();
   const code = productCode(product);
 
-  // Below laptops one part is open at a time; another product starts with all of them closed.
+  // Tabs from tablets up, an accordion on phones. The two keep their own state: a tab is always
+  // chosen, while the accordion starts closed. Only CSS tells them apart, so the server's HTML is
+  // the page the shopper gets at every width (UAE-G864).
+  const [chosenTab, setChosenTab] = useState<ItemId | null>(null);
   const [openItem, setOpenItem] = useState<ItemId | null>(null);
+  /** The part whose "Read more" is open; choosing another tab or item closes it. */
+  const [expanded, setExpanded] = useState<ItemId | null>(null);
+  /** The shopper chose something: the tabs never switch by themselves again. */
+  const [settled, setSettled] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+
+  // Another product: back to the start.
   const [lastResetKey, setLastResetKey] = useState(resetKey);
   if (lastResetKey !== resetKey) {
     setLastResetKey(resetKey);
+    setChosenTab(null);
     setOpenItem(null);
+    setExpanded(null);
+    setSettled(false);
   }
 
-  const item = (id: ItemId, label: string, children: ReactNode) => (
-    <CompItem
-      key={id}
-      label={label}
-      open={openItem === id}
-      onToggle={() => setOpenItem((current) => (current === id ? null : id))}
-    >
-      {children}
-    </CompItem>
-  );
+  const readMore = (id: ItemId) => ({
+    open: expanded === id,
+    onOpenChange: (open: boolean) => {
+      setSettled(true);
+      setExpanded(open ? id : null);
+    },
+  });
 
   // The product's own facts only: no house-wide "Origin" (UAE-G363), no invented collection (UAE-G216).
   const facts = [
@@ -158,87 +152,203 @@ export function PdpComposition({
     { label: t("pdp.composition.collection"), value: collectionName?.trim(), valueClass: "capitalize" },
   ].filter((fact) => fact.value);
 
-  // A part with nothing to say is not shown: no empty "How to wear" or "Authenticity", no story
-  // heading without a story (UAE-G216).
+  // A tab with nothing to say is not shown: no empty "How to wear" or "Authenticity", no story tab
+  // without a story (UAE-G216).
   const storyText = content.story.trim();
-  const story = storyText ? item("story", t("pdp.composition.tab.story"), <p className={compositionIntro}>{storyText}</p>) : null;
+  const items: Item[] = [];
+  const add = (id: ItemId, label: string, content: ReactNode) => items.push({ id, label, content });
 
-  const notesItem = showNotes
-    ? item(
-        "notes",
-        notesHeading,
-        <>
-          <ul className={notes} role="list">
-            {notesRows.map((row) => (
-              <li className={notesRow} key={row.level}>
-                <p className={notesLevel}>{t(NOTE_LEVEL[row.level])}</p>
-                <p className={notesNames}>{noteNames(row.names).join(" · ")}</p>
-              </li>
-            ))}
-          </ul>
-          {notesBlurb ? <p className={compositionIntro}>{notesBlurb}</p> : null}
-        </>,
-      )
-    : null;
+  if (storyText) add("story", t("pdp.composition.tab.story"), <PdpReadMoreText text={storyText} {...readMore("story")} />);
+  if (showNotes) {
+    add(
+      "notes",
+      notesHeading,
+      <>
+        <ul className={compRows} role="list">
+          {notesRows.map((row) => (
+            <li className={compRow} key={row.level}>
+              <p className={compLabel}>{t(NOTE_LEVEL[row.level])}</p>
+              <p className={compValue}>{noteNames(row.names).join(" · ")}</p>
+            </li>
+          ))}
+        </ul>
+        {notesBlurb ? <p className={compText}>{notesBlurb}</p> : null}
+      </>,
+    );
+  }
+  if (facts.length) {
+    add(
+      "details",
+      t("pdp.composition.tab.details"),
+      <dl className={compRows}>
+        {facts.map((fact) => (
+          <div className={compRow} key={fact.label}>
+            <dt className={compLabel}>{fact.label}</dt>
+            <dd className={`${compValue} ${fact.valueClass ?? ""}`}>{fact.value}</dd>
+          </div>
+        ))}
+      </dl>,
+    );
+  }
+  if (moreDetails.length) {
+    add(
+      "more",
+      t("moreDetails.title"),
+      <PdpReadMoreRows count={moreDetails.length} {...readMore("more")}>
+        <ProductMoreDetails fields={moreDetails} words={moreDetailsWords} classes={MORE_DETAILS_CLASSES} />
+      </PdpReadMoreRows>,
+    );
+  }
+  if (content.wear.trim()) {
+    add("wear", t("pdp.composition.tab.wear"), <PdpReadMoreText text={content.wear.trim()} {...readMore("wear")} />);
+  }
+  if (shippingRows.length || policyLinks.length) {
+    add(
+      "ship",
+      t("pdp.composition.tab.ship"),
+      <dl className={compRows}>
+        {shippingRows.map((row) => (
+          <div className={compRow} key={row.key}>
+            <dt className={compLabel}>{row.label}</dt>
+            <dd className={compValue}>{row.value}</dd>
+          </div>
+        ))}
+        {policyLinks.length ? (
+          <div className={compRow}>
+            <dt className={compLabel}>{t("checkout.frame.policies")}</dt>
+            <dd className={compValueLinks}>
+              {policyLinks.map((link) => (
+                <LocaleLink key={link.type} href={link.href} className={compLink}>
+                  {t(link.label)}
+                </LocaleLink>
+              ))}
+            </dd>
+          </div>
+        ) : null}
+      </dl>,
+    );
+  }
+  if (content.authenticity.trim()) {
+    add("auth", t("pdp.composition.tab.auth"), <PdpReadMoreText text={content.authenticity.trim()} {...readMore("auth")} />);
+  }
 
-  const details =
-    facts.length || code ? (
-      <div key="details" className={compDetails}>
-        {facts.length
-          ? item(
-              "details",
-              t("pdp.composition.tab.details"),
-              <dl className={specs}>
-                {facts.map((fact) => (
-                  <div className={specsRow} key={fact.label}>
-                    <dt>{fact.label}</dt>
-                    <dd className={fact.valueClass}>{fact.value}</dd>
-                  </div>
-                ))}
-              </dl>,
-            )
-          : null}
-        {code ? <p className={compCode}>{t("pdp.composition.code", { code })}</p> : null}
-      </div>
-    ) : null;
+  // The label column fits the longest label of the three tables, in any language.
+  const labelChars = Math.max(
+    0,
+    ...[
+      ...notesRows.map((row) => t(NOTE_LEVEL[row.level])),
+      ...facts.map((fact) => fact.label),
+      ...shippingRows.map((row) => row.label),
+      ...(policyLinks.length ? [t("checkout.frame.policies")] : []),
+    ].map((label) => label.length),
+  );
 
-  const rest = [
-    moreDetails.length
-      ? item(
-          "more",
-          t("moreDetails.title"),
-          <ProductMoreDetails fields={moreDetails} words={moreDetailsWords} classes={SHOP_MORE_DETAILS_CLASSES} />,
-        )
-      : null,
-    content.wear.trim() ? item("wear", t("pdp.composition.tab.wear"), <p>{content.wear}</p>) : null,
-    shippingCopy ? item("ship", t("pdp.composition.tab.ship"), <p>{shippingCopy}</p>) : null,
-    content.authenticity.trim()
-      ? item("auth", t("pdp.composition.tab.auth"), <p>{content.authenticity}</p>)
-      : null,
-  ].filter(Boolean);
+  const activeIndex = Math.max(0, items.findIndex((item) => item.id === chosenTab));
+  const activeTab = items[activeIndex]?.id;
+  const nextTab = items[(activeIndex + 1) % items.length]?.id;
 
-  // Laptops: two columns, in reading order. The notes and details stand beside the story; under a
-  // short story (or without one) the notes come first in its column. The rest goes under the story,
-  // or under the details when the story's column is full or there are no notes. The tall group spans
-  // both rows; the others fall into place around it.
-  const longStory = storyText.length >= LONG_STORY;
-  const notesBeside = Boolean(notesItem) && longStory;
-  const restUnderStory = notesBeside && storyText.length < VERY_LONG_STORY;
-  const lead = notesBeside ? [story] : [story, notesItem].filter(Boolean);
-  const beside = notesBeside ? [notesItem, details] : [details].filter(Boolean);
+  // The tabs switch by themselves until the shopper chooses one, and wait while the pointer or the
+  // keyboard is in the section. Never on phones (the accordion) or with reduced motion.
+  const switching = !settled && !hovered && !focused && nextTab !== activeTab;
+  useEffect(() => {
+    if (!switching || !nextTab) return;
+    const tabs = window.matchMedia("(min-width: 768px)");
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!tabs.matches || reduce.matches) return;
+    const id = window.setTimeout(() => setChosenTab(nextTab), TAB_TIME_MS);
+    return () => window.clearTimeout(id);
+  }, [switching, nextTab]);
 
-  if (!lead.length && !beside.length && !rest.length) return null;
+  const chooseTab = (id: ItemId) => {
+    setSettled(true);
+    setChosenTab(id);
+    if (id !== activeTab) setExpanded(null);
+  };
+
+  const onTabKey = (event: KeyboardEvent<HTMLButtonElement>) => {
+    const last = items.length - 1;
+    const target = {
+      [rtl ? "ArrowLeft" : "ArrowRight"]: activeIndex === last ? 0 : activeIndex + 1,
+      [rtl ? "ArrowRight" : "ArrowLeft"]: activeIndex === 0 ? last : activeIndex - 1,
+      Home: 0,
+      End: last,
+    }[event.key];
+    if (target === undefined) return;
+    event.preventDefault();
+    chooseTab(items[target]!.id);
+    document.getElementById(tabId(items[target]!.id))?.focus();
+  };
+
+  const tabId = (id: ItemId) => `${idBase}-tab-${id}`;
+  const panelId = (id: ItemId) => `${idBase}-panel-${id}`;
+
+  if (!items.length && !code) return null;
 
   return (
-    <section className={composition} aria-labelledby="composition-heading">
+    <section
+      className={composition}
+      aria-labelledby="composition-heading"
+      onPointerEnter={() => setHovered(true)}
+      onPointerLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(event) => setFocused(event.currentTarget.contains(event.relatedTarget))}
+    >
       <div className={pageContainer}>
         <h2 className={compositionTitle} id="composition-heading">{t("pdp.composition.eyebrow")}</h2>
 
-        <div className={`${compGroups} ${longStory && !notesItem ? compColumnsStory : compColumns}`}>
-          {lead.length ? <div className={restUnderStory ? compGroup : compGroupTall}>{lead}</div> : null}
-          {beside.length ? <div className={restUnderStory ? compGroupTall : compGroup}>{beside}</div> : null}
-          {rest.length ? <div className={compGroup}>{rest}</div> : null}
-        </div>
+        {items.length ? (
+          <>
+            <div className={compTabs} role="tablist" aria-label={t("pdp.composition.tabs")}>
+              {items.map(({ id, label }) => (
+                <button
+                  key={id}
+                  id={tabId(id)}
+                  type="button"
+                  className={`${compTab} ${id === activeTab ? compTabActive : ""}`}
+                  role="tab"
+                  aria-selected={id === activeTab}
+                  aria-controls={panelId(id)}
+                  tabIndex={id === activeTab ? 0 : -1}
+                  onClick={() => chooseTab(id)}
+                  onKeyDown={onTabKey}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            <div className={compPanels} style={{ "--comp-label-chars": labelChars } as CSSProperties}>
+              {items.map(({ id, label, content: panel }) => (
+                <div className={compItem} key={id}>
+                  <h3 className={compHeading}>
+                    <button
+                      type="button"
+                      className={compAccBtn}
+                      aria-expanded={openItem === id}
+                      aria-controls={panelId(id)}
+                      onClick={() => {
+                        setOpenItem(openItem === id ? null : id);
+                        setExpanded(null);
+                      }}
+                    >
+                      {label} <span className={compMark} aria-hidden="true" />
+                    </button>
+                  </h3>
+                  <div
+                    id={panelId(id)}
+                    role="tabpanel"
+                    aria-labelledby={tabId(id)}
+                    className={`${compPanel} ${openItem === id ? "" : compPanelClosed} ${id === activeTab ? "" : compPanelInactive}`}
+                  >
+                    {panel}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        ) : null}
+
+        {code ? <p className={compCode}>{t("pdp.composition.code", { code })}</p> : null}
       </div>
     </section>
   );

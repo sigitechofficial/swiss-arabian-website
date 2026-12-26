@@ -19,7 +19,7 @@ import type { ProductDetail } from "../types/product";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { pyramidFromMetafields } from "../utils/pdpMetafields";
 import { moreDetailsFields } from "../utils/storefrontMetafields";
-import { returnPromiseLine, shippingDaysLine, shippingTabCopy, shippingThresholdLine } from "../utils/pdpShipping";
+import { returnPromiseLine, shippingDaysLine, shippingThresholdLine } from "../utils/pdpShipping";
 import { useMarketDocument } from "./useMarketDocument";
 import { useProductSource } from "./productSource";
 import { useAdViewContent } from "@/lib/analytics/useAdEvents";
@@ -89,7 +89,6 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   const returnsPolicy = useReturnsPolicy({ mode: "market", zoneCode }).data;
   const returnsPromise = useMemo(() => returnPromise(returnsPolicy), [returnsPolicy]);
   const returnLine = returnPromiseLine(returnsPromise, t);
-  const liveShippingCopy = shippingTabCopy(shippingPromise, t, locale, returnsPromise);
 
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const markFailed = useCallback((src: string) => {
@@ -217,7 +216,6 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
     returnLine,
     /** The return promise as facts, for a brand's own wording (Sapil's delivery notes). */
     returnPromise: returnsPromise,
-    liveShippingCopy,
     cartLine,
     galleryImages,
     prVideo,
