@@ -38,7 +38,7 @@ import { requireBrandFeature } from "./featureGate";
 import { withoutDisabledSections } from "@/features/navigation/utils/brandSections";
 import type { NavItem } from "@/features/navigation/types/navigation";
 
-const ALL: BrandFeature[] = ["storeLocator", "blog", "loyalty", "subscriptions", "giftBox", "employeeBenefits"];
+const ALL: BrandFeature[] = ["storeLocator", "blog", "loyalty", "subscriptions", "giftBox", "employeeBenefits", "reviews"];
 const ORIGINAL_CODE = process.env.NEXT_PUBLIC_STOREFRONT_BRAND_CODE;
 
 afterEach(() => {
@@ -59,6 +59,7 @@ describe("brand features", () => {
       subscriptions: false,
       giftBox: false,
       employeeBenefits: false,
+      reviews: false,
     });
   });
 

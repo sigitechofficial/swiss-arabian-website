@@ -6,8 +6,6 @@ import { RoundCloseIcon } from "@/components/ui/RoundCloseIcon";
 import { SideSheet } from "@/components/ui/SideSheet";
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { SessionSwitch } from "@/features/auth/components/SessionSwitch";
-import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
-import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import type { ChromeNavItem } from "@/features/home/constants/chromeNav";
 import { useAuthStore } from "@/stores/useAuthStore";
 import {
@@ -15,7 +13,6 @@ import {
   mobileNavAccount,
   mobileNavClose,
   mobileNavFeatured,
-  mobileNavFeaturedItem,
   mobileNavFeaturedList,
   mobileNavFrame,
   mobileNavGroupLabel,
@@ -31,13 +28,11 @@ import {
   mobileNavTrack,
   primaryNavLinkAccent,
 } from "@/styles/siteChrome";
-import { productTile } from "@/styles/productCard";
-import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { NavbarMobileFooter } from "./NavbarMobileFooter";
+import { MenuProductCard } from "../MenuProductCard";
 import { useMenuShowcase } from "../useMenuShowcase";
 import type { NavbarChrome } from "./useNavbarChrome";
-import { SizedImage } from "@/components/ui/SizedImage";
 
 type GroupItem = Exclude<ChromeNavItem, { type: "link" }>;
 
@@ -69,20 +64,7 @@ function PanelFeatured({ group, onPick }: { group: GroupItem; onPick: () => void
       <h4 id={`mfeat-${group.id}`}>{t("nav.featured", { category: group.label })}</h4>
       <ul className={mobileNavFeaturedList} role="list">
         {products.map((product) => (
-          <li key={product.id}>
-            <LocaleLink className={mobileNavFeaturedItem} href={`/products/${product.slug}`} onClick={onPick}>
-              <span className={`${productTile} aspect-square`}>
-                <SizedImage width={152} src={product.image} alt="" height={152} decoding="async" />
-              </span>
-              <span className="text-label font-semibold capitalize">{titleWords(product.name)}</span>
-              {product.notes ? <span className="text-caption text-[var(--ink-2)]">{product.notes}</span> : null}
-              {hasProductPrice(product) ? (
-                <span className="text-label font-semibold">
-                  <ShopperPrice product={product} />
-                </span>
-              ) : null}
-            </LocaleLink>
-          </li>
+          <MenuProductCard key={product.id} product={product} onPick={onPick} />
         ))}
       </ul>
     </section>

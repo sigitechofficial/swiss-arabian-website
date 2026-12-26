@@ -53,6 +53,8 @@ export type CmsProductCard = {
   }>;
   tags?: string[];
   fragranceFamilyCodes?: string[] | null;
+  /** The market's stars for the card; null = none. */
+  rating?: { average: number; count: number } | null;
   priceSummary?: {
     price?: number | string | null;
     currencyCode?: string | null;

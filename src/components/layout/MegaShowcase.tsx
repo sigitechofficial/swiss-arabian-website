@@ -1,20 +1,13 @@
 "use client";
 
-import { titleWords } from "@/lib/i18n/wordCase";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { m, type Variants } from "framer-motion";
-import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import type { ChromeMega } from "@/features/home/constants/chromeNav";
-import type { MegaProduct } from "@/features/home/constants/megaProducts";
-import { MENU_SHOWCASE_IMAGE_WIDTH, useMenuShowcase } from "./useMenuShowcase";
-import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
+import { MenuProductCard } from "./MenuProductCard";
+import { useMenuShowcase } from "./useMenuShowcase";
 import {
   megaProd,
-  megaProdMedia,
   megaProdMediaLoading,
-  megaProdMeta,
-  megaProdName,
-  megaProdPrice,
   megaProducts,
   megaPromo,
   megaPromoCopy,
@@ -28,34 +21,9 @@ import { SizedImage } from "@/components/ui/SizedImage";
 
 const MEGA_PRODUCT_COUNT = 4;
 
-function ProductTile({ product }: { product: MegaProduct }) {
-  return (
-    <LocaleLink className={megaProd} href={`/products/${product.slug}`}>
-      <span className={megaProdMedia}>
-        <SizedImage
-          width={MENU_SHOWCASE_IMAGE_WIDTH}
-          src={product.image}
-          alt={product.name}
-          height={190}
-          decoding="async"
-        />
-      </span>
-      <span className={megaProdName}>{titleWords(product.name)}</span>
-      {product.notes ? (
-        <span className={megaProdMeta}>{product.notes}</span>
-      ) : null}
-      {hasProductPrice(product) ? (
-        <span className={megaProdPrice}>
-          <ShopperPrice product={product} />
-        </span>
-      ) : null}
-    </LocaleLink>
-  );
-}
-
 /**
- * Right-hand side of every mega panel: four product tiles (image, name,
- * notes, price). Live products from the menu's own collection are used when
+ * Right-hand side of every mega panel: four product tiles
+ * (MenuProductCard). Live products from the menu's own collection are used when
  * their images actually load; menus whose collection is empty fall back to
  * the hand-picked lineup, so no panel drops to a bare promo banner.
  */
@@ -89,11 +57,11 @@ export function MegaShowcase({
 
   if (products.length) {
     return (
-      <m.div className={megaProducts} variants={itemVariants} role="list">
+      <m.ul className={megaProducts} variants={itemVariants} role="list">
         {products.slice(0, MEGA_PRODUCT_COUNT).map((product) => (
-          <ProductTile key={product.id} product={product} />
+          <MenuProductCard key={product.id} product={product} />
         ))}
-      </m.div>
+      </m.ul>
     );
   }
 

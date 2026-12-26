@@ -3,11 +3,9 @@
 import { useQuery } from "@tanstack/react-query";
 import { catalogKeys, fetchCollectionProducts } from "@/features/catalog/api/catalog.service";
 import { imagesSettled, useLoadedImages } from "@/features/catalog/hooks/useLoadedImages";
-import { concentrationLabel } from "@/features/catalog/constants/catalogProducts";
 import type { MegaProduct } from "@/features/home/constants/megaProducts";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { optimizedImageUrl } from "@/lib/images/optimizedImageUrl";
-import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 /** CSS width of a showcase picture (desktop `megaProducts`: 9.5rem); the optimiser serves it at 2x. */
 export const MENU_SHOWCASE_IMAGE_WIDTH = 152;
@@ -23,7 +21,6 @@ function collectionSlug(href: string): string | null {
  * `waiting` holds the tiles until the line-up is known (never a flash of other products).
  */
 export function useMenuShowcase(href: string, count: number, enabled = true): { products: MegaProduct[]; waiting: boolean } {
-  const t = useShopCopy();
   const market = useSelectedCatalogMarket();
   const zoneCode = market?.zoneCode ?? "";
   const slug = collectionSlug(href);
@@ -59,8 +56,8 @@ export function useMenuShowcase(href: string, count: number, enabled = true): { 
       currency: p.currency,
       markdown: p.markdown ?? null,
       image: tileImage(p.imageUrl) as string,
-      // The type, not a cut-off description (C62).
-      notes: p.concentration ? concentrationLabel(t, p.concentration) : undefined,
+      rating: p.rating,
+      fragranceFamilyCodes: p.fragranceFamilyCodes,
     }));
 
   const waiting =

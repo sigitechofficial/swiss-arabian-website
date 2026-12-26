@@ -37,6 +37,8 @@ export type ProductSummary = {
    * null = none. The website keeps no badge rules of its own.
    */
   merchBadge?: ProductBadge | null;
+  /** The card's stars (average out of 5, number of reviews); null = none to show. */
+  rating?: { average: number; count: number } | null;
   concentration?: "extrait" | "edp" | null;
   houseCollection?: string | null;
   featuredNote?: string | null;

@@ -349,7 +349,7 @@ export const relatedAll = `${tapAreaOverlay} ` +
   "flex-none border-b border-[rgb(116_83_39/0.45)] pb-[2px] text-label max-[767px]:text-caption font-semibold tracking-[var(--tracking-mid,0.08em)] text-copper uppercase no-underline transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper";
 
 export const relatedGrid =
-  `m-0 grid list-none grid-cols-4 p-0 max-[900px]:grid-cols-2 ${productGridGap}`;
+  `m-0 grid list-none grid-cols-4 p-0 max-[900px]:grid-cols-2 ${productGridGap} min-[768px]:gap-x-3`;
 
 export const pdpOos = "flex min-w-0 flex-col gap-3";
 

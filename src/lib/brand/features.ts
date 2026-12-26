@@ -25,6 +25,7 @@ export const FEATURE_ROUTES: Readonly<Record<BrandFeature, readonly string[]>> =
   subscriptions: ["/subscriptions", "/account/subscription"],
   giftBox: ["/gift-box"],
   employeeBenefits: ["/account/employee-benefits"],
+  reviews: ["/reviews"],
 };
 
 /** The deployment's brand config (build-time brand code, else the default brand). */

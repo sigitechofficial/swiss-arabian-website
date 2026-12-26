@@ -12,6 +12,7 @@ import { bottle } from "@/styles/landingChrome";
 import { cardName, cardPrice, cardScent, cardText, cardTextNoScent, photoCorner } from "@/styles/productCard";
 import { pageContainer } from "@/styles/siteChrome";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
+import { CardRating } from "@/features/catalog/components/CardRating";
 import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { formatMoney } from "@/lib/format/money";
 import { MoneySummary } from "./MoneySummary";
@@ -45,7 +46,7 @@ const MAX_PIECES = 4;
  * Cards side by side; on phones slim rows (photo, words, tick) one under the other, so the whole set,
  * its total and "Add selected" are in one view (owner, 2026-12-26; they scrolled sideways, out of sight).
  */
-const pieceRow = "m-0 grid list-none grid-cols-4 gap-4 p-0 max-[767px]:grid-cols-1 max-[767px]:gap-2";
+const pieceRow = "m-0 grid list-none grid-cols-4 gap-3 p-0 max-[767px]:grid-cols-1 max-[767px]:gap-2";
 
 const pieceLabel =
   "flex flex-1 flex-col max-[767px]:grid max-[767px]:grid-cols-[3.75rem_minmax(0,1fr)_auto] max-[767px]:items-center max-[767px]:gap-x-3";
@@ -206,6 +207,7 @@ export function ProductCompanions({
                           <span className={cardName}>
                             {titleWords(product.title)}
                           </span>
+                          <CardRating rating={product.rating} />
                           {itemPrice(product, currency) ? (
                             <span className={cardPrice}>
                               {itemPrice(product, currency)}

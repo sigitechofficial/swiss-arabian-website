@@ -88,5 +88,6 @@ export const swissArabian = defineBrand({
     // route, which only answered "not found", is gone).
     giftBox: false,
     employeeBenefits: true,
+    reviews: true,
   },
 });

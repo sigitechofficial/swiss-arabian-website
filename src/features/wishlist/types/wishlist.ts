@@ -10,6 +10,8 @@ export type StorefrontWishlistProductSummaryView = {
   sellabilityStatus: string | null;
   variantId: string | null;
   sku: string | null;
+  /** Star average and number of reviews, as on every product card; null without reviews. */
+  rating?: { average: number; count: number } | null;
 };
 
 export type StorefrontWishlistItemView = {

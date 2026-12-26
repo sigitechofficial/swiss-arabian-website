@@ -294,10 +294,8 @@ export const productsBandHead = `${headSpace} ${sectionHeadRow}`;
 
 export const productsBandTitleEm = "text-inherit not-italic";
 
-export const reviewsSection = `${homeTone} ${homeSectionSpace}`;
-
-/** At the start, its arrows across from it, as Best Sellers (owner, 2026-12-25). */
-export const reviewsHead = headSpace;
+/** The rail reaches 16px past the page column, which from 1200 to 1231px is the whole window: clipped, no sideways scroll. */
+export const reviewsSection = `${homeTone} ${homeSectionSpace} overflow-x-clip`;
 
 export const reviewsRating =
   "inline-flex flex-wrap items-center gap-3 text-body text-[var(--ink-2,#5b5148)] [&_strong]:text-[var(--ink,#241f1b)]";
@@ -305,7 +303,8 @@ export const reviewsRating =
 export const stars = "leading-none tracking-[0.1em] text-[var(--gold,#b98a4b)]";
 
 /**
- * One row of cards for reviews and plans: three across on desktop, one with the next peeking in
+ * One row of cards for reviews and plans: three plans or four reviews across on desktop, one with the
+ * next peeking in
  * from 900px down (UAE C84). More cards scroll (swipe, trackpad, keyboard or `RailArrows`); fewer
  * sit in the middle. The padding leaves room for the cards' shadows, which scrolling would cut;
  * it ends under the heading and at the section's end, so the keyboard outline crosses neither.
@@ -313,28 +312,48 @@ export const stars = "leading-none tracking-[0.1em] text-[var(--gold,#b98a4b)]";
 export const cardRail =
   "-mx-4 -mt-4 -mb-5 flex list-none snap-x snap-mandatory items-stretch gap-6 overflow-x-auto overscroll-x-contain scroll-px-4 px-4 pt-4 pb-9 focus-visible:-outline-offset-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-[900px]:-mx-[var(--gutter,1.5rem)] max-[900px]:gap-4 max-[900px]:scroll-px-[var(--gutter,1.5rem)] max-[900px]:px-[var(--gutter,1.5rem)]";
 
-const railCard =
-  "w-[calc((100%-3rem)/3)] shrink-0 snap-start first:ms-auto last:me-auto max-[900px]:w-[85%] max-[900px]:max-w-[420px] max-[900px]:only:w-full";
+/** The reviews row: its cards sit closer than the plans (owner, 2026-12-26). */
+export const reviewRail = `${cardRail} gap-3! max-[900px]:gap-2.5!`;
 
+/**
+ * Two rows of reviews on a wide screen, filled column by column, so more of them scroll sideways as
+ * in one row. A phone keeps the single row to swipe: two would push the page down by a screen.
+ */
+export const reviewRailTwo = `${reviewRail} min-[900px]:grid min-[900px]:auto-cols-[calc((100%-1.5rem)/3)] min-[900px]:grid-flow-col min-[900px]:grid-rows-2 min-[900px]:[justify-content:safe_center] min-[1100px]:auto-cols-[calc((100%-2.25rem)/4)] min-[900px]:[&>li]:m-0 min-[900px]:[&>li]:w-full`;
+
+/** The button to every review, under the cards (the row's own shadow space is above it). */
+export const reviewsAll = "col-span-2 mt-1 text-center";
+
+const railCardPlace = "shrink-0 snap-start first:ms-auto last:me-auto";
+const railCard = `${railCardPlace} w-[calc((100%-3rem)/3)] max-[900px]:w-[85%] max-[900px]:max-w-[420px] max-[900px]:only:w-full`;
+
+/** Smaller than a plan card: four across from 1100px, and more of the next one on a phone (owner, 2026-12-26). */
 export const reviewCard =
-  `${railCard} relative flex flex-col gap-3 rounded-[8px] bg-white p-[clamp(1.5rem,3vw,2.25rem)] text-start shadow-[0_10px_30px_rgba(60,40,25,0.05)]`;
+  `${railCardPlace} relative w-[calc((100%-1.5rem)/3)] min-[1100px]:w-[calc((100%-2.25rem)/4)] max-[900px]:w-[min(66vw,280px)] max-[900px]:only:w-full flex flex-col gap-2 rounded-[8px] bg-white p-5 max-[900px]:p-4 text-start shadow-[0_10px_30px_rgba(60,40,25,0.05)]`;
 
 export const reviewMark =
-  "absolute top-[0.35rem] end-5 font-[family-name:var(--font-display)] text-[4rem] leading-none text-[var(--sand,#ece0c9)]";
+  "absolute top-[0.35rem] end-4 font-[family-name:var(--font-display)] text-[2.75rem] leading-none text-[var(--sand,#ece0c9)]";
 
-export const reviewStars = `${stars} text-base`;
+export const reviewStars = `${stars} text-body-sm`;
 
 export const reviewBody =
-  "flex-1 font-[family-name:var(--font-display)] text-title-sm leading-[1.6] text-[var(--ink,#241f1b)]";
+  "flex-1 font-[family-name:var(--font-display)] text-body-sm leading-[1.55] text-[var(--ink,#241f1b)]";
 
 export const reviewFoot =
-  "flex flex-col gap-[0.15rem] border-t border-[var(--line,#d9ccb4)] pt-3";
+  "flex flex-col gap-[0.15rem] border-t border-[var(--line,#d9ccb4)] pt-2.5";
 
 export const reviewName =
-  "text-label font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] capitalize";
+  "min-w-0 truncate text-label font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] capitalize";
 
+/** Name, and "Verified buyer" across from it. */
+export const reviewWho = "flex items-baseline justify-between gap-2";
+
+export const reviewVerified =
+  "shrink-0 text-caption text-[var(--ink-2)] capitalize";
+
+/** One line, there on every card once one of them names a product: the names and rules stay level. */
 export const reviewProduct =
-  "text-caption tracking-[0.06em] text-copper capitalize";
+  "min-h-[1lh] truncate text-caption tracking-[0.06em] text-copper capitalize";
 
 export const story =
   "relative flex min-h-[clamp(460px,72vh,640px)] items-center justify-center overflow-hidden bg-[#5a3826] text-center text-white";
@@ -363,7 +382,7 @@ export const storyText =
 export const storyCta =
   "inline-flex min-h-12 items-center justify-center rounded-full bg-copper px-[1.6rem] text-caption! font-medium! tracking-[0.12em] text-white! capitalize no-underline transition-[background,transform] duration-250 hover:-translate-y-px hover:bg-copper-deep hover:text-white!";
 
-export const plansSection = `${homeTone} ${sectionBlock}`;
+export const plansSection = `${homeTone} ${sectionBlock} overflow-x-clip`;
 
 export const planCard =
   `${railCard} flex flex-col gap-2 rounded-[8px] bg-white p-[clamp(1.25rem,2.1vw,1.85rem)] shadow-[0_10px_30px_rgba(60,40,25,0.05)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(60,40,25,0.08)]`;

@@ -45,6 +45,7 @@ export function merchCardToSummary(
     isVisible: card.isVisible,
     sellabilityStatus: card.sellabilityStatus ?? undefined,
     blockReasons: card.blockReasons,
+    rating: card.rating,
     tags: Array.isArray(card.tags) ? card.tags : undefined,
   };
 }

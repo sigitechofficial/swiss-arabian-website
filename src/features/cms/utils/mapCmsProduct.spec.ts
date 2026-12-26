@@ -12,7 +12,9 @@ describe("mapCmsProduct", () => {
       isVisible: true,
       priceSummary: { price: 250, currencyCode: "AED", hasValidPrice: true },
       inventorySummary: { hasAvailableInventory: true, availableQty: 3 },
+      rating: { average: 4.3, count: 12 },
     });
+    expect(mapped?.rating).toEqual({ average: 4.3, count: 12 });
     expect(mapped?.id).toBe("p1");
     expect(mapped?.slug).toBe("oud");
     expect(mapped?.price).toBe(250);

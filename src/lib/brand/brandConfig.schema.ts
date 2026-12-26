@@ -102,6 +102,8 @@ export const brandConfigSchema = z.object({
     giftBox: z.boolean(),
     /** `/account/employee-benefits` (staff benefits from D365) */
     employeeBenefits: z.boolean(),
+    /** `/reviews`: every product's reviews on one page */
+    reviews: z.boolean(),
   }),
   /**
    * The brand's own catalogue landmarks the shared pages link to. Each brand names its collection

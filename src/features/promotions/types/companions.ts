@@ -1,4 +1,5 @@
 import { readFragranceFamilyCodes } from "@/features/catalog/utils/fragranceFamilyCodes";
+import { readCardRating, type CardRatingValue } from "@/features/catalog/utils/cardRating";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
 
 export type CompanionProduct = {
@@ -12,6 +13,8 @@ export type CompanionProduct = {
   inStock: boolean;
   /** The scent's main notes, named on its card as on every product card. */
   fragranceFamilyCodes?: string[];
+  /** Star average and number of reviews; null without reviews. */
+  rating?: CardRatingValue | null;
 };
 
 export type CompanionGroup = {
@@ -81,6 +84,7 @@ function readProduct(value: unknown): CompanionProduct | null {
     amount: asString(row.amount),
     inStock: row.inStock === true,
     fragranceFamilyCodes: readFragranceFamilyCodes(row.fragranceFamilyCodes),
+    rating: readCardRating(row.rating),
   };
 }
 

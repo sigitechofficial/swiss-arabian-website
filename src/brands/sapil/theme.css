@@ -106,6 +106,7 @@
   --sapil-ok-2: #2bb58a;
   --sapil-ok-soft: #d9f2e6;
   --sapil-star: #b8790f;
+  --star: var(--sapil-star);
   --sapil-rose: #a8476f;
   --sapil-rose-2: #f2a7c4;
   --sapil-sale: #9a3b2a;

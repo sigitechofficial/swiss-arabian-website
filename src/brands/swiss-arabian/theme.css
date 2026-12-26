@@ -31,6 +31,8 @@
   --field-line: #8a8a8a;
   --field-invalid: #b42318;
   --gold: #b98a4b;
+  /* The one star of a product card: brighter than --gold, so it is spotted at 14px. */
+  --star: #dc9200;
   --white: #ffffff;
   --sa-bg-page: #faf6ee;
   --sa-bg-section-soft: #fbf7f0;

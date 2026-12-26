@@ -122,6 +122,7 @@ const PAGE_PAGES = new Set([
   "gift-box",
   "gift-cards",
   "store-locator",
+  "reviews",
   "lp",
 ]);
 const CHECKOUT_PAGES = new Set(["checkout", "order-confirmation", "payments"]);

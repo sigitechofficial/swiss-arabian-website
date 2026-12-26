@@ -53,5 +53,6 @@ export const sapil = defineBrand({
     subscriptions: false,
     giftBox: false,
     employeeBenefits: false,
+    reviews: false,
   },
 });

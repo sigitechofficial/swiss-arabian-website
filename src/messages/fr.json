@@ -209,6 +209,12 @@
     "many": "{count} d’avis",
     "other": "{count} avis"
   },
+  "reviews.cardRating": {
+    "one": "{average} étoiles sur 5, {count} avis",
+    "many": "{average} étoiles sur 5, {count} d’avis",
+    "other": "{average} étoiles sur 5, {count} avis"
+  },
+  "reviews.noneInShop": "Aucun avis pour le moment.",
   "reviews.fromVerified": "dont {count} par des acheteurs vérifiés",
   "reviews.barLabel": "{stars} : {reviews}",
   "reviews.stars": {

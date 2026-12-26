@@ -1,4 +1,5 @@
 import { readFragranceFamilyCodes } from "@/features/catalog/utils/fragranceFamilyCodes";
+import { readCardRating, type CardRatingValue } from "@/features/catalog/utils/cardRating";
 
 export type EmptyBagProduct = {
   productId: string | null;
@@ -10,6 +11,8 @@ export type EmptyBagProduct = {
   slug: string | null;
   /** The scent's family codes, shown above the name on product cards; empty when none or not sent. */
   fragranceFamilyCodes: string[];
+  /** Star average and number of reviews; null without reviews. */
+  rating?: CardRatingValue | null;
 };
 
 export type EmptyBagGroup = {
@@ -43,6 +46,7 @@ function product(value: unknown): EmptyBagProduct | null {
     image: text(row.image) || null,
     slug: text(row.slug) || null,
     fragranceFamilyCodes: readFragranceFamilyCodes(row.fragranceFamilyCodes) ?? [],
+    rating: readCardRating(row.rating),
   };
 }
 

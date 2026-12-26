@@ -1,0 +1,16 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { CardRating } from "./CardRating";
+
+describe("CardRating", () => {
+  it("shows the average and the number of reviews, and says both in words", () => {
+    const { container } = render(<CardRating rating={{ average: 5, count: 12 }} />);
+    expect(container.querySelector("[data-card-rating] bdi")!.textContent).toBe("5.0 (12)");
+    expect(screen.getByText(/5\.0 out of 5 stars, 12 reviews/)).toBeTruthy();
+  });
+
+  it("shows nothing without reviews", () => {
+    const { container } = render(<CardRating rating={null} />);
+    expect(container.innerHTML).toBe("");
+  });
+});

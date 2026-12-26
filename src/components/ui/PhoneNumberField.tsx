@@ -25,6 +25,8 @@ type PhoneNumberFieldProps = {
   renderLabel?: boolean;
   hint?: string;
   error?: string;
+  /** Id of a help text the surrounding form shows, read out with the number box. */
+  describedBy?: string;
   required?: boolean;
   name?: string;
   /** Full number in E.164 (`+971501234567`), or "" while empty. */
@@ -48,6 +50,7 @@ export function PhoneNumberField({
   renderLabel = true,
   hint,
   error,
+  describedBy,
   required,
   name,
   value,
@@ -74,7 +77,7 @@ export function PhoneNumberField({
       placeholder={phone.example}
       aria-label={renderLabel ? undefined : fieldLabel}
       aria-invalid={error ? true : undefined}
-      aria-describedby={error ? `${id}-error` : undefined}
+      aria-describedby={[describedBy, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined}
       value={national}
       onBlur={onBlur}
       onChange={(event) => phone.type(event.target.value)}

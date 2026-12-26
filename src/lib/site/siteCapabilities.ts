@@ -25,6 +25,7 @@ export const LINKABLE_SITE_PAGES = [
   "/store-locator",
   "/blog",
   "/our-story",
+  "/reviews",
   "/faq",
   "/contact",
   "/track",

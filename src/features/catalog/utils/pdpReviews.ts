@@ -5,6 +5,8 @@ import type {
   StorefrontReviewDisplay,
   StorefrontReviewPage,
   StorefrontReviewSummary,
+  StorefrontShopReview,
+  StorefrontShopReviews,
 } from "../types/pdpReviews";
 import { formatMarketDate } from "@/lib/format/marketDate";
 
@@ -107,6 +109,50 @@ export function parseReviewPage(raw: unknown): StorefrontReviewPage {
   };
 }
 
+function parseSort(raw: unknown): ReviewSort {
+  return SORTS.find((sort) => sort === raw) ?? "useful";
+}
+
+function parseSummary(row: Record<string, unknown>): StorefrontShopReviews["summary"] {
+  return {
+    averageRating: asNumber(row.averageRating),
+    reviewCount: Math.max(0, Math.trunc(asNumber(row.reviewCount))),
+    ratingBreakdown: parseBreakdown(row.ratingBreakdown),
+    verifiedPurchaseCount: Math.max(0, Math.trunc(asNumber(row.verifiedPurchaseCount))),
+  };
+}
+
+function parseDisplay(raw: unknown): StorefrontReviewDisplay {
+  const display = asRecord(raw);
+  return {
+    showVerifiedBadge: display.showVerifiedBadge !== false,
+    showReplies: display.showReplies !== false,
+    minReviewsToShowStars: Math.max(1, Math.trunc(asNumber(display.minReviewsToShowStars, 1))),
+  };
+}
+
+/** A page of the all-reviews list: each review with its product. */
+export function parseShopReviewPage(raw: unknown): { items: StorefrontShopReview[]; total: number } {
+  const row = asRecord(raw);
+  const items = (Array.isArray(row.items) ? row.items : []).flatMap((entry) => {
+    const review = parseReviewItem(entry);
+    if (!review) return [];
+    const product = asRecord(asRecord(entry).product);
+    return [
+      {
+        ...review,
+        product: { name: asText(product.name), slug: asText(product.slug), image: asText(product.image) },
+      },
+    ];
+  });
+  return { items, total: Math.max(0, Math.trunc(asNumber(row.total, items.length))) };
+}
+
+export function parseShopReviewSummary(raw: unknown): Pick<StorefrontShopReviews, "summary" | "display" | "sort"> {
+  const row = asRecord(raw);
+  return { summary: parseSummary(row), display: parseDisplay(row.display), sort: parseSort(row.sort) };
+}
+
 export function parsePdpReviews(raw: unknown): StorefrontPdpReviews | null {
   if (!raw || typeof raw !== "object") return null;
   const row = raw as Record<string, unknown>;
@@ -114,24 +160,15 @@ export function parsePdpReviews(raw: unknown): StorefrontPdpReviews | null {
   const productId = asText(summaryRow.productId);
   if (!productId) return null;
   const page = parseReviewPage(row);
-  const display = asRecord(row.display);
-  const sort = asText(row.sort) as ReviewSort | null;
   return {
     summary: {
       productId,
-      averageRating: asNumber(summaryRow.averageRating),
-      reviewCount: Math.max(0, Math.trunc(asNumber(summaryRow.reviewCount))),
-      ratingBreakdown: parseBreakdown(summaryRow.ratingBreakdown),
-      verifiedPurchaseCount: Math.max(0, Math.trunc(asNumber(summaryRow.verifiedPurchaseCount))),
+      ...parseSummary(summaryRow),
     },
     ...page,
-    sort: sort && SORTS.includes(sort) ? sort : "useful",
+    sort: parseSort(row.sort),
     starsVisible: row.starsVisible === true,
-    display: {
-      showVerifiedBadge: display.showVerifiedBadge !== false,
-      showReplies: display.showReplies !== false,
-      minReviewsToShowStars: Math.max(1, Math.trunc(asNumber(display.minReviewsToShowStars, 1))),
-    },
+    display: parseDisplay(row.display),
   };
 }
 

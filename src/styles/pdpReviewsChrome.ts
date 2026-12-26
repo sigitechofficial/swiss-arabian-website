@@ -1,5 +1,7 @@
 /** Product page reviews section (Option C: stats column + reviews in 3 columns). */
 
+import { pillOutline } from "./siteChrome";
+
 /*
  * Two columns that never share rows: the stats beside the reviews. The reviews' toolbar, cards and
  * foot are their own block, so the stats column's height never stretches the toolbar row (an empty
@@ -75,6 +77,14 @@ export const rvMore =
   "cursor-pointer self-start border-0 bg-transparent p-0 text-caption text-copper underline underline-offset-[3px]";
 /** "Translated · Show Original" under a translated review. */
 export const rvTranslated = "m-0 text-caption text-[var(--ink-2)]";
+/** The product a review is about, on the all-reviews page: its picture and name, one link. */
+export const rvAbout =
+  "flex min-w-0 items-center gap-2.5 text-caption font-medium text-[var(--ink)]";
+export const rvAboutLink = "group/about hover:text-copper";
+export const rvAboutImage = "size-11 flex-none rounded-[8px] bg-white object-cover";
+export const rvAboutName = "line-clamp-2 min-w-0 capitalize group-hover/about:underline";
+/** Holds the product and the reviewer at the card's foot, however short the review. */
+export const rvAboutFoot = "mt-auto pt-1 [&+*]:mt-0";
 export const rvWho =
   "mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-[#e4dccd] pt-2 text-caption font-medium tracking-[0.06em] text-[var(--ink-2,#5b5148)] uppercase";
 export const rvActions =
@@ -90,9 +100,9 @@ export const rvFoot = "pt-2 text-center";
 export const rvFootCount = "mb-2.5 text-caption text-[var(--ink-2,#5b5148)]";
 
 export const rvBtn =
-  "inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-copper px-6 text-caption font-medium tracking-[0.08em] text-white uppercase hover:bg-copper-deep disabled:opacity-60";
-export const rvBtnLine =
-  "inline-flex min-h-11 cursor-pointer items-center justify-center rounded-full border border-[var(--ink,#241f1b)] bg-transparent px-6 text-caption font-medium tracking-[0.08em] text-[var(--ink,#241f1b)] uppercase hover:bg-[var(--ink,#241f1b)] hover:text-white";
+  "inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-copper px-6 text-caption font-medium tracking-[0.08em] text-white capitalize hover:bg-copper-deep disabled:opacity-60";
+/** The site's own copper outline button, filled copper on hover (owner, 2026-12-26: it was black, unlike the rest). */
+export const rvBtnLine = pillOutline;
 
 export const rvEmpty =
   "rounded-lg border border-dashed border-[var(--line,#d9ccb4)] bg-[#fffdf8] px-6 py-8 text-center text-body-sm leading-[1.6] text-[var(--ink-2,#5b5148)]";

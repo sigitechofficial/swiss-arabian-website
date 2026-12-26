@@ -58,6 +58,7 @@ export function mapCmsProduct(raw: CmsProductCard): ProductSummary | null {
     inStock,
     availableQty: availableQty ?? undefined,
     fewLeft: readFewLeft(raw.inventorySummary),
+    rating: raw.rating ?? null,
     blockReasons: raw.blockReasons,
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
     // The scent's main notes on the homepage cards.

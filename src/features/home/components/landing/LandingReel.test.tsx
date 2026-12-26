@@ -52,7 +52,7 @@ describe("LandingReel: three at a time, the centre one large and playing", () =>
     const { container } = render(<LandingReel />);
     const slider = reels(container)[0]!.parentElement!;
     expect(slider.className).toContain(
-      "min-[750px]:max-w-[calc(var(--reel-w)*var(--reel-shown)+var(--reel-gap)*(var(--reel-shown)-1))]",
+      "min-[750px]:max-w-[calc(var(--reel-w)*(var(--reel-shown)+0.28)+var(--reel-gap)*(var(--reel-shown)-1))]",
     );
     expect(slider.parentElement!.className).toContain(" [--reel-shown:3]");
     expect(slider.parentElement!.className).toContain("min-[1200px]:[--reel-shown:5]");
@@ -63,7 +63,16 @@ describe("LandingReel: three at a time, the centre one large and playing", () =>
     const wrap = reels(container)[0]!.parentElement!.parentElement!;
     expect(wrap.className).toContain(" [--reel-film:clamp(340px,100svh-11.5rem,560px)]");
     expect(wrap.className).toContain("min-[750px]:[--reel-film:clamp(320px,100svh-16.75rem,700px)]");
-    expect(reels(container)[0]!.firstElementChild!.className).toContain("aspect-[9/16]");
+    expect(reels(container)[0]!.querySelector("video")!.parentElement!.className).toContain("aspect-[9/16]");
+  });
+
+  it("the reels beside the centre one move out as it grows, so every space is the same", () => {
+    const { container } = render(<LandingReel />);
+    const all = reels(container);
+    const centre = all.findIndex((reel) => reel.dataset.active === "true");
+    expect(all[centre]!.dataset.side).toBeUndefined();
+    expect(all[centre - 1]!.dataset.side).toBe("before");
+    expect(all[centre + 1]!.dataset.side).toBe("after");
   });
 
   it("a single film stands in the middle of the row", () => {

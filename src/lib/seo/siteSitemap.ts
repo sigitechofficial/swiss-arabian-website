@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { fetchShopReviewSummary } from "@/features/catalog/api/reviews.service";
 import { fetchCatalogSitemap } from "@/features/catalog/api/catalog.service";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
 import { DEFAULT_LOCALE, baseLanguage } from "@/lib/i18n/locales";
@@ -151,6 +152,12 @@ export async function siteSitemap(): Promise<MetadataRoute.Sitemap> {
       for (const area of stores.areas) entries.push({ path: `/store-locator/${area.slug}`, lastModified: area.updatedAt });
       for (const store of stores.stores) entries.push({ path: `/store-locator/${store.areaSlug}/${store.slug}`, lastModified: store.updatedAt });
     }
+  }
+
+  // Every product's reviews on one page, once the market shows a review.
+  if (brandFeatureEnabled("reviews") && resolved.zoneCode && !noindex.has("/reviews")) {
+    const shop = await fetchShopReviewSummary({ zoneCode: resolved.zoneCode });
+    if (shop && shop.summary.reviewCount > 0) entries.push({ path: "/reviews" });
   }
 
   // Subscriptions: the page and each live plan's page (every language), only while the market sells

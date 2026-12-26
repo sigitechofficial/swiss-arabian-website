@@ -48,6 +48,7 @@ export function companionCard(product: CompanionProduct, currency: string | null
     houseCollection: null,
     featuredNote: null,
     fragranceFamilyCodes: product.fragranceFamilyCodes,
+    rating: product.rating,
   });
 }
 

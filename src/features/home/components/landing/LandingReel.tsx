@@ -54,7 +54,8 @@ const reelHeading =
 /**
  * The design's stage: three reels on one line, the centre one 1.28x the others; five from 1200px when
  * there are that many (owner, 2026-12-24: the row used a third of a laptop's width). `--reel-w` is a
- * side reel's width and `--reel-gap` leaves room for the centre one to grow into. From 750px the
+ * side reel's width and `--reel-gap` the space between any two: as the centre one grows into it, the
+ * reels beside move out as far (`reelShift`), so every space stays the same (owner, 2026-12-26). From 750px the
  * slider is exactly as wide as the reels it shows, so the others only come in with the arrows or a swipe; on
  * phones the centre reel takes most of the width and its two neighbours show at the edges.
  *
@@ -66,11 +67,11 @@ const reelHeading =
  * and a narrow screen (56% of the row beside, all the reels shown from 750px) can only make it smaller.
  */
 const reelWrap =
-  "relative mx-auto [--reel-film:clamp(340px,100svh-11.5rem,560px)] [--reel-gap:calc(var(--reel-w)*0.14+10px)] [--reel-w:min(56%,calc(var(--reel-film)*0.5625/1.28))] min-[750px]:[--reel-film:clamp(320px,100svh-16.75rem,700px)] min-[750px]:[--reel-gap:calc(var(--reel-w)*0.14+18px)] min-[750px]:[--reel-w:min(calc(var(--reel-film)*0.5625/1.28),calc((100vw-6.5rem)/3.28))] [--reel-shown:3] min-[1000px]:max-w-[calc(var(--reel-w)*var(--reel-shown)+var(--reel-gap)*(var(--reel-shown)-1)+10rem)]";
+  "relative mx-auto [--reel-film:clamp(340px,100svh-11.5rem,560px)] [--reel-gap:10px] [--reel-w:min(56%,calc(var(--reel-film)*0.5625/1.28))] min-[750px]:[--reel-film:clamp(320px,100svh-16.75rem,700px)] min-[750px]:[--reel-gap:18px] min-[750px]:[--reel-w:min(calc(var(--reel-film)*0.5625/1.28),calc((100vw-6.5rem)/3.28))] [--reel-shown:3] min-[1000px]:max-w-[calc(var(--reel-w)*(var(--reel-shown)+0.28)+var(--reel-gap)*(var(--reel-shown)-1)+10rem)]";
 
 /** Five reels: the row is as wide as the screen, not the page's column, less the arrows and edges. */
 const reelWrapFive =
-  "min-[1200px]:[--reel-shown:5] min-[1200px]:[--reel-w:min(calc(var(--reel-film)*0.5625/1.28),calc((100vw-17rem)/5.56))]";
+  "min-[1200px]:[--reel-shown:5] min-[1200px]:[--reel-w:min(calc(var(--reel-film)*0.5625/1.28),calc((100vw-17rem)/5.28))]";
 /** The screens `reelWrapFive` is for. */
 const FIVE_REELS = "(min-width: 1200px)";
 
@@ -79,10 +80,14 @@ const reelArrow =
 
 // The space above is what the centre reel grows into: 0.28 of a side reel's height.
 const reelSlider =
-  "group/reel mx-auto flex w-full touch-pan-x items-start gap-[var(--reel-gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 pt-[calc(var(--reel-w)*0.5+4px)] pb-2 [scrollbar-width:none] snap-x snap-mandatory scroll-smooth min-[750px]:max-w-[calc(var(--reel-w)*var(--reel-shown)+var(--reel-gap)*(var(--reel-shown)-1))] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
+  "group/reel mx-auto flex w-full touch-pan-x items-start gap-[var(--reel-gap)] overflow-x-auto overflow-y-hidden overscroll-x-contain px-0 min-[750px]:px-[calc(var(--reel-w)*0.14)] pt-[calc(var(--reel-w)*0.5+4px)] pb-2 [scrollbar-width:none] snap-x snap-mandatory scroll-smooth min-[750px]:max-w-[calc(var(--reel-w)*(var(--reel-shown)+0.28)+var(--reel-gap)*(var(--reel-shown)-1))] motion-reduce:scroll-auto [&::-webkit-scrollbar]:hidden";
 
 const reelCard =
   "group/card relative w-[var(--reel-w)] shrink-0 snap-center overflow-visible data-[active=true]:z-[1]";
+
+// What the card holds moves, not the card: scrolling still finds and snaps to it where it was.
+const reelShift =
+  "transition-[translate] duration-[450ms] ease-[ease] group-data-[side=before]/card:-translate-x-[14%] group-data-[side=after]/card:translate-x-[14%] group-data-[jump]/reel:transition-none motion-reduce:transition-none rtl:group-data-[side=before]/card:translate-x-[14%] rtl:group-data-[side=after]/card:-translate-x-[14%]";
 
 // 20px corners on all three: the centre one's 15.6px grow with it.
 // `data-jump`: the loop's unseen swap to the same slide in the middle copy, so nothing grows twice.
@@ -451,67 +456,70 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                   key={slideKey(slide, index)}
                   className={reelCard}
                   data-active={isActive ? "true" : undefined}
+                  data-side={isActive ? undefined : index < active ? "before" : "after"}
                   aria-hidden={isClone ? true : undefined}
                   ref={(node) => {
                     cardRefs.current[index] = node;
                   }}
                 >
-                  <div className={reelMedia}>
-                    <video
-                      className={reelVideo}
-                      ref={(node) => {
-                        videoRefs.current[index] = node;
-                      }}
-                      muted
-                      loop
-                      playsInline
-                      preload={loadFilms && isFilmReady(index, active, setSize, beside) ? "metadata" : "none"}
-                      poster={imageUrl ?? undefined}
-                      src={videoUrl}
-                      onLoadedMetadata={showOpeningFrame}
-                      onPlay={() => setPlaying((prev) => ({ ...prev, [index]: true }))}
-                      onPause={() => setPlaying((prev) => ({ ...prev, [index]: false }))}
-                    />
-                    <div className={reelControls}>
-                      <button
-                        className={reelControl}
-                        type="button"
-                        tabIndex={cloneTab}
-                        aria-label={t(isPlaying ? "landing.reel.pause" : "landing.reel.play")}
-                        onClick={() => void togglePlay(index)}
-                      >
-                        <svg className={isPlaying ? "hidden" : "block"} viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor" />
-                        </svg>
-                        <svg className={isPlaying ? "block" : "hidden"} viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M7 5h3.4v14H7V5Zm6.6 0H17v14h-3.4V5Z" fill="currentColor" />
-                        </svg>
-                      </button>
-                      <button
-                        className={reelControl}
-                        type="button"
-                        tabIndex={cloneTab}
-                        aria-label={t(isMuted ? "landing.reel.unmute" : "landing.reel.mute")}
-                        onClick={() => toggleMute(index)}
-                      >
-                        <svg className={isMuted ? "hidden" : "block"} viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M4.5 9.5v5h3.2l4.4 3.6c.6.5 1.4.1 1.4-.7V6.6c0-.8-.9-1.2-1.4-.7L7.7 9.5H4.5Z" fill="currentColor" />
-                          <path d="M16.5 8.2c1.1 1 1.7 2.3 1.7 3.8s-.6 2.8-1.7 3.8M18.8 5.8c1.7 1.6 2.7 3.8 2.7 6.2s-1 4.6-2.7 6.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
-                        </svg>
-                        <svg className={isMuted ? "block" : "hidden"} viewBox="0 0 24 24" aria-hidden="true">
-                          <path d="M4.5 9.5v5h3.2l4.4 3.6c.6.5 1.4.1 1.4-.7V6.6c0-.8-.9-1.2-1.4-.7L7.7 9.5H4.5Z" fill="currentColor" />
-                          <path d="M17 9l4 4m0-4l-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-                        </svg>
-                      </button>
+                  <div className={reelShift}>
+                    <div className={reelMedia}>
+                      <video
+                        className={reelVideo}
+                        ref={(node) => {
+                          videoRefs.current[index] = node;
+                        }}
+                        muted
+                        loop
+                        playsInline
+                        preload={loadFilms && isFilmReady(index, active, setSize, beside) ? "metadata" : "none"}
+                        poster={imageUrl ?? undefined}
+                        src={videoUrl}
+                        onLoadedMetadata={showOpeningFrame}
+                        onPlay={() => setPlaying((prev) => ({ ...prev, [index]: true }))}
+                        onPause={() => setPlaying((prev) => ({ ...prev, [index]: false }))}
+                      />
+                      <div className={reelControls}>
+                        <button
+                          className={reelControl}
+                          type="button"
+                          tabIndex={cloneTab}
+                          aria-label={t(isPlaying ? "landing.reel.pause" : "landing.reel.play")}
+                          onClick={() => void togglePlay(index)}
+                        >
+                          <svg className={isPlaying ? "hidden" : "block"} viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M8 5.5v13l11-6.5L8 5.5Z" fill="currentColor" />
+                          </svg>
+                          <svg className={isPlaying ? "block" : "hidden"} viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M7 5h3.4v14H7V5Zm6.6 0H17v14h-3.4V5Z" fill="currentColor" />
+                          </svg>
+                        </button>
+                        <button
+                          className={reelControl}
+                          type="button"
+                          tabIndex={cloneTab}
+                          aria-label={t(isMuted ? "landing.reel.unmute" : "landing.reel.mute")}
+                          onClick={() => toggleMute(index)}
+                        >
+                          <svg className={isMuted ? "hidden" : "block"} viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4.5 9.5v5h3.2l4.4 3.6c.6.5 1.4.1 1.4-.7V6.6c0-.8-.9-1.2-1.4-.7L7.7 9.5H4.5Z" fill="currentColor" />
+                            <path d="M16.5 8.2c1.1 1 1.7 2.3 1.7 3.8s-.6 2.8-1.7 3.8M18.8 5.8c1.7 1.6 2.7 3.8 2.7 6.2s-1 4.6-2.7 6.2" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+                          </svg>
+                          <svg className={isMuted ? "block" : "hidden"} viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M4.5 9.5v5h3.2l4.4 3.6c.6.5 1.4.1 1.4-.7V6.6c0-.8-.9-1.2-1.4-.7L7.7 9.5H4.5Z" fill="currentColor" />
+                            <path d="M17 9l4 4m0-4l-4 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+                          </svg>
+                        </button>
+                      </div>
                     </div>
+                    {href ? (
+                      <LocaleLink className={reelProduct} href={href} tabIndex={cloneTab}>
+                        {productInner}
+                      </LocaleLink>
+                    ) : (
+                      <div className={reelProduct}>{productInner}</div>
+                    )}
                   </div>
-                  {href ? (
-                    <LocaleLink className={reelProduct} href={href} tabIndex={cloneTab}>
-                      {productInner}
-                    </LocaleLink>
-                  ) : (
-                    <div className={reelProduct}>{productInner}</div>
-                  )}
                 </article>
               );
             })}

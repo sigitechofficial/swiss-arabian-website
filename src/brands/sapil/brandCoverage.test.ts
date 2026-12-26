@@ -23,6 +23,7 @@ const ALLOWED_SHARED: Record<string, string> = {
   AccountSubscriptionsPageView: "/account/subscription (subscriptions off)",
   SubscriptionCheckoutPageView: "/subscriptions/[planCode]/checkout (subscriptions off)",
   SubscriptionsPageView: "/subscriptions (subscriptions off)",
+  ShopReviewsPageView: "/reviews (reviews off)",
 };
 const OFF_FEATURE_VIEWS: Record<string, keyof typeof FEATURE_ROUTES> = {
   AccountPlaceholderPageView: "loyalty",
@@ -32,6 +33,7 @@ const OFF_FEATURE_VIEWS: Record<string, keyof typeof FEATURE_ROUTES> = {
   AccountSubscriptionsPageView: "subscriptions",
   SubscriptionCheckoutPageView: "subscriptions",
   SubscriptionsPageView: "subscriptions",
+  ShopReviewsPageView: "reviews",
 };
 
 function sharedExports(source: string): string[] {

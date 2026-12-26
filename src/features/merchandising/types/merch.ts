@@ -30,6 +30,8 @@ export type StorefrontProductCard = {
   blockReasons: string[];
   badges: string[] | null;
   tags?: string[] | null;
+  /** Star average and number of reviews; null without reviews. */
+  rating?: { average: number; count: number } | null;
 };
 
 export type StorefrontMerchandisingDetailView = {

@@ -29,6 +29,7 @@ function asCatalog(product: EmptyBagProduct, currency: string | null): CatalogPr
     houseCollection: null,
     featuredNote: null,
     fragranceFamilyCodes: product.fragranceFamilyCodes,
+    rating: product.rating,
   });
 }
 

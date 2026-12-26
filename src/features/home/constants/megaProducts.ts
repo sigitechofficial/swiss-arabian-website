@@ -11,5 +11,8 @@ export type MegaProduct = {
   /** The server's markdown (was-price), shown with the price by the one display rule (D56). */
   markdown?: Markdown | null;
   image: string;
-  notes?: string;
+  /** Star average and number of reviews, as on every product card; none without reviews. */
+  rating?: { average: number; count: number } | null;
+  /** The scent's family codes, named above the product. */
+  fragranceFamilyCodes?: string[];
 };

@@ -196,6 +196,8 @@ type ApiCatalogProduct = {
   tags?: string[] | null;
   /** UAE-G645: the card's badge from the market's rules (NEW, BEST_SELLER) or null. */
   merchBadge?: string | null;
+  /** The market's stars for the card; null = none. Older backends omit it. */
+  rating?: { average: number; count: number } | null;
   concentration?: string | null;
   houseCollection?: string | null;
   featuredNote?: string | null;
@@ -360,6 +362,7 @@ function mapProduct(
     blockReasons: raw.blockReasons ?? undefined,
     tags: Array.isArray(raw.tags) ? raw.tags : undefined,
     merchBadge: productBadgeFromApi(raw.merchBadge),
+    rating: raw.rating ?? null,
     tileColor: tileColorKey(raw.tileColor),
     targetGender: raw.targetGender ?? null,
     formatLabel: raw.formatLabel?.trim() || null,

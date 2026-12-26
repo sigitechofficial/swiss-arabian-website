@@ -242,29 +242,24 @@ export const megaList =
  * 9.5rem tiles, 1.25rem gaps: 2 tiles need 20.25rem, 3 need 31rem, 4 need 41.75rem.
  */
 export const megaProducts =
-  "@container grid w-full grid-cols-[repeat(auto-fill,9.5rem)] content-start items-start justify-end gap-x-5 self-stretch @max-[31rem]:[&>*:nth-child(3)]:hidden @max-[41.75rem]:[&>*:nth-child(4)]:hidden [&>*:nth-child(n+5)]:hidden";
+  "@container grid w-full grid-cols-[repeat(auto-fit,9.5rem)] content-start items-start justify-end gap-x-5 gap-y-0 self-stretch m-0 list-none p-0 @max-[31rem]:[&>*:nth-child(3)]:hidden @max-[41.75rem]:[&>*:nth-child(4)]:hidden [&>*:nth-child(n+5)]:hidden";
 
-export const megaProd =
-  "group/prod flex min-w-0 flex-col text-inherit no-underline";
-
-export const megaProdMedia =
-  `${productTile} ` +
-  "mb-3 aspect-[4/5] [&_img]:transition-transform [&_img]:duration-[350ms] [&_img]:ease-linear group-hover/prod:[&_img]:-translate-y-1";
+/** A loading tile. */
+export const megaProd = "flex min-w-0 flex-col";
 
 /**
- * Medium weight, and always two lines tall (owner, 2026-12-21): a name that wraps (ATTAR MUBAKHAR)
- * pushed its price below its neighbours'; a longer one stops at two lines.
+ * A menu's product tile (MenuProductCard). Photo, scent, name and price each share their row's height
+ * with the tiles beside them, so a name that wraps never pushes one price below its neighbours', and
+ * no empty line is kept when none wraps.
  */
-export const megaProdName =
-  "line-clamp-2 min-h-[2lh] text-body-sm font-medium tracking-[0.01em] text-[#241f1b]";
+export const menuProd = "row-span-4 grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-subgrid";
 
-export const megaProdMeta =
-  "mt-[0.2rem] truncate text-caption text-[#8a7a68]";
+export const menuProdLink =
+  "group/prod row-span-4 grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-subgrid content-start text-inherit no-underline";
 
-export const megaProdPrice =
-  "mt-[0.4rem] text-label font-semibold text-copper";
-
-export const megaProdLoading = "";
+export const menuProdMedia =
+  `${productTile} ` +
+  "mb-3 aspect-[4/5] [&_img]:transition-transform [&_img]:duration-[350ms] [&_img]:ease-linear group-hover/prod:[&_img]:-translate-y-1";
 
 export const megaProdMediaLoading =
   `mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden ${photoCorner} loading-shape p-[14%]`;
@@ -358,9 +353,7 @@ export const mobileNavGroupLabel = "mt-5 mb-1 text-caption text-[var(--ink-2)]";
 /** The category's best sellers at the end of its panel (the desktop mega panel shows the same). */
 export const mobileNavFeatured =
   "mt-6 border-t border-[var(--line)] pt-5 [&_h4]:m-0 [&_h4]:mb-3 [&_h4]:text-caption [&_h4]:font-semibold [&_h4]:tracking-[0.1em] [&_h4]:capitalize";
-export const mobileNavFeaturedList = "m-0 grid list-none grid-cols-2 gap-3 p-0";
-export const mobileNavFeaturedItem =
-  "flex flex-col gap-1 text-[var(--ink)] no-underline";
+export const mobileNavFeaturedList = "m-0 grid list-none grid-cols-2 gap-x-3 gap-y-0 p-0";
 
 export const mobileNavPanelHead =
   "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-1 grid min-h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(0.5rem,2vw,1rem)] pt-[env(safe-area-inset-top,0px)] [&_h3]:m-0 [&_h3]:text-center [&_h3]:text-label [&_h3]:font-semibold [&_h3]:tracking-[0.1em] [&_h3]:capitalize";
@@ -414,6 +407,13 @@ export const navSearchDropCards =
 export const siteFooter =
   "border-t border-[rgb(165_134_79/0.3)] bg-copper px-0 pt-10 pb-9 font-[family-name:var(--font-sans)] text-body leading-[1.5] text-white/88 max-[1023px]:pt-9 max-[1023px]:pb-7 max-[767px]:pt-8 max-[767px]:pb-6 [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_h1]:text-[length:inherit] [&_h2]:text-[length:inherit] [&_h2]:leading-[1.15] [&_h2]:font-[inherit]";
 
+/** The logo on the footer's leading side, beside the centred newsletter; above it below 1024px. */
+export const footerTop =
+  "grid items-start gap-y-7 min-[1024px]:grid-cols-[1fr_minmax(0,28rem)_1fr]";
+
+export const footerLogo =
+  "inline-flex w-fit justify-self-start [&_img]:h-auto [&_img]:w-[clamp(8.5rem,13vw,11.5rem)]";
+
 export const footerNewsletter =
   "mb-[clamp(2.5rem,5vw,4rem)] flex flex-col items-center gap-6 text-center";
 
@@ -430,12 +430,28 @@ export const footerNewsletterSubmit =
   "h-8 min-h-8 shrink-0 cursor-pointer rounded-full border-0 bg-white px-[0.85rem] py-0 text-caption! leading-none font-medium! text-[var(--ink,#241f1b)]! shadow-none [font:inherit]! hover:bg-white hover:text-[var(--ink,#241f1b)]!";
 
 export const footerCols =
-  "grid grid-cols-4 items-start gap-x-10 gap-y-8 max-[1023px]:grid-cols-2 max-[1023px]:gap-x-6 max-[1023px]:gap-y-7 max-[767px]:gap-x-4 max-[767px]:gap-y-6 max-[360px]:grid-cols-1 max-[360px]:gap-[1.35rem] [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0";
+  "grid grid-cols-4 items-start gap-x-10 gap-y-8 max-[1023px]:grid-cols-2 max-[1023px]:gap-x-6 max-[1023px]:gap-y-7 max-[767px]:grid-cols-1 max-[767px]:gap-0 [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0";
 
 export const footerColTitle =
   "mb-[0.85rem] text-label font-semibold tracking-[0.02em] text-white max-[1023px]:text-label";
 
 export const footerColTitleCaps = "tracking-[0.12em] capitalize";
+
+/** A group of footer links that folds on phones (FooterSection): a line under each, closed at first. */
+export const footerFold = "min-w-0 max-[767px]:border-b max-[767px]:border-white/20";
+
+export const footerFoldButton =
+  "flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent p-0 text-start text-label font-semibold tracking-[0.12em] text-white capitalize min-[768px]:hidden";
+
+export const footerFoldSign =
+  "size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none";
+
+export const footerFoldBodyOpen =
+  "max-[767px]:grid max-[767px]:grid-rows-[1fr] max-[767px]:pb-3 max-[767px]:transition-[grid-template-rows,padding,visibility] max-[767px]:duration-200 motion-reduce:transition-none";
+
+export const footerFoldBody =
+  // Without scripts nothing could open them: shown.
+  "max-[767px]:noscript:visible max-[767px]:noscript:grid-rows-[1fr] max-[767px]:invisible max-[767px]:grid max-[767px]:grid-rows-[0fr] max-[767px]:transition-[grid-template-rows,padding,visibility] max-[767px]:duration-200 motion-reduce:transition-none";
 
 export const footerColLinks =
   "[&_a]:inline-block [&_a]:py-[0.28rem] [&_a]:text-body-sm [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_a]:hover:no-underline max-[1023px]:[&_a]:py-[0.3rem] max-[1023px]:[&_a]:text-label max-[1023px]:[&_a]:leading-[1.35] max-[767px]:[&_a]:text-caption max-[767px]:[&_a]:inline-flex max-[767px]:[&_a]:min-h-11 max-[767px]:[&_a]:items-center max-[767px]:[&_a]:py-0";

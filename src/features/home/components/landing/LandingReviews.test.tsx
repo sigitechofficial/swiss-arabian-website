@@ -30,3 +30,40 @@ describe("the reviews row", () => {
     expect(list.className).toContain("overflow-x-auto");
   });
 });
+
+describe("products and the page of all reviews", () => {
+  const review = { id: "r1", body: "Good.", reviewerName: "Ali", productLabel: "SHAGHAF OUD" };
+
+  it("links a review to its product, and names one with no page here without a link", () => {
+    render(<LandingReviews items={[{ ...review, productSlug: "shaghaf-oud" }, { ...review, id: "r2" }]} />);
+    const names = screen.getAllByText("Shaghaf Oud");
+    expect(names).toHaveLength(2);
+    expect(screen.getAllByRole("link").map((link) => link.getAttribute("href"))).toEqual([
+      expect.stringContaining("/products/shaghaf-oud"),
+    ]);
+  });
+
+  it("shows View all only when the page is given", () => {
+    const { rerender } = render(<LandingReviews items={[review]} />);
+    expect(screen.queryByRole("link")).toBeNull();
+    rerender(<LandingReviews items={[review]} allReviewsHref="/reviews" />);
+    expect(screen.getByRole("link").getAttribute("href")).toContain("/reviews");
+    expect(screen.getByRole("link").textContent).toBe("View all");
+  });
+});
+
+describe("two rows (Admin: Rows on laptops)", () => {
+  const some = (count: number) =>
+    Array.from({ length: count }, (_, i) => ({ id: String(i), body: `Words ${i}`, reviewerName: "Ali" }));
+
+  it("shows the button to every review under the cards, instead of the link beside the heading", () => {
+    render(<LandingReviews items={some(8)} displayLimit={8} rows={2} allReviewsHref="/reviews" />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(8);
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual(["View more reviews"]);
+  });
+
+  it("keeps one row while the reviews fit in it", () => {
+    render(<LandingReviews items={some(4)} rows={2} allReviewsHref="/reviews" />);
+    expect(screen.getByRole("link").textContent).toBe("View all");
+  });
+});

@@ -62,6 +62,19 @@ export type StorefrontPdpReviews = {
   starsVisible: boolean;
 };
 
+/** A review on the all-reviews page, with the product it is about (no slug: it has no page here). */
+export type StorefrontShopReview = StorefrontPublicReview & {
+  product: { name: string | null; slug: string | null; image: string | null };
+};
+
+export type StorefrontShopReviews = {
+  summary: Omit<StorefrontReviewSummary, "productId">;
+  display: StorefrontReviewDisplay;
+  items: StorefrontShopReview[];
+  total: number;
+  sort: ReviewSort;
+};
+
 export type StorefrontReviewPage = {
   items: StorefrontPublicReview[];
   total: number;

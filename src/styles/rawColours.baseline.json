@@ -30,7 +30,7 @@
   "features/catalog/components/pdp/PdpInstalments.tsx": 3,
   "features/catalog/components/pdp/PdpOtherBottles.tsx": 5,
   "features/catalog/components/pdp/PdpPrVideo.tsx": 2,
-  "features/catalog/components/PdpReviews.tsx": 3,
+  "features/catalog/components/PdpReviews.tsx": 2,
   "features/catalog/components/ProductCatalogView.tsx": 1,
   "features/catalog/components/ProductDetailPageView.tsx": 1,
   "features/catalog/constants/productDetailContent.ts": 15,
@@ -88,9 +88,9 @@
   "styles/checkoutChrome.ts": 79,
   "styles/landingChrome.ts": 31,
   "styles/pdpChrome.ts": 93,
-  "styles/pdpReviewsChrome.ts": 48,
+  "styles/pdpReviewsChrome.ts": 45,
   "styles/productCard.ts": 13,
   "styles/shopChrome.ts": 23,
-  "styles/siteChrome.ts": 46,
+  "styles/siteChrome.ts": 44,
   "test/rawColours.ts": 3
 }

@@ -5,10 +5,13 @@ import { NewsletterResult } from "@/features/newsletter/components/NewsletterRes
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { CardDesignsLink } from "@/features/landing-pages/card-designs/CardDesignsLink";
+import { FooterSection } from "@/components/layout/FooterSection";
 import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
-import { getBrand, localized } from "@/lib/brand";
+import { brandDisplayName, getBrand, localized } from "@/lib/brand";
+import { useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { useNavigation } from "@/features/navigation";
 import type { NavItem } from "@/features/navigation/types/navigation";
 import { useMarket } from "@/providers/MarketProvider";
@@ -21,6 +24,7 @@ import {
   footerColTitleCaps,
   footerCols,
   footerLegal,
+  footerLogo,
   footerNewsletter,
   footerNewsletterInput,
   footerNewsletterRow,
@@ -28,6 +32,7 @@ import {
   footerNewsletterTitle,
   footerPayments,
   footerSocial,
+  footerTop,
   pageContainer,
   siteFooter,
   socialLink,
@@ -82,6 +87,18 @@ function FooterAnchor({ link }: { link: FooterLink }) {
     </a>
   ) : (
     <LocaleLink href={link.href}>{link.label}</LocaleLink>
+  );
+}
+
+function FooterLinks({ links }: { links: FooterLink[] }) {
+  return (
+    <ul className={footerColLinks} role="list">
+      {links.map((link) => (
+        <li key={`${link.href}-${link.label}`}>
+          <FooterAnchor link={link} />
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -147,6 +164,23 @@ function FooterNewsletter() {
   );
 }
 
+/** The brand's light logo, linking home like the header's (owner, 2026-12-26). */
+export function FooterLogo() {
+  const copy = useShopCopy();
+  const locale = useShopLocale();
+  const logo = useStorefrontLogo();
+  if (!logo.footerSrc) return null;
+  return (
+    <LocaleLink
+      className={footerLogo}
+      href="/"
+      aria-label={copy("auth.homeAria", { brand: brandDisplayName(locale) })}
+    >
+      <MediaImage src={logo.footerSrc} alt={logo.alt} width={184} height={92} />
+    </LocaleLink>
+  );
+}
+
 export function SiteFooter() {
   const copy = useShopCopy();
   const locale = useShopLocale();
@@ -163,7 +197,12 @@ export function SiteFooter() {
   return (
     <footer className={siteFooter}>
       <div className={pageContainer}>
-        <FooterNewsletter />
+        <div className={footerTop}>
+          <FooterLogo />
+          <div className="min-[1024px]:col-start-2">
+            <FooterNewsletter />
+          </div>
+        </div>
 
         <div className={footerCols}>
           {isLoading && columns.length === 0 ? (
@@ -171,32 +210,20 @@ export function SiteFooter() {
               <span className="mt-3 block h-24 w-28 loading-shape" />
             </section>
           ) : (
-            columns.map((column) => (
-              <section
-                key={column.id}
-                aria-labelledby={column.heading ? `fc-${column.id}` : undefined}
-                aria-label={column.heading ? undefined : copy("moreLinks")}
-              >
-                {column.heading ? (
-                  <p className={`${footerColTitle} ${footerColTitleCaps}`} id={`fc-${column.id}`}>
-                    {column.heading}
-                  </p>
-                ) : null}
-                <ul className={footerColLinks} role="list">
-                  {column.links.map((link) => (
-                    <li key={`${link.href}-${link.label}`}>
-                      <FooterAnchor link={link} />
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            ))
+            columns.map((column) =>
+              column.heading ? (
+                <FooterSection key={column.id} heading={column.heading}>
+                  <FooterLinks links={column.links} />
+                </FooterSection>
+              ) : (
+                <section key={column.id} aria-label={copy("moreLinks")}>
+                  <FooterLinks links={column.links} />
+                </section>
+              ),
+            )
           )}
 
-          <section aria-labelledby="fc-help">
-            <p className={`${footerColTitle} ${footerColTitleCaps}`} id="fc-help">
-              {copy("nav.help")}
-            </p>
+          <FooterSection heading={copy("nav.help")}>
             <ul className={footerColLinks} role="list">
               {support?.whatsappUrl ? (
                 <li>
@@ -221,10 +248,10 @@ export function SiteFooter() {
                 <LocaleLink href="/contact">{copy("support.title")}</LocaleLink>
               </li>
             </ul>
-          </section>
+          </FooterSection>
 
           {socialLinks.length ? (
-            <section aria-labelledby="fc-follow">
+            <section aria-labelledby="fc-follow" className="max-[767px]:pt-6">
               <p className={`${footerColTitle} ${footerColTitleCaps}`} id="fc-follow">
                 {copy("followUs")}
               </p>

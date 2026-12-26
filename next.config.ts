@@ -98,7 +98,9 @@ const nextConfig = (phase: string): NextConfig => ({
   // Version skew protection across replicas and rolling releases: the build's
   // commit (set by the image build), so a browser on an older release reloads.
   ...(process.env.NEXT_DEPLOYMENT_ID ? { deploymentId: process.env.NEXT_DEPLOYMENT_ID } : {}),
-  experimental: { globalNotFound: true },
+  // proxyClientMaxBodySize: proxy.ts runs in front of /api too, and by default passes on only the first
+  // 10 MB of a request: a form with a few files (4 of 5 MB at most) arrived cut off.
+  experimental: { globalNotFound: true, proxyClientMaxBodySize: "30mb" },
   allowedDevOrigins: [
     ...lanDevOrigins(),
     "127.0.0.1",

@@ -27,6 +27,8 @@ export { EmployeeBenefitsAccountView as AccountEmployeeBenefitsPageView } from "
 export { AccountSubscriptionDetailPageView } from "@/features/subscriptions/components/AccountSubscriptionDetailPageView";
 export { AccountSubscriptionsPageView } from "@/features/subscriptions/components/AccountSubscriptionsPageView";
 export { SubscriptionCheckoutPageView } from "@/features/subscriptions/components/SubscriptionCheckoutPageView";
+// Off for Sapil (`features.reviews`): the shared view, never shown.
+export { ShopReviewsPageView } from "@/features/reviews/components/ShopReviewsPageView";
 export { SubscriptionsPageView } from "@/features/subscriptions/components/SubscriptionsPageView";
 
 // --- shell (StorefrontShell, error and 404 chrome) ---

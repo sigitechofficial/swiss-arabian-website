@@ -1,7 +1,8 @@
 import { apiDelete, apiGet, apiPost } from "@/lib/api/apiClient";
+import { ApiClientError } from "@/lib/api/apiError";
 import { storefrontContextQuery, type StorefrontContextInput } from "@/lib/storefront/context";
 import type { ReviewSort, StorefrontReviewPage } from "../types/pdpReviews";
-import { parseReviewPage } from "../utils/pdpReviews";
+import { parseReviewPage, parseShopReviewPage, parseShopReviewSummary } from "../utils/pdpReviews";
 
 export type CreateCustomerReviewInput = {
   productId: string;
@@ -29,26 +30,56 @@ export async function createCustomerReview(
   return { status: data?.status ?? null };
 }
 
-/** A page of the published reviews this market shows, with filters and order. */
-export async function fetchProductReviews(
-  productId: string,
-  opts: {
-    sort: ReviewSort;
-    verified?: boolean;
-    rating?: number | null;
-    offset?: number;
-    limit?: number;
-  },
-  market?: StorefrontContextInput | null,
-): Promise<StorefrontReviewPage> {
+type ReviewQuery = {
+  sort: ReviewSort;
+  verified?: boolean;
+  rating?: number | null;
+  offset?: number;
+  limit?: number;
+};
+
+function reviewQuery(opts: ReviewQuery, market?: StorefrontContextInput | null): URLSearchParams {
   const params = new URLSearchParams(storefrontContextQuery(market ?? {}));
   params.set("sort", opts.sort);
   params.set("limit", String(opts.limit ?? 24));
   params.set("offset", String(opts.offset ?? 0));
   if (opts.verified) params.set("verified", "true");
   if (opts.rating) params.set("rating", String(opts.rating));
+  return params;
+}
+
+/** A page of the reviews this market shows of every product, each with its product. */
+export async function fetchShopReviews(opts: ReviewQuery, market?: StorefrontContextInput | null) {
+  return parseShopReviewPage(
+    await apiGet<unknown>(`/storefront/catalog/reviews?${reviewQuery(opts, market)}`, { skipAuth: true }),
+  );
+}
+
+/**
+ * The stars and counts over every product's reviews in this market. Null on a backend from before the
+ * all-reviews page (a release puts the website and the backend live apart); any other failure throws.
+ */
+export async function fetchShopReviewSummary(market?: StorefrontContextInput | null) {
+  try {
+    return parseShopReviewSummary(
+      await apiGet<unknown>(`/storefront/catalog/reviews/summary?${storefrontContextQuery(market ?? {})}`, {
+        skipAuth: true,
+      }),
+    );
+  } catch (error) {
+    if (error instanceof ApiClientError && error.status === 404) return null;
+    throw error;
+  }
+}
+
+/** A page of the published reviews this market shows, with filters and order. */
+export async function fetchProductReviews(
+  productId: string,
+  opts: ReviewQuery,
+  market?: StorefrontContextInput | null,
+): Promise<StorefrontReviewPage> {
   const data = await apiGet<unknown>(
-    `/storefront/catalog/products/${encodeURIComponent(productId)}/reviews?${params}`,
+    `/storefront/catalog/products/${encodeURIComponent(productId)}/reviews?${reviewQuery(opts, market)}`,
   );
   return parseReviewPage(data);
 }

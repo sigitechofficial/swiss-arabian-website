@@ -109,20 +109,21 @@ export const cardLink =
 export const cardAddSlot = "pointer-events-none absolute top-0 left-0 aspect-[4/5] max-[767px]:aspect-[5/7] w-full";
 
 // Touch screens and phone-width windows: the button is always shown, in its hover colours (copper).
+// On a phone's small card it is 32px tall (owner, 2026-12-26); an unseen edge keeps the tap area 44px.
 export const cardAddButton =
-  "group/add pointer-events-none absolute bottom-[0.6rem] left-1/2 z-[5] inline-flex max-w-[calc(100%-1.75rem)] translate-x-[-50%] translate-y-2 cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border border-[rgba(42,35,28,0.08)] bg-[#fffaf3] px-[1.2rem] py-[0.7rem] text-caption! font-semibold! tracking-[0.055em] whitespace-nowrap text-[#2a231c]! opacity-0 shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] transition-[opacity,transform,background-color,color,border-color,box-shadow] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 hover:border-copper! hover:bg-copper! hover:text-white! focus-visible:border-copper! focus-visible:bg-copper! focus-visible:text-white! aria-pressed:border-copper! aria-pressed:bg-copper! aria-pressed:text-white! min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:bottom-3 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:px-[1.05rem] [@media(hover:none)]:py-[0.72rem] [@media(hover:none)]:opacity-100 [@media(hover:none)]:border-copper! [@media(hover:none)]:bg-copper! [@media(hover:none)]:text-white! max-[767px]:pointer-events-auto max-[767px]:bottom-3 max-[767px]:translate-y-0 max-[767px]:px-[1.05rem] max-[767px]:py-[0.72rem] max-[767px]:opacity-100 max-[767px]:border-copper! max-[767px]:bg-copper! max-[767px]:text-white!";
+  "group/add pointer-events-none absolute bottom-[0.6rem] left-1/2 z-[5] inline-flex max-w-[calc(100%-1.75rem)] translate-x-[-50%] translate-y-2 cursor-pointer items-center justify-center gap-[0.4rem] rounded-full border border-[rgba(42,35,28,0.08)] bg-[#fffaf3] px-[1.2rem] py-[0.7rem] text-caption! font-semibold! tracking-[0.055em] whitespace-nowrap text-[#2a231c]! opacity-0 shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] transition-[opacity,transform,background-color,color,border-color,box-shadow] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 hover:border-copper! hover:bg-copper! hover:text-white! focus-visible:border-copper! focus-visible:bg-copper! focus-visible:text-white! aria-pressed:border-copper! aria-pressed:bg-copper! aria-pressed:text-white! min-h-11 [&_svg]:size-4 [&_svg]:shrink-0 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:bottom-3 [@media(hover:none)]:translate-y-0 [@media(hover:none)]:px-[1.05rem] [@media(hover:none)]:py-[0.72rem] [@media(hover:none)]:opacity-100 [@media(hover:none)]:border-copper! [@media(hover:none)]:bg-copper! [@media(hover:none)]:text-white! max-[767px]:pointer-events-auto max-[767px]:bottom-2! max-[767px]:min-h-8 max-[767px]:gap-1 max-[767px]:translate-y-0 max-[767px]:px-3.5! max-[767px]:py-0! max-[767px]:opacity-100 max-[767px]:shadow-none max-[767px]:[&_svg]:size-3.5 max-[767px]:before:absolute max-[767px]:before:-inset-x-1 max-[767px]:before:-inset-y-1.5 max-[767px]:before:content-[''] max-[767px]:border-copper! max-[767px]:bg-copper! max-[767px]:text-white!";
 
 /**
  * In the bag: - 1 + in the Add button's own place and height, always shown (not on hover only), so a
  * shopper sees on the card what the bag holds.
  */
 export const cardQty =
-  "pointer-events-auto absolute bottom-[0.6rem] inset-x-0 z-[5] mx-auto flex h-11 w-max max-w-[calc(100%-1rem)] items-center rounded-full bg-copper text-white shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] [@media(hover:none)]:bottom-3 max-[767px]:bottom-3";
+  "pointer-events-auto absolute bottom-[0.6rem] inset-x-0 z-[5] mx-auto flex h-11 w-max max-w-[calc(100%-1rem)] items-center rounded-full bg-copper text-white shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] [@media(hover:none)]:bottom-3 max-[767px]:bottom-2! max-[767px]:h-8 max-[767px]:shadow-none";
 
 export const cardQtyButton =
-  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-white hover:bg-copper-deep focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white [&_svg]:size-4 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:[&_svg]:opacity-40";
+  "relative grid size-11 max-[767px]:size-8 max-[767px]:[&_svg]:size-3.5 max-[767px]:before:absolute max-[767px]:before:-inset-y-1.5 max-[767px]:before:inset-x-0 max-[767px]:first:before:-start-3 max-[767px]:last:before:-end-3 max-[767px]:before:content-[''] shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-white hover:bg-copper-deep focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white [&_svg]:size-4 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:[&_svg]:opacity-40";
 
-export const cardQtyValue = "min-w-7 text-center text-label font-semibold tabular-nums";
+export const cardQtyValue = "min-w-7 max-[767px]:min-w-5 text-center text-label max-[767px]:text-caption font-semibold tabular-nums";
 
 export const cardAddPlus = "group-aria-pressed/add:hidden";
 
@@ -170,6 +171,12 @@ export const railCorner = "max-[767px]:top-1.5 max-[767px]:inset-e-1.5";
 /** Several small badges one under the other on a product photo, clear of the bottle (card designs, 2026-12-25). */
 export const cardPhotoPill = "rounded-full px-2 py-[0.3em] text-micro leading-[1.25] font-semibold whitespace-nowrap";
 
+/** "★ 4.3 (12)" (CardRating): a plain line under the name (`cardText` keeps its room). */
+export const cardRating =
+  "m-0 mt-0.5 mb-2 flex h-3.5 items-center gap-1 text-micro leading-none font-normal whitespace-nowrap text-[var(--ink-2)]";
+
+export const cardRatingStar = "text-body-sm leading-none text-[var(--star)]";
+
 export const cardStockChip =
   "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
 
@@ -197,7 +204,7 @@ export const cardFewLeft =
  * shopper's text size. An addition that wraps makes its own card taller, as before.
  */
 export const cardText =
-  "min-h-[calc(var(--scent-line,1.125rem)+var(--name-lines,2)*var(--name-line)+0.5rem+1.125rem+var(--sizes-row,0px)+var(--offer-row,0px)+var(--note-row,0px))] [--name-line:calc(var(--text-body-sm)*1.35)] max-[767px]:[--name-line:calc(var(--text-body)*1.35)] max-[767px]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] [@media(hover:none)]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] has-[[data-card-offer-line]]:[--offer-row:1.85rem] has-[[data-card-note]]:[--note-row:1.25rem]";
+  "min-h-[calc(var(--scent-line,1.125rem)+var(--name-lines,2)*var(--name-line)+0.5rem+1.125rem+var(--rating-row,0px)+var(--sizes-row,0px)+var(--offer-row,0px)+var(--note-row,0px))] [--name-line:calc(var(--text-body-sm)*1.35)] max-[767px]:[--name-line:calc(var(--text-body)*1.35)] has-[[data-card-rating]]:[--rating-row:1.5rem] max-[767px]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] [@media(hover:none)]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] has-[[data-card-offer-line]]:[--offer-row:1.85rem] has-[[data-card-note]]:[--note-row:1.25rem]";
 
 /** Where no card of the group names a scent: a rail of gift sets, the chat, the gift chooser. */
 export const cardTextNoScent = `${cardText} [--scent-line:0px]`;
@@ -239,4 +246,4 @@ export const cardSizePrice = "font-semibold text-copper";
 export const cardNote = "mt-[2px] text-caption text-[var(--ink-2,#5b5148)]";
 
 export const productStrip =
-  "m-0 flex list-none items-stretch [--strip-gap:clamp(1rem,2vw,1.5rem)] max-[767px]:[--strip-gap:0.75rem] gap-[var(--strip-gap)] overflow-x-auto p-0 [scrollbar-width:none] snap-x snap-mandatory [scroll-padding-inline:0] rtl:[direction:rtl] [&::-webkit-scrollbar]:hidden";
+  "m-0 flex list-none items-stretch [--strip-gap:0.75rem] max-[767px]:[--strip-gap:0.5rem] gap-[var(--strip-gap)] overflow-x-auto p-0 [scrollbar-width:none] snap-x snap-mandatory [scroll-padding-inline:0] rtl:[direction:rtl] [&::-webkit-scrollbar]:hidden";

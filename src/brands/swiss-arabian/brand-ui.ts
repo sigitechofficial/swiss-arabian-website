@@ -57,6 +57,7 @@ export { PaymentsPageView } from "@/features/payments/components/PaymentsPageVie
 export { OfferPageView } from "@/features/promotions/components/OfferPageView";
 export { AccountReviewsPageView } from "@/features/reviews/components/AccountReviewsPageView";
 export { ReviewRequestPageView } from "@/features/reviews/components/ReviewRequestPageView";
+export { ShopReviewsPageView } from "@/features/reviews/components/ShopReviewsPageView";
 export { SearchPageView } from "@/features/search/components/SearchPageView";
 export { FooterSeoText } from "@/features/seo-footer/FooterSeoText";
 export { MarketSeoTextSlot } from "@/features/seo-footer/MarketSeoTextSlot";

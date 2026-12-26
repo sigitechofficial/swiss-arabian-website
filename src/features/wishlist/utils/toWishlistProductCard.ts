@@ -34,6 +34,7 @@ export function toWishlistCatalogProduct(
     isSellable: product.isSellable,
     isVisible: product.isVisible,
     sellabilityStatus: product.sellabilityStatus ?? undefined,
+    rating: product.rating,
   });
 }
 

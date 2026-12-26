@@ -12,7 +12,7 @@ describe("the words under a card's photo", () => {
 
   it("reserves two name lines for the whole block, and counts what a card adds under its price", () => {
     expect(cardText).toContain("var(--name-lines,2)*var(--name-line)");
-    for (const part of ["data-card-sizes-row", "data-card-offer-line", "data-card-note"]) {
+    for (const part of ["data-card-rating", "data-card-sizes-row", "data-card-offer-line", "data-card-note"]) {
       expect(cardText).toContain(`has-[[${part}]]`);
     }
     expect(cardTextNoScent).toContain("[--scent-line:0px]");
