@@ -145,7 +145,7 @@ export const catalogStatus = "m-0 min-w-0 flex-1 text-body-sm text-[var(--ink-2,
 
 /** The same line between Filters and Sort on phones: centred, on one line. */
 export const catalogCount =
-  `${catalogStatus} truncate max-[860px]:text-center max-[860px]:text-caption max-[359px]:whitespace-normal max-[359px]:leading-tight`;
+  `${catalogStatus} max-[860px]:text-center max-[860px]:text-caption truncate max-[359px]:whitespace-normal max-[359px]:leading-tight`;
 
 export const catalogCountLong = "max-[860px]:hidden";
 
