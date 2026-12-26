@@ -2780,6 +2780,13 @@
   "checkout.pay.loadingWallet": "Loading {wallet}…",
   "checkout.pay.loadingOptions": "Loading payment options…",
   "checkout.pay.noOptions": "No payment options are available right now.",
+  "checkout.codBlock.one": "Cash on delivery isn’t available for {first}.",
+  "checkout.codBlock.two": "Cash on delivery isn’t available for {first} and {second}.",
+  "checkout.codBlock.more": {
+    "one": "Cash on delivery isn’t available for {first}, {second} and {count} more.",
+    "other": "Cash on delivery isn’t available for {first}, {second} and {count} more."
+  },
+  "checkout.codBlock.some": "Cash on delivery isn’t available for some products in your bag.",
   "checkout.pay.cardFormFailed": "We couldn’t load the secure card form. Try again, or choose another way to pay.",
   "checkout.pay.cardUnavailable": "Card payment isn’t available right now. Choose another way to pay, or try again in a moment.",
   "checkout.pay.walletSoon": "{wallet}, coming soon",
@@ -3305,6 +3312,7 @@
   "pdp.shipping.freeOver": "Free delivery on orders of {amount} and over.",
   "pdp.shipping.feeBelow": "{fee} on orders below {amount}",
   "pdp.shipping.codAvailable": "Available",
+  "pdp.shipping.codNotForProduct": "Not available for this product",
   "pdp.shipping.codFrom": "On orders of {min} and over",
   "pdp.shipping.codUpTo": "On orders up to {max}",
   "pdp.shipping.codBetween": "On orders from {min} to {max}",

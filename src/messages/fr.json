@@ -2743,6 +2743,13 @@
   "checkout.pay.loadingWallet": "Chargement de {wallet}…",
   "checkout.pay.loadingOptions": "Chargement des options de paiement…",
   "checkout.pay.noOptions": "Aucune option de paiement n’est disponible pour le moment.",
+  "checkout.codBlock.one": "Le paiement à la livraison n’est pas disponible pour {first}.",
+  "checkout.codBlock.two": "Le paiement à la livraison n’est pas disponible pour {first} et {second}.",
+  "checkout.codBlock.more": {
+    "one": "Le paiement à la livraison n’est pas disponible pour {first}, {second} et {count} autre produit.",
+    "other": "Le paiement à la livraison n’est pas disponible pour {first}, {second} et {count} autres produits."
+  },
+  "checkout.codBlock.some": "Le paiement à la livraison n’est pas disponible pour certains produits de votre panier.",
   "checkout.pay.cardFormFailed": "Nous n’avons pas pu charger le formulaire de carte sécurisé. Réessayez ou choisissez un autre moyen de paiement.",
   "checkout.pay.cardUnavailable": "Le paiement par carte n’est pas disponible pour le moment. Choisissez un autre moyen de paiement ou réessayez dans un instant.",
   "checkout.haveAccount": "Vous avez un compte ?",
@@ -3267,6 +3274,7 @@
   "pdp.shipping.freeOver": "Livraison gratuite dès {amount}.",
   "pdp.shipping.feeBelow": "{fee} pour les commandes de moins de {amount}",
   "pdp.shipping.codAvailable": "Disponible",
+  "pdp.shipping.codNotForProduct": "Non disponible pour ce produit",
   "pdp.shipping.codFrom": "Dès {min} d’achat",
   "pdp.shipping.codUpTo": "Jusqu’à {max} d’achat",
   "pdp.shipping.codBetween": "De {min} à {max} d’achat",

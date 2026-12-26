@@ -94,6 +94,8 @@ export const payOptPanel = "px-4 pb-4 ps-12 max-[767px]:px-2";
 export const payOptBadge =
   "text-caption font-medium tracking-[0.04em] text-copper uppercase";
 
+/** Why a payment method is missing from the list, above it. */
+export const payCodNote = "m-0 text-label text-[var(--ink-2)]";
 export const payMockNote = "mt-3 mb-0 text-label text-[var(--ink-2,#5b5148)] italic";
 
 const ctaShared =

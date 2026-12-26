@@ -94,6 +94,7 @@ import {
   usesHostedRedirect,
   usesInlineCardForm,
 } from "../utils/methodLabels";
+import { codBlockKey } from "../utils/codBlock";
 import {
   checkoutLineSignature,
   checkoutSignatureChanged,
@@ -138,6 +139,11 @@ import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 import { useAdInitiateCheckout } from "@/lib/analytics/useAdEvents";
 
 /** Placement refused because the order changed while checking out (QA-048). */
+/** The chosen payment method may no longer be usable: refused when saved, or when the order is placed. */
+const PAYMENT_REFUSED_CODES: ReadonlySet<string> = new Set([
+  "CHECKOUT_PAYMENT_METHOD_UNAVAILABLE",
+  "STOREFRONT_CHECKOUT_VALIDATION_FAILED",
+]);
 const ORDER_CHANGED_CODES: ReadonlySet<string> = new Set([
   "PRICING_CHANGED",
   "REDEMPTION_EXPIRED",
@@ -480,6 +486,7 @@ export function useCheckout({
   const methodsSessionRef = useRef<string | null>(null);
   /** BUG-009: the methods key + session pricing the delivery list was last read for. */
   const deliveryPricedRef = useRef<string | null>(null);
+  const paymentListedRef = useRef<string | null>(null);
   /** The bag signature the current session was built from. */
   const sessionSigRef = useRef<string | null>(null);
   /** Shopper's choices, re-applied when a session is rebuilt. */
@@ -824,6 +831,52 @@ export function useCheckout({
         // The list keeps its last prices; the chosen method shows the session's fee below.
       });
   }, [sessionId, methodsKey, deliveryPricing, status, updatingNow]);
+  /**
+   * Reads the payment methods again for the bag as it is now. The shopper's choice stays while it
+   * is still offered; otherwise the default takes its place, as on the first load.
+   */
+  const refreshPaymentMethods = useCallback(async (id: string) => {
+    const offered = offeredPaymentMethods(
+      await listPaymentMethods(id),
+      useCartStore.getState().cartId,
+    );
+    // Another session took over meanwhile: it reads its own list.
+    if (methodsSessionRef.current?.split("|")[0] !== id) return;
+    setPaymentMethods(offered);
+    if (
+      offered.some((p) => p.zonePaymentMethodId === paymentChoiceRef.current)
+    )
+      return;
+    const pick = pickDefaultPaymentMethod(offered) ?? null;
+    paymentChoiceRef.current = pick?.zonePaymentMethodId ?? null;
+    setSelectedPaymentId(pick?.zonePaymentMethodId ?? null);
+    if (!pick) return;
+    storeZonePaymentMethodId(pick.zonePaymentMethodId);
+    storePaymentMethodId(pick.paymentMethodId);
+    storePaymentProviderCode(pick.providerCode ?? "");
+    const saved = await selectPaymentMethod(id, pick.paymentMethodId);
+    setSession((now) => (now?.checkoutSessionId === id ? saved : now));
+  }, []);
+
+  // The bag gained or lost a product without cash on delivery, or the amount to pay moved past a
+  // method's limits, on the same session: the list is read again, so it never offers a method the
+  // order would be refused with.
+  const paymentOffer = session
+    ? `${session.totalsEstimate?.amountPayable ?? session.totalsEstimate?.total ?? ""}|${codBlockKey(session.codBlock)}`
+    : null;
+  useEffect(() => {
+    if (!sessionId || !methodsKey || paymentOffer === null) return;
+    if (status !== "ready" || updatingNow || placedOrderIdRef.current) return;
+    if (methodsSessionRef.current !== methodsKey) return;
+    const key = `${methodsKey}#${paymentOffer}`;
+    const previous = paymentListedRef.current;
+    paymentListedRef.current = key;
+    if (previous === null || !previous.startsWith(`${methodsKey}#`) || previous === key) return;
+    void refreshPaymentMethods(sessionId).catch(() => {
+      // The list stays; the server checks the method again when the order is placed.
+    });
+  }, [sessionId, methodsKey, paymentOffer, status, updatingNow, refreshPaymentMethods]);
+
   const pricedDeliveryMethods = useMemo(
     () => withSelectedDeliveryFee(deliveryMethods, session?.selectedDeliveryMethod),
     [deliveryMethods, session?.selectedDeliveryMethod],
@@ -1350,6 +1403,13 @@ export function useCheckout({
       // The steps below re-quote the checkout, so the backend compares its
       // fresh quote with these and stops if they differ (QA-048).
       const shownTotals = active.totalsEstimate;
+      // The chosen method can no longer be used: the reason and the methods that can are read
+      // before the shopper gets the page back, so the next try is not refused the same way.
+      const reopenPaymentChoice = async () => {
+        const fresh = cartId ? await rereadSession(id, cartId) : null;
+        if (fresh) adopt(fresh);
+        await refreshPaymentMethods(id).catch(() => undefined);
+      };
 
       try {
         const countryCode = active.context?.countryCode;
@@ -1397,6 +1457,12 @@ export function useCheckout({
         const validated = await validateCheckout(id);
         setSession(validated);
         if (validated.validation?.isValid !== true) {
+          if (
+            validated.validationIssues?.some(
+              (issue) => issue.issueType === "PAYMENT_METHOD_UNAVAILABLE",
+            )
+          )
+            await reopenPaymentChoice();
           setErrorMsg(checkoutIssueMessage(validated.validationIssues, copy));
           setStatus("ready");
           return;
@@ -1482,6 +1548,11 @@ export function useCheckout({
           setStatus("ready");
           return;
         }
+        if (
+          e instanceof ApiClientError &&
+          PAYMENT_REFUSED_CODES.has(e.code ?? "")
+        )
+          await reopenPaymentChoice();
         setErrorMsg(checkoutErrorMessage(e));
         setStatus("ready");
         if (
@@ -1561,6 +1632,7 @@ export function useCheckout({
       cartId,
       setCartFromApi,
       adopt,
+      refreshPaymentMethods,
     ],
   );
 

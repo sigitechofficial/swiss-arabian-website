@@ -215,7 +215,7 @@ export function ProductDetailPageView({
         notesRows={notesRows}
         notesBlurb={notesBlurb(metafields)}
         showNotes={livePyramid.length > 0}
-        shippingRows={shippingRows(shippingPromise, shippingFacts, copy)}
+        shippingRows={shippingRows(shippingPromise, shippingFacts, copy, apiProduct?.codAllowed)}
         policyLinks={policyLinkList(shippingFacts.policies, ["SHIPPING", "REFUND", "EXCHANGE"])}
         resetKey={slug}
         moreDetails={moreDetails}

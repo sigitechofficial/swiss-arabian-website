@@ -28,6 +28,7 @@ import {
   checkoutSummaryToggle,
   checkoutSummaryToggleAttached,
   checkoutSummaryToggleTotal,
+  payCodNote,
 } from "@/styles/checkoutChrome";
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
 import { CheckoutBilling } from "./checkout/CheckoutBilling";
@@ -35,6 +36,7 @@ import { CheckoutLoading } from "./CheckoutLoading";
 import { CheckoutContact } from "./checkout/CheckoutContact";
 import { CheckoutDelivery } from "./checkout/CheckoutDelivery";
 import { CheckoutPayment } from "./checkout/CheckoutPayment";
+import { CodBlockNote } from "./checkout/CodBlockNote";
 import { CheckoutQuestions } from "./checkout/CheckoutQuestions";
 import { OrderChangedModal } from "./OrderChangedModal";
 import { CheckoutShippingMethod } from "./checkout/CheckoutShippingMethod";
@@ -336,11 +338,14 @@ export function CheckoutPageView() {
                     tabbyLang={payLang}
                     tamaraPrecheck={tamaraPrecheck}
                     before={
-                      <StoreCreditOption
-                        session={session}
-                        applied={storeCredit}
-                        onCheckoutSession={checkout.adoptSession}
-                      />
+                      <>
+                        <StoreCreditOption
+                          session={session}
+                          applied={storeCredit}
+                          onCheckoutSession={checkout.adoptSession}
+                        />
+                        <CodBlockNote block={session?.codBlock} className={payCodNote} />
+                      </>
                     }
                     onPayNow={() => {
                       const form = document.getElementById("checkout-form");

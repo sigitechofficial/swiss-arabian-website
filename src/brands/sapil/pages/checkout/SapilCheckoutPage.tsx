@@ -82,6 +82,7 @@ import {
   useSapilMoneyParts,
 } from "../../components/commerce/shared";
 import { useLastKnown } from "@/components/ui/BusyContent";
+import { CodBlockNote } from "@/features/checkout/components/checkout/CodBlockNote";
 import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -623,7 +624,12 @@ export function SapilCheckoutPage() {
                 panelFor={panelFor}
                 disabled={f.submitting}
                 covered={payment.covered}
-                before={<StoreCreditBox session={session} applied={f.storeCredit} onCheckoutSession={checkout.adoptSession} />}
+                before={
+                  <>
+                    <StoreCreditBox session={session} applied={f.storeCredit} onCheckoutSession={checkout.adoptSession} />
+                    <CodBlockNote block={session?.codBlock} className="mb-[14px] text-[14px] text-sapil-ink-2" />
+                  </>
+                }
                 emptyMessage={
                   optionsNotKnownYet(checkout.status) ? (
                     <PaymentOptionsLoading palette={SAPIL_PAYMENT_LOADING} announce={false} label={t("checkout.paymentLoading")} />

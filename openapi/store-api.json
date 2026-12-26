@@ -351,6 +351,15 @@
             ],
             "type": "string"
           },
+          "rating": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCardRatingDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
           "scentGroupCode": {
             "description": "One fragrance in other bottles or sizes shares this code",
             "nullable": true,
@@ -1257,6 +1266,10 @@
             "nullable": true,
             "type": "array"
           },
+          "codAllowed": {
+            "description": "False: this product cannot be paid by cash on delivery in this market. Whether the market offers it at all is in the market settings.",
+            "type": "boolean"
+          },
           "collections": {
             "items": {
               "$ref": "#/components/schemas/StorefrontProductCollectionChipDto"
@@ -1366,6 +1379,7 @@
           "context",
           "warnings",
           "shippingPromise",
+          "codAllowed",
           "reviews",
           "earlyAccess"
         ],
@@ -4088,6 +4102,25 @@
             "type": "string"
           }
         },
+        "type": "object"
+      },
+      "StorefrontCardRatingDto": {
+        "properties": {
+          "average": {
+            "description": "Out of 5, one decimal",
+            "example": 4.3,
+            "type": "number"
+          },
+          "count": {
+            "description": "Reviews the market shows",
+            "example": 12,
+            "type": "number"
+          }
+        },
+        "required": [
+          "average",
+          "count"
+        ],
         "type": "object"
       },
       "StorefrontCatalogContextSummaryDto": {
@@ -8585,6 +8618,15 @@
             "format": "uuid",
             "type": "string"
           },
+          "rating": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontCardRatingDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
           "scentGroupCode": {
             "description": "One fragrance in other bottles or sizes shares this code",
             "nullable": true,
@@ -9031,6 +9073,10 @@
             "nullable": true,
             "type": "array"
           },
+          "codAllowed": {
+            "description": "False: this product cannot be paid by cash on delivery in this market. Whether the market offers it at all is in the market settings.",
+            "type": "boolean"
+          },
           "collections": {
             "items": {
               "$ref": "#/components/schemas/StorefrontProductCollectionChipDto"
@@ -9137,6 +9183,7 @@
           "context",
           "warnings",
           "shippingPromise",
+          "codAllowed",
           "reviews"
         ],
         "type": "object"
@@ -12632,6 +12679,37 @@
         ],
         "type": "object"
       },
+      "SubmitWebsiteFormDto": {
+        "properties": {
+          "answers": {
+            "description": "JSON object: field key → answer (a list for MULTI fields).",
+            "example": "{\"team\":\"retail\",\"full_name\":\"...\"}",
+            "type": "string"
+          },
+          "extra": {
+            "description": "A box people never see. Something in it means a program filled the form in.",
+            "type": "string"
+          },
+          "language": {
+            "example": "ar",
+            "type": "string"
+          },
+          "requestId": {
+            "description": "Made by the browser once per filled-in form; the same one again (a retry) keeps one answer.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "zoneCode": {
+            "description": "The page's market (else the address the request came to).",
+            "type": "string"
+          }
+        },
+        "required": [
+          "requestId",
+          "answers"
+        ],
+        "type": "object"
+      },
       "SubscribeStockAlertDto": {
         "properties": {
           "email": {
@@ -13212,6 +13290,18 @@
             "type": "object"
           }
         },
+        "type": "object"
+      },
+      "WebsiteFormSubmittedDto": {
+        "properties": {
+          "reference": {
+            "example": "JOB-7K3M9Q",
+            "type": "string"
+          }
+        },
+        "required": [
+          "reference"
+        ],
         "type": "object"
       }
     },
@@ -20622,6 +20712,272 @@
         ]
       }
     },
+    "/storefront/catalog/reviews": {
+      "get": {
+        "description": "Public. The reviews the market shows (same rule as a product page), each with its product. Sort: useful | newest | rating_high | rating_low | helpful.",
+        "operationId": "StorefrontShopReviewsController_list",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Default: the market setting (most useful first)",
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "enum": [
+                "useful",
+                "newest",
+                "rating_high",
+                "rating_low",
+                "helpful"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "\"true\" = verified buyers only",
+            "in": "query",
+            "name": "verified",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Only this many stars (1–5)",
+            "in": "query",
+            "name": "rating",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": "20",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": "0",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "List the approved reviews of every product",
+        "tags": [
+          "Storefront Product Reviews"
+        ]
+      }
+    },
+    "/storefront/catalog/reviews/summary": {
+      "get": {
+        "description": "Public. Average, count and breakdown of the same reviews.",
+        "operationId": "StorefrontShopReviewsController_summary",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "Rating summary over every product",
+        "tags": [
+          "Storefront Product Reviews"
+        ]
+      }
+    },
     "/storefront/catalog/reviews/{reviewId}/helpful": {
       "delete": {
         "description": "JWT-only. Missing vote is a no-op. helpfulCount never goes below 0.",
@@ -21874,6 +22230,42 @@
                 "schema": {
                   "additionalProperties": true,
                   "properties": {
+                    "codBlock": {
+                      "description": "The products that keep cash on delivery from this bag; null when it is offered, or not offered in the market at all.",
+                      "nullable": true,
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "COD_NOT_AVAILABLE_FOR_PRODUCTS"
+                          ],
+                          "type": "string"
+                        },
+                        "products": {
+                          "items": {
+                            "properties": {
+                              "name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "productId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "productId",
+                              "name"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "products"
+                      ],
+                      "type": "object"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -23408,6 +23800,42 @@
                 "schema": {
                   "additionalProperties": true,
                   "properties": {
+                    "codBlock": {
+                      "description": "The products that keep cash on delivery from this bag; null when it is offered, or not offered in the market at all.",
+                      "nullable": true,
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "COD_NOT_AVAILABLE_FOR_PRODUCTS"
+                          ],
+                          "type": "string"
+                        },
+                        "products": {
+                          "items": {
+                            "properties": {
+                              "name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "productId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "productId",
+                              "name"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "products"
+                      ],
+                      "type": "object"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -24176,6 +24604,42 @@
                 "schema": {
                   "additionalProperties": true,
                   "properties": {
+                    "codBlock": {
+                      "description": "The products that keep cash on delivery from this bag; null when it is offered, or not offered in the market at all.",
+                      "nullable": true,
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "COD_NOT_AVAILABLE_FOR_PRODUCTS"
+                          ],
+                          "type": "string"
+                        },
+                        "products": {
+                          "items": {
+                            "properties": {
+                              "name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "productId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "productId",
+                              "name"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "products"
+                      ],
+                      "type": "object"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -24358,6 +24822,42 @@
                 "schema": {
                   "additionalProperties": true,
                   "properties": {
+                    "codBlock": {
+                      "description": "The products that keep cash on delivery from this bag; null when it is offered, or not offered in the market at all.",
+                      "nullable": true,
+                      "properties": {
+                        "code": {
+                          "enum": [
+                            "COD_NOT_AVAILABLE_FOR_PRODUCTS"
+                          ],
+                          "type": "string"
+                        },
+                        "products": {
+                          "items": {
+                            "properties": {
+                              "name": {
+                                "nullable": true,
+                                "type": "string"
+                              },
+                              "productId": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "productId",
+                              "name"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "code",
+                        "products"
+                      ],
+                      "type": "object"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -30453,6 +30953,129 @@
         "summary": "Guest: sync whether difference payment settled",
         "tags": [
           "Storefront Returns & Exchanges"
+        ]
+      }
+    },
+    "/storefront/forms/{key}": {
+      "get": {
+        "operationId": "StorefrontWebsiteFormsController_open",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "language",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "summary": "A form as this market shows it; `form: null` while it is off",
+        "tags": [
+          "Storefront Forms"
+        ]
+      }
+    },
+    "/storefront/forms/{key}/submissions": {
+      "post": {
+        "description": "422 WEBSITE_FORM_ANSWERS_INVALID lists a problem per field in `context.problems`.",
+        "operationId": "StorefrontWebsiteFormsController_submit",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/SubmitWebsiteFormDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebsiteFormSubmittedDto"
+                }
+              }
+            },
+            "description": ""
+          },
+          "429": {
+            "description": "Too many forms sent"
+          }
+        },
+        "summary": "Send a filled-in form (multipart; each file under its field key)",
+        "tags": [
+          "Storefront Forms"
         ]
       }
     },

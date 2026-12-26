@@ -23,6 +23,8 @@ export function deliveryPerks(
   promise: StorefrontShippingPromise | null | undefined,
   market: MarketDelivery | null | undefined,
   returns: ReturnPromise | null = null,
+  /** False: this product has no cash on delivery, whatever the market offers. */
+  codAllowed = true,
 ): DeliveryPerk[] {
   const perks: DeliveryPerk[] = [];
   // The standard method's own threshold (D87), as the bag and checkout apply it.
@@ -31,7 +33,7 @@ export function deliveryPerks(
   const min = promise?.estimatedMinDays ?? market?.standard?.estimatedMinDays ?? null;
   const max = promise?.estimatedMaxDays ?? market?.standard?.estimatedMaxDays ?? null;
   if (min != null || max != null) perks.push({ kind: "days", min: min ?? (max as number), max: max ?? (min as number) });
-  if (market?.cashOnDelivery.available) perks.push({ kind: "cod" });
+  if (codAllowed && market?.cashOnDelivery.available) perks.push({ kind: "cod" });
   if (returns) perks.push({ kind: "returns", days: returns.days, free: returns.free });
   return perks;
 }

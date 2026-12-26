@@ -1384,6 +1384,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/catalog/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the approved reviews of every product
+         * @description Public. The reviews the market shows (same rule as a product page), each with its product. Sort: useful | newest | rating_high | rating_low | helpful.
+         */
+        get: operations["StorefrontShopReviewsController_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/catalog/reviews/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Rating summary over every product
+         * @description Public. Average, count and breakdown of the same reviews.
+         */
+        get: operations["StorefrontShopReviewsController_summary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/catalog/reviews/{reviewId}/helpful": {
         parameters: {
             query?: never;
@@ -3353,6 +3393,43 @@ export interface paths {
         put?: never;
         /** Guest: sync whether difference payment settled */
         post: operations["StorefrontGuestExchangesController_syncDifferencePayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/forms/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** A form as this market shows it; `form: null` while it is off */
+        get: operations["StorefrontWebsiteFormsController_open"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/forms/{key}/submissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a filled-in form (multipart; each file under its field key)
+         * @description 422 WEBSITE_FORM_ANSWERS_INVALID lists a problem per field in `context.problems`.
+         */
+        post: operations["StorefrontWebsiteFormsController_submit"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5854,6 +5931,7 @@ export interface components {
              * @enum {string}
              */
             railSource: "pinned" | "together" | "addon";
+            rating?: components["schemas"]["StorefrontCardRatingDto"] | null;
             /** @description One fragrance in other bottles or sizes shares this code */
             scentGroupCode?: string | null;
             sellabilityStatus: string | null;
@@ -6132,6 +6210,8 @@ export interface components {
             blockReasons: string[];
             bundles: components["schemas"]["StorefrontBundleValueDto"][];
             categories: components["schemas"]["StorefrontProductCategoryChipDto"][] | null;
+            /** @description False: this product cannot be paid by cash on delivery in this market. Whether the market offers it at all is in the market settings. */
+            codAllowed: boolean;
             collections: components["schemas"]["StorefrontProductCollectionChipDto"][] | null;
             context: components["schemas"]["StorefrontCatalogContextSummaryDto"];
             earlyAccess: components["schemas"]["EarlyAccessWindowDto"];
@@ -7104,6 +7184,18 @@ export interface components {
         StorefrontCardMetadataDto: {
             /** @example en */
             locale?: string | null;
+        };
+        StorefrontCardRatingDto: {
+            /**
+             * @description Out of 5, one decimal
+             * @example 4.3
+             */
+            average: number;
+            /**
+             * @description Reviews the market shows
+             * @example 12
+             */
+            count: number;
         };
         StorefrontCatalogContextSummaryDto: {
             /** @example SWISS_ARABIAN */
@@ -8398,6 +8490,7 @@ export interface components {
             priceSummary: components["schemas"]["StorefrontPriceSummaryDto"] | null;
             /** Format: uuid */
             productId: string;
+            rating?: components["schemas"]["StorefrontCardRatingDto"] | null;
             /** @description One fragrance in other bottles or sizes shares this code */
             scentGroupCode?: string | null;
             sellabilityStatus: string | null;
@@ -8503,6 +8596,8 @@ export interface components {
             blockReasons: string[];
             bundles: components["schemas"]["StorefrontBundleValueDto"][];
             categories: components["schemas"]["StorefrontProductCategoryChipDto"][] | null;
+            /** @description False: this product cannot be paid by cash on delivery in this market. Whether the market offers it at all is in the market settings. */
+            codAllowed: boolean;
             collections: components["schemas"]["StorefrontProductCollectionChipDto"][] | null;
             context: components["schemas"]["StorefrontCatalogContextSummaryDto"];
             inventorySummary: components["schemas"]["StorefrontInventorySummaryDto"] | null;
@@ -9562,6 +9657,24 @@ export interface components {
             rating: number;
             title?: string;
         };
+        SubmitWebsiteFormDto: {
+            /**
+             * @description JSON object: field key → answer (a list for MULTI fields).
+             * @example {"team":"retail","full_name":"..."}
+             */
+            answers: string;
+            /** @description A box people never see. Something in it means a program filled the form in. */
+            extra?: string;
+            /** @example ar */
+            language?: string;
+            /**
+             * Format: uuid
+             * @description Made by the browser once per filled-in form; the same one again (a retry) keeps one answer.
+             */
+            requestId: string;
+            /** @description The page's market (else the address the request came to). */
+            zoneCode?: string;
+        };
         SubscribeStockAlertDto: {
             /** @example shopper@example.com */
             email: string;
@@ -9776,6 +9889,10 @@ export interface components {
         };
         ValidateCheckoutDto: {
             metadata?: Record<string, never>;
+        };
+        WebsiteFormSubmittedDto: {
+            /** @example JOB-7K3M9Q */
+            reference: string;
         };
     };
     responses: never;
@@ -12544,6 +12661,76 @@ export interface operations {
             };
         };
     };
+    StorefrontShopReviewsController_list: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+                /** @description Default: the market setting (most useful first) */
+                sort?: "useful" | "newest" | "rating_high" | "rating_low" | "helpful";
+                /** @description "true" = verified buyers only */
+                verified?: string;
+                /** @description Only this many stars (1–5) */
+                rating?: string;
+                limit?: string;
+                offset?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontShopReviewsController_summary: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     StorefrontProductReviewHelpfulController_markHelpful: {
         parameters: {
             query?: {
@@ -12934,6 +13121,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The products that keep cash on delivery from this bag; null when it is offered, or not offered in the market at all. */
+                        codBlock?: {
+                            /** @enum {string} */
+                            code: "COD_NOT_AVAILABLE_FOR_PRODUCTS";
+                            products: {
+                                name: string | null;
+                                productId: string;
+                            }[];
+                        } | null;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13365,6 +13561,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The products that keep cash on delivery from this bag; null when it is offered, or not offered in the market at all. */
+                        codBlock?: {
+                            /** @enum {string} */
+                            code: "COD_NOT_AVAILABLE_FOR_PRODUCTS";
+                            products: {
+                                name: string | null;
+                                productId: string;
+                            }[];
+                        } | null;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13581,6 +13786,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The products that keep cash on delivery from this bag; null when it is offered, or not offered in the market at all. */
+                        codBlock?: {
+                            /** @enum {string} */
+                            code: "COD_NOT_AVAILABLE_FOR_PRODUCTS";
+                            products: {
+                                name: string | null;
+                                productId: string;
+                            }[];
+                        } | null;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13633,6 +13847,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": {
+                        /** @description The products that keep cash on delivery from this bag; null when it is offered, or not offered in the market at all. */
+                        codBlock?: {
+                            /** @enum {string} */
+                            code: "COD_NOT_AVAILABLE_FOR_PRODUCTS";
+                            products: {
+                                name: string | null;
+                                productId: string;
+                            }[];
+                        } | null;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -16762,6 +16985,70 @@ export interface operations {
         };
         responses: {
             200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontWebsiteFormsController_open: {
+        parameters: {
+            query: {
+                zoneCode: string;
+                language: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontWebsiteFormsController_submit: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["SubmitWebsiteFormDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WebsiteFormSubmittedDto"];
+                };
+            };
+            /** @description Too many forms sent */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -159,6 +159,12 @@ export type CheckoutSavedAddress = {
   billing: CheckoutSavedAddressFields | null;
 };
 
+/** Cash on delivery is offered in this market, but not for this bag because of these products. */
+export interface CheckoutCodBlock {
+  code: string;
+  products: { productId: string; name: string | null }[];
+}
+
 export interface CheckoutSessionResponse {
   checkoutSessionId: string;
   /**
@@ -191,6 +197,8 @@ export interface CheckoutSessionResponse {
   giftCards?: unknown;
   /** The shopper's store credit for this bag; null or absent when there is none to use. */
   storeCredit?: CheckoutStoreCredit | null;
+  /** The products that keep COD from this bag; null (or absent from an older backend) when none does. */
+  codBlock?: CheckoutCodBlock | null;
   /** Customer-safe staff purchase DTO. Absent for a normal customer. */
   staffPurchase?: unknown;
   /** @deprecated Prefer `staffPurchase`. Legacy Backend envelope. */

@@ -262,6 +262,7 @@ export type ApiProductDetailData = {
   isSellable?: boolean;
   blockReasons?: string[] | null;
   shippingPromise?: unknown;
+  codAllowed?: boolean;
   reviews?: unknown;
   /** Pre-packed set contents and value per set variant (UAE-G81); see `parseProductSets`. */
   bundles?: unknown;
@@ -492,6 +493,8 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     metafields: readStorefrontMetafields(raw.metafields ?? product.metafields),
     prVideo: pickPrVideo(raw),
     shippingPromise: parseShippingPromise(raw.shippingPromise),
+    // Absent from an older backend: allowed, as before.
+    codAllowed: raw.codAllowed !== false,
     reviews: parsePdpReviews(raw.reviews),
     sets: parseProductSets(raw.bundles),
   };

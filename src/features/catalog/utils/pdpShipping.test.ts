@@ -54,6 +54,13 @@ describe("shippingRows", () => {
     expect(rows(null, cod)).toEqual(expected);
   });
 
+  it("says a product has no cash on delivery, without its amounts, only where the market offers it", () => {
+    const cod = (available: boolean) =>
+      shippingRows(null, market({ available, maxOrderAmount: "100", fee: "0.5" }), undefined, false).map((row) => row.value);
+    expect(cod(true)).toEqual(["Not available for this product"]);
+    expect(cod(false)).toEqual([]);
+  });
+
   it("links only the policy pages the market publishes", () => {
     expect(policyLinkList({ SHIPPING: "/pages/delivery", PRIVACY: "/pages/p" }, ["SHIPPING", "REFUND", "EXCHANGE"])).toEqual([
       { type: "SHIPPING", href: "/pages/delivery", label: "checkout.frame.policy.SHIPPING" },

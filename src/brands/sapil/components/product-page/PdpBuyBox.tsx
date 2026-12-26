@@ -48,6 +48,7 @@ export function PdpBuyBox({
   reviewSummary,
   showReviewRating,
   shippingPromise,
+  codAllowed,
   marketDelivery,
   cartLine,
   money,
@@ -67,6 +68,8 @@ export function PdpBuyBox({
   reviewSummary: StorefrontReviewSummary | null | undefined;
   showReviewRating: boolean;
   shippingPromise: StorefrontShippingPromise | null;
+  /** False: this product has no cash on delivery, so that perk is left out. */
+  codAllowed?: boolean;
   marketDelivery: MarketDelivery | null;
   cartLine: CartLine | undefined;
   money: (n: number) => string;
@@ -104,7 +107,7 @@ export function PdpBuyBox({
   const size = metafields?.size?.trim();
   // A product that can't be bought now promises no delivery time (UAE-G846).
   const buyable = canBuyNow(product);
-  const perks = deliveryPerks(shippingPromise, marketDelivery, returnPromise).filter((perk) => buyable || perk.kind !== "days");
+  const perks = deliveryPerks(shippingPromise, marketDelivery, returnPromise, codAllowed).filter((perk) => buyable || perk.kind !== "days");
   // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
   const cutoffMinutes = useMinutesToCutoff(buyable ? shippingPromise?.orderCutoff : null);
   const cutoff = cutoffMinutes == null ? null : cutoffParts(cutoffMinutes);

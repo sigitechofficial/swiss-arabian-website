@@ -97,6 +97,8 @@ export function shippingRows(
   promise: StorefrontShippingPromise | null,
   market: Pick<MarketShippingFacts, "cashOnDelivery" | "currencyCode">,
   t: Translator = pageTranslator(),
+  /** False: the market has COD, this product does not (`codAllowed`). */
+  codAllowed = true,
 ): ShippingRow[] {
   const rows: ShippingRow[] = [];
 
@@ -109,7 +111,9 @@ export function shippingRows(
   }
 
   const cod = market.cashOnDelivery;
-  if (cod?.available) {
+  if (cod?.available && !codAllowed) {
+    rows.push({ key: "cod", label: t("payments.cod"), value: t("pdp.shipping.codNotForProduct") });
+  } else if (cod?.available) {
     const currency = market.currencyCode ?? promise?.currencyCode ?? "";
     const min = positiveMoney(cod.minOrderAmount, currency);
     const max = positiveMoney(cod.maxOrderAmount, currency);
