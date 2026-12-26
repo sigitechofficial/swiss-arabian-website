@@ -10,6 +10,7 @@ import type { ShopableVideoSlide } from "@/features/merchandising/types/merch";
 import { shopableDisplayInput } from "@/features/merchandising/utils/playableShopableSlides";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { landingHeadingSize } from "@/styles/headingSize";
 import { homeSectionSpace, homeTone } from "@/styles/landingChrome";
 import { pageContainer } from "@/styles/siteChrome";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
@@ -17,7 +18,7 @@ import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { isFilmReady, isRestingCopy, recentreIndex, reelCopies, reelStartIndex, reelStepTarget } from "./reelLoop";
 import { centredScrollLeft } from "@/lib/layout/stripScroll";
 import { SizedImage } from "@/components/ui/SizedImage";
-import { tileGround } from "@/styles/productCard";
+import { tileGround, photoCorner } from "@/styles/productCard";
 
 /** Browsers without `scrollend` treat the strip as settled this long after the last scroll event. */
 const SETTLE_FALLBACK_MS = 140;
@@ -48,7 +49,7 @@ const reelSection =
   `overflow-hidden ${homeTone} ${homeSectionSpace}`;
 
 const reelHeading =
-  "m-0 mb-3 font-display text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.12] font-medium tracking-[0.005em] text-[var(--ink,#241f1b)]";
+  `m-0 mb-3 font-display ${landingHeadingSize} leading-[1.12] tracking-[0.005em] text-[var(--ink,#241f1b)]`;
 
 /**
  * The design's stage: three reels on one line, the centre one 1.28x the others; five from 1200px when
@@ -97,7 +98,7 @@ const reelControl =
   "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-white/35 bg-white/92 p-0 text-[#202124] shadow-[0_12px_26px_rgba(0,0,0,0.16)] min-[750px]:size-[34px] [&_svg]:size-[46%]";
 
 const reelProduct =
-  "@container mt-2 flex group-data-[active=true]/card:-mx-[14%] items-center gap-2 rounded-[14px] border border-[#e2e2e2] bg-white px-2.5 py-1.5 text-start text-[var(--ink,#241f1b)] no-underline transition-[transform,border-color] duration-300 hover:-translate-y-[3px] hover:border-copper min-[750px]:mt-2.5 min-[750px]:gap-2.5 min-[750px]:px-3 min-[750px]:py-2 motion-reduce:transition-none";
+  `${photoCorner} @container mt-2 flex group-data-[active=true]/card:-mx-[14%] items-center gap-2 border border-[#e2e2e2] bg-white px-2.5 py-1.5 text-start text-[var(--ink,#241f1b)] no-underline transition-[transform,border-color] duration-300 hover:-translate-y-[3px] hover:border-copper min-[750px]:mt-2.5 min-[750px]:gap-2.5 min-[750px]:px-3 min-[750px]:py-2 motion-reduce:transition-none`;
 
 // A narrow card (under 13rem) gives the name and price its room: no thumbnail.
 const reelProductImg =

@@ -73,11 +73,13 @@ describe("product page: quantity to add", () => {
     expect(screen.getByLabelText("Quantity to add").textContent).toBe("1");
   });
 
-  it("turns Add to bag off and says why once the bag holds the per-order limit (owner, 2026-12-21)", () => {
+  it("simply turns Add to bag off once the bag holds the per-order limit; why is only read out (owner, 2026-12-26)", () => {
     purchase.full = true;
     render(<PdpBuyBar product={product} cartLine={undefined} />);
     const add = screen.getByRole("button", { name: /Max 9 in bag/i });
     expect(add).toBeDisabled();
-    expect(screen.queryByText("Add to bag")).toBeNull();
+    expect(add).toHaveAttribute("title", "Max 9 in bag");
+    expect(screen.getByText("Add to bag")).toBeInTheDocument();
+    expect(screen.getByText("Max 9 in bag")).toHaveClass("sr-only");
   });
 });

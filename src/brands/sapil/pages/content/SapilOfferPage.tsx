@@ -389,7 +389,7 @@ export function SapilOfferPage({ code }: { code: string }) {
       {barShown ? (
         <div
           data-sapil="offer-bar"
-          className="fixed inset-x-0 bottom-0 z-[60] flex items-center gap-[12px] border-t border-sapil-line bg-[rgba(255,253,250,.96)] px-[16px] pt-[12px] pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(60,45,30,.25)] backdrop-blur"
+          className="below-bar-fill [--below-bar:var(--sapil-white)] fixed inset-x-0 bottom-0 z-[60] flex items-center gap-[12px] border-t border-sapil-line bg-[rgba(255,253,250,.96)] px-[16px] pt-[12px] pb-[max(12px,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(60,45,30,.25)] backdrop-blur"
         >
           <p className="flex shrink-0 flex-col leading-tight">
             {/* Re-mounted on each pick, so the count pulses once (no pulse with reduced motion). */}

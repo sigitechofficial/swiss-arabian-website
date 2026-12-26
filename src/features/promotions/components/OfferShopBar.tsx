@@ -61,7 +61,7 @@ export function OfferShopBar({
   return (
     <div
       data-offer-shop-bar
-      className="fixed inset-x-0 bottom-0 z-[200] flex items-center gap-3 border-t border-black/10 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur"
+      className="below-bar-fill [--below-bar:white] fixed inset-x-0 bottom-0 z-[200] flex items-center gap-3 border-t border-black/10 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur"
     >
       <p className="m-0 flex min-w-0 shrink-0 flex-col leading-tight">
         {/* Re-mounted on each add, so the count pulses once (reduced motion: no pulse). */}

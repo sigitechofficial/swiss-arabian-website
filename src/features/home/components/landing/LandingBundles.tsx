@@ -54,7 +54,7 @@ const bundlePillGhost =
   `${bundlePill} border-copper bg-copper hover:border-copper-deep hover:bg-copper-deep hover:text-white! min-[1024px]:border-white min-[1024px]:bg-transparent min-[1024px]:hover:border-white min-[1024px]:hover:bg-white min-[1024px]:hover:text-[var(--ink,#241f1b)]!`;
 
 const shopPanel =
-  "absolute end-[clamp(1rem,3vw,2.5rem)] bottom-[clamp(1.25rem,3vw,2.5rem)] z-[2] w-[min(360px,calc(100%-2rem))] overflow-hidden rounded-[14px] border border-white/28 bg-[linear-gradient(165deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.08)_100%)] shadow-[0_30px_60px_-12px_rgba(10,6,3,0.5),0_2px_8px_rgba(10,6,3,0.18),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(0,0,0,0.12)] backdrop-blur-[32px] backdrop-saturate-[1.8] max-[1023px]:fixed max-[1023px]:inset-x-0 max-[1023px]:top-auto max-[1023px]:bottom-0 max-[1023px]:z-[120] max-[1023px]:w-auto max-[1023px]:max-h-[min(78vh,520px)] max-[1023px]:overflow-y-auto max-[1023px]:rounded-t-[14px] max-[1023px]:rounded-b-none max-[1023px]:border-white/65 max-[1023px]:border-b-0 max-[1023px]:bg-[linear-gradient(165deg,rgba(255,255,255,0.88)_0%,rgba(250,246,238,0.92)_100%)] max-[1023px]:shadow-[0_-16px_48px_rgba(10,6,3,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] max-[1023px]:backdrop-blur-[40px] max-[1023px]:backdrop-saturate-[1.6]";
+  "absolute end-[clamp(1rem,3vw,2.5rem)] bottom-[clamp(1.25rem,3vw,2.5rem)] z-[2] w-[min(360px,calc(100%-2rem))] overflow-hidden rounded-[8px] border border-white/28 bg-[linear-gradient(165deg,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.08)_100%)] shadow-[0_30px_60px_-12px_rgba(10,6,3,0.5),0_2px_8px_rgba(10,6,3,0.18),inset_0_1px_0_rgba(255,255,255,0.35),inset_0_-1px_0_rgba(0,0,0,0.12)] backdrop-blur-[32px] backdrop-saturate-[1.8] max-[1023px]:fixed max-[1023px]:inset-x-0 max-[1023px]:top-auto max-[1023px]:bottom-0 max-[1023px]:z-[120] max-[1023px]:w-auto max-[1023px]:max-h-[min(78vh,520px)] max-[1023px]:overflow-y-auto max-[1023px]:rounded-t-[14px] max-[1023px]:rounded-b-none max-[1023px]:border-white/65 max-[1023px]:border-b-0 max-[1023px]:bg-[linear-gradient(165deg,rgba(255,255,255,0.88)_0%,rgba(250,246,238,0.92)_100%)] max-[1023px]:shadow-[0_-16px_48px_rgba(10,6,3,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] max-[1023px]:backdrop-blur-[40px] max-[1023px]:backdrop-saturate-[1.6]";
 
 const shopHead =
   "flex items-center justify-between gap-3 border-b border-white/14 px-[1.85rem] pt-[1.15rem] pb-[0.9rem] max-[1023px]:border-[rgba(36,31,27,0.12)]";
@@ -72,7 +72,7 @@ const shopItem =
   "group/item flex items-center gap-3 py-[0.85rem] text-white/94 no-underline max-[1023px]:text-[var(--ink,#241f1b)]";
 
 const shopThumb =
-  "h-[60px] w-[50px] shrink-0 rounded-lg border border-white/16 bg-white/14 object-contain p-1 max-[1023px]:border-[rgba(36,31,27,0.1)] max-[1023px]:bg-white/90";
+  "h-[60px] w-[50px] shrink-0 rounded-[8px] border border-white/16 bg-white/14 object-contain p-1 max-[1023px]:border-[rgba(36,31,27,0.1)] max-[1023px]:bg-white/90";
 
 // Name: up to 2 lines, description: 1 line; longer text ends with "…" (full text in the tooltip).
 const shopName =

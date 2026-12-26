@@ -38,13 +38,11 @@ describe("text sizes come from the type scale (UAE-G838)", () => {
     expect(found.length).toBeLessThanOrEqual(MAX_ARBITRARY);
   });
 
-  // text-micro (10px) is only for the pills on a product photo (QA-38), the desktop header's words
-  // (menu, Account / Wishlist / Cart, search; 2026-12-18) and, on phones, the scent tile names on
-  // the product page (2026-12-25): all the owner's choice.
-  it("keeps text-micro to the product photo pills, the header and the scent tile names", () => {
+  // text-micro (10px) is only for the pills on a product photo (QA-38) and the desktop header's words
+  // (menu, Account / Wishlist / Cart, search; 2026-12-18): the owner's choice.
+  it("keeps text-micro to the product photo pills and the header", () => {
     const uses = files(SRC).filter((file) => readFileSync(file, "utf8").includes("text-micro"));
     expect(uses.map((file) => path.relative(SRC, file).split(path.sep).join("/")).sort()).toEqual([
-      "styles/pdpChrome.ts",
       "styles/productCard.ts",
       "styles/siteChrome.ts",
     ]);

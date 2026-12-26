@@ -102,7 +102,7 @@ function subscribeToRegion(listener: () => void): () => void {
 }
 
 /** Says `status` from the label's region while `busy`; nothing inside the button itself. */
-function BusyStatus({ busy, status }: { busy: boolean; status: string }) {
+export function BusyStatus({ busy, status }: { busy: boolean; status: string }) {
   // A hidden anchor finds the label's host (a modal dialog or the page); it adds nothing to the
   // button's name. The region exists before the first status, so the first one is announced too.
   const anchor = useRef<HTMLSpanElement>(null);
@@ -189,7 +189,7 @@ export function BusyAmount({
   const [shownAmount, shownCurrency] = known.value ? known.value.split("|") : [];
   const working = busy || known.stale;
   return (
-    <span className={`relative inline-block overflow-hidden tabular-nums ${className ?? ""}`}>
+    <span className={`relative inline-block overflow-clip tabular-nums ${className ?? ""}`}>
       {known.value ? (
         <bdi dir="ltr">{format(Number(shownAmount), shownCurrency)}</bdi>
       ) : (

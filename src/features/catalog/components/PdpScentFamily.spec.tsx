@@ -42,6 +42,17 @@ beforeEach(() => {
 
 /** UAE-G183: only products of the same family. UAE-G859: other products only, each with its photo. */
 describe("PdpScentFamily", () => {
+  it("names the family in its heading when the menu has a name for it, else speaks generally", async () => {
+    fetchCollectionProducts.mockResolvedValue({ products: scents(1), pagination: { total: 1 } });
+    const row = (familyName: string | null) =>
+      wrap(<PdpScentFamily current={current} collectionSlug="shaghaf" familyName={familyName} familyCode={null} zoneCode="UAE" />);
+    const { unmount } = render(row("SHAGHAF"));
+    expect(await screen.findByRole("heading", { name: "More from Shaghaf" })).toBeInTheDocument();
+    unmount();
+    render(row(null));
+    expect(await screen.findByRole("heading", { name: "More scents from this family" })).toBeInTheDocument();
+  });
+
   it("asks for the backend's family code and lists the family", async () => {
     fetchProducts.mockResolvedValue({
       products: [

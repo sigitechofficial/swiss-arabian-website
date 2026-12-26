@@ -47,6 +47,8 @@ import {
   catalogIntroClamped,
   catalogIntroPhone,
   catalogIntroToggle,
+  catalogIntroToggleClosed,
+  catalogIntroToggleOpen,
   catalogTitlePhone,
 } from "../../catalogChrome";
 
@@ -133,8 +135,8 @@ function CollectionBanner({ meta, alt }: { meta: CatalogHeroMeta; alt: string })
 }
 
 /**
- * The collection's description under its title. On phones a long one shows its first four lines
- * and a "Read more" button (UAE C87); the whole text stays in the page for search engines and
+ * The collection's description under its title. On phones a long one shows its first two lines
+ * and a "Read more" button at the end of the last one (UAE C87); the whole text stays in the page for search engines and
  * screen readers. Wider screens always show all of it.
  */
 function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }) {
@@ -153,7 +155,7 @@ function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }
   }, [element, intro, open]);
   const className = `${onLight ? catalogIntroOnLight : collectionIntro} ${catalogIntroPhone} ${open ? "" : catalogIntroClamped}`;
   return (
-    <>
+    <div className="relative">
       {HTML_TAG.test(intro) ? (
         // Collection descriptions from Shopify are HTML ("<p>…</p>"): show them formatted, cleaned first.
         <CatalogIntroHtml intro={intro} className={className} introRef={setElement} />
@@ -165,7 +167,7 @@ function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }
       {long || open ? (
         <button
           type="button"
-          className={catalogIntroToggle}
+          className={`${catalogIntroToggle} ${open ? catalogIntroToggleOpen : catalogIntroToggleClosed}`}
           aria-expanded={open}
           aria-controls="collection-intro"
           onClick={() => setOpen((value) => !value)}
@@ -173,7 +175,7 @@ function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }
           {open ? copy("catalog.intro.less") : copy("catalog.intro.more")}
         </button>
       ) : null}
-    </>
+    </div>
   );
 }
 
@@ -232,7 +234,7 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
               loading="eager"
             />
           ) : null}
-          <div className={`${onLight ? collectionHeroPanelBare : collectionHeroPanel} ${catalogHeroPanelPhone} ${sideImage ? "max-[767px]:pt-3!" : ""}`}>
+          <div className={`${onLight ? collectionHeroPanelBare : collectionHeroPanel} ${catalogHeroPanelPhone} ${sideImage ? "max-[767px]:pt-2!" : ""}`}>
             {meta.eyebrow ? <p className={`${onLight ? catalogEyebrowOnLight : collectionEyebrow} ${catalogEyebrowPhone}`}>{meta.eyebrow}</p> : null}
             <h1 className={`${collectionTitle} ${catalogTitlePhone}`} id="collection-heading">
               {titleWords(meta.title)}

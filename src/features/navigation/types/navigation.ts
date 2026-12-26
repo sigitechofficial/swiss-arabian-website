@@ -15,6 +15,8 @@ export type NavItem = {
   href: string | null;
   /** Picture of the linked collection (tiles such as "Shop by categories"). */
   image?: string | null;
+  /** A heading whose collections are scent families (ticked in the admin). Older backends omit it. */
+  listsScentFamilies?: boolean;
   children?: NavItem[];
 };
 

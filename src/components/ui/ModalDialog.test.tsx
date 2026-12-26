@@ -48,7 +48,7 @@ describe("ModalDialog (UAE-G373)", () => {
     expect(dialog.tagName).toBe("DIALOG");
     expect(dialog.open).toBe(true);
     expect(screen.getByLabelText("Name")).toHaveFocus();
-    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.documentElement.style.overflow).toBe("hidden");
     expect(document.documentElement).toHaveAttribute("data-overlay-open");
   });
 
@@ -62,7 +62,7 @@ describe("ModalDialog (UAE-G373)", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(opener).toHaveFocus();
-    expect(document.body.style.overflow).toBe("");
+    expect(document.documentElement.style.overflow).toBe("");
     expect(document.documentElement).not.toHaveAttribute("data-overlay-open");
   });
 

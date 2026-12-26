@@ -15,6 +15,7 @@ import type { SubscriptionAudience, SubscriptionQueueItem } from "../types/subsc
 import { lockedCycle } from "../utils/subscriptionErrors";
 import { FragranceThumb, SubscriptionSheet } from "./SubscriptionSheet";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { photoCorner } from "@/styles/productCard";
 
 type Props = {
   open: boolean;
@@ -160,7 +161,7 @@ function PicksBody({
             const listed = locked[index];
             const { name, imageUrl } = listed ? info(listed.variantId) : box;
             return (
-              <li key={`locked-${index}`} className="flex items-center gap-3 rounded-[14px] border border-[#EFE6D8] bg-[#FBF8F2] p-2.5">
+              <li key={`locked-${index}`} className={`flex items-center gap-3 ${photoCorner} border border-[#EFE6D8] bg-[#FBF8F2] p-2.5`}>
                 <FragranceThumb imageUrl={imageUrl} size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-caption font-semibold tracking-[0.04em] text-[#6E5A50]">{box.month}</span>
@@ -175,7 +176,7 @@ function PicksBody({
           {picks.map((variantId, index) => {
             const { name, imageUrl } = info(variantId);
             return (
-              <li key={variantId} className="flex items-center gap-3 rounded-[14px] border border-[#E6DCCB] bg-white p-2.5">
+              <li key={variantId} className={`flex items-center gap-3 ${photoCorner} border border-[#E6DCCB] bg-white p-2.5`}>
                 <FragranceThumb imageUrl={imageUrl} size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className="text-caption font-semibold tracking-[0.04em] text-[#8E4636]">{monthOfPick(index)}</span>
@@ -237,7 +238,7 @@ function PicksBody({
             const full = !picked && picks.length >= max;
             const sentIn = lockedMonth.get(item.variantId) ?? null;
             return (
-              <li key={item.variantId} className="flex items-center gap-3 rounded-[14px] border border-[#E6DCCB] bg-white p-2.5">
+              <li key={item.variantId} className={`flex items-center gap-3 ${photoCorner} border border-[#E6DCCB] bg-white p-2.5`}>
                 <FragranceThumb imageUrl={item.imageUrl} />
                 <span className="min-w-0 flex-1 text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{titleWords(item.name)}</span>
                 {sentIn ? (

@@ -56,12 +56,21 @@ const PRICE_ROW = {
   },
 } as const;
 
+/**
+ * The row's height in the page while it is pinned: without the safe-area room under the pinned bar
+ * (its bottom padding is otherwise the same as its top one), so the page never moves as it pins.
+ */
+export function buyRowHeight(barHeight: number, paddingTop: number, paddingBottom: number): number {
+  return barHeight - Math.max(0, paddingBottom - paddingTop);
+}
+
 export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProps) {
   const copy = useShopCopy();
   const [status, setStatus] = useState("");
   const qtyLabelId = useId();
   const [buyDocked, setBuyDocked] = useState(false);
   const [buyBarHeight, setBuyBarHeight] = useState<number | null>(null);
+  const [buyRow, setBuyRow] = useState<number | null>(null);
   const buySlotRef = useRef<HTMLDivElement>(null);
   const buyBarRef = useRef<HTMLDivElement>(null);
   const purchase = useProductPurchase(product, cartLine);
@@ -93,7 +102,11 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
 
     const measure = () => {
       const height = bar.getBoundingClientRect().height;
-      if (height) setBuyBarHeight(height);
+      if (height) {
+        const style = window.getComputedStyle(bar);
+        setBuyBarHeight(height);
+        setBuyRow(buyRowHeight(height, parseFloat(style.paddingTop) || 0, parseFloat(style.paddingBottom) || 0));
+      }
       return height;
     };
 
@@ -153,7 +166,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
         ref={buySlotRef}
         data-pdp-buy-slot
         className={buySlot}
-        style={buyDocked && buyBarHeight ? { minHeight: buyBarHeight } : undefined}
+        style={buyDocked && buyRow ? { minHeight: buyRow } : undefined}
       >
         <div ref={buyBarRef} className={`${pdpBuy} ${buyDocked ? pdpBuyDocked : pdpBuyInline}`}>
           {needsAlert && product.price == null ? (
@@ -194,9 +207,11 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
             <button
               className={`${pdpAdd} @container`}
               type="button"
-              // The bag line already holds its limit: the button is off and says why, so a shopper
-              // is stopped here instead of by the bag's refusal after more taps (owner, 2026-12-21).
+              // The bag line already holds its limit: the button is simply off (owner, 2026-12-26; it
+              // said "Max 9 in bag"), so a shopper is stopped here instead of by the bag's refusal
+              // after more taps. Why is in its tooltip and read out.
               disabled={purchase.room.full}
+              title={lineFullNote(purchase.room, copy) ?? undefined}
               onClick={() => {
                 const result = purchase.add();
                 // Added: the bag's own message says so once the bag accepts it (and is read out),
@@ -205,17 +220,12 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                 setStatus(result.status === "full" ? fullLineMessage(result, copy) : "");
               }}
             >
-              {purchase.room.full ? (
-                <span className="whitespace-nowrap">{lineFullNote(purchase.room, copy)}</span>
-              ) : (
-                <>
               {/* Phones: "Add", as on the product cards; a screen reader still hears the whole name. */}
               <span className="whitespace-nowrap max-[767px]:sr-only">{copy("addToBag")}</span>
               <span className="hidden max-[767px]:inline" aria-hidden="true">
                 {copy("addToBagShort")}
               </span>
-                </>
-              )}
+              {purchase.room.full ? <span className="sr-only">{lineFullNote(purchase.room, copy)}</span> : null}
               {/* Phones: the price shows just above the bar, so the button stays on one line
                   ("ADD TO BAG · AED 495.00" wrapped onto two at 375 px). */}
               {/* What this tap adds: the unit price times the quantity chosen (Azure dev QA-11:

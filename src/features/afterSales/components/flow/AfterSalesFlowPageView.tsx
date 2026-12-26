@@ -48,7 +48,7 @@ import { returnEstimateView } from "../../utils/returnEstimateView";
 import { BusyLabel } from "@/components/ui/BusyContent";
 import { AfterSalesPhotoNotice, AfterSalesPhotoPicker } from "./AfterSalesPhotoPicker";
 import { SizedImage } from "@/components/ui/SizedImage";
-import { tileGround } from "@/styles/productCard";
+import { tileGround, photoCorner } from "@/styles/productCard";
 
 type Translator = ReturnType<typeof useShopCopy>;
 
@@ -401,7 +401,7 @@ function ChooseStep({ flow }: { flow: AfterSalesFlow }) {
 
 function Thumb({ src }: { src: string | null }) {
   return src ? (
-    <span className={`${tileGround} grid size-16 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-lg,4px)] bg-[var(--cream-2,#f3ebda)]`}>
+    <span className={`${tileGround} grid size-16 shrink-0 place-items-center overflow-hidden ${photoCorner} bg-[var(--cream-2,#f3ebda)]`}>
       <SizedImage width={64} src={src} alt="" className="size-full object-contain" />
     </span>
   ) : (

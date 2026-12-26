@@ -7,7 +7,7 @@ import { removeCartItem } from "@/features/cart/api/cart.service";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import { SizedImage } from "@/components/ui/SizedImage";
-import { tileGround } from "@/styles/productCard";
+import { tileGround, photoCorner } from "@/styles/productCard";
 
 /**
  * Items held in the bag because they are out of stock or unavailable right now.
@@ -54,7 +54,7 @@ export function CartUnavailableItems() {
         {held.map((line) => (
           <li key={line.cartItemId ?? line.variantId} className="flex items-center gap-3">
             {line.imageUrl ? (
-              <span className={`${tileGround} grid size-14 shrink-0 place-items-center overflow-hidden rounded bg-white opacity-60`}>
+              <span className={`${tileGround} grid size-14 shrink-0 place-items-center overflow-hidden ${photoCorner} bg-white opacity-60`}>
                 <SizedImage width={56} src={line.imageUrl} alt="" className="size-full object-contain" />
               </span>
             ) : null}

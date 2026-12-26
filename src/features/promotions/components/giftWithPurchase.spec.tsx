@@ -238,7 +238,8 @@ describe("gift with purchase", () => {
     const { container } = render(<GiftWithPurchase currency="AED" snapshot={promo} chooser={false} />);
     expect(screen.queryByText("A free gift is waiting")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Choose your free gift" })).not.toBeInTheDocument();
-    expect(container.textContent).toBe("");
+    // Not even an empty box: under the bag it would keep the last line's divider.
+    expect(container).toBeEmptyDOMElement();
   });
 
   // Owner 2026-12-20 (SA dev checkout): a gift to choose drew the old cream box with a filled pill; every

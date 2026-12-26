@@ -14,6 +14,9 @@ import {
   pdpDot,
   pdpFormat,
   pdpName,
+  pdpNameRow,
+  pdpPrice,
+  pdpPriceReduced,
   pdpPanel,
   pdpPromise,
   pdpPromises,
@@ -32,7 +35,7 @@ import { PdpBuyBar } from "./PdpBuyBar";
 import { DisplayPriceText } from "../MarkdownPrice";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOtherBottles } from "./PdpOtherBottles";
-import { PdpShare } from "./PdpShare";
+import { PdpShareMenu } from "./PdpShare";
 import { SaInStoreAvailability } from "@/features/stores/components/SaInStoreAvailability";
 import { cutoffParts, useMinutesToCutoff } from "../../hooks/useOrderCutoff";
 import type { StorefrontOrderCutoff } from "../../types/pdpShipping";
@@ -56,6 +59,8 @@ type PdpBuyBoxProps = {
   familyCode: string | null;
   /** The product's own collection: its other scents are listed under the buy row. */
   collectionSlug?: string | null;
+  /** That collection's name in the menu when it is a scent family. */
+  familyName?: string | null;
   /** Canonical product address and share image; no share row without it. */
   share?: { url: string; image?: string | null } | null;
 };
@@ -74,6 +79,7 @@ export function PdpBuyBox({
   cartLine,
   familyCode,
   collectionSlug = null,
+  familyName = null,
   share,
 }: PdpBuyBoxProps) {
   const t = useShopCopy();
@@ -98,9 +104,12 @@ export function PdpBuyBox({
 
   return (
     <div className={pdpPanel}>
-      <h1 className={pdpName} id="product-name">
-        {titleWords(product.title)}
-      </h1>
+      <div className={pdpNameRow}>
+        <h1 className={pdpName} id="product-name">
+          {titleWords(product.title)}
+        </h1>
+        {share ? <PdpShareMenu url={share.url} title={product.title} image={share.image} /> : null}
+      </div>
       {/* An empty line would still take its row and gap under the name. */}
       {formatLabel.trim() ? <p className={pdpFormat}>{formatLabel}</p> : null}
       {showReviewRating && reviewSummary ? (
@@ -129,10 +138,10 @@ export function PdpBuyBox({
         </ul>
       ) : null}
 
-      <p className="m-0 text-display-sm font-semibold tracking-[-0.01em] text-[#2a201a]">
+      <p className={pdpPrice}>
         {/* This shopper's price: list, markdown and automatic discount by the one rule (D56). */}
         {displayPrice ? (
-          <DisplayPriceText price={displayPrice} className="text-body-lg" nowClassName="" />
+          <DisplayPriceText price={displayPrice} className={pdpPriceReduced} nowClassName="" />
         ) : (
           t("cart.unavailable.UNAVAILABLE")
         )}
@@ -205,8 +214,7 @@ export function PdpBuyBox({
       ) : null}
       <EarnPreviewNote preview={earnPreview.preview} />
       <SaInStoreAvailability sku={product.sku} zoneCode={zoneCode} />
-      {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
-      <PdpScentFamily current={product} collectionSlug={collectionSlug} familyCode={familyCode} zoneCode={zoneCode} />
+      <PdpScentFamily current={product} collectionSlug={collectionSlug} familyName={familyName} familyCode={familyCode} zoneCode={zoneCode} />
     </div>
   );
 }

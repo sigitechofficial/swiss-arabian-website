@@ -8,7 +8,7 @@ import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SideSheet } from "@/components/ui/SideSheet";
-import { BusyAmount, BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
+import { BusyAmount, BusyRing, BusyStatus, busyButtonProps } from "@/components/ui/BusyContent";
 import { Minus, Plus, ShoppingBag, X } from "lucide-react";
 import { formatMoney } from "@/lib/format/money";
 import { MERCH_RAIL_SLUGS, useMerchRail, useQuickAddPicks } from "@/features/merchandising";
@@ -59,9 +59,12 @@ import {
   cartRecsTitle,
   confettiLayer,
   confettiPiece,
+  drawerActions,
   drawerCheckoutAmount,
   drawerBody,
   drawerCheckout,
+  drawerCheckoutDot,
+  drawerCheckoutRing,
   drawerClose,
   drawerEmpty,
   drawerEmptyCopy,
@@ -334,7 +337,7 @@ export function CartSideSheet() {
                             />
                           )}
                         </div>
-                        <LineOfferTags amounts="several" snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
+                        <LineOfferTags amounts="never" snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
                         {/* QA-122: one pill in the page language, sized to its words. */}
                         <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                         <div className={drawerLineActions}>
@@ -501,34 +504,40 @@ export function CartSideSheet() {
                 <EarnPreviewNote preview={earnPreview.preview} />
               </div>
             )}
-            {/* One button: "Checkout · total" (QA-65). While the bag syncs it keeps its label and the
-                last total with a moving sweep, and waits (QA-72); "View bag" is a quiet link. */}
-            <LocaleLink
-              className={drawerCheckout}
-              href="/checkout"
-              aria-disabled={checkoutBlocked}
-              {...busyButtonProps(syncing)}
-              onClick={(event) => {
-                if (checkoutBlocked) {
-                  event.preventDefault();
-                  return;
-                }
-                setCartOpen(false);
-              }}
-            >
-              <BusyLabel fill busy={syncing} status={copy("cart.page.updating")}>
-                <span>{copy("pages.title.checkout")}</span>
+            {/* One row: "View bag", then "Checkout · total" (QA-65). While the bag syncs Checkout keeps
+                its label and the last total, the ring takes the dot's place, and it waits (QA-72). */}
+            <div className={drawerActions}>
+              <LocaleLink className={drawerViewLink} href="/cart" onClick={() => setCartOpen(false)}>
+                {copy("cart.drawer.viewBag")}
+              </LocaleLink>
+              <LocaleLink
+                className={drawerCheckout}
+                href="/checkout"
+                aria-disabled={checkoutBlocked}
+                {...busyButtonProps(syncing)}
+                onClick={(event) => {
+                  if (checkoutBlocked) {
+                    event.preventDefault();
+                    return;
+                  }
+                  setCartOpen(false);
+                }}
+              >
+                <span>{copy("cart.drawer.checkout")}</span>
+                <span className={drawerCheckoutDot} aria-hidden="true">
+                  <span className={syncing || allUnavailable ? "invisible" : undefined}>·</span>
+                  {syncing ? (
+                    <span className={drawerCheckoutRing}>
+                      <BusyRing />
+                    </span>
+                  ) : null}
+                </span>
                 {allUnavailable ? null : (
-                  <>
-                    <span aria-hidden="true">·</span>
-                    <BusyAmount amount={amountDue} currency={currency} className={drawerCheckoutAmount} />
-                  </>
+                  <BusyAmount amount={amountDue} currency={currency} className={drawerCheckoutAmount} />
                 )}
-              </BusyLabel>
-            </LocaleLink>
-            <LocaleLink className={drawerViewLink} href="/cart" onClick={() => setCartOpen(false)}>
-              {copy("cart.drawer.viewBag")}
-            </LocaleLink>
+                <BusyStatus busy={syncing} status={copy("cart.page.updating")} />
+              </LocaleLink>
+            </div>
             {/* The returns note lives on the bag page; checkout carries the legal line (QA-59). */}
           </footer>
         ) : null}

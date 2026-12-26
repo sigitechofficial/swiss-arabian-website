@@ -6,7 +6,6 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { RailArrows } from "./RailArrows";
 import {
   cardRail,
-  eyebrow,
   headedStrip,
   headedStripControls,
   reviewBody,
@@ -42,7 +41,6 @@ export type LandingReviewItem = {
 };
 
 export type LandingReviewsProps = {
-  eyebrowText?: string | null;
   heading?: string | null;
   summaryLabel?: string | null;
   items?: LandingReviewItem[];
@@ -75,7 +73,6 @@ function ReviewWords({
 }
 
 export function LandingReviews({
-  eyebrowText: eyebrowProp,
   heading: headingProp,
   summaryLabel,
   items,
@@ -86,7 +83,6 @@ export function LandingReviews({
   const [railRef, attachStrip] = useDragStrip<HTMLUListElement>();
   const t = useShopCopy();
   // Not set by the CMS (undefined): the house wording in the page's language.
-  const eyebrowText = eyebrowProp === undefined ? t("landing.reviews.eyebrow") : eyebrowProp;
   const heading = headingProp === undefined ? t("landing.reviews.heading") : headingProp;
   const reviews =
     items?.slice(0, displayLimit).map((item) => ({
@@ -110,7 +106,6 @@ export function LandingReviews({
     <section ref={revealOnScroll} className={reviewsSection} id="reviews" aria-labelledby={titleId}>
       <div className={`${pageContainer} ${headedStrip}`}>
         <header className={reviewsHead} data-reveal>
-          {eyebrowText ? <p className={eyebrow}>{contentOr(eyebrowProp, eyebrowText)}</p> : null}
           <h2 className={sectionTitle} id={titleId}>
             {contentOr(headingProp, heading)}
           </h2>

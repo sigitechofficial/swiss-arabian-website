@@ -11,11 +11,11 @@ export const rvGrid =
 /** The reviews' side: toolbar, the cards, the foot. */
 export const rvMain = "flex min-w-0 flex-col gap-5";
 
-/** The review cards: three to a row on wide screens, each row as tall as its tallest card. */
-export const rvCards = "grid grid-cols-1 gap-5 min-[900px]:grid-cols-3";
+/** The review cards: three to a row on wide screens, each row as tall as its tallest card. Phones: 8px apart (owner, 2026-12-26). */
+export const rvCards = "grid grid-cols-1 gap-5 max-[767px]:gap-2 min-[900px]:grid-cols-3";
 
 export const rvSummary =
-  "flex flex-col rounded-lg border border-[#e6dccb] bg-[#fffdf8] px-[22px] pt-[22px] pb-5";
+  "flex flex-col rounded-[8px] border border-[#e6dccb] bg-[#fffdf8] px-[22px] pt-[22px] pb-5";
 
 export const rvAvg = "flex items-baseline gap-2.5";
 export const rvAvgNum =
@@ -49,7 +49,7 @@ export const rvSortTrigger =
   "inline-flex cursor-pointer items-center gap-2 rounded-full border border-[var(--line,#d9ccb4)] bg-[#fffdf8] px-3 py-1.5 text-caption text-[var(--ink,#241f1b)] [font-family:inherit] focus-visible:border-copper focus-visible:outline-none aria-expanded:border-copper";
 
 export const rvCard =
-  "flex min-w-0 flex-col gap-2 rounded-lg bg-[#f3f0ea] px-[18px] pt-[18px] pb-3.5";
+  "flex min-w-0 flex-col gap-2 rounded-[8px] bg-[#f3f0ea] px-[18px] pt-[18px] pb-3.5";
 export const rvCardTop = "flex items-center justify-between gap-2";
 export const rvDate = "text-caption text-[var(--ink-2,#5b5148)]";
 export const rvTitle = "m-0 mt-0.5 text-body font-semibold";

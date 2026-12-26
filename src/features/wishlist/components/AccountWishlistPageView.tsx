@@ -15,6 +15,7 @@ import { WishlistHeartButton } from "./WishlistHeartButton";
 import { wishlistBand, wishlistGrid } from "@/styles/shopChrome";
 import { tapArea } from "@/styles/tapArea";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { photoCorner } from "@/styles/productCard";
 
 type AccountWishlistPageViewProps = {
   title: string;
@@ -124,7 +125,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
                       return (
                         <li
                           key={item.productId}
-                          className="flex min-h-[280px] flex-col justify-between rounded-lg border border-sa-border bg-section-soft p-4"
+                          className={`flex min-h-[280px] flex-col justify-between ${photoCorner} border border-sa-border bg-section-soft p-4`}
                         >
                           <p className="text-label font-medium text-sa-primary">
                             {item.product?.name || t("wishlist.unavailableProduct")}

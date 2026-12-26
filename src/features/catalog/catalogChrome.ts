@@ -10,21 +10,21 @@ export const catalogMain = "min-w-0";
  * box, so the first products show on the first screen. Added to the shared hero styles, which
  * other pages (checkout results) keep as they are.
  */
-export const catalogHeadPhone = "max-[767px]:pb-3";
+export const catalogHeadPhone = "max-[767px]:pb-1";
 
 export const catalogHeroPhone =
-  "max-[767px]:mt-1 max-[767px]:rounded-none max-[767px]:border-0 max-[767px]:bg-transparent";
+  "max-[767px]:mt-2 max-[767px]:rounded-none max-[767px]:border-0 max-[767px]:bg-transparent";
 
 /** The collection photo beside the title, as a short strip on phones (UAE-G834). */
 export const catalogHeroMediaPhone =
   "max-[767px]:h-[110px] max-[767px]:max-h-none max-[767px]:min-h-0 max-[767px]:rounded-[4px]";
 
 export const catalogHeroPanelPhone =
-  "max-[767px]:items-start max-[767px]:bg-transparent max-[767px]:px-0 max-[767px]:pt-0 max-[767px]:pb-0 max-[767px]:text-start max-[767px]:text-[var(--ink)]";
+  "max-[767px]:bg-transparent max-[767px]:px-0 max-[767px]:pt-0 max-[767px]:pb-0 max-[767px]:text-[var(--ink)]";
 
 /** The store banner on phones: edge to edge, full width, natural height (never cropped). */
 export const catalogBannerPhone =
-  "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:mt-1 max-[767px]:rounded-none max-[767px]:border-0";
+  "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:mt-2 max-[767px]:rounded-none max-[767px]:border-0";
 
 /*
  * The same, for a banner inside the slideshow: the slideshow itself goes edge to edge on phones
@@ -32,13 +32,15 @@ export const catalogBannerPhone =
  * slide, so the next slide showed at the side (dev QA, 2026-12-12).
  */
 export const catalogBannerSlidePhone =
-  "max-[767px]:mt-1 max-[767px]:rounded-none max-[767px]:border-0";
+  "max-[767px]:mt-2 max-[767px]:rounded-none max-[767px]:border-0";
 
 export const catalogBannerSlideshowPhone = "max-[767px]:-mx-[var(--chrome-edge,1rem)]";
 
 export const catalogEyebrowPhone = "max-[767px]:mb-1 max-[767px]:text-copper";
 
-export const catalogTitlePhone = "max-[767px]:text-title-lg";
+/** 4px under the shared page title on every width (owner, 2026-12-26), with 4px of air above and below. */
+export const catalogTitlePhone =
+  "py-1 text-[clamp(1.75rem,calc(3.6vw-0.25rem),2.9rem)]! max-[767px]:text-title!";
 
 export const catalogEmPhone = "max-[767px]:text-copper";
 
@@ -61,7 +63,16 @@ export const catalogActionOnLight =
 export const catalogActionPhone = "max-[767px]:mt-2 max-[767px]:text-copper";
 
 export const catalogIntroToggle =
-  "mt-1 hidden cursor-pointer border-0 bg-transparent p-0 text-label font-semibold text-copper underline underline-offset-2 max-[767px]:inline-block";
+  "hidden cursor-pointer border-0 p-0 text-body-sm leading-[1.55] font-semibold text-copper underline underline-offset-2 max-[767px]:inline-block";
+
+/**
+ * Closed: at the end of the second line, over the text's own end (owner, 2026-12-26: it took a third
+ * line). It fades the words out on the page's colour; 44px to tap.
+ */
+export const catalogIntroToggleClosed =
+  "absolute end-0 bottom-0 bg-[var(--cream)] ps-1.5! before:pointer-events-none before:absolute before:inset-y-0 before:end-full before:w-10 before:bg-linear-to-r before:from-transparent before:to-[var(--cream)] before:content-[''] rtl:before:bg-linear-to-l after:absolute after:-inset-x-2 after:-inset-y-[11px] after:content-['']";
+
+export const catalogIntroToggleOpen = "bg-transparent";
 
 export const filtersRail = (open: boolean) =>
   `sticky top-[calc(var(--site-header-h,9.25rem)+1rem)] self-start pb-6 max-[860px]:fixed max-[860px]:inset-x-0 max-[860px]:top-auto max-[860px]:bottom-0 max-[860px]:z-[200] max-[860px]:m-0 max-[860px]:flex max-[860px]:w-full max-[860px]:max-h-[min(85vh,640px)] max-[860px]:flex-col max-[860px]:overflow-hidden max-[860px]:rounded-t-2xl max-[860px]:border max-[860px]:border-b-0 max-[860px]:border-[var(--line)] max-[860px]:bg-[var(--cream,#faf6ee)] max-[860px]:p-0 max-[860px]:shadow-[0_-16px_48px_rgba(10,6,3,0.28)] max-[860px]:transition-transform ${

@@ -1,6 +1,5 @@
 "use client";
 
-import { titleWords } from "@/lib/i18n/wordCase";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -68,7 +67,6 @@ export function OffersForYou({
         <OffersDialog
           offers={offers}
           locale={locale}
-          product={product}
           onClose={() => {
             onOpenChange(false);
             openerRef.current?.focus();
@@ -175,16 +173,13 @@ function OfferVoucher({
 function OffersDialog({
   offers,
   locale,
-  product,
   onClose,
 }: {
   offers: PdpOffer[];
   locale: ShopLocale;
-  product: CatalogProduct;
   onClose: () => void;
 }) {
   const t = useShopCopy();
-  const titleId = useId();
   const [toast, setToast] = useState("");
   const stamp = offerStamp(offers);
 
@@ -205,47 +200,27 @@ function OffersDialog({
     }
   };
 
-  // The site's one content modal (owner 2026-12-12): the shared behaviour (Back closes, focus
-  // returns) and each brand's look; the offer stamp header takes the brand's accent.
+  // The site's one content modal with its own header: the iOS sheet's on phones (owner, 2026-12-26:
+  // a red band under a separate handle row looked nothing like one).
   return (
-    <ContentModal onClose={requestClose} label={t("promo.waysToSave", { count: offers.length })} size="md" closeLabel={t("promo.close")} bare>
+    <ContentModal onClose={requestClose} title={t("promo.forYou")} size="md" closeLabel={t("promo.close")} flush>
       <div
         id="pdp-offers-dialog"
         dir={textDirection(locale)}
-        aria-labelledby={titleId}
-        className="relative flex min-h-0 flex-col"
         onClick={(event) => {
           const link = (event.target as HTMLElement).closest("a[href]");
           if (link instanceof HTMLAnchorElement && (link.getAttribute("href") ?? "").startsWith("#")) requestClose();
         }}
       >
-        <header className="relative bg-[var(--brand-accent)] px-5 pt-5 pb-4 text-[var(--brand-on-accent)]">
-          {/* Three calm rows (owner 2026-12-13: the stamp, eyebrow, count and product fought for
-              the width at 375). Only the first row sits beside the close button; the count takes
-              the full width with the best saving as a seal at its end, then the product on one line. */}
-          <p className="m-0 min-h-11 pe-14 text-caption leading-[44px] font-bold tracking-[0.16em] uppercase">{t("promo.forYou")}</p>
-          <div className="-mt-1 flex items-center justify-between gap-3">
-            <h2
-              id={titleId}
-              className="m-0 min-w-0 font-[family-name:var(--font-display)] text-title-lg leading-tight max-[480px]:text-title"
-            >
-              {t("promo.waysToSave", { count: offers.length })}
-            </h2>
-            <span className="inline-flex shrink-0 items-center rounded-full bg-[var(--brand-on-accent)] px-2.5 py-1.5 font-[family-name:var(--brand-font-heading,var(--font-display))] text-caption leading-none font-semibold whitespace-nowrap text-[var(--brand-accent)]">
-              {stamp
-                ? t(stamp.upTo ? "promo.upToPercentOff" : "promo.percentOff", { percent: stamp.percent })
-                : t("promo.offerCount", { count: offers.length })}
+        <div className="flex items-center justify-between gap-3 px-5 py-3 min-[600px]:px-6 text-label text-[color-mix(in_srgb,var(--brand-ink)_72%,transparent)]">
+          <p className="m-0 min-w-0">{t("promo.waysToSave", { count: offers.length })}</p>
+          {stamp ? (
+            <span className="shrink-0 rounded-full bg-[color-mix(in_srgb,var(--brand-accent)_12%,transparent)] px-2.5 py-1 text-caption leading-tight font-semibold whitespace-nowrap text-[var(--brand-accent)]">
+              {t(stamp.upTo ? "promo.upToPercentOff" : "promo.percentOff", { percent: stamp.percent })}
             </span>
-          </div>
-          <p className="m-0 mt-1 truncate text-label opacity-85" title={product.title}>
-            {t("promo.onProduct", { title: titleWords(product.title) })}
-          </p>
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 bottom-0 border-b border-dashed border-current opacity-80"
-          />
-        </header>
-        <ul className="sa-quiet-scroll m-0 min-h-0 flex-1 list-none overflow-y-auto p-0">
+          ) : null}
+        </div>
+        <ul className="m-0 list-none border-t border-[var(--brand-line)] p-0 pb-[env(safe-area-inset-bottom,0px)]">
           {offers.map((offer, index) => (
             <OfferRow
               key={offer.id}
@@ -257,7 +232,7 @@ function OffersDialog({
         </ul>
         {toast ? (
           <p
-            className="pointer-events-none absolute inset-x-0 bottom-4 z-10 mx-auto w-fit rounded-full bg-[var(--brand-ink)] px-3 py-2 text-caption text-[var(--brand-surface)]"
+            className="pointer-events-none sticky bottom-4 z-10 mx-auto w-fit rounded-full bg-[var(--brand-ink)] px-3 py-2 text-caption text-[var(--brand-surface)]"
             role="status"
           >
             {toast}
@@ -323,7 +298,7 @@ function OfferRow({
     "mt-2.5 inline-flex min-h-9 items-center gap-1.5 rounded-full border border-[#8A4332]/35 bg-white/70 px-3 text-caption font-bold tracking-[0.08em] text-[#8A4332] uppercase no-underline transition-colors hover:border-[#8A4332] hover:bg-[#8A4332] hover:text-white";
   return (
     <li
-      className={`offer-row border-b border-dashed border-[#E8D5B0] px-5 py-3.5 transition-colors duration-200 last:border-b-0 hover:bg-[#F6E1D6]/75 ${index % 2 === 1 ? "bg-[#F8EDE0]" : "bg-transparent"}`}
+      className={`offer-row border-b border-dashed border-[#E8D5B0] px-5 py-3.5 min-[600px]:px-6 transition-colors duration-200 last:border-b-0 hover:bg-[#F6E1D6]/75 ${index % 2 === 1 ? "bg-[#F8EDE0]" : "bg-transparent"}`}
       style={{ animationDelay: `${Math.min(index, 10) * 45}ms` }}
     >
       <div className="flex items-start gap-3">

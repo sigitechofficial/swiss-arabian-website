@@ -26,11 +26,11 @@ const contactBody = [
   // (! where .site-page-body, plain CSS outside the layers, would win.)
   "[&>div]:m-0! [&>div+div]:mt-5!",
   // (surfaceCard, written out: Tailwind only sees whole class names.)
-  "[&>div:not(:has(>div))]:rounded-[var(--radius-lg,4px)] [&>div:not(:has(>div))]:bg-white [&>div:not(:has(>div))]:shadow-[0_8px_28px_rgba(0,0,0,0.04)]",
+  "[&>div:not(:has(>div))]:rounded-[8px] [&>div:not(:has(>div))]:bg-white [&>div:not(:has(>div))]:shadow-[0_8px_28px_rgba(0,0,0,0.04)]",
   "[&>div:not(:has(>div))]:p-4 max-[767px]:[&>div:not(:has(>div))]:p-2",
   // A section of blocks: a row of cards.
   "[&>div:has(>div)]:grid [&>div:has(>div)]:gap-5 sm:[&>div:has(>div)]:grid-cols-2",
-  "[&>div>div]:rounded-[var(--radius-lg,4px)] [&>div>div]:bg-white [&>div>div]:shadow-[0_8px_28px_rgba(0,0,0,0.04)]",
+  "[&>div>div]:rounded-[8px] [&>div>div]:bg-white [&>div>div]:shadow-[0_8px_28px_rgba(0,0,0,0.04)]",
   "[&>div>div]:p-4 max-[767px]:[&>div>div]:p-2 [&>div>div>*+*]:mt-1.5!",
   // Their pictures are icons.
   "[&>div>div_img]:size-12! [&>div>div_img]:rounded-none! [&>div>div_img]:object-contain",

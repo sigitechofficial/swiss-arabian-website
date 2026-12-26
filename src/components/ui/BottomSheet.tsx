@@ -11,6 +11,7 @@ import {
 } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { ModalDialog } from "./ModalDialog";
+import { sheetClose, sheetCorners, sheetGrab } from "./sheetChrome";
 
 /**
  * The site's sheet from the bottom of a phone screen (iOS style, as the filter drawer): a cream
@@ -89,7 +90,7 @@ export function BottomSheet({
         // Its own ink on its own surface (the brand's: cream on Swiss Arabian, paper on Sapil): the
         // sheet opens inside whatever control asked for it (the copper top bar's light text made the
         // "Ship to" sheet's title faint), so it inherits no colour.
-        className={`absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] outline-none flex-col overflow-hidden rounded-t-[var(--brand-panel-radius)] border border-b-0 border-[var(--brand-line)] bg-[var(--brand-surface)] text-brand-ink shadow-[var(--brand-shadow-overlay)] transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform motion-reduce:transition-none ${entered ? "translate-y-0" : "translate-y-full"}`}
+        className={`absolute inset-x-0 bottom-0 flex max-h-[min(85vh,640px)] outline-none flex-col overflow-hidden ${sheetCorners} border border-b-0 border-[var(--brand-line)] bg-[var(--brand-surface)] text-brand-ink shadow-[var(--brand-shadow-overlay)] transition-transform duration-[420ms] ease-[cubic-bezier(0.32,0.72,0,1)] will-change-transform motion-reduce:transition-none ${entered ? "translate-y-0" : "translate-y-full"}`}
       >
         {bare ? (
           // Its own row above the content, so the close never sits on the content's heading. No
@@ -125,11 +126,11 @@ export function BottomSheet({
             aria-hidden="true"
             {...swipe}
           >
-            <span className="h-1.5 w-10 rounded-full bg-[color-mix(in_srgb,var(--brand-ink)_22%,transparent)]" />
+            <span className={sheetGrab} />
           </div>
         )}
         {bare ? null : (
-          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--brand-line)] px-5 pt-1 pb-[0.85rem]">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-b border-[var(--brand-line)] px-5 pt-1.5 pb-3">
             <p
               id={titleId}
               dir="auto"
@@ -139,13 +140,12 @@ export function BottomSheet({
             </p>
             <button
               type="button"
-              className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full border border-[var(--brand-line)] bg-[var(--brand-surface)] p-0 text-[var(--brand-ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+              className={sheetClose}
               aria-label={t("ui.sheet.close")}
               onClick={onClose}
             >
               <svg
                 viewBox="0 0 20 20"
-                className="size-[18px]"
                 fill="none"
                 stroke="currentColor"
                 strokeWidth="1.8"

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { focusInOverlay, showRow } from "@/lib/layout/overlayFocus";
 import { BottomSheet } from "../BottomSheet";
 import { SHEET_QUERY, useMediaQuery } from "./useMediaQuery";
 import {
@@ -143,8 +144,9 @@ export function Select<T extends string = string>({
 
   useEffect(() => {
     if (!open) return;
-    listRef.current?.focus();
-    listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+    if (sheet) focusInOverlay(listRef.current);
+    else listRef.current?.focus();
+    showRow(listRef.current?.querySelector<HTMLElement>('[aria-selected="true"]'));
     const onPointer = (event: PointerEvent) => {
       const target = event.target as Node;
       if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) setOpen(false);
@@ -155,7 +157,7 @@ export function Select<T extends string = string>({
 
   useEffect(() => {
     if (!open) return;
-    listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-option-${active}`)}`)?.scrollIntoView({ block: "nearest" });
+    showRow(listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-option-${active}`)}`));
   }, [active, open, id]);
 
   const typeAhead = (key: string) => {

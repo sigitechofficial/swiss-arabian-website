@@ -9,7 +9,11 @@ import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { useMarket } from "@/providers/MarketProvider";
 import { useHydrated } from "@/hooks/useHydrated";
-import { useOverlayLock } from "@/lib/layout/overlayLock";
+import { OVERLAY_OPEN_ATTRIBUTE, useOverlayLock } from "@/lib/layout/overlayLock";
+import { nextPhoneHeader, phoneHeaderAtStart, watchShopperScroll } from "./phoneHeaderHide";
+
+/** Phones hide the whole header on the way down, wider screens only its top bar (`siteHeader`'s classes). */
+const PHONE = "(max-width: 767px)";
 
 /** How long the header must keep one size before it is read (longer than its scroll animation). */
 const HEADER_SETTLE_MS = 500;
@@ -61,6 +65,17 @@ export function useNavbarChrome() {
     let lastY = window.scrollY;
     let overHero = header.getAttribute("data-home") === "true";
     let frame = 0;
+    const root = document.documentElement;
+    const phone = window.matchMedia(PHONE);
+    const shopperScroll = watchShopperScroll();
+    let phoneHeader = phoneHeaderAtStart(lastY);
+    // The keyboard's focus is in the header. A swipe ends the hold: closing the menu gives the focus
+    // back to its button, and the header then never went away again.
+    let focusHolds = false;
+    // The tallest the screen has been at this width (a turned phone starts again): with it the
+    // page's end stays put while the address bar folds.
+    let tallest = window.innerHeight;
+    let width = window.innerWidth;
 
     const apply = (next: boolean) => {
       if (next === condensed) return;
@@ -87,13 +102,31 @@ export function useNavbarChrome() {
       if (height) header.style.setProperty("--topbar-h", `${Math.round(height)}px`);
     };
 
+    const readPhone = () => {
+      tallest = window.innerWidth === width ? Math.max(tallest, window.innerHeight) : window.innerHeight;
+      width = window.innerWidth;
+      const end = Math.max(0, root.scrollHeight - tallest);
+      const view = window.visualViewport;
+      if (shopperScroll.byPointer()) focusHolds = false;
+      phoneHeader = nextPhoneHeader(phoneHeader, {
+        y: Math.min(end, Math.max(0, window.scrollY)),
+        headerHeight: header.offsetHeight,
+        offsetTop: Math.round(view?.offsetTop ?? 0),
+        scale: view?.scale ?? 1,
+        byShopper: shopperScroll.active(),
+        keepShown: root.hasAttribute(OVERLAY_OPEN_ATTRIBUTE) || (focusHolds && header.contains(document.activeElement)),
+      });
+      applyTopbarHidden(phoneHeader.hidden);
+    };
+
     const read = () => {
       frame = 0;
       const y = Math.max(0, window.scrollY);
       apply(condensed ? y > RESTORE_AT : y > SHRINK_AT);
       const goingDown = y > lastY + DIR_DELTA;
       const goingUp = y < lastY - DIR_DELTA;
-      if (y <= RESTORE_AT) applyTopbarHidden(false);
+      if (phone.matches) readPhone();
+      else if (y <= RESTORE_AT) applyTopbarHidden(false);
       else if (goingDown && y > TOPBAR_HIDE_AFTER) applyTopbarHidden(true);
       else if (goingUp) applyTopbarHidden(false);
       lastY = y;
@@ -121,7 +154,18 @@ export function useNavbarChrome() {
     read();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+    // A phone's header comes back for a menu or a sheet, and for the keyboard's focus.
+    const overlays = new MutationObserver(onScroll);
+    overlays.observe(root, { attributes: true, attributeFilter: [OVERLAY_OPEN_ATTRIBUTE] });
+    const onFocus = (event: FocusEvent) => {
+      focusHolds = event.target instanceof Element && event.target.matches(":focus-visible");
+      onScroll();
+    };
+    header.addEventListener("focusin", onFocus);
     return () => {
+      shopperScroll.stop();
+      overlays.disconnect();
+      header.removeEventListener("focusin", onFocus);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       if (frame) window.cancelAnimationFrame(frame);

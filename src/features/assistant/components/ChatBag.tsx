@@ -92,7 +92,7 @@ export function ChatBag({ accent }: { accent: AccentClass }) {
                     <PromoLinePrice className={drawerLinePrice} snapshot={promotions} line={line} />
                   )}
                 </div>
-                <LineOfferTags amounts="several" snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
+                <LineOfferTags amounts="never" snapshot={promotions} line={line} currency={currency} className="col-span-2 mt-1" />
                 <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />
                 <div className={drawerLineActions}>
                   <div className={lineQty}>

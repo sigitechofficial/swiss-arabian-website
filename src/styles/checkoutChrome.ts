@@ -1,11 +1,11 @@
-import { tileGround } from "./productCard";
-import { surfaceCard, surfaceCardPad } from "./shopChrome";
+import { tileGround, photoCorner } from "./productCard";
+import { pageHeadSpace, surfaceCard, surfaceCardPad } from "./shopChrome";
 /** Tailwind classes for checkout, confirmation, tracking, and form fields. */
 
-export const checkoutHead = "mt-1 mb-6 min-[768px]:mt-2";
+export const checkoutHead = pageHeadSpace;
 
 export const checkoutSummaryToggle =
-  "group mb-4 hidden w-full cursor-pointer items-center justify-between gap-3 rounded-[var(--radius-lg,4px)] border border-[var(--line,#d9ccb4)] bg-white px-4 py-3.5 text-label! font-medium! text-[var(--ink,#241f1b)]! aria-expanded:mb-0 aria-expanded:rounded-b-none aria-expanded:border-copper max-[860px]:flex max-[860px]:order-1 max-[860px]:box-border";
+  "group mb-4 hidden w-full cursor-pointer items-center justify-between gap-3 rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white px-4 py-3.5 text-label! font-medium! text-[var(--ink,#241f1b)]! aria-expanded:mb-0 aria-expanded:rounded-b-none aria-expanded:border-copper max-[860px]:flex max-[860px]:order-1 max-[860px]:box-border";
 
 export const checkoutSummaryToggleTotal =
   "ms-auto inline-flex items-center gap-2 tabular-nums";
@@ -25,11 +25,16 @@ export const checkoutForm =
 export const stripePayForm = "gap-4";
 
 export const cbox =
-  `rounded-[var(--radius-lg,4px)] bg-white ${surfaceCardPad}`;
+  `rounded-[8px] bg-white ${surfaceCardPad}`;
 
-/** A section card's heading: bold, with no line under it (owner, 2026-12-25). "Your Order" matches. */
-export const cboxHead =
-  "mb-3 flex items-center gap-3.5 [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-bold [&_h2]:tracking-[0.02em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize";
+/**
+ * A checkout section's heading, "Your Order" included: bold, 16px, with
+ * no line under it (owner, 2026-12-26).
+ */
+const checkoutHeading =
+  "[&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-body-lg [&_h2]:leading-tight [&_h2]:font-bold [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize";
+
+export const cboxHead = `mb-3 flex items-center gap-3.5 ${checkoutHeading}`;
 
 export const stripePayHead = "flex-wrap";
 
@@ -110,7 +115,7 @@ export const checkoutLegal =
 /** Scrolls with the page (not sticky) so the whole order reads top to bottom. */
 /** Desktop: stays in view while the shopper fills the left column (Azure dev QA-5); only the item list scrolls inside it, so the totals stay in view (QA-73). */
 export const checkoutSummary =
-  `${surfaceCard} ${surfaceCardPad} min-[861px]:sticky min-[861px]:top-6 min-[861px]:flex min-[861px]:flex-col max-[860px]:static max-[860px]:order-2 max-[860px]:hidden max-[860px]:w-full max-[860px]:max-w-none max-[860px]:box-border [&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-label [&_h2]:font-bold [&_h2]:tracking-[0.02em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize`;
+  `${surfaceCard} ${surfaceCardPad} min-[861px]:sticky min-[861px]:top-6 min-[861px]:flex min-[861px]:flex-col max-[860px]:static max-[860px]:order-2 max-[860px]:hidden max-[860px]:w-full max-[860px]:max-w-none max-[860px]:box-border ${checkoutHeading}`;
 
 /** `block!` so it beats the summary's own `max-[860px]:hidden` (same variant, same property). */
 export const checkoutSummaryOpen =
@@ -149,7 +154,7 @@ export const coline =
 
 export const colineMedia =
   `${tileGround} ` +
-  "relative grid size-[76px] place-items-center overflow-visible rounded-[12px] bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:rounded-[12px] [&_img]:object-contain [&_b]:absolute [&_b]:-top-1.5 [&_b]:-inset-e-1.5 [&_b]:z-[1] [&_b]:grid [&_b]:h-[18px] [&_b]:min-w-[18px] [&_b]:place-items-center [&_b]:rounded-full [&_b]:bg-copper [&_b]:px-1 [&_b]:text-caption [&_b]:font-medium [&_b]:text-white [&_b]:shadow-[0_0_0_1.5px_#fff]";
+  `relative grid size-[76px] place-items-center overflow-visible ${photoCorner} bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:rounded-[inherit] [&_img]:object-contain [&_b]:absolute [&_b]:-top-1.5 [&_b]:-inset-e-1.5 [&_b]:z-[1] [&_b]:grid [&_b]:h-[18px] [&_b]:min-w-[18px] [&_b]:place-items-center [&_b]:rounded-full [&_b]:bg-copper [&_b]:px-1 [&_b]:text-caption [&_b]:font-medium [&_b]:text-white [&_b]:shadow-[0_0_0_1.5px_#fff]`;
 
 export const colineBody = "flex min-w-0 flex-col gap-1.5";
 
@@ -182,7 +187,7 @@ export const checkoutAddon =
   "grid grid-cols-[44px_1fr_auto] items-center gap-2.5 py-1.5";
 
 export const checkoutAddonMedia =
-  `${tileGround} grid size-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-[var(--cream-2,#f3ebda)] [&_img]:size-full [&_img]:object-contain`;
+  `${tileGround} grid size-11 shrink-0 place-items-center overflow-hidden ${photoCorner} bg-[var(--cream-2,#f3ebda)] [&_img]:size-full [&_img]:object-contain`;
 
 export const checkoutAddonName =
   "m-0 text-caption font-medium tracking-normal text-[var(--ink,#241f1b)]";
@@ -212,7 +217,7 @@ export const checkoutMissList =
 /** Full card chrome when the row sits in the “don’t miss this” scroller. */
 /** The picture tile is sized to its 36px column: the shared add-on tile is 44px and ran under the name. */
 export const checkoutMissCard =
-  "grid w-[min(72%,250px)] shrink-0 snap-start grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2 rounded-[10px] border border-[rgba(217,204,180,0.45)] bg-[#fffefb] px-2.5 py-2 max-[767px]:w-[min(78%,220px)] [&>:first-child]:size-9 [&_img]:size-9 [&_img]:rounded-lg [&_img]:bg-[var(--cream-2,#f3ebda)] [&_img]:object-contain [&_[data-addon-ph]]:size-9 [&_[data-addon-ph]]:rounded-lg [&_[data-addon-ph]]:bg-[var(--cream-2,#f3ebda)] [&_p:first-child]:line-clamp-2 [&_p:last-child]:mt-px [&_p:last-child]:text-caption [&_p:last-child]:leading-[1.2]";
+  `grid w-[min(72%,250px)] shrink-0 snap-start grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2 ${photoCorner} border border-[rgba(217,204,180,0.45)] bg-[#fffefb] px-2.5 py-2 max-[767px]:w-[min(78%,220px)] [&>:first-child]:size-9 [&_img]:size-9 [&_img]:rounded-lg [&_img]:bg-[var(--cream-2,#f3ebda)] [&_img]:object-contain [&_[data-addon-ph]]:size-9 [&_[data-addon-ph]]:rounded-lg [&_[data-addon-ph]]:bg-[var(--cream-2,#f3ebda)] [&_p:first-child]:line-clamp-2 [&_p:last-child]:mt-px [&_p:last-child]:text-caption [&_p:last-child]:leading-[1.2]`;
 
 export const checkoutBadges =
   "m-0 text-center text-caption font-normal tracking-[0.03em] text-[var(--ink-2,#5b5148)] uppercase";
@@ -264,7 +269,7 @@ export const ocBadgeMark =
   "stroke-current [stroke-dasharray:48] animate-oc-draw motion-reduce:animate-none";
 
 export const ocMeta =
-  "mb-7 grid w-full grid-cols-[minmax(max-content,1.6fr)_repeat(3,minmax(0,1fr))] rounded-[var(--radius-lg,4px)] border border-[var(--line,#d9ccb4)] bg-white text-start max-[640px]:grid-cols-1 [&_dt]:m-0 [&_dt]:mb-1.5 [&_dt]:text-caption [&_dt]:font-medium [&_dt]:tracking-[0.1em] [&_dt]:text-[var(--ink-2,#5b5148)] [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-label [&_dd]:font-medium [&_dd]:break-words [&_dd[dir=ltr]]:whitespace-nowrap [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0 [&>div]:border-s [&>div]:border-[var(--line,#d9ccb4)] [&>div]:px-5 [&>div]:py-4 [&>div:first-child]:border-s-0 max-[640px]:[&_dt]:mb-0 max-[640px]:[&_dd]:text-end max-[640px]:[&>div]:flex max-[640px]:[&>div]:min-w-0 max-[640px]:[&>div]:flex-wrap max-[640px]:[&>div]:items-center max-[640px]:[&>div]:justify-between max-[640px]:[&>div]:gap-x-3 max-[640px]:[&>div]:gap-y-1.5 max-[640px]:[&>div]:border-s-0 max-[640px]:[&>div]:border-t max-[640px]:[&>div]:px-4 max-[640px]:[&>div]:py-3 max-[640px]:[&>div:first-child]:border-t-0";
+  "mb-7 grid w-full grid-cols-[minmax(max-content,1.6fr)_repeat(3,minmax(0,1fr))] rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white text-start max-[640px]:grid-cols-1 [&_dt]:m-0 [&_dt]:mb-1.5 [&_dt]:text-caption [&_dt]:font-medium [&_dt]:tracking-[0.1em] [&_dt]:text-[var(--ink-2,#5b5148)] [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-label [&_dd]:font-medium [&_dd]:break-words [&_dd[dir=ltr]]:whitespace-nowrap [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0 [&>div]:border-s [&>div]:border-[var(--line,#d9ccb4)] [&>div]:px-5 [&>div]:py-4 [&>div:first-child]:border-s-0 max-[640px]:[&_dt]:mb-0 max-[640px]:[&_dd]:text-end max-[640px]:[&>div]:flex max-[640px]:[&>div]:min-w-0 max-[640px]:[&>div]:flex-wrap max-[640px]:[&>div]:items-center max-[640px]:[&>div]:justify-between max-[640px]:[&>div]:gap-x-3 max-[640px]:[&>div]:gap-y-1.5 max-[640px]:[&>div]:border-s-0 max-[640px]:[&>div]:border-t max-[640px]:[&>div]:px-4 max-[640px]:[&>div]:py-3 max-[640px]:[&>div:first-child]:border-t-0";
 
 /**
  * The subscription success summary (plan, monthly total, first order, next payment): the same
@@ -295,7 +300,7 @@ export const ocBody =
 export const ocStack = "grid gap-5";
 
 export const ocCard =
-  `rounded-[var(--radius-lg,4px)] border border-[var(--line,#d9ccb4)] bg-white ${surfaceCardPad} [&_h2]:m-0 [&_h2]:mb-[18px] [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-caption [&_h2]:font-medium [&_h2]:tracking-[0.08em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize`;
+  `rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white ${surfaceCardPad} [&_h2]:m-0 [&_h2]:mb-[18px] [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-caption [&_h2]:font-medium [&_h2]:tracking-[0.08em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize`;
 
 export const ocCardCount = "font-normal text-[var(--ink-2,#5b5148)]";
 
@@ -321,7 +326,7 @@ export const ocLine =
 
 export const ocLineMedia =
   `${tileGround} ` +
-  "grid size-14 place-items-center overflow-hidden rounded-[var(--radius-lg,4px)] bg-[var(--cream-2,#f3ece0)] font-[family-name:var(--font-display)] text-title-sm text-copper [&_img]:size-full [&_img]:object-contain";
+  `grid size-14 place-items-center overflow-hidden ${photoCorner} bg-[var(--cream-2,#f3ece0)] font-[family-name:var(--font-display)] text-title-sm text-copper [&_img]:size-full [&_img]:object-contain`;
 
 export const ocLineBody = "flex min-w-0 flex-col gap-[3px]";
 

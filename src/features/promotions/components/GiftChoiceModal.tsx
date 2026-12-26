@@ -31,6 +31,7 @@ import {
   cardMedia,
   cardName,
   cardPrice,
+  cardTextNoScent,
 } from "@/styles/productCard";
 import { formatMoney } from "@/lib/format/money";
 import { Check, Gift } from "lucide-react";
@@ -157,25 +158,28 @@ export function GiftChoiceModal({
                 )}
               </button>
             </div>
-            <p
-              id={`${titleId}-${index}`}
-              className={`m-0! ${cardName}`}
-            >
-              {titleWords(gift.title)}
-            </p>
-            <p
-              className={`m-0 mt-1 flex flex-wrap items-baseline gap-x-2 ${cardPrice}`}
-            >
-              {gift.worth != null && gift.currency ? (
-                <s
-                  className="text-caption font-medium text-[rgb(33_33_33/0.5)]"
-                  dir="ltr"
-                >
-                  {formatMoney(gift.worth, gift.currency)}
-                </s>
-              ) : null}
-              <span>{t("orders.free")}</span>
-            </p>
+            {/* `-mt-1` takes back the name's own top margin: the photo above has its space already. */}
+            <div className={`-mt-1 ${cardTextNoScent}`}>
+              <p
+                id={`${titleId}-${index}`}
+                className={cardName}
+              >
+                {titleWords(gift.title)}
+              </p>
+              <p
+                className={`m-0 flex flex-wrap items-baseline gap-x-2 ${cardPrice}`}
+              >
+                {gift.worth != null && gift.currency ? (
+                  <s
+                    className="text-caption font-medium text-[rgb(33_33_33/0.5)]"
+                    dir="ltr"
+                  >
+                    {formatMoney(gift.worth, gift.currency)}
+                  </s>
+                ) : null}
+                <span>{t("orders.free")}</span>
+              </p>
+            </div>
           </li>
         ))}
       </ul>

@@ -4,7 +4,7 @@ import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { SessionSwitch } from "@/features/auth/components/SessionSwitch";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { bagCount, bagCountOnTool, navActions, navActionsBoutique, navTool, navToolIcon, navToolLabel, navToolOptional, navToolSep } from "@/styles/siteChrome";
+import { bagCount, bagCountOnTool, navActions, navActionsBoutique, navTool, navToolIcon, navToolLabel, navToolNotOnPhone, navToolOptional, navToolSep } from "@/styles/siteChrome";
 import { AccountIcon, BagIcon, HeartIcon } from "./NavbarIcons";
 import type { NavbarChrome } from "./useNavbarChrome";
 
@@ -14,17 +14,18 @@ export function NavbarBoutiqueActions({ chrome }: { chrome: NavbarChrome }) {
   const signIn = useSignInLink();
   return (
     <div className={`${navActions} ${navActionsBoutique}`} data-nav-actions>
-      {/* Signed in or not from the first paint: no "Sign in" flash for a signed-in shopper. */}
+      {/* Signed in or not from the first paint: no "Sign in" flash for a signed-in shopper. On phones
+          the account is the first line of the menu (NavbarMobile). */}
       <SessionSwitch
         view={chrome.session}
         signedIn={
-          <LocaleLink className={`${navTool} ${navToolOptional}`} href="/account" aria-label={t("nav.accountSignedIn")}>
+          <LocaleLink className={`${navTool} ${navToolOptional} ${navToolNotOnPhone}`} href="/account" aria-label={t("nav.accountSignedIn")}>
             <AccountIcon signedIn />
             <span className={navToolLabel}>{t("nav.account")}</span>
           </LocaleLink>
         }
         signedOut={
-          <LocaleLink className={`${navTool} ${navToolOptional}`} {...signIn} aria-label={t("auth.signIn")}>
+          <LocaleLink className={`${navTool} ${navToolOptional} ${navToolNotOnPhone}`} {...signIn} aria-label={t("auth.signIn")}>
             <AccountIcon />
             <span className={navToolLabel}>{t("nav.account")}</span>
           </LocaleLink>

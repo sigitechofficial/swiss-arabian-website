@@ -1,10 +1,19 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { pdpShare, pdpShareBtn, pdpShareLabel, pdpShareList, pdpShareStatus } from "@/styles/pdpChrome";
+import {
+  pdpShare,
+  pdpShareBtn,
+  pdpShareLabel,
+  pdpShareList,
+  pdpShareMenu,
+  pdpShareOpen,
+  pdpShareOption,
+  pdpShareOptions,
+  pdpShareStatus,
+} from "@/styles/pdpChrome";
 import { shareLinks } from "../../utils/shareLinks";
-
 
 const noSubscribe = () => () => {};
 
@@ -19,22 +28,9 @@ function useNativeShare(): boolean {
   );
 }
 
-/**
- * Quiet share row for the product page: WhatsApp, Facebook, X, Pinterest and
- * copy link (or the phone's own share sheet). Plain links; `url` is the
- * product's canonical address.
- */
-export function PdpShare({ url, title, image }: { url: string; title: string; image?: string | null }) {
+/** What can be shared where, for the row and the menu: one list, one set of actions. */
+function useShare({ url, title, image }: ShareProps) {
   const t = useShopCopy();
-  const copy = {
-    share: t("share.share"),
-    shareOn: t("share.shareOn"),
-    native: t("share.native"),
-    copy: t("share.copy"),
-    copied: t("share.copied"),
-    copyFailed: t("share.copyFailed"),
-    newTab: t("share.newTab"),
-  };
   const native = useNativeShare();
   const [status, setStatus] = useState<"" | "copied" | "failed">("");
   const links = shareLinks({ url, title, image });
@@ -62,51 +58,143 @@ export function PdpShare({ url, title, image }: { url: string; title: string; im
     }
   }
 
-  const networks: Array<{ key: string; name: string; href: string | null; icon: ReactNode }> = [
+  const all: Array<{ key: string; name: string; href: string | null; icon: ReactNode }> = [
     { key: "whatsapp", name: "WhatsApp", href: links.whatsapp, icon: <WhatsAppIcon /> },
     { key: "facebook", name: "Facebook", href: links.facebook, icon: <FacebookIcon /> },
     { key: "x", name: "X", href: links.x, icon: <XIcon /> },
     { key: "pinterest", name: "Pinterest", href: links.pinterest, icon: <PinterestIcon /> },
   ];
 
+  return {
+    native,
+    shareNatively,
+    copyLink,
+    copied: status === "copied",
+    statusText: status === "copied" ? t("share.copied") : status === "failed" ? t("share.copyFailed") : "",
+    networks: all.flatMap(({ href, ...network }) =>
+      href
+        ? [{ ...network, href, label: `${t("share.shareOn")} ${network.name} ${t("share.newTab")}` }]
+        : [],
+    ),
+  };
+}
+
+type ShareProps = { url: string; title: string; image?: string | null };
+
+/**
+ * Quiet share row (blog posts): WhatsApp, Facebook, X, Pinterest and
+ * copy link (or the phone's own share sheet). Plain links; `url` is the
+ * page's canonical address.
+ */
+export function PdpShare(props: ShareProps) {
+  const t = useShopCopy();
+  const share = useShare(props);
+
   return (
     <div className={pdpShare}>
       <span className={pdpShareLabel} id="pdp-share-label">
-        {copy.share}
+        {t("share.share")}
       </span>
       <ul className={pdpShareList} role="list" aria-labelledby="pdp-share-label">
-        {native ? (
+        {share.native ? (
           <li>
-            <button type="button" className={pdpShareBtn} onClick={shareNatively} aria-label={copy.native}>
+            <button type="button" className={pdpShareBtn} onClick={share.shareNatively} aria-label={t("share.native")}>
               <ShareIcon />
             </button>
           </li>
         ) : (
-          networks.map((network) =>
-            network.href ? (
-              <li key={network.key}>
-                <a
-                  className={pdpShareBtn}
-                  href={network.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${copy.shareOn} ${network.name} ${copy.newTab}`}
-                >
-                  {network.icon}
-                </a>
-              </li>
-            ) : null,
-          )
+          share.networks.map((network) => (
+            <li key={network.key}>
+              <a className={pdpShareBtn} href={network.href} target="_blank" rel="noopener noreferrer" aria-label={network.label}>
+                {network.icon}
+              </a>
+            </li>
+          ))
         )}
         <li>
-          <button type="button" className={pdpShareBtn} onClick={copyLink} aria-label={copy.copy}>
-            {status === "copied" ? <CheckIcon /> : <LinkIcon />}
+          <button type="button" className={pdpShareBtn} onClick={share.copyLink} aria-label={t("share.copy")}>
+            {share.copied ? <CheckIcon /> : <LinkIcon />}
           </button>
         </li>
       </ul>
       <span className={pdpShareStatus} role="status" aria-live="polite">
-        {status === "copied" ? copy.copied : status === "failed" ? copy.copyFailed : ""}
+        {share.statusText}
       </span>
+    </div>
+  );
+}
+
+/**
+ * The product page's share button, beside the name (owner, 2026-12-26): the phone's own share sheet
+ * where there is one, else a small list of the same places as the row.
+ */
+export function PdpShareMenu(props: ShareProps) {
+  const t = useShopCopy();
+  const share = useShare(props);
+  const listId = useId();
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, [open]);
+
+  return (
+    <div
+      className={pdpShareMenu}
+      ref={box}
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || !open) return;
+        setOpen(false);
+        button.current?.focus();
+      }}
+      onBlur={(event) => {
+        // Only when the keyboard moves on: a click on nothing focusable has no next element.
+        if (event.relatedTarget && !box.current?.contains(event.relatedTarget)) setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        className={pdpShareOpen}
+        ref={button}
+        onClick={share.native ? share.shareNatively : () => setOpen((now) => !now)}
+        aria-label={t("share.native")}
+        aria-expanded={share.native ? undefined : open}
+        aria-controls={open ? listId : undefined}
+      >
+        <ShareIcon />
+      </button>
+      {open ? (
+        <ul className={pdpShareOptions} role="list" id={listId}>
+          {share.networks.map((network) => (
+            <li key={network.key}>
+              <a
+                className={pdpShareOption}
+                href={network.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={network.label}
+                onClick={() => setOpen(false)}
+              >
+                {network.icon}
+                <bdi>{network.name}</bdi>
+              </a>
+            </li>
+          ))}
+          <li>
+            <button type="button" className={pdpShareOption} onClick={share.copyLink}>
+              {share.copied ? <CheckIcon /> : <LinkIcon />}
+              <span role="status">{share.statusText || t("share.copy")}</span>
+            </button>
+          </li>
+        </ul>
+      ) : null}
     </div>
   );
 }

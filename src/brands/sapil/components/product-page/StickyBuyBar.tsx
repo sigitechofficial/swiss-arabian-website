@@ -54,7 +54,7 @@ export function StickyBuyBar({
       inert={!on}
       aria-hidden={!on}
       className={cx(
-        "fixed inset-x-0 bottom-0 z-[45] bg-sapil-white border-t border-sapil-line [transition:transform_.35s_var(--sapil-ease)]",
+        "below-bar-fill fixed inset-x-0 bottom-0 z-[45] bg-sapil-white border-t border-sapil-line [transition:transform_.35s_var(--sapil-ease)]",
         on ? "[transform:none]" : "[transform:translateY(100%)]",
       )}
     >

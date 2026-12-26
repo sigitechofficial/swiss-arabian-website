@@ -50,16 +50,18 @@ describe("a bag line's offer tags", () => {
     expect(container.textContent).toContain("−AED~10");
   });
 
-  // Owner, 2026-12-25: the old and new price already show what one offer saved.
-  it("name one offer without its amount where amounts are for several offers", () => {
-    const { container } = render(<LineOfferTags snapshot={snapshot} line={{ cartItemId: "l2" }} currency="AED" amounts="several" />);
-    expect(container.textContent).toBe("Spend more save more");
-    expect(screen.getByRole("listitem", { name: "Spend more save more" })).toBeTruthy();
-  });
-
-  it("keep the amount there when the line has another offer, its bundle included", () => {
-    const { container } = render(<LineOfferTags snapshot={snapshot} line={{ cartItemId: "l1" }} currency="AED" amounts="several" />);
-    expect(container.textContent).toMatch(/^Spend more save more · −.*5\.00/);
+  // Owner, 2026-12-26: the old and new price already show the saving, with one offer or several.
+  it("name the offers without their amounts where the bag asks for names only", () => {
+    const several = {
+      ...(snapshot as object),
+      applied: [],
+    } as never;
+    const { container } = render(<LineOfferTags snapshot={several} line={{ cartItemId: "l1" }} currency="AED" amounts="never" />);
+    expect(screen.getAllByRole("listitem").map((item) => item.getAttribute("aria-label"))).toEqual([
+      "Any 3 Zeyn 15% off",
+      "Spend more save more",
+    ]);
+    expect(container.textContent).toBe("Any 3 Zeyn 15% offSpend more save more");
   });
 
   it("still count the bundle in the lines' saving", () => {

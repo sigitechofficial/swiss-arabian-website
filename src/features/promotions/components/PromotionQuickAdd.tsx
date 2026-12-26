@@ -16,7 +16,7 @@ import {
   roundAdd,
 } from "@/styles/cartChrome";
 import { SizedImage } from "@/components/ui/SizedImage";
-import { tileGround } from "@/styles/productCard";
+import { tileGround, photoCorner } from "@/styles/productCard";
 
 export function PromotionQuickAdd({
   surface = "cart",
@@ -57,11 +57,11 @@ export function PromotionQuickAdd({
       >
         {products.map((product) => (
           <article
-            className={`relative flex h-[92px] shrink-0 snap-start items-center gap-3 overflow-hidden rounded-xl border border-[rgb(28_25_23/0.1)] bg-white px-3 ${inDrawer ? "w-[calc(100%-2.75rem)]" : "w-[300px]"}`}
+            className={`relative flex h-[92px] shrink-0 snap-start items-center gap-3 overflow-hidden ${photoCorner} border border-[rgb(28_25_23/0.1)] bg-white px-3 ${inDrawer ? "w-[calc(100%-2.75rem)]" : "w-[300px]"}`}
             key={product.sku}
             role="listitem"
           >
-            <span className={`${tileGround} grid size-16 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f3ebe0]`}>
+            <span className={`${tileGround} grid size-16 shrink-0 place-items-center overflow-hidden ${photoCorner} bg-[#f3ebe0]`}>
               {product.image ? (
                 <SizedImage
                   width={64}

@@ -61,16 +61,23 @@ describe("product card: Add to bag, then its quantity", () => {
     expect(screen.getByRole("button", { name: "Add to bag: Shaghaf Oud" })).toHaveFocus();
   });
 
-  /** Owner, 2026-12-21: tapping Add kept going past the limit until the bag refused. */
-  it("stops at the per-order limit and says it", () => {
+  /** Owner, 2026-12-26: at the limit + is simply off; the words are only its tooltip and read out. */
+  it("turns + off at the per-order limit and keeps the count", () => {
     bagWith(9);
     render(<AddToBagButton product={product} />);
-    expect(screen.getByText("Max 9 in bag")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Increase quantity/ })).toBeNull();
+    const more = screen.getByRole("button", { name: "Increase quantity of Shaghaf Oud" });
+    expect(more).toHaveAttribute("aria-disabled", "true");
+    expect(more).toHaveAttribute("title", "Max 9 in bag");
+    expect(screen.getByText("9")).toBeInTheDocument();
+    expect(screen.getByText("Max 9 in bag")).toHaveClass("sr-only");
+    fireEvent.click(more);
+    expect(quantityInBag()).toBe(9);
     fireEvent.click(screen.getByRole("button", { name: "Decrease quantity of Shaghaf Oud" }));
     expect(quantityInBag()).toBe(8);
-    fireEvent.click(screen.getByRole("button", { name: "Increase quantity of Shaghaf Oud" }));
+    expect(more).not.toHaveAttribute("aria-disabled");
+    more.focus();
+    fireEvent.click(more);
     expect(quantityInBag()).toBe(9);
-    expect(screen.getByRole("button", { name: "Decrease quantity of Shaghaf Oud" })).toHaveFocus();
+    expect(more).toHaveFocus();
   });
 });

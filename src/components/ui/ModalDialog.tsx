@@ -2,6 +2,7 @@
 
 import { useEffect, useEffectEvent, useRef, type ReactNode, type RefObject } from "react";
 import { lockPageForOverlay } from "@/lib/layout/overlayLock";
+import { focusInOverlay } from "@/lib/layout/overlayFocus";
 import { trackOverlayInHistory } from "@/lib/layout/overlayHistory";
 
 /**
@@ -16,6 +17,9 @@ import { trackOverlayInHistory } from "@/lib/layout/overlayHistory";
  *
  * It fills the screen and is transparent: the caller draws its own backdrop and panel inside it,
  * so each sheet, drawer and modal keeps its look. Rendered only while `open`.
+ *
+ * It clips and never scrolls (`overflow-clip`; `hidden` can still be scrolled by the browser), so a
+ * sheet that waits below the screen slides to its place and stays there (`overlayFocus.ts`).
  *
  * It always takes clicks itself (`pointer-events-auto`). The top layer shows it above the page,
  * but it still inherits CSS from where it is mounted: opened from a product card's button slot
@@ -72,7 +76,7 @@ export function ModalDialog({
         'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])',
       ) ??
       dialog;
-    target.focus();
+    focusInOverlay(target);
     const onCancel = (event: Event) => {
       // Escape: the caller decides (it unmounts the dialog by setting `open` to false).
       event.preventDefault();
@@ -84,7 +88,7 @@ export function ModalDialog({
       if (dialog.open) dialog.close();
       releaseHistory?.();
       unlock();
-      previous?.focus();
+      focusInOverlay(previous);
     };
   }, [open]);
 
@@ -97,7 +101,7 @@ export function ModalDialog({
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       tabIndex={-1}
-      className={`pointer-events-auto fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-hidden border-0 bg-transparent p-0 text-inherit outline-none backdrop:bg-transparent ${className}`}
+      className={`pointer-events-auto fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none overflow-clip border-0 bg-transparent p-0 text-inherit outline-none backdrop:bg-transparent ${className}`}
     >
       {children}
     </dialog>

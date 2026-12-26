@@ -18,7 +18,7 @@ import { moneySummaryRows } from "../utils/moneySummaryRows";
 function Shimmer({ busy, children }: { busy: boolean; children: ReactNode }) {
   if (!busy) return <>{children}</>;
   return (
-    <span className="relative inline-block overflow-hidden tabular-nums" data-busy-figure>
+    <span className="relative inline-block overflow-clip tabular-nums" data-busy-figure>
       {children}
       <BusySweep />
     </span>

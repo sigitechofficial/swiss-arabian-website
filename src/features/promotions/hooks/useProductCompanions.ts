@@ -52,6 +52,7 @@ export function companionCard(product: CompanionProduct, currency: string | null
 }
 
 type Preview = {
+  productId: string;
   key: string;
   before: string | null;
   saving: string | null;
@@ -152,6 +153,7 @@ export function useProductCompanions({
         (result) => {
           if (cancel) return;
           setPreview({
+            productId,
             key: selectionKey,
             before: result.beforeSavings,
             saving: result.promotionSaving,
@@ -163,7 +165,7 @@ export function useProductCompanions({
         () => {
           // No price for this selection: say so, and keep "Add" off until it can be worked out.
           if (cancel) return;
-          setPreview({ key: selectionKey, before: null, saving: null, total: null, message: t("promotions.previewFailed"), ready: false });
+          setPreview({ productId, key: selectionKey, before: null, saving: null, total: null, message: t("promotions.previewFailed"), ready: false });
         },
       );
     }, 200);
@@ -199,6 +201,27 @@ export function useProductCompanions({
   const discount = subtotal != null && total != null ? Math.max(0, roundMoney(subtotal - total, currency)) : null;
   const ready = Boolean(fresh?.ready) && !busy && chosen.length > 0;
 
+  // What a summary draws at every moment, so its box never shrinks while a price is worked out
+  // (owner, 2026-12-26): the last figures of this product's set, null before the server's first
+  // answer (the website never adds prices up itself, D56); `working` says they are being worked out.
+  // Nothing ticked is 0.
+  const working = chosen.length > 0 && !fresh;
+  const last = preview?.productId === productId ? preview : null;
+  // (An answer without a price is only worth showing while it is the current one.)
+  const answered = last && chosen.length > 0 && !(working && last.total == null) ? last : null;
+  const unanswered = chosen.length > 0 ? null : 0;
+  const shownSubtotal = answered ? companionAmount(answered.before) : unanswered;
+  const shownTotal = answered ? companionAmount(answered.total) : unanswered;
+  const shownDiscount = shownSubtotal != null && shownTotal != null ? Math.max(0, roundMoney(shownSubtotal - shownTotal, currency)) : null;
+  const summary = {
+    working,
+    subtotal: shownSubtotal,
+    total: shownTotal,
+    discount: shownDiscount,
+    // Words only for a saving or a price that did not load: "no saving" is not worth a line (owner, 2026-12-26).
+    message: shownDiscount === 0 ? null : (answered?.message ?? null),
+  };
+
   function addSelected() {
     if (!ready) return;
     setBusy(true);
@@ -231,6 +254,7 @@ export function useProductCompanions({
     subtotal,
     total,
     discount,
+    summary,
     ready,
     busy,
     addSelected,

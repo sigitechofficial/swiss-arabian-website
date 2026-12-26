@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { focusInOverlay, showRow } from "@/lib/layout/overlayFocus";
 import { BottomSheet } from "../BottomSheet";
 import { comboboxMatches, type ComboboxOption } from "./Combobox";
 import { SelectChevron } from "./Select";
@@ -130,7 +131,9 @@ export function MultiSelect<T extends string = string>({
 
   useEffect(() => {
     if (!open) return;
-    (searchable ? inputRef.current : listRef.current)?.focus();
+    const target = searchable ? inputRef.current : listRef.current;
+    if (sheet) focusInOverlay(target);
+    else target?.focus();
     const onPointer = (event: PointerEvent) => {
       const target = event.target as Node;
       if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
@@ -144,7 +147,7 @@ export function MultiSelect<T extends string = string>({
 
   useEffect(() => {
     if (!open) return;
-    listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-option-${active}`)}`)?.scrollIntoView({ block: "nearest" });
+    showRow(listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-option-${active}`)}`));
   }, [active, open, id]);
 
   const onKey = (event: KeyboardEvent<HTMLElement>) => {

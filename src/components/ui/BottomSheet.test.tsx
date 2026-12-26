@@ -22,7 +22,10 @@ describe("BottomSheet", () => {
         <p>United Arab Emirates</p>
       </BottomSheet>,
     );
-    expect(screen.getByRole("button", { name: "Close" }).className).toContain("size-11");
+    // A 30px disc with 7px more to tap on every side.
+    const close = screen.getByRole("button", { name: "Close" }).className;
+    expect(close).toContain("size-[30px]");
+    expect(close).toContain("before:-inset-[7px]");
   });
 
   it("bare: no title row for content with its own heading, the title only names the sheet (QA-88)", () => {

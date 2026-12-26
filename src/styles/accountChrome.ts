@@ -1,4 +1,4 @@
-import { tileGround } from "./productCard";
+import { tileGround, photoCorner } from "./productCard";
 import { tapArea } from "@/styles/tapArea";
 
 /**
@@ -158,7 +158,7 @@ export const orderLine = "flex items-center gap-4 px-6 py-4 max-[599px]:px-5";
 
 export const orderLineThumb =
   `${tileGround} ` +
-  "grid size-14 shrink-0 place-items-center overflow-hidden rounded-[var(--radius-lg,4px)] bg-[var(--cream-2,#f3ebda)] text-[var(--copper,#8c4435)] [&_img]:size-full [&_img]:object-contain";
+  `grid size-14 shrink-0 place-items-center overflow-hidden ${photoCorner} bg-[var(--cream-2,#f3ebda)] text-[var(--copper,#8c4435)] [&_img]:size-full [&_img]:object-contain`;
 
 export const orderLineName = "m-0 text-body-sm leading-snug font-semibold text-[var(--ink,#241f1b)]";
 

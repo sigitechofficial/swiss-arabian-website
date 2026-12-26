@@ -1,6 +1,6 @@
-import { tileGround } from "./productCard";
+import { productGridGap, tileGround, photoCorner } from "./productCard";
 import { headSpace, homeSectionSpace } from "./landingChrome";
-import { sectionHeadingSize } from "@/styles/headingSize";
+import { landingHeadingSize } from "@/styles/headingSize";
 import { tapAreaOverlay } from "@/styles/tapArea";
 
 /** Tailwind stand-ins for the product detail page. */
@@ -10,8 +10,17 @@ const play = "group-data-[reveal=play]:";
 /** The design's stage behind the product (`--pdp-stage`); a brand without it keeps the page's own colour. */
 export const pdpHero = "group relative flex items-start bg-(image:--pdp-stage) pb-[clamp(1rem,2vw,1.5rem)]";
 
+/**
+ * The breadcrumb's row. On phones it runs edge to edge in the colour the picture's ground starts with,
+ * so the row and the picture under it are one area from the header down; it was a strip of the darker
+ * stage between the two (owner, 2026-12-26). The row keeps its own place: nothing lies on the picture.
+ * Its colour runs 2px on under the picture: where the two met, a hairline of the stage showed through.
+ */
+export const pdpCrumbs =
+  "py-2 max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:bg-[var(--tile-top,transparent)] max-[767px]:shadow-[0_2px_0_var(--tile-top,transparent)] max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:py-1";
+
 export const pdpSplit =
-  "grid w-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-[clamp(1.5rem,4vw,4rem)] max-[1023px]:grid-cols-1 max-[1023px]:gap-8";
+  "grid w-full grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-[clamp(1.5rem,4vw,4rem)] max-[1023px]:grid-cols-1 max-[1023px]:gap-8 max-[767px]:gap-4";
 
 // Phones (QA-39, the owner: "remove the borders, make it full width, move the dots over the
 // image"): the picture runs edge to edge (out of the page's side padding), without a frame, and its
@@ -35,7 +44,7 @@ export const pdpProduct =
  */
 export const pdpFrame =
   `${tileGround} ` +
-  "relative z-[1] aspect-square w-full overflow-hidden rounded-[4px] max-[767px]:rounded-none";
+  `relative z-[1] aspect-square w-full overflow-hidden ${photoCorner} max-[767px]:rounded-none`;
 
 export const pdpStockChip =
   "pointer-events-none absolute top-3 start-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
@@ -77,7 +86,7 @@ export const thumbs =
 
 export const thumb =
   `${tileGround} ` +
-  "block size-[52px] flex-none cursor-pointer overflow-hidden rounded-[6px] border border-[rgb(36_31_27/0.14)] bg-[#f4ead8] p-0 text-[#2a201a]! transition-[border-color,box-shadow] duration-200 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+  `block size-[52px] flex-none cursor-pointer overflow-hidden ${photoCorner} border border-[rgb(36_31_27/0.14)] bg-[#f4ead8] p-0 text-[#2a201a]! transition-[border-color,box-shadow] duration-200 ease-linear focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`;
 
 export const thumbActive = "border-copper shadow-[0_0_0_1px_var(--copper)]";
 
@@ -86,22 +95,22 @@ export const thumbImg = "block h-full w-full object-cover";
 export const thumbsNext =
   "mt-[-0.35rem] flex size-7 flex-none cursor-pointer items-center justify-center rounded-full border border-[rgb(36_31_27/0.12)] bg-[rgb(255_252_247/0.72)] p-0 text-[var(--ink,#241f1b)]! shadow-[0_4px_12px_rgb(70_45_25/0.08)] hover:border-copper! hover:text-copper! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper [&_svg]:size-4";
 
-/** Short laptop screens: slightly tighter down to the buy row, so "Add to bag" shows when the page opens. */
+/**
+ * Short laptop screens and phones: slightly tighter down to the buy row, so "Add to bag" shows when
+ * the page opens (phones: owner, 2026-12-26).
+ */
 export const pdpPanel =
-  "relative z-[3] flex max-w-[34rem] flex-col gap-4 [@media_(min-width:1024px)_and_(max-height:700px)]:gap-3 text-[#2a201a] max-[1023px]:max-w-none";
+  "relative z-[3] flex max-w-[34rem] flex-col gap-4 max-[767px]:gap-3 [@media_(min-width:1024px)_and_(max-height:700px)]:gap-3 text-[#2a201a] max-[1023px]:max-w-none";
 
 const pdpNameSize =
   "m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.08] font-normal tracking-[-0.01em] text-[#2a201a]";
 
 export const pdpName = `${pdpNameSize} font-[family-name:var(--font-display)]`;
 
-/** Phones: the names under "More scents from this family", 10px (owner, 2026-12-25). */
-export const scentTileName = "max-[767px]:text-micro";
-
 export const pdpFormat = "m-0 text-body text-[#6f6152]";
 
 export const pdpRating =
-  "mb-[0.7rem] [@media_(min-width:1024px)_and_(max-height:700px)]:mb-0 inline-flex items-center gap-2 text-caption text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
+  "mb-[0.7rem] max-[767px]:mb-0 [@media_(min-width:1024px)_and_(max-height:700px)]:mb-0 inline-flex items-center gap-2 text-caption text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
 
 export const pdpChips = "m-0 flex list-none flex-wrap gap-2 p-0";
 
@@ -110,14 +119,26 @@ export const pdpChip =
 
 export const pdpDot = "size-[9px] flex-none rounded-full";
 
-export const pdpPromises = "m-0 list-none p-0";
+export const pdpPromises = "m-0 max-[767px]:-my-1 list-none p-0";
+
+/**
+ * The price's line is as tall as the price itself. In a plain paragraph a reduced price (smaller text)
+ * stood in the full price's 45px line, which read as an empty gap under the name. One height for every
+ * kind of price, so nothing below moves when this shopper's price arrives.
+ */
+export const pdpPrice =
+  "m-0 flex min-h-[1.1em] flex-wrap items-center gap-x-2 text-display-sm leading-[1.1] font-semibold tracking-[-0.01em]";
+
+/** A reduced price: 24px, the price before it 16px beside it (owner, 2026-12-26: it was 16px, half a full price). */
+export const pdpPriceReduced = "text-body-lg data-[promo-price-pair]:text-title-lg [&_s]:text-body-lg";
 
 export const pdpPromise =
   "flex items-start gap-[0.625rem] py-[0.45rem] [@media_(min-width:1024px)_and_(max-height:700px)]:py-1 text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
 
 export const pdpStatus = "m-0 min-h-5 text-label text-copper";
 
-export const buySlot = "max-[767px]:block";
+/** On phones the buy row carries 10px of its own above and below (docked it needs them): not a gap too. */
+export const buySlot = "max-[767px]:block max-[767px]:-my-2";
 
 /**
  * The buy row. On phones it runs edge to edge with the page gutter inside it: in the page by
@@ -130,14 +151,18 @@ export const buySlot = "max-[767px]:block";
  * moves under the stepper at full width instead of running out of the screen.
  */
 export const pdpBuy =
-  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:gap-2 max-[767px]:border-t max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem] max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))]";
+  "m-0 flex flex-wrap gap-3 max-[767px]:z-40 max-[767px]:gap-2 max-[767px]:border-t max-[767px]:px-[var(--chrome-edge,1rem)] max-[767px]:pt-[0.625rem]";
 
-/** In the page it lies on the section's own colour, as on a desktop; the border keeps its height the same. */
-export const pdpBuyInline = "max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:border-transparent";
+/**
+ * In the page it lies on the section's own colour, as on a desktop; the border keeps its height the same.
+ * No safe-area room here: iPhone Safari turns that inset on (34px) once its toolbar shrinks on scroll,
+ * which opened a gap under the row (owner, 2026-12-26).
+ */
+export const pdpBuyInline = "max-[767px]:pb-[0.625rem] max-[767px]:-mx-[var(--chrome-edge,1rem)] max-[767px]:border-transparent";
 
 /** Over the page's content it needs its own ground and edge. */
 export const pdpBuyDocked =
-  "max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:m-0 max-[767px]:box-border max-[767px]:w-full";
+  "max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:below-bar-fill max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:m-0 max-[767px]:box-border max-[767px]:w-full";
 
 export const pdpQty =
   "inline-flex flex-none items-center rounded-full border border-[var(--line,#d9ccb4)] bg-white max-[767px]:flex-none";
@@ -166,15 +191,9 @@ export const composition =
 export const compositionEyebrow =
   "text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
 
-/**
- * The product page's section headings on phones: a step above the shopping pages' 16px and firmer,
- * because here they stand over closed rows, not over products (Swiss Arabian, 2026-12-25).
- */
-const pdpHeadingSize = `${sectionHeadingSize} max-[767px]:text-title-sm! max-[767px]:font-medium!`;
-
 /** A section's one heading: no small label above it saying the same thing (Swiss Arabian, 2026-12-24). */
 export const compositionTitle =
-  `capitalize font-[family-name:var(--font-display)] ${pdpHeadingSize} leading-[1.05] font-normal tracking-[-0.02em] max-[767px]:mb-3`;
+  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.05] tracking-[-0.02em] max-[767px]:mb-3`;
 
 export const compositionIntro =
   "mt-4 max-w-measure-58 text-title-sm leading-[1.75] text-[var(--ink-2,#5b5148)]";
@@ -263,7 +282,7 @@ export const reviewsHead =
 export const reviewsCopy = "min-w-0 flex-[1_1_16rem]";
 
 export const reviewsTitle =
-  `capitalize font-[family-name:var(--font-display)] ${pdpHeadingSize} leading-[1.1] font-normal tracking-[-0.02em]`;
+  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[-0.02em]`;
 
 export const reviewsEmpty =
   "m-0 max-w-measure-42 text-body leading-[1.6] text-[var(--ink-2,#6b5f53)]";
@@ -322,7 +341,7 @@ export const relatedHead =
   `${headSpace} flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 max-[767px]:flex-nowrap max-[767px]:items-center max-[767px]:gap-x-3`;
 
 export const relatedTitle =
-  `capitalize m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] ${pdpHeadingSize} leading-[1.1] font-normal tracking-[-0.02em] text-[var(--ink,#241f1b)]`;
+  `capitalize m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[-0.02em] text-[var(--ink,#241f1b)]`;
 
 export const relatedEm = "text-inherit not-italic";
 
@@ -330,7 +349,7 @@ export const relatedAll = `${tapAreaOverlay} ` +
   "flex-none border-b border-[rgb(116_83_39/0.45)] pb-[2px] text-label max-[767px]:text-caption font-semibold tracking-[var(--tracking-mid,0.08em)] text-copper uppercase no-underline transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper";
 
 export const relatedGrid =
-  "m-0 grid list-none grid-cols-4 gap-x-[clamp(1.25rem,2vw,2rem)] gap-y-[clamp(2rem,3vw,3rem)] p-0 max-[900px]:grid-cols-2 max-[480px]:gap-x-3 max-[480px]:gap-y-5";
+  `m-0 grid list-none grid-cols-4 p-0 max-[900px]:grid-cols-2 ${productGridGap}`;
 
 export const pdpOos = "flex min-w-0 flex-col gap-3";
 
@@ -432,16 +451,32 @@ export const pdpShareBtn =
 
 export const pdpShareStatus = "text-caption text-copper";
 
+/** The name with the share button at its end. */
+export const pdpNameRow = "flex items-start justify-between gap-3 [&>h1]:min-w-0";
+
+/** No taller than the name's own line, so the button adds no space around it. */
+export const pdpShareMenu = "relative -my-[5px] flex-none min-[1024px]:-my-px";
+
+/** Looks like the heart beside "Add to bag" (`pdpWish`; owner, 2026-12-26). 36px to see, 44px to tap. */
+export const pdpShareOpen =
+  "relative inline-flex size-9 cursor-pointer items-center justify-center rounded-full border border-[var(--line)] bg-white p-0 text-[var(--ink)]! transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] before:absolute before:-inset-1 before:content-[''] hover:border-[var(--ink)] aria-expanded:border-[var(--ink)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper [&_svg]:size-[18px]";
+
+export const pdpShareOptions =
+  "absolute inset-e-0 top-full z-20 m-0 mt-1.5 min-w-44 list-none rounded-[8px] border border-[var(--line)] bg-white p-1 shadow-lg";
+
+export const pdpShareOption =
+  "flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[6px] border-0 bg-transparent px-3 text-start text-body-sm whitespace-nowrap text-[var(--ink)]! no-underline hover:bg-[var(--cream)] hover:text-copper! focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper [&_svg]:size-[18px] [&_svg]:flex-none";
+
 /* "What's in the set" (pre-packed set contents and value, UAE-G81). */
 export const setContents = `bg-white ${pdpSectionSpace} text-[var(--ink,#241f1b)]`;
 
 export const setList = "mt-4 grid list-none gap-3 p-0 sm:grid-cols-2";
 
 export const setPiece =
-  "grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 rounded-[10px] border border-[var(--line,#d9ccb4)] p-3";
+  `grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-4 ${photoCorner} border border-[var(--line,#d9ccb4)] p-3`;
 
 export const setPieceThumb =
-  `${tileGround} relative block size-[4.5rem] overflow-hidden rounded-[8px] bg-[var(--cream,#faf6ee)] [&_img]:size-full [&_img]:object-contain`;
+  `${tileGround} relative block size-[4.5rem] overflow-hidden ${photoCorner} bg-[var(--cream,#faf6ee)] [&_img]:size-full [&_img]:object-contain`;
 
 export const setPieceName =
   "font-[family-name:var(--font-display)] text-title-sm leading-[1.3] text-[var(--ink,#241f1b)] underline-offset-2 hover:underline";
@@ -455,9 +490,39 @@ export const setSaving = "font-semibold text-copper";
 
 export const setNote = "mt-4 text-body-sm text-[var(--ink-2,#5b5148)]";
 
-/** Phones only: one dot per picture under the swipeable picture (C88); each is a 44 px tap area. */
-/** On the picture's bottom edge, centred; each dot keeps a 44px tap area. Phones only. */
-export const galleryDots =
-  "absolute inset-x-0 bottom-0 z-[4] flex justify-center gap-0 min-[768px]:hidden";
-export const galleryDot =
-  "grid size-11 cursor-pointer place-items-center border-0 bg-transparent p-0 before:block before:size-2 before:rounded-full before:bg-[var(--ink)]/30 before:shadow-[0_0_0_1.5px_rgb(255_255_255/0.85)] before:content-[''] aria-selected:before:bg-[var(--ink)]";
+/**
+ * Phones, several pictures: a strip to swipe, one picture at a time, with about 15% of the next one in
+ * view (owner, 2026-12-26). Wider screens show the chosen picture alone, so there the strip and its
+ * slides draw no box of their own and the picture fills the frame as before.
+ */
+export const galleryFrame = `${pdpFrame} max-[767px]:aspect-auto`;
+
+export const galleryTrack =
+  "m-0 list-none p-0 min-[768px]:contents max-[767px]:flex max-[767px]:snap-x max-[767px]:snap-mandatory max-[767px]:gap-1.5 max-[767px]:overflow-x-auto max-[767px]:overscroll-x-contain max-[767px]:[scrollbar-width:none] max-[767px]:[&::-webkit-scrollbar]:hidden";
+
+/**
+ * Each slide paints the frame's own ground at full height, so the pictures (multiplied onto it) show no
+ * seam between them.
+ */
+export const gallerySlide =
+  `${tileGround} max-[767px]:relative max-[767px]:w-[85%] max-[767px]:shrink-0 max-[767px]:snap-start max-[767px]:snap-always max-[767px]:last:snap-end`;
+
+export const gallerySlideShown = "min-[768px]:contents";
+export const gallerySlideAside = "min-[768px]:hidden";
+
+export const galleryPicture =
+  "min-[768px]:contents max-[767px]:relative max-[767px]:aspect-square max-[767px]:overflow-hidden";
+
+/** The whole slide goes to its picture: a tap on the edge of the next one, and every picture by keyboard. */
+export const gallerySlideButton =
+  "absolute inset-0 z-[1] cursor-pointer border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper min-[768px]:hidden";
+
+/**
+ * "1 / 15" on the foot of the pictures, in the middle of the strip (owner, 2026-12-26; it had a row of
+ * its own under them). One place for every picture: it must not move as the pictures are swiped.
+ */
+export const galleryCounter =
+  "pointer-events-none absolute inset-x-0 bottom-2 z-[4] mx-auto w-fit rounded-full border border-solid border-[var(--line)] bg-white px-2.5 py-0.5 text-caption text-[var(--ink)] tabular-nums min-[768px]:hidden";
+
+/** The opening mist stays over the first picture, not over the middle of the strip. */
+export const pdpMistOnStrip = "max-[767px]:end-[15%]";

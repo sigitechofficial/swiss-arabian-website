@@ -9,6 +9,7 @@ import {
 } from "react";
 import { useSheetEntered } from "./BottomSheet";
 import { ModalDialog } from "./ModalDialog";
+import { sheetClose, sheetCorners, sheetGrab } from "./sheetChrome";
 
 export type ContentModalSize = "sm" | "md" | "ml" | "lg" | "xl" | "full";
 
@@ -151,8 +152,8 @@ export function ContentModal({
           full
             ? "inset-0"
             : tall
-              ? "inset-x-0 bottom-0 h-[92dvh] rounded-t-[var(--brand-panel-radius)] min-[600px]:inset-0 min-[600px]:m-auto min-[600px]:h-[min(760px,92dvh)] min-[600px]:rounded-[var(--brand-panel-radius)]"
-              : "inset-x-0 bottom-0 max-h-[92dvh] rounded-t-[var(--brand-panel-radius)] min-[600px]:inset-0 min-[600px]:m-auto min-[600px]:h-fit min-[600px]:max-h-[calc(100dvh-48px)] min-[600px]:rounded-[var(--brand-panel-radius)]",
+              ? `inset-x-0 bottom-0 h-[92dvh] ${sheetCorners} min-[600px]:inset-0 min-[600px]:m-auto min-[600px]:h-[min(760px,92dvh)] min-[600px]:rounded-[var(--brand-panel-radius)]`
+              : `inset-x-0 bottom-0 max-h-[92dvh] ${sheetCorners} min-[600px]:inset-0 min-[600px]:m-auto min-[600px]:h-fit min-[600px]:max-h-[calc(100dvh-48px)] min-[600px]:rounded-[var(--brand-panel-radius)]`,
           full
             ? ""
             : `max-[599px]:transition-transform max-[599px]:duration-[420ms] max-[599px]:ease-[cubic-bezier(0.32,0.72,0,1)] max-[599px]:will-change-transform motion-reduce:transition-none ${entered ? "" : "max-[599px]:translate-y-full"}`,
@@ -170,7 +171,7 @@ export function ContentModal({
             <span />
             <span
               aria-hidden="true"
-              className="mx-auto h-1.5 w-10 rounded-full bg-[color-mix(in_srgb,var(--brand-ink)_22%,transparent)]"
+              className={`mx-auto ${sheetGrab}`}
             />
             {bare && dismissible ? (
               <button
@@ -198,7 +199,7 @@ export function ContentModal({
               // Phones: the sheet's header under the grab handle, a hairline below it.
               full
                 ? ""
-                : `max-[599px]:items-center max-[599px]:border-b max-[599px]:border-[var(--brand-line)] max-[599px]:px-5 max-[599px]:pt-1 max-[599px]:pb-[0.85rem]`,
+                : `max-[599px]:items-center max-[599px]:border-b max-[599px]:border-[var(--brand-line)] max-[599px]:px-5 max-[599px]:pt-1.5 max-[599px]:pb-3`,
             ].join(" ")}
           >
             {title && (eyebrow || subtitle) && !hideTitle ? (
@@ -244,7 +245,7 @@ export function ContentModal({
                 aria-label={closeLabel}
                 onClick={onClose}
                 data-content-modal-close
-                className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-solid border-[var(--brand-line)] bg-[var(--brand-surface)] text-[var(--brand-ink)] hover:bg-[color-mix(in_srgb,var(--brand-ink)_8%,transparent)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--brand-accent)]"
+                className={sheetClose}
               >
                 {closeIcon}
               </button>

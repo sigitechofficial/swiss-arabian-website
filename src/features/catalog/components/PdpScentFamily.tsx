@@ -15,8 +15,7 @@ import type { CatalogProduct } from "../constants/catalogProducts";
 import { orderScentFamily } from "../utils/scentFamilyOrder";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { tileGround } from "@/styles/productCard";
-import { scentTileName } from "@/styles/pdpChrome";
+import { tileGround, photoCorner } from "@/styles/productCard";
 import { ShopperPrice } from "./ShopperPrice";
 
 /** One request, best sellers first; a collection with more ends with "See all". */
@@ -28,7 +27,7 @@ const PREVIEW_WIDTH = 192;
 const ROWS = 2;
 
 /**
- * Phones: one row to swipe, out to the screen's edges, 3.3 tiles in view on any phone: the cut one
+ * Phones: one row to swipe, out to the screen's edges, 3.8 tiles in view on any phone: the cut one
  * shows there is more (owner, 2026-12-25).
  */
 const phoneRow =
@@ -50,6 +49,7 @@ type Preview = { id: string; left: number };
 export function PdpScentFamily({
   current,
   collectionSlug = null,
+  familyName = null,
   familyCode,
   zoneCode,
 }: {
@@ -59,6 +59,8 @@ export function PdpScentFamily({
    * sellers" or a sale is not a family of scents.
    */
   collectionSlug?: string | null;
+  /** The family's name ("Shaghaf") when that collection is a scent family; else the general heading. */
+  familyName?: string | null;
   /** A code the backend's fragranceFamily filter knows (the product's own, from the API). */
   familyCode: string | null;
   zoneCode: string;
@@ -190,7 +192,7 @@ export function PdpScentFamily({
     <section className="m-0 min-w-0" aria-labelledby="pdp-scents-heading">
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="m-0 text-body font-semibold" id="pdp-scents-heading">
-          {t("pdp.sameFamily")}
+          {familyName ? t("pdp.related.moreFrom", { collection: titleWords(familyName) }) : t("pdp.sameFamily")}
         </h2>
         {seeAllHref ? (
           <LocaleLink className="shrink-0 text-body-sm text-copper underline-offset-4 hover:underline" href={seeAllHref}>
@@ -208,14 +210,14 @@ export function PdpScentFamily({
         }}
       >
         <ul
-          className={`m-0 grid w-full min-w-0 list-none items-start gap-2 p-0 min-[768px]:grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] ${phoneRow}`}
+          className={`m-0 grid w-full min-w-0 list-none items-start gap-2 p-0 max-[767px]:gap-1 min-[768px]:grid-cols-[repeat(auto-fill,minmax(4rem,1fr))] ${phoneRow}`}
           ref={attachList}
         >
           {shown.map((product) => {
             const name = titleWords(product.title);
             const format = sharedTitles.has(titleKey(product)) ? product.formatLabel : null;
             return (
-              <li className="min-w-0 max-[767px]:w-[calc((100%+var(--chrome-edge,1rem)-1.5rem)/3.3)] max-[767px]:shrink-0 max-[767px]:snap-start" key={product.id}>
+              <li className="min-w-0 max-[767px]:w-[calc((100%+var(--chrome-edge,1rem)-0.75rem)/3.8)] max-[767px]:shrink-0 max-[767px]:snap-start" key={product.id}>
                 {/* Pressed at once on tap (QA-35: no sign of life until the next page arrived); the
                     top progress bar then runs until it does. */}
                 <LocaleLink
@@ -232,7 +234,7 @@ export function PdpScentFamily({
                   }}
                 >
                   <span
-                    className={`${tileGround} block aspect-square w-full overflow-hidden rounded-lg border border-[var(--line)] bg-white group-hover/scent:border-copper group-active/scent:border-copper`}
+                    className={`${tileGround} block aspect-square w-full overflow-hidden ${photoCorner} border border-[var(--line)] bg-white group-hover/scent:border-copper group-active/scent:border-copper`}
                   >
                     <MediaImage
                       className="size-full object-contain"
@@ -243,7 +245,7 @@ export function PdpScentFamily({
                       onError={() => setMissingPhotos((ids) => new Set(ids).add(product.id))}
                     />
                   </span>
-                  <span className={`hidden hyphens-auto wrap-break-word max-[767px]:line-clamp-2 min-[768px]:[@media(hover:none)]:block ${scentTileName}`}>{name}</span>
+                  <span className="hidden hyphens-auto wrap-break-word max-[767px]:line-clamp-2 min-[768px]:[@media(hover:none)]:block">{name}</span>
                   {format ? (
                     <span className="hidden text-[var(--ink-2)] min-[768px]:[@media(hover:none)]:block">
                       {format}
@@ -257,7 +259,7 @@ export function PdpScentFamily({
             <li className="min-w-0">
               <button
                 type="button"
-                className="grid aspect-square w-full cursor-pointer place-items-center rounded-lg border border-[var(--line)] bg-white p-1 text-center text-caption leading-tight font-semibold text-copper hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper"
+                className={`grid aspect-square w-full cursor-pointer place-items-center ${photoCorner} border border-[var(--line)] bg-white p-1 text-center text-caption leading-tight font-semibold text-copper hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper`}
                 aria-expanded={false}
                 onPointerEnter={() => setPreview(null)}
                 onClick={() => {
@@ -275,14 +277,14 @@ export function PdpScentFamily({
           <div className="absolute bottom-full z-20 pb-2" style={{ left: preview.left, width: PREVIEW_WIDTH }}>
             {/* The tile itself is the link for the keyboard and screen readers. */}
             <LocaleLink
-              className="grid gap-1.5 rounded-xl border border-[var(--line)] bg-white p-3 text-body-sm text-[var(--ink)] no-underline shadow-lg"
+              className={`grid gap-1.5 ${photoCorner} border border-[var(--line)] bg-white p-3 text-body-sm text-[var(--ink)] no-underline shadow-lg`}
               href={`/products/${open.slug}`}
               id={previewId}
               data-testid="scent-preview"
               aria-hidden
               tabIndex={-1}
             >
-              <span className={`${tileGround} block h-28 w-full overflow-hidden rounded-lg bg-white`}>
+              <span className={`${tileGround} block h-28 w-full overflow-hidden ${photoCorner} bg-white`}>
                 <MediaImage className="size-full object-contain" src={open.imageUrl!} alt="" width={400} height={400} />
               </span>
               <span className="font-semibold leading-snug">{titleWords(open.title)}</span>

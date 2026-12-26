@@ -48,14 +48,18 @@ export function GiftWithPurchase({
   const hasOwn = useShopHasOwnText();
   const { awards, catalog } = useGiftAwards(snapshot, currency);
 
-  if (!awards.length) return null;
+  // A gift still to choose is not drawn without the chooser. With nothing else to draw there is no
+  // box either: an empty one under the bag's last line kept that line's divider (2026-12-26).
+  const drawn = awards
+    .map((award) => ({ award, notice: giftNotice(award, t, unavailableGiftName(award, catalog)) }))
+    .filter(({ award, notice }) => notice || chooser || !awaitingGiftChoice(award));
+  if (!drawn.length) return null;
   // The checkout summary pads its own lines.
   const gutter = selectable ? promoGiftsGutter : "";
 
   return (
     <div className={surface === "drawer" ? promoGiftsDrawer : promoGifts}>
-      {awards.map((award, index) => {
-        const notice = giftNotice(award, t, unavailableGiftName(award, catalog));
+      {drawn.map(({ award, notice }, index) => {
         const key = `${award.promotionCode ?? "gift"}-${index}`;
         if (notice) {
           return (
@@ -65,7 +69,6 @@ export function GiftWithPurchase({
           );
         }
         if (awaitingGiftChoice(award)) {
-          if (!chooser) return null;
           return (
             <div className={gutter} key={key} data-gift-goal="">
               <GiftGoal

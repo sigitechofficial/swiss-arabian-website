@@ -120,6 +120,35 @@ describe("useProductCompanions", () => {
     }
   });
 
+  it("keeps the last figures in the summary while a changed selection is priced (owner, 2026-12-26)", async () => {
+    api.fetchProductCompanions.mockResolvedValue(companions);
+    api.previewProductCompanions.mockResolvedValue({ beforeSavings: "100", promotionSaving: "10", yourTotal: "90", message: "You save 10", readyToAdd: true });
+    const { result } = renderHook(() => useProductCompanions({ productId: "p-steady" }), { wrapper });
+    await waitFor(() => expect(result.current.summary).toMatchObject({ working: false, total: 90 }));
+    act(() => result.current.toggle("B1"));
+    expect(result.current.ready).toBe(false);
+    expect(result.current.summary).toEqual({ working: true, subtotal: 100, total: 90, discount: 10, message: "You save 10" });
+    await waitFor(() => expect(result.current.summary.working).toBe(false));
+    act(() => result.current.toggle("CUR"));
+    expect(result.current.summary).toEqual({ working: false, subtotal: 0, total: 0, discount: 0, message: null });
+  });
+
+  it("shows no total of its own before the server's first answer (D56)", async () => {
+    api.fetchProductCompanions.mockResolvedValue(companions);
+    api.previewProductCompanions.mockReturnValue(new Promise(() => {}));
+    const { result } = renderHook(() => useProductCompanions({ productId: "p-first" }), { wrapper });
+    await waitFor(() => expect(result.current.pending).toBe(false));
+    expect(result.current.summary).toMatchObject({ working: true, subtotal: null, total: null, discount: null });
+  });
+
+  it("has no words for a selection without a saving (owner, 2026-12-26)", async () => {
+    api.fetchProductCompanions.mockResolvedValue(companions);
+    api.previewProductCompanions.mockResolvedValue({ beforeSavings: "50", promotionSaving: null, yourTotal: "50", message: "No extra saving on this selection.", readyToAdd: true });
+    const { result } = renderHook(() => useProductCompanions({ productId: "p-plain" }), { wrapper });
+    await waitFor(() => expect(result.current.ready).toBe(true));
+    expect(result.current.summary).toMatchObject({ total: 50, discount: 0, message: null });
+  });
+
   it("says so when the price can't be worked out, and keeps Add off", async () => {
     api.fetchProductCompanions.mockResolvedValue(companions);
     api.previewProductCompanions.mockRejectedValue(new Error("down"));

@@ -72,7 +72,7 @@ export function LandingCollections({
       }));
 
   const title = heading?.trim() || copy("shopByCategories");
-  const leadText = subtitle?.trim() || (fromCms ? null : copy("enterTheHouse"));
+  const leadText = subtitle?.trim();
   const ctaDefault = exploreLabel?.trim() || copy("explore");
   // Artwork tiles keep the picture's shape; the fixed-height grid would crop their printed words.
   const artwork = items.some((item) => item.textInImage && item.image);

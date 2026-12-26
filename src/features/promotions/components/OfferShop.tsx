@@ -14,7 +14,7 @@ import { BusyAmount } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useTakeOneFromBag } from "@/features/cart/hooks/useRemoveBagLine";
 import { useCartStore } from "@/stores/useCartStore";
-import { cardImg, cardMedia, productTile } from "@/styles/productCard";
+import { cardImg, cardMedia, productTile, photoCorner } from "@/styles/productCard";
 import { useOfferProductPrice, useOfferShop, type OfferShopProduct } from "../hooks/useOfferShop";
 import { OfferShopBar } from "./OfferShopBar";
 import { OfferDetailsView, offerHasPiecesToChoose } from "./OfferDetailsView";
@@ -192,7 +192,7 @@ export function OfferShop({ code }: { code: string }) {
                           className="block text-inherit no-underline"
                         >
                           <span
-                            className={`grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem] rounded-xl border border-dashed bg-[#faf7f2] text-[#b9aea2] ${current ? "border-[#c4b5a6]" : "border-[#ddd2c6]"}`}
+                            className={`grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem] ${photoCorner} border border-dashed bg-[#faf7f2] text-[#b9aea2] ${current ? "border-[#c4b5a6]" : "border-[#ddd2c6]"}`}
                           >
                             <svg
                               viewBox="0 0 20 20"

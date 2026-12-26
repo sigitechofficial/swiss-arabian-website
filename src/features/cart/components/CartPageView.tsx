@@ -221,7 +221,7 @@ export function CartPageView() {
             </h1>
             {ready && !isEmpty ? (
               <span className={cartPageCount}>
-                {copy("cart.page.items", { count: itemCount })}
+                ({copy("cart.page.items", { count: itemCount })})
               </span>
             ) : null}
           </header>
@@ -246,7 +246,7 @@ export function CartPageView() {
                 </div>
                 {/* QA-122: the free delivery and offer progress comes first, in a card of its own
                     (owner); hidden when there is nothing to say. */}
-                <div className={`${cartLinesCard} mb-4 ${surfaceCardPad} empty:hidden`}>
+                <div className={`${cartLinesCard} ${surfaceCardPad} empty:hidden`}>
                   <BagGoalsLoading>
                     <PromotionProgressRail surface="cart" inset={false} />
                   </BagGoalsLoading>
@@ -301,7 +301,7 @@ export function CartPageView() {
                           </div>
                           {/* QA-113: the offer tags span the row (as in the drawer). In one cell their long names widened
                               the stepper's column to fit them, leaving Remove a 0px column over the "+". */}
-                          <LineOfferTags amounts="several" snapshot={promotions} line={line} currency={currency ?? null} className="col-span-2 mt-1" />
+                          <LineOfferTags amounts="never" snapshot={promotions} line={line} currency={currency ?? null} className="col-span-2 mt-1" />
                           {/* QA-122: one pill in the page language, sized to its words (was two, the second
                               stretched across the stepper's column). */}
                           <BundleLinePill pill={completedBundlePill(line)} className="col-span-2 mt-1" />

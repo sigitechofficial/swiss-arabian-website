@@ -68,6 +68,6 @@ describe("PdpBuyBox order", () => {
         familyCode={null}
       />,
     );
-    expect(screen.getByRole("heading", { level: 1 }).nextElementSibling).not.toBeEmptyDOMElement();
+    expect(screen.getByRole("heading", { level: 1 }).parentElement?.nextElementSibling).not.toBeEmptyDOMElement();
   });
 });

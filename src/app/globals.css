@@ -877,6 +877,23 @@ html[data-script="Arab"] {
   }
 }
 
+/* A bar pinned to the bottom of the screen goes on below the edge in its own colour. When a phone's
+   browser folds its address bar the screen grows before the bar moves down, and the page showed in
+   the gap under it (iPhone Safari, owner, 2026-12-26). Off the screen at every other time. Not for a
+   bar that scrolls or clips its own content: the strip would be cut. A see-through bar names the
+   solid colour in `--below-bar`, or the page would show through the strip. */
+@utility below-bar-fill {
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 100%;
+    height: 8rem;
+    background-color: var(--below-bar, inherit);
+    pointer-events: none;
+  }
+}
+
 @utility field-box {
   min-height: 46px;
   border: 1px solid var(--sa-border-input);

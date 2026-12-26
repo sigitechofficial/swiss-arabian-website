@@ -1,5 +1,5 @@
-import { tileGround } from "./productCard";
-import { contentModalFooterButton, surfaceCard, surfaceCardPad } from "./shopChrome";
+import { tileGround, photoCorner } from "./productCard";
+import { contentModalFooterButton, pageHeadSpace, surfaceCard, surfaceCardPad } from "./shopChrome";
 
 /** Tailwind stand-ins for the bag drawer, bag page, and shared summary chrome. */
 
@@ -33,7 +33,7 @@ export const drawerClose =
 export const drawerRail = "relative z-[1] shrink-0 pb-2 empty:hidden";
 
 export const drawerBody =
-  "min-h-0 flex-1 overflow-x-hidden overflow-y-auto px-0 pt-0 pb-4 [scrollbar-color:rgb(26_21_18/0.22)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[rgb(26_21_18/0.22)] [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-[rgb(26_21_18/0.36)]";
+  "min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain px-0 pt-0 pb-4 [scrollbar-color:rgb(26_21_18/0.22)_transparent] [scrollbar-width:thin] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-[rgb(26_21_18/0.22)] [&::-webkit-scrollbar-track]:bg-transparent hover:[&::-webkit-scrollbar-thumb]:bg-[rgb(26_21_18/0.36)]";
 
 export const drawerItems = "flex flex-col";
 
@@ -66,7 +66,7 @@ export const drawerLine =
 
 export const drawerLineImg =
   `${tileGround} ` +
-  "grid size-[76px] place-items-center overflow-hidden rounded-[12px] bg-white [&_img]:block [&_img]:size-full [&_img]:object-contain";
+  `grid size-[76px] place-items-center overflow-hidden ${photoCorner} bg-white [&_img]:block [&_img]:size-full [&_img]:object-contain`;
 
 /**
  * Two columns so the first bundle tag and the quantity stepper share a width:
@@ -132,22 +132,22 @@ export const cartRecsSwiper =
   "flex gap-2.5 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden";
 
 export const cartRec =
-  "relative grid min-h-[108px] w-[min(78%,280px)] shrink-0 snap-start grid-cols-[92px_1fr] items-stretch gap-2.5 border border-[rgb(33_33_33/0.06)] bg-[var(--cream,#faf6ee)] p-2.5";
+  `relative grid min-h-[108px] w-[min(78%,280px)] shrink-0 snap-start grid-cols-[92px_1fr] items-stretch gap-2.5 ${photoCorner} border border-[rgb(33_33_33/0.06)] bg-[var(--cream,#faf6ee)] p-2.5`;
 
 /** The picture of a suggestion in the bag (cartRec): the product tile. */
 export const cartRecMedia =
-  `${tileGround} grid size-[92px] shrink-0 self-center place-items-center overflow-hidden bg-white [&_img]:size-full [&_img]:object-contain`;
+  `${tileGround} grid size-[92px] shrink-0 self-center place-items-center overflow-hidden ${photoCorner} bg-white [&_img]:size-full [&_img]:object-contain`;
 
 /** Empty-bag suggestions. White so they read against the cream drawer. */
 export const emptyBagCard =
-  "relative grid h-[104px] w-[248px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 overflow-hidden rounded-xl border border-[rgb(28_25_23/0.1)] bg-white p-2.5 text-start shadow-[0_1px_2px_rgb(28_25_23/0.04)]";
+  `relative grid h-[104px] w-[248px] shrink-0 snap-start grid-cols-[72px_minmax(0,1fr)] items-center gap-2.5 overflow-hidden ${photoCorner} border border-[rgb(28_25_23/0.1)] bg-white p-2.5 text-start shadow-[0_1px_2px_rgb(28_25_23/0.04)]`;
 
 /** The picture of a suggestion on the empty bag (emptyBagCard): the product tile. */
 export const emptyBagMedia =
-  `${tileGround} grid size-[72px] shrink-0 self-center place-items-center overflow-hidden rounded-lg bg-[#f3ebe0] [&_img]:size-full [&_img]:object-contain`;
+  `${tileGround} grid size-[72px] shrink-0 self-center place-items-center overflow-hidden ${photoCorner} bg-[#f3ebe0] [&_img]:size-full [&_img]:object-contain`;
 
 /** No-image stand-in sized to the card's 72px image column. */
-export const emptyBagPh = "block size-[72px] self-center rounded-lg bg-[#f3ebe0]";
+export const emptyBagPh = `block size-[72px] self-center ${photoCorner} bg-[#f3ebe0]`;
 
 export const emptyBagName =
   "m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] capitalize";
@@ -183,19 +183,30 @@ export const drawerFoot =
 export const drawerTotalRow =
   "mt-3.5 mb-1 flex items-baseline justify-between border-t border-[rgb(28_25_23/0.1)] pt-3.5 font-sans text-body text-[var(--ink,#1a1512)] [&_strong]:font-semibold [&_strong]:text-[var(--copper,#8c4435)]";
 
-/** View bag + Checkout on one row to keep the footer short. */
-/** The drawer's one button: "Checkout · total" (QA-65). */
-export const drawerCheckout =
-  "mt-1 flex h-12 w-full gap-2 cursor-pointer items-center justify-center rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-body-sm font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45 relative overflow-hidden aria-busy:opacity-100";
+/**
+ * "View bag" and "Checkout · total" on one row, a third and two thirds. When the words do not fit
+ * (French on a small phone) they go to two rows with Checkout on top: nothing is cut.
+ */
+export const drawerActions = "mt-1 flex flex-wrap-reverse gap-2";
 
-/** "View bag" under the Checkout button: a quiet text link (QA-65). */
+/**
+ * The drawer's main button: "Checkout · total" (QA-65). While it is busy the ring stands on the
+ * dot and takes no width of its own, so the row cannot jump to two rows and back.
+ */
+export const drawerCheckout =
+  "flex h-12 min-w-max flex-[2_1_0%] gap-1.5 px-3 sm:gap-2 sm:px-4 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-label sm:text-body-sm font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45 relative overflow-hidden aria-busy:opacity-100";
+
+/** "View bag" beside it: outline only, so Checkout stays the main step. */
 export const drawerViewLink =
-  "mx-auto mt-1 flex min-h-11 w-fit items-center justify-center px-2 font-sans text-label font-medium text-[var(--ink,#1a1512)] underline underline-offset-4 decoration-[rgb(33_33_33/0.3)] hover:decoration-[var(--ink,#1a1512)]";
+  "flex h-12 min-w-max flex-[1_1_0%] items-center justify-center whitespace-nowrap rounded-full border border-[var(--copper)] px-3 sm:px-4 font-sans text-label sm:text-body-sm font-semibold text-[var(--copper)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--copper-deep)] hover:text-[var(--copper-deep)]";
+
+export const drawerCheckoutDot = "relative";
+export const drawerCheckoutRing = "absolute inset-0 flex items-center justify-center [&>*]:me-0 [&>*]:size-[0.85em]";
 
 /** The total inside the Checkout button. */
 export const drawerCheckoutAmount = "font-semibold";
 
-export const cartPageHead = "mt-1 mb-6 min-[768px]:mt-2 flex flex-wrap items-baseline gap-x-3 gap-y-1";
+export const cartPageHead = `${pageHeadSpace} flex flex-wrap items-baseline gap-x-3 gap-y-1`;
 
 export const cartPageCount = "text-label text-[var(--ink-2,#5b5148)]";
 
@@ -203,7 +214,7 @@ export const cartLayout =
   "grid grid-cols-[minmax(0,1fr)_minmax(300px,360px)] items-start gap-[clamp(20px,3vw,32px)] pb-[clamp(2.5rem,5vw,4rem)] max-[860px]:grid-cols-1 [body[data-gift-reveal]_&]:animate-cart-whoop-flash motion-reduce:[body[data-gift-reveal]_&]:animate-none";
 
 /** min-w-0 so the sideways product rails scroll instead of widening the page. */
-export const cartItemsCol = "relative flex min-w-0 flex-col gap-6 min-[861px]:col-start-1 min-[861px]:row-start-1";
+export const cartItemsCol = "relative flex min-w-0 flex-col gap-4 min-[861px]:col-start-1 min-[861px]:row-start-1";
 
 /** The bag page's summary place: right column, beside the bag. */
 export const cartSummaryPlace = "min-[861px]:col-start-2 min-[861px]:row-start-1";
@@ -214,14 +225,14 @@ export const cartExtrasCol =
 
 /** Bag lines in one card — same row rhythm as the drawer and checkout summary. */
 export const cartLinesCard =
-  "overflow-hidden rounded-[var(--radius-lg,4px)] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
+  `overflow-hidden ${surfaceCard}`;
 
 export const cartRow =
   `grid min-w-0 grid-cols-[88px_minmax(0,1fr)] items-start gap-4 border-b border-[rgb(33_33_33/0.06)] last:border-b-0 ${surfaceCardPad} max-[767px]:grid-cols-[72px_minmax(0,1fr)] max-[767px]:gap-3.5`;
 
 export const cartRowMedia =
   `${tileGround} ` +
-  "block aspect-square overflow-hidden rounded-[12px] bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:object-contain";
+  `block aspect-square overflow-hidden ${photoCorner} bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:object-contain`;
 
 /**
  * Two columns so the "Part of bundle" tag and the quantity stepper share a width
@@ -252,10 +263,10 @@ export const cartQtyLimit =
 export const cartMiss = "mb-[18px]";
 
 export const cline =
-  "grid grid-cols-[96px_1fr] gap-4 rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white px-[1.1rem] py-[0.9rem] shadow-none max-[767px]:grid-cols-[88px_1fr] max-[767px]:gap-3.5 max-[767px]:px-[1.125rem] max-[767px]:py-4 [&_h3]:m-0 [&_h3]:font-[family-name:var(--font-display)] [&_h3]:text-caption [&_h3]:font-medium [&_h3]:tracking-[0.02em] [&_h3]:text-[var(--ink)] [&_h3]:uppercase [&_h3_a]:text-inherit [&_h3_a]:no-underline [&_h3_a]:hover:text-[var(--copper)]";
+  "grid grid-cols-[96px_1fr] gap-4 rounded-[8px] border border-[var(--line)] bg-white px-[1.1rem] py-[0.9rem] shadow-none max-[767px]:grid-cols-[88px_1fr] max-[767px]:gap-3.5 max-[767px]:px-[1.125rem] max-[767px]:py-4 [&_h3]:m-0 [&_h3]:font-[family-name:var(--font-display)] [&_h3]:text-caption [&_h3]:font-medium [&_h3]:tracking-[0.02em] [&_h3]:text-[var(--ink)] [&_h3]:uppercase [&_h3_a]:text-inherit [&_h3_a]:no-underline [&_h3_a]:hover:text-[var(--copper)]";
 
 export const clineMedia =
-  "block aspect-square overflow-hidden rounded-lg bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:object-contain";
+  `block aspect-square overflow-hidden ${photoCorner} bg-[var(--cream-2,#f3ebda)] [&_img]:block [&_img]:size-full [&_img]:object-contain`;
 
 export const clineBody = "flex min-w-0 flex-col justify-between py-1";
 
@@ -291,7 +302,7 @@ export const cartTotals =
   "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-2 [&>div]:text-body-sm [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-medium [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-semibold [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
 
 export const cartTotalsLine =
-  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-caption [&_dt]:font-semibold! [&_dt]:tracking-[0.08em] [&_dt]:text-[var(--ink)]! [&_dt]:capitalize [&_dd]:text-title-sm [&_dd]:font-bold!";
+  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-title-sm [&_dt]:font-semibold! [&_dt]:tracking-[0.01em] [&_dt]:text-[var(--ink)]! [&_dt]:capitalize [&_dd]:text-title-sm [&_dd]:font-bold!";
 
 export const cartCta =
   "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.02em] whitespace-nowrap text-white! capitalize no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
@@ -318,7 +329,7 @@ export const cartBadges =
 export const cartEmptyState = "flex flex-col gap-2 pb-[clamp(2.5rem,5vw,4rem)]";
 
 export const cartEmptyHero =
-  "mb-2 flex flex-col items-center rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white px-6 py-10 text-center shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
+  "mb-2 flex flex-col items-center rounded-[8px] border border-[var(--line)] bg-white px-6 py-10 text-center shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
 
 /**
  * Recovery rails carry the drawer's 22px gutter; pull them flush with the page
@@ -388,7 +399,7 @@ export const promoGiftsDrawer = "flex flex-col";
 export const promoGiftsGutter = "mx-4 my-3";
 
 export const giftDrawerLine =
-  "grid min-w-0 grid-cols-[56px_minmax(0,1fr)] items-center gap-3 rounded-[12px] border border-[rgb(33_33_33/0.08)] bg-white p-2.5";
+  `grid min-w-0 grid-cols-[56px_minmax(0,1fr)] items-center gap-3 ${photoCorner} border border-[rgb(33_33_33/0.08)] bg-white p-2.5`;
 
 export const giftDrawerMedia =
   "grid size-14 place-items-center overflow-hidden rounded-[8px] bg-[var(--cream,#faf6ee)] [&_img]:block [&_img]:size-full [&_img]:object-contain";
@@ -462,7 +473,7 @@ export const shipBarDrawer =
   "group/ship relative overflow-visible px-4 pt-3.5 pb-0";
 
 export const shipBarBanner =
-  "group/ship m-0 mb-[18px] rounded-[var(--radius-lg,4px)] border border-[var(--line)] bg-white px-3.5 py-3";
+  "group/ship m-0 mb-[18px] rounded-[8px] border border-[var(--line)] bg-white px-3.5 py-3";
 
 /** The free-delivery bar inside the offer rail: the rail's parent owns the frame and padding. */
 export const shipBarInline = "group/ship relative overflow-visible pt-1";

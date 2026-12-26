@@ -1,3 +1,5 @@
+import { landingHeadingSize } from "./headingSize";
+
 /** Tailwind stand-ins for the home page. */
 
 /**
@@ -136,7 +138,7 @@ export const featureCardsList =
  * (featureCardCopyBesidePhoto).
  */
 export const featureCard =
-  "relative row-span-2 grid grid-rows-subgrid gap-y-0 overflow-hidden rounded-lg bg-[#f7f5f4]";
+  "relative row-span-2 grid grid-rows-subgrid gap-y-0 overflow-hidden rounded-[8px] bg-[#f7f5f4]";
 
 export const featureCardBox =
   "row-span-2 grid grid-rows-subgrid gap-y-0 px-[18px] py-4 max-[767px]:p-3";
@@ -184,11 +186,10 @@ export const sectionHeadRow =
 // Homepage section titles (h2) share one look whatever case the admin text was typed in (C117:
 // "NEW LAUNCHES" next to "Shop by categories"): the first letter of each word in capitals, like the
 // menu (Swiss Arabian, 2026-12-24); `titleWords` lowers what was typed all in capitals.
-// Phones: the scale's 16px step with tighter letters, so every title stays on one line at 375
-// (QA-44; in the site's wide face "Shop by Fragrance Notes" needs 356px at 18px, 316px at 16px, of
-// 343px).
+// Phones: 24px with tighter letters (owner, 2026-12-26; 16px before, QA-44, which kept every title on
+// one line at 375). The longest, "Shop by Fragrance Notes", takes two lines there.
 export const sectionTitle =
-  "my-3 mb-4 first:mt-0 last:mb-0 text-[clamp(1.375rem,2.2vw,1.75rem)]! leading-[1.15] font-medium tracking-[0.02em] capitalize max-[767px]:text-body-lg! max-[767px]:tracking-[0.01em]";
+  `my-3 mb-4 first:mt-0 last:mb-0 ${landingHeadingSize} leading-[1.15] tracking-[0.02em] capitalize max-[767px]:tracking-[0.01em]`;
 
 export const sectionTitleFlush = "mt-0! mb-0!";
 
@@ -207,7 +208,7 @@ export const collectionGrid =
   "grid auto-rows-[26rem] grid-cols-4 gap-4 max-[1100px]:auto-rows-[420px] max-[1100px]:grid-cols-2 max-[760px]:auto-rows-[280px] max-[480px]:auto-rows-[220px] max-[480px]:gap-3";
 
 export const collectionCard =
-  "group/card relative isolate flex min-h-0 items-end overflow-hidden rounded-[4px] text-white after:absolute after:inset-0 after:-z-[1] after:bg-[linear-gradient(0deg,rgba(30,18,12,0.7),rgba(30,18,12,0.05)_60%)] after:content-['']";
+  "group/card relative isolate flex min-h-0 items-end overflow-hidden rounded-[8px] text-white after:absolute after:inset-0 after:-z-[1] after:bg-[linear-gradient(0deg,rgba(30,18,12,0.7),rgba(30,18,12,0.05)_60%)] after:content-['']";
 
 export const collectionArt =
   "absolute inset-0 -z-[2] size-full origin-bottom scale-[1.38] object-cover object-bottom transition-transform duration-[800ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/card:scale-[1.46] max-[1100px]:scale-[1.08] max-[1100px]:object-[center_24%] max-[1100px]:group-hover/card:scale-[1.12]";
@@ -225,7 +226,7 @@ export const collectionGridArtwork =
   "grid grid-cols-4 gap-4 max-[1100px]:grid-cols-2 max-[480px]:gap-3";
 
 export const collectionCardArtwork =
-  "group/card relative isolate flex aspect-[9/13] items-end justify-center overflow-hidden rounded-[4px] bg-[var(--cream-2)] text-white";
+  "group/card relative isolate flex aspect-[9/13] items-end justify-center overflow-hidden rounded-[8px] bg-[var(--cream-2)] text-white";
 
 export const collectionArtWhole =
   "absolute inset-0 -z-[2] size-full object-cover object-center transition-transform duration-[800ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover/card:scale-[1.03] motion-reduce:transition-none";
@@ -316,7 +317,7 @@ const railCard =
   "w-[calc((100%-3rem)/3)] shrink-0 snap-start first:ms-auto last:me-auto max-[900px]:w-[85%] max-[900px]:max-w-[420px] max-[900px]:only:w-full";
 
 export const reviewCard =
-  `${railCard} relative flex flex-col gap-3 rounded-[4px] bg-white p-[clamp(1.5rem,3vw,2.25rem)] text-start shadow-[0_10px_30px_rgba(60,40,25,0.05)]`;
+  `${railCard} relative flex flex-col gap-3 rounded-[8px] bg-white p-[clamp(1.5rem,3vw,2.25rem)] text-start shadow-[0_10px_30px_rgba(60,40,25,0.05)]`;
 
 export const reviewMark =
   "absolute top-[0.35rem] end-5 font-[family-name:var(--font-display)] text-[4rem] leading-none text-[var(--sand,#ece0c9)]";
@@ -351,7 +352,7 @@ export const storyEyebrow =
   "m-0 mb-[1.1rem] inline-flex items-center justify-center gap-3 text-caption! font-semibold! tracking-[0.28em] text-[var(--copper-light)]! capitalize before:h-px before:w-[34px] before:bg-current before:opacity-75 before:content-['']";
 
 export const storyTitle =
-  "m-0 mb-[1.15rem] font-[family-name:var(--font-display)] text-[clamp(1.375rem,2.2vw,1.75rem)]! leading-[1.1] font-medium tracking-[0.005em] text-white! capitalize [text-shadow:0_1px_24px_rgba(0,0,0,0.28)] [&_em]:font-normal [&_em]:text-inherit [&_em]:italic";
+  `m-0 mb-[1.15rem] font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[0.005em] text-white! capitalize [text-shadow:0_1px_24px_rgba(0,0,0,0.28)] [&_em]:font-normal [&_em]:text-inherit [&_em]:italic`;
 
 /** Phones: four lines, the rest is on the page the button opens. */
 export const storyTextTeaser = "max-[750px]:line-clamp-4";
@@ -365,7 +366,7 @@ export const storyCta =
 export const plansSection = `${homeTone} ${sectionBlock}`;
 
 export const planCard =
-  `${railCard} flex flex-col gap-2 rounded-[4px] bg-white p-[clamp(1.25rem,2.1vw,1.85rem)] shadow-[0_10px_30px_rgba(60,40,25,0.05)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(60,40,25,0.08)]`;
+  `${railCard} flex flex-col gap-2 rounded-[8px] bg-white p-[clamp(1.25rem,2.1vw,1.85rem)] shadow-[0_10px_30px_rgba(60,40,25,0.05)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_20px_44px_rgba(60,40,25,0.08)]`;
 
 /**
  * The highlighted plan ("Most popular"): a dark 2px line like the chosen plan on the subscriptions

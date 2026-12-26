@@ -16,7 +16,6 @@ import {
   cardAddLabelShort,
   cardQty,
   cardQtyButton,
-  cardQtyNote,
   cardQtyValue,
 } from "@/styles/productCard";
 import { visuallyHidden } from "@/styles/siteChrome";
@@ -35,8 +34,9 @@ function Sign({ d }: { d: string }) {
 /**
  * The card's Add to bag. Once the bag holds the product, the same place shows how many, with - and +
  * (owner, 2026-12-24): they change the bag's own line, so every card of the product and the bag agree,
- * and taking out the last one brings Add to bag back. At the line's limit the card says why
- * ("Max 9 in bag"; owner, 2026-12-21) in the place of +, so the words fit a phone card.
+ * and taking out the last one brings Add to bag back. At the line's limit + is simply off (owner,
+ * 2026-12-26; it said "Max 9 in bag"): why is in its tooltip and read out. It is off with
+ * `aria-disabled`, so the keyboard keeps its place on it.
  */
 export function AddToBagButton({
   product,
@@ -52,8 +52,8 @@ export function AddToBagButton({
   const fullNote = lineFullNote(room, copy);
   const name = titleWords(product.title);
 
-  // The pressed button goes away when the first one is added, the last one taken out or the limit
-  // reached: keep the keyboard's place on the button that replaced it.
+  // The pressed button goes away when the first one is added or the last one taken out: keep the
+  // keyboard's place on the button that replaced it.
   const root = useRef<HTMLElement | null>(null);
   const keepFocus = useRef(false);
   const inBag = Boolean(line);
@@ -63,7 +63,7 @@ export function AddToBagButton({
     const buttons = root.current?.querySelectorAll<HTMLElement>("button");
     const target = inBag ? buttons?.[buttons.length - 1] : root.current;
     target?.focus({ preventScroll: true });
-  }, [inBag, room.full]);
+  }, [inBag]);
 
   if (line) {
     return (
@@ -85,26 +85,24 @@ export function AddToBagButton({
         >
           <Sign d={MINUS} />
         </button>
-        <span className={fullNote ? cardQtyNote : cardQtyValue} aria-live="polite">
-          <span aria-hidden={fullNote ? undefined : true}>{fullNote ?? line.quantity}</span>
-          {fullNote ? null : (
-            <span className={visuallyHidden}>{copy("pdp.inBagCount", { count: line.quantity })}</span>
-          )}
+        <span className={cardQtyValue} aria-live="polite">
+          <span aria-hidden="true">{line.quantity}</span>
+          <span className={visuallyHidden}>{fullNote ?? copy("pdp.inBagCount", { count: line.quantity })}</span>
         </span>
-        {room.full ? null : (
-          <button
-            type="button"
-            className={cardQtyButton}
-            aria-label={copy("cart.line.increaseNamed", { name })}
-            onClick={() => {
-              keepFocus.current = room.limit != null && line.quantity + 1 >= room.limit;
-              if (isRemoteLine(line)) setQuantityOptimistic(line.variantId, line.quantity + 1);
-              else updateLocalQuantity(line.variantId, line.quantity + 1);
-            }}
-          >
-            <Sign d={PLUS} />
-          </button>
-        )}
+        <button
+          type="button"
+          className={cardQtyButton}
+          aria-label={copy("cart.line.increaseNamed", { name })}
+          aria-disabled={room.full || undefined}
+          title={fullNote ?? undefined}
+          onClick={() => {
+            if (room.full) return;
+            if (isRemoteLine(line)) setQuantityOptimistic(line.variantId, line.quantity + 1);
+            else updateLocalQuantity(line.variantId, line.quantity + 1);
+          }}
+        >
+          <Sign d={PLUS} />
+        </button>
       </div>
     );
   }

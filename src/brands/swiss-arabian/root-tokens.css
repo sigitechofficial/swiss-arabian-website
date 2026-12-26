@@ -31,7 +31,10 @@
   --brand-arabic-measure: 0.886em;
   /* Product tiles: the design's soft gradient behind the bottle, on cards and on the trending rail
      (styles/productCard.ts). Set only here, so a brand without them keeps plain white tiles. */
-  --tile-product: linear-gradient(180deg, #ffffff 0%, #f1e7d4 100%);
+  /* The tile's colour at its top edge, also for what stands right above a tile and must join it
+     without a step (the product page's breadcrumb on phones, styles/pdpChrome.ts pdpCrumbs). */
+  --tile-top: #ffffff;
+  --tile-product: linear-gradient(180deg, var(--tile-top) 0%, #f1e7d4 100%);
   /* Product photos (on white) are multiplied onto the tile (tileGround). */
   --tile-blend: multiply;
   /* The product page's first section: the design's sand stage with a soft light behind the bottle

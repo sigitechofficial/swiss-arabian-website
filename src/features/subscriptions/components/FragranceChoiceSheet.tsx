@@ -14,6 +14,7 @@ import { subscriptionKeys } from "../api/subscription.keys";
 import type { SubscriptionAudience, SubscriptionSelectionMode } from "../types/subscription.types";
 import { FragranceThumb, SubscriptionSheet } from "./SubscriptionSheet";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { photoCorner } from "@/styles/productCard";
 
 type Props = {
   open: boolean;
@@ -166,7 +167,7 @@ function FragranceChoiceBody({
               // Already sent this year: one place in the list, so it can't be picked again.
               const alreadySent = sentMonth.get(item.variantId) ?? null;
               return (
-                <li key={item.variantId} className="flex items-center gap-3 rounded-[14px] border border-[#E6DCCB] bg-white p-2.5">
+                <li key={item.variantId} className={`flex items-center gap-3 ${photoCorner} border border-[#E6DCCB] bg-white p-2.5`}>
                   <FragranceThumb imageUrl={item.imageUrl} />
                   <span className="min-w-0 flex-1 text-body-sm font-semibold leading-[1.35] break-words text-[#2B1D17]">{titleWords(item.name)}</span>
                   {alreadySent ? (

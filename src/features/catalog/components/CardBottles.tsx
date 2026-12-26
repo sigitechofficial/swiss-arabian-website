@@ -32,7 +32,7 @@ function LinkedCard<T extends ProductSummary>({ product, children }: Omit<CardBo
   const { shown, choices, pending, choose } = useCardBottles(product);
 
   const sizes = choices.length ? (
-    <div className={cardSizesSlot}>
+    <div className={cardSizesSlot} data-card-sizes-row>
       <div className={cardSizes} role="group" aria-label={t("pdp.otherBottles.title")} data-card-sizes>
         {choices.map(({ product: bottle, label }) => (
           <button
@@ -50,7 +50,7 @@ function LinkedCard<T extends ProductSummary>({ product, children }: Omit<CardBo
     </div>
   ) : pending ? (
     // The row's place while the bottles load, so a phone's card does not grow under the shopper.
-    <div className={cardSizesSlot} aria-hidden="true" />
+    <div className={cardSizesSlot} aria-hidden="true" data-card-sizes-row />
   ) : null;
 
   return <>{children(shown, sizes)}</>;

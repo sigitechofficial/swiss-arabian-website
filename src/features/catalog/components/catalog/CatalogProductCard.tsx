@@ -24,8 +24,11 @@ import {
   cardOfferLine,
   cardStockChip,
   cardPrice,
+  cardText,
+  cardTextNoScent,
   cardTagStack,
-  gridCard,
+  gridCardText,
+  gridRowCard,
   withHoverPicture,
   railTagStack,
   stripCard,
@@ -103,7 +106,7 @@ function BottleCard({
   promotionPercent?: number | null;
   /** In a sideways rail: whole cards and a peek of the next. */
   rail?: boolean;
-  /** Keeps the scent line's height on a card without notes; false in a rail where no product has any. */
+  /** A rail's cards all keep the scent line, empty where a product has none; false when none of them has one. */
   reserveScent?: boolean;
 }) {
   const t = useShopCopy();
@@ -126,7 +129,7 @@ function BottleCard({
   const waiting = product.price == null || product.isSellable === false || product.inStock === false;
   return (
     <li
-      className={withHoverPicture(rail ? stripCard : gridCard, hasIngredientsHover)}
+      className={withHoverPicture(rail ? stripCard : gridRowCard, hasIngredientsHover)}
       style={hasIngredientsHover ? ({ "--ingredients-bg": `url(${hover})` } as CSSProperties) : undefined}
     >
       <LocaleLink className={cardLink} href={`/products/${product.slug}`} aria-label={product.title} />
@@ -181,30 +184,31 @@ function BottleCard({
           </p>
         ) : null}
       </div>
-      <div>
-        {/* The scent's two main notes above the name, as on the homepage cards (owner 2026-12-18); the
-            line is kept for a product without any, so a row's names and prices stay level. */}
-        <CardScent codes={product.fragranceFamilyCodes} reserve={reserveScent} />
-        <p className={cardName}>{titleWords(product.title)}</p>
-        <p className={cardPrice}>
-          {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the
-              amount may go under the currency rather than push the page sideways (UAE-G873). The
-              price is this shopper's (list, markdown and automatic discount by the one rule, D56). */}
-          <ShopperPrice
-            product={product}
-            unavailable={t("cart.unavailable.UNAVAILABLE")}
-            nowClassName="inline-block max-w-full"
-            showPercent={false}
-          />
-        </p>
-        {sizes}
-        {promotionBadge && !waiting && !inCorner ? (
-          <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>
-            <OfferLineMark />
-            <span dir="auto">{promotionBadge}</span>
+      <div className={`${reserveScent ? cardText : cardTextNoScent} ${rail ? "" : gridCardText}`}>
+        {/* The scent's main families above the name, as on the homepage cards (owner 2026-12-18). */}
+        <CardScent codes={product.fragranceFamilyCodes} keepLine={rail && reserveScent} />
+        <div>
+          <p className={cardName}>{titleWords(product.title)}</p>
+          <p className={cardPrice}>
+            {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the
+                amount may go under the currency rather than push the page sideways (UAE-G873). The
+                price is this shopper's (list, markdown and automatic discount by the one rule, D56). */}
+            <ShopperPrice
+              product={product}
+              unavailable={t("cart.unavailable.UNAVAILABLE")}
+              nowClassName="inline-block max-w-full"
+              showPercent={false}
+            />
           </p>
-        ) : null}
-        {note ? <p className={cardNote}>{note}</p> : null}
+          {sizes}
+          {promotionBadge && !waiting && !inCorner ? (
+            <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>
+              <OfferLineMark />
+              <span dir="auto">{promotionBadge}</span>
+            </p>
+          ) : null}
+          {note ? <p className={cardNote} data-card-note>{note}</p> : null}
+        </div>
       </div>
     </li>
   );

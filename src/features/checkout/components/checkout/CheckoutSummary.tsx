@@ -188,7 +188,7 @@ export function CheckoutSummary({
                     line={line}
                   />
                 </div>
-                <LineOfferTags amounts="several" snapshot={promoSnapshot} line={line} currency={currency} />
+                <LineOfferTags amounts="never" snapshot={promoSnapshot} line={line} currency={currency} />
                 <BundleLinePill pill={bundle} className="mt-1" />
               </div>
             </article>

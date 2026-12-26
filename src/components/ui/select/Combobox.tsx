@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { focusInOverlay, showRow } from "@/lib/layout/overlayFocus";
 import { BottomSheet } from "../BottomSheet";
 import { SelectCheck, SelectChevron } from "./Select";
 import { SHEET_QUERY, useMediaQuery } from "./useMediaQuery";
@@ -150,7 +151,8 @@ export function Combobox<T extends string = string>({
 
   useEffect(() => {
     if (!open) return;
-    inputRef.current?.focus();
+    if (sheet) focusInOverlay(inputRef.current);
+    else inputRef.current?.focus();
     const onPointer = (event: PointerEvent) => {
       const target = event.target as Node;
       if (!rootRef.current?.contains(target) && !panelRef.current?.contains(target)) {
@@ -164,7 +166,7 @@ export function Combobox<T extends string = string>({
 
   useEffect(() => {
     if (!open) return;
-    listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-option-${active}`)}`)?.scrollIntoView({ block: "nearest" });
+    showRow(listRef.current?.querySelector<HTMLElement>(`#${CSS.escape(`${id}-option-${active}`)}`));
   }, [active, open, id]);
 
   const onSearch = (next: string) => {

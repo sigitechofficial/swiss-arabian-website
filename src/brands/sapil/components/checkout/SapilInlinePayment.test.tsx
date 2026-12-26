@@ -155,6 +155,6 @@ describe("SapilThreeDsModal", () => {
     await renderIn("ar", <SapilThreeDsModal src="https://acs.example.test/3ds" frameRef={frameRef} onFrameLoad={() => undefined} onCancel={() => undefined} cancelling={false} />);
     expect(screen.getByRole("heading").textContent).toBe("جارٍ تأكيد الدفع");
     expect(screen.getByTitle("التحقق من البطاقة لدى مصرفك").getAttribute("src")).toBe("https://acs.example.test/3ds");
-    expect(document.body.style.overflow).toBe("hidden");
+    expect(document.documentElement.style.overflow).toBe("hidden");
   });
 });

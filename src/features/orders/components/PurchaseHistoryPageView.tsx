@@ -9,7 +9,7 @@ import { AccountPageShell } from "@/features/account/components/AccountPageShell
 import { AccountPageTitle } from "@/features/account/components/AccountPageTitle";
 import { AccountStatusPill, accountStatusPillClass } from "@/features/account/components/AccountStatus";
 import { SizedImage } from "@/components/ui/SizedImage";
-import { tileGround } from "@/styles/productCard";
+import { tileGround, photoCorner } from "@/styles/productCard";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import type { OrderSummaryApi } from "@/features/account/api/customerOrders.service";
 import { formatMoney } from "@/lib/format/money";
@@ -135,7 +135,7 @@ function OrderPictures({ order }: { order: OrderSummaryApi }) {
       {shown.map((item, index) => (
         <li
           key={`${item.productId ?? "line"}-${index}`}
-          className={`${tileGround} relative size-16 shrink-0 overflow-hidden rounded-xl border border-sa-border max-[599px]:size-14`}
+          className={`${tileGround} relative size-16 shrink-0 overflow-hidden ${photoCorner} border border-sa-border max-[599px]:size-14`}
           title={item.name}
         >
           {item.imageUrl ? (
@@ -154,7 +154,7 @@ function OrderPictures({ order }: { order: OrderSummaryApi }) {
         </li>
       ))}
       {more > 0 ? (
-        <li className="flex size-16 shrink-0 items-center justify-center rounded-xl border border-dashed border-sa-border text-caption font-semibold text-sa-secondary max-[599px]:size-14">
+        <li className={`flex size-16 shrink-0 items-center justify-center ${photoCorner} border border-dashed border-sa-border text-caption font-semibold text-sa-secondary max-[599px]:size-14`}>
           {t("orders.moreProducts", { count: more })}
         </li>
       ) : null}

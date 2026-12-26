@@ -1,5 +1,7 @@
 /** Tailwind stand-ins for breadcrumbs, collection heads, and the catalog grid. */
 
+import { productGridGap } from "./productCard";
+
 /**
  * Space above the breadcrumb, the same on every page: 6px on phones, 10px on laptops to the
  * eye (the text's own line adds 2px). What follows it keeps the same distance (Swiss Arabian: too much empty space).
@@ -25,21 +27,30 @@ export const checkoutCrumbsList = crumbsList;
 
 export const cartCrumbsList = crumbsList;
 
-export const collectionHead = "bg-[var(--cream,#faf6ee)] pb-[clamp(2rem,4vw,3rem)]";
+/**
+ * A collection's banner and title: the same distance from the breadcrumb above as to the filters
+ * below, as around "Checkout" and "Your Bag" (owner, 2026-12-26). The filter bar brings 8px of its
+ * own on phones, so less is added there (catalogHeadPhone).
+ */
+export const collectionHead = "bg-[var(--cream,#faf6ee)] pb-3";
 
 export const collectionHeadFlush = "bg-[var(--cream,#faf6ee)] pb-0";
 
 export const collectionHero =
-  "mt-1 min-[768px]:mt-2 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] overflow-hidden rounded-[4px] border border-[var(--line,#d9ccb4)] bg-white max-[860px]:grid-cols-1";
+  "mt-2 min-[768px]:mt-3 grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] overflow-hidden rounded-[4px] border border-[var(--line,#d9ccb4)] bg-white max-[860px]:grid-cols-1";
 
 /** The title panel alone, full width: a banner with no photo beside it. */
 export const collectionHeroSolo =
-  "mt-1 min-[768px]:mt-2 grid grid-cols-1 overflow-hidden rounded-[4px] border border-[var(--line)] bg-white";
+  "mt-2 min-[768px]:mt-3 grid grid-cols-1 overflow-hidden rounded-[4px] border border-[var(--line)] bg-white";
 
 /** Store banner artwork (wide): full width, natural height, never cropped. */
 export const collectionBanner =
-  "mt-1 min-[768px]:mt-2 block overflow-hidden rounded-[4px] border border-[var(--line)] bg-white";
+  "mt-2 min-[768px]:mt-3 block overflow-hidden rounded-[4px] border border-[var(--line)] bg-white";
 
+/**
+ * Never cropped, on phones too: the store's art has words printed near its top and bottom edges. A
+ * height limit was tried and refused because it cut them (owner, 2026-12-26).
+ */
 export const collectionBannerImage = "block h-auto w-full";
 
 /** Title panel under a wide banner (no side image). */
@@ -53,7 +64,7 @@ export const collectionHeroMedia =
  * The title under a wide store banner: a compact heading on the page, not a second dark block
  * (Azure dev QA-15: banner plus an ~85px black title box took 1.5 screens before the first product).
  */
-export const collectionHeroWideBare = "mt-[clamp(0.75rem,1.5vw,1.25rem)] grid grid-cols-1";
+export const collectionHeroWideBare = "mt-3 grid grid-cols-1";
 export const collectionHeroPanelBare =
   "flex flex-col items-center justify-center gap-[0.15rem] px-[clamp(1rem,3vw,2rem)] py-0 text-center text-[var(--ink)]";
 
@@ -75,6 +86,13 @@ export const ocEyebrow =
 
 export const collectionTitle =
   "m-0 font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.08] font-medium tracking-[-0.01em]";
+
+/**
+ * Around a page's heading ("Checkout", "Your Bag"): the same distance to the eye from the breadcrumb's
+ * words above it as to the page below it (owner, 2026-12-26). The words' own lines add a little above,
+ * so that margin is the smaller one.
+ */
+export const pageHeadSpace = "mt-2 mb-3 min-[768px]:mt-3 min-[768px]:mb-4";
 
 export const pageTitle =
   "capitalize m-0 font-[family-name:var(--font-display)] text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] font-normal tracking-[-0.015em]";
@@ -105,12 +123,12 @@ export const stateIntro =
 export const gridBand = "bg-[var(--cream,#faf6ee)] pt-0 pb-[clamp(3rem,6vw,5rem)]";
 
 export const productGrid =
-  "m-0 grid list-none grid-cols-[repeat(3,minmax(0,268px))] gap-x-[clamp(1.25rem,2vw,2rem)] gap-y-[clamp(2rem,3vw,3rem)] pt-6 max-[1080px]:grid-cols-2 max-[560px]:grid-cols-2 max-[560px]:gap-x-4 max-[560px]:gap-y-6 max-[767px]:grid-flow-row-dense";
+  `m-0 grid list-none grid-cols-[repeat(3,minmax(0,288px))] pt-6 max-[767px]:pt-1 max-[1080px]:grid-cols-2 max-[560px]:grid-cols-2 max-[767px]:grid-flow-row-dense ${productGridGap}`;
 
 export const wishlistBand = "bg-transparent p-0";
 
 export const wishlistGrid =
-  "m-0 grid list-none grid-cols-[repeat(4,minmax(0,268px))] gap-x-[clamp(1.25rem,2vw,2rem)] gap-y-[clamp(2rem,3vw,3rem)] p-0 max-[1080px]:grid-cols-3 max-[860px]:grid-cols-2 max-[860px]:gap-x-4 max-[860px]:gap-y-6";
+  `m-0 grid list-none grid-cols-[repeat(4,minmax(0,288px))] p-0 max-[1080px]:grid-cols-3 max-[860px]:grid-cols-2 ${productGridGap}`;
 
 /** The offer card's slot: one product slot from 768px; both columns on phones (QA-103). */
 export const catalogOfferTile =
@@ -123,9 +141,10 @@ export const offerProductGrid = `${productGrid} ![grid-template-columns:repeat(a
 /**
  * The shop's content card: white on the cream page, the large corner radius and the soft shadow of
  * the bag and checkout summaries, so a block of content reads apart from the page (user,
- * 2026-12-15: return terms "exact same as we have on other pages").
+ * 2026-12-15: return terms "exact same as we have on other pages"). 8px corners, as the product photos
+ * in it (owner, 2026-12-26).
  */
-export const surfaceCard = "rounded-[var(--radius-lg,4px)] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
+export const surfaceCard = "rounded-[8px] bg-white shadow-[0_8px_28px_rgba(0,0,0,0.04)]";
 
 /** The space inside every white card, all four sides: 16px, 8px on phones (owner, 2026-12-25). */
 export const surfaceCardPad = "p-4 max-[767px]:p-2";

@@ -70,10 +70,12 @@ import {
   cardName,
   cardOfferLine,
   cardPrice,
+  cardTextNoScent,
   cardStockChip,
   cardTagStack,
   gridCard,
   withHoverPicture,
+  photoCorner,
 } from "@/styles/productCard";
 import { usePathname } from "next/navigation";
 import { ChatBag } from "./ChatBag";
@@ -443,7 +445,7 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
   const inner = (
     <>
       <span className="w-5 shrink-0 text-center text-caption font-semibold tabular-nums text-brand-accent">{rank}</span>
-      <span className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-[#faf7f2]">
+      <span className={`relative flex size-12 shrink-0 items-center justify-center overflow-hidden ${photoCorner} bg-[#faf7f2]`}>
         {view.image ? (
           <SizedImage
             width={48}
@@ -609,7 +611,7 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
             tagged={soldOut || Boolean(card.fewLeft)}
           />
         ) : null}
-        <div>
+        <div className={showPrice ? cardTextNoScent : undefined}>
           <p dir="auto" className={cardName} title={card.name}>
             {displayProductName(card.name)}
           </p>

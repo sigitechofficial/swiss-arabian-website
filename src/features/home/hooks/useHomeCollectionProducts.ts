@@ -18,8 +18,10 @@ import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCa
  * Waits for the selected market, then reads that collection in its own order.
  * Catalog photos that fail to load are dropped. If nothing usable comes back,
  * the strip keeps the hand-picked bottles so the row does not go blank.
+ * No collection (null): nothing is asked for and nothing is pending.
  */
-export function useHomeCollectionProducts(slug: string, limit = 8) {
+export function useHomeCollectionProducts(collection: string | null, limit = 8) {
+  const slug = collection ?? "";
   const market = useSelectedCatalogMarket();
   const zoneCode = market?.zoneCode ?? "";
   const filters = { page: 1 as const, limit };
@@ -30,7 +32,7 @@ export function useHomeCollectionProducts(slug: string, limit = 8) {
       market?.salesChannelCode ?? "",
     ],
     queryFn: () => fetchCollectionProducts(slug, zoneCode, filters, market),
-    enabled: Boolean(market),
+    enabled: Boolean(market && slug),
     staleTime: 5 * 60_000,
   });
 
@@ -45,6 +47,7 @@ export function useHomeCollectionProducts(slug: string, limit = 8) {
     imagesSettled(candidateImages) || live.length >= limit;
 
   const pending =
+    Boolean(slug) &&
     !query.isError &&
     (!market || query.isPending || (candidates.length > 0 && !imagesReady));
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { bottle } from "@/styles/landingChrome";
 import {
@@ -10,6 +10,7 @@ import {
   pdpFrame,
   pdpGlow,
   pdpMist,
+  pdpMistOnStrip,
   pdpProduct,
   pdpStage,
   puffA,
@@ -19,8 +20,14 @@ import {
   puffD,
   puffE,
   puffVeil,
-  galleryDot,
-  galleryDots,
+  galleryCounter,
+  galleryFrame,
+  galleryPicture,
+  gallerySlide,
+  gallerySlideAside,
+  gallerySlideButton,
+  gallerySlideShown,
+  galleryTrack,
   thumb,
   thumbActive,
   thumbImg,
@@ -46,6 +53,18 @@ type PdpGalleryProps = {
  */
 export const PDP_HERO_SIZES = "(max-width: 767px) min(100vw, 420px), 500px";
 
+/** How many pictures on each side of the current one are in the page. */
+const NEAR = 2;
+
+/** Where the strip stands with each picture at the reading edge; the last one stands at the end edge. */
+function slideStops(track: HTMLElement): number[] {
+  const slides = [...track.children] as HTMLElement[];
+  const end = Math.max(0, track.scrollWidth - track.clientWidth);
+  const first = slides[0]?.offsetLeft ?? 0;
+  // From the reading edge, so the same in Arabic, where the offsets run to the left.
+  return slides.map((slide, index) => (index === slides.length - 1 ? end : Math.min(end, Math.abs(slide.offsetLeft - first))));
+}
+
 /** Alt text per gallery image: the product name, numbered when there are several. */
 export function galleryImageAlt(
   title: string,
@@ -66,12 +85,54 @@ export function PdpGallery({
   const t = useShopCopy();
   const [activeImage, setActiveImage] = useState(0);
   const thumbsRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLUListElement>(null);
+  // Once the shopper swipes, the next pictures load ahead; until then only what is in view does.
+  const [swiped, setSwiped] = useState(false);
   const heroSrc = images[activeImage] ?? images[0] ?? null;
-  const swipeStart = useRef<number | null>(null);
-  const step = (by: number) =>
-    setActiveImage((current) => (current + by + images.length) % images.length);
+  const several = images.length > 1;
 
-  useResetOnChange(resetKey, () => setActiveImage(0));
+  useResetOnChange(resetKey, () => {
+    setActiveImage(0);
+    setSwiped(false);
+  });
+
+  /** Phones: the picture that stands at the reading edge is the current one. */
+  function onScroll() {
+    const track = trackRef.current;
+    if (!track || track.scrollWidth <= track.clientWidth) return;
+    const at = Math.abs(track.scrollLeft);
+    const stops = slideStops(track);
+    const nearest = stops.reduce((best, stop, index) => (Math.abs(stop - at) < Math.abs(stops[best]! - at) ? index : best), 0);
+    setSwiped(true);
+    setActiveImage(nearest);
+  }
+
+  function goTo(index: number, behavior: ScrollBehavior = "smooth") {
+    const track = trackRef.current;
+    const stop = track ? slideStops(track)[index] : undefined;
+    if (!track || stop === undefined) return;
+    const back = getComputedStyle(track).direction === "rtl" ? -1 : 1;
+    track.scrollTo?.({ left: back * stop, behavior });
+  }
+
+  // Another product starts at its first picture.
+  useEffect(() => {
+    trackRef.current?.scrollTo?.({ left: 0, behavior: "instant" });
+  }, [resetKey]);
+
+  // A phone turned on its side shows one picture without a strip; turned back, the strip starts again
+  // at the picture the shopper had.
+  const keepPlace = useEffectEvent(() => goTo(activeImage, "instant"));
+  useEffect(() => {
+    let width = window.innerWidth;
+    const onResize = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+      keepPlace();
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     const thumb = thumbsRef.current?.querySelector<HTMLElement>(
@@ -135,45 +196,51 @@ export function PdpGallery({
         </div>
       ) : null}
 
-      <div
-        className={pdpProduct}
-        // Phones: swipe to the next or previous picture (the reading direction decides which).
-        onTouchStart={(event) => {
-          swipeStart.current = event.touches[0]?.clientX ?? null;
-        }}
-        onTouchEnd={(event) => {
-          const start = swipeStart.current;
-          swipeStart.current = null;
-          const end = event.changedTouches[0]?.clientX;
-          if (
-            start == null ||
-            end == null ||
-            images.length < 2 ||
-            Math.abs(end - start) < 40
-          )
-            return;
-          const forward = end < start;
-          const rtl = getComputedStyle(event.currentTarget).direction === "rtl";
-          step(forward !== rtl ? 1 : -1);
-        }}
-      >
+      <div className={pdpProduct}>
         <div className={pdpGlow} aria-hidden="true" />
-        <div className={pdpFrame}>
+        <div className={several ? galleryFrame : pdpFrame}>
           {heroSrc ? (
-            <MediaImage
-              key={heroSrc}
-              className={pdpBottle}
-              src={heroSrc}
-              alt={galleryImageAlt(title, activeImage, images.length)}
-              width={1000}
-              height={1000}
-              sizes={PDP_HERO_SIZES}
-              loading="eager"
-              fetchPriority={activeImage === 0 ? "high" : undefined}
-              onError={() => onImageError(heroSrc)}
-            />
+            <ul ref={trackRef} className={several ? galleryTrack : "contents"} role="list" onScroll={onScroll}>
+              {images.map((src, index) => {
+                const alt = galleryImageAlt(title, index, images.length);
+                const shown = index === activeImage;
+                return (
+                  <li
+                    key={src}
+                    className={several ? `${gallerySlide} ${shown ? gallerySlideShown : gallerySlideAside}` : "contents"}
+                  >
+                    <div className={several ? galleryPicture : "contents"}>
+                      {/* Only the pictures beside the current one; the rest wait until the shopper is near. */}
+                      {Math.abs(index - activeImage) <= NEAR ? (
+                        <MediaImage
+                          className={pdpBottle}
+                          src={src}
+                          alt={alt}
+                          width={1000}
+                          height={1000}
+                          sizes={PDP_HERO_SIZES}
+                          loading={shown || swiped ? "eager" : "lazy"}
+                          fetchPriority={index === 0 && shown ? "high" : undefined}
+                          onError={() => onImageError(src)}
+                        />
+                      ) : null}
+                    </div>
+                    {several ? (
+                      <button
+                        type="button"
+                        className={gallerySlideButton}
+                        aria-label={alt}
+                        aria-current={shown ? "true" : undefined}
+                        onClick={() => goTo(index)}
+                      />
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
           ) : (
-            <span className={bottle} aria-hidden="true" />
+            // On phones it stands on the frame's own ground, which the breadcrumb row joins (pdpCrumbs).
+            <span className={`${bottle} max-[767px]:bg-none!`} aria-hidden="true" />
           )}
         </div>
         {outOfStock ? (
@@ -182,7 +249,7 @@ export function PdpGallery({
           </span>
         ) : null}
         <div className={pdpFloor} aria-hidden="true" />
-        <div className={pdpMist} aria-hidden="true">
+        <div className={several ? `${pdpMist} ${pdpMistOnStrip}` : pdpMist} aria-hidden="true">
           <span className={puffA} />
           <span className={puffB} />
           <span className={puffC} />
@@ -191,24 +258,11 @@ export function PdpGallery({
           <span className={puffCore} />
           <span className={puffVeil} />
         </div>
-        {images.length > 1 ? (
-          <div
-            className={galleryDots}
-            role="tablist"
-            aria-label={t("pdp.gallery.images")}
-          >
-            {images.map((src, index) => (
-              <button
-                key={src}
-                type="button"
-                role="tab"
-                className={galleryDot}
-                aria-selected={index === activeImage}
-                aria-label={galleryImageAlt(title, index, images.length)}
-                onClick={() => setActiveImage(index)}
-              />
-            ))}
-          </div>
+        {several ? (
+          // The pictures' own names say "image 2 of 15" to a screen reader.
+          <span className={galleryCounter} aria-hidden="true">
+            <bdi dir="ltr">{`${activeImage + 1} / ${images.length}`}</bdi>
+          </span>
         ) : null}
       </div>
     </div>

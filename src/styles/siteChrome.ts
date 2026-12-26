@@ -1,5 +1,5 @@
 /** Tailwind stand-ins for the fixed header, mega menu, and footer. */
-import { productTile } from "./productCard";
+import { productTile, photoCorner } from "./productCard";
 
 export const pageContainer =
   "mx-auto w-full max-w-[var(--chrome-content-max,1200px)] px-[var(--chrome-edge,1rem)] min-[1200px]:px-0";
@@ -12,8 +12,13 @@ export const visuallyHidden = "sr-only";
 export const siteHeaderSpacer =
   "pointer-events-none h-[var(--site-header-h,9.25rem)] shrink-0 [overflow-anchor:none]";
 
+/**
+ * `data-topbar-hidden` (useNavbarChrome): on the way down the page the header slides up by its top
+ * bar, and on phones by its whole height (owner, 2026-12-26). It only slides: its place in the page
+ * (`siteHeaderSpacer`) stays, so nothing under it moves.
+ */
 const siteHeaderBase =
-  "fixed inset-x-0 top-0 z-[200] border-b border-[#d9ccb4] bg-[color-mix(in_srgb,#faf6ee_92%,transparent)] font-[family-name:var(--font-sans)] text-body leading-[1.5] text-[#241f1b] backdrop-blur-[10px] [overflow-anchor:none] data-[navbar]:transition-transform data-[navbar]:duration-[0.45s] data-[navbar]:ease-[cubic-bezier(0.22,1,0.36,1)] data-[navbar]:will-change-transform data-[topbar-hidden=true]:-translate-y-10 data-[home=true]:not-data-[scrolled=true]:border-b-0 data-[over-hero=true]:not-data-[scrolled=true]:border-b-0 data-[scrolled=true]:[&_[data-nav-shell]]:py-[0.28rem] data-[navbar=minimal]:data-[scrolled=true]:[&_[data-nav-shell]]:min-h-[72px] data-[scrolled=true]:[&_[data-brand]_img]:scale-[0.94] max-[860px]:data-[scrolled=true]:[&_[data-brand]_img]:scale-[0.92] max-[860px]:data-[scrolled=true]:[&_[data-nav-shell]]:py-[0.22rem] data-[scrolled=true]:[&_[data-search-field]]:scale-[0.96] motion-reduce:[&_*]:transition-none! [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_:focus-visible:not(.nav-search-input)]:outline-2 [&_:focus-visible:not(.nav-search-input)]:outline-offset-2 [&_:focus-visible:not(.nav-search-input)]:outline-[#8c4435]";
+  "fixed inset-x-0 top-0 z-[200] border-b border-[#d9ccb4] bg-[color-mix(in_srgb,#faf6ee_92%,transparent)] font-[family-name:var(--font-sans)] text-body leading-[1.5] text-[#241f1b] backdrop-blur-[10px] [overflow-anchor:none] data-[navbar]:transition-transform data-[navbar]:duration-[0.45s] data-[navbar]:ease-[cubic-bezier(0.22,1,0.36,1)] data-[navbar]:will-change-transform min-[768px]:data-[topbar-hidden=true]:-translate-y-10 max-[767px]:data-[topbar-hidden=true]:-translate-y-full max-[767px]:motion-reduce:transition-none! data-[home=true]:not-data-[scrolled=true]:border-b-0 data-[over-hero=true]:not-data-[scrolled=true]:border-b-0 data-[scrolled=true]:[&_[data-nav-shell]]:py-[0.28rem] data-[navbar=minimal]:data-[scrolled=true]:[&_[data-nav-shell]]:min-h-[72px] data-[scrolled=true]:[&_[data-brand]_img]:scale-[0.94] max-[860px]:data-[scrolled=true]:[&_[data-brand]_img]:scale-[0.92] max-[860px]:data-[scrolled=true]:[&_[data-nav-shell]]:py-[0.22rem] data-[scrolled=true]:[&_[data-search-field]]:scale-[0.96] motion-reduce:[&_*]:transition-none! [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_:focus-visible:not(.nav-search-input)]:outline-2 [&_:focus-visible:not(.nav-search-input)]:outline-offset-2 [&_:focus-visible:not(.nav-search-input)]:outline-[#8c4435]";
 
 export const topbar =
   "bg-copper font-[family-name:var(--font-sans)] text-caption text-[#f4e7d3] max-[480px]:text-caption";
@@ -67,8 +72,15 @@ export const topbarFlagImg =
 
 export const topbarFlagOnTrigger = "shadow-[0_0_0_1px_rgba(255,255,255,0.28)]";
 
+/**
+ * Phones and tablets: two sides of equal width, so the logo stands in the middle of the screen. It
+ * stood in the middle of the room left between two icons and three, 22px off (owner, 2026-12-26).
+ * Phones also have two icons on each side (`navToolNotOnPhone`), so the space round the logo is even.
+ * No gap on phones: the icons' own 44px boxes keep the distance, and at 320px the logo gives way
+ * sideways before anything overlaps.
+ */
 export const navShell =
-  "@container/navshell flex min-h-14 items-center justify-between gap-6 py-2 transition-[padding,min-height,gap] duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] max-[1200px]:grid max-[1200px]:min-h-14 max-[1200px]:grid-cols-[auto_minmax(0,1fr)_auto] max-[1200px]:items-center max-[1200px]:overflow-visible max-[1200px]:py-[0.6rem]";
+  "@container/navshell flex min-h-14 items-center justify-between gap-6 py-2 transition-[padding,min-height,gap] duration-[0.45s] ease-[cubic-bezier(0.22,1,0.36,1)] max-[1200px]:grid max-[1200px]:min-h-14 max-[1200px]:grid-cols-[1fr_minmax(0,auto)_1fr] max-[767px]:gap-0 max-[1200px]:items-center max-[1200px]:overflow-visible max-[1200px]:py-[0.6rem]";
 
 export const navShellMinimal =
   "min-[1201px]:grid min-[1201px]:min-h-[92px] min-[1201px]:grid-cols-[1fr_auto_1fr] min-[1201px]:items-center";
@@ -88,8 +100,12 @@ export const iconBtn =
 
 export const navStartSearch = "hidden max-[1200px]:inline-grid";
 
+/**
+ * On phones the logo is 42px tall (owner, 2026-12-26: "we have a lot of empty space in the header";
+ * it was 32px). The icons beside it are 44px, so the header stays as tall as it was.
+ */
 export const brandLink =
-  "me-auto inline-flex min-w-0 items-center justify-self-start overflow-visible bg-transparent no-underline max-[1200px]:col-start-2 max-[1200px]:m-0 max-[1200px]:justify-self-center [&_img]:block [&_img]:h-auto [&_img]:max-h-[40px] [&_img]:w-auto [&_img]:max-w-[min(160px,100%)] [&_img]:bg-transparent [&_img]:object-contain max-[767px]:[&_img]:max-h-8 max-[767px]:[&_img]:max-w-[min(120px,40vw)] max-[1200px]:[&_img]:max-h-8 max-[1200px]:[&_img]:max-w-[min(128px,42vw)]";
+  "me-auto inline-flex min-w-0 items-center justify-self-start overflow-visible bg-transparent no-underline max-[1200px]:col-start-2 max-[1200px]:m-0 max-[1200px]:justify-self-center [&_img]:block [&_img]:h-auto [&_img]:max-h-[40px] [&_img]:w-auto [&_img]:max-w-[min(160px,100%)] [&_img]:bg-transparent [&_img]:object-contain max-[767px]:[&_img]:max-h-[42px] max-[767px]:[&_img]:max-w-[min(120px,40vw)] max-[1200px]:[&_img]:max-h-[32px] max-[1200px]:[&_img]:max-w-[min(128px,42vw)]";
 
 /**
  * Centred logo (the "minimal" header). Desktop: up to 72px tall (owner, 2026-12-18: "increase the
@@ -130,11 +146,14 @@ export const navTool =
   "inline-flex min-w-[58px] cursor-pointer flex-col items-center justify-center gap-[0.22rem] overflow-visible border-0 bg-transparent px-[0.4rem] py-[0.15rem] text-micro! leading-none font-normal! tracking-[0.08em] text-[#241f1b]! capitalize no-underline [font-family:inherit]! max-[1200px]:min-w-0 max-[1200px]:gap-0 max-[1200px]:px-[5px] max-[767px]:min-h-[44px] max-[767px]:min-w-[44px] [&_svg]:block [&_svg]:size-[22px] [&_svg]:text-[#241f1b]";
 
 /**
- * Account and wishlist step out of the phone header when it has no room (UAE-G873: at 200% text the
- * bag was pushed off the screen); both stay in the phone menu. The width is in rem, so it follows the
- * text size: a 360px phone at normal size keeps them.
+ * Account and wishlist step out of the header when it has no room (UAE-G873: at 200% text the bag was
+ * pushed off the screen); both stay in the menu. The width is in rem, so it follows the text size: a
+ * 320px phone at normal size keeps its wishlist.
  */
-export const navToolOptional = "@max-[20rem]/navshell:hidden";
+export const navToolOptional = "@max-[17rem]/navshell:hidden";
+
+/** The account on phones: the first line of the menu, not a third icon beside the logo (owner, 2026-12-26). */
+export const navToolNotOnPhone = "max-[767px]:hidden";
 
 export const navToolLabel =
   "text-micro leading-none font-normal tracking-[0.08em] capitalize max-[1200px]:hidden";
@@ -248,7 +267,7 @@ export const megaProdPrice =
 export const megaProdLoading = "";
 
 export const megaProdMediaLoading =
-  "mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden rounded-[4px] loading-shape p-[14%]";
+  `mb-3 flex aspect-[4/5] items-center justify-center overflow-hidden ${photoCorner} loading-shape p-[14%]`;
 
 export const megaSkel =
   "mt-[0.45rem] block h-[0.7rem] w-[55%] rounded loading-shape";
@@ -271,6 +290,8 @@ export const pill =
   "inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-full px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.08em] capitalize no-underline transition-[background,border-color,color] duration-300";
 
 export const pillSolid = `${pill} border border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
+
+export const pillOutline = `${pill} border border-copper bg-transparent text-copper! hover:bg-copper hover:text-white!`;
 
 export const pillTranslucent = `${pill} border border-white/55 bg-white/16 text-white! backdrop-blur-[4px] hover:border-white hover:bg-white hover:text-[var(--ink,#241f1b)]!`;
 
@@ -374,7 +395,7 @@ export const navSearchDropQueries =
   "m-0 list-none p-0 [&_li+li]:border-t [&_li+li]:border-[#f0e8da] [&_a]:flex [&_a]:w-full [&_a]:items-center [&_a]:justify-between [&_a]:gap-3 [&_a]:bg-transparent [&_a]:py-[0.55rem] [&_a]:text-start [&_a]:text-caption [&_a]:text-[#241f1b] [&_a]:no-underline [&_button]:flex [&_button]:w-full [&_button]:cursor-pointer [&_button]:items-center [&_button]:justify-between [&_button]:gap-3 [&_button]:border-0 [&_button]:bg-transparent [&_button]:py-[0.55rem] [&_button]:text-start [&_button]:text-caption! [&_button]:text-[#241f1b]! [&_button]:[font:inherit]! [&_a]:hover:text-copper [&_button]:hover:text-copper!";
 
 export const navSearchDropThumb =
-  "block size-11 overflow-hidden rounded-md bg-white [&_img]:block [&_img]:size-full [&_img]:object-contain";
+  `block size-11 overflow-hidden ${photoCorner} bg-white [&_img]:block [&_img]:size-full [&_img]:object-contain`;
 
 export const navSearchDropName = "line-clamp-2 leading-[1.35]";
 

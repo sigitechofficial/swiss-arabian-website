@@ -6,12 +6,13 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
+import { scentFamilyName, useNavigation } from "@/features/navigation";
 import { MERCH_RAIL_SLUGS } from "@/features/merchandising";
 import { ProductCompanions } from "@/features/promotions/components/ProductCompanions";
 import { RecentlyViewed } from "@/features/promotions/components/RecentlyViewed";
 import { pageContainer } from "@/styles/siteChrome";
 import { crumbsList } from "@/styles/shopChrome";
-import { pdpHero, pdpSplit, relatedEm } from "@/styles/pdpChrome";
+import { pdpCrumbs, pdpHero, pdpSplit, relatedEm } from "@/styles/pdpChrome";
 import { useProductDetailPage } from "../hooks/useProductDetailPage";
 import type { ProductDetail } from "../types/product";
 import { concentrationLabel } from "../constants/catalogProducts";
@@ -93,6 +94,10 @@ export function ProductDetailPageView({
     return () => cancelAnimationFrame(id);
   }, [slug]);
 
+  // The family's own name when the menu lists the product's collection as a scent family.
+  const { headerNav } = useNavigation(zoneCode || undefined);
+  const familyName = scentFamilyName(headerNav, apiProduct?.rangeCollection?.slug);
+
   const moreFromHeading = titleWords(moreFromCollection?.name.replace(/\.$/, "") ?? "");
 
   // Related cards preload their own hover art (card-sized, when idle, and
@@ -154,7 +159,7 @@ export function ProductDetailPageView({
     <div>
       <section className={pdpHero} aria-labelledby="product-name" data-reveal={reveal ? "play" : undefined}>
         <div className={pageContainer}>
-          <nav className="py-2 max-[767px]:py-1" aria-label={copy("account.breadcrumbNav")}>
+          <nav className={pdpCrumbs} aria-label={copy("account.breadcrumbNav")}>
             <ol className={crumbsList} role="list">
               <li>
                 <LocaleLink href="/">{copy("home")}</LocaleLink>
@@ -191,6 +196,7 @@ export function ProductDetailPageView({
               zoneCode={zoneCode}
               cartLine={cartLine}
               collectionSlug={apiProduct?.rangeCollection?.slug ?? null}
+              familyName={familyName}
               familyCode={apiProduct?.fragranceFamilyCodes?.[0] ?? null}
               share={share}
             />

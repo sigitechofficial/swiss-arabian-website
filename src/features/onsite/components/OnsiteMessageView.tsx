@@ -141,7 +141,8 @@ function BottomCampaignBar({ label, children }: { label: string; children: React
         bottom: ON_BOTTOM_BAR,
         paddingBottom: `max(0px, calc(env(safe-area-inset-bottom, 0px) - ${ON_BOTTOM_BAR}))`,
       }}
-      className="fixed inset-x-0 z-[210] flex items-center bg-[var(--brand-accent)] px-4 text-[var(--brand-on-accent)]"
+      // The strip starts below the pinned bar this one sits on, so it never covers that bar.
+      className="below-bar-fill after:mt-[var(--sa-bottom-bar,0px)] fixed inset-x-0 z-[210] flex items-center bg-[var(--brand-accent)] px-4 text-[var(--brand-on-accent)]"
     >
       {children}
     </div>

@@ -16,7 +16,7 @@ import { SEARCH_IDLE_SHORTCUTS } from "@/features/search/constants";
 import { readRecentSearches } from "@/features/search/utils/recentSearches";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
-import { productTile } from "@/styles/productCard";
+import { productTile, photoCorner } from "@/styles/productCard";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { SizedImage } from "@/components/ui/SizedImage";
 
@@ -234,7 +234,7 @@ export function SearchOverlay() {
                       {product.imageUrl ? (
                         <MediaImage className="size-[52px] shrink-0 object-contain max-[640px]:size-16" src={product.imageUrl} alt="" width={64} height={64} />
                       ) : (
-                        <span className="block size-[52px] shrink-0 rounded-[10px] bg-[var(--cream-2)] max-[640px]:size-16" aria-hidden="true" />
+                        <span className={`block size-[52px] shrink-0 ${photoCorner} bg-[var(--cream-2)] max-[640px]:size-16`} aria-hidden="true" />
                       )}
                       {/* Name, then its line, then the price on a line of its own: a long line never hides
                           the price (UAE-G847). */}
@@ -279,7 +279,7 @@ export function SearchOverlay() {
                   <span className="sr-only">{t("search.searching")}</span>
                   {[0, 1, 2].map((row) => (
                     <div key={row} className="flex items-center gap-3 px-2.5 py-2" aria-hidden="true">
-                      <span className="block size-[52px] shrink-0 loading-shape rounded-[10px]" />
+                      <span className={`block size-[52px] shrink-0 loading-shape ${photoCorner}`} />
                       <span className="grid flex-1 gap-1.5">
                         <span className="block h-3.5 w-2/3 loading-shape rounded" />
                         <span className="block h-3 w-1/3 loading-shape rounded" />

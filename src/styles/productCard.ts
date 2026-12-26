@@ -1,10 +1,17 @@
 /** Tailwind stand-ins for home, catalog, and trending product cards. */
 
+/**
+ * The corner of every product photo and product card on the site: cards, bag, checkout, orders, menus (owner,
+ * 2026-12-26; there were five sizes, 4 to 12px). Change it here and it changes everywhere. Written
+ * out, because rounded-lg is 4px on this site (--radius-lg).
+ */
+export const photoCorner = "rounded-[8px]";
+
 // U112: product photos are shown whole on every tile (catalogue photos are square on white; the
 // tile is 4:5). Before, the main photo used object-cover and the hover photo was drawn 126% wide,
 // so wide shots (a box beside the bottle) lost their sides.
 const ingredients =
-  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[4px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-product,none)] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
+  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[4/5] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[8px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-product,none)] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
 // `isolate`: the labels, heart and button stack inside their own card, never over a page bar (the
 // product page's docked "Add" bar) that the card scrolls under.
@@ -18,7 +25,27 @@ export function withHoverPicture(cardClass: string, hoverLoaded: boolean): strin
   return hoverLoaded ? `${cardClass} ${ingredients}` : cardClass;
 }
 
+/**
+ * Between the product cards of every product grid (owner, 2026-12-26): 16px side by side and 32px
+ * between rows; on phones 8px and 16px. A grid's cards keep room for one name line (`--name-lines`):
+ * the row grows only when one of its names needs two, so no empty line stands under a row of short names.
+ *
+ * Every card stands on three lines of the grid (photo, scent, the rest) that its row shares
+ * (`gridRowCard`, `gridCardText`): when one card of a row names a scent, the others keep that line
+ * empty and all the names start level; a row without any scent has no such line (owner, 2026-12-26).
+ * The three lines must touch, so the space between rows is each card's own bottom margin,
+ * and the grid takes the last row's back.
+ */
+export const productGridGap =
+  "-mb-8 max-[767px]:-mb-4 gap-x-4 gap-y-0 max-[767px]:gap-x-2 [--name-lines:1] [--scent-line:0px] [&>li]:row-span-3 [&>li]:mb-8 max-[767px]:[&>li]:mb-4";
+
 export const gridCard = `${productCard} flex-none`;
+
+/** A card of a product grid (`productGridGap`). */
+export const gridRowCard = `${gridCard} grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid`;
+
+/** Its words: the scent on the row's second line, everything else on the third. */
+export const gridCardText = "row-span-2 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid [&>:last-child]:row-start-2";
 
 /**
  * A rail card: whole cards and a small, deliberate peek of the next at every width, never a card
@@ -35,14 +62,14 @@ export const stripCard = `${productCard} ${railCard} snap-start motion-reduce:tr
 // root-tokens.css; a brand without them keeps a plain white tile). Catalogue photos are on white, so
 // every photo is multiplied onto the tile, or its white square would cover the gradient.
 const mediaFrame =
-  "relative isolate mb-4 aspect-[4/5] max-[767px]:aspect-[5/7] overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-product,none)] shadow-[0_6px_20px_rgba(60,40,25,0.06)]";
+  `relative isolate mb-4 aspect-[4/5] max-[767px]:aspect-[5/7] overflow-hidden ${photoCorner} bg-white bg-[image:var(--tile-product,none)] shadow-[0_6px_20px_rgba(60,40,25,0.06)]`;
 
 /**
  * The cards' tile for a small product picture outside a card grid (the menus, search's "New in"): the
  * same gradient, never a plain white square (owner, 2026-12-17). Give it its own aspect ratio.
  */
 export const productTile =
-  "relative isolate block overflow-hidden rounded-[4px] bg-white bg-[image:var(--tile-product,none)] [&_img]:size-full [&_img]:object-contain [&_img]:mix-blend-multiply";
+  `relative isolate block overflow-hidden ${photoCorner} bg-white bg-[image:var(--tile-product,none)] [&_img]:size-full [&_img]:object-contain [&_img]:mix-blend-multiply`;
 
 /**
  * The cards' gradient for any other box that holds a product picture (bag and checkout lines, order
@@ -77,7 +104,7 @@ export const cardImgSwap = `relative z-[1] h-full w-full object-contain p-0 mix-
 export const cardBottle = "aspect-auto! h-full! bg-none! after:w-[58%]! after:opacity-45!";
 
 export const cardLink =
-  "absolute inset-0 z-[1] rounded-[4px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper";
+  `absolute inset-0 z-[1] ${photoCorner} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`;
 
 export const cardAddSlot = "pointer-events-none absolute top-0 left-0 aspect-[4/5] max-[767px]:aspect-[5/7] w-full";
 
@@ -93,12 +120,9 @@ export const cardQty =
   "pointer-events-auto absolute bottom-[0.6rem] inset-x-0 z-[5] mx-auto flex h-11 w-max max-w-[calc(100%-1rem)] items-center rounded-full bg-copper text-white shadow-[0_10px_28px_rgba(42,28,16,0.14),0_1px_2px_rgba(42,28,16,0.05)] [@media(hover:none)]:bottom-3 max-[767px]:bottom-3";
 
 export const cardQtyButton =
-  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-white hover:bg-copper-deep focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white [&_svg]:size-4";
+  "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-white hover:bg-copper-deep focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white [&_svg]:size-4 aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent aria-disabled:[&_svg]:opacity-40";
 
 export const cardQtyValue = "min-w-7 text-center text-label font-semibold tabular-nums";
-
-/** "Max 9 in bag" in the place of the count and +: it may take two short lines, never a wider card. */
-export const cardQtyNote = "min-w-0 pe-4 text-center text-caption leading-tight font-semibold [text-wrap:balance]";
 
 export const cardAddPlus = "group-aria-pressed/add:hidden";
 
@@ -156,23 +180,41 @@ export const cardStockChip =
  * Medium weight (owner, 2026-12-17): bold, it shouted over the product's name.
  */
 export const cardOfferLine =
-  "mt-1.5 mb-0 inline-flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-medium text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
+  "mt-1.5 mb-0 flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-medium text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
 
 /** "Only 3 left" (UAE-G103): the offer tag's shape, in the copper of urgency, never a timer. */
 export const cardFewLeft =
   "m-0 max-w-full text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40 max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em]";
 
 /**
- * The scent's main notes above the name: small copper capitals, as in the design. On a phone two
- * notes ("ORIENTAL FLORAL · WOODY") often take two lines, so there every card keeps two lines for
- * them and the names and prices of one row stay level (owner, 2026-12-21).
+ * The words under a card's photo: scent, name, price, then what a card may add (its bottles, an
+ * offer, a note). They follow each other directly, and the block is always as tall as with a two-line
+ * name: the line a short name does not need lies at the foot of the card, never between the words
+ * (owner, 2026-12-26). So every card has one height, in its row and between rows. In a grid the
+ * room is for one name line (`productGridGap`).
+ *
+ * The height is the sum of the parts, each in the size it is set in below, so it grows with the
+ * shopper's text size. An addition that wraps makes its own card taller, as before.
+ */
+export const cardText =
+  "min-h-[calc(var(--scent-line,1.125rem)+var(--name-lines,2)*var(--name-line)+0.5rem+1.125rem+var(--sizes-row,0px)+var(--offer-row,0px)+var(--note-row,0px))] [--name-line:calc(var(--text-body-sm)*1.35)] max-[767px]:[--name-line:calc(var(--text-body)*1.35)] max-[767px]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] [@media(hover:none)]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] has-[[data-card-offer-line]]:[--offer-row:1.85rem] has-[[data-card-note]]:[--note-row:1.25rem]";
+
+/** Where no card of the group names a scent: a rail of gift sets, the chat, the gift chooser. */
+export const cardTextNoScent = `${cardText} [--scent-line:0px]`;
+
+/**
+ * The scent's main families above the name, small and copper, always on one line. Laptops name two
+ * ("Oriental Floral · Woody"), phones the first alone (`cardScentMore`): two often did not fit there on
+ * one line, and an empty second line stood under every card that had one.
  */
 export const cardScent =
-  "m-0 min-h-[1lh] text-caption leading-normal tracking-[0.08em] text-copper capitalize max-[767px]:min-h-[2lh] max-[767px]:line-clamp-2";
+  "m-0 line-clamp-1 text-caption leading-normal tracking-[0.08em] text-copper capitalize";
 
-/** Always two lines tall, so the prices of one row sit level whether a name takes one line or two. */
+export const cardScentMore = "max-[767px]:hidden";
+
+/** At most two lines; `cardText` keeps the room for the second one. */
 export const cardName =
-  "my-1 min-h-[2lh] font-[family-name:var(--font-display)] text-body-sm max-[480px]:text-label leading-[1.35] font-medium text-[var(--ink,#241f1b)] line-clamp-2";
+  "my-1 font-[family-name:var(--font-display)] text-body-sm max-[767px]:text-body leading-[1.35] font-medium text-[var(--ink,#241f1b)] line-clamp-2";
 
 export const cardPrice = "text-caption font-semibold text-[var(--copper,#8c4435)]";
 

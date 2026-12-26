@@ -13,9 +13,9 @@ import type { PromotionSnapshotV1 } from "../types/promotions";
  * total for its quantity). Server numbers only; the tags of all lines add up to the offers' saving.
  * Two offers at most, then "+1". Read as one phrase each by screen readers.
  *
- * `amounts="several"` (Swiss Arabian bag and checkout; owner, 2026-12-25): a line with one offer
- * shows the offer's name only, since its old and new price already show the saving. With several
- * offers on the line, its bundle included, each keeps its amount, which says what each one gave.
+ * `amounts="never"` (Swiss Arabian bag, chat bag and checkout; owner, 2026-12-26): the offers' names
+ * only, however many the line has. Its old and new price already show the saving, and "Applied
+ * offers" says what each offer gave.
  */
 export function LineOfferTags({
   snapshot,
@@ -29,8 +29,8 @@ export function LineOfferTags({
   line: { cartItemId?: string | null; sku?: string | null };
   currency: string | null;
   className?: string;
-  /** When to write each offer's saving beside its name. */
-  amounts?: "always" | "several";
+  /** Whether to write each offer's saving beside its name. */
+  amounts?: "always" | "never";
   /** The brand's money format (Sapil passes its own, which drops ".00" like every Sapil price). */
   format?: (amount: number, currency: string) => string;
 }) {
@@ -42,9 +42,10 @@ export function LineOfferTags({
   );
   // A bundle offer is named by the line's bundle pill, not tagged again (QA-132).
   const bundleCodes = bundleOfferCodesFor(snapshot, line);
-  const saving = (allocation?.parts ?? []).filter((part) => Number(part.amount) > 0);
-  const parts = saving.filter((part) => !bundleCodes.includes(part.code));
-  const withAmounts = amounts === "always" || saving.length > 1;
+  const parts = (allocation?.parts ?? []).filter(
+    (part) => Number(part.amount) > 0 && !bundleCodes.includes(part.code),
+  );
+  const withAmounts = amounts === "always";
   if (!parts.length) return null;
   const shown = parts.slice(0, 2);
   const more = parts.length - shown.length;

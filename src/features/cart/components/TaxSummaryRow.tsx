@@ -33,7 +33,7 @@ export function TaxSummaryRow({
       <dt>{row.kind === "INCLUDED" ? t("promotions.summary.taxIncluded", { tax: row.name }) : row.name}</dt>
       <dd dir="ltr">
         {busy ? (
-          <span className="relative inline-block overflow-hidden tabular-nums" data-busy-figure>
+          <span className="relative inline-block overflow-clip tabular-nums" data-busy-figure>
             {formatMoney(row.amount, currency)}
             <BusySweep />
           </span>

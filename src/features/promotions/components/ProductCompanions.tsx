@@ -7,11 +7,13 @@ import { RecommendationSection } from "@/components/shared/RecommendationSection
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { scentLabels } from "@/features/home/components/landing/CardScent";
+import { ScentWords, scentLabels } from "@/features/home/components/landing/CardScent";
 import { bottle } from "@/styles/landingChrome";
-import { cardName, cardPrice, cardScent } from "@/styles/productCard";
+import { cardName, cardPrice, cardScent, cardText, cardTextNoScent, photoCorner } from "@/styles/productCard";
 import { pageContainer } from "@/styles/siteChrome";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
+import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
+import { formatMoney } from "@/lib/format/money";
 import { MoneySummary } from "./MoneySummary";
 import { companionCopy } from "../types/companions";
 import { railHeading } from "../hooks/useEmptyBagRecovery";
@@ -23,6 +25,7 @@ import {
   cartSummary,
   cartSummaryTitle,
   cartTotals,
+  cartTotalsLine,
 } from "@/styles/cartChrome";
 import {
   related,
@@ -32,18 +35,31 @@ import {
   relatedTitle,
   pdpSectionSpace,
 } from "@/styles/pdpChrome";
+import { busyButtonProps } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
 
 /** This product and three others (owner, 2026-12-25: five were too many). */
 const MAX_PIECES = 4;
 
-/** One row; on phones it scrolls sideways. */
-const pieceRow =
-  "m-0 grid list-none grid-cols-4 gap-4 p-0 max-[767px]:-mx-1 max-[767px]:flex max-[767px]:snap-x max-[767px]:scroll-px-1 max-[767px]:overflow-x-auto max-[767px]:px-1 max-[767px]:py-1 max-[767px]:[scrollbar-width:none] max-[767px]:[&::-webkit-scrollbar]:hidden max-[767px]:[&>li]:w-[44%] max-[767px]:[&>li]:shrink-0 max-[767px]:[&>li]:snap-start";
+/**
+ * Cards side by side; on phones slim rows (photo, words, tick) one under the other, so the whole set,
+ * its total and "Add selected" are in one view (owner, 2026-12-26; they scrolled sideways, out of sight).
+ */
+const pieceRow = "m-0 grid list-none grid-cols-4 gap-4 p-0 max-[767px]:grid-cols-1 max-[767px]:gap-2";
+
+const pieceLabel =
+  "flex flex-1 flex-col max-[767px]:grid max-[767px]:grid-cols-[3.75rem_minmax(0,1fr)_auto] max-[767px]:items-center max-[767px]:gap-x-3";
+
+/** A phone row's end, level with the price: the product's link, or "This product". */
+const pieceRowEnd = "max-[767px]:absolute max-[767px]:inset-e-2 max-[767px]:bottom-0 max-[767px]:m-0 max-[767px]:py-2";
+
+/** The total under the rows: on phones no title, and no subtotal that only repeats the total. */
+const pieceTotals =
+  "max-[767px]:mb-2 max-[767px]:border-b-0 max-[767px]:pb-0 max-[767px]:[&>div]:mt-0 max-[767px]:[&>div]:border-t-0 max-[767px]:[&>div]:py-1!";
 
 function pieceCardClass(on: boolean, inStock: boolean) {
   const baseClass =
-    "group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border bg-white p-2 transition-[border-color,box-shadow,background-color] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-copper/35";
+    `group relative flex min-w-0 flex-col overflow-hidden ${photoCorner} border bg-white p-2 transition-[border-color,box-shadow,background-color] duration-200 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-copper/35`;
   if (!inStock)
     return `${baseClass} cursor-not-allowed border-ink/10 opacity-50`;
   if (on) {
@@ -103,20 +119,14 @@ export function ProductCompanions({
     pieces,
     selected,
     toggle,
-    message,
-    subtotal,
-    total,
-    discount,
+    summary: { working, message, subtotal, total, discount },
     ready,
     addSelected,
   } = useProductCompanions({ productId, marketCode, omitGroupIds, omitCollectionSlugs, maxPieces: MAX_PIECES });
   const copy = companionCopy(data?.copy ?? {}, t);
   // Gap 37: related rows show the same offer line and promo price as the collection grid.
   const cardOffer = useCardOffers((later ?? []).flatMap((group) => group.products.map((product) => product.productId)));
-  // On a phone two notes can take two lines; the row keeps that room only when a card needs it.
-  const noteLine = pieces.some((piece) => scentLabels(piece.fragranceFamilyCodes).length > 1)
-    ? cardScent
-    : `${cardScent} max-[767px]:min-h-[1lh]!`;
+  const namesScents = pieces.some((piece) => scentLabels(piece.fragranceFamilyCodes).length > 0);
   if (pending) return null;
   if (empty || !data) return <>{fallback}</>;
 
@@ -133,7 +143,7 @@ export function ProductCompanions({
             <div className={relatedHead}>
               <h2 className={relatedTitle} id="companion-heading">{railHeading(bundle.heading)}</h2>
             </div>
-            <div className="grid items-start gap-5 max-[1199px]:grid-cols-1 min-[1200px]:grid-cols-[minmax(0,1fr)_300px]">
+            <div className="grid items-start gap-5 max-[1199px]:grid-cols-1 min-[1200px]:grid-cols-[minmax(0,1fr)_300px] max-[767px]:gap-2">
               <ul className={pieceRow}>
                 {pieces.map((product) => {
                   const current = product.sku === data.current?.sku;
@@ -152,7 +162,7 @@ export function ProductCompanions({
                       {/* The whole card selects (owner, Azure dev 2026-12-18: "tapping card shall
                           allow select"); the product page is the link under the price. */}
                       <label
-                        className={`flex flex-1 flex-col ${product.inStock ? "cursor-pointer" : "cursor-not-allowed"}`}
+                        className={`${pieceLabel} ${product.inStock ? "cursor-pointer" : "cursor-not-allowed"}`}
                       >
                         <input
                           type="checkbox"
@@ -162,32 +172,37 @@ export function ProductCompanions({
                           aria-label={product.title}
                           onChange={() => toggle(product.sku)}
                         />
-                        <span className="flex items-center justify-between gap-1 px-1.5 py-1 max-[767px]:px-0.5">
+                        <span className="flex items-center justify-between gap-1 px-1.5 py-1 max-[767px]:order-last max-[767px]:self-start max-[767px]:p-0">
                           <span
-                            className={`text-caption font-semibold whitespace-nowrap capitalize transition-colors ${on ? "text-copper" : "text-sa-secondary"}`}
+                            className={`text-caption font-semibold whitespace-nowrap capitalize transition-colors max-[767px]:hidden ${on ? "text-copper" : "text-sa-secondary"}`}
                           >
                             {label}
                           </span>
                           <SelectMark on={on} />
                         </span>
-                        <span className="isolate mx-1 block overflow-hidden rounded-xl bg-white bg-[image:var(--tile-product,none)]">
+                        <span className={`isolate mx-1 block overflow-hidden ${photoCorner} max-[767px]:mx-0 bg-white bg-[image:var(--tile-product,none)]`}>
                           {product.image ? (
                             <MediaImage
                               src={product.image}
                               alt=""
                               width={240}
                               height={240}
-                              className="aspect-square w-full object-contain p-3 mix-blend-multiply"
+                              className="aspect-square w-full object-contain p-3 mix-blend-multiply max-[767px]:p-1"
                             />
                           ) : (
                             <span className={`${bottle} block aspect-square w-full`} aria-hidden="true" />
                           )}
                         </span>
-                        <span className="flex flex-1 flex-col px-2 pt-2.5">
-                          {/* Its height stays without notes, so the names of the row are level. */}
-                          <span className={noteLine}>
-                            <bdi>{scentLabels(product.fragranceFamilyCodes).join(" · ")}</bdi>
-                          </span>
+                        {/* The label fills the card, so the links under it are level. */}
+                        <span className={`mx-2 mt-2.5 flex flex-col max-[767px]:m-0 max-[767px]:min-h-0! ${namesScents ? cardText : cardTextNoScent}`}>
+                          {scentLabels(product.fragranceFamilyCodes).length ? (
+                            <span className={cardScent}>
+                              <ScentWords codes={product.fragranceFamilyCodes} />
+                            </span>
+                          ) : namesScents ? (
+                            // Beside cards that name a scent the line stays, empty: the names start level.
+                            <span className={`${cardScent} max-[767px]:hidden`} aria-hidden="true">{"\u00a0"}</span>
+                          ) : null}
                           <span className={cardName}>
                             {titleWords(product.title)}
                           </span>
@@ -198,10 +213,18 @@ export function ProductCompanions({
                           ) : null}
                         </span>
                       </label>
+                      {current ? (
+                        <span
+                          aria-hidden="true"
+                          className={`${pieceRowEnd} pointer-events-none text-caption font-semibold text-copper capitalize min-[768px]:hidden`}
+                        >
+                          {label}
+                        </span>
+                      ) : null}
                       {product.slug ? (
                         <LocaleLink
                           href={`/products/${product.slug}`}
-                          className="mx-2 mt-1.5 mb-1 w-fit text-caption text-sa-secondary underline underline-offset-[3px] hover:text-copper"
+                          className={`mx-2 mt-1.5 mb-1 w-fit text-caption text-sa-secondary underline underline-offset-[3px] hover:text-copper ${pieceRowEnd} ${current ? "max-[767px]:hidden" : ""}`}
                         >
                           {t("promotions.companions.view")}
                         </LocaleLink>
@@ -211,24 +234,39 @@ export function ProductCompanions({
                 })}
               </ul>
               <aside className={cartSummary}>
-                <p className={cartSummaryTitle}>{t("promotions.companions.summary")}</p>
+                <p className={`${cartSummaryTitle} max-[767px]:hidden`}>{t("promotions.companions.summary")}</p>
                 {subtotal != null && total != null && discount != null ? (
                   <MoneySummary
-                    className={cartTotals}
+                    className={`${cartTotals} ${pieceTotals} ${discount ? "" : "max-[767px]:[&>div:first-child]:hidden"}`}
                     currency={currency}
                     subtotal={subtotal}
                     discount={discount}
                     shippingDiscount={0}
                     total={total}
+                    busy={working}
                   />
+                ) : working ? (
+                  // Before the server's first total: the same rows, no amount (D56).
+                  <dl className={`${cartTotals} ${pieceTotals} max-[767px]:[&>div:first-child]:hidden`}>
+                    <div>
+                      <dt>{t("orders.subtotal")}</dt>
+                      <dd><PendingPrice text={formatMoney(0, currency)} /></dd>
+                    </div>
+                    <div className={cartTotalsLine}>
+                      <dt>{t("orders.total")}</dt>
+                      <dd><PendingPrice text={formatMoney(0, currency)} /></dd>
+                    </div>
+                  </dl>
                 ) : null}
                 {message ? (
-                  <p className="mb-3 text-label">{message}</p>
+                  <p className="mb-3 text-label max-[767px]:mt-0 max-[767px]:mb-1 max-[767px]:text-caption">{message}</p>
                 ) : null}
                 <button
-                  className={ready ? cartCta : `${cartCta} ${cartCtaDisabled}`}
+                  // While only the price is worked out it waits without fading: the figures shimmer.
+                  className={ready || working ? cartCta : `${cartCta} ${cartCtaDisabled}`}
                   type="button"
                   disabled={!ready}
+                  {...busyButtonProps(working)}
                   onClick={addSelected}
                 >
                   {copy.addSelected}

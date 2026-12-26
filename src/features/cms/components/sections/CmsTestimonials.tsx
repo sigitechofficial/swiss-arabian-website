@@ -3,7 +3,6 @@
 import { LandingReviews } from "@/features/home/components/landing/LandingReviews";
 
 export type CmsTestimonialsData = {
-  eyebrow?: string | null;
   heading?: string | null;
   summaryLabel?: string | null;
   displayLimit?: number;
@@ -39,7 +38,6 @@ export function CmsTestimonials({ data }: { data: CmsTestimonialsData }) {
 
   return (
     <LandingReviews
-      eyebrowText={data.eyebrow}
       heading={data.heading}
       summaryLabel={data.summaryLabel}
       items={items}

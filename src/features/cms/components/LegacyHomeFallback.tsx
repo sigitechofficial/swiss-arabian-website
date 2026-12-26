@@ -1,4 +1,4 @@
-import { LandingBundles } from "@/features/home/components/landing/LandingBundles";
+import { LandingBundleCards } from "@/features/home/components/landing/LandingBundleCards";
 import { LandingCollections } from "@/features/home/components/landing/LandingCollections";
 import { LandingFeatureCards } from "@/features/home/components/landing/LandingFeatureCards";
 import { LandingHero } from "@/features/home/components/landing/LandingHero";
@@ -24,7 +24,7 @@ export function LegacyHomeFallback() {
       <LandingCollections />
       <LandingNotes />
       <LandingTrending />
-      <LandingBundles />
+      <LandingBundleCards />
       <LandingReel />
       <LandingReviews />
       <LandingStoryHouse />
