@@ -1,5 +1,6 @@
 import { hasConsent } from "@/lib/consent/consent";
 import { readInsiderPageContext } from "@/lib/insiderPageContext";
+import { roundAmount } from "@/lib/analytics/adPixel";
 import { trackCartItemAdded, trackCartItemRemoved } from "@/lib/analytics/siteEvents";
 
 declare global {
@@ -422,7 +423,7 @@ export function toInsiderPurchaseValue(
     const unitPrice = Number.isFinite(price) ? price : 0;
     // After the offers, as the server's own purchase event sends it.
     const salePrice =
-      line.discountedAmount == null ? unitPrice : Math.round((Number(line.discountedAmount) / quantity) * 1000) / 1000;
+      line.discountedAmount == null ? unitPrice : roundAmount(Number(line.discountedAmount) / quantity);
     const id = line.variantId || line.productId || line.sku;
     return {
       id,

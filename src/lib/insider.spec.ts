@@ -427,6 +427,19 @@ describe("toInsiderPurchaseValue", () => {
       unit_price: 55,
     });
   });
+
+  it("sends the price after the offers per unit, with the third decimal KWD needs", () => {
+    const salePrice = (quantity: number, discountedAmount?: string) =>
+      toInsiderPurchaseValue({
+        orderId: "ord-1",
+        total: "10.000",
+        lines: [{ sku: "SKU-1", quantity, unitPrice: "5.500", discountedAmount }],
+      }).items[0].unit_sale_price;
+    expect(salePrice(3, "10.000")).toBe(3.333);
+    expect(salePrice(2, "8.250")).toBe(4.125);
+    expect(salePrice(1, "0.000")).toBe(0);
+    expect(salePrice(2)).toBe(5.5);
+  });
 });
 
 describe("cart shipping", () => {
