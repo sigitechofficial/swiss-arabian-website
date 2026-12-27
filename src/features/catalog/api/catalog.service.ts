@@ -373,6 +373,20 @@ function mapProduct(
   };
 }
 
+/**
+ * A listing card that arrives in another answer than a listing ("Recently viewed"): the same reading
+ * as every listing, so its product card is the same card. Null when it is not a product card.
+ */
+export function productFromListingCard(
+  card: unknown,
+  marketCurrency?: string | null,
+): ProductSummary | null {
+  if (!card || typeof card !== "object" || Array.isArray(card)) return null;
+  const raw = card as ApiCatalogProduct;
+  if (!raw.productId || !raw.slug || !raw.name) return null;
+  return mapProduct(raw, marketCurrency);
+}
+
 function mapListingFacetFields(
   raw: ApiCatalogProduct,
 ): Pick<

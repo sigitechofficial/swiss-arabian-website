@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
+import { productFromListingCard } from "@/features/catalog/api/catalog.service";
 import { toCatalogProduct } from "@/features/catalog/utils/toCatalogProduct";
 import { useHydrated } from "@/hooks/useHydrated";
 import { readCurrencyCode } from "@/lib/format/money";
@@ -11,26 +12,31 @@ import { fetchEmptyBag } from "../api/promotions.service";
 import type { EmptyBagProduct } from "../types/emptyBag";
 import { readViewed } from "../utils/emptyBagMemory";
 
-/** `currency`: the market's, which the amounts are in; null when not known (no price shown). */
-function asCatalog(product: EmptyBagProduct, currency: string | null): CatalogProduct | null {
-  if (!product.productId || !product.slug) return null;
-  const amount = currency && product.amount != null ? Number(product.amount) : NaN;
-  return toCatalogProduct({
-    id: product.productId,
+/**
+ * An answer without the full card (a backend from before it was sent) as a listing card, so it goes
+ * through the same reading; what it does not say stays empty. The API lists only what can be bought.
+ */
+function cardOf(product: EmptyBagProduct): unknown {
+  if (product.card) return product.card;
+  return {
+    productId: product.productId,
     slug: product.slug,
-    title: product.title,
-    price: Number.isFinite(amount) ? amount : null,
-    currency,
-    imageUrl: product.image,
-    imageUrls: product.image ? [product.image] : [],
+    name: product.title,
     sku: product.sku,
+    image: product.image,
+    priceSummary: product.amount != null ? { price: product.amount, hasValidPrice: true } : null,
     isSellable: true,
-    concentration: null,
-    houseCollection: null,
-    featuredNote: null,
+    isVisible: true,
+    inventorySummary: { hasAvailableInventory: true },
     fragranceFamilyCodes: product.fragranceFamilyCodes,
     rating: product.rating,
-  });
+  };
+}
+
+/** `currency`: the market's, which the amounts are in; null when not known (no price shown). */
+function asCatalog(product: EmptyBagProduct, currency: string | null): CatalogProduct | null {
+  const listed = productFromListingCard(cardOf(product), currency);
+  return listed && toCatalogProduct(listed);
 }
 
 /**

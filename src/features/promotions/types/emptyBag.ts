@@ -13,6 +13,11 @@ export type EmptyBagProduct = {
   fragranceFamilyCodes: string[];
   /** Star average and number of reviews; null without reviews. */
   rating?: CardRatingValue | null;
+  /**
+   * The full listing card, as the API sent it ("Recently viewed" only), read by
+   * `productFromListingCard`. Older backends leave it out.
+   */
+  card?: unknown;
 };
 
 export type EmptyBagGroup = {
@@ -47,6 +52,7 @@ function product(value: unknown): EmptyBagProduct | null {
     slug: text(row.slug) || null,
     fragranceFamilyCodes: readFragranceFamilyCodes(row.fragranceFamilyCodes) ?? [],
     rating: readCardRating(row.rating),
+    ...(row.card ? { card: row.card } : {}),
   };
 }
 

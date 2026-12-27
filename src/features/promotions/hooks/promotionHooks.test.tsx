@@ -310,7 +310,33 @@ describe("useRecentlyViewedProducts", () => {
     await waitFor(() => expect(result.current.products).toHaveLength(1));
     expect(api.fetchEmptyBag).toHaveBeenCalledWith({ viewedProductIds: ["p2", "p3"], scope: "viewed" });
     expect(result.current.heading).toBe("Still on your mind.");
-    expect(result.current.products[0]).toMatchObject({ id: "p2", price: 30, currency: "AED" });
+    expect(result.current.products[0]).toMatchObject({ id: "p2", price: 30, currency: "AED", isSellable: true, inStock: true });
+  });
+
+  it("shows the full listing card when the backend sends it", async () => {
+    api.viewed = ["p2"];
+    const image = (name: string) => ({ url: `https://cdn.test/${name}.webp`, mediaType: "IMAGE" });
+    api.fetchEmptyBag.mockResolvedValue({
+      groups: [{
+        id: "viewed",
+        heading: "Recently viewed.",
+        products: [{
+          productId: "p2", slug: "p2", title: "P2", sku: "S2", amount: "30", image: "https://cdn.test/a.webp",
+          card: {
+            productId: "p2", variantId: "v2", slug: "p2", name: "P2", sku: "S2",
+            image: "https://cdn.test/a.webp", images: [image("a"), image("b")],
+            priceSummary: { price: "30", currency: "AED", hasValidPrice: true },
+            isVisible: true, isSellable: false, merchBadge: "NEW", formatLabel: "EDP - 75ML", scentGroupCode: "G1",
+          },
+        }],
+      }],
+    });
+    const { result } = renderHook(() => useRecentlyViewedProducts("p1"), { wrapper });
+    await waitFor(() => expect(result.current.products).toHaveLength(1));
+    const [product] = result.current.products;
+    expect(product).toMatchObject({ price: 30, isSellable: false, formatLabel: "EDP - 75ML", scentGroupCode: "G1" });
+    expect(product?.imageUrls).toHaveLength(2);
+    expect(product?.merchBadge).toBeTruthy();
   });
 
   it("asks nothing without history", () => {
