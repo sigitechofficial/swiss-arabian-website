@@ -9,7 +9,7 @@ import type { SapilCopyKey } from "../../i18n/catalog";
 import type { SapilMoney } from "../commerce/shared";
 import type { OrderLineView, OrderStep, OrderTotalRow } from "./SapilOrderView";
 import type { PromotionSnapshotV1 } from "@/features/promotions/types/promotions";
-import { OrderLineOffers, orderLinePrices } from "@/features/orders/components/OrderLineOffers";
+import { OrderLineOffers, orderLineAmount, orderLinePrices } from "@/features/orders/components/OrderLineOffers";
 import { SapilBundlePill, SapilLineOfferTags } from "../bag/SapilOfferTags";
 import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { moneySummaryRows } from "@/features/promotions/utils/moneySummaryRows";
@@ -122,6 +122,8 @@ type OrderLine = {
   quantity: string;
   unitPrice: string;
   lineTotal: string;
+  /** After the offers (older APIs: absent). */
+  discountedAmount?: string | null;
   currencyCode: string;
   imageUrl?: string | null;
   isGift?: boolean;
@@ -166,7 +168,7 @@ export function orderLines(
       price: line.cancelled ? (
         <s className="text-sapil-muted font-[400]">
           <span className="sr-only">{t("account.odLineCancelled")} </span>
-          {money(Number(line.lineTotal), lineCurrency)}
+          {money(orderLineAmount(promotions, line, currency), lineCurrency)}
         </s>
       ) : line.isGift ? (
         // A free gift: its normal price struck through above "Free".

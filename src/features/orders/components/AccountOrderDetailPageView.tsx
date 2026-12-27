@@ -65,7 +65,7 @@ import { crumbsList, pageTitle } from "@/styles/shopChrome";
 import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/components/OrderAfterSalesPanels";
 import { useOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { HistoricalGiftNote } from "./HistoricalGiftNote";
-import { OrderGiftPrice, OrderLineOffers, OrderLinePrice } from "./OrderLineOffers";
+import { OrderGiftPrice, OrderLineOffers, OrderLinePrice, orderLineAmount } from "./OrderLineOffers";
 import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { trackingSummaryFromDetail } from "../utils/trackingFallback";
 import {
@@ -543,7 +543,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                       </div>
                       {line.cancelled ? (
                         <p className={`${orderLinePrice} text-sa-muted line-through`}>
-                          {line.isGift ? t("orders.free") : formatMoney(Number(line.lineTotal), lineCurrency)}
+                          {line.isGift ? t("orders.free") : formatMoney(orderLineAmount(promotions, line, currency), lineCurrency)}
                         </p>
                       ) : line.isGift ? (
                         <OrderGiftPrice line={line} currency={currency} className={orderLinePrice} />

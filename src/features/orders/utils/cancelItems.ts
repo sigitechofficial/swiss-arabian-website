@@ -6,6 +6,7 @@ export type CancellableLine = {
   orderLineId: string;
   name: string;
   quantity: number;
+  /** What one unit was paid: after offers and with VAT, as the refund counts it. */
   unitPrice: number;
 };
 
@@ -15,6 +16,8 @@ type OrderLineLike = {
   sku: string;
   quantity: string;
   unitPrice: string;
+  /** What the whole line was paid, VAT included (older APIs: absent). */
+  paidAmount?: string | null;
   isGift?: boolean | null;
   cancelled?: boolean | null;
 };
@@ -26,12 +29,15 @@ type OrderLineLike = {
 export function cancellableOrderLines(lines: readonly OrderLineLike[]): CancellableLine[] {
   return lines
     .filter((line) => !line.cancelled && !line.isGift)
-    .map((line) => ({
-      orderLineId: line.orderLineId,
-      name: line.productName ?? line.sku,
-      quantity: Number.parseInt(line.quantity, 10) || 1,
-      unitPrice: Number(line.unitPrice),
-    }));
+    .map((line) => {
+      const quantity = Number.parseInt(line.quantity, 10) || 1;
+      return {
+        orderLineId: line.orderLineId,
+        name: line.productName ?? line.sku,
+        quantity,
+        unitPrice: line.paidAmount == null ? Number(line.unitPrice) : Number(line.paidAmount) / quantity,
+      };
+    });
 }
 
 /** Units the customer could pick across those lines. */

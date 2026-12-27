@@ -375,6 +375,8 @@ export type InsiderPurchaseLineInput = {
   variantName?: string | null;
   quantity: string | number;
   unitPrice: string | number;
+  /** The line after its offers (older APIs: absent). */
+  discountedAmount?: string | number | null;
   imageUrl?: string | null;
 };
 
@@ -418,13 +420,16 @@ export function toInsiderPurchaseValue(
     const quantity = Number.isFinite(qty) && qty > 0 ? qty : 1;
     const price = Number(line.unitPrice);
     const unitPrice = Number.isFinite(price) ? price : 0;
+    // After the offers, as the server's own purchase event sends it.
+    const salePrice =
+      line.discountedAmount == null ? unitPrice : Math.round((Number(line.discountedAmount) / quantity) * 1000) / 1000;
     const id = line.variantId || line.productId || line.sku;
     return {
       id,
       name: line.productName?.trim() || line.sku,
       taxonomy: ["Shop"],
       unit_price: unitPrice,
-      unit_sale_price: unitPrice,
+      unit_sale_price: salePrice,
       quantity,
       url: origin ? `${origin}/products/${encodeURIComponent(line.sku)}` : "",
       product_image_url: line.imageUrl ?? "",

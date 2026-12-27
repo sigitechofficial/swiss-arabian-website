@@ -371,6 +371,8 @@ export type ReturnEstimate = {
     spentPoints: { amount: string; points: string };
   };
   totalDeductions: string;
+  /** The value of a gift an earlier return charged for, added back now it came back (older APIs: absent). */
+  giftCredit?: { amount: string };
   /** Offer amount an earlier return kept, added back with this one (older APIs: absent). */
   offerCredit?: { amount: string };
   /** Delivery charge an earlier return kept, added back with this one (older APIs: absent). */

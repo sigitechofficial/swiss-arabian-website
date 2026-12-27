@@ -56,7 +56,7 @@ import {
   ocSteps,
 } from "@/styles/checkoutChrome";
 import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftNote";
-import { OrderGiftPrice, OrderLineOffers, OrderLinePrice } from "@/features/orders/components/OrderLineOffers";
+import { OrderGiftPrice, OrderLineOffers, OrderLinePrice, orderLineAmount } from "@/features/orders/components/OrderLineOffers";
 import { distinctSize } from "@/features/cart/utils/distinctSize";
 import {
   ORDER_PROGRESS_STEP_KEYS,
@@ -418,7 +418,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                     </span>
                     {line.cancelled ? (
                       <span className={`${ocLinePrice} text-sa-muted line-through`}>
-                        {line.isGift ? t("orders.free") : formatMoney(Number(line.lineTotal), line.currencyCode || currency)}
+                        {line.isGift ? t("orders.free") : formatMoney(orderLineAmount(order.promotions, line, currency), line.currencyCode || currency)}
                       </span>
                     ) : line.isGift ? (
                       <OrderGiftPrice line={line} currency={currency} className={ocLinePrice} />

@@ -285,7 +285,12 @@ export interface OrderLineSummary {
   variantName: string | null;
   quantity: string;
   unitPrice: string;
+  /** Before the offers (list price). */
   lineTotal: string;
+  /** After the offers, VAT as in `unitPrice`. Older backends omit it. */
+  discountedAmount?: string;
+  /** What the line was paid, VAT included. Older backends omit it. */
+  paidAmount?: string;
   currencyCode: string;
   imageUrl?: string | null;
   /** A free gift (gift with purchase). Older backends omit it. */

@@ -25,6 +25,8 @@ export type OrderLineForOffers = {
   unitPrice: string;
   quantity: string;
   currencyCode?: string | null;
+  /** The line after its offers, from the order itself. */
+  discountedAmount?: string | null;
   isGift?: boolean;
   giftOfferLabel?: string | null;
 };
@@ -52,6 +54,21 @@ export function orderLinePrices(
   const quantity = Number.parseInt(line.quantity, 10) || 1;
   const discount = lineMerchandiseDiscount(promotions, orderLineRef(line), lineCurrency);
   return linePrices(Number(line.unitPrice) * quantity, discount, lineCurrency);
+}
+
+/**
+ * One amount for a line shown without its list price (a cancelled line, the payment page). The
+ * units of a part-cancelled line sit on a line of their own, which the frozen `promotions` do not
+ * know: the order's own amount then says what they cost.
+ */
+export function orderLineAmount(
+  promotions: PromotionSnapshotV1 | null | undefined,
+  line: OrderLineForOffers,
+  currency: string,
+): number {
+  if (line.isGift) return 0;
+  const { list, sale } = orderLinePrices(promotions, line, currency);
+  return sale ?? (line.discountedAmount == null ? list : Number(line.discountedAmount));
 }
 
 /**

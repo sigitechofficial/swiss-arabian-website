@@ -1158,6 +1158,7 @@
   "returnEstimate.waived": "Waived",
   "returnEstimate.freeGift": "Free gift kept",
   "returnEstimate.offerAdjustment": "Offer no longer earned",
+  "returnEstimate.giftCredit": "Gift amount given back",
   "returnEstimate.offerCredit": "Offer amount given back",
   "returnEstimate.deliveryCharge": "Delivery no longer free",
   "returnEstimate.deliveryCredit": "Delivery charge given back",
