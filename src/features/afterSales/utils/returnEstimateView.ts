@@ -83,6 +83,9 @@ export function returnEstimateView(e: ReturnEstimate, t: Translator, locale: str
   if (e.deliveryCredit && Number(e.deliveryCredit.amount) > 0) {
     rows.push({ key: "deliveryCredit", label: t("returnEstimate.deliveryCredit"), value: `+ ${money(e.deliveryCredit.amount)}` });
   }
+  if (e.giftCredit && Number(e.giftCredit.amount) > 0) {
+    rows.push({ key: "giftCredit", label: t("returnEstimate.giftCredit"), value: `+ ${money(e.giftCredit.amount)}` });
+  }
   if (e.offerCredit && Number(e.offerCredit.amount) > 0) {
     rows.push({ key: "offerCredit", label: t("returnEstimate.offerCredit"), value: `+ ${money(e.offerCredit.amount)}` });
   }

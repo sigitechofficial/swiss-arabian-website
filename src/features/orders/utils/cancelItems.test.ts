@@ -44,6 +44,10 @@ describe("cancellableOrderLines", () => {
     ]);
     expect(cancellableUnits(lines)).toBe(3);
   });
+
+  it("shows what a unit was paid, not its list price", () => {
+    expect(cancellableOrderLines([line({ paidAmount: "189.00" })])[0].unitPrice).toBe(94.5);
+  });
 });
 
 describe("cancelPreviewLines", () => {

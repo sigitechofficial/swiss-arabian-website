@@ -4,6 +4,7 @@ import { lineNameBlock } from "@/styles/cartChrome";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useBagLockScope } from "@/features/cart/utils/bagLock";
 import { acceptedCardsLine } from "@/features/checkout/utils/acceptedCards";
+import { orderLineAmount } from "@/features/orders/components/OrderLineOffers";
 import { OrderMoneyRows } from "@/features/orders/components/OrderMoneyRows";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
@@ -122,7 +123,7 @@ export function OrderSummary({
                     ) : null}
                   </div>
                   <p className={colinePrice} dir="ltr">
-                    {formatMoney(Number(line.lineTotal), line.currencyCode || currency)}
+                    {formatMoney(orderLineAmount(order.promotions, line, currency), line.currencyCode || currency)}
                   </p>
                 </div>
               </div>

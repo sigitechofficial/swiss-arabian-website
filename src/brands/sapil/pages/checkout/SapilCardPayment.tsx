@@ -7,6 +7,7 @@ import type { ReactNode } from "react";
 import { CheckoutElementsProvider, PaymentElement } from "@stripe/react-stripe-js/checkout";
 import { stripeSessionPayable } from "@/lib/stripe/sessionPayable";
 import type { OrderResponse } from "@/features/checkout/types/checkout";
+import { orderLineAmount } from "@/features/orders/components/OrderLineOffers";
 import { useCardPaymentSession } from "@/features/checkout/hooks/useCardPaymentSession";
 import { usePaymobCardForm, type PaymobPayError } from "@/features/checkout/hooks/usePaymobCardForm";
 import { useStripeCardPayment, type StripePayError } from "@/features/checkout/hooks/useStripeCardPayment";
@@ -77,7 +78,7 @@ function PaidOrderSummary({ order, payable }: { order: OrderResponse | undefined
       imageSrc: line.imageUrl?.startsWith("http") ? line.imageUrl : undefined,
       quantity: Number.parseInt(line.quantity, 10) || 1,
       meta: distinctSize(name, line.variantName) ?? undefined,
-      price: money(Number(line.lineTotal), line.currencyCode || currency),
+      price: money(orderLineAmount(order.promotions, line, currency), line.currencyCode || currency),
     };
   });
   // The one rule for every summary: a gift card, points or store credit is named, and what is left to pay.
