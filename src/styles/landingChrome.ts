@@ -243,7 +243,7 @@ export const notesShop = `${homeTone} ${homeSectionSpace}`;
 export const notesHead = `${headSpace} max-w-none`;
 
 export const notesStrip =
-  "m-0 flex list-none items-start gap-[clamp(1rem,2vw,1.75rem)] overflow-x-auto p-0 [scroll-padding-inline:0] [scroll-snap-type:x_mandatory] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_li]:w-[clamp(96px,14vw,128px)] [&_li]:shrink-0 [&_li]:[scroll-snap-align:start]";
+  "m-0 flex list-none items-start gap-[clamp(0.625rem,1vw,0.75rem)] overflow-x-auto p-0 [scroll-padding-inline:0] [scroll-snap-type:x_mandatory] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_li]:w-[clamp(96px,14vw,128px)] [&_li]:shrink-0 [&_li]:[scroll-snap-align:start]";
 
 export const notesItem =
   "flex w-full flex-col items-center gap-[0.7rem] text-[var(--ink,#241f1b)] no-underline";
