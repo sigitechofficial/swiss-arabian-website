@@ -8276,13 +8276,18 @@ export interface components {
             /** @description Units cancelled before shipping (a cancelled line holds only those). */
             cancelled: boolean;
             currencyCode: string;
+            /** @description The line after its offers, VAT as in `unitPrice`. */
+            discountedAmount: string;
             giftOfferLabel: string | null;
             imageUrl: string | null;
             /** @description A free gift (gift with purchase): discounted in full. */
             isGift: boolean;
             lineNumber: number;
+            /** @description The line before its offers (list price) on our own orders. */
             lineTotal: string;
             orderLineId: string;
+            /** @description What the customer pays for the line, VAT included. */
+            paidAmount: string;
             productId: string | null;
             /** @description In the answer's language when the product has a name in it, else as stored. */
             productName: string | null;

@@ -7779,6 +7779,10 @@
           "currencyCode": {
             "type": "string"
           },
+          "discountedAmount": {
+            "description": "The line after its offers, VAT as in `unitPrice`.",
+            "type": "string"
+          },
           "giftOfferLabel": {
             "nullable": true,
             "type": "string"
@@ -7795,9 +7799,14 @@
             "type": "number"
           },
           "lineTotal": {
+            "description": "The line before its offers (list price) on our own orders.",
             "type": "string"
           },
           "orderLineId": {
+            "type": "string"
+          },
+          "paidAmount": {
+            "description": "What the customer pays for the line, VAT included.",
             "type": "string"
           },
           "productId": {
@@ -7838,6 +7847,8 @@
           "quantity",
           "unitPrice",
           "lineTotal",
+          "discountedAmount",
+          "paidAmount",
           "currencyCode",
           "isGift",
           "giftOfferLabel",
