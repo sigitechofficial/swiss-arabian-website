@@ -8789,6 +8789,14 @@ export interface components {
             id: string;
             url: string;
         };
+        StorefrontReviewProductDto: {
+            image: string | null;
+            name: string | null;
+            /** Format: uuid */
+            productId: string;
+            /** @description Null: the product has no page here right now. */
+            slug: string | null;
+        };
         StorefrontReviewRatingBreakdownDto: {
             1: number;
             2: number;
@@ -8916,6 +8924,41 @@ export interface components {
             orderCutoff?: components["schemas"]["StorefrontOrderCutoffDto"] | null;
             partnerCode: string;
             zoneDeliveryMethodId: string;
+        };
+        StorefrontShopReviewDto: {
+            body?: Record<string, never> | null;
+            createdAt: string;
+            displayName?: Record<string, never> | null;
+            helpfulCount: number;
+            /** @description Language of title and body; null when it is not certain */
+            language: string | null;
+            photos: components["schemas"]["StorefrontReviewPhotoDto"][];
+            product: components["schemas"]["StorefrontReviewProductDto"];
+            rating: number;
+            reply: components["schemas"]["StorefrontReviewReplyDto"] | null;
+            reviewId: string;
+            title?: Record<string, never> | null;
+            /** @description The approved translation in the page's language; title and body stay the original */
+            translation: components["schemas"]["StorefrontReviewTranslationDto"] | null;
+            variant: components["schemas"]["StorefrontReviewVariantDto"] | null;
+            verifiedPurchase: boolean;
+        };
+        StorefrontShopReviewListDto: {
+            items: components["schemas"]["StorefrontShopReviewDto"][];
+            limit: number;
+            offset: number;
+            total: number;
+        };
+        StorefrontShopReviewSummaryDto: {
+            /** @description 0 when reviewCount is 0; one decimal otherwise */
+            averageRating: number;
+            display: components["schemas"]["StorefrontReviewDisplayDto"];
+            /** @description Reviews per star */
+            ratingBreakdown: components["schemas"]["StorefrontReviewRatingBreakdownDto"];
+            reviewCount: number;
+            /** @description The order the market lists reviews in. */
+            sort: string;
+            verifiedPurchaseCount: number;
         };
         StorefrontSiteDto: {
             /** @example SWISS_ARABIAN */
@@ -9650,6 +9693,47 @@ export interface components {
             variantId: string;
             variantName: string | null;
         };
+        StorefrontWebsiteFormDto: {
+            /** @enum {string} */
+            key: "join-our-team" | "sales-partner";
+            /** @description Largest file, in bytes. */
+            maxFileBytes: number;
+            sections: components["schemas"]["StorefrontWebsiteFormSectionDto"][];
+            /** @description The version of the form the person fills in. */
+            version: number;
+        };
+        StorefrontWebsiteFormFieldDto: {
+            /** @description Two half fields share a line. */
+            half: boolean;
+            help: string | null;
+            key: string;
+            label: string;
+            options: components["schemas"]["StorefrontWebsiteFormOptionDto"][] | null;
+            /** @description FILE: photos are accepted too. */
+            photos: boolean;
+            placeholder: string | null;
+            required: boolean;
+            showWhen: components["schemas"]["WebsiteFormShowWhenDto"] | null;
+            /** @enum {string} */
+            type: "TEXT" | "LONG_TEXT" | "EMAIL" | "PHONE" | "NUMBER" | "DATE" | "CARDS" | "PILLS" | "SELECT" | "MULTI" | "COUNTRY" | "URL" | "FILE" | "CONSENT";
+        };
+        StorefrontWebsiteFormOpenDto: {
+            /** @description Null while the form is off. */
+            form: components["schemas"]["StorefrontWebsiteFormDto"] | null;
+        };
+        StorefrontWebsiteFormOptionDto: {
+            /** @enum {string|null} */
+            icon: "store" | "screen" | "chat" | "pencil" | "globe" | "flask" | "box" | "briefcase" | "bottle" | "truck" | "gift" | "plane" | "flower" | "key" | "idea" | "people" | null;
+            label: string;
+            note: string | null;
+            value: string;
+        };
+        StorefrontWebsiteFormSectionDto: {
+            fields: components["schemas"]["StorefrontWebsiteFormFieldDto"][];
+            intro: string | null;
+            key: string;
+            title: string;
+        };
         SubmitTokenReviewDto: {
             body?: string;
             displayName?: string;
@@ -9889,6 +9973,12 @@ export interface components {
         };
         ValidateCheckoutDto: {
             metadata?: Record<string, never>;
+        };
+        WebsiteFormShowWhenDto: {
+            /** @description The key of the field it depends on. */
+            field: string;
+            /** @description Shown for one of these answers; "*": for any answer. */
+            in: string[];
         };
         WebsiteFormSubmittedDto: {
             /** @example JOB-7K3M9Q */
@@ -12696,7 +12786,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontShopReviewListDto"];
+                };
             };
         };
     };
@@ -12727,7 +12819,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontShopReviewSummaryDto"];
+                };
             };
         };
     };
@@ -17015,7 +17109,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontWebsiteFormOpenDto"];
+                };
             };
         };
     };
