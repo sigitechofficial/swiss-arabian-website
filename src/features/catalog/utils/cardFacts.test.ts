@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardFacts } from "./cardFacts";
+import { cardFacts, sizeInPageLanguage } from "./cardFacts";
 
 describe("the card's line of facts (owner, 2026-12-28)", () => {
   it.each([
@@ -24,5 +24,23 @@ describe("the card's line of facts (owner, 2026-12-28)", () => {
     [null, null, { type: null, who: null, size: null }],
   ] as const)("reads %s", (formatLabel, targetGender, facts) => {
     expect(cardFacts({ formatLabel, targetGender })).toEqual(facts);
+  });
+});
+
+describe("the size on a page in another script (UAE-G1446)", () => {
+  it.each([
+    ["100ML", "ar", "100 مل"],
+    ["100ML", "ar-AE", "100 مل"],
+    ["100ML", "en", "100ML"],
+    ["100ML", "fr", "100ML"],
+    ["75 مل", "ar", "75 مل"],
+    ["100ML", null, "100ML"],
+  ])("%s on a page in %s is %s", (size, locale, shown) => {
+    expect(sizeInPageLanguage(size, locale)).toBe(shown);
+  });
+
+  it("takes any language's own word for the unit", () => {
+    expect(sizeInPageLanguage("40G", "ar")).toMatch(/^40 \p{Script=Arabic}+$/u);
+    expect(sizeInPageLanguage("100ML", "ru")).toBe("100 мл");
   });
 });
