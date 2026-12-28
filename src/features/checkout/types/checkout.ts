@@ -197,6 +197,8 @@ export interface CheckoutSessionResponse {
   giftCards?: unknown;
   /** The shopper's store credit for this bag; null or absent when there is none to use. */
   storeCredit?: CheckoutStoreCredit | null;
+  /** The market keeps a guest's email and phone before the order is placed; absent from an older backend. */
+  keepsContact?: boolean;
   /** The products that keep COD from this bag; null (or absent from an older backend) when none does. */
   codBlock?: CheckoutCodBlock | null;
   /** Customer-safe staff purchase DTO. Absent for a normal customer. */

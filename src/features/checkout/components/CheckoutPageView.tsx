@@ -122,6 +122,7 @@ export function CheckoutPageView() {
     activeAddressId,
     activeSavedAddress,
     chooseSavedAddress,
+    onFieldLeft,
   } = useCheckoutForm();
   const errorNames = Object.keys(fieldErrors);
   /** One line of the summary: the problem, with its field's name where it doesn't say it. Billing has
@@ -189,6 +190,7 @@ export function CheckoutPageView() {
                   className={checkoutForm}
                   noValidate
                   onSubmit={handleSubmit}
+                  onBlur={onFieldLeft}
                 >
                   <FieldErrorsProvider errors={fieldErrors}>
                   {errorNames.length > 0 ? (

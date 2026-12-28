@@ -61,8 +61,10 @@ export const stripCard = `${productCard} ${railCard} snap-start motion-reduce:tr
 // The design's tile: a soft gradient behind the bottle (--tile-product: the brand's
 // root-tokens.css; a brand without them keeps a plain white tile). Catalogue photos are on white, so
 // every photo is multiplied onto the tile, or its white square would cover the gradient.
+// `overflow-clip`, not `hidden`: a grid counts a `hidden` box as 0px tall while it sizes its rows, so
+// an offer card in the row opened an empty band between the photos and the names.
 const mediaFrame =
-  `relative isolate mb-4 aspect-[4/5] max-[767px]:aspect-[5/7] overflow-hidden ${photoCorner} bg-white bg-[image:var(--tile-product,none)] shadow-[0_6px_20px_rgba(60,40,25,0.06)]`;
+  `relative isolate mb-4 aspect-[4/5] max-[767px]:aspect-[5/7] overflow-clip ${photoCorner} bg-white bg-[image:var(--tile-product,none)] shadow-[0_6px_20px_rgba(60,40,25,0.06)]`;
 
 /**
  * The cards' tile for a small product picture outside a card grid (the menus, search's "New in"): the
@@ -143,7 +145,7 @@ export const cardCornerUnderTag = "not-has-[button]:top-11";
 
 /** "30% off": the merch label's square shape, in copper. */
 export const cardSaleTag =
-  "bg-copper px-2.5 py-1 text-caption leading-normal font-semibold whitespace-nowrap text-white max-[767px]:px-1.5 max-[767px]:py-[0.3em] max-[767px]:text-micro";
+  "bg-copper px-2 py-[0.1875rem] text-micro leading-normal font-normal whitespace-nowrap text-white max-[767px]:px-1.5 max-[767px]:py-[0.3em] max-[767px]:text-micro";
 
 /** The merch label ("New", "Best seller"): the design's square sand label; a long one wraps inside it, never past its card. */
 export const cardTags =
@@ -184,14 +186,14 @@ export const cardStockChip =
  * The offer under a card's price ("Buy 3, 15% off"): a filled copper pill with a small tag mark
  * (QA-103, the owner approved the pill after comparing a reference grid: the offer must be seen at a
  * glance). White on copper, 6.9:1. Wraps inside the pill on narrow cards, never cut.
- * Medium weight (owner, 2026-12-17): bold, it shouted over the product's name.
+ * Small and regular (owner, 2026-12-28; medium since 2026-12-17): the name and price come first.
  */
 export const cardOfferLine =
-  "mt-1.5 mb-0 flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2.5 py-1 text-caption leading-[1.3] font-medium text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
+  "mt-1.5 mb-0 flex w-fit max-w-full items-start gap-[0.35em] rounded-full bg-copper px-2 py-[0.1875rem] text-micro leading-[1.3] font-normal text-white [&>svg]:mt-[0.18em] [&>svg]:size-[0.9em] [&>svg]:shrink-0";
 
-/** "Only 3 left" (UAE-G103): the offer tag's shape, in the copper of urgency, never a timer. */
-export const cardFewLeft =
-  "m-0 max-w-full text-caption [&>span]:inline-block [&>span]:rounded-full [&>span]:bg-[#fffdf8] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:text-copper [&>span]:ring-1 [&>span]:ring-copper/40 max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em]";
+/** The same offer as plain copper words (the card designs page). */
+export const cardOfferPlain =
+  "mt-0.5 mb-0 flex max-w-full items-start gap-1 text-micro text-copper [&>svg]:mt-[0.25em] [&>svg]:size-[0.95em] [&>svg]:shrink-0";
 
 /**
  * The words under a card's photo: scent, name, price, then what a card may add (its bottles, an
@@ -204,7 +206,7 @@ export const cardFewLeft =
  * shopper's text size. An addition that wraps makes its own card taller, as before.
  */
 export const cardText =
-  "min-h-[calc(var(--scent-line,1.125rem)+var(--name-lines,2)*var(--name-line)+0.5rem+1.125rem+var(--rating-row,0px)+var(--sizes-row,0px)+var(--offer-row,0px)+var(--note-row,0px))] [--name-line:calc(var(--text-body-sm)*1.35)] max-[767px]:[--name-line:calc(var(--text-body)*1.35)] has-[[data-card-rating]]:[--rating-row:1.5rem] max-[767px]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] [@media(hover:none)]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] has-[[data-card-offer-line]]:[--offer-row:1.85rem] has-[[data-card-note]]:[--note-row:1.25rem]";
+  "min-h-[calc(var(--scent-line,1.125rem)+var(--name-lines,2)*var(--name-line)+0.5rem+1.125rem+var(--rating-row,0px)+var(--sizes-row,0px)+var(--offer-row,0px)+var(--note-row,0px))] [--name-line:calc(var(--text-body-sm)*1.35)] max-[767px]:[--name-line:calc(var(--text-body)*1.35)] has-[[data-card-rating]]:[--rating-row:1.5rem] max-[767px]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] [@media(hover:none)]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] has-[[data-card-offer-line]]:[--offer-row:1.65rem] has-[[data-card-note]]:[--note-row:1.25rem]";
 
 /** Where no card of the group names a scent: a rail of gift sets, the chat, the gift chooser. */
 export const cardTextNoScent = `${cardText} [--scent-line:0px]`;

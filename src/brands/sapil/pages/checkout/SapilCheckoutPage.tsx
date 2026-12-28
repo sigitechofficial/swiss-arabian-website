@@ -537,7 +537,7 @@ export function SapilCheckoutPage() {
         ) : null}
         <div className="min-w-0 max-900:order-3">
           <GooglePlacesProvider>
-            <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} className="flex flex-col gap-[20px]">
+            <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} onBlur={f.onFieldLeft} className="flex flex-col gap-[20px]">
               <MissThisRow products={f.missThis} canAdd={f.canAddToOrder} onAdd={(product) => f.addFromCheckout(product)} />
               {f.missThisSections.map((section) => (
                 <MissThisRow

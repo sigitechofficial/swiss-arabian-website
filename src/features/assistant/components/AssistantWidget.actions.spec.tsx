@@ -189,13 +189,13 @@ describe("assistant actions", () => {
     expect(document.querySelector("[data-assistant-bag-next]")).toBeNull();
   });
 
-  it('a card says "Only N left" from the count of the shop (UAE-G103)', async () => {
+  it('a card never says "Only N left": only the product page does (owner, 2026-12-28)', async () => {
     const send = vi.fn().mockResolvedValue(reply({ text: "Try this.", cards: [{ ...card, fewLeft: 2 }] }));
     const { user } = setup({ send });
     await openChat(user);
     await type(user, "oil");
     await screen.findByText("Oud Malaki");
-    expect(screen.getByText("Only 2 left")).toBeInTheDocument();
+    expect(screen.queryByText("Only 2 left")).toBeNull();
   });
 
   it("a card has its own Add button and shows how much is off", async () => {
