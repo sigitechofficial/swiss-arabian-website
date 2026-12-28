@@ -16,6 +16,26 @@
         ],
         "type": "object"
       },
+      "AccountDeletionStoreCreditSeenDto": {
+        "properties": {
+          "balance": {
+            "description": "Decimal string.",
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "marketCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketCode",
+          "currencyCode",
+          "balance"
+        ],
+        "type": "object"
+      },
       "AckJourneyEventsDto": {
         "properties": {},
         "type": "object"
@@ -1194,6 +1214,13 @@
               true
             ],
             "type": "boolean"
+          },
+          "storeCreditSeen": {
+            "description": "The `storeCredit` of the check the shopper was shown. When there is more by now, nothing is deleted: 409 ACCOUNT_DELETION_CREDIT_CHANGED, and the page shows it and asks once more.",
+            "items": {
+              "$ref": "#/components/schemas/AccountDeletionStoreCreditSeenDto"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -3510,9 +3537,18 @@
           },
           "currencyCode": {
             "type": "string"
+          },
+          "marketCode": {
+            "type": "string"
+          },
+          "marketName": {
+            "description": "The market the credit can be spent in.",
+            "type": "string"
           }
         },
         "required": [
+          "marketCode",
+          "marketName",
           "balance",
           "currencyCode"
         ],
@@ -26078,7 +26114,7 @@
         ]
       },
       "post": {
-        "description": "The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.",
+        "description": "The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Store credit ends with the account; 409 ACCOUNT_DELETION_CREDIT_CHANGED when there is more than `storeCreditSeen`. Audited as the customer's own action.",
         "operationId": "StorefrontCustomerAccountController_deleteMyAccount",
         "parameters": [],
         "requestBody": {

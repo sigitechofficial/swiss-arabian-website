@@ -771,6 +771,8 @@
   "account.deleteWhatSaved": "تُحذف عناوينك وبطاقاتك المحفوظة.",
   "account.deleteWhatPoints": "لن يعود بإمكانك استخدام نقاط المكافآت.",
   "account.deleteStoreCredit": "لا يزال لديك {amount} من رصيد المتجر. ستفقده عند حذف حسابك.",
+  "account.deleteStoreCreditIn": "لا يزال لديك {amount} من رصيد المتجر في {market}. ستفقده عند حذف حسابك.",
+  "account.deleteCreditChanged": "تغيّر رصيد المتجر الخاص بك. يُرجى مراجعة المبلغ والتأكيد مرة أخرى.",
   "account.deleteWhatEmails": "يتوقف إرسال عروضنا إليك عبر البريد الإلكتروني والرسائل النصية.",
   "account.deleteWhatSignOut": "يتم تسجيل خروجك من جميع الأجهزة.",
   "account.deleteWhatOrders": "نحتفظ بطلباتك السابقة دون اسمك، لأغراض سجلاتنا الضريبية.",

@@ -3708,6 +3708,8 @@
   "cart.page.checkoutShort": "Paiement",
   "account.verifyPhoneNamed": "Vérifier {name}",
   "account.deleteStoreCredit": "Il vous reste {amount} d’avoir en boutique. Vous le perdez si vous supprimez votre compte.",
+  "account.deleteStoreCreditIn": "Il vous reste {amount} d’avoir en boutique pour {market}. Vous le perdez si vous supprimez votre compte.",
+  "account.deleteCreditChanged": "Votre avoir en boutique a changé. Vérifiez le montant et confirmez à nouveau.",
   "landing.reviews.previous": "Avis précédent",
   "landing.reviews.next": "Avis suivant",
   "landing.plans.previous": "Formule précédente",

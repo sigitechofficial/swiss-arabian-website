@@ -147,18 +147,31 @@ export type AccountDeletionBlockerKind =
 export type AccountDeletionCheck = {
   canDelete: boolean;
   blockers: Array<{ kind: AccountDeletionBlockerKind | string; count: number }>;
-  /** Store credit the shopper would lose, one per currency; absent on an older server. */
-  storeCredit?: Array<{ balance: string; currencyCode: string }>;
+  /** Store credit the shopper would lose, one per market; absent on an older server. */
+  storeCredit?: AccountDeletionCredit[];
 };
+
+/** The market is absent on an older server. */
+export type AccountDeletionCredit = { balance: string; currencyCode: string; marketCode?: string; marketName?: string };
 
 /** Whether the signed-in shopper can delete their account now, and what is still open if not. */
 export async function getAccountDeletionCheck(): Promise<AccountDeletionCheck> {
   return apiGet<AccountDeletionCheck>(`${BASE}/account-deletion`);
 }
 
-/** Delete the signed-in shopper's account (irreversible; 409 ACCOUNT_DELETION_BLOCKED while anything is open). */
-export async function deleteMyAccount(): Promise<{ deleted: true; anonymizedAt: string }> {
-  return apiPost<{ deleted: true; anonymizedAt: string }>(`${BASE}/account-deletion`, { confirm: true });
+/**
+ * Delete the signed-in shopper's account (irreversible; 409 ACCOUNT_DELETION_BLOCKED while anything is open, 409
+ * ACCOUNT_DELETION_CREDIT_CHANGED when there is more store credit than they were shown).
+ */
+export async function deleteMyAccount(shown: AccountDeletionCredit[]): Promise<{ deleted: true; anonymizedAt: string }> {
+  // An older server names no market and knows no such field: it is told nothing.
+  const storeCreditSeen = shown.every((credit) => credit.marketCode)
+    ? shown.map(({ marketCode, currencyCode, balance }) => ({ marketCode, currencyCode, balance }))
+    : undefined;
+  return apiPost<{ deleted: true; anonymizedAt: string }>(`${BASE}/account-deletion`, {
+    confirm: true,
+    ...(storeCreditSeen ? { storeCreditSeen } : {}),
+  });
 }
 
 export async function cancelStockAlert(id: string): Promise<{ cancelled: boolean }> {

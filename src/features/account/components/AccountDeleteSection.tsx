@@ -9,6 +9,7 @@ import { performLogout } from "@/features/auth/lib/performLogout";
 import { formatMoney } from "@/lib/format/money";
 import { ApiClientError } from "@/lib/api/apiError";
 import { useApiMutation, useApiQuery } from "@/lib/api/queryHooks";
+import { useMarketNameByCode } from "@/features/markets/hooks/useMarketNameByCode";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -67,7 +68,8 @@ const dangerOutline =
  * A separate danger area; the window first checks what is still open (an order on its way, a
  * return, a subscription...) and lists it with where to finish it. When nothing is, it says
  * plainly what deleting does, asks for a typed word in the shopper's language, then deletes,
- * signs out and goes home. The server refuses again if something opened meanwhile.
+ * signs out and goes home. The server refuses again if something opened meanwhile, or if there is
+ * more store credit than was shown: then the new amount is shown and the word is asked for once more.
  */
 export function AccountDeleteSection() {
   const t = useShopCopy();
@@ -91,20 +93,33 @@ export function AccountDeleteSection() {
   );
 }
 
+/** The word is typed below, so on a phone the notice above it can be out of sight. */
+function bringIntoView(element: HTMLElement | null) {
+  element?.scrollIntoView?.({ block: "nearest" });
+}
+
 function AccountDeleteDialog({ onClose }: { onClose: () => void }) {
   const t = useShopCopy();
   const router = useLocaleRouter();
   const queryClient = useQueryClient();
+  const marketName = useMarketNameByCode();
   const fieldId = useId();
-  const [typed, setTyped] = useState("");
+  // The word is typed for the store credit shown above it: another amount asks for it again.
+  const [entry, setEntry] = useState({ text: "", credit: "" });
+  const [firstCredit, setFirstCredit] = useState<string>();
   const check = useApiQuery(customerAccountKeys.deletionCheck(), getAccountDeletionCheck, {
     staleTime: 0,
     gcTime: 0,
   });
+  const shown = check.data?.storeCredit ?? [];
+  const credit = JSON.stringify(shown);
+  if (check.data && firstCredit === undefined) setFirstCredit(credit);
+  const creditChanged = firstCredit !== undefined && Boolean(check.data) && credit !== firstCredit;
+  const typed = entry.credit === credit ? entry.text : "";
   const word = t("account.deleteWord");
   const matches = typed.trim().toLocaleUpperCase() === word.trim().toLocaleUpperCase();
 
-  const remove = useApiMutation(() => deleteMyAccount(), {
+  const remove = useApiMutation(() => deleteMyAccount(shown), {
     onSuccess: async () => {
       await performLogout();
       queryClient.clear();
@@ -115,6 +130,13 @@ function AccountDeleteDialog({ onClose }: { onClose: () => void }) {
       if (error instanceof ApiClientError && error.code === "ACCOUNT_DELETION_BLOCKED") {
         // Something opened meanwhile (a new order): show what, from a fresh check.
         void check.refetch();
+        return;
+      }
+      if (error instanceof ApiClientError && error.code === "ACCOUNT_DELETION_CREDIT_CHANGED") {
+        void check.refetch().then((fresh) => {
+          // Changed and back again: nothing new to show, so say that it did not work.
+          if (fresh.isError || JSON.stringify(fresh.data?.storeCredit ?? []) === credit) toast(t("account.deleteFailed"), "error");
+        });
         return;
       }
       toast(t("account.deleteFailed"), "error");
@@ -200,13 +222,23 @@ function AccountDeleteDialog({ onClose }: { onClose: () => void }) {
       ) : ready ? (
         <>
           {/* Money the shopper still has: said on its own, before the list (never found out later). */}
-          {(state?.storeCredit ?? []).map((credit) => (
+          {creditChanged ? (
+            <p ref={bringIntoView} role="alert" dir="auto" className="m-0 mb-3 text-body-sm font-semibold">
+              {t("account.deleteCreditChanged")}
+            </p>
+          ) : null}
+          {shown.map((credit) => (
             <p
-              key={credit.currencyCode}
+              key={`${credit.marketCode}|${credit.currencyCode}`}
               dir="auto"
               className="m-0 mb-3 rounded-md border border-red-600/25 bg-red-50 px-3 py-2.5 text-body-sm font-semibold text-red-700"
             >
-              {t("account.deleteStoreCredit", { amount: formatMoney(Number(credit.balance), credit.currencyCode) })}
+              {credit.marketName
+                ? t("account.deleteStoreCreditIn", {
+                    amount: formatMoney(Number(credit.balance), credit.currencyCode),
+                    market: marketName(credit.marketCode, credit.marketName),
+                  })
+                : t("account.deleteStoreCredit", { amount: formatMoney(Number(credit.balance), credit.currencyCode) })}
             </p>
           ))}
           <ul className="m-0 flex list-disc flex-col gap-1.5 ps-5 text-body-sm">
@@ -222,7 +254,7 @@ function AccountDeleteDialog({ onClose }: { onClose: () => void }) {
           <input
             id={fieldId}
             value={typed}
-            onChange={(event) => setTyped(event.target.value)}
+            onChange={(event) => setEntry({ text: event.target.value, credit })}
             autoComplete="off"
             autoCapitalize="characters"
             spellCheck={false}
