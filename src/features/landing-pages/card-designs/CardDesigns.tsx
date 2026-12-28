@@ -12,7 +12,7 @@ import { buyBoxNoteChips, noteNames } from "@/features/catalog/utils/pdpMetafiel
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { roundMoney } from "@/lib/format/money";
-import { type CardExtras, LabelCard, NotesCard, OpeningCard, PhotoCard, PlateCard, PyramidCard, QuietCard, RisingBottleCard, RowCard, SideSizesCard, WideCard } from "./cards";
+import { CalmCard, type CardExtras, LabelCard, NotesCard, OpeningCard, PhotoCard, PlateCard, PyramidCard, QuietCard, RisingBottleCard, RowCard, SideSizesCard, WideCard } from "./cards";
 
 /** A perfume for everyone, one for men, one for women, and a fourth; the rest only stand in for a missing one. */
 const WANTED = ["shaghaf-oud-azraq", "edge-for-men", "areej-al-sheila", "bergamot-and-cedarwood", "shaghaf-oud-edp-75ml", "vanilla-01"];
@@ -98,6 +98,12 @@ const DESIGNS: Design[] = [
     name: "12. Opening card (new)",
     about: "Calm at first. On hover the bottle moves up and the notes, sizes and quantity open under it, covering nothing.",
     Card: OpeningCard,
+  },
+  {
+    id: "13",
+    name: "13. Calm card (new)",
+    about: "Only the bottle, its type, who it is for, the size, the name and the price. No badges, stars, notes or offers. The small + adds it: always there on a phone, on hover on a laptop.",
+    Card: CalmCard,
   },
 ];
 

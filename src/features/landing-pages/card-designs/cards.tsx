@@ -231,12 +231,22 @@ function Stars({ product, className = "absolute inset-s-2.5 bottom-2 max-[767px]
 }
 
 /** "EDP · Unisex": the type and who it is for. The size has its own place (the size row). */
-function Facts({ product, className = "" }: CardProps & { className?: string }) {
+function Facts({ product, className = "", withSize = false }: CardProps & { className?: string; withSize?: boolean }) {
   const t = useShopCopy();
   const type = product.formatLabel?.match(/^\s*(EDP|EDT|EDC|CPO|EXTRAIT)\b/i)?.[1]?.toUpperCase();
   const who = { MEN: t("subs.audience.men"), WOMEN: t("subs.audience.women"), UNISEX: "Unisex" };
-  const words = [type, product.targetGender ? who[product.targetGender] : null].filter(Boolean);
-  return <p className={`m-0 text-caption text-[var(--ink-2)] ${className}`}>{words.length ? <bdi>{words.join(" · ")}</bdi> : null}</p>;
+  const words = [type, product.targetGender ? who[product.targetGender] : null, withSize ? onlySize(product) : null].filter(Boolean);
+  return (
+    <p className={`m-0 text-caption text-[var(--ink-2)] ${className}`}>
+      {/* Each word on its own, so an Arabic word does not split "100ML" beside it. */}
+      {words.map((word, i) => (
+        <span key={word}>
+          {i ? " · " : null}
+          <bdi>{word}</bdi>
+        </span>
+      ))}
+    </p>
+  );
 }
 
 /** "Honey · Cinnamon · Leather": one note from each part of the scent. */
@@ -1224,6 +1234,45 @@ export function OpeningCard({ product }: CardProps) {
       </ProductLink>
       <PriceLine product={shown} className="mt-1" />
       <OfferLine product={shown} />
+    </li>
+  );
+}
+
+/**
+ * 13. Without noise (owner, 2026-12-28, after Ajmal's phone card): one panel with the bottle, its type,
+ * who it is for and its size, the name and the price. No badges, stars, notes, offer or size buttons;
+ * those are on the product page. The + is always there on touch screens, on hover with a mouse.
+ */
+export function CalmCard({ product }: CardProps) {
+  const t = useShopCopy();
+  const inBag = Boolean(useBag(product).line);
+  const soldOut = waits(product);
+  return (
+    <li className={`${card} ${tile} row-span-4 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-5 text-center max-[767px]:mb-3 max-[767px]:pb-4`}>
+      <div className="relative mb-2 aspect-square w-full min-[768px]:max-h-[max(12rem,calc(100svh-24rem))]">
+        <ProductLink product={product} className="block size-full p-3 max-[767px]:p-2">
+          <Photo product={product} className={`${photo} ${zoom} ${soldOut ? "opacity-60" : ""}`} />
+        </ProductLink>
+        <div className="absolute inset-e-1.5 top-1.5 z-[5] max-[767px]:inset-e-0.5 max-[767px]:top-0.5 [&_button]:border-0! [&_button]:bg-transparent! [&_button]:text-[var(--ink-2)]! [&_button]:shadow-none! [&_button:hover]:text-copper! [&_button[aria-pressed=true]]:text-copper!">
+          <WishlistHeartButton productId={product.id} productName={product.title} />
+        </div>
+        <div
+          className={`absolute inset-e-2.5 bottom-0 z-[5] transition-opacity duration-300 motion-reduce:transition-none max-[767px]:inset-e-1.5 [&>div>button]:border! [&>div>button]:border-solid! [&>div>button]:border-[var(--line)]! [&>div>button]:bg-white! [&>div>button]:text-copper! [&>div>button:hover]:bg-copper! [&>div>button:hover]:text-white! ${inBag ? "" : "[@media(hover:hover)]:min-[768px]:opacity-0 group-hover:opacity-100 focus-within:opacity-100"}`}
+        >
+          <PlusOrCount product={product} />
+        </div>
+      </div>
+      <Facts product={product} withSize className="px-2" />
+      <ProductLink product={product} className="mt-1.5 px-3 max-[767px]:px-2">
+        <p className={`${name} font-medium`}>{titleWords(product.title)}</p>
+      </ProductLink>
+      <div className="mt-1.5 px-2">
+        {soldOut ? (
+          <p className="m-0 text-label text-[var(--ink-2)] capitalize max-[767px]:text-caption">{t("cart.unavailable.OUT_OF_STOCK")}</p>
+        ) : (
+          <PriceLine product={product} className="justify-center font-normal! [&_*]:font-normal!" />
+        )}
+      </div>
     </li>
   );
 }
