@@ -1254,7 +1254,7 @@ export function CalmCard({ product }: CardProps) {
   return (
     <li className={`${card} ${tile} row-span-6 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-6 text-center max-[767px]:mb-3 max-[767px]:pb-5`}>
       <div className="relative mb-3 aspect-[8/7] w-full max-[767px]:aspect-square min-[768px]:max-h-[max(11rem,calc(100svh-26.5rem))]">
-        <ProductLink product={product} className="block size-full px-3 pt-10 max-[767px]:px-2 max-[767px]:pt-8">
+        <ProductLink product={product} className="block size-full px-3 pt-6 pb-4 max-[767px]:px-2 max-[767px]:pt-6 max-[767px]:pb-2">
           <Photo product={product} className={`${photo} ${zoom} ${soldOut ? "opacity-60" : ""}`} />
         </ProductLink>
         <div className="absolute inset-e-1.5 top-1.5 z-[5] max-[767px]:inset-e-0.5 max-[767px]:top-0.5 [&_button]:border-0! [&_button]:bg-transparent! [&_button]:text-[var(--ink-2)]! [&_button]:shadow-none! [&_button:hover]:text-copper! [&_button[aria-pressed=true]]:text-copper!">
