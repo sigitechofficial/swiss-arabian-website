@@ -90,6 +90,10 @@ const nextConfig = (phase: string): NextConfig => ({
   // needed for self-hosted/Docker builds, so skip it on Vercel — Vercel
   // already produces its own optimized deployment output.
   output: process.env.VERCEL ? undefined : "standalone",
+  // The subscription page prototypes are read from disk, so the server image must hold them.
+  outputFileTracingIncludes: {
+    "/api/subscription-designs/*": ["./prototypes/subscriptions/*.html"],
+  },
   // Every replica of a brand's website shares one server cache (pages, data,
   // optimized images) and one record of revalidated tags (cache-handler.cjs;
   // deployment plan W1). No per-replica memory cache in front of it.

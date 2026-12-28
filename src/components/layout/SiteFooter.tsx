@@ -5,6 +5,7 @@ import { NewsletterResult } from "@/features/newsletter/components/NewsletterRes
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { CookieSettingsLink } from "@/components/layout/CookieSettingsLink";
 import { CardDesignsLink } from "@/features/landing-pages/card-designs/CardDesignsLink";
+import { SubscriptionDesignsLink } from "@/features/landing-pages/subscription-designs/SubscriptionDesignsLink";
 import { FooterSection } from "@/components/layout/FooterSection";
 import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -282,6 +283,7 @@ export function SiteFooter() {
             })}
             <CookieSettingsLink className="ms-2 before:me-2 before:content-['·'] before:no-underline before:inline-block" />
             <CardDesignsLink className="ms-2 before:me-2 before:content-['·'] before:no-underline before:inline-block" />
+            <SubscriptionDesignsLink className="ms-2 before:me-2 before:content-['·'] before:no-underline before:inline-block" />
           </p>
           {/* What this market's checkout accepts, from its own payment setup (owner, 2026-12-17: the
               same five showed in every country). Nothing known: no row. */}
