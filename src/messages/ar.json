@@ -1237,6 +1237,7 @@
   "returnEstimate.waived": "معفاة",
   "returnEstimate.freeGift": "قيمة الهدية المجانية المحتفَظ بها",
   "returnEstimate.offerAdjustment": "عرض لم يعد مستحقًا",
+  "returnEstimate.giftCredit": "قيمة الهدية المُعادة",
   "returnEstimate.offerCredit": "مبلغ العرض المُعاد",
   "returnEstimate.deliveryCharge": "لم يعد التوصيل مجانيًا",
   "returnEstimate.deliveryCredit": "رسوم التوصيل المُعادة",

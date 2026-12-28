@@ -1110,6 +1110,7 @@
   "returnEstimate.waived": "Offerts",
   "returnEstimate.freeGift": "Cadeau offert conservé",
   "returnEstimate.offerAdjustment": "Offre qui n’est plus obtenue",
+  "returnEstimate.giftCredit": "Montant du cadeau restitué",
   "returnEstimate.offerCredit": "Montant de l’offre restitué",
   "returnEstimate.deliveryCharge": "Livraison qui n’est plus gratuite",
   "returnEstimate.deliveryCredit": "Frais de livraison restitués",
