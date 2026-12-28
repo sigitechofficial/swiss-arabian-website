@@ -1659,6 +1659,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/checkout/{checkoutSessionId}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep a guest's email and phone before the order is placed
+         * @description Sent when the shopper leaves the field, only when the session says keepsContact. Only for a guest, only while there is no order, only where the market keeps it. It changes nothing else of the checkout: the order takes the contact sent with the address.
+         */
+        post: operations["StorefrontCheckoutController_saveContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/checkout/{checkoutSessionId}/delivery-method": {
         parameters: {
             query?: never;
@@ -6795,6 +6815,18 @@ export interface components {
             /** @description Email or phone number for the account */
             identifier: string;
             newPassword: string;
+        };
+        SaveCheckoutContactDto: {
+            /** @description The country of the delivery address: a national number is read in it. */
+            countryCode?: string;
+            /** @description Left out: stays as it is. Null or empty: taken out again. An incomplete email changes nothing. */
+            email?: string | null;
+            /** @description As typed. Left out: stays as it is. Null or empty: taken out again. A number that is not valid changes nothing. */
+            phone?: string | null;
+        };
+        SaveCheckoutContactResponseDto: {
+            /** @description False when nothing was written. */
+            saved: boolean;
         };
         SelectCartGiftDto: {
             /**
@@ -13229,6 +13261,8 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13411,6 +13445,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CardFormEventResponseDto"];
+                };
+            };
+        };
+    };
+    StorefrontCheckoutController_saveContact: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCheckoutContactDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveCheckoutContactResponseDto"];
                 };
             };
         };
@@ -13669,6 +13747,8 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13894,6 +13974,8 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13955,6 +14037,8 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {

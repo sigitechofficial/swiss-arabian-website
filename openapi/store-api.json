@@ -2918,6 +2918,37 @@
         ],
         "type": "object"
       },
+      "SaveCheckoutContactDto": {
+        "properties": {
+          "countryCode": {
+            "description": "The country of the delivery address: a national number is read in it.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Left out: stays as it is. Null or empty: taken out again. An incomplete email changes nothing.",
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "description": "As typed. Left out: stays as it is. Null or empty: taken out again. A number that is not valid changes nothing.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SaveCheckoutContactResponseDto": {
+        "properties": {
+          "saved": {
+            "description": "False when nothing was written.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "type": "object"
+      },
       "SelectCartGiftDto": {
         "properties": {
           "promotionCode": {
@@ -22687,6 +22718,10 @@
                       ],
                       "type": "object"
                     },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -23338,6 +23373,162 @@
           }
         ],
         "summary": "Report a card form failure, automatic retry or recovery",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      }
+    },
+    "/storefront/checkout/{checkoutSessionId}/contact": {
+      "post": {
+        "description": "Sent when the shopper leaves the field, only when the session says keepsContact. Only for a guest, only while there is no order, only where the market keeps it. It changes nothing else of the checkout: the order takes the contact sent with the address.",
+        "operationId": "StorefrontCheckoutController_saveContact",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCheckoutContactDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveCheckoutContactResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Keep a guest's email and phone before the order is placed",
         "tags": [
           "Storefront — Checkout"
         ]
@@ -24257,6 +24448,10 @@
                       ],
                       "type": "object"
                     },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -25061,6 +25256,10 @@
                       ],
                       "type": "object"
                     },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -25278,6 +25477,10 @@
                         "products"
                       ],
                       "type": "object"
+                    },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
                     },
                     "staffPurchase": {
                       "allOf": [
