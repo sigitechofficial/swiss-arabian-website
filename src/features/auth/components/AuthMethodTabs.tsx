@@ -30,12 +30,15 @@ const SWISS_ARABIAN_LOOK: AuthMethodTabsLook = {
 export function AuthMethodTabs({
   value,
   onChange,
+  methods = AUTH_METHODS,
   disabled,
   look = SWISS_ARABIAN_LOOK,
   labels,
 }: {
   value: AuthMethod;
   onChange: (method: AuthMethod) => void;
+  /** The contacts the store has on; with one of them there is nothing to choose and no switch. */
+  methods?: readonly AuthMethod[];
   disabled?: boolean;
   look?: AuthMethodTabsLook;
   /** The two options and the group's name, in the page's language. */
@@ -64,6 +67,7 @@ export function AuthMethodTabs({
     refs.current[next]?.focus();
   }
 
+  if (methods.length < 2) return null;
   return (
     <div role="radiogroup" aria-label={words.group} onKeyDown={onKeyDown} className={look.group}>
       {AUTH_METHODS.map((method) => {

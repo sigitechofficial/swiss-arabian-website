@@ -13,7 +13,7 @@ const cacheCalls: Array<{ keys: string[]; options: { tags: string[]; revalidate:
 
 import { POST } from "@/app/api/site-config/revalidate/route";
 import { loadSiteIntegrations, parseSiteIntegrations, SITE_INTEGRATIONS_REVALIDATE_SECONDS } from "./siteIntegrations";
-import { SITE_INTEGRATIONS_OFF, siteIntegrationsTag } from "./siteIntegrations.types";
+import { ALL_SIGN_IN_WAYS, SITE_INTEGRATIONS_OFF, siteIntegrationsTag } from "./siteIntegrations.types";
 import { checkSiteRefresh, siteRefreshSignature } from "./siteRefreshSignature";
 
 const full = {
@@ -32,6 +32,7 @@ const full = {
   googleMaps: { browserKey: "AIzaSyTestKeyForSpecs-123", mapId: null },
   signIn: { google: { clientId: "123-abc.apps.googleusercontent.com" }, apple: null },
   accountVerification: true,
+  signInWays: { emailPassword: true, emailCode: false, phonePassword: false, phoneCode: false },
   onsiteMessages: true,
   firstPartyTracking: false,
   consentRequired: false,
@@ -113,6 +114,12 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
     expect(parseSiteIntegrations({ ...full, accountVerification: "true" }).accountVerification).toBe(false);
     const { accountVerification: _v, ...older } = full;
     expect(parseSiteIntegrations(older).accountVerification).toBe(false);
+  });
+
+  it("sign-in ways follow the backend; missing or malformed shows every way, as before", () => {
+    expect(parseSiteIntegrations(full).signInWays).toEqual(full.signInWays);
+    expect(parseSiteIntegrations({ ...full, signInWays: undefined }).signInWays).toEqual(ALL_SIGN_IN_WAYS);
+    expect(parseSiteIntegrations({ ...full, signInWays: { emailPassword: false } }).signInWays).toEqual(ALL_SIGN_IN_WAYS);
   });
 
   it("is all off for nonsense", () => {

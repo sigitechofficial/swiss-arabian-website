@@ -55,6 +55,8 @@ export type SiteIntegrations = {
    * the code screen. The backend is the only source (no build setting).
    */
   accountVerification: boolean;
+  /** The ways customers sign in and sign up here (admin Settings → Customer accounts). The server enforces them. */
+  signInWays: SignInWays;
   /**
    * The website's own pop-ups and banners are on for this market (admin switchboard
    * "On-site messages"; was NEXT_PUBLIC_ONSITE_ENABLED). Shown only after marketing consent.
@@ -88,6 +90,11 @@ export type PaymentBadgeGroups = {
   cashOnDelivery: boolean;
 };
 
+export type SignInWays = { emailPassword: boolean; emailCode: boolean; phonePassword: boolean; phoneCode: boolean };
+
+/** Nothing said: every way is shown, and the server refuses the ones that are off. */
+export const ALL_SIGN_IN_WAYS: SignInWays = { emailPassword: true, emailCode: true, phonePassword: true, phoneCode: true };
+
 export const NO_PAYMENT_BADGE_GROUPS: PaymentBadgeGroups = {
   cards: [],
   wallets: [],
@@ -109,6 +116,7 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   googleMaps: null,
   signIn: { google: null, apple: null },
   accountVerification: false,
+  signInWays: ALL_SIGN_IN_WAYS,
   onsiteMessages: false,
   firstPartyTracking: false,
   consentRequired: true,

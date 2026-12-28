@@ -12,6 +12,7 @@ import {
   useAuthHref,
 } from "@/features/auth/hooks/useAuthForms";
 import { AuthMethodTabs, type AuthMethodTabsLook } from "@/features/auth/components/AuthMethodTabs";
+import { OtherContactLink } from "@/features/auth/components/OtherContactLink";
 import type { AuthMethod } from "@/features/auth/schemas/auth.schema";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { Button, Checkbox, Field } from "../../ui";
@@ -61,12 +62,13 @@ const METHOD_TABS_LOOK: AuthMethodTabsLook = {
   unselected: "font-[500] text-sapil-ink-2 hover:text-sapil-ink",
 };
 
-function MethodTabs({ value, onChange }: { value: AuthMethod; onChange: (method: AuthMethod) => void }) {
+function MethodTabs({ value, onChange, methods }: { value: AuthMethod; onChange: (method: AuthMethod) => void; methods: readonly AuthMethod[] }) {
   const t = useSapilCopy();
   return (
     <AuthMethodTabs
       value={value}
       onChange={onChange}
+      methods={methods}
       look={METHOD_TABS_LOOK}
       labels={{ email: t("account.authEmail"), phone: t("account.addressesPhone"), group: t("account.authEmailOrPhone") }}
     />
@@ -83,14 +85,40 @@ export function SapilLoginForm() {
   const { step } = flow;
   const pendingCoupon = usePendingCouponCode();
   const errors = flow.form.formState.errors;
+  const otherContact = (
+    <OtherContactLink
+      flow={flow}
+      className={linkButton}
+      words={{
+        only: { email: t("account.loginOnlyEmail"), phone: t("account.loginOnlyPhone") },
+        back: { email: t("account.loginWithEmail"), phone: t("account.loginWithPhone") },
+      }}
+    />
+  );
+
+  const createAccount = (
+    <>
+      {t("account.loginNew")}{" "}
+      <SapilLink href={registerHref} className={cx(buttonClass("link"), "!text-[14px]")}>
+        {t("account.loginCreate")}
+      </SapilLink>
+    </>
+  );
+  const couponWaiting =
+    pendingCoupon && !messages.message ? (
+      <FormMessage tone="ok">{t("account.promoWaitingForSignIn", { code: pendingCoupon })}</FormMessage>
+    ) : null;
+  /** Without passwords the code form is the page itself: it says what the password form says. */
+  const codeIsFirst = !flow.passwordSignInEnabled;
 
   if (step.kind === "code-request") {
     const codeErrors = flow.codeRequestForm.formState.errors;
     return (
-      <FormCard eyebrow={t("account.loginEyebrow")} title={t("account.loginCodeTitle")} accent={t("account.loginCodeAccent")} lede={t("account.loginCodeLede")}>
+      <FormCard eyebrow={t("account.loginEyebrow")} title={t("account.loginCodeTitle")} accent={t("account.loginCodeAccent")} lede={t(flow.method === "email" ? "account.loginCodeLede" : "account.loginCodeLedePhone")} footer={codeIsFirst ? createAccount : undefined}>
+        {codeIsFirst ? couponWaiting : null}
         {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
         <form onSubmit={flow.submitCodeRequest} noValidate className="flex flex-col gap-[14px]">
-          <MethodTabs value={flow.method} onChange={flow.setMethod} />
+          <MethodTabs value={flow.method} onChange={flow.setMethod} methods={flow.methods} />
           {flow.method === "email" ? (
             <Field
               key="code-email"
@@ -121,12 +149,16 @@ export function SapilLoginForm() {
             />
           )}
           <Button type="submit" className="w-full mt-[6px]" disabled={flow.codeRequestForm.formState.isSubmitting}>
-            {flow.codeRequestForm.formState.isSubmitting ? t("account.loginCodeSending") : t("account.loginCodeSend")}
+            {flow.codeRequestForm.formState.isSubmitting ? t("account.loginCodeSending") : t(flow.method === "email" ? "account.loginCodeSend" : "account.loginCodeSendPhone")}
           </Button>
-          <button type="button" className={linkButton} onClick={() => flow.switchToPassword()}>
-            {t("account.loginPasswordInstead")}
-          </button>
+          {flow.passwordSignInEnabled ? (
+            <button type="button" className={linkButton} onClick={() => flow.switchToPassword()}>
+              {t("account.loginPasswordInstead")}
+            </button>
+          ) : null}
+          {otherContact}
         </form>
+        {codeIsFirst ? <Terms /> : null}
       </FormCard>
     );
   }
@@ -173,7 +205,7 @@ export function SapilLoginForm() {
             className={linkButton}
             onClick={() => flow.switchToPassword({ method: step.method, identifier: step.identifier })}
           >
-            {t("account.loginBackToPassword")}
+            {flow.passwordSignInEnabled ? t("account.loginBackToPassword") : t("account.loginChangeContact")}
           </button>
         </form>
       </FormCard>
@@ -186,21 +218,12 @@ export function SapilLoginForm() {
       title={t("account.loginTitle")}
       accent={t("account.loginAccent")}
       lede={t("account.loginLede")}
-      footer={
-        <>
-          {t("account.loginNew")}{" "}
-          <SapilLink href={registerHref} className={cx(buttonClass("link"), "!text-[14px]")}>
-            {t("account.loginCreate")}
-          </SapilLink>
-        </>
-      }
+      footer={createAccount}
     >
-      {pendingCoupon && !messages.message ? (
-        <FormMessage tone="ok">{t("account.promoWaitingForSignIn", { code: pendingCoupon })}</FormMessage>
-      ) : null}
+      {couponWaiting}
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
       <form onSubmit={flow.submitPassword} noValidate className="flex flex-col gap-[14px]">
-        <MethodTabs value={flow.method} onChange={flow.setMethod} />
+        <MethodTabs value={flow.method} onChange={flow.setMethod} methods={flow.methods} />
         {flow.method === "email" ? (
           <Field
             key="identifier-email"
@@ -254,6 +277,7 @@ export function SapilLoginForm() {
             {t("account.loginCodeInstead")}
           </button>
         ) : null}
+        {otherContact}
       </form>
       <Terms />
     </FormCard>
@@ -401,7 +425,7 @@ export function SapilRegisterForm() {
           />
         </div>
         {/* The email OR the mobile: one code, to that one (D139). */}
-        <MethodTabs value={register.method} onChange={register.setMethod} />
+        <MethodTabs value={register.method} onChange={register.setMethod} methods={register.methods} />
         {register.method === "email" ? (
           <Field
             id="email"
@@ -429,14 +453,16 @@ export function SapilRegisterForm() {
             )}
           />
         )}
-        <PasswordField
-          id="password"
-          autoComplete="new-password"
-          label={t("account.authPassword")}
-          placeholder={t("account.authNewPasswordPlaceholder")}
-          {...form.register("password")}
-          error={errors.password ? t("account.authErrNewPassword") : undefined}
-        />
+        {register.passwordNeeded ? (
+          <PasswordField
+            id="password"
+            autoComplete="new-password"
+            label={t("account.authPassword")}
+            placeholder={t("account.authNewPasswordPlaceholder")}
+            {...form.register("password")}
+            error={errors.password ? t("account.authErrNewPassword") : undefined}
+          />
+        ) : null}
         {/* One box for offers by email and SMS: ticking it agrees to both channels (still stored
             and sent to Insider per channel, so either can be switched off later in the account). */}
         <Checkbox

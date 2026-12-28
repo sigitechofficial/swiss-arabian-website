@@ -59,7 +59,8 @@ export type RegisterPayload = {
   /** E.164. */
   phone?: string;
   phoneChannel?: PhoneCodeChannel;
-  password: string;
+  /** Left out where customers sign in with codes only. */
+  password?: string;
   firstName?: string;
   lastName?: string;
   salesChannelCode?: string;

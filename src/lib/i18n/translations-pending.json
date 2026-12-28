@@ -633,7 +633,14 @@
       "registerResendEmail",
       "registerResendWhatsApp",
       "registerStartOver",
-      "authErrEmailOrPhone"
+      "authErrEmailOrPhone",
+      "loginCodeLedePhone",
+      "loginCodeSendPhone",
+      "loginChangeContact",
+      "loginOnlyEmail",
+      "loginOnlyPhone",
+      "loginWithEmail",
+      "loginWithPhone"
     ],
     "sapil:bag": [
       "title",

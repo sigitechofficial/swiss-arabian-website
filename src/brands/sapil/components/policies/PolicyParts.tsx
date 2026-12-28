@@ -2,6 +2,7 @@ import { Fragment, type ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 import { SAPIL_PROSE } from "../content/prose";
+import type { PolicyCare } from "./policyCare";
 
 /**
  * The shared parts of Sapil's v2 policy pages (design "Sapil policy pages redesign", owner
@@ -129,7 +130,7 @@ export function PolicyQuestions({ id, title, items }: { id?: string; title: Reac
 }
 
 /** "Still not sure? Talk to us." above the footer (the design's shared help band). */
-export function PolicyHelpBand({ t }: { t: SapilTranslator }) {
+export function PolicyHelpBand({ t, care }: { t: SapilTranslator; care: PolicyCare }) {
   return (
     <div className="sp2-help-wrap">
       <section className="sp2-help" aria-labelledby="sp2-help-title">
@@ -137,13 +138,13 @@ export function PolicyHelpBand({ t }: { t: SapilTranslator }) {
           <h2 id="sp2-help-title" className="sp2-h2 sp2-h2--40">
             <TwoVoice title={t("policies.helpTitle")} accent={t("policies.helpAccent")} />
           </h2>
-          <p>{t("policies.helpHours")}</p>
+          <p>{care.hours}</p>
         </div>
         <div className="sp2-actions">
-          <a href="tel:+971545834326" className="sp2-btn sp2-btn--blue">
-            {t("policies.helpCall")}
+          <a href={care.phoneUrl} className="sp2-btn sp2-btn--blue">
+            {t("policies.helpCall", { phone: care.phone })}
           </a>
-          <a href="mailto:customerservice@sapguae.com" className="sp2-btn sp2-btn--white">
+          <a href={care.emailUrl} className="sp2-btn sp2-btn--white">
             {t("policies.helpEmail")}
           </a>
         </div>

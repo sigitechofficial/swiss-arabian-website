@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useForm, useWatch } from "react-hook-form";
@@ -31,13 +31,14 @@ import {
   toLoginIdentifier,
 } from "../api/auth.service";
 import { applyAuthResult } from "../lib/applyAuthSession";
+import { signInAccess } from "../lib/signInAccess";
 import {
   forgotPasswordSchema,
   codeRequestSchema,
   loginSchema,
   type AuthMethod,
   type CodeRequestFormValues,
-  registerSchema,
+  registerSchemaFor,
   resetPasswordSchema,
   type ForgotPasswordFormValues,
   type LoginFormValues,
@@ -157,29 +158,35 @@ export type LoginStep =
   | { kind: "code-request" }
   | { kind: "code-confirm"; method: AuthMethod; identifier: string };
 
+/** The ways to sign in that this website shows (admin Settings → Customer accounts). */
+function useSignInAccess() {
+  const { signInWays, accountVerification } = useSiteIntegrations();
+  return useMemo(() => signInAccess({ signInWays, accountVerification }), [signInWays, accountVerification]);
+}
+
 /**
- * Sign in: password, or a one-time code by email (request → enter code →
- * signed in) when verification is on. Unverified accounts go to /verify.
+ * Sign in: password, or a one-time code by email or mobile (request → enter code →
+ * signed in), whichever the store has on. Unverified accounts go to /verify.
  */
 export function useLoginFlow(feedback?: AuthFeedback) {
-  const site = useSiteIntegrations();
+  const access = useSignInAccess();
   const router = useLocaleRouter();
   const say = useFeedback(feedback);
   const copy = useShopCopy();
   const searchParams = useSearchParams();
   const returnTo = safeReturnPath(searchParams.get("returnTo"));
-  const [step, setStep] = useState<LoginStep>({ kind: "password" });
+  const [step, setStep] = useState<LoginStep>(() => firstStep(access.methods[0]));
   const [resendSeconds, setResendSeconds] = useState(0);
 
   // Email / Phone tabs: one choice for the password form and the one-time code form.
-  const [method, setMethodState] = useState<AuthMethod>("email");
+  const [method, setMethodState] = useState<AuthMethod>(access.methods[0]);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { method: "email", identifier: "", password: "", remember: false },
+    defaultValues: { method: access.methods[0], identifier: "", password: "", remember: false },
   });
   const codeRequestForm = useForm<CodeRequestFormValues>({
     resolver: zodResolver(codeRequestSchema),
-    defaultValues: { method: "email", identifier: "" },
+    defaultValues: { method: access.methods[0], identifier: "" },
   });
   const codeForm = useForm<CodeValues>({
     resolver: zodResolver(codeSchema),
@@ -192,6 +199,11 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     const id = window.setTimeout(() => setResendSeconds((seconds) => seconds - 1), 1000);
     return () => window.clearTimeout(id);
   }, [resendSeconds]);
+
+  /** The password form, or the code form where this contact has no password. */
+  function firstStep(next: AuthMethod): LoginStep {
+    return access.password(next) ? { kind: "password" } : { kind: "code-request" };
+  }
 
   function finishLogin() {
     router.push(returnTo);
@@ -206,6 +218,9 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     setMethodState(next);
     form.reset({ ...form.getValues(), method: next, identifier: "" });
     codeRequestForm.reset({ method: next, identifier: "" });
+    // The code form stays only when the shopper chose it, and only where there are codes.
+    const choseCode = step.kind === "code-request" && access.password(method);
+    if (!choseCode || !access.code(next)) setStep(firstStep(next));
   }
 
   async function onSubmit(values: LoginFormValues) {
@@ -247,14 +262,17 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     setStep({ kind: "code-request" });
   }
 
-  /** Back to the password form, on the tab the code was for, with that email or mobile. */
+  /**
+   * Back to the password form, on the tab the code was for, with that email or mobile. Where there
+   * is no password: back to the code form, to use another one.
+   */
   function switchToPassword(target?: { method: AuthMethod; identifier: string }) {
     if (target) {
       setMethodState(target.method);
       form.reset({ ...form.getValues(), method: target.method, identifier: target.identifier });
     }
     codeForm.reset({ code: "" });
-    setStep({ kind: "password" });
+    setStep(firstStep(target?.method ?? method));
   }
 
   async function onRequestCode(values: CodeRequestFormValues) {
@@ -305,8 +323,14 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     /** The selected Email / Phone tab. */
     method,
     setMethod,
-    // The backend's setting (site integrations), not a build flag.
-    codeSignInEnabled: site.accountVerification,
+    /** The Email / Phone tabs to show; with one contact there is nothing to choose. */
+    methods: access.methods,
+    /** With one contact: the other one, for customers who signed up with only that, and back again. */
+    otherMethod: access.closedMethod && (method === access.closedMethod ? access.methods[0] : access.closedMethod),
+    isClosedMethod: method === access.closedMethod,
+    // The backend's settings (site integrations), not build flags.
+    codeSignInEnabled: access.code(method),
+    passwordSignInEnabled: access.password(method),
     form,
     codeRequestForm,
     codeForm,
@@ -339,12 +363,13 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
   const router = useLocaleRouter();
   const say = useFeedback(feedback);
   const returnTo = useReturnTo();
+  const access = useSignInAccess();
   const [step, setStep] = useState<SignupStep>({ kind: "details" });
   const [resendSeconds, setResendSeconds] = useState(0);
   const form = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(registerSchemaFor(access.passwordAtSignUp)),
     defaultValues: {
-      method: "email",
+      method: access.methods[0],
       firstName: "",
       lastName: "",
       email: "",
@@ -386,7 +411,7 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
         ...(values.method === "email"
           ? { email: values.email.trim() }
           : { phone: values.phone, phoneChannel: "WHATSAPP" as const }),
-        password: values.password,
+        ...(access.passwordAtSignUp(values.method) ? { password: values.password } : {}),
         firstName,
         lastName,
         marketingConsent: values.marketingConsent,
@@ -457,6 +482,8 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
   return {
     form,
     submit: form.handleSubmit(onSubmit),
+    methods: access.methods,
+    passwordNeeded: access.passwordAtSignUp(method),
     /** Sign up with the email or the mobile (the Email / Phone tabs): one code, to that one (D139). */
     method,
     setMethod: (next: "email" | "phone") => {

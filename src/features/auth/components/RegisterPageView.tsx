@@ -122,7 +122,7 @@ export function RegisterPageView() {
         <div className="flex w-full flex-col gap-4">
           {/* Sign up with the email OR the mobile: one code, to that one (D139). The other can be
               added and verified later from the account. */}
-          <AuthMethodTabs value={register.method} onChange={register.setMethod} />
+          <AuthMethodTabs value={register.method} onChange={register.setMethod} methods={register.methods} />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AuthField
               id="firstName"
@@ -167,14 +167,16 @@ export function RegisterPageView() {
               )}
             />
           )}
-          <AuthPasswordField
-            id="password"
-            label={t("account.password")}
-            autoComplete="new-password"
-            placeholder={t("auth.passwordPlaceholder")}
-            {...form.register("password")}
-            error={formErrorText(t, form.formState.errors.password?.message)}
-          />
+          {register.passwordNeeded ? (
+            <AuthPasswordField
+              id="password"
+              label={t("account.password")}
+              autoComplete="new-password"
+              placeholder={t("auth.passwordPlaceholder")}
+              {...form.register("password")}
+              error={formErrorText(t, form.formState.errors.password?.message)}
+            />
+          ) : null}
           {/* One box for offers by email and SMS: ticking it agrees to both channels. They are
               still stored (and sent to Insider) per channel, so the shopper can switch either off
               later in their account's communication preferences. */}
