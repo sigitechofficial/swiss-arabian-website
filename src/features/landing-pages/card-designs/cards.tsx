@@ -560,7 +560,7 @@ export function RisingBottleCard({ product }: CardProps) {
 
 /** The name and the price look as on the site's own card (owner, 2026-12-28). */
 const risingName = `${cardName} my-0!`;
-const risingPrice = "justify-center text-caption! text-[var(--copper,#8c4435)]!";
+const risingPrice = "justify-center text-caption! text-copper!";
 
 /**
  * The phone card: a photo to swipe (a phone cannot hover to the ingredients picture), one badge, the name,
