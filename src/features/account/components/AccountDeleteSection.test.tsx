@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiClientError } from "@/lib/api/apiError";
@@ -45,6 +45,8 @@ vi.mock("@/lib/brand/features", async (original) => {
 import { SapilAccountDeleteCard } from "@/brands/sapil/components/account/SapilAccountDeleteCard";
 import { sapil } from "@/lib/brand/brands/sapil";
 import { swissArabian } from "@/lib/brand/brands/swiss-arabian";
+import { useAccountDeletedNotice } from "../accountDeletedNotice";
+import { AccountDeletedNotice } from "./AccountDeletedNotice";
 import { AccountDeleteSection } from "./AccountDeleteSection";
 
 function wrap(children: ReactNode) {
@@ -68,6 +70,7 @@ describe.each(BRANDS)("My Account -> Delete account ($name)", (shop) => {
   beforeEach(() => {
     current = shop;
     brand.features = shop.features;
+    useAccountDeletedNotice.getState().close();
     api.getAccountDeletionCheck.mockReset();
     api.deleteMyAccount.mockReset();
     toast.mockReset();
@@ -159,7 +162,11 @@ describe.each(BRANDS)("My Account -> Delete account ($name)", (shop) => {
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
     expect(api.deleteMyAccount).toHaveBeenCalledTimes(1);
     expect(logout).toHaveBeenCalled();
-    expect(toast).toHaveBeenCalledWith("account.deleteDone", "success");
+    // The page the shopper lands on says so, and keeps saying it until it is closed.
+    const landed = within(render(<AccountDeletedNotice />, { container: document.body.appendChild(document.createElement("main")) }).container);
+    expect(landed.getByRole("status")).toHaveTextContent("account.deleteDone");
+    fireEvent.click(landed.getByText("account.deleteClose"));
+    expect(landed.queryByText("account.deleteDone")).toBeNull();
   });
 
   it("shows what opened meanwhile when the server refuses", async () => {
@@ -173,6 +180,7 @@ describe.each(BRANDS)("My Account -> Delete account ($name)", (shop) => {
     });
     fireEvent.click(screen.getByRole("button", { name: "account.deleteConfirm" }));
     expect(await screen.findByText("account.deleteBlocked.returns:1")).toBeInTheDocument();
+    expect(useAccountDeletedNotice.getState().shown).toBe(false);
     expect(logout).not.toHaveBeenCalled();
     expect(toast).not.toHaveBeenCalledWith("account.deleteFailed", "error");
   });

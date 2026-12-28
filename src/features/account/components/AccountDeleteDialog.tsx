@@ -15,6 +15,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
+import { useAccountDeletedNotice } from "../accountDeletedNotice";
 import { customerAccountKeys } from "../api/customerAccount.keys";
 import {
   AccountDeletionNotNowError,
@@ -100,7 +101,7 @@ export function AccountDeleteDialog({ onClose }: { onClose: () => void }) {
     onSuccess: async () => {
       await performLogout();
       queryClient.clear();
-      toast(t("account.deleteDone"), "success");
+      useAccountDeletedNotice.getState().show();
       router.replace("/");
     },
     onError: (error) => {

@@ -10,6 +10,7 @@ import { MarketProvider } from "@/providers/MarketProvider";
 import { QueryProvider } from "@/providers/QueryProvider";
 import { ThemeProvider } from "@/providers/ThemeProvider";
 import { Toaster } from "@/components/ui/Toaster";
+import { AccountDeletedNotice } from "@/features/account/components/AccountDeletedNotice";
 import { CountryMarketPrompt } from "@/features/markets/components/CountryMarketPrompt";
 import { StorefrontHostProvider } from "@/lib/storefront/StorefrontHostProvider";
 import { MarketTimeZoneProvider } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -76,6 +77,7 @@ export function AppProviders({
                     {children}
                     <Toaster />
                     <CountryMarketPrompt />
+                    <AccountDeletedNotice />
                     {/* Finishes what a guest asked for before signing in (D96). */}
                     <SignInIntentRunner />
                   </CartSessionProvider>
