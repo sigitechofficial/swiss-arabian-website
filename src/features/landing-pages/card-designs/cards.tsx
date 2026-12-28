@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Bell, Check, ChevronDown, Minus, Plus, Star, X } from "lucide-react";
 import { NoteIcon, notePhoto } from "./noteIcon";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -1246,6 +1246,59 @@ export function OpeningCard({ product }: CardProps) {
 }
 
 /**
+ * The sizes of card 13: a small panel at the card's foot, only as tall as its rows, so the bottle stays in
+ * view above it. A press outside it, the cross or Escape closes it.
+ */
+function SizePanel({ bottles, onClose }: { bottles: Bottles; onClose: (refocus: boolean) => void }) {
+  const t = useShopCopy();
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const outside = (event: PointerEvent) => !panel.current?.contains(event.target as Node) && close.current(false);
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
+  return (
+    <div
+      ref={panel}
+      className="absolute inset-x-0 bottom-0 z-[8] flex max-h-[80%] flex-col rounded-t-[16px] bg-[var(--cream-2)] px-2 pt-1.5 pb-2 text-start shadow-[0_-8px_24px_rgba(0,0,0,0.1)] transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none starting:translate-y-6 starting:opacity-0 max-[767px]:px-1.5"
+      role="group"
+      aria-label={t("pdp.otherBottles.title")}
+      onKeyDown={(event) => event.key === "Escape" && onClose(true)}
+    >
+      <div className="flex items-center justify-between ps-3 text-caption text-[var(--ink-2)] max-[767px]:ps-2.5 ">
+        {t("product.size")}
+        <button type="button" autoFocus className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[var(--ink)] hover:text-copper ${focus}`} aria-label={t("stockAlert.close")} onClick={() => onClose(true)}>
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="min-h-0 overflow-y-auto">
+        {bottles.choices.map((choice) => (
+          <button
+            key={choice.key}
+            type="button"
+            className={`flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] border-0 bg-transparent px-3 py-0 text-label text-[var(--ink)] hover:text-copper aria-pressed:bg-white aria-pressed:font-medium aria-pressed:text-[var(--ink)] max-[767px]:min-h-10 max-[767px]:px-2.5 max-[767px]:text-caption max-[374px]:px-2 max-[374px]:tracking-tight ${focus}`}
+            aria-pressed={choice.key === bottles.chosen}
+            onClick={() => {
+              bottles.choose(choice.key);
+              onClose(true);
+            }}
+          >
+            <bdi>{choice.label}</bdi>
+            <span className="[&_*]:font-medium! [&_[data-markdown]]:contents [&_[data-promo-price-pair]]:contents [&_s]:hidden">
+              <WholePrice product={choice.product} />
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
  * 13. Without noise (owner, 2026-12-28, after Ajmal's phone card): one panel with the bottle, its type,
  * who it is for and its size, the name, the price and its offer, with one small label at most. The
  * stars stand on the photo, across from the + (owner). Its three main notes are small pictures with their
@@ -1277,12 +1330,12 @@ export function CalmCard({ product: main }: CardProps) {
           </div>
         ) : null}
         <div
-          className={`absolute inset-e-2.5 bottom-0 z-[5] transition-opacity duration-300 motion-reduce:transition-none max-[767px]:inset-e-1.5 [&>div>button]:border! [&>div>button]:border-solid! [&>div>button]:border-[var(--line)]! [&>div>button]:bg-white! [&>div>button]:text-copper! [&>div>button:hover]:bg-copper! [&>div>button:hover]:text-white! ${inBag ? "" : "[@media(hover:hover)]:min-[768px]:opacity-0 group-hover:opacity-100 focus-within:opacity-100"}`}
+          className={`absolute inset-e-2.5 bottom-0 z-[5] ${listOpen ? "invisible" : ""} transition-opacity duration-300 motion-reduce:transition-none max-[767px]:inset-e-1.5 [&>div>button]:border! [&>div>button]:border-solid! [&>div>button]:border-[var(--line)]! [&>div>button]:bg-white! [&>div>button]:text-copper! [&>div>button:hover]:bg-copper! [&>div>button:hover]:text-white! ${inBag ? "" : "[@media(hover:hover)]:min-[768px]:opacity-0 group-hover:opacity-100 focus-within:opacity-100"}`}
         >
           <PlusOrCount product={product} />
         </div>
         {/* A phone has no room for the count beside the bottle: the rating alone. */}
-        <Stars product={product} className="absolute inset-s-2.5 bottom-0 h-10 bg-transparent! p-0! max-[767px]:inset-s-1.5 max-[767px]:gap-0.5 max-[767px]:[&_bdi>span]:hidden" />
+        <Stars product={product} className={`absolute inset-s-2.5 bottom-0 h-10 bg-transparent! p-0! max-[767px]:inset-s-1.5 max-[767px]:gap-0.5 max-[767px]:[&_bdi>span]:hidden ${listOpen ? "invisible" : ""}`} />
       </div>
       <Facts product={product} withSize className="px-2 max-[767px]:px-0.5 max-[767px]:tracking-tight max-[374px]:px-0 max-[374px]:tracking-tighter" sizeButton={size ? (
         // The word is small; the area to press reaches past it (`before`).
@@ -1318,11 +1371,11 @@ export function CalmCard({ product: main }: CardProps) {
       </div>
       <OfferLine product={product} className="flex justify-center px-2 [&_p]:mt-2" />
       {listOpen ? (
-        <SizeList
+        <SizePanel
           bottles={bottles}
-          onClose={() => {
+          onClose={(refocus) => {
             setListOpen(false);
-            sizeButton.current?.focus();
+            if (refocus) sizeButton.current?.focus();
           }}
         />
       ) : null}
