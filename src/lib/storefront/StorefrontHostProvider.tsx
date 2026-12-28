@@ -33,7 +33,7 @@ export function useStorefrontHost(): string | null {
 /**
  * The brand of the page's address. In a component use this, not `getBrand()`: without a host the
  * server names the build's brand (Swiss Arabian on sp.localhost) and the browser the address's own,
- * so React reports a text mismatch (#418) and redraws the page.
+ * so React reports a text mismatch (its error 418) and redraws the page.
  */
 export function useBrand(): ActiveBrand {
   return getBrand(useStorefrontHost());

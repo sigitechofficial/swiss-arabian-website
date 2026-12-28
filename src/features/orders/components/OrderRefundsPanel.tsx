@@ -72,7 +72,7 @@ function RefundEntry({
               <li key={`${part.type}-${index}`} className="flex items-start justify-between gap-3">
                 <span className="min-w-0 break-words">{refundPartText(part, refundCurrency, t)}</span>
                 <span
-                  className={`shrink-0 text-caption ${part.state === "done" ? "font-semibold text-[#1a7338]" : "text-sa-muted"}`}
+                  className={`shrink-0 text-caption ${part.state === "done" ? "font-semibold text-[var(--sa-action-success)]" : "text-sa-muted"}`}
                 >
                   {part.state === "done" ? t("orders.refund.part.done") : t("orders.refund.part.pending")}
                 </span>
