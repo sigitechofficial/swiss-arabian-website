@@ -4,11 +4,10 @@
  */
 
 /**
- * The landing page's section headings, the story's and the videos' included, and the product page's: 20px at
- * every size, medium on a laptop (owner, 2026-12-28; 28px bold before) and one step bolder on phones
- * (owner, 2026-12-26). The site's typeface has no 600: it shows its 700.
+ * The landing page's section headings, the story's and the videos' included, and the product page's: 20px on
+ * a laptop, 18px on phones, medium on both (owner, 2026-12-28; 28px and 20px bold before).
  */
-export const landingHeadingSize = "text-title! font-medium max-[767px]:font-semibold";
+export const landingHeadingSize = "text-title! max-[767px]:text-title-sm! font-medium";
 
 /** Shopping pages (search, bag…): 16px on phones, where products follow each other closely. */
 export const sectionHeadingSize = "text-[clamp(1.375rem,2.2vw,1.75rem)] max-[767px]:text-body-lg";
