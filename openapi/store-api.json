@@ -1761,6 +1761,13 @@
           "paymentStatus": {
             "type": "string"
           },
+          "refunds": {
+            "description": "The order's refunds, newest first. Card digits, wallets and gift card codes are left out unless the owner of the order is signed in.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCustomerRefundDto"
+            },
+            "type": "array"
+          },
           "shipments": {
             "items": {
               "$ref": "#/components/schemas/GuestShipmentSummaryDto"
@@ -1798,6 +1805,7 @@
           "deliveredAt",
           "cancellationWindow",
           "stopRequest",
+          "refunds",
           "timeline"
         ],
         "type": "object"

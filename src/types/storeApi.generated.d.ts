@@ -6356,6 +6356,8 @@ export interface components {
             orderId: string;
             orderNumber: string;
             paymentStatus: string;
+            /** @description The order's refunds, newest first. Card digits, wallets and gift card codes are left out unless the owner of the order is signed in. */
+            refunds: components["schemas"]["StorefrontCustomerRefundDto"][];
             shipments: components["schemas"]["GuestShipmentSummaryDto"][];
             stopRequest: components["schemas"]["StorefrontStopRequestDto"];
             timeline: components["schemas"]["GuestTimelineEntryDto"][];

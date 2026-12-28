@@ -13,8 +13,10 @@ import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../componen
 import { AccountPanel, HelpLinksPanel, OrderStatusPills, orderStatusPill, type HelpLink } from "../../components/account/AccountChrome";
 import { SapilStopOrder } from "../../components/orders/SapilStopOrder";
 import { FormMessage } from "../../components/account/FormCard";
-import { OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
+import { SapilRefunds } from "../../components/orders/SapilOrderAftercare";
+import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
 import { orderSteps } from "../../components/orders/orderParts";
+import { readCustomerRefunds } from "@/features/orders/utils/orderRefunds";
 import { customerOrderNoteText, trackingUnitCount } from "@/features/orders/utils/orderStatus";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
@@ -161,6 +163,8 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
   if (summary) {
     const step = trackingStep(summary);
     const pill = orderStatusPill(t, summary.customerState);
+    // An older backend sends no refunds here.
+    const refunds = readCustomerRefunds(summary.refunds);
     return (
       <SapilOrderView
         crumbs={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow"), href: "/track" }, { label: <bdi dir="ltr">{orderDisplayNumber(summary) ?? summary.orderNumber}</bdi> }]}
@@ -199,14 +203,23 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
           </>
         }
         after={
-          guestProof ? (
-            <div className="mt-[20px]">
-              <SapilAfterSalesRequests
-                state={afterSales}
-                source={{ mode: "guest", orderNumber: summary.orderNumber, proof: guestProof }}
-              />
-            </div>
-          ) : null
+          <>
+            {refunds.length ? (
+              <div className="mt-[20px]">
+                <OrderSideCard title={t("account.odRefunds")}>
+                  <SapilRefunds refunds={refunds} currency={summary.currency} />
+                </OrderSideCard>
+              </div>
+            ) : null}
+            {guestProof ? (
+              <div className="mt-[20px]">
+                <SapilAfterSalesRequests
+                  state={afterSales}
+                  source={{ mode: "guest", orderNumber: summary.orderNumber, proof: guestProof }}
+                />
+              </div>
+            ) : null}
+          </>
         }
         actions={
           <>
