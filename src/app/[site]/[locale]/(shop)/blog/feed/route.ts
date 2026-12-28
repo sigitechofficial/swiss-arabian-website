@@ -37,7 +37,7 @@ export async function GET(_request: Request, { params }: { params: Promise<{ sit
       const t = await getTranslator(locale);
       const base = (await requestSiteBase()) ?? "";
       const posts = await fetchBlogFeed({ zoneCode, languageCode: contentLanguage || locale });
-      const brand = brandDisplayName(locale);
+      const brand = brandDisplayName(locale, key.host);
       return atomFeed({
         id: `${base}${withLocalePrefix("/blog", locale, config)}`,
         title: t("blog.feed.title", { brand }),

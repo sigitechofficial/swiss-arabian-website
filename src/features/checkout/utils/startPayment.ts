@@ -4,6 +4,7 @@ import { ApiClientError } from "@/lib/api/apiError";
 import {
   getPayAttempt,
   storePaymentTransactionId,
+  storeCardPaymentOrderId,
   storePaymobClientSecret,
   storePaymobPublicKey,
   storeStripeClientSecret,
@@ -217,6 +218,7 @@ export async function startPayment(
         : null;
 
   if (payment.paymentAction === "INLINE_CARD" && clientSecret && isPaymob && paymobPublicKey) {
+    storeCardPaymentOrderId(orderId);
     storePaymobClientSecret(clientSecret);
     storePaymobPublicKey(paymobPublicKey);
     const inline = {
@@ -231,6 +233,7 @@ export async function startPayment(
   }
 
   if (payment.paymentAction === "INLINE_CARD" && clientSecret && publishableKey) {
+    storeCardPaymentOrderId(orderId);
     storeStripeClientSecret(clientSecret);
     storeStripePublishableKey(publishableKey);
     const inline = {

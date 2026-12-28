@@ -13,6 +13,7 @@ const STRIPE_CLIENT_SECRET_KEY = "sa_stripe_client_secret";
 const STRIPE_PUBLISHABLE_KEY_KEY = "sa_stripe_publishable_key";
 const PAYMOB_CLIENT_SECRET_KEY = "sa_paymob_client_secret";
 const PAYMOB_PUBLIC_KEY_KEY = "sa_paymob_public_key";
+const CARD_PAYMENT_ORDER_ID_KEY = "sa_card_payment_order_id";
 
 function read(storage: "local" | "session", key: string): string | null {
   if (typeof window === "undefined") return null;
@@ -189,7 +190,17 @@ export function clearPaymentState(): void {
   remove("session", STRIPE_PUBLISHABLE_KEY_KEY);
   remove("session", PAYMOB_CLIENT_SECRET_KEY);
   remove("session", PAYMOB_PUBLIC_KEY_KEY);
+  remove("session", CARD_PAYMENT_ORDER_ID_KEY);
 }
+
+/**
+ * The order this tab's card form pays, kept beside its client secret. `getStoredOrderId` is shared
+ * by all tabs, so it may name an order placed in another one (or nothing, once that one is paid).
+ */
+export const storeCardPaymentOrderId = (id: string) =>
+  writeKept("session", CARD_PAYMENT_ORDER_ID_KEY, id);
+export const getCardPaymentOrderId = () =>
+  readKept("session", CARD_PAYMENT_ORDER_ID_KEY) ?? getStoredOrderId();
 
 // ─── Stripe (sessionStorage only — never localStorage, never logged) ────────
 

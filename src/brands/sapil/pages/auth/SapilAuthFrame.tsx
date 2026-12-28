@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { getBrand, localized } from "@/lib/brand";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { currentSiteHost } from "@/lib/site/currentSite";
 import { SapilRoot } from "../../ui/SapilRoot";
 import { SapilCopyProvider } from "../../i18n/SapilCopy";
 import { sapilTranslator } from "../../i18n/server";
@@ -15,7 +16,7 @@ import { SapilAuthSlides } from "./SapilAuthSlides";
  */
 export async function SapilAuthFrame({ children }: { children: ReactNode }) {
   const { locale, messages, t } = await sapilTranslator();
-  const brand = getBrand();
+  const brand = getBrand(await currentSiteHost());
   const homeLabel = t("account.authHomeLink");
   return (
     <SapilRoot data-sapil-auth="" className="flex min-h-dvh bg-sapil-white text-sapil-ink">

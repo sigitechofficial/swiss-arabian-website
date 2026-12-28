@@ -7,6 +7,7 @@ vi.mock("../api/orders.service", () => ({
 vi.mock("./checkoutSession", () => ({
   getPayAttempt: () => 1,
   storePaymentTransactionId: vi.fn(),
+  storeCardPaymentOrderId: vi.fn(),
   storePaymobClientSecret: vi.fn(),
   storePaymobPublicKey: vi.fn(),
   storeStripeClientSecret: vi.fn(),

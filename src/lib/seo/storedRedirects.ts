@@ -29,6 +29,7 @@ const TTL_MS = 60_000;
 const FETCH_TIMEOUT_MS = 1_500;
 
 type CacheEntry = {
+  /** When it was loaded; 0 while the very first load is still running (the map is not known yet). */
   at: number;
   map: RedirectMap | null;
   /** The backend does not know the cookie's market for this website. */
@@ -174,7 +175,8 @@ export function redirectHost(headers: Headers): string | null {
 
 /**
  * Redirects for this website and market (the shopper's market cookie, else the
- * domain's market): waits only for the very first load, then serves the cached list.
+ * domain's market): waits only for the very first load (requests that arrive during it wait for
+ * the same one, never an empty list), then serves the cached list.
  */
 export async function redirectsFor(
   host: string,
@@ -182,8 +184,8 @@ export async function redirectsFor(
 ): Promise<RedirectMap> {
   const key = redirectCacheKey(host, zoneCode);
   let entry = cache.get(key);
-  if (!entry) {
-    await refresh(host, zoneCode, undefined);
+  if (!entry || entry.at === 0) {
+    await refresh(host, zoneCode, entry);
     entry = cache.get(key);
   } else if (Date.now() - entry.at > TTL_MS) {
     void refresh(host, zoneCode, entry);
