@@ -11,8 +11,10 @@ import {
   cardSizePanel,
   cardSizePanelClose,
   cardSizePanelHead,
+  cardSizePanelName,
   cardSizePanelPrice,
   cardSizePanelRow,
+  cardSizePanelType,
 } from "@/styles/productCard";
 import type { CardBottlesChoice } from "../hooks/useCardBottles";
 import type { ProductSummary } from "../types/product";
@@ -30,8 +32,13 @@ export function CardFactsLine({ product, bottles }: { product: ProductSummary; b
   const t = useShopCopy();
   const [open, setOpen] = useState(false);
   const sizeButton = useRef<HTMLButtonElement>(null);
-  const { type, who, size } = cardFacts(product);
   const chosen = bottles.choices.find((choice) => choice.product.id === product.id);
+  const facts = cardFacts(product);
+  // The linked bottle's own label can know more ("CPO 12ML") than the product's format ("12ML").
+  const label = cardFacts({ formatLabel: chosen?.label, targetGender: null });
+  const { who } = facts;
+  const size = facts.size ?? label.size;
+  const type = facts.type ?? label.type;
   const words = [type, who && t(WHO[who])].filter((word): word is string => Boolean(word));
   const sizeWord = size ?? chosen?.label;
   if (!words.length && !sizeWord) return null;
@@ -105,8 +112,15 @@ function SizePanel({
     return () => document.removeEventListener("pointerdown", outside);
   }, []);
 
-  // "75ML" instead of "EDP 75ML" when the sizes alone tell the bottles apart.
-  const sizes = bottles.choices.map(({ product }) => cardFacts(product).size);
+  // Each bottle by its size when the sizes tell them apart, and its type under it when they are of
+  // different types: a 12ML oil at a higher price than the 25ML perfume must say it is the oil.
+  const facts = bottles.choices.map(({ product, label }) => {
+    const own = cardFacts(product);
+    const linked = cardFacts({ formatLabel: label, targetGender: null });
+    return { type: own.type ?? linked.type, size: own.size ?? linked.size };
+  });
+  const sizes = facts.map(({ size }) => size);
+  const oneType = new Set(facts.map(({ type }) => type).filter(Boolean)).size < 2;
   const sizesTell = sizes.every(Boolean) && new Set(sizes).size === sizes.length;
 
   return (
@@ -135,7 +149,10 @@ function SizePanel({
               onClose(true);
             }}
           >
-            <bdi>{sizesTell ? sizes[i] : label}</bdi>
+            <span className={cardSizePanelName}>
+              <bdi>{sizesTell ? sizes[i] : label}</bdi>
+              {sizesTell && !oneType && facts[i].type ? <bdi className={cardSizePanelType}>{facts[i].type}</bdi> : null}
+            </span>
             <span className={cardSizePanelPrice}>
               <ShopperPrice product={product} showPercent={false} />
             </span>

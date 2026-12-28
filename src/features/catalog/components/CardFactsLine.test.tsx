@@ -24,6 +24,18 @@ describe("the line above a phone card's Add button", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
+  it("says which bottle is the oil when the types differ", () => {
+    const choices = [
+      { product: bottle("p75", "EDP - 75ML"), label: "EDP 75ML" },
+      { product: bottle("p12", "12ML", 110), label: "CPO 12ML" },
+    ];
+    const { container } = render(<CardFactsLine product={choices[1].product} bottles={{ choices, choose: () => {} }} />);
+    expect(container).toHaveTextContent("CPO · Unisex · 12ML");
+    fireEvent.click(screen.getByRole("button", { name: "Bottles and sizes: 12ML" }));
+    expect(screen.getByRole("button", { name: /^75ML ?EDP/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^12ML ?CPO/ })).toHaveAttribute("aria-pressed", "true");
+  });
+
   it("opens the sizes on a press, chooses one and closes; Escape closes too", () => {
     const small = bottle("p25", "EDP - 25ML", 80);
     const large = bottle("p75", "EDP - 75ML", 240);
