@@ -118,7 +118,7 @@ function OfferVoucher({
         </span>
       </span>
       <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 border-s border-dashed border-[#E8D5B0] px-4 py-3">
-        <span className="font-[family-name:var(--font-display)] text-body leading-tight font-semibold text-[#211B17]">
+        <span className="font-[family-name:var(--font-display)] text-body leading-tight font-semibold text-[#211B17] capitalize">
           {only ? t("promo.forYouOne") : t("promo.exclusiveOffers", { count: offers.length })}
         </span>
         {only && headline ? (
@@ -127,7 +127,7 @@ function OfferVoucher({
             <bdi>{headline}</bdi>
           </span>
         ) : null}
-        <span className="inline-flex items-center gap-1 text-caption font-bold tracking-[0.08em] text-[#8A4332] uppercase">
+        <span className="inline-flex items-center gap-1 text-label font-medium text-[#8A4332]">
           {t(only ? "promo.viewOne" : "promo.viewAll")}
           <svg
             viewBox="0 0 20 20"
