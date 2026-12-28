@@ -185,7 +185,17 @@
   "promo.upToPercentOff": "خصم حتى ‎{percent}%",
   "promo.percentOff": "{percent}% خصم",
   "promo.forYou": "عروض لك",
+  "promo.forYouOne": "عرض لك",
+  "promo.exclusiveOffers": {
+    "zero": "لا عروض حصرية",
+    "one": "عرض حصري واحد",
+    "two": "عرضان حصريان",
+    "few": "{count} عروض حصرية",
+    "many": "{count} عرضًا حصريًا",
+    "other": "{count} عرض حصري"
+  },
   "promo.viewAll": "عرض كل العروض",
+  "promo.viewOne": "شاهد العرض",
   "promo.codeCopied": "تم نسخ الرمز {code}",
   "promo.copyFailed": "تعذر نسخ الرمز",
   "promo.waysToSave": {

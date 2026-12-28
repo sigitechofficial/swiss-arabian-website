@@ -154,7 +154,14 @@
   "promo.upToPercentOff": "Jusqu’à {percent} % de remise",
   "promo.percentOff": "-{percent} %",
   "promo.forYou": "Offres pour vous",
+  "promo.forYouOne": "Offre pour vous",
+  "promo.exclusiveOffers": {
+    "one": "{count} offre exclusive",
+    "many": "{count} d’offres exclusives",
+    "other": "{count} offres exclusives"
+  },
   "promo.viewAll": "Voir toutes les offres",
+  "promo.viewOne": "Voir l’offre",
   "promo.codeCopied": "Code {code} copié",
   "promo.copyFailed": "Impossible de copier le code",
   "promo.waysToSave": {
