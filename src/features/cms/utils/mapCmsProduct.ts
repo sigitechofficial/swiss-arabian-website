@@ -41,6 +41,8 @@ export function mapCmsProduct(raw: CmsProductCard): ProductSummary | null {
   return {
     id: raw.productId,
     scentGroupCode: raw.scentGroupCode?.trim() || null,
+    formatLabel: raw.formatLabel?.trim() || null,
+    targetGender: raw.targetGender ?? null,
     slug: raw.slug.trim(),
     title: raw.name,
     // Plain text: short descriptions come from Shopify as HTML ("<p>…</p>").

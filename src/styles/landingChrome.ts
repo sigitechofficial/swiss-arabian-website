@@ -275,10 +275,11 @@ export const headedStrip =
   "min-[768px]:grid min-[768px]:grid-cols-[minmax(0,1fr)_auto] min-[768px]:[&>header]:self-center min-[768px]:[&>ul]:col-span-2 min-[768px]:[&>ul]:row-start-2 min-[768px]:[&>ul]:min-w-0";
 
 /** The arrows of a `headedStrip`. */
-export const headedStripControls = `${headSpace} col-start-2 row-start-1 ms-6 flex items-center self-center max-[767px]:hidden`;
+export const headedStripControls = `${headSpace} col-start-2 row-start-1 ms-4 flex items-center self-center max-[767px]:hidden`;
 
+/** 32px, as the hearts on the cards beside them (owner, 2026-12-28; 46px before). The area to press reaches 4px past the circle. */
 export const arrowOutline =
-  "inline-flex size-[46px] cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-transparent text-[var(--ink,#241f1b)]! transition-[border-color,color,opacity] duration-400 hover:border-copper hover:text-copper! disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-[var(--line,#d9ccb4)] disabled:hover:text-[var(--ink,#241f1b)]! [&_svg]:size-[21px] rtl:[&_svg]:-scale-x-100";
+  "relative inline-flex size-8 before:absolute before:-inset-1 before:rounded-full before:content-[''] cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-transparent text-[var(--ink,#241f1b)]! transition-[border-color,color,opacity] duration-400 hover:border-copper hover:text-copper! disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-[var(--line,#d9ccb4)] disabled:hover:text-[var(--ink,#241f1b)]! [&_svg]:size-4 rtl:[&_svg]:-scale-x-100";
 
 export const eyebrow =
   "text-caption! font-semibold! tracking-[0.18em] text-copper capitalize";
@@ -345,11 +346,8 @@ export const reviewFoot =
 export const reviewName =
   "min-w-0 truncate text-label font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] capitalize";
 
-/** Name, and "Verified buyer" across from it. */
-export const reviewWho = "flex items-baseline justify-between gap-2";
-
-export const reviewVerified =
-  "shrink-0 text-caption text-[var(--ink-2)] capitalize";
+/** Name, and a verified buyer's tick after it. */
+export const reviewWho = "flex items-center gap-1.5";
 
 /** One line, there on every card once one of them names a product: the names and rules stay level. */
 export const reviewProduct =

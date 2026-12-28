@@ -78,7 +78,6 @@ export function ShopReviewsPageView({ reviews }: { reviews: StorefrontShopReview
               list={list}
               summary={reviews.summary}
               display={reviews.display}
-              anchor={LIST_ID}
               titleOf={(review) =>
                 review.product.name ? t.reviewOf(titleWords(review.product.name)) : t.eyebrow
               }

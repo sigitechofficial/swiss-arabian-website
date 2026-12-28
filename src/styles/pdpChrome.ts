@@ -46,8 +46,9 @@ export const pdpFrame =
   `${tileGround} ` +
   `relative z-[1] aspect-square w-full overflow-hidden ${photoCorner} max-[767px]:rounded-none`;
 
+/** "Out Of Stock" on the photo: the cards' square sand label, one step larger (owner, 2026-12-28). */
 export const pdpStockChip =
-  "pointer-events-none absolute top-3 start-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
+  "pointer-events-none absolute top-3 start-3 z-[3] bg-[var(--beige)] px-3 py-1.5 text-caption font-medium tracking-[0.12em] text-[var(--ink)] capitalize";
 
 /** The whole photo, never cut: an image that is not square is fitted inside the box. */
 export const pdpBottle = `absolute inset-0 h-full w-full object-contain filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))] ${play}animate-pdp-bottle ${play}opacity-0 motion-reduce:transform-none motion-reduce:animate-none! motion-reduce:opacity-100! motion-reduce:filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))]!`;
@@ -103,7 +104,7 @@ export const pdpPanel =
   "relative z-[3] flex max-w-[34rem] flex-col gap-4 max-[767px]:gap-3 [@media_(min-width:1024px)_and_(max-height:700px)]:gap-3 text-[#2a201a] max-[1023px]:max-w-none";
 
 const pdpNameSize =
-  "m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.08] font-normal tracking-[-0.01em] text-[#2a201a]";
+  "m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.08] font-normal tracking-[-0.01em] text-[#2a201a] max-[767px]:text-title max-[767px]:font-medium";
 
 export const pdpName = `${pdpNameSize} font-[family-name:var(--font-display)]`;
 
@@ -127,10 +128,11 @@ export const pdpPromises = "m-0 max-[767px]:-my-1 list-none p-0";
  * kind of price, so nothing below moves when this shopper's price arrives.
  */
 export const pdpPrice =
-  "m-0 flex min-h-[1.1em] flex-wrap items-center gap-x-2 text-display-sm leading-[1.1] font-semibold tracking-[-0.01em]";
+  "m-0 flex min-h-[1.1em] flex-wrap items-center gap-x-2 text-display-sm leading-[1.1] font-medium tracking-[-0.01em] max-[767px]:text-title";
 
-/** A reduced price: 24px, the price before it 16px beside it (owner, 2026-12-26: it was 16px, half a full price). */
-export const pdpPriceReduced = "text-body-lg data-[promo-price-pair]:text-title-lg [&_s]:text-body-lg";
+/** A reduced price: 24px, the price before it 16px beside it (owner, 2026-12-26: it was 16px, half a full price) and lighter (owner, 2026-12-28).
+ * On phones the name and every kind of price are 20px, medium (owner, 2026-12-28). */
+export const pdpPriceReduced = "text-body-lg data-[promo-price-pair]:text-title-lg max-[767px]:data-[promo-price-pair]:text-title [&_s]:text-body-lg [&_s]:font-normal!";
 
 export const pdpPromise =
   "flex items-start gap-[0.625rem] py-[0.45rem] [@media_(min-width:1024px)_and_(max-height:700px)]:py-1 text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
@@ -192,8 +194,22 @@ export const compositionEyebrow =
   "text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
 
 /** A section's one heading: no small label above it saying the same thing (Swiss Arabian, 2026-12-24). */
+/** Phones: the page's sections in one row, under the header once the buying part has passed (`PdpSectionBar`). */
+export const sectionBar =
+  "fixed inset-x-0 top-[var(--listing-sticky-top,var(--site-header-h,6.5rem))] z-[90] border-b border-[var(--line)] bg-[var(--cream)] transition-[opacity,visibility] duration-200 motion-reduce:transition-none min-[768px]:hidden";
+
+export const sectionBarOpen = "visible opacity-100";
+/** Out of sight, of the keyboard's way and of a screen reader's. */
+export const sectionBarAway = "invisible opacity-0";
+
+export const sectionBarList =
+  "m-0 flex list-none gap-3.5 overflow-x-auto px-[var(--chrome-edge,1rem)] py-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
+export const sectionBarLink =
+  "relative flex h-11 items-center text-label whitespace-nowrap text-[var(--ink-2)] no-underline after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-transparent after:content-[''] aria-[current]:font-medium aria-[current]:text-copper aria-[current]:after:bg-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper";
+
 export const compositionTitle =
-  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.05] tracking-[-0.02em] max-[767px]:mb-3`;
+  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.05] tracking-[0.02em] max-[767px]:tracking-[0.01em] max-[767px]:mb-3`;
 
 /** The composition's tabs, from tablets up. */
 export const compTabs =
@@ -211,7 +227,7 @@ export const compTabActive =
  * the page's language, so no label wraps on laptops; phones keep more room for the values.
  */
 export const compLabelColumn =
-  "[--comp-label:8rem] min-[768px]:[--comp-label:max(12rem,calc(var(--comp-label-chars,0)*0.72rem))]";
+  "[--comp-label:8rem] min-[768px]:[--comp-label:max(10rem,calc(var(--comp-label-chars,0)*0.65rem))]";
 
 /**
  * Tabs: every panel lies in the same grid cell, so the section is as tall as the tallest one and
@@ -277,7 +293,8 @@ export const compRows = "m-0 list-none p-0";
 export const compRow =
   "grid grid-cols-[var(--comp-label)_minmax(0,1fr)] items-baseline gap-x-3 border-t border-[var(--line)] py-2 first:border-t-0 first:pt-0";
 
-export const compLabel = "m-0 text-caption font-semibold tracking-[0.14em] text-copper uppercase";
+/** In normal letters, as the values beside it (owner, 2026-12-28; capitals before). */
+export const compLabel = "m-0 text-label font-medium text-copper";
 
 export const compValue = "m-0 min-w-0 text-body text-[var(--ink)]";
 
@@ -292,7 +309,7 @@ export const compValueAny = `${compValue} whitespace-pre-line [overflow-wrap:any
  * may be long (an address, a paragraph): it wraps under its own name instead of pushing it away.
  */
 export const moreDetailsList =
-  "m-0 p-0 [&_dt]:m-0 [&_dt]:text-caption [&_dt]:font-semibold [&_dt]:tracking-[0.14em] [&_dt]:text-copper [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink)]";
+  "m-0 p-0 [&_dt]:m-0 [&_dt]:text-label [&_dt]:font-medium [&_dt]:text-copper [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink)]";
 
 export const moreDetailsRow =
   "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--line)] py-[0.875rem] first:border-t-0";
@@ -328,7 +345,7 @@ export const reviewsHead =
 export const reviewsCopy = "min-w-0 flex-[1_1_16rem]";
 
 export const reviewsTitle =
-  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[-0.02em]`;
+  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[0.02em] max-[767px]:tracking-[0.01em]`;
 
 export const reviewsEmpty =
   "m-0 max-w-measure-42 text-body leading-[1.6] text-[var(--ink-2,#6b5f53)]";
@@ -387,7 +404,7 @@ export const relatedHead =
   `${headSpace} flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 max-[767px]:flex-nowrap max-[767px]:items-center max-[767px]:gap-x-3`;
 
 export const relatedTitle =
-  `capitalize m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[-0.02em] text-[var(--ink,#241f1b)]`;
+  `capitalize m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[0.02em] max-[767px]:tracking-[0.01em] text-[var(--ink,#241f1b)]`;
 
 export const relatedEm = "text-inherit not-italic";
 

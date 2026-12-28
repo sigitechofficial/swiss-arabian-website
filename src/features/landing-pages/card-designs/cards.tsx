@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Bell, Check, ChevronDown, Minus, Plus, Star, X } from "lucide-react";
 import { NoteIcon, notePhoto } from "./noteIcon";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -23,7 +23,7 @@ import { roundMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useCartStore } from "@/stores/useCartStore";
-import { cardName, cardOfferPlain, cardPhotoPill } from "@/styles/productCard";
+import { cardName, cardOfferPlain, cardPhotoPill, cardTags } from "@/styles/productCard";
 
 type Pyramid = { Top: string[]; Heart: string[]; Base: string[] };
 
@@ -34,10 +34,14 @@ type Pyramid = { Top: string[]; Heart: string[]; Base: string[] };
 export type CardExtras = {
   rating?: { average: number; count: number } | null;
   notes?: string[];
+  /** The same notes in English: a note's picture is found by its English name. */
+  noteKeys?: string[];
   pyramid?: Pyramid | null;
   offer?: string | null;
   offerPercent?: number | null;
   sampleSizes?: boolean;
+  /** A sample without a promotion: the shop's own price before (an automatic offer) stays hidden. */
+  noPriceBefore?: boolean;
 };
 type CardProps = { product: CatalogProduct & CardExtras };
 type Choice = { key: string; label: string; product: CatalogProduct };
@@ -61,12 +65,13 @@ function volumesOnly(labels: string[]): string[] {
   return volumes.every(Boolean) && new Set(volumes).size === labels.length ? (volumes as string[]) : labels;
 }
 
+/** Made up, and under the product's real offer price: the shop would show that instead of a higher one. */
 const PRETEND_SIZES = [
   { label: "12ML", price: 60 },
   { label: "25ML", price: 95 },
-  { label: "50ML", price: 230 },
-  { label: "75ML", price: 310 },
-  { label: "100ML", price: 390 },
+  { label: "50ML", price: 130 },
+  { label: "75ML", price: 170 },
+  { label: "100ML", price: 200 },
 ];
 
 function useBottles(product: CatalogProduct & CardExtras): Bottles {
@@ -223,20 +228,32 @@ function Stars({ product, className = "absolute inset-s-2.5 bottom-2 max-[767px]
     <span className={`pointer-events-none z-[5] inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-caption text-[var(--ink)] ${className}`}>
       <Star size={12} className="fill-copper text-copper" aria-hidden="true" />
       <bdi dir="ltr">
-        {product.rating.average}
+        {product.rating.average.toFixed(1)}
         {short ? null : <span className="text-[var(--ink-2)]"> ({product.rating.count})</span>}
       </bdi>
     </span>
   );
 }
 
-/** "EDP · Unisex": the type and who it is for. The size has its own place (the size row). */
-function Facts({ product, className = "" }: CardProps & { className?: string }) {
+/** "EDP · Unisex": the type and who it is for. The size has its own place (the size row), or stands last here: as a word, or as `sizeButton`. */
+function Facts({ product, className = "", withSize = false, sizeButton = null }: CardProps & { className?: string; withSize?: boolean; sizeButton?: ReactNode }) {
   const t = useShopCopy();
   const type = product.formatLabel?.match(/^\s*(EDP|EDT|EDC|CPO|EXTRAIT)\b/i)?.[1]?.toUpperCase();
   const who = { MEN: t("subs.audience.men"), WOMEN: t("subs.audience.women"), UNISEX: "Unisex" };
-  const words = [type, product.targetGender ? who[product.targetGender] : null].filter(Boolean);
-  return <p className={`m-0 text-caption text-[var(--ink-2)] ${className}`}>{words.length ? <bdi>{words.join(" · ")}</bdi> : null}</p>;
+  const words = [type, product.targetGender ? who[product.targetGender] : null, withSize && !sizeButton ? onlySize(product) : null].filter(Boolean);
+  return (
+    <p className={`m-0 text-caption text-[var(--ink-2)] ${className}`}>
+      {/* Each word on its own, so an Arabic word does not split "100ML" beside it. */}
+      {words.map((word, i) => (
+        <span key={word}>
+          {i ? " · " : null}
+          <bdi>{word}</bdi>
+        </span>
+      ))}
+      {sizeButton && words.length ? " · " : null}
+      {sizeButton}
+    </p>
+  );
 }
 
 /** "Honey · Cinnamon · Leather": one note from each part of the scent. */
@@ -444,7 +461,7 @@ function SizeList({ bottles, onClose }: { bottles: Bottles; onClose: () => void 
       aria-label={t("pdp.otherBottles.title")}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
     >
-      <div className="mb-1 flex items-center justify-between text-caption font-semibold text-[var(--ink)]">
+      <div className="mb-1 flex items-center justify-between text-start text-caption leading-tight font-semibold text-[var(--ink)]">
         {t("pdp.otherBottles.title")}
         <button type="button" autoFocus className={`-me-2 grid size-9 cursor-pointer place-items-center border-0 bg-transparent p-0 ${focus}`} aria-label={t("stockAlert.close")} onClick={onClose}>
           <X size={16} aria-hidden="true" />
@@ -1224,6 +1241,144 @@ export function OpeningCard({ product }: CardProps) {
       </ProductLink>
       <PriceLine product={shown} className="mt-1" />
       <OfferLine product={shown} />
+    </li>
+  );
+}
+
+/**
+ * The sizes of card 13: a small panel at the card's foot, only as tall as its rows, so the bottle stays in
+ * view above it. A press outside it, the cross or Escape closes it.
+ */
+function SizePanel({ bottles, onClose }: { bottles: Bottles; onClose: (refocus: boolean) => void }) {
+  const t = useShopCopy();
+  const panel = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  useEffect(() => {
+    close.current = onClose;
+  });
+  useEffect(() => {
+    const outside = (event: PointerEvent) => !panel.current?.contains(event.target as Node) && close.current(false);
+    document.addEventListener("pointerdown", outside);
+    return () => document.removeEventListener("pointerdown", outside);
+  }, []);
+  return (
+    <div
+      ref={panel}
+      className="absolute inset-x-0 bottom-0 z-[8] flex max-h-[80%] flex-col rounded-t-[16px] bg-[var(--cream-2)] px-2 pt-1.5 pb-2 text-start shadow-[0_-8px_24px_rgba(0,0,0,0.1)] transition-[translate,opacity] duration-300 ease-out motion-reduce:transition-none starting:translate-y-6 starting:opacity-0 max-[767px]:px-1.5"
+      role="group"
+      aria-label={t("pdp.otherBottles.title")}
+      onKeyDown={(event) => event.key === "Escape" && onClose(true)}
+    >
+      <div className="flex items-center justify-between ps-3 text-caption text-[var(--ink-2)] max-[767px]:ps-2.5 ">
+        {t("product.size")}
+        <button type="button" autoFocus className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[var(--ink)] hover:text-copper ${focus}`} aria-label={t("stockAlert.close")} onClick={() => onClose(true)}>
+          <X size={14} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="min-h-0 overflow-y-auto">
+        {bottles.choices.map((choice) => (
+          <button
+            key={choice.key}
+            type="button"
+            className={`flex min-h-9 w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] border-0 bg-transparent px-3 py-0 text-label text-[var(--ink)] hover:text-copper aria-pressed:bg-white aria-pressed:font-medium aria-pressed:text-[var(--ink)] max-[767px]:min-h-10 max-[767px]:px-2.5 max-[767px]:text-caption max-[374px]:px-2 max-[374px]:tracking-tight ${focus}`}
+            aria-pressed={choice.key === bottles.chosen}
+            onClick={() => {
+              bottles.choose(choice.key);
+              onClose(true);
+            }}
+          >
+            <bdi>{choice.label}</bdi>
+            <span className="[&_*]:font-medium! [&_[data-markdown]]:contents [&_[data-promo-price-pair]]:contents [&_s]:hidden">
+              <WholePrice product={choice.product} />
+            </span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * 13. Without noise (owner, 2026-12-28, after Ajmal's phone card): one panel with the bottle, its type,
+ * who it is for and its size, the name, the price and its offer, with one small label at most. The
+ * stars stand on the photo, across from the + (owner). Its three main notes are small pictures with their
+ * names, one line each; a phone has no room for whole names, so pictures alone. A scent with several bottles has "75ML ▾" in its
+ * type line: a press opens every size with its price over the card, and the card becomes the one chosen. The + is always there on touch
+ * screens, on hover with a mouse.
+ */
+export function CalmCard({ product: main }: CardProps) {
+  const t = useShopCopy();
+  const bottles = useBottles(main);
+  const product = bottles.shown;
+  const [listOpen, setListOpen] = useState(false);
+  const sizeButton = useRef<HTMLButtonElement>(null);
+  const size = bottles.choices.length > 1 ? bottles.choices.find((choice) => choice.key === bottles.chosen)?.label : null;
+  const inBag = Boolean(useBag(product).line);
+  const soldOut = waits(product);
+  return (
+    <li className={`${card} ${tile} row-span-6 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-4 text-center max-[767px]:mb-3 max-[767px]:pb-3`}>
+      <div className="relative mb-5 aspect-[8/7] w-full max-[767px]:aspect-square min-[768px]:max-h-[max(11rem,calc(100svh-26.5rem))]">
+        <ProductLink product={product} className="block size-full px-3 pt-6 pb-4 max-[767px]:px-2 max-[767px]:pt-5 max-[767px]:pb-4">
+          <Photo product={product} className={`${photo} ${zoom} ${soldOut ? "opacity-60" : ""}`} />
+        </ProductLink>
+        <div className="absolute inset-e-1.5 top-1.5 z-[5] max-[767px]:inset-e-0.5 max-[767px]:top-0.5 [&_button]:border-0! [&_button]:bg-transparent! [&_button]:text-[var(--ink-2)]! [&_button]:shadow-none! [&_button:hover]:text-copper! [&_button[aria-pressed=true]]:text-copper!">
+          <WishlistHeartButton productId={product.id} productName={product.title} />
+        </div>
+        {product.merchBadge && !soldOut ? (
+          <div className={`${cardTags} max-[767px]:top-2.5 max-[767px]:inset-s-2.5`}>
+            <span>{t(PRODUCT_BADGE_LABEL[product.merchBadge])}</span>
+          </div>
+        ) : null}
+        <div
+          className={`absolute inset-e-2.5 bottom-0 z-[5] ${listOpen ? "invisible" : ""} transition-opacity duration-300 motion-reduce:transition-none max-[767px]:inset-e-1.5 [&>div>button]:border! [&>div>button]:border-solid! [&>div>button]:border-[var(--line)]! [&>div>button]:bg-white! [&>div>button]:text-copper! [&>div>button:hover]:bg-copper! [&>div>button:hover]:text-white! max-[767px]:[&>div>button]:border-copper! max-[767px]:[&>div>button]:bg-copper! max-[767px]:[&>div>button]:text-white! ${inBag ? "" : "[@media(hover:hover)]:min-[768px]:opacity-0 group-hover:opacity-100 focus-within:opacity-100"}`}
+        >
+          <PlusOrCount product={product} />
+        </div>
+        {/* On a phone the letters stand closer, so the count fits beside the bottle. */}
+        <Stars product={product} className={`absolute inset-s-2.5 bottom-0 h-10 bg-transparent! p-0! max-[767px]:inset-s-1.5 max-[767px]:gap-0.5 max-[767px]:tracking-tighter ${listOpen ? "invisible" : ""}`} />
+      </div>
+      <Facts product={product} withSize className="px-2 max-[767px]:px-0.5 max-[767px]:tracking-tight max-[374px]:px-0 max-[374px]:tracking-tighter" sizeButton={size ? (
+        // The word is small; the area to press reaches past it (`before`).
+        <button
+          ref={sizeButton}
+          type="button"
+          className={`relative inline-flex cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 [font:inherit] font-medium! tracking-[inherit] whitespace-nowrap text-[var(--ink)] before:absolute before:-inset-x-2 before:-top-4 before:-bottom-2 hover:text-copper max-[374px]:gap-0 max-[374px]:font-normal! ${focus}`}
+          aria-expanded={listOpen}
+          aria-label={`${t("pdp.otherBottles.title")}: ${size}`}
+          onClick={() => setListOpen(true)}
+        >
+          <bdi>{size}</bdi>
+          <ChevronDown size={12} className="shrink-0 text-copper max-[374px]:size-2.5" aria-hidden="true" />
+        </button>
+      ) : null} />
+      <ProductLink product={product} className="mt-2.5 px-3 max-[767px]:mt-2 max-[767px]:px-2">
+        <p className={`${name} font-medium max-[767px]:text-body-sm!`}>{titleWords(product.title)}</p>
+      </ProductLink>
+      <ul className="m-0 mt-2 grid list-none grid-cols-3 gap-x-1 px-4 py-0 max-[767px]:grid-cols-[repeat(3,auto)] max-[767px]:justify-center max-[767px]:gap-x-2 max-[767px]:px-1">
+        {product.notes?.slice(0, 3).map((note, i) => (
+          <li key={note} className="flex min-w-0 flex-col items-center" title={note}>
+            <NotePicture note={product.noteKeys?.[i] ?? note} size="size-10 max-[767px]:size-11" />
+            <bdi className={`${cardOfferPlain} mt-1! block! truncate text-[var(--ink-2)]! max-[767px]:sr-only`}>{note}</bdi>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-2.5 px-2 max-[767px]:px-0.5">
+        {soldOut ? (
+          <p className="m-0 text-label text-[var(--ink-2)] capitalize max-[767px]:text-caption">{t("cart.unavailable.OUT_OF_STOCK")}</p>
+        ) : (
+          <PriceLine product={product} className={`justify-center text-body-sm! font-medium! text-copper! max-[767px]:text-label! [&_s]:text-label! max-[767px]:[&_s]:text-caption! [&_*]:font-medium! [&_s]:font-normal! [&_s_*]:font-normal! ${product.noPriceBefore ? "[&_s]:hidden" : ""}`} />
+        )}
+      </div>
+      <OfferLine product={product} className="flex justify-center px-2 [&_p]:mt-2" />
+      {listOpen ? (
+        <SizePanel
+          bottles={bottles}
+          onClose={(refocus) => {
+            setListOpen(false);
+            if (refocus) sizeButton.current?.focus();
+          }}
+        />
+      ) : null}
     </li>
   );
 }

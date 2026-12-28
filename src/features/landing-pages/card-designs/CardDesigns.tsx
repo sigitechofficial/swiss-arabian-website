@@ -12,7 +12,7 @@ import { buyBoxNoteChips, noteNames } from "@/features/catalog/utils/pdpMetafiel
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { roundMoney } from "@/lib/format/money";
-import { type CardExtras, LabelCard, NotesCard, OpeningCard, PhotoCard, PlateCard, PyramidCard, QuietCard, RisingBottleCard, RowCard, SideSizesCard, WideCard } from "./cards";
+import { CalmCard, type CardExtras, LabelCard, NotesCard, OpeningCard, PhotoCard, PlateCard, PyramidCard, QuietCard, RisingBottleCard, RowCard, SideSizesCard, WideCard } from "./cards";
 
 /** A perfume for everyone, one for men, one for women, and a fourth; the rest only stand in for a missing one. */
 const WANTED = ["shaghaf-oud-azraq", "edge-for-men", "areej-al-sheila", "bergamot-and-cedarwood", "shaghaf-oud-edp-75ml", "vanilla-01"];
@@ -27,7 +27,15 @@ function CurrentCard({ product }: { product: CatalogProduct & CardExtras }) {
 /** The shop's own rows: its card shares three lines with its neighbours (photo, scent, the rest). */
 const SHOP = `grid-cols-4 max-[1023px]:grid-cols-2 ${productGridGap}`;
 
-type Design = { id: string; name: string; about: string; grid?: string; Card: ComponentType<{ product: CatalogProduct }> };
+type Design = {
+  id: string;
+  name: string;
+  about: string;
+  grid?: string;
+  Card: ComponentType<{ product: CatalogProduct }>;
+  /** A second row of the same card, for products with no label and no promotion. */
+  plainRow?: boolean;
+};
 
 const DESIGNS: Design[] = [
   { id: "1", name: "1. Current card", about: "What the shop has today.", grid: SHOP, Card: CurrentCard },
@@ -99,7 +107,17 @@ const DESIGNS: Design[] = [
     about: "Calm at first. On hover the bottle moves up and the notes, sizes and quantity open under it, covering nothing.",
     Card: OpeningCard,
   },
+  {
+    id: "13",
+    name: "13. Calm card (new)",
+    about: "Bottle, type, who it is for, size, name, three ingredients, stars, price, one small label and the offer. A press on the size opens the others.",
+    Card: CalmCard,
+    plainRow: true,
+  },
 ];
+
+/** A product with nothing to announce: no label, no offer, no price before. */
+const PLAIN: Partial<CatalogProduct> & CardExtras = { merchBadge: null, offer: null, offerPercent: null, markdown: null, compareAtPrice: null, noPriceBefore: true };
 
 /** Made-up badges, offers and sizes by place in the row, so every market shows every kind, and several on one card. */
 const SAMPLES: ReadonlyArray<(product: CatalogProduct) => Partial<CatalogProduct> & CardExtras> = [
@@ -129,11 +147,14 @@ async function loadCards(market: ReturnType<typeof useSelectedCatalogMarket>): P
     picked.map(async (product) => {
       const detail = await fetchProductBySlug(product.slug, market?.zoneCode, market).catch(() => null);
       const fields = detail?.pdpMetafields;
+      // A note's picture is found by its English name, whatever language the page is in.
+      const english = market && !market.languageCode?.startsWith("en") ? await fetchProductBySlug(product.slug, market.zoneCode, { ...market, languageCode: "en" }).catch(() => null) : detail;
       const reviews = detail?.reviews;
       return {
         ...product,
         rating: reviews?.starsVisible ? { average: reviews.summary.averageRating, count: reviews.summary.reviewCount } : null,
         notes: buyBoxNoteChips(fields),
+        noteKeys: buyBoxNoteChips(english?.pdpMetafields),
         pyramid: { Top: noteNames(fields?.top_note), Heart: noteNames(fields?.middle_note), Base: noteNames(fields?.base_note) },
       };
     }),
@@ -160,7 +181,7 @@ export function CardDesigns() {
       <p className="mt-2 mb-0 text-body text-[var(--ink-2)]">Samples to choose from, not final. The stars and notes are real. The badges, offers and sold out are examples, and the five sizes and the sale prices are made up.</p>
       {isError ? <p>The products did not load. Please refresh the page.</p> : null}
       <WishlistStatusScope>
-        {DESIGNS.map(({ id, name, about, grid = FOUR, Card }) => (
+        {DESIGNS.map(({ id, name, about, grid = FOUR, Card, plainRow }) => (
           <section key={id} id={`design-${id}`} className="mt-12 scroll-mt-40 min-[768px]:-scroll-mt-20 border-t border-[var(--line)] pt-8">
             <h2 className="m-0 text-title font-medium">{name}</h2>
             <p className="mt-1 mb-6 text-label min-[768px]:mb-3 text-[var(--ink-2)]">{about}</p>
@@ -169,6 +190,16 @@ export function CardDesigns() {
                 <Card key={product.id} product={product} />
               ))}
             </ul>
+            {plainRow ? (
+              <>
+                <h3 id={`design-${id}-plain`} className="mt-8 mb-3 scroll-mt-40 text-body font-medium">{name.replace(" (new)", "")}: without a label or promotion</h3>
+                <ul className={`m-0 grid list-none p-0 ${grid} gap-y-0!`} data-design={`${id}-plain`}>
+                  {products.map((product) => (
+                    <Card key={product.id} product={{ ...product, ...PLAIN }} />
+                  ))}
+                </ul>
+              </>
+            ) : null}
           </section>
         ))}
       </WishlistStatusScope>

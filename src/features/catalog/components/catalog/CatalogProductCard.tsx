@@ -43,6 +43,8 @@ import { CardRating } from "@/features/catalog/components/CardRating";
 import { CardCorner } from "@/features/catalog/components/CardCorner";
 import { ShopperPrice } from "../ShopperPrice";
 import { CardBottles } from "../CardBottles";
+import { CardFactsLine } from "../CardFactsLine";
+import type { CardBottlesChoice } from "../../hooks/useCardBottles";
 
 export type CardImagePriority = "high" | "eager" | "lazy";
 
@@ -56,16 +58,16 @@ const CARD_IMAGE_SIZES = "(max-width: 1080px) 50vw, 268px";
  * A scent sold in several bottles offers them (CardBottles), except where the card stands for one
  * exact product: a control of its own, or nothing to add.
  */
-export function CatalogProductCard(props: Omit<ComponentProps<typeof BottleCard>, "sizes">) {
+export function CatalogProductCard(props: Omit<ComponentProps<typeof BottleCard>, "sizes" | "bottles">) {
   const { product, action, addControl, hideAdd } = props;
   return (
     <CardBottles product={product} enabled={!action && !addControl && !hideAdd}>
-      {(shown, sizes) =>
+      {(shown, sizes, bottles) =>
         shown.id === product.id ? (
-          <BottleCard {...props} sizes={sizes} />
+          <BottleCard {...props} sizes={sizes} bottles={bottles} />
         ) : (
           // The offer line was worked out for the listed bottle, not this one.
-          <BottleCard {...props} product={shown} sizes={sizes} promotionBadge={null} promotionPercent={null} />
+          <BottleCard {...props} product={shown} sizes={sizes} bottles={bottles} promotionBadge={null} promotionPercent={null} />
         )
       }
     </CardBottles>
@@ -85,9 +87,12 @@ function BottleCard({
   reserveScent = true,
   imagePriority = "lazy",
   sizes,
+  bottles,
 }: {
   /** The scent's bottles to choose from, under the price. */
   sizes?: ReactNode;
+  /** The same choice for the phone's line above the Add button. */
+  bottles: CardBottlesChoice;
   /**
    * Cards in the first visible row: `"high"` for the likely LCP image,
    * `"eager"` for the rest of the row. Everything below stays lazy.
@@ -170,6 +175,7 @@ function BottleCard({
       ) : hideAdd ? null : (
         <div className={cardAddSlot}>{addControl ?? <AddToBagButton key={product.id} product={product} />}</div>
       )}
+      <CardFactsLine product={product} bottles={bottles} />
       {/* Pills: in the photo's corner from tablets, under the photo on phones (cardTagStack). */}
       <div className={rail ? railTagStack : cardTagStack}>
         {waiting && product.price != null ? (
