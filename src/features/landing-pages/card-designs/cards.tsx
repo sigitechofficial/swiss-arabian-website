@@ -23,7 +23,7 @@ import { roundMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useCartStore } from "@/stores/useCartStore";
-import { cardOfferPlain, cardPhotoPill } from "@/styles/productCard";
+import { cardName, cardOfferPlain, cardPhotoPill } from "@/styles/productCard";
 
 type Pyramid = { Top: string[]; Heart: string[]; Base: string[] };
 
@@ -558,7 +558,9 @@ export function RisingBottleCard({ product }: CardProps) {
   return phone ? <RisingBottlePhone product={product} /> : <RisingBottleWide product={product} />;
 }
 
-const risingName = "m-0 line-clamp-2 font-[family-name:var(--font-display)] leading-[1.3] font-semibold text-[var(--ink)]";
+/** The name and the price look as on the site's own card (owner, 2026-12-28). */
+const risingName = `${cardName} my-0!`;
+const risingPrice = "justify-center text-caption! text-[var(--copper,#8c4435)]!";
 
 /**
  * The phone card: a photo to swipe (a phone cannot hover to the ingredients picture), one badge, the name,
@@ -583,7 +585,7 @@ function RisingBottlePhone({ product }: CardProps) {
           <Stars product={shown} className="px-0! bg-transparent!" short />
         </div>
         <ProductLink product={shown} className="mt-1.5">
-          <p className={`${risingName} text-body-sm`}>{titleWords(shown.title)}</p>
+          <p className={risingName}>{titleWords(shown.title)}</p>
         </ProductLink>
         <div className="mt-1.5 text-caption leading-[1.35] text-[var(--ink-2)]">
           {shown.notes?.length ? (
@@ -600,7 +602,7 @@ function RisingBottlePhone({ product }: CardProps) {
           ) : null}
         </div>
         <div className="mt-1.5">
-          <PriceLine product={shown} className="justify-center" />
+          <PriceLine product={shown} className={risingPrice} />
           <OfferLine product={shown} className="[&_p]:justify-center" />
         </div>
         <SizeAndPlus bottles={bottles} listOpen={listOpen} onOpen={() => setListOpen(true)} className="mt-2" />
@@ -641,9 +643,9 @@ function RisingBottleWide({ product }: CardProps) {
           <Facts product={shown} />
         </div>
         <ProductLink product={shown} className="-mx-2 mt-1">
-          <p className={`${risingName} text-body`}>{titleWords(shown.title)}</p>
+          <p className={risingName}>{titleWords(shown.title)}</p>
         </ProductLink>
-        <PriceLine product={shown} className="mt-1 justify-center" />
+        <PriceLine product={shown} className={`mt-1 ${risingPrice}`} />
         <OfferLine product={shown} />
         <NoteWords product={shown} className="mt-1 hidden [@media(hover:none)]:[display:-webkit-box]" />
         <div className="mt-2 grid w-full items-center">

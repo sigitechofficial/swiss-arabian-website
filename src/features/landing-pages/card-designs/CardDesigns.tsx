@@ -103,7 +103,7 @@ const DESIGNS: Design[] = [
 
 /** Made-up badges, offers and sizes by place in the row, so every market shows every kind, and several on one card. */
 const SAMPLES: ReadonlyArray<(product: CatalogProduct) => Partial<CatalogProduct> & CardExtras> = [
-  (product) => ({ merchBadge: "bestSeller", ...sale(product, 30), sampleSizes: true, offer: "Bundle: buy 2, get 1 free" }),
+  (product) => ({ merchBadge: "bestSeller", ...sale(product, 30), sampleSizes: true, offer: "Buy 2, get 1 free" }),
   () => ({ merchBadge: "new", offer: "Buy 3, get 15% off", offerPercent: 15 }),
   (product) => ({ merchBadge: "bestSeller", ...sale(product, 25), offer: "Free gift" }),
   () => ({ merchBadge: "new", inStock: false }),
