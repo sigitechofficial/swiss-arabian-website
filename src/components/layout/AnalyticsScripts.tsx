@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect } from "react";
+import { configureGoogleEvents } from "@/lib/analytics/googleEvents";
 import { useConsent } from "@/lib/consent/useConsent";
 import type { SiteIntegrations } from "@/lib/site/siteIntegrations.types";
 
@@ -104,6 +105,12 @@ export function AnalyticsScripts({
     };
     gtag("consent", "update", googleConsent(analytics, marketing));
   }, [known, analytics, marketing]);
+
+  // Shopping events start here: this effect runs after the scripts below have added theirs, so the consent
+  // default and the site fields are on the dataLayer before the first event.
+  useEffect(() => {
+    if (known) configureGoogleEvents({ gtm: gtmId !== null, ga4: ga4Id !== null }, analytics);
+  }, [known, analytics, gtmId, ga4Id]);
 
   if (!analytics || (!gtmId && !ga4Id)) return null;
 
