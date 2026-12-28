@@ -12,8 +12,8 @@ figure{margin:0}figcaption{font-weight:700;padding:0 2px 6px}.f{overflow:hidden;
 <p id="info" aria-live="polite"></p>
 <main><figure><figcaption>Phone</figcaption><div class="f"><iframe title="Phone" width="390" height="844"></iframe></div></figure><figure><figcaption>Laptop</figcaption><div class="f l"><iframe title="Laptop" width="1440" height="900"></iframe></div></figure></main>
 <script>
-const N={a:["One photo, one bar","Every choice is in one bar under the photo."],b:["Fill your box","Press Fill My Box, then tap perfumes to put them in the box."],c:["Ready cards","Choose a card, then press the button."],d:["Photo, then box","Press Subscribe and we surprise you, or \"Choose My Perfumes\" to pick them yourself. Our recommendation."],e:["Questions","Press Start, answer two questions, then your box is ready."],f:["Perfume first","Choose your first perfume, then add more."],g:["Year of perfume","Every month is filled. Tap a month to swap it."]};
-const q=new URLSearchParams(location.search);let v=N[q.get("v")]?q.get("v"):"d",p=q.get("p")==="2"?"2":"1";
+const N={a:["One photo, one bar","Every choice is in one bar under the photo."],b:["Fill your box","Press Fill My Box, then tap perfumes to put them in the box."],c:["Ready cards","Choose a card, then press the button."],d:["Photo, then box","Press Subscribe and we surprise you, or \"Choose My Perfumes\" to pick them yourself."],e:["Questions","Press Start, answer two questions, then your box is ready."],f:["Perfume first","Choose your first perfume, then add more."],g:["Year of perfume","Every month is filled. Tap a month to swap it."]};
+const q=new URLSearchParams(location.search);let v=N[q.get("v")]?q.get("v"):"a",p=q.get("p")==="2"?"2":"1";
 const $=s=>document.querySelector(s),F=[...document.querySelectorAll("iframe")],VW=["phone","laptop"];
 $("#v").innerHTML=Object.entries(N).map(([k,n])=>`<button data-v="${k}"><b>${k.toUpperCase()}</b> ${n[0]}</button>`).join("");
 function show(){for(const w of VW)sessionStorage.removeItem("sub-drawing-"+v+w);
