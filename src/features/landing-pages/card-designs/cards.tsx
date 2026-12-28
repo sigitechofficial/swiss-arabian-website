@@ -1275,7 +1275,7 @@ export function CalmCard({ product }: CardProps) {
       </div>
       <Facts product={product} withSize className="px-2 max-[767px]:px-0.5 max-[767px]:tracking-tight max-[374px]:tracking-tighter" />
       <ProductLink product={product} className="mt-2.5 px-3 max-[767px]:mt-2 max-[767px]:px-2">
-        <p className={`${name} font-medium`}>{titleWords(product.title)}</p>
+        <p className={`${name} font-medium max-[767px]:text-body-sm!`}>{titleWords(product.title)}</p>
       </ProductLink>
       <ul className="m-0 mt-2 grid list-none grid-cols-3 gap-x-1 px-4 py-0 max-[767px]:grid-cols-[repeat(3,auto)] max-[767px]:justify-center max-[767px]:gap-x-2 max-[767px]:px-1">
         {product.notes?.slice(0, 3).map((note, i) => (
