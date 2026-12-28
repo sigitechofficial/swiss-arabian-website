@@ -1,5 +1,6 @@
 "use client";
 
+import type { SignInLink } from "@/features/auth/hooks/useSignInLink";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useEffect, useId, useRef, type MouseEvent } from "react";
 import { SessionSwitch, type SessionView } from "@/features/auth/components/SessionSwitch";
@@ -19,13 +20,13 @@ export type SapilPhoneMenuProps = {
   quickLinks: Array<Pick<ShopByChip, "id" | "label" | "href" | "sale">>;
   /** Signed in or not (null until the session is known: the first paint's mark decides). */
   session: SessionView;
-  /** Signed out, the account link signs in and comes back here. */
-  signInHref: string;
+  /** Sign in and come back to this page, with its query and section. */
+  signIn: SignInLink;
   onOpenSearch: () => void;
 };
 
 /** v9 `.mnav`: the menu as a panel from the reading start, dropdowns as folding sections. */
-export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session, signInHref, onOpenSearch }: SapilPhoneMenuProps) {
+export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session, signIn, onOpenSearch }: SapilPhoneMenuProps) {
   const t = useSapilCopy();
   const titleId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -136,7 +137,7 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
           <SessionSwitch
             view={session}
             signedIn={<SapilLink href="/account">{t("shell.accountLinkSignedIn")}</SapilLink>}
-            signedOut={<SapilLink href={signInHref}>{t("shell.accountLink")}</SapilLink>}
+            signedOut={<SapilLink {...signIn}>{t("shell.accountLink")}</SapilLink>}
           />
           <button
             type="button"

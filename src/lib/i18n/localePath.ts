@@ -1,6 +1,7 @@
 import { isLocale, type LocaleConfig, type ShopLocale } from "./locales";
 import { activeLocaleConfig } from "./activeLocaleConfig";
-import { marketPrefixOf, withoutMarketSegment } from "@/lib/site/marketLink";
+import { marketPagePath, marketPrefixOf, withoutMarketSegment } from "@/lib/site/marketLink";
+import { parseSiteKey } from "@/lib/site/siteKey";
 
 export type { LocaleConfig, ShopLocale } from "./locales";
 
@@ -13,13 +14,35 @@ export type { LocaleConfig, ShopLocale } from "./locales";
 const UNSWITCHABLE = [/^\/payments(\/|$)/];
 
 /**
+ * While a page is drawn on the server the path can be the page's internal one, with the site
+ * segment the proxy adds (`/sp.localhost__3045/ar/x`, `/swissarabian.com~KSA/en/x`; siteKey.ts).
+ * That segment is never part of an address a shopper sees: it goes, its market becomes the market
+ * segment (`/~KSA/en/x`). Only a host followed by a language counts, so no page is mistaken for one.
+ */
+function withoutSiteSegment(pathname: string): string {
+  const [, first = "", language = ""] = pathname.split("/");
+  if (!isLocale(language) || !/\.|__\d/.test(first)) return pathname;
+  const site = parseSiteKey(first);
+  if (!site) return pathname;
+  const page = pathname.slice(first.length + 1);
+  return site.marketCode ? marketPagePath(site.marketCode, page) : page;
+}
+
+/** The address the shopper sees for the page being drawn; a public path stays as it is. */
+export function publicPathname(pathname: string, config: LocaleConfig): string {
+  const path = withoutSiteSegment(pathname);
+  if (path === pathname) return pathname;
+  return localizeHref(stripLocalePrefix(path), path, config);
+}
+
+/**
  * The language a path starts with ("/ar/x" → "ar"), else null. Read against every
  * language the website can show, so the same address means the same on every
  * market (whether that market serves it is the proxy's decision).
  */
 export function localePrefixOf(pathname: string): ShopLocale | null {
   // A market on the shared address (`/~KWT/ar/x`): the language follows its segment.
-  const first = withoutMarketSegment(pathname || "/").split("/")[1] ?? "";
+  const first = withoutMarketSegment(withoutSiteSegment(pathname || "/")).split("/")[1] ?? "";
   return isLocale(first) ? first : null;
 }
 
@@ -34,7 +57,7 @@ export function localeFromPathname(pathname: string, config: LocaleConfig): Shop
 
 /** "/ar/products" → "/products"; "/ar" → "/"; a market segment goes too ("/~KWT/ar/x" → "/x"). */
 export function stripLocalePrefix(pathname: string): string {
-  const path = withoutMarketSegment(pathname || "/");
+  const path = withoutMarketSegment(withoutSiteSegment(pathname || "/"));
   const prefix = localePrefixOf(path);
   if (!prefix) return path || "/";
   const rest = path.slice(prefix.length + 1);
@@ -70,7 +93,7 @@ export function localizeHref(href: string, pathname: string, config?: LocaleConf
   // Already a market's address on the shared address: as given.
   if (marketPrefixOf(href.split(/[?#]/)[0] || "/")) return href;
   // A page of a market on the shared address (`/~KWT/…`) keeps its market segment.
-  const market = marketPrefixOf(pathname);
+  const market = marketPrefixOf(withoutSiteSegment(pathname || "/"));
   const inMarket = (value: string) => (market ? `${market}${value === "/" ? "" : value}` : value);
   const hash = href.includes("#") ? href.slice(href.indexOf("#")) : "";
   const withoutHash = hash ? href.slice(0, href.indexOf("#")) : href;

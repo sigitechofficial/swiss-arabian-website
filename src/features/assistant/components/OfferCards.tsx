@@ -2,6 +2,7 @@
 
 import type { AccentClass } from "./accentClass";
 import { useEffect, useState } from "react";
+import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import type { AssistantOfferCard } from "../types";
@@ -23,6 +24,7 @@ function OfferCard({
   accent: AccentClass;
 }) {
   const copy = useAssistantCopy();
+  const signIn = useSignInLink();
   const [copied, setCopied] = useState<"done" | "failed" | null>(null);
 
   useEffect(() => {
@@ -180,7 +182,7 @@ function OfferCard({
           >
             {copy("assistant.offers.signInFirst")}{" "}
             <LocaleLink
-              href="/login"
+              {...signIn}
               className="text-brand-ink underline underline-offset-2"
             >
               {copy("assistant.offers.signIn")}

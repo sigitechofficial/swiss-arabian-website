@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ApiClientError } from "@/lib/api/apiError";
@@ -32,6 +32,21 @@ vi.mock("@/providers/MarketProvider", () => ({
   useOptionalMarket: () => ({ regionOptions: [{ id: "KWT", label: "الكويت" }] }),
 }));
 
+const brand = vi.hoisted(() => ({ features: {} as Record<string, boolean> }));
+vi.mock("@/lib/brand/features", async (original) => {
+  const real = await original<typeof import("@/lib/brand/features")>();
+  return {
+    ...real,
+    brandFeatures: () => brand.features,
+    brandLinkEnabled: (href: string) => real.brandLinkEnabled(href, brand.features as never),
+  };
+});
+
+import { SapilAccountDeleteCard } from "@/brands/sapil/components/account/SapilAccountDeleteCard";
+import { sapil } from "@/lib/brand/brands/sapil";
+import { swissArabian } from "@/lib/brand/brands/swiss-arabian";
+import { useAccountDeletedNotice } from "../accountDeletedNotice";
+import { AccountDeletedNotice } from "./AccountDeletedNotice";
 import { AccountDeleteSection } from "./AccountDeleteSection";
 
 function wrap(children: ReactNode) {
@@ -39,14 +54,23 @@ function wrap(children: ReactNode) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
+const BRANDS = [
+  { name: "Swiss Arabian", Place: AccountDeleteSection, features: swissArabian.features },
+  { name: "Sapil", Place: SapilAccountDeleteCard, features: sapil.features },
+];
+let current = BRANDS[0];
+
 async function openDialog() {
-  render(wrap(<AccountDeleteSection />));
+  render(wrap(<current.Place />));
   fireEvent.click(screen.getByRole("button", { name: "account.delete" }));
   return screen.findByRole("dialog");
 }
 
-describe("AccountDeleteSection (My Account -> Delete account)", () => {
+describe.each(BRANDS)("My Account -> Delete account ($name)", (shop) => {
   beforeEach(() => {
+    current = shop;
+    brand.features = shop.features;
+    useAccountDeletedNotice.getState().close();
     api.getAccountDeletionCheck.mockReset();
     api.deleteMyAccount.mockReset();
     toast.mockReset();
@@ -67,7 +91,7 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     expect(screen.getByText("account.deleteBlocked.subscriptions:1")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "account.deleteBlockedTitle" })).toBeInTheDocument();
     const links = screen.getAllByRole("link", { name: "account.deleteBlockedView" });
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/account/orders", "/account/subscription"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(shop.features.subscriptions ? ["/account/orders", "/account/subscription"] : ["/account/orders"]);
     expect(screen.queryByRole("button", { name: "account.deleteConfirm" })).toBeNull();
   });
 
@@ -125,6 +149,8 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     await openDialog();
     const confirm = await screen.findByRole("button", { name: "account.deleteConfirm" });
     expect(screen.getByText("account.deleteWhatOrders")).toBeInTheDocument();
+    // Points are only named where the brand has them.
+    expect(Boolean(screen.queryByText("account.deleteWhatPoints"))).toBe(shop.features.loyalty);
     // Said honestly: the newsletter address stays until the sending service has accepted its deletion.
     expect(screen.getByText("account.deleteWhatEmailService")).toBeInTheDocument();
     expect(confirm).toBeDisabled();
@@ -136,7 +162,11 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
     expect(api.deleteMyAccount).toHaveBeenCalledTimes(1);
     expect(logout).toHaveBeenCalled();
-    expect(toast).toHaveBeenCalledWith("account.deleteDone", "success");
+    // The page the shopper lands on says so, and keeps saying it until it is closed.
+    const landed = within(render(<AccountDeletedNotice />, { container: document.body.appendChild(document.createElement("main")) }).container);
+    expect(landed.getByRole("status")).toHaveTextContent("account.deleteDone");
+    fireEvent.click(landed.getByText("account.deleteClose"));
+    expect(landed.queryByText("account.deleteDone")).toBeNull();
   });
 
   it("shows what opened meanwhile when the server refuses", async () => {
@@ -150,6 +180,7 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     });
     fireEvent.click(screen.getByRole("button", { name: "account.deleteConfirm" }));
     expect(await screen.findByText("account.deleteBlocked.returns:1")).toBeInTheDocument();
+    expect(useAccountDeletedNotice.getState().shown).toBe(false);
     expect(logout).not.toHaveBeenCalled();
     expect(toast).not.toHaveBeenCalledWith("account.deleteFailed", "error");
   });

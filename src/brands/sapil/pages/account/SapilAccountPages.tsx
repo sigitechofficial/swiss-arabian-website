@@ -73,6 +73,7 @@ import {
   Truck,
 } from "lucide-react";
 import { PasswordField } from "../../components/account/AuthFields";
+import { SapilAccountDeleteCard } from "../../components/account/SapilAccountDeleteCard";
 import { SapilProductCard } from "../../components/product";
 import { FormMessage } from "../../components/account/FormCard";
 import { SapilExchangeCard, SapilReturnCard } from "../../components/afterSales/SapilAfterSalesCards";
@@ -537,6 +538,7 @@ export function SapilAccountProfilePage() {
           </div>
         </Card>
         <SapilStockAlertsCard />
+        <SapilAccountDeleteCard />
       </div>
     </AccountPage>
   );
