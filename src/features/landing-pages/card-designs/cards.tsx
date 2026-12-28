@@ -336,7 +336,7 @@ function SizeAndPlus({ bottles, listOpen, onOpen, className }: { bottles: Bottle
       ) : (
         <bdi className="text-caption whitespace-nowrap text-[var(--ink-2)]">{onlySize(shown)}</bdi>
       )}
-      <div className="[&>div]:w-[4.75rem]! [&_[role=group]]:border [&_[role=group]]:border-solid [&_[role=group]]:border-[var(--ink)] [&_[role=group]]:bg-transparent [&_[role=group]]:text-[var(--ink)]">
+      <div className="[&>div]:w-[4.75rem]!">
         <PlusOrCount product={shown} />
       </div>
     </div>
@@ -531,14 +531,14 @@ function PlusCountOrBell({ product }: CardProps) {
         onLess={bag.less}
         onMore={bag.more}
         moreOff={bag.room.full}
-        className="h-10 w-full rounded-full bg-[var(--ink)] text-white"
+        className="h-10 w-full rounded-full bg-copper text-white"
       />
     );
   }
   return (
     <button
       type="button"
-      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-solid border-[var(--ink)] bg-transparent p-0 text-[var(--ink)] transition-colors hover:border-copper hover:bg-copper hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
+      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-copper p-0 text-white transition-colors hover:bg-copper-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
       aria-label={`${t("addToBag")}: ${label}`}
       onClick={() => bag.add()}
     >
