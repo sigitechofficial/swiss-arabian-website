@@ -162,10 +162,7 @@ export type LoginStep =
  * signed in) when verification is on. Unverified accounts go to /verify.
  */
 export function useLoginFlow(feedback?: AuthFeedback) {
-  // Social sign-in is offered where it is on for this website's market (ADR-005 phase G).
   const site = useSiteIntegrations();
-  const siteSignIn = site.signIn;
-  const signInOn = Boolean(siteSignIn.google || siteSignIn.apple);
   const router = useLocaleRouter();
   const say = useFeedback(feedback);
   const copy = useShopCopy();
@@ -308,7 +305,6 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     /** The selected Email / Phone tab. */
     method,
     setMethod,
-    oauthEnabled: signInOn,
     // The backend's setting (site integrations), not a build flag.
     codeSignInEnabled: site.accountVerification,
     form,
@@ -339,10 +335,6 @@ const SIX_DIGITS = /^\d{6}$/;
  * The other contact can be added and verified later from the account.
  */
 export function useRegisterForm(feedback?: AuthFeedback) {
-  // Social sign-in is offered where it is on for this website's market (ADR-005 phase G).
-  const site = useSiteIntegrations();
-  const siteSignIn = site.signIn;
-  const signInOn = Boolean(siteSignIn.google || siteSignIn.apple);
   const router = useLocaleRouter();
   const say = useFeedback(feedback);
   const returnTo = useReturnTo();
@@ -462,7 +454,6 @@ export function useRegisterForm(feedback?: AuthFeedback) {
 
   return {
     form,
-    oauthEnabled: signInOn,
     submit: form.handleSubmit(onSubmit),
     /** Sign up with the email or the mobile (the Email / Phone tabs): one code, to that one (D139). */
     method,

@@ -12,10 +12,8 @@ import { AuthShell } from "./AuthShell";
 import { AuthTermsNotice } from "./AuthTermsNotice";
 import { AUTH_CHECKBOX_BOX_CLASS } from "./AuthCheckbox";
 import {
-  AuthDivider,
   AuthField,
   AuthPasswordField,
-  AuthSocialButtons,
   AuthSubmitButton,
 } from "./AuthFormControls";
 import { AuthOtpField } from "./AuthOtpField";
@@ -29,7 +27,6 @@ export function LoginPageView() {
     step,
     method,
     setMethod,
-    oauthEnabled,
     codeSignInEnabled,
     form,
     codeRequestForm,
@@ -77,12 +74,6 @@ export function LoginPageView() {
           noValidate
           onSubmit={submitPassword}
         >
-          {oauthEnabled ? (
-            <>
-              <AuthSocialButtons />
-              <AuthDivider />
-            </>
-          ) : null}
           <div className="flex w-full flex-col gap-4">
             <AuthMethodTabs value={method} onChange={setMethod} />
             {method === "email" ? (

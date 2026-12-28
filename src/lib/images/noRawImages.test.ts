@@ -16,7 +16,6 @@ const STATIC_IMAGE_FILES: Record<string, string> = {
   "src/components/layout/navbar/NavbarMobileFooter.tsx": "country flag",
   "src/components/payments/PaymentBadge.tsx": "local payment SVG",
   "src/components/payments/TabbyLogo.tsx": "Tabby's own file, never re-encoded",
-  "src/features/auth/components/AuthFormControls.tsx": "Google / Apple SVG icons",
   "src/features/auth/components/AuthShell.tsx": "brand logo",
   "src/features/auth/components/AuthVisualPanel.tsx": "brand logo",
 };
