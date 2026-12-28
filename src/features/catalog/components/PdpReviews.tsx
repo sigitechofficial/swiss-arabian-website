@@ -81,7 +81,6 @@ export function PdpReviews({
             list={list}
             summary={summary}
             display={reviews?.display ?? DEFAULT_REVIEW_DISPLAY}
-            anchor="pdp-reviews"
             titleOf={() => t.reviewOf(productTitle)}
             onWrite={() => setWriting(true)}
           />

@@ -87,11 +87,6 @@ export const rvAboutName = "line-clamp-2 min-w-0 capitalize group-hover/about:un
 export const rvAboutFoot = "mt-auto pt-1 [&+*]:mt-0";
 export const rvWho =
   "mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-[#e4dccd] pt-2 text-caption font-medium tracking-[0.06em] text-[var(--ink-2,#5b5148)] uppercase";
-export const rvActions =
-  "flex flex-wrap items-center gap-x-3 gap-y-1 text-caption text-[var(--ink-2,#5b5148)]";
-export const rvAction =
-  "cursor-pointer border-0 bg-transparent p-0 text-caption text-[var(--ink-2,#5b5148)] underline-offset-[3px] hover:text-copper hover:underline disabled:cursor-default disabled:no-underline disabled:opacity-70";
-export const rvActionOn = "font-semibold text-copper";
 export const rvVerified = "inline-flex items-center gap-1.5 text-[#2e6b3f]";
 export const rvVerifiedDot =
   "grid size-4 flex-none place-items-center rounded-full bg-[#2e6b3f] text-white [&_svg]:size-2.5";
