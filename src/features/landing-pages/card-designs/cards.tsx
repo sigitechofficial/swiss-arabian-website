@@ -1285,11 +1285,11 @@ export function CalmCard({ product }: CardProps) {
           </li>
         ))}
       </ul>
-      <div className="mt-2.5 px-2">
+      <div className="mt-2.5 px-2 max-[767px]:px-0.5">
         {soldOut ? (
           <p className="m-0 text-label text-[var(--ink-2)] capitalize max-[767px]:text-caption">{t("cart.unavailable.OUT_OF_STOCK")}</p>
         ) : (
-          <PriceLine product={product} className="justify-center font-medium! [&_*]:font-medium! [&_s]:font-normal! [&_s_*]:font-normal!" />
+          <PriceLine product={product} className="justify-center text-body-sm! font-medium! max-[767px]:text-label! [&_s]:text-label! max-[767px]:[&_s]:text-caption! [&_*]:font-medium! [&_s]:font-normal! [&_s_*]:font-normal!" />
         )}
       </div>
       <OfferLine product={product} className="flex justify-center px-2 [&_p]:mt-2" />
