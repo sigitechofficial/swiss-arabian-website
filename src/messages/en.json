@@ -3450,10 +3450,6 @@
   "assistant.added": "Done. I've added it to your bag.",
   "assistant.addedNamed": "Added {name} to your bag.",
   "assistant.outOfStock": "Out of stock",
-  "assistant.fewLeft": {
-    "one": "Only {count} left",
-    "other": "Only {count} left"
-  },
   "assistant.comparisonLabel": "{first} and {second} side by side",
   "assistant.comparison.perfumer": "Perfumer",
   "assistant.comparison.sizes": "Sizes and prices",

@@ -29,16 +29,10 @@ function product(extra: Partial<CatalogProduct>): CatalogProduct {
   } as CatalogProduct;
 }
 
-describe('"Only N left" on a product card (UAE-G103)', () => {
-  it("shows the backend's count", () => {
+describe('"Only N left" and product cards', () => {
+  it("is never on a card, only on the product page (owner, 2026-12-28)", () => {
     render(<CatalogProductCard product={product({ fewLeft: 2 })} />);
-    expect(screen.getByText("Only 2 left")).toBeInTheDocument();
-  });
-
-  it("shows nothing without a count, or when the product cannot be bought", () => {
-    const { rerender, container } = render(<CatalogProductCard product={product({})} />);
-    expect(container.querySelector("[data-few-left]")).toBeNull();
-    rerender(<CatalogProductCard product={product({ fewLeft: 2, inStock: false })} />);
-    expect(container.querySelector("[data-few-left]")).toBeNull();
+    expect(screen.getByText("Oud Kuwait")).toBeInTheDocument();
+    expect(screen.queryByText("Only 2 left")).toBeNull();
   });
 });

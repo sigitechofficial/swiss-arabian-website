@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardName, cardScent, cardText, cardTextNoScent, productGridGap } from "./productCard";
+import { cardMedia, cardName, cardScent, cardText, cardTextNoScent, productGridGap } from "./productCard";
 
 // One height for every card, with the spare line of a short name at the card's foot (owner, 2026-12-26).
 describe("the words under a card's photo", () => {
@@ -20,5 +20,10 @@ describe("the words under a card's photo", () => {
 
   it("keeps room for one name line in a grid, where the row grows with a longer name", () => {
     expect(productGridGap).toContain("[--name-lines:1]");
+  });
+
+  it("lets the row count the photo's height, so an offer card beside it opens no gap above the names", () => {
+    expect(cardMedia).toContain("overflow-clip");
+    expect(cardMedia).not.toContain("overflow-hidden");
   });
 });
