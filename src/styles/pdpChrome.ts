@@ -46,8 +46,9 @@ export const pdpFrame =
   `${tileGround} ` +
   `relative z-[1] aspect-square w-full overflow-hidden ${photoCorner} max-[767px]:rounded-none`;
 
+/** "Out Of Stock" on the photo: the cards' square sand label, one step larger (owner, 2026-12-28). */
 export const pdpStockChip =
-  "pointer-events-none absolute top-3 start-3 z-[3] rounded-full bg-[#716960] px-3 py-1.5 text-caption font-semibold tracking-[0.12em] text-white uppercase";
+  "pointer-events-none absolute top-3 start-3 z-[3] bg-[var(--beige)] px-3 py-1.5 text-caption font-medium tracking-[0.12em] text-[var(--ink)] capitalize";
 
 /** The whole photo, never cut: an image that is not square is fitted inside the box. */
 export const pdpBottle = `absolute inset-0 h-full w-full object-contain filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))] ${play}animate-pdp-bottle ${play}opacity-0 motion-reduce:transform-none motion-reduce:animate-none! motion-reduce:opacity-100! motion-reduce:filter-[drop-shadow(0_20px_40px_rgb(70_45_25/0.28))]!`;
