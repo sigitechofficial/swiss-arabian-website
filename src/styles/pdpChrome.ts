@@ -194,7 +194,7 @@ export const compositionEyebrow =
 
 /** A section's one heading: no small label above it saying the same thing (Swiss Arabian, 2026-12-24). */
 export const compositionTitle =
-  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.05] tracking-[-0.02em] max-[767px]:mb-3`;
+  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.05] tracking-[0.02em] max-[767px]:tracking-[0.01em] max-[767px]:mb-3`;
 
 /** The composition's tabs, from tablets up. */
 export const compTabs =
@@ -329,7 +329,7 @@ export const reviewsHead =
 export const reviewsCopy = "min-w-0 flex-[1_1_16rem]";
 
 export const reviewsTitle =
-  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[-0.02em]`;
+  `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[0.02em] max-[767px]:tracking-[0.01em]`;
 
 export const reviewsEmpty =
   "m-0 max-w-measure-42 text-body leading-[1.6] text-[var(--ink-2,#6b5f53)]";
@@ -388,7 +388,7 @@ export const relatedHead =
   `${headSpace} flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2 max-[767px]:flex-nowrap max-[767px]:items-center max-[767px]:gap-x-3`;
 
 export const relatedTitle =
-  `capitalize m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[-0.02em] text-[var(--ink,#241f1b)]`;
+  `capitalize m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.1] tracking-[0.02em] max-[767px]:tracking-[0.01em] text-[var(--ink,#241f1b)]`;
 
 export const relatedEm = "text-inherit not-italic";
 
