@@ -7,11 +7,12 @@ import { ApiClientError } from "@/lib/api/apiError";
 const api = vi.hoisted(() => ({
   getAccountDeletionCheck: vi.fn(),
   deleteMyAccount: vi.fn(),
+  AccountDeletionNotNowError: class extends Error {},
 }));
 vi.mock("../api/customerAccount.service", () => api);
 vi.mock("@/lib/i18n/useShopCopy", () => ({
   useShopCopy: () => (key: string, values?: Record<string, unknown>) =>
-    values && "count" in values ? `${key}:${values.count}` : key,
+    values && "count" in values ? `${key}:${values.count}` : values && "market" in values ? `${key}|${values.amount}|${values.market}` : key,
 }));
 const toast = vi.hoisted(() => vi.fn());
 vi.mock("@/components/ui/Toaster", () => ({ toast }));
@@ -25,6 +26,10 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
       {children}
     </a>
   ),
+}));
+
+vi.mock("@/providers/MarketProvider", () => ({
+  useOptionalMarket: () => ({ regionOptions: [{ id: "KWT", label: "الكويت" }] }),
 }));
 
 import { AccountDeleteSection } from "./AccountDeleteSection";
@@ -77,12 +82,51 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     expect(screen.getByRole("button", { name: "account.deleteConfirm" })).toBeInTheDocument();
   });
 
+  it("asks once more, for the new amount, when store credit arrived since the window was opened", async () => {
+    const credit = (balance: string) => [{ balance, currencyCode: "AED", marketCode: "UAE", marketName: "United Arab Emirates" }];
+    api.getAccountDeletionCheck
+      .mockResolvedValueOnce({ canDelete: true, blockers: [], storeCredit: credit("80.00") })
+      .mockResolvedValue({ canDelete: true, blockers: [], storeCredit: credit("95.00") });
+    api.deleteMyAccount
+      .mockRejectedValueOnce(new ApiClientError(409, { code: "ACCOUNT_DELETION_CREDIT_CHANGED" }))
+      .mockResolvedValue({ deleted: true, anonymizedAt: "2026-12-28T10:00:00.000Z" });
+    await openDialog();
+    expect(await screen.findByText(/^account\.deleteStoreCreditIn\|.*80\.00.*\|United Arab Emirates$/)).toBeInTheDocument();
+    const field = () => screen.getByLabelText("account.deleteTypeLabel") as HTMLInputElement;
+    const confirm = () => screen.getByRole("button", { name: "account.deleteConfirm" });
+    fireEvent.change(field(), { target: { value: "account.deleteWord" } });
+    fireEvent.click(confirm());
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("account.deleteCreditChanged");
+    expect(screen.getByText(/95\.00.*\|United Arab Emirates$/)).toBeInTheDocument();
+    expect(field().value).toBe("");
+    expect(confirm()).toBeDisabled();
+    expect(logout).not.toHaveBeenCalled();
+
+    fireEvent.change(field(), { target: { value: "account.deleteWord" } });
+    fireEvent.click(confirm());
+    await waitFor(() => expect(router.replace).toHaveBeenCalledWith("/"));
+    expect(api.deleteMyAccount.mock.calls.map(([shown]) => shown[0].balance)).toEqual(["80.00", "95.00"]);
+  });
+
+  it("names the market as the country switch does", async () => {
+    api.getAccountDeletionCheck.mockResolvedValue({
+      canDelete: true,
+      blockers: [],
+      storeCredit: [{ balance: "5.000", currencyCode: "KWD", marketCode: "KWT", marketName: "Kuwait" }],
+    });
+    await openDialog();
+    expect(await screen.findByText(/^account\.deleteStoreCreditIn\|.*\|الكويت$/)).toBeInTheDocument();
+  });
+
   it("deletes only after the word is typed, then signs out and goes home", async () => {
     api.getAccountDeletionCheck.mockResolvedValue({ canDelete: true, blockers: [] });
     api.deleteMyAccount.mockResolvedValue({ deleted: true, anonymizedAt: "2026-12-21T10:00:00.000Z" });
     await openDialog();
     const confirm = await screen.findByRole("button", { name: "account.deleteConfirm" });
     expect(screen.getByText("account.deleteWhatOrders")).toBeInTheDocument();
+    // Said honestly: the newsletter address stays until the sending service has accepted its deletion.
+    expect(screen.getByText("account.deleteWhatEmailService")).toBeInTheDocument();
     expect(confirm).toBeDisabled();
     fireEvent.change(screen.getByLabelText("account.deleteTypeLabel"), { target: { value: "nope" } });
     expect(confirm).toBeDisabled();
@@ -108,6 +152,16 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     expect(await screen.findByText("account.deleteBlocked.returns:1")).toBeInTheDocument();
     expect(logout).not.toHaveBeenCalled();
     expect(toast).not.toHaveBeenCalledWith("account.deleteFailed", "error");
+  });
+
+  it("says plainly that it cannot be done just now while the server cannot close the store credit", async () => {
+    api.getAccountDeletionCheck.mockResolvedValue({ canDelete: true, blockers: [], storeCredit: [{ balance: "80.00", currencyCode: "AED" }] });
+    api.deleteMyAccount.mockRejectedValue(new api.AccountDeletionNotNowError());
+    await openDialog();
+    fireEvent.change(await screen.findByLabelText("account.deleteTypeLabel"), { target: { value: "account.deleteWord" } });
+    fireEvent.click(screen.getByRole("button", { name: "account.deleteConfirm" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("account.deleteNotNow", "error"));
+    expect(logout).not.toHaveBeenCalled();
   });
 
   it("says so when the delete fails for another reason, and keeps the shopper signed in", async () => {

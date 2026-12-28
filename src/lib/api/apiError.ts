@@ -26,6 +26,8 @@ export class ApiClientError extends Error {
   requestId?: string;
   /** The response's `data` on a failure: the facts behind it (e.g. how many are in stock). */
   data?: unknown;
+  /** Per field of the request, why it was refused: `code` is the rule ("whitelistValidation": a field this server does not know). */
+  fields?: Array<{ field: string; code: string }>;
   /**
    * The server's sentence for the shopper (already in the page's language),
    * only when the answer was the API's error envelope. Never raw response text.
@@ -37,6 +39,7 @@ export class ApiClientError extends Error {
     body?: ApiErrorBody | string,
     requestId?: string,
     data?: unknown,
+    fields?: unknown,
   ) {
     const message =
       typeof body === "string"
@@ -47,6 +50,10 @@ export class ApiClientError extends Error {
     this.status = status;
     this.requestId = requestId;
     this.data = data ?? undefined;
+    if (Array.isArray(fields))
+      this.fields = fields.flatMap((f: { field?: unknown; code?: unknown } | null) =>
+        typeof f?.field === "string" && typeof f.code === "string" ? [{ field: f.field, code: f.code }] : [],
+      );
     if (typeof body === "object" && body) {
       this.code = body.code;
       this.details = body.details;
@@ -66,5 +73,16 @@ export function isAbortError(error: unknown): boolean {
     typeof error === "object" &&
     error !== null &&
     (error as { name?: unknown }).name === "AbortError"
+  );
+}
+
+/** An older server that refuses a request only because it does not know this field yet: nothing was done with it. */
+export function refusesUnknownField(error: unknown, field: string): boolean {
+  return (
+    error instanceof ApiClientError &&
+    error.status === 400 &&
+    error.fields?.length === 1 &&
+    error.fields[0].field === field &&
+    error.fields[0].code === "whitelistValidation"
   );
 }

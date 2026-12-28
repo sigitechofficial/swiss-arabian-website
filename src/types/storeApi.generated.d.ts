@@ -2000,7 +2000,7 @@ export interface paths {
         put?: never;
         /**
          * Delete my account (irreversible)
-         * @description The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.
+         * @description The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Store credit ends with the account; 409 ACCOUNT_DELETION_CREDIT_CHANGED when there is more than `storeCreditSeen`. Audited as the customer's own action.
          */
         post: operations["StorefrontCustomerAccountController_deleteMyAccount"];
         delete?: never;
@@ -5842,6 +5842,12 @@ export interface components {
             claimSecret: string;
             invitationId: string;
         };
+        AccountDeletionStoreCreditSeenDto: {
+            /** @description Decimal string. */
+            balance: string;
+            currencyCode: string;
+            marketCode: string;
+        };
         AckJourneyEventsDto: Record<string, never>;
         AddCartItemDto: {
             acquisition?: components["schemas"]["StorefrontAcquisitionDto"];
@@ -6212,6 +6218,8 @@ export interface components {
              * @enum {boolean}
              */
             confirm: true;
+            /** @description The `storeCredit` of the check the shopper was shown. When there is more by now, nothing is deleted: 409 ACCOUNT_DELETION_CREDIT_CHANGED, and the page shows it and asks once more. */
+            storeCreditSeen?: components["schemas"]["AccountDeletionStoreCreditSeenDto"][];
         };
         EarlyAccessItemDto: {
             /** Format: date-time */
@@ -7056,6 +7064,9 @@ export interface components {
             /** @description Decimal string. */
             balance: string;
             currencyCode: string;
+            marketCode: string;
+            /** @description The market the credit can be spent in. */
+            marketName: string;
         };
         StorefrontAcquisitionDto: Record<string, never>;
         StorefrontAddWishlistItemDto: {
