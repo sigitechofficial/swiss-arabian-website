@@ -67,3 +67,18 @@ describe("two rows (Admin: Rows on laptops)", () => {
     expect(screen.getByRole("link").textContent).toBe("View all");
   });
 });
+
+describe("a verified buyer (owner, 2026-12-28)", () => {
+  it("has the green tick after the name, and nobody else has it", () => {
+    render(
+      <LandingReviews
+        items={[
+          { id: "r1", body: "Good.", reviewerName: "Ali", verifiedBuyer: true },
+          { id: "r2", body: "Lovely.", reviewerName: "Sara", verifiedBuyer: false },
+        ]}
+      />,
+    );
+    const tick = screen.getByRole("button", { name: "Verified buyer" });
+    expect(tick.parentElement).toHaveTextContent("Ali");
+  });
+});

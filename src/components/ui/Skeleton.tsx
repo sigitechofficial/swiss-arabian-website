@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { cardPhotoShape } from "@/styles/productCard";
 
 /**
  * Content-shaped loading (QA-102, the owner: "this looks really bad" about the black medallion
@@ -71,11 +72,11 @@ export function SkeletonField() {
   );
 }
 
-/** A product card (catalog, collections): the card's 4:5 picture, name and price. */
+/** A product card (catalog, collections): the card's picture, name and price. */
 export function SkeletonCard() {
   return (
     <div className="flex flex-col gap-2">
-      <SkeletonBlock className="aspect-[4/5] w-full" />
+      <SkeletonBlock className={`${cardPhotoShape} w-full`} />
       <SkeletonLine className="w-3/4" />
       <SkeletonLine className="w-1/3" />
     </div>

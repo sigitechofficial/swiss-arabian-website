@@ -4,14 +4,12 @@ import { useId, useState, type ReactNode } from "react";
 import { ContentModal } from "@/components/ui/ContentModal";
 import { Select } from "@/components/ui/select/Select";
 import { SizedImage } from "@/components/ui/SizedImage";
-import { toast } from "@/components/ui/Toaster";
-import { toastApiError } from "@/lib/api/toastApiError";
+import { VerifiedMark, VerifiedTick } from "@/components/shared/VerifiedTick";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { stars } from "@/styles/landingChrome";
 import { compositionEyebrow } from "@/styles/pdpChrome";
 import * as c from "@/styles/pdpReviewsChrome";
-import { useReviewActions } from "../hooks/useReviewActions";
 import type { ReviewList } from "../hooks/useReviewList";
 import { useReviewText } from "../hooks/useReviewText";
 import { useReviewsCopy } from "../i18n/reviewsCopy";
@@ -36,7 +34,6 @@ export function ReviewBrowser<T extends StorefrontPublicReview>({
   list,
   summary,
   display,
-  anchor,
   titleOf,
   about,
   onWrite,
@@ -44,8 +41,6 @@ export function ReviewBrowser<T extends StorefrontPublicReview>({
   list: ReviewList<T>;
   summary: Omit<StorefrontReviewSummary, "productId">;
   display: StorefrontReviewDisplay;
-  /** The section's id: a guest who signs in to vote comes back to it. */
-  anchor: string;
   /** The name of a review's full view ("Review of …"). */
   titleOf: (review: T) => string;
   /** What the review is about, when the list is of more than one product. */
@@ -119,7 +114,14 @@ export function ReviewBrowser<T extends StorefrontPublicReview>({
             </button>
           ) : null}
           <p className={c.rvNote}>
-            {display.showVerifiedBadge ? t.verifiedNote : ""}
+            {display.showVerifiedBadge ? (
+              <>
+                <span className="me-1.5 inline-block align-[-0.2em]">
+                  <VerifiedMark />
+                </span>
+                {t.verifiedNote}
+              </>
+            ) : null}
             {t.honestNote}
           </p>
         </aside>
@@ -176,7 +178,6 @@ export function ReviewBrowser<T extends StorefrontPublicReview>({
                 key={review.reviewId}
                 review={review}
                 display={display}
-                anchor={anchor}
                 about={about?.(review)}
                 onRead={() => setReading(review)}
               />
@@ -212,7 +213,6 @@ export function ReviewBrowser<T extends StorefrontPublicReview>({
         <ReadReview
           review={reading}
           title={titleOf(reading)}
-          anchor={anchor}
           about={about?.(reading)}
           showBadge={display.showVerifiedBadge}
           showReply={display.showReplies}
@@ -248,91 +248,7 @@ function Who({
   return (
     <div className={c.rvWho}>
       <bdi>{review.displayName ?? t.customer}</bdi>
-      {showBadge && review.verifiedPurchase ? (
-        <span className={c.rvVerified}>
-          {/* A drawn tick: the "✓" character came out lopsided in the small circle. */}
-          <span className={c.rvVerifiedDot} aria-hidden="true">
-            <svg
-              viewBox="0 0 10 10"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M2.2 5.3l1.9 1.9 3.8-4.2" />
-            </svg>
-          </span>
-          {t.verifiedBuyer}
-        </span>
-      ) : null}
-    </div>
-  );
-}
-
-/**
- * "Helpful" and "Report" under a review. Signed-in customers only (one vote each);
- * guests are sent to sign in and come back to the reviews (`anchor`).
- */
-function ReviewActions({ review, anchor }: { review: StorefrontPublicReview; anchor: string }) {
-  const t = useReviewsCopy();
-  const {
-    count,
-    marked,
-    reported,
-    confirming,
-    setConfirming,
-    busy,
-    toggleHelpful,
-    sendReport,
-  } = useReviewActions(review, {
-    anchor,
-    onError: toastApiError,
-    onReported: () => toast(t.reportThanks, "success"),
-  });
-
-  return (
-    <div className={c.rvActions}>
-      <button
-        type="button"
-        className={`${c.rvAction} ${marked ? c.rvActionOn : ""}`}
-        aria-pressed={marked}
-        disabled={busy}
-        onClick={() => void toggleHelpful()}
-      >
-        {t.helpful}
-        {count > 0 ? ` (${count})` : ""}
-      </button>
-      {reported ? (
-        <span>{t.reported}</span>
-      ) : confirming ? (
-        <span className="inline-flex items-center gap-2">
-          {t.reportAsk}
-          <button
-            type="button"
-            className={`${c.rvAction} ${c.rvActionOn}`}
-            disabled={busy}
-            onClick={() => void sendReport()}
-          >
-            {t.yes}
-          </button>
-          <button
-            type="button"
-            className={c.rvAction}
-            onClick={() => setConfirming(false)}
-          >
-            {t.no}
-          </button>
-        </span>
-      ) : (
-        <button
-          type="button"
-          className={c.rvAction}
-          onClick={() => setConfirming(true)}
-        >
-          {t.report}
-        </button>
-      )}
+      {showBadge && review.verifiedPurchase ? <VerifiedTick label={t.verifiedBuyer} /> : null}
     </div>
   );
 }
@@ -340,13 +256,11 @@ function ReviewActions({ review, anchor }: { review: StorefrontPublicReview; anc
 function ReviewCard({
   review,
   display,
-  anchor,
   about,
   onRead,
 }: {
   review: StorefrontPublicReview;
   display: StorefrontReviewDisplay;
-  anchor: string;
   about?: ReactNode;
   onRead: () => void;
 }) {
@@ -410,7 +324,6 @@ function ReviewCard({
         review={review}
         showBadge={display.showVerifiedBadge}
       />
-      <ReviewActions review={review} anchor={anchor} />
     </article>
   );
 }
@@ -456,7 +369,6 @@ function ReviewPhotoThumbs({
 function ReadReview({
   review,
   title,
-  anchor,
   about,
   showBadge,
   showReply,
@@ -464,7 +376,6 @@ function ReadReview({
 }: {
   review: StorefrontPublicReview;
   title: string;
-  anchor: string;
   about?: ReactNode;
   showBadge: boolean;
   showReply: boolean;
@@ -494,7 +405,7 @@ function ReadReview({
           </span>
         </div>
         {text.title ? (
-          <h3 className="m-0 mb-2 text-body-lg font-semibold" {...text.attrs}>
+          <h3 className="m-0 mb-2 text-body-lg font-medium" {...text.attrs}>
             {text.title}
           </h3>
         ) : null}
@@ -533,9 +444,6 @@ function ReadReview({
         <div className="mt-4">
           {about}
           <Who review={review} showBadge={showBadge} />
-          <div className="mt-2">
-            <ReviewActions review={review} anchor={anchor} />
-          </div>
         </div>
       </div>
     </ContentModal>

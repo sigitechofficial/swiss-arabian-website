@@ -551,7 +551,7 @@ export function D2LinkList({
               href={item.href}
               className="flex items-center justify-between gap-5 border-t border-d2-line-sand py-5.5 text-d2-espresso no-underline hover:text-d2-copper"
             >
-              <span className="flex flex-col gap-0.5">
+              <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
                 <span className="text-title leading-7 font-medium">
                   {item.title}
                 </span>
