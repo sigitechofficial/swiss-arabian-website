@@ -158,9 +158,12 @@ export const cardCornerUnderTag = "not-has-[button]:top-11";
 export const cardSaleTag =
   "bg-copper px-2 py-[0.1875rem] text-micro leading-normal font-normal whitespace-nowrap text-white max-[767px]:px-1.5 max-[767px]:py-[0.3em] max-[767px]:text-micro";
 
-/** The merch label ("New", "Best seller"): the design's square sand label; a long one wraps inside it, never past its card. 11px, medium (owner, 2026-12-28). */
-export const cardTags =
-  "pointer-events-none absolute top-3 z-[5] m-0 text-menu inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:bg-[var(--beige)] [&>span]:px-2.5 [&>span]:py-1 [&>span]:leading-normal [&>span]:font-medium [&>span]:tracking-[0.12em] [&>span]:text-[var(--ink)] [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-1.5 max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-normal";
+/** The square sand label of a card's photo: "New", "Best Seller" and "Out Of Stock" look the same (owner, 2026-12-28). A long one wraps inside it, never past its card. 11px, medium. */
+const photoLabel =
+  "m-0 text-menu [&>span]:inline-block [&>span]:max-w-full [&>span]:bg-[var(--beige)] [&>span]:px-2.5 [&>span]:py-1 [&>span]:leading-normal [&>span]:font-medium [&>span]:tracking-[0.12em] [&>span]:text-[var(--ink)] [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-1.5 max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-normal";
+
+/** The merch label ("New", "Best seller"). */
+export const cardTags = `pointer-events-none absolute top-3 z-[5] inset-s-3 ${photoLabel}`;
 
 /**
  * The collection card's pills (merch badge, stock chip, "Only 3 left"), on the photo's top-start
@@ -190,9 +193,8 @@ export const cardRating =
 
 export const cardRatingStar = "text-body-sm leading-none text-[var(--star)]";
 
-/** "Out of stock" on the photo: the merch label's size and weight (owner, 2026-12-28). */
-export const cardStockChip =
-  "m-0 text-menu [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-medium [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
+/** "Out of stock" on the photo. */
+export const cardStockChip = photoLabel;
 
 /**
  * The offer under a card's price ("Buy 3, 15% off"): a filled copper pill with a small tag mark
