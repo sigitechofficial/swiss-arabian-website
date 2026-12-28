@@ -22,6 +22,7 @@ import { PdpBuyBox } from "./pdp/PdpBuyBox";
 import { PdpComposition } from "./pdp/PdpComposition";
 import { PdpGallery } from "./pdp/PdpGallery";
 import { PdpPrVideo } from "./pdp/PdpPrVideo";
+import { PdpSectionBar } from "./pdp/PdpSectionBar";
 import { PdpRelatedRail } from "./pdp/PdpRelatedRail";
 import { PdpSetContents } from "./pdp/PdpSetContents";
 import { collectionHeadingName } from "../utils/collectionHeadingName";
@@ -202,6 +203,8 @@ export function ProductDetailPageView({
           </div>
         </div>
       </section>
+
+      <PdpSectionBar hasReviews={Boolean(reviewSummary?.reviewCount)} />
 
       {set ? <PdpSetContents set={set} /> : null}
 

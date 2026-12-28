@@ -194,6 +194,20 @@ export const compositionEyebrow =
   "text-caption font-semibold tracking-[var(--tracking-wide,0.18em)] text-copper uppercase";
 
 /** A section's one heading: no small label above it saying the same thing (Swiss Arabian, 2026-12-24). */
+/** Phones: the page's sections in one row, under the header once the buying part has passed (`PdpSectionBar`). */
+export const sectionBar =
+  "fixed inset-x-0 top-[var(--listing-sticky-top,var(--site-header-h,6.5rem))] z-[90] border-b border-[var(--line)] bg-[var(--cream)] transition-[opacity,visibility] duration-200 motion-reduce:transition-none min-[768px]:hidden";
+
+export const sectionBarOpen = "visible opacity-100";
+/** Out of sight, of the keyboard's way and of a screen reader's. */
+export const sectionBarAway = "invisible opacity-0";
+
+export const sectionBarList =
+  "m-0 flex list-none gap-3.5 overflow-x-auto px-[var(--chrome-edge,1rem)] py-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+
+export const sectionBarLink =
+  "relative flex h-11 items-center text-label whitespace-nowrap text-[var(--ink-2)] no-underline after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-transparent after:content-[''] aria-[current]:font-medium aria-[current]:text-copper aria-[current]:after:bg-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper";
+
 export const compositionTitle =
   `capitalize font-[family-name:var(--font-display)] ${landingHeadingSize} leading-[1.05] tracking-[0.02em] max-[767px]:tracking-[0.01em] max-[767px]:mb-3`;
 
