@@ -1248,8 +1248,8 @@ export function CalmCard({ product }: CardProps) {
   const inBag = Boolean(useBag(product).line);
   const soldOut = waits(product);
   return (
-    <li className={`${card} ${tile} row-span-6 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-5 text-center max-[767px]:mb-3 max-[767px]:pb-4`}>
-      <div className="relative mb-2 aspect-square w-full max-[767px]:aspect-[7/8] min-[768px]:max-h-[max(13rem,calc(100svh-25rem))]">
+    <li className={`${card} ${tile} row-span-6 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-6 text-center max-[767px]:mb-3 max-[767px]:pb-5`}>
+      <div className="relative mb-3 aspect-[8/7] w-full max-[767px]:aspect-square min-[768px]:max-h-[max(11.5rem,calc(100svh-26rem))]">
         <ProductLink product={product} className="block size-full px-3 pt-10 max-[767px]:px-2 max-[767px]:pt-8">
           <Photo product={product} className={`${photo} ${zoom} ${soldOut ? "opacity-60" : ""}`} />
         </ProductLink>
@@ -1268,20 +1268,20 @@ export function CalmCard({ product }: CardProps) {
         </div>
       </div>
       <Facts product={product} withSize className="px-2 max-[767px]:px-0.5 max-[767px]:tracking-tight max-[374px]:tracking-tighter" />
-      <ProductLink product={product} className="mt-1.5 px-3 max-[767px]:px-2">
+      <ProductLink product={product} className="mt-2.5 px-3 max-[767px]:mt-2 max-[767px]:px-2">
         <p className={`${name} font-medium`}>{titleWords(product.title)}</p>
       </ProductLink>
       <div className="flex justify-center">
-        <Stars product={product} className="mt-1 bg-transparent! p-0!" />
+        <Stars product={product} className="mt-2 bg-transparent! p-0!" />
       </div>
-      <div className="mt-1.5 px-2">
+      <div className="mt-2.5 px-2">
         {soldOut ? (
           <p className="m-0 text-label text-[var(--ink-2)] capitalize max-[767px]:text-caption">{t("cart.unavailable.OUT_OF_STOCK")}</p>
         ) : (
           <PriceLine product={product} className="justify-center font-normal! [&_*]:font-normal!" />
         )}
       </div>
-      <OfferLine product={product} className="flex justify-center px-2" />
+      <OfferLine product={product} className="flex justify-center px-2 [&_p]:mt-2" />
     </li>
   );
 }
