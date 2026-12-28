@@ -1,6 +1,7 @@
 /** Product page reviews section (Option C: stats column + reviews in 3 columns). */
 
 import { pillOutline } from "./siteChrome";
+import { tapAreaOverlay } from "./tapArea";
 
 /*
  * Two columns that never share rows: the stats beside the reviews. The reviews' toolbar, cards and
@@ -86,8 +87,14 @@ export const rvAboutName = "line-clamp-2 min-w-0 capitalize group-hover/about:un
 /** Holds the product and the reviewer at the card's foot, however short the review. */
 export const rvAboutFoot = "mt-auto pt-1 [&+*]:mt-0";
 export const rvWho =
-  "mt-auto flex flex-wrap items-center gap-x-2.5 gap-y-1 border-t border-[#e4dccd] pt-2 text-caption font-medium tracking-[0.06em] text-[var(--ink-2,#5b5148)] uppercase";
-export const rvVerified = "inline-flex items-center gap-1.5 text-[#2e6b3f]";
+  "mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-[#e4dccd] pt-2 text-caption font-medium text-[var(--ink-2,#5b5148)]";
+/** The tick is small; the area that takes a press is larger (`tapAreaOverlay`). */
+export const rvVerifiedButton =
+  `${tapAreaOverlay} group/tick inline-grid flex-none cursor-pointer appearance-none place-items-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`;
+/** Its words, in a small box above it. */
+export const rvVerifiedTip =
+  "pointer-events-none invisible absolute start-1/2 bottom-[calc(100%+6px)] z-10 -translate-x-1/2 rounded-[8px] bg-[var(--ink)] px-2 py-1 text-caption font-medium whitespace-nowrap text-white opacity-0 transition-opacity duration-150 group-hover/tick:visible group-hover/tick:opacity-100 group-focus-visible/tick:visible group-focus-visible/tick:opacity-100 rtl:translate-x-1/2";
+export const rvVerifiedTipOpen = "visible! opacity-100!";
 export const rvVerifiedDot =
   "grid size-4 flex-none place-items-center rounded-full bg-[#2e6b3f] text-white [&_svg]:size-2.5";
 

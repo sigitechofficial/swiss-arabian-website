@@ -346,11 +346,8 @@ export const reviewFoot =
 export const reviewName =
   "min-w-0 truncate text-label font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] capitalize";
 
-/** Name, and "Verified buyer" across from it. */
-export const reviewWho = "flex items-baseline justify-between gap-2";
-
-export const reviewVerified =
-  "shrink-0 text-caption text-[var(--ink-2)] capitalize";
+/** Name, and a verified buyer's tick after it. */
+export const reviewWho = "flex items-center gap-1.5";
 
 /** One line, there on every card once one of them names a product: the names and rules stay level. */
 export const reviewProduct =

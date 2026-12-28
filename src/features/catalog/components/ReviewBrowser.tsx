@@ -4,6 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import { ContentModal } from "@/components/ui/ContentModal";
 import { Select } from "@/components/ui/select/Select";
 import { SizedImage } from "@/components/ui/SizedImage";
+import { VerifiedMark, VerifiedTick } from "@/components/shared/VerifiedTick";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { stars } from "@/styles/landingChrome";
@@ -113,7 +114,14 @@ export function ReviewBrowser<T extends StorefrontPublicReview>({
             </button>
           ) : null}
           <p className={c.rvNote}>
-            {display.showVerifiedBadge ? t.verifiedNote : ""}
+            {display.showVerifiedBadge ? (
+              <>
+                <span className="me-1.5 inline-block align-[-0.2em]">
+                  <VerifiedMark />
+                </span>
+                {t.verifiedNote}
+              </>
+            ) : null}
             {t.honestNote}
           </p>
         </aside>
@@ -240,24 +248,7 @@ function Who({
   return (
     <div className={c.rvWho}>
       <bdi>{review.displayName ?? t.customer}</bdi>
-      {showBadge && review.verifiedPurchase ? (
-        <span className={c.rvVerified}>
-          {/* A drawn tick: the "✓" character came out lopsided in the small circle. */}
-          <span className={c.rvVerifiedDot} aria-hidden="true">
-            <svg
-              viewBox="0 0 10 10"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M2.2 5.3l1.9 1.9 3.8-4.2" />
-            </svg>
-          </span>
-          {t.verifiedBuyer}
-        </span>
-      ) : null}
+      {showBadge && review.verifiedPurchase ? <VerifiedTick label={t.verifiedBuyer} /> : null}
     </div>
   );
 }

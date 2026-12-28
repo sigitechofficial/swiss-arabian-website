@@ -227,7 +227,7 @@ export const compTabActive =
  * the page's language, so no label wraps on laptops; phones keep more room for the values.
  */
 export const compLabelColumn =
-  "[--comp-label:8rem] min-[768px]:[--comp-label:max(12rem,calc(var(--comp-label-chars,0)*0.72rem))]";
+  "[--comp-label:8rem] min-[768px]:[--comp-label:max(10rem,calc(var(--comp-label-chars,0)*0.65rem))]";
 
 /**
  * Tabs: every panel lies in the same grid cell, so the section is as tall as the tallest one and
@@ -293,7 +293,8 @@ export const compRows = "m-0 list-none p-0";
 export const compRow =
   "grid grid-cols-[var(--comp-label)_minmax(0,1fr)] items-baseline gap-x-3 border-t border-[var(--line)] py-2 first:border-t-0 first:pt-0";
 
-export const compLabel = "m-0 text-caption font-semibold tracking-[0.14em] text-copper uppercase";
+/** In normal letters, as the values beside it (owner, 2026-12-28; capitals before). */
+export const compLabel = "m-0 text-label font-medium text-copper";
 
 export const compValue = "m-0 min-w-0 text-body text-[var(--ink)]";
 
@@ -308,7 +309,7 @@ export const compValueAny = `${compValue} whitespace-pre-line [overflow-wrap:any
  * may be long (an address, a paragraph): it wraps under its own name instead of pushing it away.
  */
 export const moreDetailsList =
-  "m-0 p-0 [&_dt]:m-0 [&_dt]:text-caption [&_dt]:font-semibold [&_dt]:tracking-[0.14em] [&_dt]:text-copper [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink)]";
+  "m-0 p-0 [&_dt]:m-0 [&_dt]:text-label [&_dt]:font-medium [&_dt]:text-copper [&_dd]:m-0 [&_dd]:text-end [&_dd]:text-body [&_dd]:text-[var(--ink)]";
 
 export const moreDetailsRow =
   "flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--line)] py-[0.875rem] first:border-t-0";
