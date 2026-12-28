@@ -405,7 +405,7 @@ function ReadReview({
           </span>
         </div>
         {text.title ? (
-          <h3 className="m-0 mb-2 text-body-lg font-semibold" {...text.attrs}>
+          <h3 className="m-0 mb-2 text-body-lg font-medium" {...text.attrs}>
             {text.title}
           </h3>
         ) : null}

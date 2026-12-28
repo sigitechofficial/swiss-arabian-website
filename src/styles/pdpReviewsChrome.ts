@@ -55,7 +55,7 @@ export const rvCard =
   "flex min-w-0 flex-col gap-2 rounded-[8px] bg-[#f3f0ea] px-[18px] pt-[18px] pb-3.5";
 export const rvCardTop = "flex items-center justify-between gap-2";
 export const rvDate = "text-caption text-[var(--ink-2,#5b5148)]";
-export const rvTitle = "m-0 mt-0.5 text-body font-semibold";
+export const rvTitle = "m-0 mt-0.5 text-body font-medium";
 export const rvBody =
   "m-0 line-clamp-6 text-label leading-[1.55] break-words whitespace-pre-line";
 export const rvReply =
