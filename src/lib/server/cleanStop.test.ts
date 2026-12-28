@@ -44,6 +44,27 @@ describe("a container that stops (636)", () => {
     expect(server.listening).toBe(false);
   });
 
+  it.each(["header", "head"])("a forwarded answer closes its line too, also one already under way (%s)", async (way) => {
+    // As Next's forwarder does it: the backend's own "keep-alive" is copied onto the answer.
+    server = http.createServer((_req, res) =>
+      setTimeout(() => {
+        if (way === "header") res.setHeader("connection", "keep-alive");
+        res.writeHead(200, way === "head" ? { Connection: "keep-alive" } : {});
+        res.end("forwarded");
+      }, 100),
+    );
+    agent = new http.Agent({ keepAlive: true });
+    const { stop } = withCleanStop(server, { drainDelayMs: 300, requestDrainMs: 1_000 });
+    await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+    expect(await ask("/storefront/cart")).toMatchObject({ body: "forwarded", connection: "keep-alive" });
+    const underWay = ask("/storefront/cart");
+    await new Promise((done) => setTimeout(done, 30));
+    const stopped = stop();
+    expect(await underWay).toMatchObject({ body: "forwarded", connection: "close" });
+    expect(await ask("/storefront/cart")).toMatchObject({ body: "forwarded", connection: "close" });
+    expect(await stopped).toBe(true);
+  });
+
   it("lets an open request finish, and cuts one that takes longer than allowed", async () => {
     const patient = await start({ drainDelayMs: 0, requestDrainMs: 2_000 });
     const slow = ask("/slow");
@@ -70,7 +91,7 @@ describe("a container that stops (636)", () => {
   it("is the same file in the website's and the admin's repository", () => {
     // Changed on purpose? Copy the file to the other repository and put the new sum into both tests.
     const file = readFileSync("server/clean-stop.cjs", "utf8").replaceAll("\r\n", "\n");
-    expect(createHash("sha256").update(file).digest("hex")).toBe("e96837affac96eded000633e318478a75779effeb46410253f3485f61289941b");
+    expect(createHash("sha256").update(file).digest("hex")).toBe("14c6c348b64c1ece5a4282b4da142797424f9dd31e823af6b1994089f546f658");
   });
 
   it("the image loads it, keeps lines longer than the ingress, and stops within Azure's 30 seconds", () => {

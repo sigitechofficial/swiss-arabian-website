@@ -30,6 +30,23 @@ function milliseconds(value, fallback) {
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Says "Connection: close" while the answer is written, not before: Next's forwarder copies the backend's own
+ * "Connection: keep-alive" over a header set earlier, and the ingress would go on using the line. So an answer that was
+ * already under way when the stop began says it too.
+ */
+function closeLineWhenStopping(res, isStopping) {
+  const writeHead = res.writeHead;
+  res.writeHead = function (...args) {
+    if (isStopping()) {
+      this.setHeader("Connection", "close");
+      const headers = args.find((arg, index) => index > 0 && arg && typeof arg === "object" && !Array.isArray(arg));
+      for (const name of Object.keys(headers ?? {})) if (name.toLowerCase() === "connection") delete headers[name];
+    }
+    return writeHead.apply(this, args);
+  };
+}
+
 /** Puts the two rules above on one HTTP server. `stop` resolves when it has stopped; false: open requests were cut. */
 function withCleanStop(server, options = {}) {
   const drainDelayMs = options.drainDelayMs ?? milliseconds(process.env.SHUTDOWN_DRAIN_DELAY_MS, 10_000);
@@ -40,7 +57,7 @@ function withCleanStop(server, options = {}) {
   const emit = server.emit;
   server.emit = function (event, req, res, ...rest) {
     if (event === "request") {
-      if (stopping) res.setHeader("Connection", "close");
+      closeLineWhenStopping(res, () => stopping !== null);
       const [path] = String(req.url).split("?");
       if (path === READY_PATH) {
         if (stopping) {
