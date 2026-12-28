@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { withHoverPicture, cardAddSlot, cardMedia, cardName, cardScent, cardText, cardTextNoScent, productGridGap } from "./productCard";
+import { withHoverPicture, cardAddSlot, cardMedia, cardSizesSlot, cardName, cardScent, cardText, cardTextNoScent, productGridGap } from "./productCard";
 
 // One height for every card, with the spare line of a short name at the card's foot (owner, 2026-12-26).
 describe("the words under a card's photo", () => {
@@ -27,10 +27,15 @@ describe("the words under a card's photo", () => {
     expect(cardMedia).not.toContain("overflow-hidden");
   });
 
-  it("gives the photo, its hover picture and its button the same shorter height on a short laptop screen", () => {
+  it("gives the photo, its hover picture and its button the same height on every screen", () => {
     const cap = "min-[768px]:max-h-[max(18rem,calc(100svh-17rem))]";
     expect(cardMedia).toContain(cap);
     expect(cardAddSlot).toContain(cap);
+    expect(cardSizesSlot).toContain(`aspect-[9/10] ${cap}`);
+    for (const part of [cardMedia, cardAddSlot]) {
+      expect(part).toMatch(/ aspect-\[9\/10\] .*hover:none\)\]:aspect-\[4\/5\] max-\[767px\]:aspect-\[5\/7\]/);
+    }
+    expect(withHoverPicture("", true)).toContain("before:aspect-[9/10]");
     expect(withHoverPicture("", true)).toContain(cap.replace("max-h", "before:max-h"));
   });
 });
