@@ -248,7 +248,7 @@ export const cardPrice = "text-caption font-semibold text-[var(--copper,#8c4435)
  * Tablets have no hover: always shown, in a row under the price. Phones have `cardFactsLine` instead.
  */
 export const cardSizesSlot =
-  "pointer-events-none absolute inset-x-0 top-0 z-[5] flex aspect-[9/10] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] items-end px-1.5 pb-[4rem] opacity-0 transition-opacity duration-[var(--dur,0.4s)] group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mt-1.5 [@media(hover:none)]:aspect-auto [@media(hover:none)]:h-11 [@media(hover:none)]:p-0 [@media(hover:none)]:opacity-100 max-[767px]:hidden";
+  "pointer-events-none absolute inset-x-0 top-0 z-[5] flex aspect-[9/10] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] items-end px-1 pb-[4rem] opacity-0 transition-opacity duration-[var(--dur,0.4s)] group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mt-1.5 [@media(hover:none)]:aspect-auto [@media(hover:none)]:h-11 [@media(hover:none)]:p-0 [@media(hover:none)]:opacity-100 max-[767px]:hidden";
 
 /** Centred over the photo; more bottles than fit go on a second line, never cut. Tablets: one line that scrolls, so the card keeps its height. */
 export const cardSizes =
@@ -256,7 +256,7 @@ export const cardSizes =
 
 /** One bottle: its size, and its price under it. */
 export const cardSize =
-  "flex h-11 shrink-0 cursor-pointer flex-col items-center justify-center rounded-[0.625rem] border border-[var(--line)] bg-white px-1.5 text-caption leading-[1.3] whitespace-nowrap text-[var(--ink)] hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper aria-pressed:border-copper aria-pressed:shadow-[inset_0_0_0_1px_var(--copper)]";
+  "flex h-11 shrink-0 cursor-pointer flex-col items-center justify-center rounded-[0.625rem] border border-[var(--line)] bg-white px-1 text-caption leading-[1.3] whitespace-nowrap text-[var(--ink)] hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper aria-pressed:border-copper aria-pressed:shadow-[inset_0_0_0_1px_var(--copper)]";
 
 export const cardSizePrice = "font-semibold text-copper";
 
@@ -284,7 +284,7 @@ export const cardSizePanelClose =
   "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-[var(--ink)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper";
 
 export const cardSizePanelRow =
-  "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] border-0 bg-transparent px-2.5 py-0 text-caption text-[var(--ink)] aria-pressed:bg-white aria-pressed:font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper max-[374px]:px-2 max-[374px]:tracking-tight";
+  "flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-[8px] border-0 bg-transparent px-2.5 py-0 text-caption text-[var(--ink)] aria-pressed:bg-white aria-pressed:font-medium focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper max-[374px]:gap-1 max-[374px]:px-1.5 max-[374px]:tracking-tight";
 
 /** "75ML", and "EDP" under it when the bottles are of different types: side by side they broke into two lines. */
 export const cardSizePanelName = "flex flex-col items-start leading-[1.25] whitespace-nowrap";

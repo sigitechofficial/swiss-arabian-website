@@ -37,8 +37,8 @@ export function CardFactsLine({ product, bottles }: { product: ProductSummary; b
   // The linked bottle's own label can know more ("CPO 12ML") than the product's format ("12ML").
   const label = cardFacts({ formatLabel: chosen?.label, targetGender: null });
   const { who } = facts;
-  const size = facts.size ?? label.size;
-  const type = facts.type ?? label.type;
+  const size = label.size ?? facts.size;
+  const type = label.type ?? facts.type;
   const words = [type, who && t(WHO[who])].filter((word): word is string => Boolean(word));
   const sizeWord = size ?? chosen?.label;
   if (!words.length && !sizeWord) return null;
@@ -117,7 +117,8 @@ function SizePanel({
   const facts = bottles.choices.map(({ product, label }) => {
     const own = cardFacts(product);
     const linked = cardFacts({ formatLabel: label, targetGender: null });
-    return { type: own.type ?? linked.type, size: own.size ?? linked.size };
+    // The label is what the product page shows; the product's own format can say another type.
+    return { type: linked.type ?? own.type, size: linked.size ?? own.size };
   });
   const sizes = facts.map(({ size }) => size);
   const oneType = new Set(facts.map(({ type }) => type).filter(Boolean)).size < 2;

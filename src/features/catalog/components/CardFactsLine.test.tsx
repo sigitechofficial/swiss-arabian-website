@@ -36,6 +36,17 @@ describe("the line above a phone card's Add button", () => {
     expect(screen.getByRole("button", { name: /^12ML ?CPO/ })).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("follows the label the product page shows when the product's format says another type", () => {
+    const choices = [
+      { product: bottle("p50", "EDP - 50ML", 200), label: "Extrait 50ML" },
+      { product: bottle("p12", "CPO - 12ML", 120), label: "CPO 12ML" },
+    ];
+    const { container } = render(<CardFactsLine product={choices[0].product} bottles={{ choices, choose: () => {} }} />);
+    expect(container).toHaveTextContent("Extrait · Unisex · 50ML");
+    fireEvent.click(screen.getByRole("button", { name: "Bottles and sizes: 50ML" }));
+    expect(screen.getByRole("button", { name: /^50ML ?Extrait/ })).toBeInTheDocument();
+  });
+
   it("opens the sizes on a press, chooses one and closes; Escape closes too", () => {
     const small = bottle("p25", "EDP - 25ML", 80);
     const large = bottle("p75", "EDP - 75ML", 240);
