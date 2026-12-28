@@ -8,7 +8,7 @@ import {
 } from "./marketLink";
 import { localePrefixOf, localizeHref, stripLocalePrefix } from "@/lib/i18n/localePath";
 import { languageSwitchPath } from "@/hooks/useLanguageSwitch";
-import { fallbackLocaleConfig } from "@/lib/i18n/locales";
+import { localeConfigFromMarket } from "@/lib/i18n/locales";
 import { marketForCountry, marketSiteForVisitor, servedHere, type SiteInfo } from "./siteRegistry";
 import { siteInfo, siteMarket } from "./testing/siteMarket.fixture";
 
@@ -43,7 +43,7 @@ describe("market links on the shared address (/~KWT/…)", () => {
 });
 
 describe("pages of a market on the shared address keep its segment", () => {
-  const config = fallbackLocaleConfig();
+  const config = localeConfigFromMarket(["en", "ar"]);
 
   it("reads the segment, the language after it, and the bare page", () => {
     expect(marketPrefixOf("/~KWT/ar/x")).toBe("/~KWT");
