@@ -29,6 +29,7 @@ const WHAT_HAPPENS = [
   "account.deleteWhatSaved",
   "account.deleteWhatPoints",
   "account.deleteWhatEmails",
+  "account.deleteWhatEmailService",
   "account.deleteWhatSignOut",
   "account.deleteWhatOrders",
 ] as const;

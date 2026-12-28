@@ -125,6 +125,8 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     await openDialog();
     const confirm = await screen.findByRole("button", { name: "account.deleteConfirm" });
     expect(screen.getByText("account.deleteWhatOrders")).toBeInTheDocument();
+    // Said honestly: the newsletter address stays until the sending service has accepted its deletion.
+    expect(screen.getByText("account.deleteWhatEmailService")).toBeInTheDocument();
     expect(confirm).toBeDisabled();
     fireEvent.change(screen.getByLabelText("account.deleteTypeLabel"), { target: { value: "nope" } });
     expect(confirm).toBeDisabled();
