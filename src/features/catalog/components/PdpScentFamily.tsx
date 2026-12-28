@@ -234,7 +234,7 @@ export function PdpScentFamily({
   return (
     <section className="m-0 min-w-0" aria-labelledby="pdp-scents-heading">
       <div className="mb-3 flex items-baseline justify-between gap-3">
-        <h2 className="m-0 text-body font-semibold" id="pdp-scents-heading">
+        <h2 className="m-0 text-body font-medium" id="pdp-scents-heading">
           {collection ? t("pdp.related.moreFrom", { collection: collectionHeadingName(collection.name) }) : t("pdp.sameFamily")}
         </h2>
         {seeAllHref ? (
