@@ -93,7 +93,7 @@ export function localizeHref(href: string, pathname: string, config?: LocaleConf
   // Already a market's address on the shared address: as given.
   if (marketPrefixOf(href.split(/[?#]/)[0] || "/")) return href;
   // A page of a market on the shared address (`/~KWT/…`) keeps its market segment.
-  const market = marketPrefixOf(withoutSiteSegment(pathname));
+  const market = marketPrefixOf(withoutSiteSegment(pathname || "/"));
   const inMarket = (value: string) => (market ? `${market}${value === "/" ? "" : value}` : value);
   const hash = href.includes("#") ? href.slice(href.indexOf("#")) : "";
   const withoutHash = hash ? href.slice(0, href.indexOf("#")) : href;
