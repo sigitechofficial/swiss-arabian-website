@@ -208,10 +208,15 @@ export function shopifyLegacyAddresses(brandCode: string): {
   marketFolders: string[];
 } {
   const store = storeRedirectsFor(brandCode);
+  // The account addresses are patterns: asked as an address would be, so this list cannot differ from what the site does.
+  const account = ["login", "register", "recover", "reset", "activate", "logout"].flatMap((name) => {
+    const target = shopifyLegacyRedirect(`/account/${name}`, brandCode);
+    return target ? [[`/account/${name}`, target] as const] : [];
+  });
   const under = <T extends string>(prefix: string, table: Record<string, T>) =>
     Object.entries(table).map(([handle, target]) => [`${prefix}${handle}`, target] as const);
   return {
-    old: Object.fromEntries([...under("/pages/", store.pages), ...under("/", store.shortPages)]),
+    old: Object.fromEntries([...account, ...under("/pages/", store.pages), ...under("/", store.shortPages)]),
     oldPolicies: Object.fromEntries([...under("/policies/", store.policies), ...under("/", store.shortPolicies)]),
     marketFolders: [...store.marketFolders],
   };

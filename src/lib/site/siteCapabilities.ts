@@ -52,7 +52,7 @@ export const SITE_ADDRESSES = [
   "/unsubscribe", "/verify",
 ] as const;
 export const SITE_ADDRESSES_WITH_MORE = [
-  "/account/orders", "/account/subscription", "/blog/author", "/blog/p", "/blog/tag", "/blog/topic", "/early-access",
+  "/account/activate", "/account/orders", "/account/recover", "/account/reset", "/account/subscription", "/blog/author", "/blog/p", "/blog/tag", "/blog/topic", "/early-access",
   "/lp", "/offers", "/order-confirmation", "/products/p", "/review", "/store-locator", "/subscriptions", "/track",
 ] as const;
 

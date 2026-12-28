@@ -3,6 +3,7 @@ import { createHmac } from "node:crypto";
 import { existsSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { shopifyLegacyRedirect } from "@/lib/seo/shopifyLegacyRedirects";
 import { CMS_HOME_SECTION_TYPES } from "@/features/cms/registry/homeSectionTypes";
 import {
   LINKABLE_SITE_PAGES,
@@ -75,18 +76,24 @@ describe("buildSiteCapabilityReport", () => {
     expect([...SITE_ADDRESSES].sort()).toEqual([...sitePagePaths()].sort());
     // Folders with a variable part, without the ones the backend knows by itself.
     const known = ["/products", "/collections", "/categories", "/pages", "/policies", "/blog"];
-    expect(variableParents().filter((path) => !known.includes(path))).toEqual([...SITE_ADDRESSES_WITH_MORE].sort());
+    // The old account links with a code behind them (/account/reset/…) have no folder: the site sends them on.
+    const sentOn = ["/account/activate", "/account/recover", "/account/reset"];
+    expect(variableParents().filter((path) => !known.includes(path))).toEqual([...SITE_ADDRESSES_WITH_MORE].filter((path) => !(sentOn as string[]).includes(path)).sort());
+    for (const path of sentOn) expect(shopifyLegacyRedirect(`${path}/1/abc`)).toBeTruthy();
   });
 
   it("reports the brand's old Shopify addresses, and no page of a part that is off (601)", () => {
     vi.stubEnv("NEXT_PUBLIC_STOREFRONT_BRAND_CODE", "SWISS_ARABIAN");
     const sa = buildSiteCapabilityReport(NOW).addresses;
     expect(sa.old["/pages/about-us"]).toBe("/our-story");
+    expect(sa.old["/account/login"]).toBe("/login");
     expect(sa.oldPolicies["/return-policy"]).toBe("REFUND");
     expect(sa.marketFolders).toContain("uae");
     vi.stubEnv("NEXT_PUBLIC_STOREFRONT_BRAND_CODE", "SAPIL");
     const report = buildSiteCapabilityReport(NOW);
-    expect(report.addresses).toMatchObject({ old: {}, oldPolicies: {}, marketFolders: [] });
+    expect(report.addresses).toMatchObject({ oldPolicies: {}, marketFolders: [] });
+    // Only what Shopify gives every store.
+    expect(Object.keys(report.addresses.old).every((path) => path.startsWith("/account/"))).toBe(true);
     for (const [feature, path] of [["subscriptions", "/subscriptions"], ["blog", "/blog"], ["storeLocator", "/store-locator"]] as const)
       expect(report.addresses.fixed.includes(path)).toBe(report.features[feature]);
   });
