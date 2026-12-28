@@ -8,7 +8,7 @@ import { useAnnouncementBar, useCmsGlobalRegion, useFooterContent } from "@/feat
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useStorefrontMarkets } from "@/features/markets/hooks/useStorefrontMarkets";
 import { useNavigation } from "@/features/navigation";
-import { signInHref } from "@/features/auth/utils/signInHref";
+import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
 import { SapilGiftChoiceDialog } from "../bag/SapilGiftChoiceDialog";
 import { useHydrated } from "@/hooks/useHydrated";
@@ -92,7 +92,7 @@ export function SapilChrome({
   // The account link, signed in or not from the first paint (SessionSwitch). Signed out: sign in and
   // come back to this page.
   const session = useSessionView();
-  const signIn = signInHref(pathname);
+  const signIn = useSignInLink();
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const openSearch = useCallback(() => setSearchOpen(true), [setSearchOpen]);
 
@@ -104,7 +104,7 @@ export function SapilChrome({
       pathname={pathname}
       bagCount={bagCount}
       session={session}
-      signInHref={signIn}
+      signIn={signIn}
       onOpenMenu={() => setMenuOpen(true)}
       onOpenSearch={openSearch}
       onOpenBag={() => setCartOpen(true)}
@@ -118,7 +118,7 @@ export function SapilChrome({
       menu={menu}
       quickLinks={[...chips, ...(sale ? [sale] : [])]}
       session={session}
-      signInHref={signIn}
+      signIn={signIn}
       onOpenSearch={openSearch}
     />
   );

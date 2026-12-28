@@ -16,7 +16,8 @@ const settings = vi.hoisted(() => ({
   value: { zoneCode: "SAPIL_URD1", currencyCode: "AED", freeDeliveryThreshold: null as number | null, cashOnDelivery: null as boolean | null, priceEditTiers: [] as number[] },
 }));
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/blog", useRouter: () => ({ push: vi.fn() }) }));
+const nextNav = vi.hoisted(() => ({ pathname: "/blog", push: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: () => nextNav.pathname, useRouter: () => ({ push: nextNav.push }) }));
 vi.mock("@/providers/MarketProvider", () => {
   const market = { marketId: "SAPIL_URD1", setMarketId: vi.fn(), regionOptions: [{ id: "SAPIL_URD1", label: "Sapil UAE" }], languageOptions: [{ id: "en", label: "English", lang: "en" }, { id: "ar", label: "العربية", lang: "ar" }], contentLanguage: "en-us", catalogContext: null };
   return { useMarket: () => market, useOptionalMarket: () => market };
@@ -65,9 +66,28 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal ??= function () {};
 });
 
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  nextNav.pathname = "/blog";
+  nextNav.push.mockReset();
+  window.history.replaceState(null, "", "/");
+});
 
 describe("SapilChrome", () => {
+  it("signs in from the header and the phone menu and comes back to the same page, query and section (626)", () => {
+    nextNav.pathname = "/~SAPIL_KSA/ar/blog";
+    window.history.replaceState(null, "", "/~SAPIL_KSA/ar/blog?topic=oud#new");
+    render(<SapilChrome>page</SapilChrome>);
+    const header = screen.getByRole("link", { name: "Log in and your orders" });
+    const menu = screen.getByText("Log in · Your orders");
+    for (const link of [header, menu]) {
+      nextNav.push.mockReset();
+      expect(link).toHaveAttribute("href", `/~SAPIL_KSA/ar/login?returnTo=${encodeURIComponent("/~SAPIL_KSA/ar/blog")}`);
+      fireEvent.click(link);
+      expect(nextNav.push).toHaveBeenCalledWith(`/~SAPIL_KSA/ar/login?returnTo=${encodeURIComponent("/~SAPIL_KSA/ar/blog?topic=oud#new")}`);
+    }
+  });
+
   it("draws the v9 chrome from shared data, with no Swiss Arabian text", () => {
     const { container } = render(<SapilChrome>page</SapilChrome>);
     expect(screen.getByRole("link", { name: "New: The Scent Society" })).toHaveAttribute("href", "/collections/scent-society");
