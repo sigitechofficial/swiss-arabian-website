@@ -134,6 +134,24 @@ describe("sendSiteCapabilityReport", () => {
     expect(JSON.parse(String((init as RequestInit).body))).toMatchObject({ brandCode: "SWISS_ARABIAN" });
   });
 
+  it("sends the report without the addresses to a backend that does not know them yet (601)", async () => {
+    vi.stubEnv("SITE_REVALIDATE_SECRET", SECRET);
+    vi.stubEnv("API_BASE_URL", "http://backend.test");
+    vi.stubEnv("NEXT_PUBLIC_STOREFRONT_BRAND_CODE", "SWISS_ARABIAN");
+    const fetchImpl = vi
+      .fn()
+      .mockResolvedValueOnce(new Response("{}", { status: 400 }))
+      .mockResolvedValueOnce(new Response("{}", { status: 200 }));
+    const log = { info: vi.fn(), warn: vi.fn() };
+    expect(await sendSiteCapabilityReport({ fetchImpl, retryDelaysMs: [], log })).toBe(true);
+    const sent = fetchImpl.mock.calls.map(([, init]) => JSON.parse(String((init as RequestInit).body)));
+    expect(sent.map((body) => "addresses" in body)).toEqual([true, false]);
+    // Refused without them as well: given up, never a circle.
+    const refusing = vi.fn().mockResolvedValue(new Response("{}", { status: 400 }));
+    expect(await sendSiteCapabilityReport({ fetchImpl: refusing, retryDelaysMs: [0, 0], log })).toBe(false);
+    expect(refusing).toHaveBeenCalledTimes(2);
+  });
+
   it("does not retry a refusal (4xx)", async () => {
     vi.stubEnv("SITE_REVALIDATE_SECRET", SECRET);
     vi.stubEnv("API_BASE_URL", "http://backend.test");

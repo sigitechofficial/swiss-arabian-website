@@ -120,8 +120,10 @@ export function siteCapabilitiesSecret(env: NodeJS.ProcessEnv = process.env): st
 }
 
 /** The report as a signed body and headers (for the push and for the pull route's answer). */
-export function signedSiteCapabilityReport(secret: string, now = new Date()) {
-  const body = JSON.stringify(buildSiteCapabilityReport(now));
+export function signedSiteCapabilityReport(secret: string, now = new Date(), withAddresses = true) {
+  const report: Partial<SiteCapabilityReport> = buildSiteCapabilityReport(now);
+  if (!withAddresses) delete report.addresses;
+  const body = JSON.stringify(report);
   const timestamp = String(Math.floor(now.getTime() / 1000));
   return {
     body,
@@ -144,9 +146,10 @@ export async function sendSiteCapabilityReport(
   const secret = siteCapabilitiesSecret();
   const base = apiBaseUrl();
   if (!secret || !base || !buildBrandCode()) return false;
+  let withAddresses = true;
   for (let attempt = 0; attempt <= retryDelaysMs.length; attempt += 1) {
     try {
-      const { body, headers } = signedSiteCapabilityReport(secret);
+      const { body, headers } = signedSiteCapabilityReport(secret, new Date(), withAddresses);
       const res = await fetchImpl(`${base}/storefront/site-capabilities`, {
         method: "POST",
         headers,
@@ -158,6 +161,12 @@ export async function sendSiteCapabilityReport(
         return true;
       }
       log.warn(`[site-capabilities] backend answered HTTP ${res.status}`);
+      // A backend from before the addresses (601) refuses the report as a whole: the rest of it still counts.
+      if (res.status === 400 && withAddresses) {
+        withAddresses = false;
+        attempt -= 1;
+        continue;
+      }
       if (res.status >= 400 && res.status < 500) return false;
     } catch (error) {
       log.warn(`[site-capabilities] report failed: ${(error as Error).message}`);
