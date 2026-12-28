@@ -76,7 +76,7 @@ const PAGE_REDIRECTS: Record<string, string> = {
  * Old links with a market folder (e.g. "/uae/return-policy/" in imported FAQ text).
  * The market is chosen by the shopper here, so the folder is dropped.
  */
-const MARKET_FOLDER = /^\/(uae|ae|ksa|sa|qatar|qa)(\/.*)?$/i;
+const MARKET_FOLDERS = ["uae", "ae", "ksa", "sa", "qatar", "qa"];
 
 /**
  * Shopify's built-in policies (/policies/…) are a second, English-only copy with
@@ -119,7 +119,7 @@ type StoreRedirects = {
   policies: Record<string, PolicyType>;
   shortPages: Record<string, string>;
   shortPolicies: Record<string, PolicyType>;
-  marketFolder: RegExp | null;
+  marketFolders: readonly string[];
 };
 
 const NO_STORE_REDIRECTS: StoreRedirects = {
@@ -127,7 +127,7 @@ const NO_STORE_REDIRECTS: StoreRedirects = {
   policies: {},
   shortPages: {},
   shortPolicies: {},
-  marketFolder: null,
+  marketFolders: [],
 };
 
 /** Store-specific tables per brand. A brand not listed only gets the standard shapes. */
@@ -137,7 +137,7 @@ const STORE_REDIRECTS: Record<string, StoreRedirects> = {
     policies: POLICY_KINDS,
     shortPages: SHORT_PAGE_REDIRECTS,
     shortPolicies: SHORT_POLICY_KINDS,
-    marketFolder: MARKET_FOLDER,
+    marketFolders: MARKET_FOLDERS,
   },
 };
 
@@ -151,8 +151,8 @@ type LegacyTarget = { path: string } | { policy: PolicyType } | null;
 function rewriteBare(path: string, store: StoreRedirects): LegacyTarget {
   // The store locator itself lives at /store-locator (SEO audit p22–23); the
   // Shopify page /pages/store-locator redirects there (PAGE_REDIRECTS).
-  const folder = store.marketFolder?.exec(path);
-  if (folder) {
+  const folder = /^\/([^/]+)(\/.*)?$/.exec(path);
+  if (folder && store.marketFolders.includes(folder[1].toLowerCase())) {
     const rest = folder[2] && folder[2] !== "/" ? folder[2] : "/";
     return rewriteBare(rest, store) ?? { path: rest.replace(/(.)\/$/, "$1") };
   }
@@ -199,6 +199,22 @@ function rewriteBare(path: string, store: StoreRedirects): LegacyTarget {
   if (/^\/blogs\/?$/.test(path)) return { path: "/blog" };
 
   return null;
+}
+
+/** The brand's old addresses as lists, for the report to the backend (601): it must not call them dead links. */
+export function shopifyLegacyAddresses(brandCode: string): {
+  old: Record<string, string>;
+  oldPolicies: Record<string, string>;
+  marketFolders: string[];
+} {
+  const store = storeRedirectsFor(brandCode);
+  const under = <T extends string>(prefix: string, table: Record<string, T>) =>
+    Object.entries(table).map(([handle, target]) => [`${prefix}${handle}`, target] as const);
+  return {
+    old: Object.fromEntries([...under("/pages/", store.pages), ...under("/", store.shortPages)]),
+    oldPolicies: Object.fromEntries([...under("/policies/", store.policies), ...under("/", store.shortPolicies)]),
+    marketFolders: [...store.marketFolders],
+  };
 }
 
 function legacyTargetOf(pathname: string, brandCode: string): { prefix: string | null; bare: string; target: LegacyTarget } {

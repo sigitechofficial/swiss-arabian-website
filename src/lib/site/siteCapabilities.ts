@@ -5,6 +5,7 @@ import { brandFeatureEnabled, brandFeatures, featureForPath } from "@/lib/brand/
 import { buildBrandCode } from "@/lib/brand/publicEnv";
 import { getDeploymentMeta } from "@/lib/config/deploymentMeta";
 import { apiBaseUrl } from "@/lib/config/runtime";
+import { shopifyLegacyAddresses } from "@/lib/seo/shopifyLegacyRedirects";
 import { buildPageDesigns } from "./pageDesigns.core";
 
 /**
@@ -33,6 +34,28 @@ export const LINKABLE_SITE_PAGES = [
   "/account",
 ] as const;
 
+/**
+ * Every address of this website with no variable part, and the addresses with more pages behind them (601): the backend
+ * leaves out links that lead nowhere, so a page missing here would lose its links. The test compares both lists with
+ * the page folders. Products, collections, categories, text pages and policies are the backend's own and not listed.
+ */
+export const SITE_ADDRESSES = [
+  "/", "/account", "/account/addresses", "/account/employee-benefits", "/account/membership", "/account/orders",
+  "/account/payments", "/account/profile", "/account/returns", "/account/reviews", "/account/rewards", "/account/saved",
+  "/account/security", "/account/subscription", "/account/wishlist", "/become-a-sales-partner", "/blog",
+  "/card-designs", "/cart", "/checkout", "/checkout/payment/cancel", "/checkout/payment/paymob",
+  "/checkout/payment/stripe", "/checkout/payment/success", "/collections", "/contact", "/faq", "/forgot-password",
+  "/join-our-team", "/login", "/newsletter/confirm", "/newsletter/unsubscribe", "/our-story",
+  "/payments/amwal/return", "/payments/tabby/return", "/payments/tamara/return", "/payments/telr/return", "/policies",
+  "/preview/home", "/products", "/r", "/register", "/reset-password", "/return-terms", "/reviews", "/search",
+  "/shop-unavailable", "/stock-alerts/stop", "/store-locator", "/subscriptions", "/track", "/track-with-courier",
+  "/unsubscribe", "/verify",
+] as const;
+export const SITE_ADDRESSES_WITH_MORE = [
+  "/account/orders", "/account/subscription", "/blog/author", "/blog/p", "/blog/tag", "/blog/topic", "/early-access",
+  "/lp", "/offers", "/order-confirmation", "/products/p", "/review", "/store-locator", "/subscriptions", "/track",
+] as const;
+
 export const SITE_CAPABILITIES_REPORT_INTERVAL_MS = 6 * 60 * 60 * 1000;
 const MIN_SECRET_LENGTH = 32;
 const TIMEOUT_MS = 5_000;
@@ -46,6 +69,13 @@ export type SiteCapabilityReport = {
   homeSectionTypes: string[];
   sitePages: string[];
   pageDesigns: Record<string, number[]>;
+  addresses: {
+    fixed: string[];
+    below: string[];
+    old: Record<string, string>;
+    oldPolicies: Record<string, string>;
+    marketFolders: string[];
+  };
 };
 
 /** This build's id: the image tag or commit when deployed, else "local". */
@@ -55,19 +85,26 @@ export function siteBuildId(meta = getDeploymentMeta()): string {
 
 export function buildSiteCapabilityReport(now = new Date()): SiteCapabilityReport {
   const features = brandFeatures();
+  const inThisBuild = (path: string) => {
+    const feature = featureForPath(path);
+    return feature === null || brandFeatureEnabled(feature, features);
+  };
   return {
     brandCode: buildBrandCode(),
     buildId: siteBuildId(),
     reportedAt: now.toISOString(),
     features: { ...features },
     homeSectionTypes: [...HOME_SECTION_TYPES].sort(),
-    sitePages: LINKABLE_SITE_PAGES.filter((path) => {
-      const feature = featureForPath(path);
-      return feature === null || brandFeatureEnabled(feature, features);
-    }),
+    sitePages: LINKABLE_SITE_PAGES.filter(inThisBuild),
     // The designs each page has in this build (Website → Page designs offers only these). The
     // backend must know the field before a website sends it (backend deployed first).
     pageDesigns: buildPageDesigns(),
+    // The addresses this build answers, and the old Shopify ones it sends on (601; same deploy order).
+    addresses: {
+      fixed: SITE_ADDRESSES.filter(inThisBuild),
+      below: SITE_ADDRESSES_WITH_MORE.filter(inThisBuild),
+      ...shopifyLegacyAddresses(buildBrandCode()),
+    },
   };
 }
 
