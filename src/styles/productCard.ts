@@ -158,9 +158,9 @@ export const cardCornerUnderTag = "not-has-[button]:top-11";
 export const cardSaleTag =
   "bg-copper px-2 py-[0.1875rem] text-micro leading-normal font-normal whitespace-nowrap text-white max-[767px]:px-1.5 max-[767px]:py-[0.3em] max-[767px]:text-micro";
 
-/** The merch label ("New", "Best seller"): the design's square sand label; a long one wraps inside it, never past its card. */
+/** The merch label ("New", "Best seller"): the design's square sand label; a long one wraps inside it, never past its card. 11px, medium (owner, 2026-12-28). */
 export const cardTags =
-  "pointer-events-none absolute top-3 z-[5] m-0 text-caption inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:bg-[var(--beige)] [&>span]:px-2.5 [&>span]:py-1 [&>span]:leading-normal [&>span]:font-semibold [&>span]:tracking-[0.12em] [&>span]:text-[var(--ink)] [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-1.5 max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-normal";
+  "pointer-events-none absolute top-3 z-[5] m-0 text-menu inset-s-3 [&>span]:inline-block [&>span]:max-w-full [&>span]:bg-[var(--beige)] [&>span]:px-2.5 [&>span]:py-1 [&>span]:leading-normal [&>span]:font-medium [&>span]:tracking-[0.12em] [&>span]:text-[var(--ink)] [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-1.5 max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-normal";
 
 /**
  * The collection card's pills (merch badge, stock chip, "Only 3 left"), on the photo's top-start
