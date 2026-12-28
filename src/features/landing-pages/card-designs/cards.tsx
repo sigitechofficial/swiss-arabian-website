@@ -65,12 +65,13 @@ function volumesOnly(labels: string[]): string[] {
   return volumes.every(Boolean) && new Set(volumes).size === labels.length ? (volumes as string[]) : labels;
 }
 
+/** Made up, and under the product's real offer price: the shop would show that instead of a higher one. */
 const PRETEND_SIZES = [
   { label: "12ML", price: 60 },
   { label: "25ML", price: 95 },
-  { label: "50ML", price: 230 },
-  { label: "75ML", price: 310 },
-  { label: "100ML", price: 390 },
+  { label: "50ML", price: 130 },
+  { label: "75ML", price: 170 },
+  { label: "100ML", price: 200 },
 ];
 
 function useBottles(product: CatalogProduct & CardExtras): Bottles {
@@ -234,12 +235,12 @@ function Stars({ product, className = "absolute inset-s-2.5 bottom-2 max-[767px]
   );
 }
 
-/** "EDP · Unisex": the type and who it is for. The size has its own place (the size row). */
-function Facts({ product, className = "", withSize = false }: CardProps & { className?: string; withSize?: boolean }) {
+/** "EDP · Unisex": the type and who it is for. The size has its own place (the size row), or stands last here: as a word, or as `sizeButton`. */
+function Facts({ product, className = "", withSize = false, sizeButton = null }: CardProps & { className?: string; withSize?: boolean; sizeButton?: ReactNode }) {
   const t = useShopCopy();
   const type = product.formatLabel?.match(/^\s*(EDP|EDT|EDC|CPO|EXTRAIT)\b/i)?.[1]?.toUpperCase();
   const who = { MEN: t("subs.audience.men"), WOMEN: t("subs.audience.women"), UNISEX: "Unisex" };
-  const words = [type, product.targetGender ? who[product.targetGender] : null, withSize ? onlySize(product) : null].filter(Boolean);
+  const words = [type, product.targetGender ? who[product.targetGender] : null, withSize && !sizeButton ? onlySize(product) : null].filter(Boolean);
   return (
     <p className={`m-0 text-caption text-[var(--ink-2)] ${className}`}>
       {/* Each word on its own, so an Arabic word does not split "100ML" beside it. */}
@@ -249,6 +250,8 @@ function Facts({ product, className = "", withSize = false }: CardProps & { clas
           <bdi>{word}</bdi>
         </span>
       ))}
+      {sizeButton && words.length ? " · " : null}
+      {sizeButton}
     </p>
   );
 }
@@ -458,7 +461,7 @@ function SizeList({ bottles, onClose }: { bottles: Bottles; onClose: () => void 
       aria-label={t("pdp.otherBottles.title")}
       onKeyDown={(event) => event.key === "Escape" && onClose()}
     >
-      <div className="mb-1 flex items-center justify-between text-caption font-semibold text-[var(--ink)]">
+      <div className="mb-1 flex items-center justify-between text-start text-caption leading-tight font-semibold text-[var(--ink)]">
         {t("pdp.otherBottles.title")}
         <button type="button" autoFocus className={`-me-2 grid size-9 cursor-pointer place-items-center border-0 bg-transparent p-0 ${focus}`} aria-label={t("stockAlert.close")} onClick={onClose}>
           <X size={16} aria-hidden="true" />
@@ -1246,11 +1249,17 @@ export function OpeningCard({ product }: CardProps) {
  * 13. Without noise (owner, 2026-12-28, after Ajmal's phone card): one panel with the bottle, its type,
  * who it is for and its size, the name, the price and its offer, with one small label at most. The
  * stars stand on the photo, across from the + (owner). Its three main notes are small pictures with their
- * names, one line each; a phone has no room for whole names, so pictures alone. No size buttons; those are on the product page. The + is always there on touch
+ * names, one line each; a phone has no room for whole names, so pictures alone. A scent with several bottles has "75ML ▾" in its
+ * type line: a press opens every size with its price over the card, and the card becomes the one chosen. The + is always there on touch
  * screens, on hover with a mouse.
  */
-export function CalmCard({ product }: CardProps) {
+export function CalmCard({ product: main }: CardProps) {
   const t = useShopCopy();
+  const bottles = useBottles(main);
+  const product = bottles.shown;
+  const [listOpen, setListOpen] = useState(false);
+  const sizeButton = useRef<HTMLButtonElement>(null);
+  const size = bottles.choices.length > 1 ? bottles.choices.find((choice) => choice.key === bottles.chosen)?.label : null;
   const inBag = Boolean(useBag(product).line);
   const soldOut = waits(product);
   return (
@@ -1275,7 +1284,20 @@ export function CalmCard({ product }: CardProps) {
         {/* A phone has no room for the count beside the bottle: the rating alone. */}
         <Stars product={product} className="absolute inset-s-2.5 bottom-0 h-10 bg-transparent! p-0! max-[767px]:inset-s-1.5 max-[767px]:gap-0.5 max-[767px]:[&_bdi>span]:hidden" />
       </div>
-      <Facts product={product} withSize className="px-2 max-[767px]:px-0.5 max-[767px]:tracking-tight max-[374px]:tracking-tighter" />
+      <Facts product={product} withSize className="px-2 max-[767px]:px-0.5 max-[767px]:tracking-tight max-[374px]:px-0 max-[374px]:tracking-tighter" sizeButton={size ? (
+        // The word is small; the area to press reaches past it (`before`).
+        <button
+          ref={sizeButton}
+          type="button"
+          className={`relative inline-flex cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 [font:inherit] font-medium! tracking-[inherit] whitespace-nowrap text-[var(--ink)] before:absolute before:-inset-x-2 before:-top-4 before:-bottom-2 hover:text-copper max-[374px]:gap-0 max-[374px]:font-normal! ${focus}`}
+          aria-expanded={listOpen}
+          aria-label={`${t("pdp.otherBottles.title")}: ${size}`}
+          onClick={() => setListOpen(true)}
+        >
+          <bdi>{size}</bdi>
+          <ChevronDown size={12} className="shrink-0 text-copper max-[374px]:size-2.5" aria-hidden="true" />
+        </button>
+      ) : null} />
       <ProductLink product={product} className="mt-2.5 px-3 max-[767px]:mt-2 max-[767px]:px-2">
         <p className={`${name} font-medium max-[767px]:text-body-sm!`}>{titleWords(product.title)}</p>
       </ProductLink>
@@ -1295,6 +1317,15 @@ export function CalmCard({ product }: CardProps) {
         )}
       </div>
       <OfferLine product={product} className="flex justify-center px-2 [&_p]:mt-2" />
+      {listOpen ? (
+        <SizeList
+          bottles={bottles}
+          onClose={() => {
+            setListOpen(false);
+            sizeButton.current?.focus();
+          }}
+        />
+      ) : null}
     </li>
   );
 }

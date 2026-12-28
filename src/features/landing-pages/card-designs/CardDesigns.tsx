@@ -110,7 +110,7 @@ const DESIGNS: Design[] = [
   {
     id: "13",
     name: "13. Calm card (new)",
-    about: "Bottle, type, who it is for, size, name, three ingredients, stars, price, one small label and the offer. No size buttons.",
+    about: "Bottle, type, who it is for, size, name, three ingredients, stars, price, one small label and the offer. A press on the size opens the others.",
     Card: CalmCard,
     plainRow: true,
   },
