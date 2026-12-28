@@ -104,7 +104,7 @@ export const pdpPanel =
   "relative z-[3] flex max-w-[34rem] flex-col gap-4 max-[767px]:gap-3 [@media_(min-width:1024px)_and_(max-height:700px)]:gap-3 text-[#2a201a] max-[1023px]:max-w-none";
 
 const pdpNameSize =
-  "m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.08] font-normal tracking-[-0.01em] text-[#2a201a]";
+  "m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.08] font-normal tracking-[-0.01em] text-[#2a201a] max-[767px]:text-title max-[767px]:font-medium";
 
 export const pdpName = `${pdpNameSize} font-[family-name:var(--font-display)]`;
 
@@ -128,10 +128,11 @@ export const pdpPromises = "m-0 max-[767px]:-my-1 list-none p-0";
  * kind of price, so nothing below moves when this shopper's price arrives.
  */
 export const pdpPrice =
-  "m-0 flex min-h-[1.1em] flex-wrap items-center gap-x-2 text-display-sm leading-[1.1] font-medium tracking-[-0.01em]";
+  "m-0 flex min-h-[1.1em] flex-wrap items-center gap-x-2 text-display-sm leading-[1.1] font-medium tracking-[-0.01em] max-[767px]:text-title";
 
-/** A reduced price: 24px, the price before it 16px beside it (owner, 2026-12-26: it was 16px, half a full price) and lighter (owner, 2026-12-28). */
-export const pdpPriceReduced = "text-body-lg data-[promo-price-pair]:text-title-lg [&_s]:text-body-lg [&_s]:font-normal!";
+/** A reduced price: 24px, the price before it 16px beside it (owner, 2026-12-26: it was 16px, half a full price) and lighter (owner, 2026-12-28).
+ * On phones the name and every kind of price are 20px, medium (owner, 2026-12-28). */
+export const pdpPriceReduced = "text-body-lg data-[promo-price-pair]:text-title-lg max-[767px]:data-[promo-price-pair]:text-title [&_s]:text-body-lg [&_s]:font-normal!";
 
 export const pdpPromise =
   "flex items-start gap-[0.625rem] py-[0.45rem] [@media_(min-width:1024px)_and_(max-height:700px)]:py-1 text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
