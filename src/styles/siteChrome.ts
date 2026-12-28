@@ -409,7 +409,7 @@ export const siteFooter =
 
 /** The logo on the footer's leading side, beside the centred newsletter; above it below 1024px. */
 export const footerTop =
-  "grid items-start gap-y-7 min-[1024px]:grid-cols-[1fr_minmax(0,28rem)_1fr]";
+  "grid grid-cols-1 items-start gap-y-7 min-[1024px]:grid-cols-[1fr_minmax(0,28rem)_1fr]";
 
 export const footerLogo =
   "inline-flex w-fit justify-self-start [&_img]:h-auto [&_img]:w-[clamp(8.5rem,13vw,11.5rem)]";
