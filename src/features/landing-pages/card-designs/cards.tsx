@@ -1318,7 +1318,7 @@ export function CalmCard({ product: main }: CardProps) {
   return (
     <li className={`${card} ${tile} row-span-6 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-4 text-center max-[767px]:mb-3 max-[767px]:pb-3`}>
       <div className="relative mb-5 aspect-[8/7] w-full max-[767px]:aspect-square min-[768px]:max-h-[max(11rem,calc(100svh-26.5rem))]">
-        <ProductLink product={product} className="block size-full px-3 pt-6 pb-4 max-[767px]:px-2 max-[767px]:pt-6 max-[767px]:pb-2">
+        <ProductLink product={product} className="block size-full px-3 pt-6 pb-4 max-[767px]:px-2 max-[767px]:pt-5 max-[767px]:pb-4">
           <Photo product={product} className={`${photo} ${zoom} ${soldOut ? "opacity-60" : ""}`} />
         </ProductLink>
         <div className="absolute inset-e-1.5 top-1.5 z-[5] max-[767px]:inset-e-0.5 max-[767px]:top-0.5 [&_button]:border-0! [&_button]:bg-transparent! [&_button]:text-[var(--ink-2)]! [&_button]:shadow-none! [&_button:hover]:text-copper! [&_button[aria-pressed=true]]:text-copper!">
@@ -1330,12 +1330,12 @@ export function CalmCard({ product: main }: CardProps) {
           </div>
         ) : null}
         <div
-          className={`absolute inset-e-2.5 bottom-0 z-[5] ${listOpen ? "invisible" : ""} transition-opacity duration-300 motion-reduce:transition-none max-[767px]:inset-e-1.5 [&>div>button]:border! [&>div>button]:border-solid! [&>div>button]:border-[var(--line)]! [&>div>button]:bg-white! [&>div>button]:text-copper! [&>div>button:hover]:bg-copper! [&>div>button:hover]:text-white! ${inBag ? "" : "[@media(hover:hover)]:min-[768px]:opacity-0 group-hover:opacity-100 focus-within:opacity-100"}`}
+          className={`absolute inset-e-2.5 bottom-0 z-[5] ${listOpen ? "invisible" : ""} transition-opacity duration-300 motion-reduce:transition-none max-[767px]:inset-e-1.5 [&>div>button]:border! [&>div>button]:border-solid! [&>div>button]:border-[var(--line)]! [&>div>button]:bg-white! [&>div>button]:text-copper! [&>div>button:hover]:bg-copper! [&>div>button:hover]:text-white! max-[767px]:[&>div>button]:border-copper! max-[767px]:[&>div>button]:bg-copper! max-[767px]:[&>div>button]:text-white! ${inBag ? "" : "[@media(hover:hover)]:min-[768px]:opacity-0 group-hover:opacity-100 focus-within:opacity-100"}`}
         >
           <PlusOrCount product={product} />
         </div>
-        {/* A phone has no room for the count beside the bottle: the rating alone. */}
-        <Stars product={product} className={`absolute inset-s-2.5 bottom-0 h-10 bg-transparent! p-0! max-[767px]:inset-s-1.5 max-[767px]:gap-0.5 max-[767px]:[&_bdi>span]:hidden ${listOpen ? "invisible" : ""}`} />
+        {/* On a phone the letters stand closer, so the count fits beside the bottle. */}
+        <Stars product={product} className={`absolute inset-s-2.5 bottom-0 h-10 bg-transparent! p-0! max-[767px]:inset-s-1.5 max-[767px]:gap-0.5 max-[767px]:tracking-tighter ${listOpen ? "invisible" : ""}`} />
       </div>
       <Facts product={product} withSize className="px-2 max-[767px]:px-0.5 max-[767px]:tracking-tight max-[374px]:px-0 max-[374px]:tracking-tighter" sizeButton={size ? (
         // The word is small; the area to press reaches past it (`before`).
