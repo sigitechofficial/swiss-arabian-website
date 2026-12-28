@@ -40,6 +40,8 @@ export type CardExtras = {
   offer?: string | null;
   offerPercent?: number | null;
   sampleSizes?: boolean;
+  /** A sample without a promotion: the shop's own price before (an automatic offer) stays hidden. */
+  noPriceBefore?: boolean;
 };
 type CardProps = { product: CatalogProduct & CardExtras };
 type Choice = { key: string; label: string; product: CatalogProduct };
@@ -1289,7 +1291,7 @@ export function CalmCard({ product }: CardProps) {
         {soldOut ? (
           <p className="m-0 text-label text-[var(--ink-2)] capitalize max-[767px]:text-caption">{t("cart.unavailable.OUT_OF_STOCK")}</p>
         ) : (
-          <PriceLine product={product} className="justify-center text-body-sm! font-medium! text-copper! max-[767px]:text-label! [&_s]:text-label! max-[767px]:[&_s]:text-caption! [&_*]:font-medium! [&_s]:font-normal! [&_s_*]:font-normal!" />
+          <PriceLine product={product} className={`justify-center text-body-sm! font-medium! text-copper! max-[767px]:text-label! [&_s]:text-label! max-[767px]:[&_s]:text-caption! [&_*]:font-medium! [&_s]:font-normal! [&_s_*]:font-normal! ${product.noPriceBefore ? "[&_s]:hidden" : ""}`} />
         )}
       </div>
       <OfferLine product={product} className="flex justify-center px-2 [&_p]:mt-2" />
