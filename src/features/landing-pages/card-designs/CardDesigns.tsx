@@ -102,7 +102,7 @@ const DESIGNS: Design[] = [
   {
     id: "13",
     name: "13. Calm card (new)",
-    about: "The bottle, its type, who it is for, the size, the name, the stars and the price, with one small label and the offer. No notes or size buttons. The small + adds it: always there on a phone, on hover on a laptop.",
+    about: "Bottle, type, who it is for, size, name, three ingredients, stars, price, one small label and the offer. No size buttons.",
     Card: CalmCard,
   },
 ];
@@ -135,11 +135,14 @@ async function loadCards(market: ReturnType<typeof useSelectedCatalogMarket>): P
     picked.map(async (product) => {
       const detail = await fetchProductBySlug(product.slug, market?.zoneCode, market).catch(() => null);
       const fields = detail?.pdpMetafields;
+      // A note's picture is found by its English name, whatever language the page is in.
+      const english = market && !market.languageCode?.startsWith("en") ? await fetchProductBySlug(product.slug, market.zoneCode, { ...market, languageCode: "en" }).catch(() => null) : detail;
       const reviews = detail?.reviews;
       return {
         ...product,
         rating: reviews?.starsVisible ? { average: reviews.summary.averageRating, count: reviews.summary.reviewCount } : null,
         notes: buyBoxNoteChips(fields),
+        noteKeys: buyBoxNoteChips(english?.pdpMetafields),
         pyramid: { Top: noteNames(fields?.top_note), Heart: noteNames(fields?.middle_note), Base: noteNames(fields?.base_note) },
       };
     }),

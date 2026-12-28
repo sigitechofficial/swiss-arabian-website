@@ -34,6 +34,8 @@ type Pyramid = { Top: string[]; Heart: string[]; Base: string[] };
 export type CardExtras = {
   rating?: { average: number; count: number } | null;
   notes?: string[];
+  /** The same notes in English: a note's picture is found by its English name. */
+  noteKeys?: string[];
   pyramid?: Pyramid | null;
   offer?: string | null;
   offerPercent?: number | null;
@@ -1240,8 +1242,10 @@ export function OpeningCard({ product }: CardProps) {
 
 /**
  * 13. Without noise (owner, 2026-12-28, after Ajmal's phone card): one panel with the bottle, its type,
- * who it is for and its size, the name, the stars, the price and its offer, with one small label at most
- * (the owner asked for the stars and tags back). No notes or size buttons; those are on the product page. The + is always there on touch screens, on hover with a mouse.
+ * who it is for and its size, the name, the price and its offer, with one small label at most. The
+ * stars stand on the photo, across from the + (owner). Its three main notes are small pictures with their
+ * names, one line each; a phone has no room for whole names, so pictures alone. No size buttons; those are on the product page. The + is always there on touch
+ * screens, on hover with a mouse.
  */
 export function CalmCard({ product }: CardProps) {
   const t = useShopCopy();
@@ -1249,7 +1253,7 @@ export function CalmCard({ product }: CardProps) {
   const soldOut = waits(product);
   return (
     <li className={`${card} ${tile} row-span-6 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-6 text-center max-[767px]:mb-3 max-[767px]:pb-5`}>
-      <div className="relative mb-3 aspect-[8/7] w-full max-[767px]:aspect-square min-[768px]:max-h-[max(11.5rem,calc(100svh-26rem))]">
+      <div className="relative mb-3 aspect-[8/7] w-full max-[767px]:aspect-square min-[768px]:max-h-[max(11rem,calc(100svh-26.5rem))]">
         <ProductLink product={product} className="block size-full px-3 pt-10 max-[767px]:px-2 max-[767px]:pt-8">
           <Photo product={product} className={`${photo} ${zoom} ${soldOut ? "opacity-60" : ""}`} />
         </ProductLink>
@@ -1266,19 +1270,26 @@ export function CalmCard({ product }: CardProps) {
         >
           <PlusOrCount product={product} />
         </div>
+        {/* A phone has no room for the count beside the bottle: the rating alone. */}
+        <Stars product={product} className="absolute inset-s-2.5 bottom-0 h-10 bg-transparent! p-0! max-[767px]:inset-s-1.5 max-[767px]:gap-0.5 max-[767px]:[&_bdi>span]:hidden" />
       </div>
       <Facts product={product} withSize className="px-2 max-[767px]:px-0.5 max-[767px]:tracking-tight max-[374px]:tracking-tighter" />
       <ProductLink product={product} className="mt-2.5 px-3 max-[767px]:mt-2 max-[767px]:px-2">
         <p className={`${name} font-medium`}>{titleWords(product.title)}</p>
       </ProductLink>
-      <div className="flex justify-center">
-        <Stars product={product} className="mt-2 bg-transparent! p-0!" />
-      </div>
+      <ul className="m-0 mt-2 grid list-none grid-cols-3 gap-x-1 px-4 py-0 max-[767px]:grid-cols-[repeat(3,auto)] max-[767px]:justify-center max-[767px]:gap-x-3 max-[767px]:px-1">
+        {product.notes?.slice(0, 3).map((note, i) => (
+          <li key={note} className="flex min-w-0 flex-col items-center" title={note}>
+            <NotePicture note={product.noteKeys?.[i] ?? note} size="size-8" />
+            <bdi className={`${cardOfferPlain} mt-1! block! truncate text-[var(--ink-2)]! max-[767px]:sr-only`}>{note}</bdi>
+          </li>
+        ))}
+      </ul>
       <div className="mt-2.5 px-2">
         {soldOut ? (
           <p className="m-0 text-label text-[var(--ink-2)] capitalize max-[767px]:text-caption">{t("cart.unavailable.OUT_OF_STOCK")}</p>
         ) : (
-          <PriceLine product={product} className="justify-center font-normal! [&_*]:font-normal!" />
+          <PriceLine product={product} className="justify-center font-medium! [&_*]:font-medium! [&_s]:font-normal! [&_s_*]:font-normal!" />
         )}
       </div>
       <OfferLine product={product} className="flex justify-center px-2 [&_p]:mt-2" />
