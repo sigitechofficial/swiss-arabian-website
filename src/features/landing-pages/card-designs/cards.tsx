@@ -23,7 +23,7 @@ import { roundMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useCartStore } from "@/stores/useCartStore";
-import { cardName, cardOfferPlain, cardPhotoPill } from "@/styles/productCard";
+import { cardName, cardOfferPlain, cardPhotoPill, cardTags } from "@/styles/productCard";
 
 type Pyramid = { Top: string[]; Heart: string[]; Base: string[] };
 
@@ -223,7 +223,7 @@ function Stars({ product, className = "absolute inset-s-2.5 bottom-2 max-[767px]
     <span className={`pointer-events-none z-[5] inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-0.5 text-caption text-[var(--ink)] ${className}`}>
       <Star size={12} className="fill-copper text-copper" aria-hidden="true" />
       <bdi dir="ltr">
-        {product.rating.average}
+        {product.rating.average.toFixed(1)}
         {short ? null : <span className="text-[var(--ink-2)]"> ({product.rating.count})</span>}
       </bdi>
     </span>
@@ -1240,32 +1240,40 @@ export function OpeningCard({ product }: CardProps) {
 
 /**
  * 13. Without noise (owner, 2026-12-28, after Ajmal's phone card): one panel with the bottle, its type,
- * who it is for and its size, the name and the price. No badges, stars, notes, offer or size buttons;
- * those are on the product page. The + is always there on touch screens, on hover with a mouse.
+ * who it is for and its size, the name, the stars, the price and its offer, with one small label at most
+ * (the owner asked for the stars and tags back). No notes or size buttons; those are on the product page. The + is always there on touch screens, on hover with a mouse.
  */
 export function CalmCard({ product }: CardProps) {
   const t = useShopCopy();
   const inBag = Boolean(useBag(product).line);
   const soldOut = waits(product);
   return (
-    <li className={`${card} ${tile} row-span-4 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-5 text-center max-[767px]:mb-3 max-[767px]:pb-4`}>
-      <div className="relative mb-2 aspect-square w-full min-[768px]:max-h-[max(12rem,calc(100svh-24rem))]">
-        <ProductLink product={product} className="block size-full p-3 max-[767px]:p-2">
+    <li className={`${card} ${tile} row-span-6 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-5 text-center max-[767px]:mb-3 max-[767px]:pb-4`}>
+      <div className="relative mb-2 aspect-square w-full max-[767px]:aspect-[7/8] min-[768px]:max-h-[max(13rem,calc(100svh-25rem))]">
+        <ProductLink product={product} className="block size-full px-3 pt-10 max-[767px]:px-2 max-[767px]:pt-8">
           <Photo product={product} className={`${photo} ${zoom} ${soldOut ? "opacity-60" : ""}`} />
         </ProductLink>
         <div className="absolute inset-e-1.5 top-1.5 z-[5] max-[767px]:inset-e-0.5 max-[767px]:top-0.5 [&_button]:border-0! [&_button]:bg-transparent! [&_button]:text-[var(--ink-2)]! [&_button]:shadow-none! [&_button:hover]:text-copper! [&_button[aria-pressed=true]]:text-copper!">
           <WishlistHeartButton productId={product.id} productName={product.title} />
         </div>
+        {product.merchBadge && !soldOut ? (
+          <div className={`${cardTags} max-[767px]:top-2.5 max-[767px]:inset-s-2.5`}>
+            <span>{t(PRODUCT_BADGE_LABEL[product.merchBadge])}</span>
+          </div>
+        ) : null}
         <div
           className={`absolute inset-e-2.5 bottom-0 z-[5] transition-opacity duration-300 motion-reduce:transition-none max-[767px]:inset-e-1.5 [&>div>button]:border! [&>div>button]:border-solid! [&>div>button]:border-[var(--line)]! [&>div>button]:bg-white! [&>div>button]:text-copper! [&>div>button:hover]:bg-copper! [&>div>button:hover]:text-white! ${inBag ? "" : "[@media(hover:hover)]:min-[768px]:opacity-0 group-hover:opacity-100 focus-within:opacity-100"}`}
         >
           <PlusOrCount product={product} />
         </div>
       </div>
-      <Facts product={product} withSize className="px-2" />
+      <Facts product={product} withSize className="px-2 max-[767px]:px-0.5 max-[767px]:tracking-tight max-[374px]:tracking-tighter" />
       <ProductLink product={product} className="mt-1.5 px-3 max-[767px]:px-2">
         <p className={`${name} font-medium`}>{titleWords(product.title)}</p>
       </ProductLink>
+      <div className="flex justify-center">
+        <Stars product={product} className="mt-1 bg-transparent! p-0!" />
+      </div>
       <div className="mt-1.5 px-2">
         {soldOut ? (
           <p className="m-0 text-label text-[var(--ink-2)] capitalize max-[767px]:text-caption">{t("cart.unavailable.OUT_OF_STOCK")}</p>
@@ -1273,6 +1281,7 @@ export function CalmCard({ product }: CardProps) {
           <PriceLine product={product} className="justify-center font-normal! [&_*]:font-normal!" />
         )}
       </div>
+      <OfferLine product={product} className="flex justify-center px-2" />
     </li>
   );
 }

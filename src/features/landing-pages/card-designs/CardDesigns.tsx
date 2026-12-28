@@ -102,7 +102,7 @@ const DESIGNS: Design[] = [
   {
     id: "13",
     name: "13. Calm card (new)",
-    about: "Only the bottle, its type, who it is for, the size, the name and the price. No badges, stars, notes or offers. The small + adds it: always there on a phone, on hover on a laptop.",
+    about: "The bottle, its type, who it is for, the size, the name, the stars and the price, with one small label and the offer. No notes or size buttons. The small + adds it: always there on a phone, on hover on a laptop.",
     Card: CalmCard,
   },
 ];
