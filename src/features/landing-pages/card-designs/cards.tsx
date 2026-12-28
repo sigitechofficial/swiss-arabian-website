@@ -1277,10 +1277,10 @@ export function CalmCard({ product }: CardProps) {
       <ProductLink product={product} className="mt-2.5 px-3 max-[767px]:mt-2 max-[767px]:px-2">
         <p className={`${name} font-medium`}>{titleWords(product.title)}</p>
       </ProductLink>
-      <ul className="m-0 mt-2 grid list-none grid-cols-3 gap-x-1 px-4 py-0 max-[767px]:grid-cols-[repeat(3,auto)] max-[767px]:justify-center max-[767px]:gap-x-3 max-[767px]:px-1">
+      <ul className="m-0 mt-2 grid list-none grid-cols-3 gap-x-1 px-4 py-0 max-[767px]:grid-cols-[repeat(3,auto)] max-[767px]:justify-center max-[767px]:gap-x-2 max-[767px]:px-1">
         {product.notes?.slice(0, 3).map((note, i) => (
           <li key={note} className="flex min-w-0 flex-col items-center" title={note}>
-            <NotePicture note={product.noteKeys?.[i] ?? note} size="size-8 max-[767px]:size-10" />
+            <NotePicture note={product.noteKeys?.[i] ?? note} size="size-10 max-[767px]:size-11" />
             <bdi className={`${cardOfferPlain} mt-1! block! truncate text-[var(--ink-2)]! max-[767px]:sr-only`}>{note}</bdi>
           </li>
         ))}
