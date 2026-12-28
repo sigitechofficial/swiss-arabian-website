@@ -1,25 +1,20 @@
+"use client";
+
+import { familyWords, useFamilyName } from "@/lib/site/useFamilyName";
 import { cardScent, cardScentMore } from "@/styles/productCard";
 
 /** How many scent families a card names, as in the design ("WOODY · AROMATIC"). */
 const SHOWN = 2;
 
-/** The backend's family codes as the words it labels them with ("white-floral": "White Floral"). */
-export function scentLabels(codes: readonly string[] | null | undefined): string[] {
-  return (codes ?? [])
-    .slice(0, SHOWN)
-    .map((code) =>
-      code
-        .split("-")
-        .filter(Boolean)
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" "),
-    )
-    .filter(Boolean);
+/** The family codes a card names: the first two. */
+export function shownFamilies(codes: readonly string[] | null | undefined): string[] {
+  return (codes ?? []).filter((code) => familyWords(code)).slice(0, SHOWN);
 }
 
 /** The families as words, for a line in the `cardScent` look: phones show the first alone. */
 export function ScentWords({ codes }: { codes?: readonly string[] | null }) {
-  const [main, ...more] = scentLabels(codes);
+  const familyName = useFamilyName();
+  const [main, ...more] = shownFamilies(codes).map(familyName);
   if (!main) return null;
   return (
     <bdi>
@@ -37,7 +32,7 @@ export function ScentWords({ codes }: { codes?: readonly string[] | null }) {
  * for it with `keepLine`.
  */
 export function CardScent({ codes, keepLine = false }: { codes?: readonly string[] | null; keepLine?: boolean }) {
-  if (!scentLabels(codes).length) {
+  if (!shownFamilies(codes).length) {
     return keepLine ? <p className={cardScent} aria-hidden="true">{"\u00a0"}</p> : null;
   }
   return (

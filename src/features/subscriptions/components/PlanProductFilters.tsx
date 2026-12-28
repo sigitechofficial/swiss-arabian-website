@@ -1,7 +1,9 @@
 "use client";
 
 import { CatalogSortMenu, type SortMenuOption } from "@/features/catalog/components/catalog/CatalogSortMenu";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useFamilyName } from "@/lib/site/useFamilyName";
 import type { PlanProduct } from "../types/subscription.types";
 import {
   EMPTY_PLAN_PRODUCT_FILTER,
@@ -34,7 +36,7 @@ export function PlanProductFilters({
   showSearch?: boolean;
 }) {
   const t = useShopCopy();
-  const families = planFamilyOptions(rows);
+  const families = planFamilyOptions(rows, useFamilyName(), useShopLocale());
   const familyOptions: SortMenuOption<string>[] = [
     { value: "all", label: t("catalog.filters.allFamilies") },
     ...families.map((family) => ({ value: family.code, label: `${family.label} (${family.count})` })),

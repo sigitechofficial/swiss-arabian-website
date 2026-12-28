@@ -7,7 +7,7 @@ import { RecommendationSection } from "@/components/shared/RecommendationSection
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { ScentWords, scentLabels } from "@/features/home/components/landing/CardScent";
+import { ScentWords, shownFamilies } from "@/features/home/components/landing/CardScent";
 import { bottle } from "@/styles/landingChrome";
 import { cardName, cardPrice, cardScent, cardText, cardTextNoScent, photoCorner } from "@/styles/productCard";
 import { pageContainer } from "@/styles/siteChrome";
@@ -127,7 +127,7 @@ export function ProductCompanions({
   const copy = companionCopy(data?.copy ?? {}, t);
   // Gap 37: related rows show the same offer line and promo price as the collection grid.
   const cardOffer = useCardOffers((later ?? []).flatMap((group) => group.products.map((product) => product.productId)));
-  const namesScents = pieces.some((piece) => scentLabels(piece.fragranceFamilyCodes).length > 0);
+  const namesScents = pieces.some((piece) => shownFamilies(piece.fragranceFamilyCodes).length > 0);
   if (pending) return null;
   if (empty || !data) return <>{fallback}</>;
 
@@ -196,7 +196,7 @@ export function ProductCompanions({
                         </span>
                         {/* The label fills the card, so the links under it are level. */}
                         <span className={`mx-2 mt-2.5 flex flex-col max-[767px]:m-0 max-[767px]:min-h-0! ${namesScents ? cardText : cardTextNoScent}`}>
-                          {scentLabels(product.fragranceFamilyCodes).length ? (
+                          {shownFamilies(product.fragranceFamilyCodes).length ? (
                             <span className={cardScent}>
                               <ScentWords codes={product.fragranceFamilyCodes} />
                             </span>
