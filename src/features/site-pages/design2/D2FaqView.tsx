@@ -201,7 +201,7 @@ export function D2FaqView({
               const row = "flex items-center justify-between gap-5 border-t border-d2-line-sand py-5.5 text-d2-espresso no-underline hover:text-d2-copper";
               const inner = (
                 <>
-                  <span className="flex flex-col gap-0.5">
+                  <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
                     <span className="text-title leading-7 font-medium">{link.title}</span>
                     {link.note ? <span className="text-d2-cocoa">{link.note}</span> : null}
                   </span>
