@@ -123,4 +123,14 @@ describe("site lookup (backend address table, cached)", () => {
     );
     expect((await lookupSite("new.example")).status).toBe("known");
   });
+
+  it("requests arriving during the first load wait for it, with one call to the backend", async () => {
+    let answer!: (response: Response) => void;
+    const fetchMock = vi.fn(() => new Promise<Response>((resolve) => (answer = resolve)));
+    vi.stubGlobal("fetch", fetchMock);
+    const lookups = [lookupSite("swissarabian.com"), lookupSite("swissarabian.com"), lookupSite("SwissArabian.com")];
+    answer(new Response(JSON.stringify({ data: ROOT }), { status: 200 }));
+    expect((await Promise.all(lookups)).map((l) => l.status)).toEqual(["known", "known", "known"]);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });

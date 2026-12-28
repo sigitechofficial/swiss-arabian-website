@@ -2,6 +2,7 @@ import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import type { Metadata } from "next";
 import { faqPageJsonLd, ORGANIZATION_ID, WEBSITE_ID } from "@/features/catalog/components/CatalogJsonLd";
 import { loadHomeFaq, seoFaqView } from "@/features/seo-faq/seoFaq";
+import { currentSiteHost } from "@/lib/site/currentSite";
 import { storefrontLogo } from "@/lib/storefront/brand";
 import { loadPublishedPageSeo, pageJsonLd, pageMetadata } from "@/lib/seo/pageSeo";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
@@ -79,7 +80,7 @@ export default async function HomePage() {
             : {}),
           url: brand.url || home,
           // Brand identity logo, else the site's own logo file.
-          logo: brand.squareLogo || brand.logo || storefrontLogo().src,
+          logo: brand.squareLogo || brand.logo || storefrontLogo(await currentSiteHost()).src,
           ...(brand.description ? { description: brand.description } : {}),
           ...(brand.sameAs.length ? { sameAs: brand.sameAs } : {}),
         },

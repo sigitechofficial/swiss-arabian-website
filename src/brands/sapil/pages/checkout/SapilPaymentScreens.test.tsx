@@ -192,6 +192,26 @@ describe("Sapil payment screens", () => {
     expect(calls).toEqual([["order-1", { declined: true, provider: "tamara" }]]);
   });
 
+  it("telr: with another order placed in a second tab, the order named in the link is checked", async () => {
+    state.params = new URLSearchParams("orderId=11111111-1111-4111-8111-111111111111&paymentTransactionId=tx&result=authorised");
+    state.stored = "22222222-2222-4222-8222-222222222222";
+    state.settlement = { kind: "paid" };
+    await renderIn("en", <SapilTelrReturn />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Payment confirmed…");
+    expect(state.settledFor).toBe("11111111-1111-4111-8111-111111111111");
+  });
+
+  it("telr: a payment taken on an order the second tab released never offers another try", async () => {
+    state.params = new URLSearchParams("orderId=11111111-1111-4111-8111-111111111111&result=authorised");
+    state.stored = "22222222-2222-4222-8222-222222222222";
+    state.settlement = { kind: "failed", status: "CANCELLED" };
+    await renderIn("en", <SapilTelrReturn />);
+    expect(screen.queryByRole("link", { name: "Try again" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Check order status" }).getAttribute("href")).toContain(
+      "/order-confirmation/11111111-1111-4111-8111-111111111111?verify=1",
+    );
+  });
+
   it("amwal: the order named in the link is checked, never Amwal's own id", async () => {
     state.params = new URLSearchParams("orderId=11111111-1111-4111-8111-111111111111&transaction_id=amwal-tx");
     state.stored = "order-older";
