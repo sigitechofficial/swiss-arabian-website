@@ -190,8 +190,9 @@ export const cardRating =
 
 export const cardRatingStar = "text-body-sm leading-none text-[var(--star)]";
 
+/** "Out of stock" on the photo: the merch label's size and weight (owner, 2026-12-28). */
 export const cardStockChip =
-  "m-0 text-caption [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-semibold [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
+  "m-0 text-menu [&>span]:inline-block [&>span]:max-w-full [&>span]:rounded-[0.9em] [&>span]:bg-[#716960] [&>span]:px-[0.75em] [&>span]:py-[0.4em] [&>span]:leading-[1.25] [&>span]:font-medium [&>span]:tracking-[0.08em] [&>span]:text-white [&>span]:capitalize [&>span]:[overflow-wrap:anywhere] max-[767px]:text-micro max-[767px]:[&>span]:px-[0.6em] max-[767px]:[&>span]:py-[0.3em] max-[767px]:[&>span]:tracking-[0.04em]";
 
 /**
  * The offer under a card's price ("Buy 3, 15% off"): a filled copper pill with a small tag mark
