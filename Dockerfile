@@ -43,6 +43,7 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0 \
     NEXT_TELEMETRY_DISABLED=1 \
+    KEEP_ALIVE_TIMEOUT=3900000 \
     NEXT_PUBLIC_STOREFRONT_BRAND_CODE=$NEXT_PUBLIC_STOREFRONT_BRAND_CODE
 
 RUN addgroup --system --gid 1001 nodejs \
@@ -55,9 +56,11 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/cache-handler.cjs ./cache-handler.cjs
 # Collapses the doubled Location of render-time redirects (Next.js NEXT-4749; server/location-guard.cjs).
 COPY --from=builder --chown=nextjs:nodejs /app/server/location-guard.cjs ./location-guard.cjs
+# Keeps lines open longer than the ingress does (KEEP_ALIVE_TIMEOUT above: 65 minutes, Envoy 60) and stops without losing requests.
+COPY --from=builder --chown=nextjs:nodejs /app/server/clean-stop.cjs ./clean-stop.cjs
 
 USER nextjs
 
 EXPOSE 3000
 
-CMD ["node", "-r", "./location-guard.cjs", "server.js"]
+CMD ["node", "-r", "./location-guard.cjs", "-r", "./clean-stop.cjs", "server.js"]
