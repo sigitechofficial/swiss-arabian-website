@@ -1,6 +1,9 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { CardScent, scentLabels } from "./CardScent";
+import { ShopLocaleProvider } from "@/lib/i18n/ShopLocaleProvider";
+import { SiteIntegrationsProvider } from "@/lib/site/SiteIntegrationsProvider";
+import { SITE_INTEGRATIONS_OFF } from "@/lib/site/siteIntegrations.types";
+import { CardScent } from "./CardScent";
 
 describe("CardScent: the scent's main families above a card's name", () => {
   it("shows the first two, in the product's order", () => {
@@ -15,7 +18,25 @@ describe("CardScent: the scent's main families above a card's name", () => {
   });
 
   it("shows one when the product has one, with its words apart", () => {
-    expect(scentLabels(["white-floral"])).toEqual(["White Floral"]);
+    const { container } = render(<CardScent codes={["white-floral"]} />);
+    expect(container).toHaveTextContent(/^White Floral$/);
+  });
+
+  it.each([
+    ["ar", "خشبي · Green"],
+    ["fr", "Boisé · Green"],
+    ["en", "Woody · Green"],
+  ])("names them in the page's language (%s), one that is not on the list by its code", (locale, line) => {
+    const { container } = render(
+      <ShopLocaleProvider locale={locale} messages={{}}>
+        <SiteIntegrationsProvider
+          value={{ ...SITE_INTEGRATIONS_OFF, fragranceFamilies: { woody: { en: "Woody", ar: "خشبي", fr: "Boisé" } } }}
+        >
+          <CardScent codes={["woody", "green"]} />
+        </SiteIntegrationsProvider>
+      </ShopLocaleProvider>,
+    );
+    expect(container.textContent).toBe(line);
   });
 
   it("draws no empty line without families", () => {

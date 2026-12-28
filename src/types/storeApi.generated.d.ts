@@ -9058,6 +9058,20 @@ export interface components {
              * @example false
              */
             firstPartyTracking: boolean;
+            /**
+             * @description The brand's scent families by the code products and the filter carry, with their name per language (admin → Products → Scent families). Empty while the brand keeps no list: the website then shows the code's own words.
+             * @example {
+             *       "white-floral": {
+             *         "ar": "زهور بيضاء",
+             *         "en": "White Floral"
+             *       }
+             *     }
+             */
+            fragranceFamilies: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
             googleMaps?: components["schemas"]["SiteGoogleMapsDto"] | null;
             /** @example ksa.swissarabian.com */
             host: string;

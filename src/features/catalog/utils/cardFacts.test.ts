@@ -12,6 +12,15 @@ describe("the card's line of facts (owner, 2026-12-28)", () => {
     ["GHARNN", null, { type: null, who: null, size: null }],
     ["3GPACN", null, { type: null, who: null, size: null }],
     ["0ML", null, { type: null, who: null, size: null }],
+    // Pages in another script: the server writes the unit in the page's language (UAE-G1446).
+    ["EDP - 80 مل", "UNISEX", { type: "EDP", who: "UNISEX", size: "80 مل" }],
+    ["مستخلص عطر - 100 مل", null, { type: null, who: null, size: "100 مل" }],
+    ["CPO - 9مل", null, { type: "CPO", who: null, size: "9 مل" }],
+    ["- 96 جرام", null, { type: null, who: null, size: "96 جرام" }],
+    ["٢٢٠ غرام", null, { type: null, who: null, size: "٢٢٠ غرام" }],
+    ["EDP - 80 мл", null, { type: "EDP", who: null, size: "80 мл" }],
+    ["0 مل", null, { type: null, who: null, size: null }],
+    ["غير متوفر", null, { type: null, who: null, size: null }],
     [null, null, { type: null, who: null, size: null }],
   ] as const)("reads %s", (formatLabel, targetGender, facts) => {
     expect(cardFacts({ formatLabel, targetGender })).toEqual(facts);
