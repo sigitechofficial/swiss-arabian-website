@@ -334,13 +334,13 @@ export function PdpScentFamily({
               <span className={`${tileGround} block h-28 w-full overflow-hidden ${photoCorner} bg-white`}>
                 <MediaImage className="size-full object-contain" src={open.imageUrl!} alt="" width={400} height={400} />
               </span>
-              <span className="font-semibold leading-snug">{titleWords(open.title)}</span>
+              <span className="font-medium leading-snug">{titleWords(open.title)}</span>
               {open.formatLabel ? (
                 <span className="text-caption text-[var(--ink-2)]">
                   <bdi dir="ltr">{open.formatLabel}</bdi>
                 </span>
               ) : null}
-              <span>
+              <span className="text-caption font-medium">
                 <ShopperPrice product={open} />
               </span>
               <span className="font-semibold text-copper underline underline-offset-4">{t("promotions.companions.view")}</span>
