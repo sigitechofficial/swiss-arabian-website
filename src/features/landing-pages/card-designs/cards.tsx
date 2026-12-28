@@ -23,7 +23,7 @@ import { roundMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useCartStore } from "@/stores/useCartStore";
-import { cardPhotoPill } from "@/styles/productCard";
+import { cardName, cardOfferPlain, cardPhotoPill } from "@/styles/productCard";
 
 type Pyramid = { Top: string[]; Heart: string[]; Base: string[] };
 
@@ -200,7 +200,7 @@ function OfferLine({ product, className = "" }: CardProps & { className?: string
   return (
     <div className={`min-w-0 max-w-full ${className}`}>
       {offer ? (
-        <p className="mt-0.5 mb-0 flex max-w-full items-start gap-1 text-caption text-copper [&>svg]:mt-[0.25em] [&>svg]:size-[0.95em] [&>svg]:shrink-0" title={offer}>
+        <p className={cardOfferPlain} title={offer}>
           <OfferLineMark />
           <span dir="auto" className="line-clamp-2 text-start">{offer}</span>
         </p>
@@ -252,15 +252,15 @@ function NoteWords({ product, className = "" }: CardProps & { className?: string
  * The three notes, each with its photo (a drawing where we have no photo of it). A column is never
  * narrower than its longest word, and on a narrow card the words get smaller, so names do not touch.
  */
-function NotePictures({ product, className = "" }: CardProps & { className?: string }) {
+function NotePictures({ product, className = "", oneLine = false }: CardProps & { className?: string; oneLine?: boolean }) {
   if (!product.notes?.length) return <div className={className} />;
   return (
     <div className={`@container ${className}`}>
-      <ul className="m-0 flex list-none justify-evenly gap-x-1.5 p-0 text-center">
+      <ul className={`m-0 list-none justify-evenly gap-x-1.5 p-0 text-center ${oneLine ? "grid grid-cols-[repeat(3,minmax(0,max-content))]" : "flex"}`}>
         {product.notes.slice(0, 3).map((note) => (
-          <li key={note} className="flex flex-[0_1_33%] flex-col items-center">
+          <li key={note} className={`flex min-w-0 flex-col items-center ${oneLine ? "" : "flex-[0_1_33%]"}`}>
             <NotePicture note={note} />
-            <bdi className="mt-1 line-clamp-3 text-[length:clamp(0.625rem,5.4cqi,var(--text-caption))] leading-[1.3] text-[var(--ink-2)]">{note}</bdi>
+            <bdi title={oneLine ? note : undefined} className={`mt-1 ${oneLine ? "block max-w-full truncate" : "line-clamp-3"} text-[length:clamp(0.625rem,5.4cqi,var(--text-caption))] leading-[1.3] text-[var(--ink-2)]`}>{note}</bdi>
           </li>
         ))}
       </ul>
@@ -318,6 +318,31 @@ function Heart({ product }: CardProps) {
   );
 }
 
+/** The last line of a calm card: the size (a press opens them all) and a +. */
+function SizeAndPlus({ bottles, listOpen, onOpen, className }: { bottles: Bottles; listOpen: boolean; onOpen: () => void; className: string }) {
+  const { shown } = bottles;
+  return (
+    <div className={`flex items-center justify-between gap-1 self-end border-0 border-t border-solid border-[var(--line)] pt-1.5 ${className}`}>
+      {bottles.choices.length > 1 ? (
+        <button
+          type="button"
+          className={`flex h-10 min-w-0 cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 text-caption font-semibold whitespace-nowrap text-[var(--ink)] ${focus}`}
+          aria-expanded={listOpen}
+          onClick={onOpen}
+        >
+          <bdi>{bottles.choices.find((choice) => choice.key === bottles.chosen)?.label}</bdi>
+          <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
+        </button>
+      ) : (
+        <bdi className="text-caption whitespace-nowrap text-[var(--ink-2)]">{onlySize(shown)}</bdi>
+      )}
+      <div className="[&>div]:w-[4.75rem]!">
+        <PlusOrCount product={shown} />
+      </div>
+    </div>
+  );
+}
+
 /** All the product's badges: the stock first, then New / Best Seller, then "30% off". `onlyFirst`: just the first. */
 function Badges({ product, inline = false, onlyFirst = false }: CardProps & { inline?: boolean; onlyFirst?: boolean }) {
   const t = useShopCopy();
@@ -327,11 +352,10 @@ function Badges({ product, inline = false, onlyFirst = false }: CardProps & { in
   return (
     <div className={`flex items-start gap-1 ${inline ? "flex-wrap" : "flex-col"} ${onlyFirst ? "[&>span:not(:first-child)]:hidden" : ""}`}>
       {soldOut ? <span className={`${pill} bg-[var(--ink)] text-white`}>{t("cart.unavailable.OUT_OF_STOCK")}</span> : null}
-      {!soldOut && product.fewLeft ? <span className={`${pill} bg-[var(--ink)] text-white`}>{t("pdp.fewLeft", { count: product.fewLeft })}</span> : null}
       {product.merchBadge ? (
         <span className={`${pill} bg-white text-copper outline-1 -outline-offset-1 outline-copper`}>{t(PRODUCT_BADGE_LABEL[product.merchBadge])}</span>
       ) : null}
-      {percent > 0 && !soldOut ? <span className={`${pill} bg-copper text-white`}>{t("promo.percentOff", { percent })}</span> : null}
+      {percent > 0 && !soldOut ? <span className={`${pill} bg-copper font-normal! text-white`}>{t("promo.percentOff", { percent })}</span> : null}
     </div>
   );
 }
@@ -507,14 +531,14 @@ function PlusCountOrBell({ product }: CardProps) {
         onLess={bag.less}
         onMore={bag.more}
         moreOff={bag.room.full}
-        className="h-10 w-full rounded-full bg-[var(--ink)] text-white"
+        className="h-10 w-full rounded-full bg-copper text-white"
       />
     );
   }
   return (
     <button
       type="button"
-      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border border-solid border-[var(--ink)] bg-transparent p-0 text-[var(--ink)] transition-colors hover:border-copper hover:bg-copper hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
+      className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-copper p-0 text-white transition-colors hover:bg-copper-deep focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper"
       aria-label={`${t("addToBag")}: ${label}`}
       onClick={() => bag.add()}
     >
@@ -534,7 +558,9 @@ export function RisingBottleCard({ product }: CardProps) {
   return phone ? <RisingBottlePhone product={product} /> : <RisingBottleWide product={product} />;
 }
 
-const risingName = "m-0 line-clamp-2 font-[family-name:var(--font-display)] leading-[1.3] font-semibold text-[var(--ink)]";
+/** The name and the price look as on the site's own card (owner, 2026-12-28). */
+const risingName = `${cardName} my-0!`;
+const risingPrice = "justify-center text-caption! text-copper!";
 
 /**
  * The phone card: a photo to swipe (a phone cannot hover to the ingredients picture), one badge, the name,
@@ -559,7 +585,7 @@ function RisingBottlePhone({ product }: CardProps) {
           <Stars product={shown} className="px-0! bg-transparent!" short />
         </div>
         <ProductLink product={shown} className="mt-1.5">
-          <p className={`${risingName} text-body-sm`}>{titleWords(shown.title)}</p>
+          <p className={risingName}>{titleWords(shown.title)}</p>
         </ProductLink>
         <div className="mt-1.5 text-caption leading-[1.35] text-[var(--ink-2)]">
           {shown.notes?.length ? (
@@ -576,27 +602,10 @@ function RisingBottlePhone({ product }: CardProps) {
           ) : null}
         </div>
         <div className="mt-1.5">
-          <PriceLine product={shown} className="justify-center" />
+          <PriceLine product={shown} className={risingPrice} />
           <OfferLine product={shown} className="[&_p]:justify-center" />
         </div>
-        <div className="mt-2 flex items-center justify-between gap-1 self-end border-0 border-t border-solid border-[var(--line)] pt-2">
-          {bottles.choices.length > 1 ? (
-            <button
-              type="button"
-              className={`flex h-10 min-w-0 cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 text-caption font-semibold whitespace-nowrap text-[var(--ink)] ${focus}`}
-              aria-expanded={listOpen}
-              onClick={() => setListOpen(true)}
-            >
-              <bdi>{bottles.choices.find((choice) => choice.key === bottles.chosen)?.label}</bdi>
-              <ChevronDown size={12} className="shrink-0" aria-hidden="true" />
-            </button>
-          ) : (
-            <bdi className="text-caption whitespace-nowrap text-[var(--ink-2)]">{onlySize(shown)}</bdi>
-          )}
-          <div className="[&>div]:w-[4.75rem]! [&_[role=group]]:border [&_[role=group]]:border-solid [&_[role=group]]:border-[var(--ink)] [&_[role=group]]:bg-transparent [&_[role=group]]:text-[var(--ink)]">
-            <PlusOrCount product={shown} />
-          </div>
-        </div>
+        <SizeAndPlus bottles={bottles} listOpen={listOpen} onOpen={() => setListOpen(true)} className="mt-2" />
         {listOpen ? (
           <div className="absolute inset-0 z-[8] mt-[24%] overflow-hidden rounded-[12px] text-start">
             <SizeList bottles={bottles} onClose={() => setListOpen(false)} />
@@ -615,12 +624,12 @@ function RisingBottleWide({ product }: CardProps) {
     // The panel is a ground that starts lower than the photo, so the photo keeps its full height in its row.
     // No `isolate` or z-index around the photo: its white is multiplied onto the panel AND the page above it.
     <li className={`${card} row-span-7 mb-8`}>
-      <div className="absolute inset-0 mt-[24%] rounded-[12px] bg-white bg-[image:var(--tile-product,none)] transition-shadow duration-300 group-hover:shadow-[0_14px_34px_rgba(60,40,25,0.12)]" />
-      <div className="relative row-span-7 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid justify-items-center gap-y-0 px-4 pb-4 text-center">
-        <ProductLink product={shown} className="mb-2 block aspect-square w-full max-w-[17rem]">
+      <div className="absolute inset-0 mt-[24%] rounded-[12px] bg-white bg-[image:var(--tile-product,none)]" />
+      <div className="relative row-span-7 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid justify-items-center gap-y-0 px-4 pb-3 text-center">
+        <ProductLink product={shown} className="-mb-3 block aspect-square w-full max-w-[17rem]">
           <Photo
             product={shown}
-            className={`${photo} transition-transform duration-500 ease-out group-hover:-translate-y-1.5 motion-reduce:transition-none`}
+            className={photo}
           />
         </ProductLink>
         <div className="pointer-events-none absolute inset-x-2 top-0 z-[5] mt-[calc(24%+0.5rem)] flex items-start justify-between [&_button]:pointer-events-auto">
@@ -629,20 +638,21 @@ function RisingBottleWide({ product }: CardProps) {
           </div>
           <Heart product={shown} />
         </div>
-        <div className="grid content-start justify-items-center gap-1.5">
+        <div className="relative grid content-start justify-items-center gap-1">
           <Stars product={shown} className="" />
           <Facts product={shown} />
         </div>
-        <ProductLink product={shown} className="mt-1">
-          <p className={`${risingName} text-body-lg`}>{titleWords(shown.title)}</p>
+        <ProductLink product={shown} className="-mx-2 mt-1">
+          <p className={risingName}>{titleWords(shown.title)}</p>
         </ProductLink>
-        <PriceLine product={shown} className="mt-1 justify-center" />
+        <PriceLine product={shown} className={`mt-1 ${risingPrice}`} />
         <OfferLine product={shown} />
         <NoteWords product={shown} className="mt-1 hidden [@media(hover:none)]:[display:-webkit-box]" />
-        <div className="mt-3 grid w-full items-center">
+        <div className="mt-2 grid w-full items-center">
           <NotePictures
             product={shown}
-            className="pointer-events-none col-start-1 row-start-1 self-start pt-2 transition-opacity duration-200 group-focus-within:opacity-0 group-hover:opacity-0 [@media(hover:none)]:hidden"
+            oneLine
+            className="pointer-events-none col-start-1 row-start-1 w-full self-start pt-1 transition-opacity duration-200 group-focus-within:opacity-0 group-hover:opacity-0 [@media(hover:none)]:hidden"
           />
           <div className="col-start-1 row-start-1 grid gap-2 opacity-0 transition-opacity duration-200 group-focus-within:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100">
             <div className="flex min-h-11 w-full items-center justify-center [&>div]:w-full">
@@ -698,7 +708,7 @@ function CountAndAdd({ product }: CardProps) {
 /** "Notify me" as the bag line's own words and height, with a bell where the + is. */
 function NotifyLine({ product }: CardProps) {
   return (
-    <div className="relative flex h-11 items-center text-copper hover:text-copper-deep [&>button]:pointer-events-auto! [&>button]:static! [&>button]:h-11! [&>button]:min-h-0! [&>button]:w-full! [&>button]:max-w-none! [&>button]:translate-none! [&>button]:justify-start! [&>button]:border-0! [&>button]:bg-transparent! [&>button]:p-0! [&>button]:text-start! [&>button]:text-caption! [&>button]:font-semibold! [&>button]:tracking-normal! [&>button]:text-current! [&>button]:opacity-100! [&>button]:shadow-none!">
+    <div className="relative flex h-11 items-center text-copper hover:text-copper-deep [&>button]:pointer-events-auto! [&>button]:static! [&>button]:h-11! [&>button]:min-h-0! [&>button]:w-full! [&>button]:max-w-none! [&>button]:translate-none! [&>button]:justify-start! [&>button]:border-0! [&>button]:bg-transparent! [&>button:hover]:bg-transparent! [&>button:hover]:text-current! [&>button]:p-0! [&>button]:text-start! [&>button]:text-caption! [&>button]:font-semibold! [&>button]:tracking-normal! [&>button]:text-current! [&>button]:opacity-100! [&>button]:shadow-none!">
       <StockAlertButton product={product} appearance="card" />
       <Bell size={16} className="pointer-events-none absolute inset-e-0" aria-hidden="true" />
     </div>
@@ -737,29 +747,29 @@ export function LabelCard({ product }: CardProps) {
   const { shown } = bottles;
   const [listOpen, setListOpen] = useState(false);
   return (
-    <li className={`${card} ${tile} row-span-8 mb-8 grid-cols-[minmax(0,1fr)_auto] rounded-[2px] p-4 pb-1 max-[767px]:p-3 max-[767px]:pb-1`}>
-      <div className="min-h-8 pb-1.5">
+    <li className={`${card} ${tile} row-span-8 mb-8 grid-cols-[minmax(0,1fr)_auto] rounded-[2px] p-3 pb-0 max-[767px]:p-3 max-[767px]:pb-1`}>
+      <div className="min-h-8 pb-1.5 min-[768px]:pb-1">
         <Badges product={shown} inline />
       </div>
       <div className="-me-2 -mt-1.5">
         <Heart product={shown} />
       </div>
       <ProductLink product={shown} className="col-span-2">
-        <p className={`${name} text-body-lg! max-[767px]:text-body-sm!`}>{titleWords(shown.title)}</p>
+        <p className={`${name} max-[767px]:text-body-sm! min-[768px]:line-clamp-1`} title={titleWords(shown.title)}>{titleWords(shown.title)}</p>
       </ProductLink>
-      <div className="col-span-2">
-        <Meta product={shown} />
-        <Stars product={shown} className="-ms-2 bg-transparent!" />
+      <div className="col-span-2 min-[768px]:relative">
+        <Meta product={shown} className="min-[768px]:[&_p:last-child]:line-clamp-1" />
+        <Stars product={shown} className="-ms-2 bg-transparent! min-[768px]:absolute min-[768px]:-end-2 min-[768px]:-top-0.5 min-[768px]:ms-0" />
       </div>
-      <ProductLink product={shown} className="col-span-2 my-2 block aspect-square overflow-hidden">
+      <ProductLink product={shown} className="col-span-2 my-2 block aspect-square w-full overflow-hidden min-[768px]:my-0 min-[768px]:max-h-[max(8.25rem,calc(100svh-29rem))]">
         <Photo product={shown} className={`${photo} scale-110 transition-transform duration-700 ease-out group-hover:scale-[1.15] motion-reduce:transition-none`} />
       </ProductLink>
-      <div className="col-span-2 mb-2">
+      <div className="col-span-2 max-[767px]:mb-2 min-[768px]:[&_button]:min-h-8">
         <SizeRow bottles={bottles} look="words" onMore={() => setListOpen(true)} />
       </div>
       <PriceLine product={shown} className="col-span-2" />
-      <OfferLine product={shown} className="col-span-2" />
-      <BagLine product={shown} className="col-span-2 mt-2" />
+      <OfferLine product={shown} className="col-span-2 min-[768px]:[&_p]:mt-0 min-[768px]:[&_span]:line-clamp-1" />
+      <BagLine product={shown} className="col-span-2 max-[767px]:mt-2 min-[768px]:mt-0.5" />
       {listOpen ? <SizeList bottles={bottles} onClose={() => setListOpen(false)} /> : null}
     </li>
   );
@@ -1094,34 +1104,41 @@ export function RowCard({ product }: CardProps) {
   );
 }
 
-/** 10. The notes lead: three small drawings between the photo and the bag line. */
+/**
+ * 10. The notes lead, and little else speaks (owner, 2026-12-28: "too busy"): one badge, the stars beside
+ * the type, and the size and the + on one last line. On a laptop the photo gives way, so the header,
+ * the heading and the whole card fit one screen.
+ */
 export function NotesCard({ product }: CardProps) {
   const bottles = useBottles(product);
   const { shown } = bottles;
   const [listOpen, setListOpen] = useState(false);
   return (
-    <li className={`${card} row-span-8 mb-10 grid-cols-[minmax(0,1fr)] rounded-[8px] border border-solid border-[var(--line)] bg-white p-3 pb-1 max-[767px]:p-2 max-[767px]:pb-1`}>
-      <div className={`${tile} mb-3 aspect-square rounded-[6px] ${tall}`}>
+    <li className={`${card} row-span-7 mb-10 grid-cols-[minmax(0,1fr)] rounded-[8px] border border-solid border-[var(--line)] bg-white p-3 pb-1.5 max-[767px]:p-2 max-[767px]:pb-1`}>
+      <div className={`${tile} -mx-3 -mt-3 mb-3 aspect-square w-[calc(100%+1.5rem)] rounded-t-[7px] min-[768px]:max-h-[max(8.75rem,calc(100svh-28.125rem))] max-[767px]:-mx-2 max-[767px]:-mt-2 max-[767px]:mb-2.5 max-[767px]:w-[calc(100%+1rem)] ${tall}`}>
         <ProductLink product={shown} className="block size-full">
           <Photo product={shown} className={`${photo} ${zoom}`} />
         </ProductLink>
-        <PhotoTop product={shown} />
-        {listOpen ? <SizeList bottles={bottles} onClose={() => setListOpen(false)} /> : null}
+        <div className="pointer-events-none absolute inset-x-2.5 top-2.5 z-[5] flex items-start justify-between gap-1 max-[767px]:inset-x-1.5 max-[767px]:top-1.5 [&_button]:pointer-events-auto">
+          <Badges product={shown} onlyFirst />
+          <Heart product={shown} />
+        </div>
       </div>
-      <Facts product={shown} />
+      <div className="flex items-center justify-between gap-1">
+        <Facts product={shown} className="min-w-0" />
+        <Stars product={shown} className="shrink-0 px-0! bg-transparent!" short />
+      </div>
       <ProductLink product={shown} className="mt-0.5">
-        <p className={name}>{titleWords(shown.title)}</p>
+        <p className={`${name} font-semibold min-[768px]:line-clamp-1`} title={titleWords(shown.title)}>{titleWords(shown.title)}</p>
       </ProductLink>
-      <PriceLine product={shown} className="mt-1" />
-      <OfferLine product={shown} />
+      <PriceLine product={shown} className="mt-0.5 font-normal! [&_*]:font-normal!" />
+      <OfferLine product={shown} className="min-[768px]:[&_p]:mt-0.5 min-[768px]:[&_span]:line-clamp-1" />
       <div className="mt-3">
-        <NotePictures product={shown} className="max-[767px]:hidden" />
+        <NotePictures product={shown} oneLine className="max-[767px]:hidden" />
         <NoteWords product={shown} className="min-[768px]:hidden" />
       </div>
-      <div className="mt-1">
-        <SizeRow bottles={bottles} look="words" onMore={() => setListOpen(true)} />
-      </div>
-      <BagLine product={shown} className="mt-1" />
+      <SizeAndPlus bottles={bottles} listOpen={listOpen} onOpen={() => setListOpen(true)} className="mt-2" />
+      {listOpen ? <SizeList bottles={bottles} onClose={() => setListOpen(false)} /> : null}
     </li>
   );
 }

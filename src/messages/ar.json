@@ -3735,14 +3735,6 @@
   "assistant.added": "تم. أضفته إلى حقيبتك.",
   "assistant.addedNamed": "أضفت {name} إلى حقيبتك.",
   "assistant.outOfStock": "نفد من المخزون",
-  "assistant.fewLeft": {
-    "one": "بقيت قطعة واحدة فقط",
-    "other": "بقيت {count} قطعة فقط",
-    "zero": "نفدت الكمية",
-    "two": "بقيت قطعتان فقط",
-    "few": "بقيت {count} قطع فقط",
-    "many": "بقيت {count} قطعة فقط"
-  },
   "assistant.comparisonLabel": "{first} و{second} جنبًا إلى جنب",
   "assistant.comparison.perfumer": "صانع العطر",
   "assistant.comparison.sizes": "الأحجام والأسعار",

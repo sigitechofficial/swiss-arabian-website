@@ -3405,11 +3405,6 @@
   "assistant.added": "C’est fait. Je l’ai ajouté à votre panier.",
   "assistant.addedNamed": "{name} a été ajouté à votre panier.",
   "assistant.outOfStock": "En rupture de stock",
-  "assistant.fewLeft": {
-    "one": "Plus que {count} en stock",
-    "many": "Plus que {count} en stock",
-    "other": "Plus que {count} en stock"
-  },
   "assistant.comparisonLabel": "{first} et {second} côte à côte",
   "assistant.comparison.perfumer": "Parfumeur",
   "assistant.comparison.sizes": "Formats et prix",

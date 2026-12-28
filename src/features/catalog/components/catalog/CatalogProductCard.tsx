@@ -20,7 +20,6 @@ import {
   cardMediaSwap,
   cardName,
   cardNote,
-  cardFewLeft,
   cardOfferLine,
   cardStockChip,
   cardPrice,
@@ -179,11 +178,6 @@ function BottleCard({
           </p>
         ) : null}
         <ProductCardTags badge={product.merchBadge} />
-        {product.fewLeft && !waiting ? (
-          <p className={cardFewLeft} data-few-left>
-            <span>{t("pdp.fewLeft", { count: product.fewLeft })}</span>
-          </p>
-        ) : null}
       </div>
       <div className={`${reserveScent ? cardText : cardTextNoScent} ${rail ? "" : gridCardText}`}>
         {/* The scent's main families above the name, as on the homepage cards (owner 2026-12-18). */}
