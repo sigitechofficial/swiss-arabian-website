@@ -6777,19 +6777,19 @@ export interface components {
         };
         RequestPhoneLoginCodeDto: {
             /**
-             * @default SMS
+             * @description The channel to use when it sends in the market; else the other one is used. Default: SMS first.
              * @enum {string}
              */
-            channel: "SMS" | "WHATSAPP";
+            channel?: "SMS" | "WHATSAPP";
             /** @description Verified mobile number in E.164, e.g. +9715... */
             phone: string;
         };
         RequestPhoneVerificationDto: {
             /**
-             * @default SMS
+             * @description The channel to use when it sends in the market; else the other one is used. Default: SMS first.
              * @enum {string}
              */
-            channel: "SMS" | "WHATSAPP";
+            channel?: "SMS" | "WHATSAPP";
             /** @description Phone number (local for the market, or E.164) */
             phone: string;
         };

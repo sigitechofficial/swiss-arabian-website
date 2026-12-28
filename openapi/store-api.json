@@ -2809,7 +2809,7 @@
       "RequestPhoneLoginCodeDto": {
         "properties": {
           "channel": {
-            "default": "SMS",
+            "description": "The channel to use when it sends in the market; else the other one is used. Default: SMS first.",
             "enum": [
               "SMS",
               "WHATSAPP"
@@ -2829,7 +2829,7 @@
       "RequestPhoneVerificationDto": {
         "properties": {
           "channel": {
-            "default": "SMS",
+            "description": "The channel to use when it sends in the market; else the other one is used. Default: SMS first.",
             "enum": [
               "SMS",
               "WHATSAPP"

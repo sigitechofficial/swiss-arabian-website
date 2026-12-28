@@ -7,6 +7,7 @@
  * sm:/md: variant (UAE-G478: the chat panel stuck at the left edge on desktop).
  */
 @import "tailwindcss";
+@source not "../../../prototypes";
 @import "../../app/globals.css";
 /* Swiss Arabian's palette: the shared widgets and the Swiss Arabian views Sapil reuses still read its
    --sa-* tokens and fixed colours, as they did when the palette sat in globals.css (UAE-G455). */

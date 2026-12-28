@@ -59,7 +59,6 @@ import {
   cardAddCheck,
   cardAddPlus,
   cardAddSlot,
-  cardFewLeft,
   cardImg,
   cardImgSwap,
   cardLink,
@@ -469,11 +468,6 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
             </span>
           ) : null}
           {view.soldOut ? <span className="text-caption opacity-60">{copy("assistant.outOfStock")}</span> : null}
-          {card.fewLeft && !view.soldOut ? (
-            <span data-assistant-few-left className="text-caption font-semibold text-brand-accent">
-              {copy("assistant.fewLeft", { count: card.fewLeft })}
-            </span>
-          ) : null}
         </span>
         {card.offer && !view.soldOut ? (
           <span className="mt-0.5 block">
@@ -597,18 +591,13 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
               <span>{copy("assistant.outOfStock")}</span>
             </p>
           ) : null}
-          {card.fewLeft && !soldOut ? (
-            <p className={cardFewLeft} data-assistant-few-left>
-              <span>{copy("assistant.fewLeft", { count: card.fewLeft })}</span>
-            </p>
-          ) : null}
         </div>
         {/* The shop card's corner; the chat has no wishlist heart. */}
         {showPrice ? (
           <CardCorner
             product={{ ...pricedProduct(card.productId, card.priceSummary), title: card.name }}
             heart={false}
-            tagged={soldOut || Boolean(card.fewLeft)}
+            tagged={soldOut}
           />
         ) : null}
         <div className={showPrice ? cardTextNoScent : undefined}>

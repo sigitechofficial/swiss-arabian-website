@@ -12,7 +12,7 @@ import { AuthTermsNotice } from "./AuthTermsNotice";
 import { AuthCheckbox } from "./AuthCheckbox";
 import { AuthOtpField } from "./AuthOtpField";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
-import { AuthDivider, AuthField, AuthPasswordField, AuthSocialButtons, AuthSubmitButton } from "./AuthFormControls";
+import { AuthField, AuthPasswordField, AuthSubmitButton } from "./AuthFormControls";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
 const linkButtonClass = "font-medium text-terra disabled:opacity-60";
@@ -21,7 +21,7 @@ const linkButtonClass = "font-medium text-terra disabled:opacity-60";
 export function RegisterPageView() {
   const loginHref = useAuthHref("/login");
   const register = useRegisterForm();
-  const { form, oauthEnabled, submit, step } = register;
+  const { form, submit, step } = register;
   const t = useShopCopy();
   const pendingCoupon = usePendingCouponCode();
   const offersWanted = form.watch("marketingConsent") && form.watch("smsConsent");
@@ -119,12 +119,6 @@ export function RegisterPageView() {
       notice={pendingCoupon ? t("promotions.coupon.waitingForSignIn", { code: pendingCoupon }) : null}
     >
       <form className="flex w-full flex-col" onSubmit={submit} noValidate>
-        {oauthEnabled ? (
-          <>
-            <AuthSocialButtons />
-            <AuthDivider />
-          </>
-        ) : null}
         <div className="flex w-full flex-col gap-4">
           {/* Sign up with the email OR the mobile: one code, to that one (D139). The other can be
               added and verified later from the account. */}

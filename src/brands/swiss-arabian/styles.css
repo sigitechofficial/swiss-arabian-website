@@ -7,6 +7,7 @@
  */
 @import "tailwindcss";
 @source not "../sapil";
+@source not "../../../prototypes";
 @import "../../app/globals.css";
 /* Swiss Arabian's palette (UAE-G455). */
 @import "./theme.css";
