@@ -265,7 +265,7 @@ export function SapilRegisterForm() {
   const t = useSapilCopy();
   const loginHref = useAuthHref("/login");
   const messages = useAuthMessages();
-  const register = useRegisterForm(messages.feedback);
+  const register = useRegisterForm(t("account.registerOffersConsent"), messages.feedback);
   const pendingCoupon = usePendingCouponCode();
   const { form, submit, step } = register;
   const errors = form.formState.errors;

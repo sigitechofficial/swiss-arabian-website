@@ -258,7 +258,7 @@ export type CheckboxProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" |
 export function Checkbox({ children, className, ...input }: CheckboxProps) {
   return (
     <label className={cx("flex items-center gap-[10px] mt-[16px] text-[14px] text-sapil-ink-2 cursor-pointer", className)}>
-      <input {...input} type="checkbox" className="w-[18px] h-[18px] accent-sapil-accent" />
+      <input {...input} type="checkbox" className="w-[18px] h-[18px] shrink-0 accent-sapil-accent" />
       <span>{children}</span>
     </label>
   );

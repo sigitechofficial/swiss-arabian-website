@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { checkoutFieldRules, missingFromSavedAddress } from "../../utils/checkoutFields";
 import { CheckoutDelivery } from "./CheckoutDelivery";
 
 vi.mock("@/lib/google/PlacesAddressInput", () => ({ PlacesAddressInput: () => null }));
@@ -29,7 +30,8 @@ describe("checkout postal code (UAE-G379)", () => {
     ["asks for the postcode a chosen saved address lacks", true, true, true],
     ["does not ask when the saved address has one", true, false, false],
     ["does not ask when the delivery does not need one", false, true, false],
-  ])("%s", (_name, postalRequired, savedAddressLacksPostal, shown) => {
+  ])("%s", (_name, severalCountries, savedAddressLacksPostal, shown) => {
+    const rules = checkoutFieldRules(null, { countryCode: "GB", severalCountries });
     const { container } = render(
       <CheckoutDelivery
         shipping={{} as never}
@@ -40,9 +42,9 @@ describe("checkout postal code (UAE-G379)", () => {
         onPlace={vi.fn()}
         countryCode="GB"
         regionSet={null}
-        postalRequired={postalRequired}
+        rules={rules}
         savedAddress={<p>Saved</p>}
-        savedAddressLacksPostal={savedAddressLacksPostal}
+        savedAddressLacks={missingFromSavedAddress(rules, { postalCode: savedAddressLacksPostal ? "" : "SW1A 1AA" })}
       />,
     );
     expect(Boolean(container.querySelector('input[name="delPostal"][required]'))).toBe(shown);

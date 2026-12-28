@@ -39,7 +39,6 @@ import {
 import { useRegionSet } from "@/features/account/hooks/useRegionSet";
 import { useMarket } from "@/providers/MarketProvider";
 import { useDestinationCountries } from "@/features/markets/hooks/useDestinationCountries";
-import { countryUsesPostalCode } from "@/lib/address/postalCodes";
 import {
   readEmployeeCheckout,
   staffDiscountPaymentBlocked,
@@ -73,12 +72,15 @@ import { questionSetKey, reconcileAnswers } from "../utils/checkoutQuestions";
 import { fieldControl, fieldLabel, formFieldProblems, problemText } from "../utils/fieldErrors";
 import { CHECKOUT_FORM_ID } from "../context/WalletOrderPlacement";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import type { CheckoutAnswers, CheckoutQuestion } from "../types/checkout";
+import { checkoutFieldRules, missingFromSavedAddress } from "../utils/checkoutFields";
+import type { CheckoutAnswers, CheckoutMarketing, CheckoutMarketingChannel, CheckoutQuestion } from "../types/checkout";
 
 const NO_QUESTIONS: CheckoutQuestion[] = [];
+const NO_BOXES: CheckoutMarketing["boxes"] = [];
 
 export const EMPTY_ADDRESS: AddressFields = {
   fullName: "",
+  company: "",
   phone: "",
   address1: "",
   address2: "",
@@ -155,9 +157,15 @@ export function useCheckoutForm() {
     : normalizeCountryCode(catalogContext?.countryCode) ||
       normalizeCountryCode(checkout.session?.context?.countryCode) ||
       "";
-  // A market that ships across borders: the courier needs the postcode wherever the destination
-  // country has one (UAE-G825). One-country markets keep it optional.
-  const postalRequired = Boolean(destinations) && countryUsesPostalCode(countryCode);
+  // What this market asks for (admin: Settings → Checkout). Unset, the courier's needs decide: a
+  // market that ships across borders needs the postcode wherever the destination country has one
+  // (UAE-G825); one-country markets keep it optional.
+  const askedFields = checkout.session?.fields;
+  const severalCountries = Boolean(destinations);
+  const fieldRules = useMemo(
+    () => checkoutFieldRules(askedFields, { countryCode, severalCountries }),
+    [askedFields, countryCode, severalCountries],
+  );
   // The market country's regions from the backend (admin Settings → Address regions).
   const regionSet = useRegionSet(countryCode);
   const countryKeyRef = useRef(countryCode);
@@ -302,6 +310,7 @@ export function useCheckoutForm() {
         prev,
         {
           fullName: savedName || user.fullName || "",
+          company: defaultAddress?.company || "",
           phone: defaultAddress?.phoneE164 || user.phoneE164 || "",
           address1: defaultAddress?.address1 || "",
           address2: defaultAddress?.address2 || "",
@@ -397,6 +406,12 @@ export function useCheckoutForm() {
   const setAnswer = (key: string, value: string) =>
     setAnswers((prev) => ({ ...prev, [key]: value }));
 
+  // The marketing boxes (admin: Settings → Checkout): never ticked beforehand, whatever was chosen before.
+  const marketingBoxes = session?.marketing?.boxes ?? NO_BOXES;
+  const [marketing, setMarketing] = useState<readonly CheckoutMarketingChannel[]>([]);
+  const setMarketingChoice = (channel: CheckoutMarketingChannel, ticked: boolean) =>
+    setMarketing((prev) => (ticked ? [...new Set([...prev, channel])] : prev.filter((one) => one !== channel)));
+
   const checkoutTracked = useRef("");
   useEffect(() => {
     const id = session?.checkoutSessionId;
@@ -468,6 +483,8 @@ export function useCheckoutForm() {
   });
   const tamaraRejected = tamaraPrecheck.state === "rejected";
   const tamaraSelected = Boolean(selectedPayment && isTamaraPaymentMethod(selectedPayment));
+  // Tabby and Tamara refuse a payment without an email, also where the market does not ask for one.
+  const emailRequired = fieldRules.emailRequired || (!covered && (tabbySelected || tamaraSelected));
   // Tabby / Tamara can't take this shopper: move the selection to another method.
   const { paymentMethods, choosePayment } = checkout;
   useEffect(() => {
@@ -577,15 +594,31 @@ export function useCheckoutForm() {
     return true;
   }
 
+  /** The chosen saved address as delivery fields; null for a new address. */
+  const activeSaved = addressChoices.find((address) => address.id === activeAddressId) ?? null;
+  const savedFields = activeSaved ? savedAccountAddressFields(activeSaved, regionSet) : null;
+  const activeSavedAddress =
+    savedFields && fieldRules.company === "HIDDEN" ? { ...savedFields, company: "" } : savedFields;
+
+  /** The delivery fields to send: nothing the page does not show the shopper. */
+  function shippingToSend(): AddressFields {
+    return {
+      ...shipping,
+      company: fieldRules.company === "HIDDEN" ? "" : shipping.company,
+      address2: fieldRules.address2 === "HIDDEN" && !activeSavedAddress ? "" : shipping.address2,
+    };
+  }
+
   function submitValues() {
     return {
       email,
-      shipping,
+      shipping: shippingToSend(),
       shippingParts,
       billingSameAsShipping: billingSame,
       // Billing has no phone field of its own — reuse the delivery contact.
       billing: billingSame ? undefined : { ...billing, phone: shipping.phone },
       answers,
+      marketing,
     };
   }
 
@@ -661,8 +694,15 @@ export function useCheckoutForm() {
     destinations,
     /** Choose the country the order goes to (multi-country markets). */
     chooseDestination: setChosenDestination,
-    /** The postcode is required (cross-border delivery to a country that has postcodes). */
-    postalRequired,
+    /** Which fields this checkout asks for (admin: Settings → Checkout). */
+    fieldRules,
+    /** The email must be given: the market asks for it, or the chosen payment method needs it. */
+    emailRequired,
+    /** Required fields the chosen saved address does not hold: asked for under it. */
+    savedAddressLacks: missingFromSavedAddress(fieldRules, activeSavedAddress),
+    marketingBoxes,
+    marketing,
+    setMarketingChoice,
     regionSet,
     testData,
     fillTestData,
@@ -684,13 +724,7 @@ export function useCheckoutForm() {
     addressChoices,
     activeAddressId,
     /** The chosen saved address as delivery fields, for its summary; null for a new address. */
-    activeSavedAddress:
-      activeAddressId && activeAddressId !== NEW_ADDRESS_CHOICE
-        ? (() => {
-            const address = addressChoices.find((a) => a.id === activeAddressId);
-            return address ? savedAccountAddressFields(address, regionSet) : null;
-          })()
-        : null,
+    activeSavedAddress,
     chooseSavedAddress,
     visibleLines,
     orderableLines,

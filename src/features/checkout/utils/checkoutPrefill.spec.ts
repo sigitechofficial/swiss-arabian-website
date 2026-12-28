@@ -70,6 +70,7 @@ describe("savedAddressFields", () => {
       ),
     ).toEqual({
       fullName: "Qa",
+      company: "",
       phone: "+971501110003",
       address1: "Test Street 1",
       address2: "",

@@ -35,6 +35,7 @@ import {
   setCheckoutAddress,
   setCheckoutDestination,
   setCheckoutAnswers,
+  setCheckoutMarketing,
   validateCheckout,
   type SetAddressDto,
 } from "../api/checkout.service";
@@ -60,6 +61,7 @@ import {
 } from "../utils/cardFormIssue";
 import type {
   CheckoutAnswers,
+  CheckoutMarketingChannel,
   CheckoutSessionResponse,
   DeliveryMethodOption,
   PaymentMethodOption,
@@ -70,6 +72,7 @@ import {
   type AddressParts,
 } from "../utils/addressSnapshot";
 import { answersForSubmit } from "../utils/checkoutQuestions";
+import { canOrderWithoutSavingTicks, marketingChoice } from "../utils/marketingChoice";
 import { ApiClientError } from "@/lib/api/apiError";
 import {
   checkoutErrorMessage,
@@ -182,6 +185,8 @@ export type CheckoutSubmitValues = {
   billing?: AddressFields;
   /** Answers to the market's checkout questions, by question key. */
   answers?: CheckoutAnswers;
+  /** The marketing boxes ticked, by channel. */
+  marketing?: readonly CheckoutMarketingChannel[];
 };
 
 function commerceSignature(lines: CartLine[]): string {
@@ -441,6 +446,8 @@ export function useCheckout({
   const queryClient = useQueryClient();
 
   const [session, setSession] = useState<CheckoutSessionResponse | null>(null);
+  /** The marketing ticks the server may keep from this page (see canOrderWithoutSavingTicks). */
+  const sentTicksRef = useRef<ReadonlySet<CheckoutMarketingChannel>>(new Set());
   const [deliveryMethods, setDeliveryMethods] = useState<
     DeliveryMethodOption[]
   >([]);
@@ -1439,6 +1446,22 @@ export function useCheckout({
             id,
             answersForSubmit(questions, values.answers),
           );
+        }
+
+        // The marketing boxes, only when this checkout shows some; an empty list clears a tick the
+        // shopper took back.
+        const boxes = active.marketing?.boxes ?? [];
+        if (boxes.length > 0) {
+          const choice = marketingChoice(boxes, values.marketing);
+          const sent = sentTicksRef.current;
+          try {
+            await setCheckoutMarketing(id, choice);
+            sentTicksRef.current = new Set(choice);
+          } catch (e) {
+            if (!canOrderWithoutSavingTicks(boxes, choice, sent)) throw e;
+            // The request may still have arrived.
+            sentTicksRef.current = new Set([...sent, ...choice]);
+          }
         }
 
         // Re-assert both choices right before validating: the background

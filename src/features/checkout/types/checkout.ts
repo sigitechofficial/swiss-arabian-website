@@ -129,6 +129,34 @@ export interface CheckoutQuestion {
 /** Answers by question key; an empty string is no answer. CHECKBOX answers are "true" / "false". */
 export type CheckoutAnswers = Record<string, string>;
 
+/** Whether checkout asks for a field: not at all, if the shopper likes, or always. */
+export type CheckoutFieldRule = "HIDDEN" | "OPTIONAL" | "REQUIRED";
+
+/** What this market asks for (admin: Settings → Checkout). The backend refuses an order without a required one. */
+export interface CheckoutFields {
+  email: "REQUIRED" | "OPTIONAL";
+  company: CheckoutFieldRule;
+  addressLine2: CheckoutFieldRule;
+  /** AUTOMATIC: required where the market delivers to several countries, else optional. */
+  postalCode: "AUTOMATIC" | "OPTIONAL" | "REQUIRED";
+}
+
+export type CheckoutMarketingChannel = "EMAIL" | "SMS";
+
+export interface CheckoutMarketingBox {
+  channel: CheckoutMarketingChannel;
+  text: string;
+  /** The server keeps a tick from an earlier try to order. Never used to tick the box. */
+  kept?: boolean;
+}
+
+/** The marketing boxes to show, worded by the backend in the shopper's language. Never ticked beforehand. */
+export interface CheckoutMarketing {
+  language: string;
+  wordingVersion: string;
+  boxes: CheckoutMarketingBox[];
+}
+
 export interface CheckoutTotalsEstimate {
   subtotal: string;
   discount: string;
@@ -145,6 +173,7 @@ export type CheckoutSavedAddressFields = {
   fullName?: string;
   phone?: string;
   email?: string;
+  company?: string;
   address1?: string;
   address2?: string;
   city?: string;
@@ -207,6 +236,10 @@ export interface CheckoutSessionResponse {
   questions?: CheckoutQuestion[];
   /** Answers saved on the session so far. */
   answers?: CheckoutAnswers;
+  /** Which fields are asked for; absent from an older backend: the checkout as it always was. */
+  fields?: CheckoutFields;
+  /** The marketing boxes; absent or empty: none. */
+  marketing?: CheckoutMarketing;
 }
 
 // ─── Available methods ───────────────────────────────────────────────────────
@@ -219,6 +252,8 @@ export interface PaymentMethodOption {
   methodType?: string;
   displayName: string;
   isDefault: boolean;
+  /** Its place in the order set in the admin; null (or absent) while the market uses the usual order. */
+  position?: number | null;
   /** `true` when checkout should continue to a payment step (Paymob, and any hosted gateway). */
   requiresRedirect?: boolean;
   isEnabled?: boolean;
@@ -256,6 +291,7 @@ export interface DeliveryMethodOption {
 /** Free-form JSON the address endpoint stores as-is. Shipping and billing share it. */
 export interface CheckoutAddressSnapshot {
   fullName: string;
+  company?: string;
   address1: string;
   address2?: string;
   city: string;

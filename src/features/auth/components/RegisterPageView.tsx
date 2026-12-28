@@ -20,9 +20,9 @@ const linkButtonClass = "font-medium text-terra disabled:opacity-60";
 /** Sign-up: the details, then the code sent to the email and the code sent to the mobile. */
 export function RegisterPageView() {
   const loginHref = useAuthHref("/login");
-  const register = useRegisterForm();
-  const { form, submit, step } = register;
   const t = useShopCopy();
+  const register = useRegisterForm(t("auth.register.offersConsent"));
+  const { form, submit, step } = register;
   const pendingCoupon = usePendingCouponCode();
   const offersWanted = form.watch("marketingConsent") && form.watch("smsConsent");
 

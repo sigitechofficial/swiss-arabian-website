@@ -35,6 +35,7 @@ import { CheckoutBilling } from "./checkout/CheckoutBilling";
 import { CheckoutLoading } from "./CheckoutLoading";
 import { CheckoutContact } from "./checkout/CheckoutContact";
 import { CheckoutDelivery } from "./checkout/CheckoutDelivery";
+import { CheckoutMarketingBoxes } from "./checkout/CheckoutMarketingBoxes";
 import { CheckoutPayment } from "./checkout/CheckoutPayment";
 import { CodBlockNote } from "./checkout/CodBlockNote";
 import { CheckoutQuestions } from "./checkout/CheckoutQuestions";
@@ -58,7 +59,12 @@ export function CheckoutPageView() {
     regionSet,
     destinations,
     chooseDestination,
-    postalRequired,
+    fieldRules,
+    emailRequired,
+    savedAddressLacks,
+    marketingBoxes,
+    marketing,
+    setMarketingChoice,
     shippingParts,
     setShippingPart,
     testData,
@@ -235,6 +241,8 @@ export function CheckoutPageView() {
                   <CheckoutContact
                     email={email}
                     onEmail={setEmail}
+                    emailRequired={emailRequired}
+                    afterFields={<CheckoutMarketingBoxes boxes={marketingBoxes} ticked={marketing} onChange={setMarketingChoice} />}
                     beforeFields={
                       testData ? (
                         <div className="col-span-full flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
@@ -266,7 +274,7 @@ export function CheckoutPageView() {
                     regionSet={regionSet}
                     destinations={destinations}
                     onDestination={chooseDestination}
-                    postalRequired={postalRequired}
+                    rules={fieldRules}
                     parts={shippingParts}
                     onPart={setShippingPart}
                     addressPicker={
@@ -284,7 +292,7 @@ export function CheckoutPageView() {
                         <SavedAddressSummary address={activeSavedAddress} countryCode={countryCode} />
                       ) : undefined
                     }
-                    savedAddressLacksPostal={Boolean(activeSavedAddress && !activeSavedAddress.postalCode?.trim())}
+                    savedAddressLacks={savedAddressLacks}
                   />
                   <CheckoutQuestions
                     questions={questions}

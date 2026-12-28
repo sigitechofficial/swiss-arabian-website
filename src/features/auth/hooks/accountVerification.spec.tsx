@@ -82,7 +82,7 @@ async function startSignup(
   contacts: { email?: string; phone?: string } = { email: "a@example.test", phone: "+971501234567" },
   method: "email" | "phone" = "email",
 ) {
-  const { result } = renderHook(() => useRegisterForm(feedback), { wrapper: withVerification(true) });
+  const { result } = renderHook(() => useRegisterForm("Send me offers", feedback), { wrapper: withVerification(true) });
   act(() => {
     result.current.setMethod(method);
     result.current.form.setValue("firstName", "QA");

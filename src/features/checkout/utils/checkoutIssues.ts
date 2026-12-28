@@ -35,11 +35,25 @@ const ISSUE_TYPES = new Set([
   "CHECKOUT_ANSWER_INVALID",
 ]);
 
+/**
+ * What the market's checkout settings ask for: the backend files them all under ADDRESS_INVALID, and
+ * the code says which field is missing, so these are worded by code first.
+ */
+const FIELD_CODES = new Set([
+  "CHECKOUT_EMAIL_REQUIRED",
+  "CHECKOUT_PHONE_REQUIRED",
+  "CHECKOUT_COMPANY_REQUIRED",
+  "CHECKOUT_ADDRESS_LINE2_REQUIRED",
+  "CHECKOUT_POSTAL_CODE_REQUIRED",
+  "CHECKOUT_PAYMENT_METHOD_NEEDS_EMAIL",
+]);
+
 function isError(issue: CheckoutValidationIssue): boolean {
   return (issue.severity ?? "").toUpperCase() === "ERROR";
 }
 
 function issueKey(issue: CheckoutValidationIssue): MessageKey | null {
+  if (issue.code && FIELD_CODES.has(issue.code)) return `checkout.issue.${issue.code}` as MessageKey;
   const type = [issue.issueType, issue.code].find((value) => value && ISSUE_TYPES.has(value));
   return type ? (`checkout.issue.${type}` as MessageKey) : null;
 }

@@ -62,7 +62,7 @@ export const fldSelectTrigger =
   "flex w-full cursor-pointer items-center justify-between gap-2 text-start field-box field-text";
 
 export const fldCheck =
-  `${fld} flex-row items-center gap-2.5 font-medium [&>span]:text-body-sm! [&>span]:tracking-normal! [&>span]:text-[var(--ink,#241f1b)]! [&>span]:normal-case!`;
+  `${fld} flex-row items-center gap-2.5 font-medium [&>input]:shrink-0 [&>span]:text-body-sm! [&>span]:tracking-normal! [&>span]:text-[var(--ink,#241f1b)]! [&>span]:normal-case!`;
 
 export const fldHint =
   "text-caption font-normal tracking-normal text-[var(--ink-2,#5b5148)] normal-case";

@@ -31,6 +31,7 @@ import { applyGooglePlace, useCheckoutForm } from "@/features/checkout/hooks/use
 import { usePaymentOptions } from "@/features/checkout/hooks/usePaymentOptions";
 import { usePaymentFormWait } from "@/features/checkout/hooks/usePaymentFormWait";
 import type { CheckoutAnswers, CheckoutQuestion } from "@/features/checkout/types/checkout";
+import type { CheckoutFieldRules } from "@/features/checkout/utils/checkoutFields";
 import { isAnswerMissing } from "@/features/checkout/utils/checkoutQuestions";
 import { deliveryOptionTitles, paymentStepKinds } from "@/features/checkout/utils/methodLabels";
 import type { PayRow } from "@/features/checkout/utils/paymentOptions";
@@ -95,10 +96,15 @@ function validateAddress(
   /** What the region is called; null when the country has no region list (the region is then optional). */
   regionKey: "emirate" | "region" | null,
   marketCountry: string,
-  withContact = true,
+  /** What the market asks for, for the delivery address; left out for billing. */
+  delivery?: { rules: CheckoutFieldRules; emailRequired: boolean },
 ): AddressErrors {
   const errors: AddressErrors = {};
-  if (withContact && !EMAIL.test(email.trim())) errors.email = t("checkout.emailError");
+  const withContact = Boolean(delivery);
+  if (delivery && (delivery.emailRequired || email.trim()) && !EMAIL.test(email.trim())) errors.email = t("checkout.emailError");
+  if (delivery?.rules.company === "REQUIRED" && !address.company?.trim()) errors.company = t("checkout.companyError");
+  if (delivery?.rules.address2 === "REQUIRED" && !address.address2?.trim()) errors.address2 = t("checkout.apartmentError");
+  if (delivery?.rules.postalCode === "REQUIRED" && !address.postalCode?.trim()) errors.postalCode = t("checkout.postalCodeError");
   if (!address.fullName.trim()) errors.fullName = t("checkout.fullNameError");
   if (withContact && !isValidMobile(address.phone)) {
     // An example only for a known country (the typed number's, else the market's).
@@ -129,10 +135,13 @@ function validateQuestions(questions: readonly CheckoutQuestion[], answers: Chec
 const SHIP_FIELDS: Array<[keyof AddressErrors, string]> = [
   ["email", "co-email"],
   ["fullName", "ship-name"],
+  ["company", "ship-company"],
   ["phone", "co-phone"],
   ["address1", "ship-street"],
+  ["address2", "ship-apt"],
   ["city", "ship-area"],
   ["emirate", "ship-region"],
+  ["postalCode", "ship-postal"],
 ];
 const BILL_FIELDS: Array<[keyof AddressErrors, string]> = [
   ["fullName", "bill-name"],
@@ -218,12 +227,13 @@ export function SapilCheckoutPage() {
   const tamaraSiteKey = useSiteIntegrations().paymentPromos.tamara?.publicKey ?? "";
 
   /** Delivery, the checkout questions and (when separate) billing; focuses the first field to fix. */
+  const deliveryRules = { rules: f.fieldRules, emailRequired: f.emailRequired };
   function checkFields(): boolean {
     const requiredRegion = f.regionSet ? regionKey : null;
-    const shipFound = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode);
+    const shipFound = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode, deliveryRules);
     const billFound = f.billingSame
       ? {}
-      : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode, false);
+      : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode);
     setErrors(shipFound);
     setBillingErrors(billFound);
     const questionsFound = validateQuestions(f.questions, f.answers, t);
@@ -254,10 +264,10 @@ export function SapilCheckoutPage() {
   const walletFieldsCheck = {
     isComplete: (): boolean => {
       const requiredRegion = f.regionSet ? regionKey : null;
-      const ship = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode);
+      const ship = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode, deliveryRules);
       const bill = f.billingSame
         ? {}
-        : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode, false);
+        : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode);
       const questions = validateQuestions(f.questions, f.answers, t);
       const none = (found: object) => Object.values(found).every((value) => !value);
       return none(ship) && none(bill) && none(questions) && f.walletFieldsCheck.isComplete();
@@ -558,6 +568,12 @@ export function SapilCheckoutPage() {
                 onField={setShippingField}
                 onPlace={(parsed) => applyGooglePlace(f.setShipping, parsed, f.regionSet)}
                 errors={errors}
+                rules={f.fieldRules}
+                emailRequired={f.emailRequired}
+                savedAddressLacks={f.savedAddressLacks}
+                marketingBoxes={f.marketingBoxes}
+                marketing={f.marketing}
+                onMarketing={f.setMarketingChoice}
                 addressPicker={
                   f.addressChoices.length ? (
                     <SavedAddressPicker choices={f.addressChoices} value={f.activeAddressId} onChoose={f.chooseSavedAddress} />

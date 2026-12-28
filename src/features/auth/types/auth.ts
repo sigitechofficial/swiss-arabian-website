@@ -64,6 +64,8 @@ export type RegisterPayload = {
   lastName?: string;
   salesChannelCode?: string;
   marketingConsent?: boolean;
+  /** The words next to the offers box as the shopper read them: kept with the choice. */
+  marketingConsentText?: string;
   smsConsent?: boolean;
 };
 

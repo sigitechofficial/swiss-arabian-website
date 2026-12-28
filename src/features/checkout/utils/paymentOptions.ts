@@ -68,8 +68,9 @@ export type PayGroup = { id: "all"; title: string | null; rows: PayRow[] };
 /**
  * Checkout's payment rows: only the methods switched on for the market in the admin
  * (Market → Payments), one row per way to pay (Card, Apple Pay, Google Pay, then the others in the
- * order the backend sends them). Nothing is advertised that the
- * market does not offer, and no country decides the order.
+ * order the backend sends them). When staff set an order in the admin (`position`), the rows follow
+ * that order instead, whatever they are. Nothing is advertised that the market does not offer, and no
+ * country decides the order.
  */
 export function paymentGroups(
   methods: PaymentMethodOption[],
@@ -187,9 +188,10 @@ export function paymentGroups(
   }
   const rows: PayRow[] = [];
   const listed = new Set<PayRow>();
-  for (const slot of SHARED_SLOTS) {
-    const row = taken.get(slot);
-    if (row && !listed.has(row)) {
+  const listShared = (candidates: ReadonlySet<PayRow> | null) => {
+    for (const slot of SHARED_SLOTS) {
+      const row = taken.get(slot);
+      if (!row || listed.has(row) || (candidates && !candidates.has(row))) continue;
       listed.add(row);
       rows.push(
         row.kind === "method" && paySlots(row)[0] === "card"
@@ -197,8 +199,12 @@ export function paymentGroups(
           : row,
       );
     }
-  }
+  };
+  // An order set in the admin: each method's own rows at its place. Otherwise the shared ways first.
+  const ordered = methods.some((method) => method.position != null);
+  if (!ordered) listShared(null);
   for (const method of methods) {
+    if (ordered) listShared(new Set(rowsOf(method)));
     for (const row of rowsOf(method)) {
       const slots = paySlots(row);
       if (!listed.has(row) && slots.every((slot) => taken.get(slot) === row)) {
@@ -210,7 +216,7 @@ export function paymentGroups(
   return rows.length ? [{ id: "all", title: null, rows }] : [];
 }
 
-/** Ways to pay that more than one provider can offer; each shows once, first in the list. */
+/** Ways to pay that more than one provider can offer; each shows once, first in the list unless an order is set. */
 const SHARED_SLOTS = ["card", "apple_pay", "google_pay"];
 
 function paySlots(row: PayRow): string[] {

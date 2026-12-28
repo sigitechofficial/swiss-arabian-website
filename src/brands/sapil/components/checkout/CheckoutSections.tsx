@@ -2,7 +2,8 @@
 
 import { PaymentBadge } from "@/components/payments/PaymentBadge";
 import { WalletMark } from "@/features/checkout/components/checkout/CheckoutPayment";
-import { countryUsesPostalCode } from "@/lib/address/postalCodes";
+import type { CheckoutFieldRules, ExtraAddressField } from "@/features/checkout/utils/checkoutFields";
+import type { CheckoutMarketing, CheckoutMarketingChannel } from "@/features/checkout/types/checkout";
 import { useCheckoutSignIn } from "@/features/checkout/hooks/useCheckoutSignIn";
 import { useId, type ReactNode } from "react";
 import { regionLabel as regionName } from "@/features/account/utils/addressDisplay";
@@ -171,6 +172,7 @@ function AddressLineField({
 
 export type CheckoutAddress = {
   fullName: string;
+  company?: string;
   phone: string;
   address1: string;
   address2?: string;
@@ -257,8 +259,23 @@ export function DeliverySection({
   before,
   addressPicker,
   savedAddress,
+  rules,
+  emailRequired,
+  savedAddressLacks,
+  marketingBoxes,
+  marketing,
+  onMarketing,
   ...region
 }: RegionProps & {
+  /** Which fields this market asks for (admin: Settings → Checkout). */
+  rules: CheckoutFieldRules;
+  emailRequired: boolean;
+  /** Required fields the chosen saved address does not hold: asked for under it. */
+  savedAddressLacks: readonly ExtraAddressField[];
+  /** Worded by the backend; never ticked beforehand. */
+  marketingBoxes: CheckoutMarketing["boxes"];
+  marketing: readonly CheckoutMarketingChannel[];
+  onMarketing: (channel: CheckoutMarketingChannel, ticked: boolean) => void;
   email: string;
   onEmail: (value: string) => void;
   address: CheckoutAddress;
@@ -274,6 +291,33 @@ export function DeliverySection({
 }) {
   const t = useSapilCopy();
   const signIn = useCheckoutSignIn();
+  // The fields a market can hide, offer or require.
+  const extra = (
+    field: ExtraAddressField,
+    props: { id: string; name: string; label: string; autoComplete: string; placeholder?: string },
+  ) =>
+    rules[field] === "HIDDEN" ? null : (
+      <Field
+        key={field}
+        wide
+        {...props}
+        {...(rules[field] === "REQUIRED" ? { required: true } : { optional: t("checkout.optional") })}
+        value={address[field] ?? ""}
+        onChange={(event) => onField(field, event.target.value)}
+        error={errors[field]}
+      />
+    );
+  const extraFields: Record<ExtraAddressField, ReactNode> = {
+    company: extra("company", { id: "ship-company", name: "delCompany", autoComplete: "organization", label: t("checkout.company") }),
+    address2: extra("address2", {
+      id: "ship-apt",
+      name: "delAddr2",
+      autoComplete: "address-line2",
+      label: t("checkout.apartment"),
+      placeholder: t("checkout.apartmentPlaceholder"),
+    }),
+    postalCode: extra("postalCode", { id: "ship-postal", name: "delPostal", autoComplete: "postal-code", label: t("checkout.postalCode") }),
+  };
   return (
     <CheckoutBox title={t("checkout.sectionDelivery")}>
       {signIn.show ? (
@@ -298,8 +342,20 @@ export function DeliverySection({
           value={email}
           onChange={(event) => onEmail(event.target.value)}
           error={errors.email}
-          required
+          {...(emailRequired ? { required: true } : { optional: t("checkout.optional") })}
         />
+        {marketingBoxes.map((box) => (
+          <Checkbox
+            key={box.channel}
+            id={`co-marketing-${box.channel.toLowerCase()}`}
+            name={`marketing-${box.channel.toLowerCase()}`}
+            checked={marketing.includes(box.channel)}
+            onChange={(event) => onMarketing(box.channel, event.target.checked)}
+            className="col-span-full !mt-0"
+          >
+            {box.text}
+          </Checkbox>
+        ))}
         {addressPicker ? <div className="col-span-full">{addressPicker}</div> : null}
         {savedAddress ?? (
           <>
@@ -315,6 +371,7 @@ export function DeliverySection({
               error={errors.fullName}
               required
             />
+            {extraFields.company}
             <SapilPhoneField
               id="co-phone"
               name="delPhone"
@@ -336,17 +393,7 @@ export function DeliverySection({
               error={errors.address1}
               autoComplete="address-line1"
             />
-            <Field
-              id="ship-apt"
-              name="delAddr2"
-              wide
-              autoComplete="address-line2"
-              label={t("checkout.apartment")}
-              optional={t("checkout.optional")}
-              placeholder={t("checkout.apartmentPlaceholder")}
-              value={address.address2 ?? ""}
-              onChange={(event) => onField("address2", event.target.value)}
-            />
+            {extraFields.address2}
             <Field
               id="ship-area"
               name="delCity"
@@ -367,21 +414,10 @@ export function DeliverySection({
               error={errors.emirate}
               {...region}
             />
-            {countryUsesPostalCode(region.countryCode) ? (
-              <Field
-                id="ship-postal"
-                name="delPostal"
-                wide
-                inputMode="numeric"
-                autoComplete="postal-code"
-                label={t("checkout.postalCode")}
-                optional={t("checkout.optional")}
-                value={address.postalCode ?? ""}
-                onChange={(event) => onField("postalCode", event.target.value)}
-              />
-            ) : null}
+            {extraFields.postalCode}
           </>
         )}
+        {savedAddress ? savedAddressLacks.map((field) => extraFields[field]) : null}
       </FieldGrid>
     </CheckoutBox>
   );

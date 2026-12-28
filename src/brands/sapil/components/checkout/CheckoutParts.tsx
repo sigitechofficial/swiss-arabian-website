@@ -136,7 +136,7 @@ export type AddressValue = {
   city: string;
   emirate: string;
 };
-export type AddressErrors = Partial<Record<"email" | "phone" | "fullName" | "emirate" | "city" | "address1", string>>;
+export type AddressErrors = Partial<Record<"email" | "phone" | "fullName" | "emirate" | "city" | "address1" | "address2" | "company" | "postalCode", string>>;
 
 export function ContactFieldset({
   email,

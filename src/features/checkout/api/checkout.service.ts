@@ -4,6 +4,7 @@ import { shopperGet, shopperPost, shopperDelete } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
   CheckoutAddressSnapshot,
+  CheckoutMarketingChannel,
   CheckoutAnswers,
   CheckoutSessionResponse,
   DeliveryMethodOption,
@@ -220,6 +221,20 @@ export async function setCheckoutAnswers(
   return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/answers?${buildGuestParam().toString()}`,
     { answers },
+  );
+}
+
+/**
+ * POST …/marketing — the marketing boxes the shopper ticked (none: an earlier choice is cleared).
+ * They become consent when the order is placed.
+ */
+export async function setCheckoutMarketing(
+  checkoutSessionId: string,
+  channels: readonly CheckoutMarketingChannel[],
+): Promise<{ channels: CheckoutMarketingChannel[] }> {
+  return shopperPost<{ channels: CheckoutMarketingChannel[] }>(
+    `/storefront/checkout/${checkoutSessionId}/marketing?${buildGuestParam().toString()}`,
+    { channels: [...channels] },
   );
 }
 

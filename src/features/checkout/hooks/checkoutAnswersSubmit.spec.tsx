@@ -3,7 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
-import type { CheckoutQuestion, CheckoutSessionResponse } from "../types/checkout";
+import type { CheckoutMarketingChannel, CheckoutQuestion, CheckoutSessionResponse } from "../types/checkout";
 import { useCheckout } from "./useCheckout";
 
 /**
@@ -17,6 +17,7 @@ const api = vi.hoisted(() => ({
   session: null as unknown,
   validated: null as unknown,
   setCheckoutAnswers: vi.fn(),
+  setCheckoutMarketing: vi.fn(),
   placeOrder: vi.fn(),
 }));
 
@@ -58,6 +59,10 @@ vi.mock("../api/checkout.service", () => {
       api.calls.push("answers");
       api.setCheckoutAnswers(...args);
       return Promise.resolve(api.session);
+    },
+    setCheckoutMarketing: (...args: unknown[]) => {
+      api.calls.push("marketing");
+      return Promise.resolve(api.setCheckoutMarketing(...args));
     },
     validateCheckout: async () => {
       api.calls.push("validate");
@@ -135,7 +140,11 @@ const values = {
   billingSameAsShipping: true,
 };
 
-async function submitWith(session: CheckoutSessionResponse, answers?: Record<string, string>) {
+async function submitWith(
+  session: CheckoutSessionResponse,
+  answers?: Record<string, string>,
+  marketing?: CheckoutMarketingChannel[],
+) {
   api.session = session;
   api.validated = {
     ...session,
@@ -156,7 +165,7 @@ async function submitWith(session: CheckoutSessionResponse, answers?: Record<str
   await waitFor(() => expect(result.current.selectedDeliveryId).toBe("zdm-1"));
   api.calls.length = 0;
   await act(async () => {
-    await result.current.submitCheckout({ ...values, answers });
+    await result.current.submitCheckout({ ...values, answers, marketing });
   });
   return result;
 }
@@ -165,6 +174,7 @@ beforeEach(() => {
   localStorage.clear();
   api.calls.length = 0;
   api.setCheckoutAnswers.mockReset();
+  api.setCheckoutMarketing.mockReset();
   api.placeOrder.mockReset();
   useCartStore.setState({ cartId: "cart-1", lines: [line], totals: null, promotions: null, syncing: false });
 });
@@ -190,5 +200,41 @@ describe("submitting checkout answers", () => {
     await submitWith(sessionWith(undefined));
     expect(api.calls).toEqual(["address", "validate"]);
     expect(api.setCheckoutAnswers).not.toHaveBeenCalled();
+  });
+});
+
+describe("submitting the marketing boxes (ST-07)", () => {
+  const withBox = {
+    ...sessionWith(undefined),
+    marketing: { language: "en", wordingVersion: "1", boxes: [{ channel: "EMAIL" as const, text: "Email me news" }] },
+  };
+
+  it("sends the ticked boxes this checkout shows, and an empty choice when none is ticked", async () => {
+    await submitWith(withBox, undefined, ["EMAIL", "SMS"]);
+    expect(api.calls).toEqual(["address", "marketing", "validate"]);
+    expect(api.setCheckoutMarketing).toHaveBeenCalledWith("sess-1", ["EMAIL"]);
+
+    api.setCheckoutMarketing.mockReset();
+    await submitWith(withBox);
+    expect(api.setCheckoutMarketing).toHaveBeenCalledWith("sess-1", []);
+  });
+
+  it("a tick that cannot be saved does not stop the order", async () => {
+    api.setCheckoutMarketing.mockRejectedValue(new Error("down"));
+    await submitWith(withBox, undefined, ["EMAIL"]);
+    expect(api.calls).toEqual(["address", "marketing", "validate"]);
+  });
+
+  it("a removed tick the server still keeps does stop it: it would count as consent", async () => {
+    api.setCheckoutMarketing.mockRejectedValue(new Error("down"));
+    const kept = { ...withBox, marketing: { ...withBox.marketing, boxes: [{ ...withBox.marketing.boxes[0], kept: true }] } };
+    const result = await submitWith(kept);
+    expect(api.calls).toEqual(["address", "marketing"]);
+    expect(result.current.errorMsg).toBeTruthy();
+  });
+
+  it("makes no such call when the checkout has no box", async () => {
+    await submitWith({ ...withBox, marketing: { ...withBox.marketing, boxes: [] } }, undefined, ["EMAIL"]);
+    expect(api.calls).toEqual(["address", "validate"]);
   });
 });

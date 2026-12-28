@@ -333,8 +333,9 @@ const SIX_DIGITS = /^\d{6}$/;
  * we already have (an earlier store account, a guest order), the code claims it:
  * "we found your account"; a proven mobile adopts imported records holding it.
  * The other contact can be added and verified later from the account.
+ * `offersConsentText`: the words next to the offers box, kept with the choice.
  */
-export function useRegisterForm(feedback?: AuthFeedback) {
+export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedback) {
   const router = useLocaleRouter();
   const say = useFeedback(feedback);
   const returnTo = useReturnTo();
@@ -389,6 +390,7 @@ export function useRegisterForm(feedback?: AuthFeedback) {
         firstName,
         lastName,
         marketingConsent: values.marketingConsent,
+        ...(values.marketingConsent || values.smsConsent ? { marketingConsentText: offersConsentText } : {}),
         smsConsent: values.smsConsent,
       });
       codesForm.reset({ emailCode: "", phoneCode: "" });
