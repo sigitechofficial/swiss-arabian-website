@@ -10541,6 +10541,22 @@
             "example": false,
             "type": "boolean"
           },
+          "fragranceFamilies": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "description": "The brand's scent families by the code products and the filter carry, with their name per language (admin → Products → Scent families). Empty while the brand keeps no list: the website then shows the code's own words.",
+            "example": {
+              "white-floral": {
+                "ar": "زهور بيضاء",
+                "en": "White Floral"
+              }
+            },
+            "type": "object"
+          },
           "googleMaps": {
             "allOf": [
               {
@@ -10661,7 +10677,8 @@
           "onsiteMessages",
           "firstPartyTracking",
           "consentRequired",
-          "pageDesigns"
+          "pageDesigns",
+          "fragranceFamilies"
         ],
         "type": "object"
       },
