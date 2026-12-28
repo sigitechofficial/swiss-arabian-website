@@ -88,11 +88,19 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
   }, [form]);
 
   const touched = useRef(false);
+  const saving = useRef<number | undefined>(undefined);
   useEffect(() => {
     if (!touched.current || reference) return;
     const timer = window.setTimeout(() => saveDraft(form, { answers, hadFiles: Object.keys(files).length > 0 }), 200);
+    saving.current = timer;
     return () => window.clearTimeout(timer);
   }, [form, answers, files, reference]);
+
+  /** Also stops a save still waiting: on a slow phone it wrote the answers back after they were sent. */
+  const forgetDraft = () => {
+    window.clearTimeout(saving.current);
+    clearDraft(form);
+  };
 
   const goTo = useCallback(
     (key: string, { remember = true } = {}) => {
@@ -160,7 +168,7 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
         files: sending,
         extra: extra.current,
       });
-      clearDraft(form);
+      forgetDraft();
       setReference(result.reference);
       look("step");
     } catch (error) {
@@ -265,7 +273,7 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       else void send();
     },
     clear() {
-      clearDraft(form);
+      forgetDraft();
       touched.current = false;
       requestId.current = null;
       setAnswers({});

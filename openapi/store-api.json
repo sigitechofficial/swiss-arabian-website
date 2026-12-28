@@ -7779,6 +7779,10 @@
           "currencyCode": {
             "type": "string"
           },
+          "discountedAmount": {
+            "description": "The line after its offers, VAT as in `unitPrice`.",
+            "type": "string"
+          },
           "giftOfferLabel": {
             "nullable": true,
             "type": "string"
@@ -7795,9 +7799,14 @@
             "type": "number"
           },
           "lineTotal": {
+            "description": "The line before its offers (list price) on our own orders.",
             "type": "string"
           },
           "orderLineId": {
+            "type": "string"
+          },
+          "paidAmount": {
+            "description": "What the customer pays for the line, VAT included.",
             "type": "string"
           },
           "productId": {
@@ -7838,6 +7847,8 @@
           "quantity",
           "unitPrice",
           "lineTotal",
+          "discountedAmount",
+          "paidAmount",
           "currencyCode",
           "isGift",
           "giftOfferLabel",
@@ -9864,6 +9875,34 @@
         ],
         "type": "object"
       },
+      "StorefrontReviewProductDto": {
+        "properties": {
+          "image": {
+            "nullable": true,
+            "type": "string"
+          },
+          "name": {
+            "nullable": true,
+            "type": "string"
+          },
+          "productId": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "slug": {
+            "description": "Null: the product has no page here right now.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "slug",
+          "name",
+          "image"
+        ],
+        "type": "object"
+      },
       "StorefrontReviewRatingBreakdownDto": {
         "properties": {
           "1": {
@@ -10212,6 +10251,157 @@
           "displayNames",
           "isDefault",
           "currencyCode"
+        ],
+        "type": "object"
+      },
+      "StorefrontShopReviewDto": {
+        "properties": {
+          "body": {
+            "nullable": true,
+            "type": "object"
+          },
+          "createdAt": {
+            "type": "string"
+          },
+          "displayName": {
+            "nullable": true,
+            "type": "object"
+          },
+          "helpfulCount": {
+            "type": "number"
+          },
+          "language": {
+            "description": "Language of title and body; null when it is not certain",
+            "nullable": true,
+            "type": "string"
+          },
+          "photos": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontReviewPhotoDto"
+            },
+            "type": "array"
+          },
+          "product": {
+            "$ref": "#/components/schemas/StorefrontReviewProductDto"
+          },
+          "rating": {
+            "type": "number"
+          },
+          "reply": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReviewReplyDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "reviewId": {
+            "type": "string"
+          },
+          "title": {
+            "nullable": true,
+            "type": "object"
+          },
+          "translation": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReviewTranslationDto"
+              }
+            ],
+            "description": "The approved translation in the page's language; title and body stay the original",
+            "nullable": true,
+            "type": "object"
+          },
+          "variant": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReviewVariantDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "verifiedPurchase": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reviewId",
+          "rating",
+          "verifiedPurchase",
+          "createdAt",
+          "helpfulCount",
+          "language",
+          "translation",
+          "reply",
+          "photos",
+          "variant",
+          "product"
+        ],
+        "type": "object"
+      },
+      "StorefrontShopReviewListDto": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontShopReviewDto"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "type": "number"
+          },
+          "offset": {
+            "type": "number"
+          },
+          "total": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      },
+      "StorefrontShopReviewSummaryDto": {
+        "properties": {
+          "averageRating": {
+            "description": "0 when reviewCount is 0; one decimal otherwise",
+            "type": "number"
+          },
+          "display": {
+            "$ref": "#/components/schemas/StorefrontReviewDisplayDto"
+          },
+          "ratingBreakdown": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReviewRatingBreakdownDto"
+              }
+            ],
+            "description": "Reviews per star"
+          },
+          "reviewCount": {
+            "type": "number"
+          },
+          "sort": {
+            "description": "The order the market lists reviews in.",
+            "type": "string"
+          },
+          "verifiedPurchaseCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "averageRating",
+          "reviewCount",
+          "ratingBreakdown",
+          "verifiedPurchaseCount",
+          "display",
+          "sort"
         ],
         "type": "object"
       },
@@ -12653,6 +12843,203 @@
         ],
         "type": "object"
       },
+      "StorefrontWebsiteFormDto": {
+        "properties": {
+          "key": {
+            "enum": [
+              "join-our-team",
+              "sales-partner"
+            ],
+            "type": "string"
+          },
+          "maxFileBytes": {
+            "description": "Largest file, in bytes.",
+            "type": "number"
+          },
+          "sections": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontWebsiteFormSectionDto"
+            },
+            "type": "array"
+          },
+          "version": {
+            "description": "The version of the form the person fills in.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "version",
+          "maxFileBytes",
+          "sections"
+        ],
+        "type": "object"
+      },
+      "StorefrontWebsiteFormFieldDto": {
+        "properties": {
+          "half": {
+            "description": "Two half fields share a line.",
+            "type": "boolean"
+          },
+          "help": {
+            "nullable": true,
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontWebsiteFormOptionDto"
+            },
+            "nullable": true,
+            "type": "array"
+          },
+          "photos": {
+            "description": "FILE: photos are accepted too.",
+            "type": "boolean"
+          },
+          "placeholder": {
+            "nullable": true,
+            "type": "string"
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "showWhen": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WebsiteFormShowWhenDto"
+              }
+            ],
+            "nullable": true,
+            "type": "object"
+          },
+          "type": {
+            "enum": [
+              "TEXT",
+              "LONG_TEXT",
+              "EMAIL",
+              "PHONE",
+              "NUMBER",
+              "DATE",
+              "CARDS",
+              "PILLS",
+              "SELECT",
+              "MULTI",
+              "COUNTRY",
+              "URL",
+              "FILE",
+              "CONSENT"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "type",
+          "label",
+          "help",
+          "placeholder",
+          "required",
+          "half",
+          "photos",
+          "options",
+          "showWhen"
+        ],
+        "type": "object"
+      },
+      "StorefrontWebsiteFormOpenDto": {
+        "properties": {
+          "form": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontWebsiteFormDto"
+              }
+            ],
+            "description": "Null while the form is off.",
+            "nullable": true,
+            "type": "object"
+          }
+        },
+        "required": [
+          "form"
+        ],
+        "type": "object"
+      },
+      "StorefrontWebsiteFormOptionDto": {
+        "properties": {
+          "icon": {
+            "enum": [
+              "store",
+              "screen",
+              "chat",
+              "pencil",
+              "globe",
+              "flask",
+              "box",
+              "briefcase",
+              "bottle",
+              "truck",
+              "gift",
+              "plane",
+              "flower",
+              "key",
+              "idea",
+              "people"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "label",
+          "note",
+          "icon"
+        ],
+        "type": "object"
+      },
+      "StorefrontWebsiteFormSectionDto": {
+        "properties": {
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontWebsiteFormFieldDto"
+            },
+            "type": "array"
+          },
+          "intro": {
+            "nullable": true,
+            "type": "string"
+          },
+          "key": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "title",
+          "intro",
+          "fields"
+        ],
+        "type": "object"
+      },
       "SubmitTokenReviewDto": {
         "properties": {
           "body": {
@@ -13290,6 +13677,26 @@
             "type": "object"
           }
         },
+        "type": "object"
+      },
+      "WebsiteFormShowWhenDto": {
+        "properties": {
+          "field": {
+            "description": "The key of the field it depends on.",
+            "type": "string"
+          },
+          "in": {
+            "description": "Shown for one of these answers; \"*\": for any answer.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "field",
+          "in"
+        ],
         "type": "object"
       },
       "WebsiteFormSubmittedDto": {
@@ -20862,6 +21269,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontShopReviewListDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -20969,6 +21383,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontShopReviewSummaryDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -31006,6 +31427,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontWebsiteFormOpenDto"
+                }
+              }
+            },
             "description": ""
           }
         },

@@ -109,6 +109,37 @@ describe("a website form", () => {
     expect(sessionStorage.length).toBe(0);
   });
 
+  it("a save still waiting when the form is sent never writes the answers back", async () => {
+    // The slowest phone: whatever still waits runs right after the draft was cleared.
+    const waiting = new Map<unknown, () => void>();
+    const { setTimeout: later, clearTimeout: stop } = window;
+    vi.spyOn(window, "setTimeout").mockImplementation(((run: () => void, delay?: number) => {
+      const id = later(run, delay);
+      if (delay === 200) waiting.set(id, run);
+      return id;
+    }) as typeof window.setTimeout);
+    vi.spyOn(window, "clearTimeout").mockImplementation((id) => {
+      waiting.delete(id);
+      stop(id);
+    });
+    const remove = Storage.prototype.removeItem;
+    const cleared = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(function (this: Storage, key) {
+      remove.call(this, key);
+      for (const run of waiting.values()) run();
+    });
+    sendWebsiteForm.mockResolvedValue({ reference: "JOB-ABC234" });
+    try {
+      await toLastPage();
+      fireEvent.click(screen.getByRole("checkbox", { name: /I agree/ }));
+      press(/^Send application/i);
+      expect(await screen.findByText("JOB-ABC234")).toBeTruthy();
+      expect(cleared).toHaveBeenCalled();
+      expect(sessionStorage.length).toBe(0);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
   it("keeps the answers when sending fails, and a retry is the same request", async () => {
     sendWebsiteForm.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ reference: "JOB-XYZ789" });
     await toLastPage();
