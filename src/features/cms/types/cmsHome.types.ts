@@ -39,6 +39,9 @@ export type CmsLink = {
 export type CmsProductCard = {
   productId: string;
   scentGroupCode?: string | null;
+  /** The bottle's type and size ("EDP - 75ML") and who it is for. Older backends omit them. */
+  formatLabel?: string | null;
+  targetGender?: "MEN" | "WOMEN" | "UNISEX" | null;
   variantId?: string | null;
   sku?: string | null;
   slug?: string | null;

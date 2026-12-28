@@ -5,7 +5,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { formatMoney } from "@/lib/format/money";
 import { cardSize, cardSizePrice, cardSizes, cardSizesSlot } from "@/styles/productCard";
-import { useCardBottles } from "../hooks/useCardBottles";
+import { useCardBottles, type CardBottlesChoice } from "../hooks/useCardBottles";
 import type { ProductSummary } from "../types/product";
 import { PendingPrice } from "./MarkdownPrice";
 
@@ -13,9 +13,14 @@ type CardBottlesProps<T extends ProductSummary> = {
   product: T;
   /** False on a card that stands for one exact product (the wishlist, a set's piece). */
   enabled?: boolean;
-  /** Draws the card for the bottle chosen; `sizes` goes after the price (null: nothing to choose). */
-  children: (shown: T, sizes: ReactNode) => ReactNode;
+  /**
+   * Draws the card for the bottle chosen; `sizes` goes after the price (null: nothing to choose). Phones
+   * have their own control instead, made from `bottles` (`CardFactsLine`).
+   */
+  children: (shown: T, sizes: ReactNode, bottles: CardBottlesChoice) => ReactNode;
 };
+
+const NO_CHOICE: CardBottlesChoice = { choices: [], choose: () => {} };
 
 /**
  * A card whose scent comes in several bottles offers them on the card (owner, 2026-12-24): choosing
@@ -23,7 +28,7 @@ type CardBottlesProps<T extends ProductSummary> = {
  * ("scent group") and sold in this market count; any other card is drawn as it is and asks nothing.
  */
 export function CardBottles<T extends ProductSummary>({ product, enabled = true, children }: CardBottlesProps<T>) {
-  if (!enabled || !product.scentGroupCode) return <>{children(product, null)}</>;
+  if (!enabled || !product.scentGroupCode) return <>{children(product, null, NO_CHOICE)}</>;
   return <LinkedCard product={product}>{children}</LinkedCard>;
 }
 
@@ -49,11 +54,11 @@ function LinkedCard<T extends ProductSummary>({ product, children }: Omit<CardBo
       </div>
     </div>
   ) : pending ? (
-    // The row's place while the bottles load, so a phone's card does not grow under the shopper.
+    // The row's place while the bottles load, so a touch screen's card does not grow under the shopper.
     <div className={cardSizesSlot} aria-hidden="true" data-card-sizes-row />
   ) : null;
 
-  return <>{children(shown, sizes)}</>;
+  return <>{children(shown, sizes, { choices, choose })}</>;
 }
 
 /** What this shopper pays for the bottle (the one price rule); the card's price line has the was-price. */

@@ -1,0 +1,45 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import type { ProductSummary } from "../types/product";
+import { CardFactsLine } from "./CardFactsLine";
+
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => ({
+  useProductDisplayPrice: (product: ProductSummary) => ({ now: product.price, currency: product.currency }),
+}));
+
+const bottle = (id: string, formatLabel: string | null, price = 100) =>
+  ({ id, slug: id, title: "SHAGHAF OUD", price, currency: "AED", formatLabel, targetGender: "UNISEX" }) as ProductSummary;
+const none = { choices: [], choose: () => {} };
+
+/** Owner, 2026-12-28: "above the add button ... edp/sex/ml, and if more sizes available show me for that as well". */
+describe("the line above a phone card's Add button", () => {
+  it("says the type, who it is for and the size, with nothing to press", () => {
+    const { container } = render(<CardFactsLine product={bottle("p75", "EDP - 75ML")} bottles={none} />);
+    expect(container).toHaveTextContent("EDP · Unisex · 75ML");
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("draws nothing for a product without any of them", () => {
+    const { container } = render(<CardFactsLine product={{ ...bottle("tong", null), targetGender: null }} bottles={none} />);
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it("opens the sizes on a press, chooses one and closes; Escape closes too", () => {
+    const small = bottle("p25", "EDP - 25ML", 80);
+    const large = bottle("p75", "EDP - 75ML", 240);
+    const choose = vi.fn();
+    const choices = [small, large].map((product) => ({ product, label: product.formatLabel!.replace(" - ", " ") }));
+    render(<CardFactsLine product={large} bottles={{ choices, choose }} />);
+    const size = screen.getByRole("button", { name: "Bottles and sizes: 75ML" });
+    fireEvent.click(size);
+    expect(size).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("button", { name: /^75ML/ })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(screen.getByRole("button", { name: /^25ML/ }));
+    expect(choose).toHaveBeenCalledWith("p25");
+    expect(screen.queryByRole("group")).toBeNull();
+    fireEvent.click(size);
+    fireEvent.keyDown(screen.getByRole("group"), { key: "Escape" });
+    expect(screen.queryByRole("group")).toBeNull();
+    expect(size).toHaveFocus();
+  });
+});

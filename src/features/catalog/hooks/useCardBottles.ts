@@ -8,6 +8,8 @@ import type { ProductSummary } from "../types/product";
 import { bottleLabels, shortBottleLabel } from "../utils/scentGroup";
 
 export type CardBottleChoice = { product: ProductSummary; label: string };
+/** The bottles to choose from (none: nothing to choose) and the way to choose one. */
+export type CardBottlesChoice = { choices: CardBottleChoice[]; choose: (id: string) => void };
 
 const buyable = (product: ProductSummary) =>
   product.price != null && product.isSellable !== false && product.inStock !== false;
