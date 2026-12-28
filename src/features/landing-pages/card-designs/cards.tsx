@@ -1252,8 +1252,8 @@ export function CalmCard({ product }: CardProps) {
   const inBag = Boolean(useBag(product).line);
   const soldOut = waits(product);
   return (
-    <li className={`${card} ${tile} row-span-6 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-6 text-center max-[767px]:mb-3 max-[767px]:pb-5`}>
-      <div className="relative mb-3 aspect-[8/7] w-full max-[767px]:aspect-square min-[768px]:max-h-[max(11rem,calc(100svh-26.5rem))]">
+    <li className={`${card} ${tile} row-span-6 mb-6 grid-cols-[minmax(0,1fr)] rounded-[8px] pb-4 text-center max-[767px]:mb-3 max-[767px]:pb-3`}>
+      <div className="relative mb-5 aspect-[8/7] w-full max-[767px]:aspect-square min-[768px]:max-h-[max(11rem,calc(100svh-26.5rem))]">
         <ProductLink product={product} className="block size-full px-3 pt-6 pb-4 max-[767px]:px-2 max-[767px]:pt-6 max-[767px]:pb-2">
           <Photo product={product} className={`${photo} ${zoom} ${soldOut ? "opacity-60" : ""}`} />
         </ProductLink>
@@ -1280,7 +1280,7 @@ export function CalmCard({ product }: CardProps) {
       <ul className="m-0 mt-2 grid list-none grid-cols-3 gap-x-1 px-4 py-0 max-[767px]:grid-cols-[repeat(3,auto)] max-[767px]:justify-center max-[767px]:gap-x-3 max-[767px]:px-1">
         {product.notes?.slice(0, 3).map((note, i) => (
           <li key={note} className="flex min-w-0 flex-col items-center" title={note}>
-            <NotePicture note={product.noteKeys?.[i] ?? note} size="size-8" />
+            <NotePicture note={product.noteKeys?.[i] ?? note} size="size-8 max-[767px]:size-10" />
             <bdi className={`${cardOfferPlain} mt-1! block! truncate text-[var(--ink-2)]! max-[767px]:sr-only`}>{note}</bdi>
           </li>
         ))}
