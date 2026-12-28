@@ -32,6 +32,19 @@ vi.mock("@/providers/MarketProvider", () => ({
   useOptionalMarket: () => ({ regionOptions: [{ id: "KWT", label: "الكويت" }] }),
 }));
 
+const brand = vi.hoisted(() => ({ features: {} as Record<string, boolean> }));
+vi.mock("@/lib/brand/features", async (original) => {
+  const real = await original<typeof import("@/lib/brand/features")>();
+  return {
+    ...real,
+    brandFeatures: () => brand.features,
+    brandLinkEnabled: (href: string) => real.brandLinkEnabled(href, brand.features as never),
+  };
+});
+
+import { SapilAccountDeleteCard } from "@/brands/sapil/components/account/SapilAccountDeleteCard";
+import { sapil } from "@/lib/brand/brands/sapil";
+import { swissArabian } from "@/lib/brand/brands/swiss-arabian";
 import { AccountDeleteSection } from "./AccountDeleteSection";
 
 function wrap(children: ReactNode) {
@@ -39,14 +52,22 @@ function wrap(children: ReactNode) {
   return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
 }
 
+const BRANDS = [
+  { name: "Swiss Arabian", Place: AccountDeleteSection, features: swissArabian.features },
+  { name: "Sapil", Place: SapilAccountDeleteCard, features: sapil.features },
+];
+let current = BRANDS[0];
+
 async function openDialog() {
-  render(wrap(<AccountDeleteSection />));
+  render(wrap(<current.Place />));
   fireEvent.click(screen.getByRole("button", { name: "account.delete" }));
   return screen.findByRole("dialog");
 }
 
-describe("AccountDeleteSection (My Account -> Delete account)", () => {
+describe.each(BRANDS)("My Account -> Delete account ($name)", (shop) => {
   beforeEach(() => {
+    current = shop;
+    brand.features = shop.features;
     api.getAccountDeletionCheck.mockReset();
     api.deleteMyAccount.mockReset();
     toast.mockReset();
@@ -67,7 +88,7 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     expect(screen.getByText("account.deleteBlocked.subscriptions:1")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "account.deleteBlockedTitle" })).toBeInTheDocument();
     const links = screen.getAllByRole("link", { name: "account.deleteBlockedView" });
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/account/orders", "/account/subscription"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(shop.features.subscriptions ? ["/account/orders", "/account/subscription"] : ["/account/orders"]);
     expect(screen.queryByRole("button", { name: "account.deleteConfirm" })).toBeNull();
   });
 
@@ -125,6 +146,8 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     await openDialog();
     const confirm = await screen.findByRole("button", { name: "account.deleteConfirm" });
     expect(screen.getByText("account.deleteWhatOrders")).toBeInTheDocument();
+    // Points are only named where the brand has them.
+    expect(Boolean(screen.queryByText("account.deleteWhatPoints"))).toBe(shop.features.loyalty);
     // Said honestly: the newsletter address stays until the sending service has accepted its deletion.
     expect(screen.getByText("account.deleteWhatEmailService")).toBeInTheDocument();
     expect(confirm).toBeDisabled();
