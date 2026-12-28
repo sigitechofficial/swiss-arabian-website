@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { brandDisplayName } from "@/lib/brand";
+import { useBrandName } from "@/lib/storefront/StorefrontHostProvider";
 import { useShopLocale, useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 import type { ShopLocale } from "@/lib/i18n/locales";
 import type { MessageKey, Translator } from "@/lib/i18n/messages";
@@ -122,8 +122,9 @@ export type ReviewsCopy = ReturnType<typeof reviewsWording>;
 export function useReviewsCopy(): ReviewsCopy & { locale: ShopLocale } {
   const locale = useShopLocale();
   const t = useShopTranslator();
+  const brand = useBrandName();
   return useMemo(
-    () => ({ ...reviewsWording(t, brandDisplayName(locale)), locale }),
-    [t, locale],
+    () => ({ ...reviewsWording(t, brand), locale }),
+    [t, locale, brand],
   );
 }

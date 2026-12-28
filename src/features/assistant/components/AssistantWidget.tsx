@@ -3,7 +3,7 @@
 import type { AccentClass } from "./accentClass";
 import { containWheel } from "./containWheel";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
-import { getBrandConfig } from "@/lib/brand";
+import { useBrand } from "@/lib/storefront/StorefrontHostProvider";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
 import { ApiClientError, isAbortError } from "@/lib/api/apiError";
@@ -766,7 +766,7 @@ export function AssistantWidget({
   // any brand subtree, so a token scoped to a brand's subtree is empty here (UAE-G247).
   const accent: AccentClass = "bg-brand-accent";
   // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the chat's language when it has one.
-  const brandNames = getBrandConfig().name as Record<string, string | undefined>;
+  const brandNames = useBrand().name as Record<string, string | undefined>;
   const wordingLang = chatWordingLocale(chatLang, pageLocale).split("-")[0];
   const title = copy("assistant.titleBrand", { brand: brandNames[wordingLang] ?? brandNames.en ?? "" });
 

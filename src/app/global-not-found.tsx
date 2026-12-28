@@ -10,10 +10,9 @@ import { BrandHead } from "@brand-ui";
 import { NotFoundView, StorefrontShell } from "@brand-ui/client";
 import { AppProviders } from "./providers";
 import { ServerInlineScript } from "@/components/layout/ServerInlineScript";
-import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
+import { readRegisteredServerHost, resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { browserRuntimeConfig, runtimeConfigScript } from "@/lib/config/runtime";
 import { resolveCatalogMarketFor } from "@/lib/seo/serverMarket";
-import { currentSiteHost } from "@/lib/site/currentSite";
 import { loadSiteIntegrations } from "@/lib/site/siteIntegrations";
 import { fetchNavigation } from "@/features/navigation/api/navigation.service";
 import { NavigationProvider } from "@/features/navigation/NavigationProvider";
@@ -34,10 +33,12 @@ import "@brand-styles";
  */
 export async function generateMetadata(): Promise<Metadata> {
   const locale = toLocale((await headers()).get(SHOP_LOCALE_HEADER));
-  const t = await getTranslator(locale);
+  // Outside the `[site]` tree: the address the request came to names the brand.
+  const host = await readRegisteredServerHost();
+  const t = await getTranslator(locale, host);
   // Same site name and icon as every other page (SEO Management → Brand identity).
   const brand = await loadRequestBrandIdentity(locale).catch(() => null);
-  const config = getBrandConfig();
+  const config = getBrandConfig(host);
   const siteName = brand?.name || localized(config.siteName, locale, config.defaultLocale);
   return {
     title: `${t("notFound.title")} – ${siteName}`,
@@ -59,7 +60,7 @@ export default async function GlobalNotFound() {
   const [messages, registeredHost, siteHost, catalogMarket] = await Promise.all([
     loadClientMessages(locale),
     resolveStorefrontHost(),
-    currentSiteHost(),
+    readRegisteredServerHost(),
     resolveCatalogMarketFor(locale),
   ]);
   // The address's analytics still count a missing page (ADR-005 phase E).

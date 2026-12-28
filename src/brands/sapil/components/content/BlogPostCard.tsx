@@ -1,7 +1,7 @@
 "use client";
 
 import { MediaImage } from "@/components/ui/MediaImage";
-import { getBrand } from "@/lib/brand";
+import { useBrand } from "@/lib/storefront/StorefrontHostProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SAPIL_PASTELS, cx, tintValue, type SapilPastel } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
@@ -32,7 +32,7 @@ export function postCoverPastel(slug: string): SapilPastel {
 
 /** A post without a picture: a pastel cover with the Sapil logo, instead of an empty block. */
 function PostCover({ slug }: { slug: string }) {
-  const logo = getBrand().logo;
+  const logo = useBrand().logo;
   return (
     <span aria-hidden="true" className="absolute inset-0 grid place-items-center" style={{ background: tintValue(postCoverPastel(slug)) }}>
       {/* eslint-disable-next-line @next/next/no-img-element -- small brand logo from /public */}

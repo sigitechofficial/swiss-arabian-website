@@ -13,9 +13,8 @@ import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost"
 import { SapilGiftChoiceDialog } from "../bag/SapilGiftChoiceDialog";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useSessionView } from "@/features/auth/components/SessionSwitch";
-import { getBrand, localized } from "@/lib/brand";
+import { useBrandName, useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
 import { stripLocalePrefix } from "@/lib/i18n/localePath";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarket } from "@/providers/MarketProvider";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
@@ -34,14 +33,8 @@ import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData
 import { useSapilPrice } from "../shared/useSapilPrice";
 
 function useSapilLogo(): SapilLogo {
-  const locale = useShopLocale();
-  const brand = getBrand();
-  return {
-    src: brand.logo.src,
-    alt: localized(brand.logo.alt, locale, brand.defaultLocale),
-    width: brand.logo.width,
-    height: brand.logo.height,
-  };
+  const { src, alt, width, height } = useStorefrontLogo();
+  return { src, alt, width, height };
 }
 
 /**
@@ -64,8 +57,7 @@ export function SapilChrome({
   const t = useSapilCopy();
   const price = useSapilPrice();
   const logo = useSapilLogo();
-  const brandName = getBrand().name;
-  const locale = useShopLocale();
+  const brand = useBrandName();
   const pathname = stripLocalePrefix(usePathname() || "/");
   const { marketId } = useMarket();
   const { headerNav, shopByNav, footerItems, isLoading } = useNavigation(marketId || undefined);
@@ -186,7 +178,7 @@ export function SapilChrome({
         newsletterHeading={footer.newsletterHeading}
         newsletterPlaceholder={footer.newsletterPlaceholder}
         newsletterButtonLabel={footer.newsletterButtonLabel}
-        copyright={footer.copyrightText || t("shell.copyright", { year: new Date().getFullYear(), brand: localized(brandName, locale) })}
+        copyright={footer.copyrightText || t("shell.copyright", { year: new Date().getFullYear(), brand })}
         legalEnd={<SapilLocaleSwitcher />}
         socialLinks={socialLinks}
       />

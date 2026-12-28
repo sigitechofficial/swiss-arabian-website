@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NavItem } from "@/features/navigation/types/navigation";
 import { toast } from "@/components/ui/Toaster";
 import { useUiStore } from "@/stores/useUiStore";
@@ -17,11 +17,6 @@ const settings = vi.hoisted(() => ({
 }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/blog", useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/lib/brand", async (orig) => {
-  const actual = await orig<typeof import("@/lib/brand")>();
-  const { sapil } = await import("@/lib/brand/brands/sapil");
-  return { ...actual, getBrand: () => ({ ...sapil, integrations: {} }) };
-});
 vi.mock("@/providers/MarketProvider", () => {
   const market = { marketId: "SAPIL_URD1", setMarketId: vi.fn(), regionOptions: [{ id: "SAPIL_URD1", label: "Sapil UAE" }], languageOptions: [{ id: "en", label: "English", lang: "en" }, { id: "ar", label: "العربية", lang: "ar" }], contentLanguage: "en-us", catalogContext: null };
   return { useMarket: () => market, useOptionalMarket: () => market };
@@ -57,7 +52,9 @@ vi.mock("@/features/search/hooks/useHeaderSearch", () => ({
 vi.mock("@/brands/sapil/components/bag/SapilBagDrawer", () => ({ SapilBagDrawer: () => <div data-testid="bag" /> }));
 vi.mock("@/features/promotions/components/GiftChoiceHost", () => ({ GiftChoiceHost: () => null }));
 
+// As in a Sapil build.
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_STOREFRONT_BRAND_CODE", "SAPIL");
   useAuthStore.setState({ user: null, isAuthenticated: false, bootstrapped: true });
   settings.value = { ...settings.value, freeDeliveryThreshold: null, cashOnDelivery: null, priceEditTiers: [] };
   loading.region = false;
@@ -67,6 +64,8 @@ beforeEach(() => {
   window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as never;
   HTMLDialogElement.prototype.showModal ??= function () {};
 });
+
+afterEach(() => vi.unstubAllEnvs());
 
 describe("SapilChrome", () => {
   it("draws the v9 chrome from shared data, with no Swiss Arabian text", () => {

@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { apiGet } from "@/lib/api/apiClient";
 import { getBrandConfig, localized } from "@/lib/brand";
+import { currentSiteHost } from "@/lib/site/currentSite";
 
 /** Brand as search engines and link previews see it (SEO Management → Brand identity). */
 export type BrandIdentity = {
@@ -21,11 +22,11 @@ export type BrandIdentity = {
 };
 
 /**
- * This deployment's brand (src/lib/brand) in the page's language, when the API
- * cannot be reached: never another brand's name or wording.
+ * The brand of the page's address (`host`, else this deployment's; src/lib/brand) in the page's
+ * language, when the API cannot be reached: never another brand's name or wording.
  */
-export function fallbackBrandIdentity(locale = "en"): BrandIdentity {
-  const brand = getBrandConfig();
+export function fallbackBrandIdentity(locale = "en", host?: string | null): BrandIdentity {
+  const brand = getBrandConfig(host);
   const name = localized(brand.name, locale, brand.defaultLocale);
   return {
     name,
@@ -43,6 +44,7 @@ export function fallbackBrandIdentity(locale = "en"): BrandIdentity {
 /** Brand identity for a market and language. Cached per request. */
 export const loadBrandIdentityFor = cache(
   async (locale: string, zoneCode: string): Promise<BrandIdentity> => {
+    const host = await currentSiteHost();
     try {
       const qs = new URLSearchParams({
         locale,
@@ -52,7 +54,7 @@ export const loadBrandIdentityFor = cache(
         `/storefront/website/seo/brand-identity?${qs.toString()}`,
         { skipAuth: true },
       );
-      const fallback = fallbackBrandIdentity(locale);
+      const fallback = fallbackBrandIdentity(locale, host);
       const name = data.name?.trim() || fallback.name;
       return {
         name,
@@ -66,7 +68,7 @@ export const loadBrandIdentityFor = cache(
         sameAs: data.sameAs ?? [],
       };
     } catch {
-      return fallbackBrandIdentity(locale);
+      return fallbackBrandIdentity(locale, host);
     }
   },
 );
