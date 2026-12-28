@@ -16,6 +16,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { customerAccountKeys } from "../api/customerAccount.keys";
 import {
+  AccountDeletionNotNowError,
   deleteMyAccount,
   getAccountDeletionCheck,
   type AccountDeletionCheck,
@@ -139,7 +140,7 @@ function AccountDeleteDialog({ onClose }: { onClose: () => void }) {
         });
         return;
       }
-      toast(t("account.deleteFailed"), "error");
+      toast(t(error instanceof AccountDeletionNotNowError ? "account.deleteNotNow" : "account.deleteFailed"), "error");
     },
   });
 

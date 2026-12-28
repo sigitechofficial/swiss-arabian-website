@@ -734,6 +734,7 @@
   "account.deleteWhatPoints": "Your reward points can no longer be used.",
   "account.deleteStoreCredit": "You still have {amount} of store credit. You lose it when you delete your account.",
   "account.deleteStoreCreditIn": "You still have {amount} of store credit in {market}. You lose it when you delete your account.",
+  "account.deleteNotNow": "We can’t delete your account right now because you still have store credit. Nothing was deleted. Please try again in a few hours.",
   "account.deleteCreditChanged": "Your store credit has changed. Please check the amount and confirm again.",
   "account.deleteWhatEmails": "You stop getting our offers by email and text message.",
   "account.deleteWhatSignOut": "You are signed out on every device.",

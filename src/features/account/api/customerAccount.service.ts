@@ -1,4 +1,5 @@
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from "@/lib/api/apiClient";
+import { refusesUnknownField } from "@/lib/api/apiError";
 
 import type {
   AddressDefaultTarget,
@@ -159,19 +160,31 @@ export async function getAccountDeletionCheck(): Promise<AccountDeletionCheck> {
   return apiGet<AccountDeletionCheck>(`${BASE}/account-deletion`);
 }
 
+/** The server cannot compare the store credit yet, and some was shown: nothing was deleted. */
+export class AccountDeletionNotNowError extends Error {}
+
 /**
  * Delete the signed-in shopper's account (irreversible; 409 ACCOUNT_DELETION_BLOCKED while anything is open, 409
  * ACCOUNT_DELETION_CREDIT_CHANGED when there is more store credit than they were shown).
+ *
+ * What was shown is always sent, also "none": only so the server notices credit that arrived since. A server from before
+ * that refuses the field it does not know, before it does anything. Then, and only when no credit was shown, it is asked once
+ * more without it; with credit the account is kept, as nobody would close that credit in the books. Every other refusal stands.
  */
 export async function deleteMyAccount(shown: AccountDeletionCredit[]): Promise<{ deleted: true; anonymizedAt: string }> {
-  // An older server names no market and knows no such field: it is told nothing.
-  const storeCreditSeen = shown.every((credit) => credit.marketCode)
-    ? shown.map(({ marketCode, currencyCode, balance }) => ({ marketCode, currencyCode, balance }))
-    : undefined;
-  return apiPost<{ deleted: true; anonymizedAt: string }>(`${BASE}/account-deletion`, {
-    confirm: true,
-    ...(storeCreditSeen ? { storeCreditSeen } : {}),
-  });
+  const remove = (body: object) => apiPost<{ deleted: true; anonymizedAt: string }>(`${BASE}/account-deletion`, body);
+  // That server does not name the market either.
+  if (shown.some((credit) => !credit.marketCode)) throw new AccountDeletionNotNowError();
+  try {
+    return await remove({
+      confirm: true,
+      storeCreditSeen: shown.map(({ marketCode, currencyCode, balance }) => ({ marketCode, currencyCode, balance })),
+    });
+  } catch (error) {
+    if (!refusesUnknownField(error, "storeCreditSeen")) throw error;
+    if (shown.length) throw new AccountDeletionNotNowError();
+    return remove({ confirm: true });
+  }
 }
 
 export async function cancelStockAlert(id: string): Promise<{ cancelled: boolean }> {

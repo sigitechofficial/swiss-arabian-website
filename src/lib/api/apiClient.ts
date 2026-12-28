@@ -289,6 +289,7 @@ async function request<T>(
       json?.error ?? (text || "Request failed"),
       json?.meta?.requestId,
       json?.data,
+      json?.errors,
     );
   }
 

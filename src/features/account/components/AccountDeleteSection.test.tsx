@@ -7,6 +7,7 @@ import { ApiClientError } from "@/lib/api/apiError";
 const api = vi.hoisted(() => ({
   getAccountDeletionCheck: vi.fn(),
   deleteMyAccount: vi.fn(),
+  AccountDeletionNotNowError: class extends Error {},
 }));
 vi.mock("../api/customerAccount.service", () => api);
 vi.mock("@/lib/i18n/useShopCopy", () => ({
@@ -149,6 +150,16 @@ describe("AccountDeleteSection (My Account -> Delete account)", () => {
     expect(await screen.findByText("account.deleteBlocked.returns:1")).toBeInTheDocument();
     expect(logout).not.toHaveBeenCalled();
     expect(toast).not.toHaveBeenCalledWith("account.deleteFailed", "error");
+  });
+
+  it("says plainly that it cannot be done just now while the server cannot close the store credit", async () => {
+    api.getAccountDeletionCheck.mockResolvedValue({ canDelete: true, blockers: [], storeCredit: [{ balance: "80.00", currencyCode: "AED" }] });
+    api.deleteMyAccount.mockRejectedValue(new api.AccountDeletionNotNowError());
+    await openDialog();
+    fireEvent.change(await screen.findByLabelText("account.deleteTypeLabel"), { target: { value: "account.deleteWord" } });
+    fireEvent.click(screen.getByRole("button", { name: "account.deleteConfirm" }));
+    await waitFor(() => expect(toast).toHaveBeenCalledWith("account.deleteNotNow", "error"));
+    expect(logout).not.toHaveBeenCalled();
   });
 
   it("says so when the delete fails for another reason, and keeps the shopper signed in", async () => {

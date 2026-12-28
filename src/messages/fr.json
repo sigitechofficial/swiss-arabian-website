@@ -3709,6 +3709,7 @@
   "account.verifyPhoneNamed": "Vérifier {name}",
   "account.deleteStoreCredit": "Il vous reste {amount} d’avoir en boutique. Vous le perdez si vous supprimez votre compte.",
   "account.deleteStoreCreditIn": "Il vous reste {amount} d’avoir en boutique pour {market}. Vous le perdez si vous supprimez votre compte.",
+  "account.deleteNotNow": "Nous ne pouvons pas supprimer votre compte pour le moment, car il vous reste un avoir en boutique. Rien n’a été supprimé. Réessayez dans quelques heures.",
   "account.deleteCreditChanged": "Votre avoir en boutique a changé. Vérifiez le montant et confirmez à nouveau.",
   "landing.reviews.previous": "Avis précédent",
   "landing.reviews.next": "Avis suivant",
