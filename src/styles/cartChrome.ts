@@ -88,7 +88,7 @@ export const drawerLineBody = "grid min-w-0 grid-cols-[minmax(6.25rem,max-conten
 export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-between gap-3";
 
 export const drawerLineName =
-  "m-0 min-w-0 text-label leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2 max-[480px]:line-clamp-3";
+  "m-0 min-w-0 text-label leading-[1.35] font-medium break-words text-[var(--ink,#1a1512)] line-clamp-2 max-[480px]:line-clamp-3";
 
 /**
  * A line's name with its size right under it, the price beside them both: the size follows the name,
@@ -121,7 +121,7 @@ export const lineRemove =
   "relative -me-[9px] mt-1 grid size-9 cursor-pointer place-items-center justify-self-end rounded-full border-0 bg-transparent p-0 text-[rgb(33_33_33/0.6)] before:absolute before:-inset-1 before:content-[''] hover:bg-[var(--cream-2)] hover:text-[var(--ink)]";
 
 export const drawerLinePrice =
-  "m-0 shrink-0 text-body-sm leading-none font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
+  "m-0 shrink-0 text-body-sm leading-none font-medium whitespace-nowrap text-[var(--copper,#8c4435)]";
 
 export const cartRecs = "px-0 pt-4";
 
@@ -246,10 +246,10 @@ export const cartRowBody =
 export const cartRowTop = "col-span-2 flex min-w-0 items-start justify-between gap-4";
 
 export const cartRowName =
-  "m-0 min-w-0 text-label leading-[1.35] font-semibold text-[var(--ink,#1a1512)] [&_a]:text-inherit [&_a]:no-underline";
+  "m-0 min-w-0 text-label leading-[1.35] font-medium text-[var(--ink,#1a1512)] [&_a]:text-inherit [&_a]:no-underline";
 
 export const cartRowPrice =
-  "m-0 shrink-0 text-end text-body leading-tight font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
+  "m-0 shrink-0 text-end text-body-sm leading-tight font-medium whitespace-nowrap text-[var(--copper,#8c4435)]";
 
 export const cartRowMeta = "m-0 text-caption leading-snug text-[var(--ink-2)]";
 
