@@ -11,7 +11,7 @@ export const photoCorner = "rounded-[8px]";
 // tile is 4:5). Before, the main photo used object-cover and the hover photo was drawn 126% wide,
 // so wide shots (a box beside the bottle) lost their sides.
 const ingredients =
-  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[9/10] min-[768px]:[@media(hover:none)]:before:aspect-[4/5] min-[768px]:before:max-h-[max(18rem,calc(100svh-17rem))] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[8px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-product,none)] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
+  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[18/19] min-[768px]:[@media(hover:none)]:before:aspect-[4/5] min-[768px]:before:max-h-[max(18rem,calc(100svh-17rem))] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[8px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-product,none)] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
 // `isolate`: the labels, heart and button stack inside their own card, never over a page bar (the
 // product page's docked "Add" bar) that the card scrolls under.
@@ -59,15 +59,16 @@ const railCard =
 export const stripCard = `${productCard} ${railCard} snap-start motion-reduce:transform-none!`;
 
 /**
- * The photo's height. With a mouse 9:10, on every laptop and desktop (owner, 2026-12-28; 4:5 before): the
- * square catalogue photo keeps its full size and only empty ground goes. Touch screens keep 4:5 and
+ * The photo's height. With a mouse 18:19, on every laptop and desktop (owner, 2026-12-29; 9:10 and
+ * 4:5 before): the square catalogue photo keeps its full size, at the tile's top, and only empty ground
+ * goes; the strip left under it is for `cardFactsLine`. Touch screens keep 4:5 and
  * phones 5:7, because their Add button always stands under the bottle. This limit is for a still
  * shorter window, so the header and a whole card fit one screen; never under 18rem, a grid card's width.
  * The hover picture (`ingredients`) and the button (`cardAddSlot`), the sizes (`cardSizesSlot`)
  * and the loading shapes take the same height.
  */
 export const cardPhotoShape =
-  "aspect-[9/10] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] min-[768px]:[@media(hover:none)]:aspect-[4/5] max-[767px]:aspect-[5/7]";
+  "aspect-[18/19] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] min-[768px]:[@media(hover:none)]:aspect-[4/5] max-[767px]:aspect-[5/7]";
 
 // The design's tile: a soft gradient behind the bottle (--tile-product: the brand's
 // root-tokens.css; a brand without them keeps a plain white tile). Catalogue photos are on white, so
@@ -98,13 +99,14 @@ export const cardMedia = `${mediaFrame} p-0`;
 
 export const cardMediaSwap = "isolate";
 
+// The square photo stands at the tile's top on every screen, so no empty strip is above it.
 // Touch screens and phone widths show the Add to bag button on the photo all the time. The square
 // catalogue photo is drawn at the top of the 4:5 tile at full width, so the free strip under it holds
 // the button and the bottle shows whole, at full size (shrinking the photo made it look small).
 // On phones the tile is a little taller (5:7) and the photo starts lower, so the bottle is under the
 // label and the heart, not behind them; on a narrow card a little higher, clear of `cardFactsLine`.
 const photoOnTop =
-  "[@media(hover:none)]:object-top max-[767px]:object-top max-[767px]:pt-[clamp(0.75rem,calc(28.6%-1.6rem),1.5rem)]!";
+  "object-top max-[767px]:pt-[clamp(0.75rem,calc(28.6%-1.6rem),1.5rem)]!";
 
 export const cardMediaLink = "block h-full w-full";
 
@@ -248,7 +250,7 @@ export const cardPrice = "text-caption font-semibold text-[var(--copper,#8c4435)
  * Tablets have no hover: always shown, in a row under the price. Phones have `cardFactsLine` instead.
  */
 export const cardSizesSlot =
-  "pointer-events-none absolute inset-x-0 top-0 z-[5] flex aspect-[9/10] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] items-end px-1 pb-[4rem] opacity-0 transition-opacity duration-[var(--dur,0.4s)] group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mt-1.5 [@media(hover:none)]:aspect-auto [@media(hover:none)]:h-11 [@media(hover:none)]:p-0 [@media(hover:none)]:opacity-100 max-[767px]:hidden";
+  "pointer-events-none absolute inset-x-0 top-0 z-[5] flex aspect-[18/19] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] items-end px-1 pb-[4rem] opacity-0 transition-opacity duration-[var(--dur,0.4s)] group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mt-1.5 [@media(hover:none)]:aspect-auto [@media(hover:none)]:h-11 [@media(hover:none)]:p-0 [@media(hover:none)]:opacity-100 max-[767px]:hidden";
 
 /** Centred over the photo; more bottles than fit go on a second line, never cut. Tablets: one line that scrolls, so the card keeps its height. */
 export const cardSizes =

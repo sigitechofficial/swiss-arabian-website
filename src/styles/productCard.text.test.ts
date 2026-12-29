@@ -31,11 +31,11 @@ describe("the words under a card's photo", () => {
     const cap = "min-[768px]:max-h-[max(18rem,calc(100svh-17rem))]";
     expect(cardMedia).toContain(cap);
     expect(cardAddSlot).toContain(cap);
-    expect(cardSizesSlot).toContain(`aspect-[9/10] ${cap}`);
+    expect(cardSizesSlot).toContain(`aspect-[18/19] ${cap}`);
     for (const part of [cardMedia, cardAddSlot]) {
-      expect(part).toMatch(/ aspect-\[9\/10\] .*hover:none\)\]:aspect-\[4\/5\] max-\[767px\]:aspect-\[5\/7\]/);
+      expect(part).toMatch(/ aspect-\[18\/19\] .*hover:none\)\]:aspect-\[4\/5\] max-\[767px\]:aspect-\[5\/7\]/);
     }
-    expect(withHoverPicture("", true)).toContain("before:aspect-[9/10]");
+    expect(withHoverPicture("", true)).toContain("before:aspect-[18/19]");
     expect(withHoverPicture("", true)).toContain(cap.replace("max-h", "before:max-h"));
   });
 });
