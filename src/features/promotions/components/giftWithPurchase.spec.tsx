@@ -11,7 +11,7 @@ import { MoneySummary } from "./MoneySummary";
 import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftNote";
 import { matchGiftProduct } from "../hooks/useGiftCatalog";
 import { awardedGiftLines, giftUnitPrice } from "../utils/giftWithPurchase";
-import { readGiftAwards, type PromotionSnapshotV1 } from "../types/promotions";
+import { readGiftAwards, readPromotionSnapshot, type PromotionSnapshotV1 } from "../types/promotions";
 import { giftNotice, unavailableGiftName } from "../utils/giftWithPurchase";
 import { englishTranslator } from "@/lib/i18n/messages";
 import { aed, aedPattern } from "@/test/money";
@@ -547,6 +547,15 @@ describe("gift with purchase", () => {
     const hit = matchGiftProduct([{ title: "Rave for Him Gift Set", sku: "G1", slug: "rave-for-him-gift-set" }], "G1");
     expect(hit?.slug).toBe("rave-for-him-gift-set");
     expect(matchGiftProduct([{ title: "Rave", sku: "G2" }], "G2")?.slug).toBeNull();
+  });
+
+  // The bag keeps the parsed snapshot and reads its gifts again: the message then lost the gift's name.
+  it("still knows which gift is out of stock when the snapshot is read again", () => {
+    const parsed = readPromotionSnapshot({
+      applied: [{ kind: "AUTOMATIC", code: "LADDER", amount: "40.00" }],
+      rejected: [{ code: "LADDER", reason: "GIFT_UNAVAILABLE", giftSkus: ["G1"] }],
+    });
+    expect(readGiftAwards(parsed)).toMatchObject([{ status: "UNAVAILABLE", unavailableSkus: ["G1"] }]);
   });
 
   it("names the out-of-stock gift by its shop name", () => {

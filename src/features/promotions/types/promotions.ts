@@ -758,6 +758,10 @@ function normalizeGiftAward(item: unknown): PromotionGiftAward | null {
       : modeRaw === "AUTO_FIRST_AVAILABLE"
         ? "AUTO_FIRST_AVAILABLE"
         : null,
+    // The bag's snapshot is read again from its own `gifts`: which gift is sold out stays known.
+    ...(Array.isArray(award.unavailableSkus)
+      ? { unavailableSkus: award.unavailableSkus.filter((sku): sku is string => typeof sku === "string") }
+      : {}),
   };
 }
 
