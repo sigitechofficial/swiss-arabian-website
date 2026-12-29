@@ -6943,7 +6943,7 @@ export interface components {
         };
         SelectCartGiftDto: {
             /**
-             * @description Promotion code of the gift offer. Optional when only one offer lists the SKU.
+             * @description Promotion code of the gift offer, or the `code` of one of its `giftChoices` (a spend ladder step). Optional when only one offer lists the SKU.
              * @example GWP_CHOOSE_YOUR_GIFT
              */
             promotionCode?: string;
