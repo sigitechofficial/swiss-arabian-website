@@ -32,12 +32,14 @@ import {
   trackResultColumn,
   trackTitle,
 } from "@/styles/trackChrome";
+import { accountPanel, accountPanelBody, accountPanelHead, accountPanelTitle } from "@/styles/accountChrome";
 import { PackageSearch } from "lucide-react";
 import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/components/OrderAfterSalesPanels";
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { useGuestTracking } from "../hooks/useOrderTrackingLookup";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
 import { GuestCancelBlock } from "./GuestCancelBlock";
+import { BankTransferDetails } from "@/features/orders/components/BankTransferDetails";
 import { StopOrderBlock } from "@/features/orders/components/StopOrderBlock";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
@@ -121,6 +123,17 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
               target={{ orderNumber: summary.orderNumber, proof: guestProof }}
               stopRequest={summary.stopRequest}
             />
+          ) : null}
+
+          {summary.bankTransfer ? (
+            <section className={accountPanel} aria-labelledby="bank-transfer">
+              <header className={accountPanelHead}>
+                <h2 id="bank-transfer" className={accountPanelTitle}>{t("orders.bankTransfer.title")}</h2>
+              </header>
+              <div className={accountPanelBody}>
+                <BankTransferDetails transfer={summary.bankTransfer} />
+              </div>
+            </section>
           ) : null}
 
           <OrderTrackingPanel summary={summary} timeline={timeline} />

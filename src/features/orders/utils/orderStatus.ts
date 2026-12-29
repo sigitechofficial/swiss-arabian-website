@@ -51,7 +51,8 @@ const STEP_TONE: readonly AccountStatusTone[] = ["muted", "accent", "accent", "a
 
 /** The order's status and its tone, from the state the server decided for the customer. */
 export function customerOrderStatus(state: CustomerOrderState): { kind: CustomerOrderStatusKind; tone: AccountStatusTone } {
-  if (state.payable) return { kind: "PAYMENT_PENDING", tone: "warning" };
+  // A bank transfer on its way (ST-22) waits for its payment too, with nothing more to press.
+  if (state.payable || state.note === "AWAITING_TRANSFER") return { kind: "PAYMENT_PENDING", tone: "warning" };
   if (state.progressStep == null) {
     const stopped = stoppedOrderKind(state);
     return { kind: stopped, tone: STOPPED_TONE[stopped] };
@@ -97,6 +98,7 @@ const NOTE_TONE: Record<NonNullable<CustomerOrderState["note"]>, AccountStatusTo
   EXCHANGE_IN_PROGRESS: "warning",
   SEVERAL_REQUESTS: "warning",
   REFUND_IN_PROGRESS: "warning",
+  AWAITING_TRANSFER: "warning",
   PARTLY_REFUNDED: "muted",
   REFUNDED: "muted",
 };

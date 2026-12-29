@@ -54,6 +54,7 @@ const PART_TYPES: readonly CustomerRefundPartType[] = [
   "gift_card",
   "points",
   "cash_on_delivery",
+  "bank_transfer",
   "original_order",
   "store_credit",
 ];
@@ -166,18 +167,18 @@ export function refundStateDisplay(
   parts: readonly Pick<CustomerRefundPart, "type">[] = [],
 ): { label: string; note: string; tone: AccountStatusTone } {
   const copy = STATE_COPY[state];
-  const cashOnDelivery = parts.some((part) => part.type === "cash_on_delivery");
+  const byHand = parts.some((part) => part.type === "cash_on_delivery" || part.type === "bank_transfer");
   let note = copy.note;
-  // Cash on delivery paid by hand: our team gets in touch to arrange it.
-  if (state === "manual_payout" && cashOnDelivery) note = "orders.refund.manualPayoutCod";
+  // Cash on delivery or a bank transfer, paid back by hand: our team gets in touch to arrange it.
+  if (state === "manual_payout" && byHand) note = "orders.refund.manualPayoutCod";
   // BUG-008: the card statement wait is only said when part of the refund goes back to a card.
-  if (state === "completed") note = completedRefundNote(parts, cashOnDelivery);
+  if (state === "completed") note = completedRefundNote(parts, byHand);
   return { label: t(copy.label), note: t(note), tone: copy.tone };
 }
 
-function completedRefundNote(parts: readonly Pick<CustomerRefundPart, "type">[], cashOnDelivery: boolean): MessageKey {
+function completedRefundNote(parts: readonly Pick<CustomerRefundPart, "type">[], byHand: boolean): MessageKey {
   if (parts.some((part) => part.type === "card")) return "orders.refund.completed";
-  if (cashOnDelivery) return "orders.refund.completedCod";
+  if (byHand) return "orders.refund.completedCod";
   return "orders.refund.completedNoCard";
 }
 
@@ -203,6 +204,7 @@ export function refundPartText(
           })
         : t("orders.refund.part.pointsValue", { amount });
     case "cash_on_delivery":
+    case "bank_transfer":
       return t("orders.refund.part.cod", { amount });
     case "original_order":
       return t("orders.refund.part.originalOrder", { amount });

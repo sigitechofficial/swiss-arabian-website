@@ -16,6 +16,7 @@ import {
   incrementPayAttempt,
   storeOrderId } from "../utils/checkoutSession";
 import { PaymentGatewayError, PaymentRejectedError, startPayment } from "../utils/startPayment";
+import { isWaitingTransfer } from "@/features/orders/utils/bankTransfer";
 import { forgetRetryNow } from "../utils/paymentRetryHref";
 import { tabbyLang } from "../utils/tabby";
 
@@ -109,6 +110,11 @@ export function usePaymentRetry({
       (res) => {
         if (cancelled) return;
         if (leaveIfPaid(res.orderPaymentStatus)) return;
+        // Its transfer may be on its way (ST-22): the order's page says how to pay, not this one.
+        if (res.payments?.some(isWaitingTransfer)) {
+          router.replace(checkoutHref(`/order-confirmation/${orderId}`));
+          return;
+        }
         setPayable(res.orderPaymentStatus?.toUpperCase() === "CANCELLED" ? "closed" : "yes");
       },
       // Status unknown (offline, guest proof missing): the retry stays possible; the backend
@@ -118,7 +124,7 @@ export function usePaymentRetry({
     return () => {
       cancelled = true;
     };
-  }, [orderId, leaveIfPaid]);
+  }, [orderId, leaveIfPaid, router]);
 
   function stopped() {
     setRetrying(false);

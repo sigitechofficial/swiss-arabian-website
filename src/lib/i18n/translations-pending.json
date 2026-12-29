@@ -833,6 +833,8 @@
       "payKindCard",
       "payKindTabby",
       "payKindTamara",
+      "deliveryUnavailable",
+      "payKindBank",
       "payKindCash",
       "stepConfirmation",
       "stepConfirmationHint",

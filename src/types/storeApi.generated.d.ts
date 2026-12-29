@@ -715,7 +715,7 @@ export interface paths {
         put?: never;
         /**
          * Confirm an email verification code
-         * @description Returns { success: true }. With signIn: true it also returns token + customer (same shape as login), so sign-up and an EMAIL_VERIFICATION_REQUIRED login finish without a second password entry.
+         * @description Returns { success: true }. With signIn: true it also returns token + customer (same shape as login), so sign-up and an EMAIL_VERIFICATION_REQUIRED login finish without a second password entry. With socialLinkToken (from a Google / Apple sign-in that needed this code) that account is linked; `socialLinked` says whether it was.
          */
         post: operations["StorefrontVerificationController_confirmEmail"];
         delete?: never;
@@ -1659,6 +1659,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/checkout/{checkoutSessionId}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep a guest's email and phone before the order is placed
+         * @description Sent when the shopper leaves the field, only when the session says keepsContact. Only for a guest, only while there is no order, only where the market keeps it. It changes nothing else of the checkout: the order takes the contact sent with the address.
+         */
+        post: operations["StorefrontCheckoutController_saveContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/checkout/{checkoutSessionId}/delivery-method": {
         parameters: {
             query?: never;
@@ -1747,6 +1767,26 @@ export interface paths {
          * @description ready:false comes with a reason (no_provider_selected, wallet_method, zero_total, no_account, provider_error), also logged as inline_form_not_ready.
          */
         post: operations["StorefrontCheckoutController_openInlineForm"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/checkout/{checkoutSessionId}/marketing": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep which marketing boxes the shopper ticked
+         * @description Sent with "Place order" when the session lists boxes (`marketing.boxes`). It becomes consent once the order exists; a box left empty changes nothing.
+         */
+        post: operations["StorefrontCheckoutController_setMarketing"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5854,13 +5894,17 @@ export interface components {
             photos: components["schemas"]["AfterSalesPhotoDto"][];
         };
         AppleLoginDto: {
+            /** @description First name from Apple's answer. Apple tells it only at the very first sign-in, to the browser and not in the token. Only names a new customer who has no name yet. */
+            firstName?: string;
             /** @description Guest cart token to merge on login (merge deferred to a later phase) */
             guestToken?: string;
             /** @description Apple ID token (JWT) obtained on the client via Sign in with Apple */
             idToken: string;
+            /** @description Last name from Apple's answer; see firstName. */
+            lastName?: string;
             /** @description Sales channel code for new-account creation */
             salesChannelCode?: string;
-            /** @description Zone/market code — required only when a new account must be created */
+            /** @description Zone/market code of the page. Decides whose sign-in settings apply on an address that serves several markets; required when a new account must be created */
             zoneCode?: string;
         };
         ApplyCartCouponDto: {
@@ -6107,6 +6151,8 @@ export interface components {
             guestToken?: string;
             /** @description Also start a customer session once the code is accepted (same token shape as login). Used after sign-up or a password login that answered EMAIL_VERIFICATION_REQUIRED, so the shopper is not asked for the password a second time. Requires CUSTOMER_AUTH_ENABLED. */
             signIn?: boolean;
+            /** @description The socialLinkToken of a Google / Apple sign-in that answered EMAIL_VERIFICATION_REQUIRED: the right code also links that account to the customer. */
+            socialLinkToken?: string;
         };
         ConfirmPhoneLoginCodeDto: {
             /** @description Code delivered to the mobile */
@@ -6271,7 +6317,7 @@ export interface components {
             idToken: string;
             /** @description Sales channel code for new-account creation */
             salesChannelCode?: string;
-            /** @description Zone/market code — required only when a new account must be created */
+            /** @description Zone/market code of the page. Decides whose sign-in settings apply on an address that serves several markets; required when a new account must be created */
             zoneCode?: string;
         };
         GuestContactDto: {
@@ -6334,6 +6380,8 @@ export interface components {
             requiresRefund: boolean;
         };
         GuestOrderTrackingSummaryDto: {
+            /** @description How to pay an order that waits for its bank transfer; null for every other order. */
+            bankTransfer: components["schemas"]["StorefrontBankTransferDto"] | null;
             cancellationWindow: components["schemas"]["StorefrontCancellationWindowDto"] | null;
             /** Format: date-time */
             createdAt: string;
@@ -6356,6 +6404,8 @@ export interface components {
             orderId: string;
             orderNumber: string;
             paymentStatus: string;
+            /** @description The order's refunds, newest first. Card digits, wallets and gift card codes are left out unless the owner of the order is signed in. */
+            refunds: components["schemas"]["StorefrontCustomerRefundDto"][];
             shipments: components["schemas"]["GuestShipmentSummaryDto"][];
             stopRequest: components["schemas"]["StorefrontStopRequestDto"];
             timeline: components["schemas"]["GuestTimelineEntryDto"][];
@@ -6458,6 +6508,8 @@ export interface components {
             idToken: string;
             /** @enum {string} */
             provider: "GOOGLE" | "APPLE" | "MICROSOFT";
+            /** @description Zone/market code of the page. Decides whose sign-in settings apply on an address that serves several markets. */
+            zoneCode?: string;
         };
         LoginCustomerDto: {
             /** @description Guest cart token: the guest bag is moved to (or merged into) the customer cart on login */
@@ -6529,7 +6581,7 @@ export interface components {
             redirectUri: string;
             /** @description Sales channel code for new-account creation */
             salesChannelCode?: string;
-            /** @description Zone/market code — required only when a new account must be created */
+            /** @description Zone/market code of the page. Decides whose sign-in settings apply on an address that serves several markets; required when a new account must be created */
             zoneCode?: string;
         };
         OfferPreviewDto: Record<string, never>;
@@ -6674,7 +6726,10 @@ export interface components {
             lastName?: string;
             /** @description Email/marketing opt-in. Stored on the customer and sent to Insider as email_optin (omitted when unset). */
             marketingConsent?: boolean;
-            password: string;
+            /** @description The words next to the marketing box as the shopper read them. Kept as proof of the choice. */
+            marketingConsentText?: string;
+            /** @description Required unless the brand's customers sign in with codes only (`signInWays` of GET /storefront/site/integrations). */
+            password?: string;
             /** @description Mobile number (local or E.164). A code is sent by SMS or WhatsApp (phoneChannel); verified before the account exists. Optional when an email is given. */
             phone?: string;
             /**
@@ -6757,19 +6812,19 @@ export interface components {
         };
         RequestPhoneLoginCodeDto: {
             /**
-             * @default SMS
+             * @description The channel to use when it sends in the market; else the other one is used. Default: SMS first.
              * @enum {string}
              */
-            channel: "SMS" | "WHATSAPP";
+            channel?: "SMS" | "WHATSAPP";
             /** @description Verified mobile number in E.164, e.g. +9715... */
             phone: string;
         };
         RequestPhoneVerificationDto: {
             /**
-             * @default SMS
+             * @description The channel to use when it sends in the market; else the other one is used. Default: SMS first.
              * @enum {string}
              */
-            channel: "SMS" | "WHATSAPP";
+            channel?: "SMS" | "WHATSAPP";
             /** @description Phone number (local for the market, or E.164) */
             phone: string;
         };
@@ -6795,6 +6850,18 @@ export interface components {
             /** @description Email or phone number for the account */
             identifier: string;
             newPassword: string;
+        };
+        SaveCheckoutContactDto: {
+            /** @description The country of the delivery address: a national number is read in it. */
+            countryCode?: string;
+            /** @description Left out: stays as it is. Null or empty: taken out again. An incomplete email changes nothing. */
+            email?: string | null;
+            /** @description As typed. Left out: stays as it is. Null or empty: taken out again. A number that is not valid changes nothing. */
+            phone?: string | null;
+        };
+        SaveCheckoutContactResponseDto: {
+            /** @description False when nothing was written. */
+            saved: boolean;
         };
         SelectCartGiftDto: {
             /**
@@ -6830,6 +6897,14 @@ export interface components {
              *     }
              */
             answers: Record<string, never>;
+        };
+        SetCheckoutMarketingDto: {
+            /** @description The channels whose box the shopper ticked ([] when none). The server keeps the words of each box itself. */
+            channels: ("EMAIL" | "SMS")[];
+        };
+        SetCheckoutMarketingResponseDto: {
+            /** @description The channels kept: those with a box on this checkout. */
+            channels: string[];
         };
         SetCommunicationPreferenceDto: {
             /**
@@ -6916,6 +6991,12 @@ export interface components {
         SiteSignInDto: {
             apple?: components["schemas"]["SiteSignInClientDto"] | null;
             google?: components["schemas"]["SiteSignInClientDto"] | null;
+        };
+        SiteSignInWaysDto: {
+            emailCode: boolean;
+            emailPassword: boolean;
+            phoneCode: boolean;
+            phonePassword: boolean;
         };
         SiteSnapchatPixelDto: {
             /** @example 1a2b3c4d-1234-5678-9abc-1a2b3c4d5e6f */
@@ -7056,6 +7137,25 @@ export interface components {
             products: components["schemas"]["BagAddOnCardDto"][];
             /** @description The market's own rows under the rail for this page, in order; a product shows once */
             sections: components["schemas"]["BagAddOnsSectionViewDto"][];
+        };
+        StorefrontBankTransferDto: {
+            accountName: string | null;
+            accountNumber: string | null;
+            /** @example 165.00 */
+            amount: string;
+            bankName: string | null;
+            /** @example AED */
+            currency: string;
+            iban: string | null;
+            /**
+             * Format: date
+             * @description The last day to pay, on the market's calendar (YYYY-MM-DD).
+             */
+            lastDay: string | null;
+            note: string | null;
+            /** @description To write with the transfer: the order number. */
+            reference: string;
+            swift: string | null;
         };
         StorefrontBlogAuthorInfoDto: {
             avatar: string;
@@ -7227,6 +7327,19 @@ export interface components {
             price: components["schemas"]["StorefrontFacetPriceDto"] | null;
             priceTiers?: components["schemas"]["StorefrontFacetPriceTierDto"][];
         };
+        StorefrontClosedDatesDto: {
+            /** @example 2027-03-20 */
+            from: string;
+            /** @example 2027-03-22 */
+            to: string;
+        };
+        StorefrontClosedDaysDto: {
+            dates: components["schemas"]["StorefrontClosedDatesDto"][];
+            /** @example Asia/Dubai */
+            timeZone: string;
+            /** @description ISO weekdays (1 = Monday) */
+            weekdays: number[];
+        };
         StorefrontContentPageRefDto: {
             id: string;
             /**
@@ -7350,6 +7463,8 @@ export interface components {
             addresses: components["schemas"]["StorefrontOrderAddressDto"][];
             /** @description The offers the order got, named as when it was placed. */
             appliedOffers: components["schemas"]["StorefrontAppliedOfferDto"][];
+            /** @description How to pay an order that waits for its bank transfer; null for every other order. */
+            bankTransfer: components["schemas"]["StorefrontBankTransferDto"] | null;
             cartId: string | null;
             checkoutSessionId: string | null;
             created: boolean;
@@ -7902,6 +8017,24 @@ export interface components {
         StorefrontMarketDeliveryDto: {
             cashOnDelivery: components["schemas"]["StorefrontMarketCashOnDeliveryDto"];
             /**
+             * @description Days on which no order leaves (ISO weekdays and dates on the market clock). An order placed then leaves on the next open day and its delivery days count from there. Null = none.
+             * @example {
+             *       "dates": [
+             *         {
+             *           "from": "2027-03-20",
+             *           "to": "2027-03-22"
+             *         }
+             *       ],
+             *       "timeZone": "Asia/Dubai",
+             *       "weekdays": [
+             *         7
+             *       ]
+             *     }
+             */
+            closedDays: {
+                [key: string]: unknown;
+            } | null;
+            /**
              * @description Countries the market delivers to: the union of its delivery methods' allowed countries (admin Market → Shipping). Null when a method is not limited to a list.
              * @example [
              *       "KW"
@@ -7953,6 +8086,8 @@ export interface components {
             estimatedMinDays: Record<string, never> | null;
             /** @example 25 */
             fee: Record<string, never> | null;
+            /** @description Set when the method is priced by weight: the fee is somewhere from `lowest` to `highest`, and the bag and the checkout give the exact one. Null: `fee` is the fee. */
+            feeByWeight: components["schemas"]["WeightFeeRangeDto"] | null;
             /** @example 199 */
             freeDeliveryThreshold: Record<string, never> | null;
             /** @example express */
@@ -8301,7 +8436,7 @@ export interface components {
          * @description What else is going on beside the status (an open return or exchange, a refund); null when nothing.
          * @enum {string}
          */
-        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "PARTLY_REFUNDED" | "REFUNDED";
+        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "AWAITING_TRANSFER" | "PARTLY_REFUNDED" | "REFUNDED";
         StorefrontOrderPaymentMethodDto: {
             /** @description D218: the cards this method takes in the order's market (VISA, MASTERCARD, …). */
             acceptedCardBrands: string[];
@@ -8410,7 +8545,7 @@ export interface components {
             last4: string | null;
         };
         /** @enum {string} */
-        StorefrontPaidWithKind: "CARD" | "APPLE_PAY" | "GOOGLE_PAY" | "SAMSUNG_PAY" | "STRIPE_LINK" | "TABBY" | "TAMARA" | "CASH_ON_DELIVERY" | "TEST" | "OTHER";
+        StorefrontPaidWithKind: "CARD" | "APPLE_PAY" | "GOOGLE_PAY" | "SAMSUNG_PAY" | "STRIPE_LINK" | "TABBY" | "TAMARA" | "CASH_ON_DELIVERY" | "BANK_TRANSFER" | "TEST" | "OTHER";
         StorefrontPdpReviewItemDto: {
             body?: Record<string, never> | null;
             createdAt: string;
@@ -8680,7 +8815,7 @@ export interface components {
         /** @enum {string} */
         StorefrontRefundPartState: "pending" | "done";
         /** @enum {string} */
-        StorefrontRefundPartType: "card" | "gift_card" | "points" | "cash_on_delivery" | "original_order" | "store_credit";
+        StorefrontRefundPartType: "card" | "gift_card" | "points" | "cash_on_delivery" | "bank_transfer" | "original_order" | "store_credit";
         /** @enum {string} */
         StorefrontRefundState: "processing" | "waiting_for_review" | "manual_payout" | "completed" | "not_approved" | "cancelled";
         StorefrontRequestLineDto: {
@@ -8898,6 +9033,8 @@ export interface components {
         StorefrontShippingPromiseDto: {
             /** @description Paid delivery fee when order is below freeDeliveryThreshold */
             baseDeliveryFee?: Record<string, never> | null;
+            /** @description Days on which no order leaves: an order placed then leaves on the next open day, and the delivery days count from there (the days above are without that wait). Null = none. */
+            closedDays?: components["schemas"]["StorefrontClosedDaysDto"] | null;
             currencyCode: string;
             /** @description In the page's language */
             displayName: string;
@@ -8907,6 +9044,8 @@ export interface components {
             };
             estimatedMaxDays?: number | null;
             estimatedMinDays?: number | null;
+            /** @description Set when the method is priced by weight: the fee is somewhere from `lowest` to `highest`, and the bag and the checkout give the exact one. Null: `baseDeliveryFee` is the fee. */
+            feeByWeight: components["schemas"]["WeightFeeRangeDto"] | null;
             /** @description Show “Free shipping over {currency} {amount}” when set */
             freeDeliveryThreshold?: Record<string, never> | null;
             isDefault: boolean;
@@ -9009,6 +9148,20 @@ export interface components {
              */
             consentRequired: boolean;
             /**
+             * @description The brand's own title and text for the cookie banner, per language (admin Settings → Customer privacy). Plain text. A language or text that is not there: the website's usual words.
+             * @example {
+             *       "en": {
+             *         "title": "Your privacy"
+             *       }
+             *     }
+             */
+            cookieBanner: {
+                [key: string]: {
+                    body?: string;
+                    title?: string;
+                };
+            };
+            /**
              * @description First-party tracking (page views, engagement to our own backend) is on for this market (switchboard; was NEXT_PUBLIC_TRACKING_ENABLED). False when unknown. Runs only for shoppers who allow analytics cookies.
              * @example false
              */
@@ -9063,6 +9216,8 @@ export interface components {
             paymentBadges: string[];
             paymentPromos: components["schemas"]["SitePaymentPromosDto"];
             signIn: components["schemas"]["SiteSignInDto"];
+            /** @description The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it. */
+            signInWays: components["schemas"]["SiteSignInWaysDto"];
             snapchatPixel?: components["schemas"]["SiteSnapchatPixelDto"] | null;
             tiktokPixel?: components["schemas"]["SiteTiktokPixelDto"] | null;
         };
@@ -9875,9 +10030,36 @@ export interface components {
             /** @example Bearer */
             tokenType: string;
         };
+        SwaggerEmailVerificationResultDto: {
+            customer?: components["schemas"]["SwaggerCustomerProfileDto"];
+            /** @description Only with socialLinkToken: whether the Google / Apple account is now linked */
+            socialLinked?: boolean;
+            /** @enum {boolean} */
+            success: true;
+            /** @description With signIn, when a session was started */
+            token?: components["schemas"]["SwaggerCustomerTokenDto"];
+        };
         SwaggerRefreshResultDto: {
             /** @description Same customer profile as login (includes clientConfig). Use after refresh to rehydrate FE config without an extra GET. */
             customer: components["schemas"]["SwaggerCustomerProfileDto"];
+            token: components["schemas"]["SwaggerCustomerTokenDto"];
+        };
+        SwaggerSocialEmailCodeNeededDto: {
+            /** @description The address the code was sent to */
+            email: string;
+            /** @enum {string} */
+            provider: "GOOGLE" | "APPLE" | "MICROSOFT";
+            /** @description Send it back with the code (POST /storefront/auth/verify-email/confirm) to link the Google / Apple account. Valid one hour. */
+            socialLinkToken: string;
+            /** @enum {string} */
+            status: "EMAIL_VERIFICATION_REQUIRED";
+        };
+        SwaggerSocialSignInResultDto: {
+            customer: components["schemas"]["SwaggerCustomerProfileDto"];
+            /** @description This sign-in created the customer (false: an existing one) */
+            isNewCustomer: boolean;
+            /** @enum {string} */
+            status: "AUTHENTICATED";
             token: components["schemas"]["SwaggerCustomerTokenDto"];
         };
         TabbyPrescoreDto: {
@@ -9988,6 +10170,12 @@ export interface components {
         WebsiteFormSubmittedDto: {
             /** @example JOB-7K3M9Q */
             reference: string;
+        };
+        WeightFeeRangeDto: {
+            /** @example 50 */
+            highest: string;
+            /** @example 15 */
+            lowest: string;
         };
     };
     responses: never;
@@ -10810,7 +10998,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SwaggerCustomerAuthResultDto"];
+                    "application/json": components["schemas"]["SwaggerSocialSignInResultDto"] | components["schemas"]["SwaggerSocialEmailCodeNeededDto"];
                 };
             };
             /** @description Invalid credentials, account locked, or MFA_REQUIRED (response data includes mfaPendingToken) */
@@ -10847,7 +11035,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SwaggerCustomerAuthResultDto"];
+                    "application/json": components["schemas"]["SwaggerSocialSignInResultDto"] | components["schemas"]["SwaggerSocialEmailCodeNeededDto"];
                 };
             };
             /** @description Invalid credentials, account locked, or MFA_REQUIRED (response data includes mfaPendingToken) */
@@ -10884,7 +11072,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SwaggerCustomerAuthResultDto"];
+                    "application/json": components["schemas"]["SwaggerSocialSignInResultDto"] | components["schemas"]["SwaggerSocialEmailCodeNeededDto"];
                 };
             };
             /** @description Invalid credentials, account locked, or MFA_REQUIRED (response data includes mfaPendingToken) */
@@ -11194,7 +11382,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SwaggerCustomerAuthResultDto"];
+                    "application/json": components["schemas"]["SwaggerEmailVerificationResultDto"];
                 };
             };
         };
@@ -13229,6 +13417,44 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description What this checkout asks for (Settings → Checkout); the server checks the same rules. */
+                        fields?: {
+                            /** @enum {string} */
+                            addressLine2: "HIDDEN" | "OPTIONAL" | "REQUIRED";
+                            /** @enum {string} */
+                            company: "HIDDEN" | "OPTIONAL" | "REQUIRED";
+                            /** @enum {string} */
+                            email: "REQUIRED" | "OPTIONAL";
+                            /** @enum {string} */
+                            postalCode: "AUTOMATIC" | "OPTIONAL" | "REQUIRED";
+                        };
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
+                        /** @description The marketing boxes to show. Never tick one beforehand. */
+                        marketing?: {
+                            boxes: {
+                                /** @enum {string} */
+                                channel: "EMAIL" | "SMS";
+                                /** @description A tick from an earlier try to order is kept. Never tick the box from it. */
+                                kept: boolean;
+                                text: string;
+                            }[];
+                            language: string;
+                            wordingVersion: string;
+                        };
+                        /** @description The smallest and largest order this market takes, and what this bag comes to on the same measure (goods after discounts, without delivery). Money text; null = any amount. */
+                        orderLimits?: {
+                            amount: string;
+                            max: string | null;
+                            min: string | null;
+                        };
+                        /** @description What the rules of Settings → Payments ("When to hide a method") do to this checkout; null while the market has none switched on. */
+                        paymentRules?: {
+                            /** @description A rule looks at the region or city: send the address when it changes and read the answer again. */
+                            dependsOnPlace: boolean;
+                            /** @description Method codes a rule takes away now; the payment list leaves them out. */
+                            hidden: string[];
+                        } | null;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13411,6 +13637,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CardFormEventResponseDto"];
+                };
+            };
+        };
+    };
+    StorefrontCheckoutController_saveContact: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCheckoutContactDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveCheckoutContactResponseDto"];
                 };
             };
         };
@@ -13620,6 +13890,50 @@ export interface operations {
             };
         };
     };
+    StorefrontCheckoutController_setMarketing: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetCheckoutMarketingDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetCheckoutMarketingResponseDto"];
+                };
+            };
+        };
+    };
     StorefrontCheckoutController_selectMethods: {
         parameters: {
             query?: {
@@ -13668,6 +13982,44 @@ export interface operations {
                                 name: string | null;
                                 productId: string;
                             }[];
+                        } | null;
+                        /** @description What this checkout asks for (Settings → Checkout); the server checks the same rules. */
+                        fields?: {
+                            /** @enum {string} */
+                            addressLine2: "HIDDEN" | "OPTIONAL" | "REQUIRED";
+                            /** @enum {string} */
+                            company: "HIDDEN" | "OPTIONAL" | "REQUIRED";
+                            /** @enum {string} */
+                            email: "REQUIRED" | "OPTIONAL";
+                            /** @enum {string} */
+                            postalCode: "AUTOMATIC" | "OPTIONAL" | "REQUIRED";
+                        };
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
+                        /** @description The marketing boxes to show. Never tick one beforehand. */
+                        marketing?: {
+                            boxes: {
+                                /** @enum {string} */
+                                channel: "EMAIL" | "SMS";
+                                /** @description A tick from an earlier try to order is kept. Never tick the box from it. */
+                                kept: boolean;
+                                text: string;
+                            }[];
+                            language: string;
+                            wordingVersion: string;
+                        };
+                        /** @description The smallest and largest order this market takes, and what this bag comes to on the same measure (goods after discounts, without delivery). Money text; null = any amount. */
+                        orderLimits?: {
+                            amount: string;
+                            max: string | null;
+                            min: string | null;
+                        };
+                        /** @description What the rules of Settings → Payments ("When to hide a method") do to this checkout; null while the market has none switched on. */
+                        paymentRules?: {
+                            /** @description A rule looks at the region or city: send the address when it changes and read the answer again. */
+                            dependsOnPlace: boolean;
+                            /** @description Method codes a rule takes away now; the payment list leaves them out. */
+                            hidden: string[];
                         } | null;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
@@ -13894,6 +14246,44 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description What this checkout asks for (Settings → Checkout); the server checks the same rules. */
+                        fields?: {
+                            /** @enum {string} */
+                            addressLine2: "HIDDEN" | "OPTIONAL" | "REQUIRED";
+                            /** @enum {string} */
+                            company: "HIDDEN" | "OPTIONAL" | "REQUIRED";
+                            /** @enum {string} */
+                            email: "REQUIRED" | "OPTIONAL";
+                            /** @enum {string} */
+                            postalCode: "AUTOMATIC" | "OPTIONAL" | "REQUIRED";
+                        };
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
+                        /** @description The marketing boxes to show. Never tick one beforehand. */
+                        marketing?: {
+                            boxes: {
+                                /** @enum {string} */
+                                channel: "EMAIL" | "SMS";
+                                /** @description A tick from an earlier try to order is kept. Never tick the box from it. */
+                                kept: boolean;
+                                text: string;
+                            }[];
+                            language: string;
+                            wordingVersion: string;
+                        };
+                        /** @description The smallest and largest order this market takes, and what this bag comes to on the same measure (goods after discounts, without delivery). Money text; null = any amount. */
+                        orderLimits?: {
+                            amount: string;
+                            max: string | null;
+                            min: string | null;
+                        };
+                        /** @description What the rules of Settings → Payments ("When to hide a method") do to this checkout; null while the market has none switched on. */
+                        paymentRules?: {
+                            /** @description A rule looks at the region or city: send the address when it changes and read the answer again. */
+                            dependsOnPlace: boolean;
+                            /** @description Method codes a rule takes away now; the payment list leaves them out. */
+                            hidden: string[];
+                        } | null;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13954,6 +14344,44 @@ export interface operations {
                                 name: string | null;
                                 productId: string;
                             }[];
+                        } | null;
+                        /** @description What this checkout asks for (Settings → Checkout); the server checks the same rules. */
+                        fields?: {
+                            /** @enum {string} */
+                            addressLine2: "HIDDEN" | "OPTIONAL" | "REQUIRED";
+                            /** @enum {string} */
+                            company: "HIDDEN" | "OPTIONAL" | "REQUIRED";
+                            /** @enum {string} */
+                            email: "REQUIRED" | "OPTIONAL";
+                            /** @enum {string} */
+                            postalCode: "AUTOMATIC" | "OPTIONAL" | "REQUIRED";
+                        };
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
+                        /** @description The marketing boxes to show. Never tick one beforehand. */
+                        marketing?: {
+                            boxes: {
+                                /** @enum {string} */
+                                channel: "EMAIL" | "SMS";
+                                /** @description A tick from an earlier try to order is kept. Never tick the box from it. */
+                                kept: boolean;
+                                text: string;
+                            }[];
+                            language: string;
+                            wordingVersion: string;
+                        };
+                        /** @description The smallest and largest order this market takes, and what this bag comes to on the same measure (goods after discounts, without delivery). Money text; null = any amount. */
+                        orderLimits?: {
+                            amount: string;
+                            max: string | null;
+                            min: string | null;
+                        };
+                        /** @description What the rules of Settings → Payments ("When to hide a method") do to this checkout; null while the market has none switched on. */
+                        paymentRules?: {
+                            /** @description A rule looks at the region or city: send the address when it changes and read the answer again. */
+                            dependsOnPlace: boolean;
+                            /** @description Method codes a rule takes away now; the payment list leaves them out. */
+                            hidden: string[];
                         } | null;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */

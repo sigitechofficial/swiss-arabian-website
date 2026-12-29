@@ -7,7 +7,6 @@ import { intlLocale } from "@/lib/i18n/locales";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { useEffect, useState } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { hasOrderLoyaltySection, OrderRewardNote } from "@/features/loyalty/components/OrderRewardNote";
 import { useOrderReward } from "@/features/loyalty/hooks/useOrderReward";
@@ -34,7 +33,6 @@ import {
   ocBody,
   ocCard,
   ocCardCount,
-  ocCopy,
   ocHero,
   ocHeroIntro,
   ocLine,
@@ -55,6 +53,8 @@ import {
   ocStepLabel,
   ocSteps,
 } from "@/styles/checkoutChrome";
+import { BankTransferDetails } from "@/features/orders/components/BankTransferDetails";
+import { CopyButton } from "@/features/orders/components/CopyButton";
 import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftNote";
 import { OrderGiftPrice, OrderLineOffers, OrderLinePrice, orderLineAmount } from "@/features/orders/components/OrderLineOffers";
 import { distinctSize } from "@/features/cart/utils/distinctSize";
@@ -124,30 +124,6 @@ function StatusBadge({ state }: { state: PaymentState }) {
   );
 }
 
-function CopyButton({ value }: { value: string }) {
-  const t = useShopCopy();
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
-    if (!copied) return;
-    const id = setTimeout(() => setCopied(false), 1800);
-    return () => clearTimeout(id);
-  }, [copied]);
-
-  return (
-    <button
-      type="button"
-      className={ocCopy}
-      onClick={() => {
-        void navigator.clipboard?.writeText(value).then(() => setCopied(true));
-      }}
-      aria-label={copied ? t("checkout.confirmation.numberCopied") : t("checkout.confirmation.copyNumber")}
-    >
-      {copied ? t("checkout.confirmation.copied") : t("checkout.confirmation.copy")}
-    </button>
-  );
-}
-
 function AddressBlock({ title, address }: { title: string; address: OrderAddressSummary }) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -170,7 +146,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const { orderQuery, polling, state, details, checking, checkAgain } = useOrderConfirmation(orderId);
+  const { orderQuery, polling, state, transfer, details, checking, checkAgain } = useOrderConfirmation(orderId);
   // Frozen order snapshot — never the last cart estimate.
   const orderReward = useOrderReward(orderId);
 
@@ -235,7 +211,9 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
               ? t("checkout.confirmation.confirmed")
               : state === "failed"
                 ? t("checkout.state.unsuccessful")
-                : t("checkout.confirmation.notConfirmed")}
+                : transfer
+                  ? t("orders.bankTransfer.waiting")
+                  : t("checkout.confirmation.notConfirmed")}
         </p>
         <h1 className={ended === "CANCELLED" ? `${ocTitle} mb-6!` : ocTitle} id="order-heading">
           {endedDisplay ? (
@@ -270,6 +248,8 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
               </>
             ) : state === "failed" ? (
               t("checkout.confirmation.failedIntro")
+            ) : transfer ? (
+              t("orders.bankTransfer.thanks")
             ) : (
               t("checkout.confirmation.notConfirmedIntro")
             )}
@@ -282,7 +262,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
               <dt>{t("checkout.confirmation.number")}</dt>
               <dd className={ocMetaNumber}>
                 <span dir="ltr">{order.orderNumber}</span>
-                <CopyButton value={order.orderNumber} />
+                <CopyButton value={order.orderNumber} label={t("checkout.confirmation.copyNumber")} />
               </dd>
             </div>
           ) : null}
@@ -301,7 +281,19 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
         </dl>
 
         <div className={ocActions}>
-          {ended || state === "success" ? (
+          {transfer && !ended ? (
+            // The next step is to send the money: straight to the bank details.
+            <>
+              <a className={checkoutCta} href="#bank-transfer">
+                <span>{t("orders.bankTransfer.title")}</span>
+              </a>
+              {orderHref ? (
+                <LocaleLink className={checkoutCtaGhost} href={orderHref}>
+                  <span>{t("track.viewFullOrder")}</span>
+                </LocaleLink>
+              ) : null}
+            </>
+          ) : ended || state === "success" ? (
             <>
               <LocaleLink className={checkoutCta} href="/products">
                 <span>{t("track.continueShopping")}</span>
@@ -357,6 +349,13 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
 
       <div className={ocBody}>
         <div className={ocStack}>
+          {transfer ? (
+            <section className={`${ocCard} scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)]`} id="bank-transfer" aria-labelledby="bank-transfer-title">
+              <h2 id="bank-transfer-title">{t("orders.bankTransfer.title")}</h2>
+              <BankTransferDetails transfer={transfer} />
+            </section>
+          ) : null}
+
           {showProgress ? (
             <section className={ocCard} aria-labelledby="order-progress">
               <h2 id="order-progress">{t("checkout.confirmation.next")}</h2>

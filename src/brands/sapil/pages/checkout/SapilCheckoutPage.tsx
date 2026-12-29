@@ -1,5 +1,6 @@
 "use client";
 
+import { isBankTransferMethod } from "@/features/orders/utils/bankTransfer";
 import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { SAPIL_PAYMENT_LOADING } from "@/brands/sapil/components/checkout/sapilPaymentLoading";
 import { PaymentFormLoading, PaymentOptionsLoading } from "@/features/checkout/components/PaymentFormLoading";
@@ -360,7 +361,6 @@ export function SapilCheckoutPage() {
   // too, so it is never hidden (2026-12-20, both brands).
   const giftToChoose = giftData.find((gift) => gift.kind === "choose");
 
-  const estimate = session?.totalsEstimate;
   // The checkout session's own quote wins over the cart's stored one.
   const sessionPointsQuote = readLoyaltyRedemption(f.promoSnapshot, session?.promotionSnapshot, session?.promotions);
   const points = loyaltyLineFromQuote(sessionPointsQuote ?? cartLoyalty);
@@ -379,7 +379,8 @@ export function SapilCheckoutPage() {
             offersListed: offersCoverDiscount(listedOfferSaving(f.promoSnapshot), f.discount),
             deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(f.promoSnapshot), f.shipDiscount),
             // Delivery once the session has priced it (a chosen method), else no row.
-            shipping: estimate ? f.shippingFee : undefined,
+            shipping: f.shippingFee ?? undefined,
+            shippingUnavailable: f.deliveryUnavailable,
             shippingDiscount: f.shipDiscount,
             tax: taxDisplay ? { amount: f.tax, pricesIncludeTax: taxDisplay.pricesIncludeTax === true, taxLabel: taxDisplay.taxLabel, taxLabels: taxDisplay.taxLabels } : null,
             total: f.total,
@@ -496,7 +497,8 @@ export function SapilCheckoutPage() {
       ? t("checkout.placeOrder", { amount: payableText })
       : f.ctaKind === "continue"
         ? t("checkout.continueToPay", { amount: payableText })
-        : activeRow?.method && isCashMethod(activeRow.method)
+        : // Nothing is paid on this page: the courier or the shopper's bank comes later.
+          activeRow?.method && (isCashMethod(activeRow.method) || isBankTransferMethod(activeRow.method))
           ? t("checkout.placeOrder", { amount: payableText })
           : t("checkout.payAmount", { amount: payableText });
   const payNowLabel = f.submitting

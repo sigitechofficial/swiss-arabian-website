@@ -101,6 +101,14 @@ describe("order refunds", () => {
     expect(note).not.toContain("البطاقة");
   });
 
+  it("ST-22: a bank transfer paid back by hand never mentions a card", () => {
+    const parts = [{ ...split.parts[0], type: "bank_transfer", label: "Bank transfer", cardLast4: null }];
+    const [refund] = readCustomerRefunds([{ ...split, parts }]);
+    expect(refund.parts[0].type).toBe("bank_transfer");
+    expect(refundStateDisplay("completed", undefined, refund.parts).note).not.toMatch(/card/i);
+    expect(refundPartText(refund.parts[0], "AED")).toMatch(/bank transfer/i);
+  });
+
   it("words parts in Arabic", () => {
     const t = createTranslator("ar", ar as never);
     const [refund] = readCustomerRefunds([split]);

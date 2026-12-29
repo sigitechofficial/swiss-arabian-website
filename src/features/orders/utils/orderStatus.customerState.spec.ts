@@ -67,6 +67,12 @@ describe("customerOrderStatus (the one status decision both brands word)", () =>
     expect(customerOrderStatus(state({}))).toEqual({ kind: "OTHER", tone: "muted" });
   });
 
+  it("an order on its way to be paid by bank transfer waits for payment, with nothing to press (ST-22)", () => {
+    const waiting = state({ progressStep: 0, active: true, note: "AWAITING_TRANSFER" });
+    expect(customerOrderStatus(waiting)).toMatchObject({ kind: "PAYMENT_PENDING", tone: "warning" });
+    expect(customerOrderNote(waiting, t)).toEqual({ label: "orders.note.AWAITING_TRANSFER", tone: "warning" });
+  });
+
   it("names each tracker step with its tone", () => {
     expect([0, 1, 2, 3, 4].map((step) => customerOrderStatus(state({ progressStep: step as 0 })))).toEqual([
       { kind: "Placed", tone: "muted" },

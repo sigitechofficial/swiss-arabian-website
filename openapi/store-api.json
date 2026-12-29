@@ -122,6 +122,11 @@
       },
       "AppleLoginDto": {
         "properties": {
+          "firstName": {
+            "description": "First name from Apple's answer. Apple tells it only at the very first sign-in, to the browser and not in the token. Only names a new customer who has no name yet.",
+            "maxLength": 100,
+            "type": "string"
+          },
           "guestToken": {
             "description": "Guest cart token to merge on login (merge deferred to a later phase)",
             "type": "string"
@@ -130,12 +135,17 @@
             "description": "Apple ID token (JWT) obtained on the client via Sign in with Apple",
             "type": "string"
           },
+          "lastName": {
+            "description": "Last name from Apple's answer; see firstName.",
+            "maxLength": 100,
+            "type": "string"
+          },
           "salesChannelCode": {
             "description": "Sales channel code for new-account creation",
             "type": "string"
           },
           "zoneCode": {
-            "description": "Zone/market code — required only when a new account must be created",
+            "description": "Zone/market code of the page. Decides whose sign-in settings apply on an address that serves several markets; required when a new account must be created",
             "type": "string"
           }
         },
@@ -957,6 +967,10 @@
           "signIn": {
             "description": "Also start a customer session once the code is accepted (same token shape as login). Used after sign-up or a password login that answered EMAIL_VERIFICATION_REQUIRED, so the shopper is not asked for the password a second time. Requires CUSTOMER_AUTH_ENABLED.",
             "type": "boolean"
+          },
+          "socialLinkToken": {
+            "description": "The socialLinkToken of a Google / Apple sign-in that answered EMAIL_VERIFICATION_REQUIRED: the right code also links that account to the customer.",
+            "type": "string"
           }
         },
         "required": [
@@ -1506,7 +1520,7 @@
             "type": "string"
           },
           "zoneCode": {
-            "description": "Zone/market code — required only when a new account must be created",
+            "description": "Zone/market code of the page. Decides whose sign-in settings apply on an address that serves several markets; required when a new account must be created",
             "type": "string"
           }
         },
@@ -1702,6 +1716,16 @@
       },
       "GuestOrderTrackingSummaryDto": {
         "properties": {
+          "bankTransfer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontBankTransferDto"
+              }
+            ],
+            "description": "How to pay an order that waits for its bank transfer; null for every other order.",
+            "nullable": true,
+            "type": "object"
+          },
           "cancellationWindow": {
             "allOf": [
               {
@@ -1761,6 +1785,13 @@
           "paymentStatus": {
             "type": "string"
           },
+          "refunds": {
+            "description": "The order's refunds, newest first. Card digits, wallets and gift card codes are left out unless the owner of the order is signed in.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCustomerRefundDto"
+            },
+            "type": "array"
+          },
           "shipments": {
             "items": {
               "$ref": "#/components/schemas/GuestShipmentSummaryDto"
@@ -1781,6 +1812,7 @@
           }
         },
         "required": [
+          "bankTransfer",
           "orderId",
           "orderNumber",
           "displayNumber",
@@ -1798,6 +1830,7 @@
           "deliveredAt",
           "cancellationWindow",
           "stopRequest",
+          "refunds",
           "timeline"
         ],
         "type": "object"
@@ -2096,6 +2129,10 @@
               "MICROSOFT"
             ],
             "type": "string"
+          },
+          "zoneCode": {
+            "description": "Zone/market code of the page. Decides whose sign-in settings apply on an address that serves several markets.",
+            "type": "string"
           }
         },
         "required": [
@@ -2247,7 +2284,7 @@
             "type": "string"
           },
           "zoneCode": {
-            "description": "Zone/market code — required only when a new account must be created",
+            "description": "Zone/market code of the page. Decides whose sign-in settings apply on an address that serves several markets; required when a new account must be created",
             "type": "string"
           }
         },
@@ -2616,7 +2653,13 @@
             "description": "Email/marketing opt-in. Stored on the customer and sent to Insider as email_optin (omitted when unset).",
             "type": "boolean"
           },
+          "marketingConsentText": {
+            "description": "The words next to the marketing box as the shopper read them. Kept as proof of the choice.",
+            "maxLength": 1000,
+            "type": "string"
+          },
           "password": {
+            "description": "Required unless the brand's customers sign in with codes only (`signInWays` of GET /storefront/site/integrations).",
             "maxLength": 128,
             "minLength": 8,
             "type": "string"
@@ -2658,8 +2701,7 @@
           }
         },
         "required": [
-          "zoneCode",
-          "password"
+          "zoneCode"
         ],
         "type": "object"
       },
@@ -2809,7 +2851,7 @@
       "RequestPhoneLoginCodeDto": {
         "properties": {
           "channel": {
-            "default": "SMS",
+            "description": "The channel to use when it sends in the market; else the other one is used. Default: SMS first.",
             "enum": [
               "SMS",
               "WHATSAPP"
@@ -2829,7 +2871,7 @@
       "RequestPhoneVerificationDto": {
         "properties": {
           "channel": {
-            "default": "SMS",
+            "description": "The channel to use when it sends in the market; else the other one is used. Default: SMS first.",
             "enum": [
               "SMS",
               "WHATSAPP"
@@ -2918,6 +2960,37 @@
         ],
         "type": "object"
       },
+      "SaveCheckoutContactDto": {
+        "properties": {
+          "countryCode": {
+            "description": "The country of the delivery address: a national number is read in it.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Left out: stays as it is. Null or empty: taken out again. An incomplete email changes nothing.",
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "description": "As typed. Left out: stays as it is. Null or empty: taken out again. A number that is not valid changes nothing.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SaveCheckoutContactResponseDto": {
+        "properties": {
+          "saved": {
+            "description": "False when nothing was written.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
+        ],
+        "type": "object"
+      },
       "SelectCartGiftDto": {
         "properties": {
           "promotionCode": {
@@ -2991,6 +3064,40 @@
         },
         "required": [
           "answers"
+        ],
+        "type": "object"
+      },
+      "SetCheckoutMarketingDto": {
+        "properties": {
+          "channels": {
+            "description": "The channels whose box the shopper ticked ([] when none). The server keeps the words of each box itself.",
+            "items": {
+              "enum": [
+                "EMAIL",
+                "SMS"
+              ],
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "channels"
+        ],
+        "type": "object"
+      },
+      "SetCheckoutMarketingResponseDto": {
+        "properties": {
+          "channels": {
+            "description": "The channels kept: those with a box on this checkout.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "channels"
         ],
         "type": "object"
       },
@@ -3236,6 +3343,29 @@
             "type": "object"
           }
         },
+        "type": "object"
+      },
+      "SiteSignInWaysDto": {
+        "properties": {
+          "emailCode": {
+            "type": "boolean"
+          },
+          "emailPassword": {
+            "type": "boolean"
+          },
+          "phoneCode": {
+            "type": "boolean"
+          },
+          "phonePassword": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "emailPassword",
+          "emailCode",
+          "phonePassword",
+          "phoneCode"
+        ],
         "type": "object"
       },
       "SiteSnapchatPixelDto": {
@@ -3591,6 +3721,65 @@
           "pinned",
           "autoEnabled",
           "sections"
+        ],
+        "type": "object"
+      },
+      "StorefrontBankTransferDto": {
+        "properties": {
+          "accountName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "accountNumber": {
+            "nullable": true,
+            "type": "string"
+          },
+          "amount": {
+            "example": "165.00",
+            "type": "string"
+          },
+          "bankName": {
+            "nullable": true,
+            "type": "string"
+          },
+          "currency": {
+            "example": "AED",
+            "type": "string"
+          },
+          "iban": {
+            "nullable": true,
+            "type": "string"
+          },
+          "lastDay": {
+            "description": "The last day to pay, on the market's calendar (YYYY-MM-DD).",
+            "format": "date",
+            "nullable": true,
+            "type": "string"
+          },
+          "note": {
+            "nullable": true,
+            "type": "string"
+          },
+          "reference": {
+            "description": "To write with the transfer: the order number.",
+            "type": "string"
+          },
+          "swift": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "reference",
+          "lastDay",
+          "accountName",
+          "bankName",
+          "iban",
+          "accountNumber",
+          "swift",
+          "note"
         ],
         "type": "object"
       },
@@ -4250,6 +4439,50 @@
         ],
         "type": "object"
       },
+      "StorefrontClosedDatesDto": {
+        "properties": {
+          "from": {
+            "example": "2027-03-20",
+            "type": "string"
+          },
+          "to": {
+            "example": "2027-03-22",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "StorefrontClosedDaysDto": {
+        "properties": {
+          "dates": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontClosedDatesDto"
+            },
+            "type": "array"
+          },
+          "timeZone": {
+            "example": "Asia/Dubai",
+            "type": "string"
+          },
+          "weekdays": {
+            "description": "ISO weekdays (1 = Monday)",
+            "items": {
+              "type": "number"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "weekdays",
+          "dates",
+          "timeZone"
+        ],
+        "type": "object"
+      },
       "StorefrontContentPageRefDto": {
         "properties": {
           "id": {
@@ -4745,6 +4978,16 @@
             },
             "type": "array"
           },
+          "bankTransfer": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontBankTransferDto"
+              }
+            ],
+            "description": "How to pay an order that waits for its bank transfer; null for every other order.",
+            "nullable": true,
+            "type": "object"
+          },
           "cartId": {
             "nullable": true,
             "type": "string"
@@ -4877,6 +5120,7 @@
           }
         },
         "required": [
+          "bankTransfer",
           "orderId",
           "orderNumber",
           "displayNumber",
@@ -6702,6 +6946,24 @@
           "cashOnDelivery": {
             "$ref": "#/components/schemas/StorefrontMarketCashOnDeliveryDto"
           },
+          "closedDays": {
+            "additionalProperties": true,
+            "description": "Days on which no order leaves (ISO weekdays and dates on the market clock). An order placed then leaves on the next open day and its delivery days count from there. Null = none.",
+            "example": {
+              "dates": [
+                {
+                  "from": "2027-03-20",
+                  "to": "2027-03-22"
+                }
+              ],
+              "timeZone": "Asia/Dubai",
+              "weekdays": [
+                7
+              ]
+            },
+            "nullable": true,
+            "type": "object"
+          },
           "countryCodes": {
             "description": "Countries the market delivers to: the union of its delivery methods' allowed countries (admin Market → Shipping). Null when a method is not limited to a list.",
             "example": [
@@ -6765,6 +7027,7 @@
           "freeDeliveryThreshold",
           "standard",
           "express",
+          "closedDays",
           "cashOnDelivery"
         ],
         "type": "object"
@@ -6802,6 +7065,16 @@
             "nullable": true,
             "type": "object"
           },
+          "feeByWeight": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WeightFeeRangeDto"
+              }
+            ],
+            "description": "Set when the method is priced by weight: the fee is somewhere from `lowest` to `highest`, and the bag and the checkout give the exact one. Null: `fee` is the fee.",
+            "nullable": true,
+            "type": "object"
+          },
           "freeDeliveryThreshold": {
             "example": "199",
             "nullable": true,
@@ -6833,6 +7106,7 @@
           "displayName",
           "displayNames",
           "fee",
+          "feeByWeight",
           "freeDeliveryThreshold",
           "estimatedMinDays",
           "estimatedMaxDays",
@@ -7865,6 +8139,7 @@
           "EXCHANGE_IN_PROGRESS",
           "SEVERAL_REQUESTS",
           "REFUND_IN_PROGRESS",
+          "AWAITING_TRANSFER",
           "PARTLY_REFUNDED",
           "REFUNDED"
         ],
@@ -8286,6 +8561,7 @@
           "TABBY",
           "TAMARA",
           "CASH_ON_DELIVERY",
+          "BANK_TRANSFER",
           "TEST",
           "OTHER"
         ],
@@ -9395,6 +9671,7 @@
           "gift_card",
           "points",
           "cash_on_delivery",
+          "bank_transfer",
           "original_order",
           "store_credit"
         ],
@@ -10181,6 +10458,16 @@
             "nullable": true,
             "type": "object"
           },
+          "closedDays": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontClosedDaysDto"
+              }
+            ],
+            "description": "Days on which no order leaves: an order placed then leaves on the next open day, and the delivery days count from there (the days above are without that wait). Null = none.",
+            "nullable": true,
+            "type": "object"
+          },
           "currencyCode": {
             "type": "string"
           },
@@ -10202,6 +10489,16 @@
           "estimatedMinDays": {
             "nullable": true,
             "type": "number"
+          },
+          "feeByWeight": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WeightFeeRangeDto"
+              }
+            ],
+            "description": "Set when the method is priced by weight: the fee is somewhere from `lowest` to `highest`, and the bag and the checkout give the exact one. Null: `baseDeliveryFee` is the fee.",
+            "nullable": true,
+            "type": "object"
           },
           "freeDeliveryThreshold": {
             "description": "Show “Free shipping over {currency} {amount}” when set",
@@ -10250,7 +10547,8 @@
           "displayName",
           "displayNames",
           "isDefault",
-          "currencyCode"
+          "currencyCode",
+          "feeByWeight"
         ],
         "type": "object"
       },
@@ -10497,6 +10795,26 @@
             "example": true,
             "type": "boolean"
           },
+          "cookieBanner": {
+            "additionalProperties": {
+              "properties": {
+                "body": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "type": "object"
+            },
+            "description": "The brand's own title and text for the cookie banner, per language (admin Settings → Customer privacy). Plain text. A language or text that is not there: the website's usual words.",
+            "example": {
+              "en": {
+                "title": "Your privacy"
+              }
+            },
+            "type": "object"
+          },
           "firstPartyTracking": {
             "description": "First-party tracking (page views, engagement to our own backend) is on for this market (switchboard; was NEXT_PUBLIC_TRACKING_ENABLED). False when unknown. Runs only for shoppers who allow analytics cookies.",
             "example": false,
@@ -10591,6 +10909,14 @@
           "signIn": {
             "$ref": "#/components/schemas/SiteSignInDto"
           },
+          "signInWays": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteSignInWaysDto"
+              }
+            ],
+            "description": "The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it."
+          },
           "snapchatPixel": {
             "allOf": [
               {
@@ -10619,9 +10945,11 @@
           "paymentBadgeGroups",
           "signIn",
           "accountVerification",
+          "signInWays",
           "onsiteMessages",
           "firstPartyTracking",
           "consentRequired",
+          "cookieBanner",
           "pageDesigns"
         ],
         "type": "object"
@@ -13391,6 +13719,35 @@
         ],
         "type": "object"
       },
+      "SwaggerEmailVerificationResultDto": {
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/SwaggerCustomerProfileDto"
+          },
+          "socialLinked": {
+            "description": "Only with socialLinkToken: whether the Google / Apple account is now linked",
+            "type": "boolean"
+          },
+          "success": {
+            "enum": [
+              true
+            ],
+            "type": "boolean"
+          },
+          "token": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SwaggerCustomerTokenDto"
+              }
+            ],
+            "description": "With signIn, when a session was started"
+          }
+        },
+        "required": [
+          "success"
+        ],
+        "type": "object"
+      },
       "SwaggerRefreshResultDto": {
         "properties": {
           "customer": {
@@ -13408,6 +13765,66 @@
         "required": [
           "token",
           "customer"
+        ],
+        "type": "object"
+      },
+      "SwaggerSocialEmailCodeNeededDto": {
+        "properties": {
+          "email": {
+            "description": "The address the code was sent to",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "GOOGLE",
+              "APPLE",
+              "MICROSOFT"
+            ],
+            "type": "string"
+          },
+          "socialLinkToken": {
+            "description": "Send it back with the code (POST /storefront/auth/verify-email/confirm) to link the Google / Apple account. Valid one hour.",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "EMAIL_VERIFICATION_REQUIRED"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "provider",
+          "email",
+          "socialLinkToken"
+        ],
+        "type": "object"
+      },
+      "SwaggerSocialSignInResultDto": {
+        "properties": {
+          "customer": {
+            "$ref": "#/components/schemas/SwaggerCustomerProfileDto"
+          },
+          "isNewCustomer": {
+            "description": "This sign-in created the customer (false: an existing one)",
+            "type": "boolean"
+          },
+          "status": {
+            "enum": [
+              "AUTHENTICATED"
+            ],
+            "type": "string"
+          },
+          "token": {
+            "$ref": "#/components/schemas/SwaggerCustomerTokenDto"
+          }
+        },
+        "required": [
+          "token",
+          "customer",
+          "status",
+          "isNewCustomer"
         ],
         "type": "object"
       },
@@ -13708,6 +14125,23 @@
         },
         "required": [
           "reference"
+        ],
+        "type": "object"
+      },
+      "WeightFeeRangeDto": {
+        "properties": {
+          "highest": {
+            "example": "50",
+            "type": "string"
+          },
+          "lowest": {
+            "example": "15",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lowest",
+          "highest"
         ],
         "type": "object"
       }
@@ -15073,7 +15507,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SwaggerCustomerAuthResultDto"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SwaggerSocialSignInResultDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SwaggerSocialEmailCodeNeededDto"
+                    }
+                  ]
                 }
               }
             },
@@ -15111,7 +15552,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SwaggerCustomerAuthResultDto"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SwaggerSocialSignInResultDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SwaggerSocialEmailCodeNeededDto"
+                    }
+                  ]
                 }
               }
             },
@@ -15149,7 +15597,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SwaggerCustomerAuthResultDto"
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SwaggerSocialSignInResultDto"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SwaggerSocialEmailCodeNeededDto"
+                    }
+                  ]
                 }
               }
             },
@@ -15511,7 +15966,7 @@
     },
     "/storefront/auth/verify-email/confirm": {
       "post": {
-        "description": "Returns { success: true }. With signIn: true it also returns token + customer (same shape as login), so sign-up and an EMAIL_VERIFICATION_REQUIRED login finish without a second password entry.",
+        "description": "Returns { success: true }. With signIn: true it also returns token + customer (same shape as login), so sign-up and an EMAIL_VERIFICATION_REQUIRED login finish without a second password entry. With socialLinkToken (from a Google / Apple sign-in that needed this code) that account is linked; `socialLinked` says whether it was.",
         "operationId": "StorefrontVerificationController_confirmEmail",
         "parameters": [],
         "requestBody": {
@@ -15529,7 +15984,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/SwaggerCustomerAuthResultDto"
+                  "$ref": "#/components/schemas/SwaggerEmailVerificationResultDto"
                 }
               }
             },
@@ -22687,6 +23142,141 @@
                       ],
                       "type": "object"
                     },
+                    "fields": {
+                      "description": "What this checkout asks for (Settings → Checkout); the server checks the same rules.",
+                      "properties": {
+                        "addressLine2": {
+                          "enum": [
+                            "HIDDEN",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        },
+                        "company": {
+                          "enum": [
+                            "HIDDEN",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        },
+                        "email": {
+                          "enum": [
+                            "REQUIRED",
+                            "OPTIONAL"
+                          ],
+                          "type": "string"
+                        },
+                        "postalCode": {
+                          "enum": [
+                            "AUTOMATIC",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "email",
+                        "company",
+                        "addressLine2",
+                        "postalCode"
+                      ],
+                      "type": "object"
+                    },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
+                    "marketing": {
+                      "description": "The marketing boxes to show. Never tick one beforehand.",
+                      "properties": {
+                        "boxes": {
+                          "items": {
+                            "properties": {
+                              "channel": {
+                                "enum": [
+                                  "EMAIL",
+                                  "SMS"
+                                ],
+                                "type": "string"
+                              },
+                              "kept": {
+                                "description": "A tick from an earlier try to order is kept. Never tick the box from it.",
+                                "type": "boolean"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "channel",
+                              "text",
+                              "kept"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "wordingVersion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "language",
+                        "wordingVersion",
+                        "boxes"
+                      ],
+                      "type": "object"
+                    },
+                    "orderLimits": {
+                      "description": "The smallest and largest order this market takes, and what this bag comes to on the same measure (goods after discounts, without delivery). Money text; null = any amount.",
+                      "properties": {
+                        "amount": {
+                          "type": "string"
+                        },
+                        "max": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "min": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max",
+                        "amount"
+                      ],
+                      "type": "object"
+                    },
+                    "paymentRules": {
+                      "description": "What the rules of Settings → Payments (\"When to hide a method\") do to this checkout; null while the market has none switched on.",
+                      "nullable": true,
+                      "properties": {
+                        "dependsOnPlace": {
+                          "description": "A rule looks at the region or city: send the address when it changes and read the answer again.",
+                          "type": "boolean"
+                        },
+                        "hidden": {
+                          "description": "Method codes a rule takes away now; the payment list leaves them out.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "hidden",
+                        "dependsOnPlace"
+                      ],
+                      "type": "object"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -23338,6 +23928,162 @@
           }
         ],
         "summary": "Report a card form failure, automatic retry or recovery",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      }
+    },
+    "/storefront/checkout/{checkoutSessionId}/contact": {
+      "post": {
+        "description": "Sent when the shopper leaves the field, only when the session says keepsContact. Only for a guest, only while there is no order, only where the market keeps it. It changes nothing else of the checkout: the order takes the contact sent with the address.",
+        "operationId": "StorefrontCheckoutController_saveContact",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCheckoutContactDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveCheckoutContactResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Keep a guest's email and phone before the order is placed",
         "tags": [
           "Storefront — Checkout"
         ]
@@ -24081,6 +24827,162 @@
         ]
       }
     },
+    "/storefront/checkout/{checkoutSessionId}/marketing": {
+      "post": {
+        "description": "Sent with \"Place order\" when the session lists boxes (`marketing.boxes`). It becomes consent once the order exists; a box left empty changes nothing.",
+        "operationId": "StorefrontCheckoutController_setMarketing",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SetCheckoutMarketingDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetCheckoutMarketingResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Keep which marketing boxes the shopper ticked",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      }
+    },
     "/storefront/checkout/{checkoutSessionId}/methods": {
       "post": {
         "description": "For the first choices on the checkout page: saves the delivery method (and its quoted fee) and the payment method, then rebuilds price/inventory/promotion snapshots once. Either may be omitted, not both. The single-method endpoints are for later changes.",
@@ -24254,6 +25156,141 @@
                       "required": [
                         "code",
                         "products"
+                      ],
+                      "type": "object"
+                    },
+                    "fields": {
+                      "description": "What this checkout asks for (Settings → Checkout); the server checks the same rules.",
+                      "properties": {
+                        "addressLine2": {
+                          "enum": [
+                            "HIDDEN",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        },
+                        "company": {
+                          "enum": [
+                            "HIDDEN",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        },
+                        "email": {
+                          "enum": [
+                            "REQUIRED",
+                            "OPTIONAL"
+                          ],
+                          "type": "string"
+                        },
+                        "postalCode": {
+                          "enum": [
+                            "AUTOMATIC",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "email",
+                        "company",
+                        "addressLine2",
+                        "postalCode"
+                      ],
+                      "type": "object"
+                    },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
+                    "marketing": {
+                      "description": "The marketing boxes to show. Never tick one beforehand.",
+                      "properties": {
+                        "boxes": {
+                          "items": {
+                            "properties": {
+                              "channel": {
+                                "enum": [
+                                  "EMAIL",
+                                  "SMS"
+                                ],
+                                "type": "string"
+                              },
+                              "kept": {
+                                "description": "A tick from an earlier try to order is kept. Never tick the box from it.",
+                                "type": "boolean"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "channel",
+                              "text",
+                              "kept"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "wordingVersion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "language",
+                        "wordingVersion",
+                        "boxes"
+                      ],
+                      "type": "object"
+                    },
+                    "orderLimits": {
+                      "description": "The smallest and largest order this market takes, and what this bag comes to on the same measure (goods after discounts, without delivery). Money text; null = any amount.",
+                      "properties": {
+                        "amount": {
+                          "type": "string"
+                        },
+                        "max": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "min": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max",
+                        "amount"
+                      ],
+                      "type": "object"
+                    },
+                    "paymentRules": {
+                      "description": "What the rules of Settings → Payments (\"When to hide a method\") do to this checkout; null while the market has none switched on.",
+                      "nullable": true,
+                      "properties": {
+                        "dependsOnPlace": {
+                          "description": "A rule looks at the region or city: send the address when it changes and read the answer again.",
+                          "type": "boolean"
+                        },
+                        "hidden": {
+                          "description": "Method codes a rule takes away now; the payment list leaves them out.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "hidden",
+                        "dependsOnPlace"
                       ],
                       "type": "object"
                     },
@@ -25061,6 +26098,141 @@
                       ],
                       "type": "object"
                     },
+                    "fields": {
+                      "description": "What this checkout asks for (Settings → Checkout); the server checks the same rules.",
+                      "properties": {
+                        "addressLine2": {
+                          "enum": [
+                            "HIDDEN",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        },
+                        "company": {
+                          "enum": [
+                            "HIDDEN",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        },
+                        "email": {
+                          "enum": [
+                            "REQUIRED",
+                            "OPTIONAL"
+                          ],
+                          "type": "string"
+                        },
+                        "postalCode": {
+                          "enum": [
+                            "AUTOMATIC",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "email",
+                        "company",
+                        "addressLine2",
+                        "postalCode"
+                      ],
+                      "type": "object"
+                    },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
+                    "marketing": {
+                      "description": "The marketing boxes to show. Never tick one beforehand.",
+                      "properties": {
+                        "boxes": {
+                          "items": {
+                            "properties": {
+                              "channel": {
+                                "enum": [
+                                  "EMAIL",
+                                  "SMS"
+                                ],
+                                "type": "string"
+                              },
+                              "kept": {
+                                "description": "A tick from an earlier try to order is kept. Never tick the box from it.",
+                                "type": "boolean"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "channel",
+                              "text",
+                              "kept"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "wordingVersion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "language",
+                        "wordingVersion",
+                        "boxes"
+                      ],
+                      "type": "object"
+                    },
+                    "orderLimits": {
+                      "description": "The smallest and largest order this market takes, and what this bag comes to on the same measure (goods after discounts, without delivery). Money text; null = any amount.",
+                      "properties": {
+                        "amount": {
+                          "type": "string"
+                        },
+                        "max": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "min": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max",
+                        "amount"
+                      ],
+                      "type": "object"
+                    },
+                    "paymentRules": {
+                      "description": "What the rules of Settings → Payments (\"When to hide a method\") do to this checkout; null while the market has none switched on.",
+                      "nullable": true,
+                      "properties": {
+                        "dependsOnPlace": {
+                          "description": "A rule looks at the region or city: send the address when it changes and read the answer again.",
+                          "type": "boolean"
+                        },
+                        "hidden": {
+                          "description": "Method codes a rule takes away now; the payment list leaves them out.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "hidden",
+                        "dependsOnPlace"
+                      ],
+                      "type": "object"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -25276,6 +26448,141 @@
                       "required": [
                         "code",
                         "products"
+                      ],
+                      "type": "object"
+                    },
+                    "fields": {
+                      "description": "What this checkout asks for (Settings → Checkout); the server checks the same rules.",
+                      "properties": {
+                        "addressLine2": {
+                          "enum": [
+                            "HIDDEN",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        },
+                        "company": {
+                          "enum": [
+                            "HIDDEN",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        },
+                        "email": {
+                          "enum": [
+                            "REQUIRED",
+                            "OPTIONAL"
+                          ],
+                          "type": "string"
+                        },
+                        "postalCode": {
+                          "enum": [
+                            "AUTOMATIC",
+                            "OPTIONAL",
+                            "REQUIRED"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "email",
+                        "company",
+                        "addressLine2",
+                        "postalCode"
+                      ],
+                      "type": "object"
+                    },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
+                    "marketing": {
+                      "description": "The marketing boxes to show. Never tick one beforehand.",
+                      "properties": {
+                        "boxes": {
+                          "items": {
+                            "properties": {
+                              "channel": {
+                                "enum": [
+                                  "EMAIL",
+                                  "SMS"
+                                ],
+                                "type": "string"
+                              },
+                              "kept": {
+                                "description": "A tick from an earlier try to order is kept. Never tick the box from it.",
+                                "type": "boolean"
+                              },
+                              "text": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "channel",
+                              "text",
+                              "kept"
+                            ],
+                            "type": "object"
+                          },
+                          "type": "array"
+                        },
+                        "language": {
+                          "type": "string"
+                        },
+                        "wordingVersion": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "language",
+                        "wordingVersion",
+                        "boxes"
+                      ],
+                      "type": "object"
+                    },
+                    "orderLimits": {
+                      "description": "The smallest and largest order this market takes, and what this bag comes to on the same measure (goods after discounts, without delivery). Money text; null = any amount.",
+                      "properties": {
+                        "amount": {
+                          "type": "string"
+                        },
+                        "max": {
+                          "nullable": true,
+                          "type": "string"
+                        },
+                        "min": {
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "min",
+                        "max",
+                        "amount"
+                      ],
+                      "type": "object"
+                    },
+                    "paymentRules": {
+                      "description": "What the rules of Settings → Payments (\"When to hide a method\") do to this checkout; null while the market has none switched on.",
+                      "nullable": true,
+                      "properties": {
+                        "dependsOnPlace": {
+                          "description": "A rule looks at the region or city: send the address when it changes and read the answer again.",
+                          "type": "boolean"
+                        },
+                        "hidden": {
+                          "description": "Method codes a rule takes away now; the payment list leaves them out.",
+                          "items": {
+                            "type": "string"
+                          },
+                          "type": "array"
+                        }
+                      },
+                      "required": [
+                        "hidden",
+                        "dependsOnPlace"
                       ],
                       "type": "object"
                     },

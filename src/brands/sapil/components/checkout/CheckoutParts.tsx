@@ -32,6 +32,7 @@ const PAY_KIND_KEY = {
   card: "checkout.payKindCard",
   tabby: "checkout.payKindTabby",
   tamara: "checkout.payKindTamara",
+  bank: "checkout.payKindBank",
   cash: "checkout.payKindCash",
 } as const;
 

@@ -176,6 +176,11 @@ export async function startPayment(
     if (e instanceof ApiClientError && e.code === "PAYMENT_FAILED") {
       throw new PaymentGatewayError([]);
     }
+    // The order already waits for its bank transfer: its page says how to pay.
+    if (e instanceof ApiClientError && e.code === "BANK_TRANSFER_WAITING") {
+      window.location.replace(checkoutHref(`/order-confirmation/${orderId}`));
+      return { kind: "confirmation" };
+    }
     throw e;
   }
 
@@ -284,6 +289,6 @@ export async function startPayment(
   // No gateway step, or the provider isn't executing on this environment
   // (PENDING_PROVIDER_EXECUTION). The order exists either way, so show it — the
   // confirmation page reports the payment as pending and offers to retry.
-  window.location.replace(`/order-confirmation/${orderId}`);
+  window.location.replace(checkoutHref(`/order-confirmation/${orderId}`));
   return { kind: "confirmation" };
 }

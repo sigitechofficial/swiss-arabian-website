@@ -303,7 +303,7 @@ function EmptyOrders() {
       <p className="mt-1 text-caption text-sa-muted">{t("orders.emptyText")}</p>
       <LocaleLink
         href="/products"
-        className="mt-5 inline-flex h-10 items-center justify-center rounded bg-terra px-6 text-caption font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[var(--copper-soft)]"
+        className="mt-5 inline-flex h-10 items-center justify-center rounded bg-terra px-6 text-caption font-semibold text-white transition-colors hover:bg-[var(--copper-soft)]"
       >
         {t("orders.startShopping")}
       </LocaleLink>

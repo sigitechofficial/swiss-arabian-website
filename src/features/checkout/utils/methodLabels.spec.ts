@@ -3,6 +3,7 @@ import {
   deliveryFeeLabel,
   deliveryOptionTitles,
   orderDeliveryLabel,
+  paymentMethodNote,
   paymentStepKinds,
 } from "./methodLabels";
 import type { DeliveryMethodOption, PaymentMethodOption } from "../types/checkout";
@@ -85,6 +86,12 @@ describe("paymentStepKinds (SE-8)", () => {
       "tabby",
     ]);
     expect(paymentStepKinds([m("tabby", "tabby_installments", "Tabby", { isEnabled: false })])).toEqual([]);
+  });
+
+  it("ST-22: bank transfer has its own kind and its own line, never cash or card", () => {
+    const transfer = m("bank_transfer", "bank_transfer", "Bank transfer", { methodType: "BANK_TRANSFER" });
+    expect(paymentStepKinds([m("cash_on_delivery", "cod", "Cash on Delivery"), transfer, m("stripe", "stripe_card", "Card")])).toEqual(["card", "bank", "cash"]);
+    expect(paymentMethodNote(transfer, t)).toBe("We show you our bank details after you order. We ship once your money arrives.");
   });
 
   it("includes Tamara only when Tamara is a live method", () => {

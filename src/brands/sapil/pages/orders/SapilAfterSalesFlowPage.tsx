@@ -115,7 +115,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
       <Wrap className="pb-[72px]">
         <Breadcrumbs label={sapil("content.breadcrumb")} items={crumbs} LinkComponent={SapilLink} className="pt-[20px]" />
         <section className="bg-sapil-p-mint rounded-[32px] py-[48px] px-[44px] mt-[24px] max-900:py-[32px] max-900:px-[22px] max-900:rounded-[24px]">
-          <Eyebrow>{t("afterSales.flow.done.number", { number: flow.result.requestNumber })}</Eyebrow>
+          <Eyebrow className="!normal-case !tracking-normal">{t("afterSales.flow.done.number", { number: flow.result.requestNumber })}</Eyebrow>
           <h1
             ref={headingRef}
             tabIndex={-1}
@@ -156,7 +156,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
     <Wrap className="pb-[72px]">
       <Breadcrumbs label={sapil("content.breadcrumb")} items={crumbs} LinkComponent={SapilLink} className="pt-[20px]" />
       <header className="mt-[24px] mb-[20px]">
-        <Eyebrow>
+        <Eyebrow className="!normal-case !tracking-normal">
           <span dir="ltr">{reference ? t("afterSales.flow.eyebrow", { number: reference }) : " "}</span>
         </Eyebrow>
         <h1 className="font-sapil-display font-[400] text-[clamp(34px,4vw,52px)] leading-[1.05] mt-[10px]">
@@ -537,7 +537,7 @@ function ReviewRow({ label, onEdit, children }: { label: string; onEdit: () => v
   const t = useShopCopy();
   return (
     <>
-      <dt className="text-sapil-muted text-[13px] font-[600] uppercase tracking-[.08em] pt-[2px] max-600:col-span-full">{label}</dt>
+      <dt className="text-sapil-muted text-[13px] font-[600] pt-[2px] max-600:col-span-full">{label}</dt>
       <dd className="min-w-0">{children}</dd>
       <dd>
         <button type="button" onClick={onEdit} className="text-[14px] underline" aria-label={t("afterSales.flow.review.editLabel", { section: label })}>
@@ -556,7 +556,7 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
   const kind = flow.draft.kind;
   return (
     <div className="bg-sapil-white rounded-[24px] py-[24px] px-[26px] max-900:p-[20px]" aria-live="polite">
-      <h2 className="font-sapil-sans font-[600] text-[13px] tracking-[.1em] uppercase text-sapil-muted mb-[12px]">
+      <h2 className="font-sapil-sans font-[600] text-[13px] text-sapil-muted mb-[12px]">
         {t("afterSales.flow.summary.title")}
       </h2>
       {kind ? (

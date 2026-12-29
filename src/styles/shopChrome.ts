@@ -82,7 +82,7 @@ export const stateEyebrow =
   "m-0 mb-6 text-caption font-medium tracking-[0.08em] text-[var(--ink-2,#5b5148)] uppercase";
 
 export const ocEyebrow =
-  "m-0 mb-[10px] text-caption font-medium tracking-[0.08em] text-[var(--ink-2,#5b5148)] uppercase";
+  "m-0 mb-[10px] text-caption font-medium text-[var(--ink-2,#5b5148)]";
 
 export const collectionTitle =
   "m-0 font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.08] font-medium tracking-[-0.01em]";

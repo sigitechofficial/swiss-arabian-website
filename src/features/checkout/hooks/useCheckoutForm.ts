@@ -47,6 +47,7 @@ import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import { trackPromotion } from "@/features/promotions/utils/promotionAnalytics";
 import { env } from "@/lib/config/env";
 import { usePayState } from "./usePayState";
+import { checkoutDelivery } from "../utils/checkoutDelivery";
 import { useCheckout } from "./useCheckout";
 import { useDeliveryPlace } from "./useDeliveryPlace";
 import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
@@ -442,7 +443,12 @@ export function useCheckoutForm() {
   // Amounts come from the checkout session's quote only; null until it arrives (UAE-G461). The
   // bag's subtotal is not a total: delivery and tax are not in it.
   const subtotal = estimate ? Number(estimate.subtotal) : null;
-  const shippingFee = estimate ? Number(estimate.shipping) : 0;
+  const { fee: shippingFee, unavailable: deliveryUnavailable } = checkoutDelivery({
+    quoted: estimate?.shipping,
+    options: checkout.deliveryMethods.length,
+    chosen: Boolean(session?.selectedDeliveryMethod),
+    status: checkout.status,
+  });
   const discount = estimate ? Number(estimate.discount) : 0;
   const tax = estimate ? Number(estimate.tax) : 0;
   const total = estimate ? Number(estimate.total) : null;
@@ -750,6 +756,7 @@ export function useCheckoutForm() {
     currency,
     subtotal,
     shippingFee,
+    deliveryUnavailable,
     discount,
     tax,
     total,

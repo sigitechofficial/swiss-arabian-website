@@ -27,7 +27,7 @@ export type MoneySummaryRow =
    * has no delivery method the bag can price): the surface says it is worked out at checkout, or
    * leaves the row out. `was`: the method's own fee, above what is charged (struck out beside it).
    */
-  | { kind: "shipping"; state: "charged" | "free" | "atCheckout"; amount: number | null; estimated: boolean; was?: number }
+  | { kind: "shipping"; state: "charged" | "free" | "atCheckout" | "unavailable"; amount: number | null; estimated: boolean; was?: number }
   | { kind: "shippingDiscount"; amount: number }
   | { kind: "tax"; tax: MoneySummaryTax }
   | { kind: "freeGift"; name: string; quantity: number }
@@ -56,6 +56,8 @@ export type MoneySummaryInput = {
    * part of this summary at all (no row).
    */
   shipping?: number | null;
+  /** No delivery option exists for this address: the row says so, whatever the figure (ST-45). */
+  shippingUnavailable?: boolean;
   /** The delivery method's own fee before free delivery, from the server; null or absent: not known. */
   deliveryListFee?: number | null;
   /** The delivery figure is the bag's estimate of the standard method, not a chosen method. */
@@ -138,7 +140,9 @@ export function moneySummaryRows(input: MoneySummaryInput): MoneySummaryRow[] {
     rows.push({ kind: "discount", amount: input.discount, couponCode: input.couponCode?.trim() || null });
   }
   const netDelivery = input.deliveryOffersListed ? deliveryAfterDiscount(input.shipping, input.shippingDiscount) : null;
-  if (input.shipping !== undefined) {
+  if (input.shippingUnavailable) {
+    rows.push({ kind: "shipping", state: "unavailable", amount: null, estimated: false });
+  } else if (input.shipping !== undefined) {
     const estimated = input.shippingEstimated === true;
     const shown = netDelivery ?? input.shipping;
     if (shown == null) {

@@ -16,6 +16,7 @@ import type {
   CheckoutQuestion,
   DeliveryMethodOption,
 } from "@/features/checkout/types/checkout";
+import { isBankTransferMethod } from "@/features/orders/utils/bankTransfer";
 import type { PaymentStepKind } from "@/features/checkout/utils/methodLabels";
 import { isPaymobWalletMethod, usesHostedRedirect } from "@/features/checkout/utils/methodLabels";
 import {
@@ -771,6 +772,8 @@ export function payNote(row: PayRow, t: SapilTranslator): string | undefined {
     return t("checkout.payTamaraNote");
   }
   if (isCashMethod(method)) return t("checkout.payCashNote");
+  // The shared line, the same as on Swiss Arabian.
+  if (isBankTransferMethod(method)) return row.sub;
   // Apple Pay / Google Pay paid on the gateway's own page (D195): the same line as Swiss Arabian's
   // (owner, 2026-12-14), never the gateway's name.
   if (isPaymobWalletMethod(method)) return t("checkout.payWalletPageNote");
@@ -782,6 +785,7 @@ const PAY_KIND_KEY = {
   card: "checkout.payKindCard",
   tabby: "checkout.payKindTabby",
   tamara: "checkout.payKindTamara",
+  bank: "checkout.payKindBank",
   cash: "checkout.payKindCash",
 } as const;
 

@@ -244,7 +244,7 @@ export function SapilRefunds({ refunds, currency }: { refunds: CustomerRefund[];
             ) : null}
             {refund.parts.length ? (
               <div>
-                <p className="text-[12px] font-[600] tracking-[.1em] uppercase text-sapil-muted">{t("orders.refund.goesTo")}</p>
+                <p className="text-[12px] font-[600] text-sapil-muted">{t("orders.refund.goesTo")}</p>
                 <ul className="list-none p-0 m-0 mt-[4px] grid gap-[4px]">
                   {refund.parts.map((part, partIndex) => (
                     <li key={`${part.type}-${partIndex}`} className="flex items-start justify-between gap-[10px]">

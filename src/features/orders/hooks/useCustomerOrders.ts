@@ -20,6 +20,7 @@ import {
 import { ApiClientError } from "@/lib/api/apiError";
 import { knownErrorMessage } from "@/lib/api/userFacingErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { isBankTransferMethod } from "../utils/bankTransfer";
 import { paysOffline } from "@/features/checkout/hooks/useOrderConfirmation";
 import { cancelItemsOutcome, cancelOutcome, type CancelPaymentContext } from "../utils/orderAftercare";
 import { readCustomerRefunds, toOrderRefundView } from "../utils/orderRefunds";
@@ -161,7 +162,7 @@ export function useCustomerOrderDetail(orderId: string) {
   const orderNumber = detailQuery.data?.order.orderNumber ?? null;
   // BUG-008: card refund timing is only said for an order paid online (not cash on delivery).
   const paidWith = detailQuery.data?.order.selectedPaymentMethod;
-  const payment: CancelPaymentContext = { paidOnline: Boolean(paidWith) && !paysOffline(paidWith) };
+  const payment: CancelPaymentContext = { paidOnline: Boolean(paidWith) && !paysOffline(paidWith) && !isBankTransferMethod(paidWith) };
 
   // Richer tracking view (carrier, estimated delivery, shipment items). The
   // detail payload is the fallback if it can't be loaded.

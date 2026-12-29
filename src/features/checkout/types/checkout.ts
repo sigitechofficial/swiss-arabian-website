@@ -1,4 +1,5 @@
 /** Checkout + orders API types — mirrors `/storefront/checkout` and `/storefront/orders`. */
+import type { StoreSchema } from "@/lib/api/storeApi";
 import type { PaidWithSummary } from "@/features/orders/utils/paidWithText";
 
 import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
@@ -427,6 +428,8 @@ export interface OrderResponse {
   fulfillmentStatus: string;
   /** Where the order is for its customer, as the server decides it (UAE-G460). */
   customerState: CustomerOrderState;
+  /** How to pay while the order waits for its bank transfer (ST-22). Absent from older servers. */
+  bankTransfer?: StoreSchema<"StorefrontBankTransferDto"> | null;
   checkoutSessionId: string | null;
   cartId: string | null;
   customer: OrderCustomerSummary;

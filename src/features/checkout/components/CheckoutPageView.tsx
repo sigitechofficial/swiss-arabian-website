@@ -94,6 +94,7 @@ export function CheckoutPageView() {
     currency,
     subtotal,
     shippingFee,
+    deliveryUnavailable,
     discount,
     tax,
     total,
@@ -382,6 +383,7 @@ export function CheckoutPageView() {
                 onCheckoutSession={checkout.adoptSession}
                 discount={discount}
                 shippingFee={shippingFee}
+                deliveryUnavailable={deliveryUnavailable}
                 shipDiscount={shipDiscount}
                 tax={tax}
                 total={total}

@@ -1,3 +1,4 @@
+import { isBankTransferMethod } from "@/features/orders/utils/bankTransfer";
 import { formatMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
@@ -108,7 +109,7 @@ export function usesHostedRedirect(
   );
 }
 
-export type PaymentStepKind = "card" | "tabby" | "tamara" | "cash";
+export type PaymentStepKind = "card" | "tabby" | "tamara" | "bank" | "cash";
 
 /**
  * The ways to pay this checkout really offers, in a fixed order, for the step
@@ -121,10 +122,11 @@ export function paymentStepKinds(methods: PaymentMethodOption[]): PaymentStepKin
   for (const method of live) {
     if (isTabbyPaymentMethod(method)) kinds.add("tabby");
     else if (isTamaraPaymentMethod(method)) kinds.add("tamara");
+    else if (isBankTransferMethod(method)) kinds.add("bank");
     else if (isCashPaymentMethod(method)) kinds.add("cash");
     else if (isCardPaymentMethod(method)) kinds.add("card");
   }
-  return (["card", "tabby", "tamara", "cash"] as const).filter((kind) => kinds.has(kind));
+  return (["card", "tabby", "tamara", "bank", "cash"] as const).filter((kind) => kinds.has(kind));
 }
 
 /** Backend default first, skipping anything explicitly disabled. */
@@ -160,6 +162,9 @@ export function paymentMethodNote(method: PaymentMethodOption, t: Translator = p
   }
   if (isAmwalPaymentMethod(method)) {
     return t("checkout.method.amwalNote");
+  }
+  if (isBankTransferMethod(method)) {
+    return t("checkout.method.bankTransferNote");
   }
   if (method.requiresRedirect) {
     return t("checkout.method.redirectNote");
