@@ -214,3 +214,57 @@ export async function pollUntilPaymentSettles(
   }
   return { success: false, status: last };
 }
+
+/** Why a placed order takes no thank-you page offer (UAE-G1467). */
+export type OrderAddOnClosedReason =
+  | "OFF"
+  | "NO_PRODUCTS"
+  | "WINDOW_CLOSED"
+  | "ORDER_NOT_CONFIRMED"
+  | "ORDER_SHIPPING"
+  | "ADD_ON_ORDER";
+
+export type OrderAddOnOffersResponse = {
+  open: boolean;
+  reason: OrderAddOnClosedReason | null;
+  /** When the offer closes (ISO). */
+  closesAt: string | null;
+  currency?: string | null;
+  /** Listing cards, as GET /storefront/catalog/products sends them. */
+  products: unknown[];
+};
+
+/** The thank-you page offer for a placed order: the products it can still take (UAE-G1467). */
+export async function getOrderAddOnOffers(orderId: string): Promise<OrderAddOnOffersResponse> {
+  return shopperGet<OrderAddOnOffersResponse>(
+    `/storefront/orders/${encodeURIComponent(orderId)}/add-on-offers?${buildGuestParam().toString()}`,
+  );
+}
+
+export type AddOrderAddOnResponse = {
+  /** The linked order just placed, as "place order" answers. */
+  order: OrderResponse;
+  /** The first order's payment method, to pay the linked order with. */
+  payment: {
+    paymentMethodId: string | null;
+    zonePaymentMethodId: string | null;
+    providerCode: string | null;
+  };
+};
+
+/**
+ * Adds an offered product to a placed order: places a linked order with the same contact, address, delivery and
+ * payment method (it ships with the first one, no delivery fee). The same key answers with the same order.
+ */
+export async function addOrderAddOn(
+  orderId: string,
+  body: {
+    items: Array<{ productId: string; variantId?: string; quantity: number }>;
+    idempotencyKey: string;
+  },
+): Promise<AddOrderAddOnResponse> {
+  return shopperPost<AddOrderAddOnResponse>(
+    `/storefront/orders/${encodeURIComponent(orderId)}/add-ons?${buildContextParams().toString()}`,
+    body,
+  );
+}

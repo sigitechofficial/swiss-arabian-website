@@ -18,8 +18,9 @@ function clockTime(time: string, locale: string): string {
   }
 }
 
-const pill =
-  "inline-flex min-h-11.5 cursor-pointer items-center justify-center rounded-full border border-d2-line-strong bg-white px-5 py-2 text-center text-body leading-5.5 text-d2-espresso hover:border-d2-espresso focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-d2-copper aria-pressed:border-d2-espresso aria-pressed:bg-d2-espresso aria-pressed:text-white";
+const pillBase =
+  "inline-flex cursor-pointer items-center justify-center rounded-full border border-d2-line-strong bg-white text-center text-d2-espresso hover:border-d2-espresso focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-d2-copper aria-pressed:border-d2-espresso aria-pressed:bg-d2-espresso aria-pressed:text-white";
+const pillSize = { normal: "min-h-11.5 px-5 py-2 text-body leading-5.5", dense: "min-h-9 px-3.5 py-1 text-label leading-4.5" };
 
 /**
  * "How should we deliver?" × "When will you order?" × the order value (Design 2, Shipping): the
@@ -33,6 +34,7 @@ export function D2DeliveryEstimator({
   valueHeading,
   resultEyebrow,
   place = null,
+  dense = false,
 }: {
   methods: D2EstimatorMethod[];
   currencyCode: string | null;
@@ -42,6 +44,8 @@ export function D2DeliveryEstimator({
   resultEyebrow: string | null;
   /** The market's place ("UAE"): the cut-off times are its clock, so the heading says so. */
   place?: string | null;
+  /** Smaller type and spacing, no eyebrow: the compact policy pages (owner 2026-12-29). */
+  dense?: boolean;
 }) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -53,6 +57,7 @@ export function D2DeliveryEstimator({
   const max = top > 0 ? Math.ceil((top * 2) / 50) * 50 : 1000;
   const [value, setValue] = useState(() => (top > 0 ? Math.round((top * 0.7) / 10) * 10 : 200));
   if (!method) return null;
+  const pill = `${pillBase} ${dense ? pillSize.dense : pillSize.normal}`;
 
   const money = (amount: number) => formatMoney(amount, currencyCode, { locale, trimWholeAmounts: true });
   const lateDays = late && method.cutoff ? 1 : 0;
@@ -72,10 +77,10 @@ export function D2DeliveryEstimator({
   return (
     <section className="d2-gutter">
       <div className="relative -mt-7 grid grid-cols-1 overflow-hidden d2-card md:-mt-14 lg:grid-cols-[1.5fr_1fr]">
-        <div className="flex flex-col justify-center gap-6 p-6 md:p-8">
+        <div className={`flex flex-col justify-center ${dense ? "gap-4 p-4 md:p-6" : "gap-6 p-6 md:p-8"}`}>
           {methods.length ? (
             <fieldset className="flex flex-col gap-3">
-              <legend className="mb-3 text-title-sm leading-6.5 font-medium">{methodHeading}</legend>
+              <legend className={`mb-3 ${dense ? "text-body leading-5.5 font-normal" : "text-title-sm leading-6.5 font-medium"}`}>{methodHeading}</legend>
               <div className="flex flex-wrap gap-2.5">
                 {methods.map((item) => (
                   <button
@@ -93,7 +98,7 @@ export function D2DeliveryEstimator({
           ) : null}
           {method.cutoff ? (
             <fieldset className="flex flex-col gap-3">
-              <legend className="mb-3 text-title-sm leading-6.5 font-medium">{whenHeading}
+              <legend className={`mb-3 ${dense ? "text-body leading-5.5 font-normal" : "text-title-sm leading-6.5 font-medium"}`}>{whenHeading}
                 {place ? (
                   <>
                     {" "}
@@ -114,10 +119,10 @@ export function D2DeliveryEstimator({
           {method.freeFrom != null || method.fee != null ? (
             <div className="flex flex-col gap-3">
               <div className="flex items-baseline justify-between gap-4">
-                <label htmlFor={sliderId} className="text-title-sm leading-6.5 font-medium">
+                <label htmlFor={sliderId} className={dense ? "text-body leading-5.5 font-normal" : "text-title-sm leading-6.5 font-medium"}>
                   {valueHeading}
                 </label>
-                <output htmlFor={sliderId} className="text-title-sm text-d2-copper">
+                <output htmlFor={sliderId} className={`${dense ? "text-body" : "text-title-sm"} text-d2-copper`}>
                   <bdi>{money(value)}</bdi>
                 </output>
               </div>
@@ -134,34 +139,39 @@ export function D2DeliveryEstimator({
             </div>
           ) : null}
         </div>
-        <div aria-live="polite" className="flex flex-col justify-between gap-6 border-d2-line bg-d2-ivory p-6 max-lg:border-t md:p-8 lg:border-s">
+        <div
+          aria-live="polite"
+          className={`flex flex-col justify-between border-d2-line bg-d2-ivory max-lg:border-t lg:border-s ${dense ? "gap-4 p-4 md:p-6" : "gap-6 p-6 md:p-8"}`}
+        >
           <div className="flex flex-col gap-2.5">
-            {resultEyebrow ? <p className="d2-eyebrow text-d2-copper">{resultEyebrow}</p> : null}
+            {resultEyebrow && !dense ? <p className="d2-eyebrow text-d2-copper">{resultEyebrow}</p> : null}
             {title ? (
               <p
                 className={
-                  title.length > 10
-                    ? "text-display leading-10.5 font-light text-d2-copper"
-                    : "text-d2-figure leading-12 font-light text-d2-copper"
+                  dense
+                    ? "text-title-lg leading-8 font-light text-d2-copper"
+                    : title.length > 10
+                      ? "text-display leading-10.5 font-light text-d2-copper"
+                      : "text-d2-figure leading-12 font-light text-d2-copper"
                 }
               >
                 {title}
               </p>
             ) : null}
             {method.cutoff ? (
-              <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              <p className={dense ? "text-body-sm leading-5.5 text-d2-cocoa" : "text-body-lg leading-6.75 text-d2-cocoa"}>
                 {late ? t("designPages.dispatchNextDay") : t("designPages.dispatchToday")}
               </p>
             ) : null}
           </div>
           {method.freeFrom != null || method.fee != null ? (
             <div className="flex flex-col gap-1.5 border-t border-d2-line pt-5">
-              <p className="flex items-baseline justify-between gap-4 text-title-sm">
+              <p className={`flex items-baseline justify-between gap-4 ${dense ? "text-body" : "text-title-sm"}`}>
                 <span>{t("designPages.shippingCharge")}</span>
                 <bdi>{charge == null ? t("designPages.free") : money(charge)}</bdi>
               </p>
               {method.freeFrom != null ? (
-                <p className="text-body leading-6 text-d2-cocoa">
+                <p className={dense ? "text-body-sm leading-5.5 text-d2-cocoa" : "text-body leading-6 text-d2-cocoa"}>
                   {free
                     ? t("designPages.freeReached")
                     : t("designPages.addForFree", { money: money(method.freeFrom - value) })}

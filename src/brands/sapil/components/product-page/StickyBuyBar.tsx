@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState, type ReactNode, type RefObject } from "react";
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useProductPurchase } from "@/features/catalog/hooks/useProductPurchase";
 import type { ProductSummary } from "@/features/catalog/types/product";
@@ -48,8 +49,16 @@ export function StickyBuyBar({
     return () => observer.disconnect();
   }, [watchRef]);
 
+  // While it shows, the floating assistant button sits above it (lib/layout/bottomBar), as on Swiss Arabian.
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    setPinnedBottomBarHeight(on ? (bar.current?.offsetHeight ?? 72) : 0);
+    return () => setPinnedBottomBarHeight(0);
+  }, [on]);
+
   return (
     <div
+      ref={bar}
       data-sapil="sticky-buy"
       inert={!on}
       aria-hidden={!on}

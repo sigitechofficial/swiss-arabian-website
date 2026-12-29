@@ -9,7 +9,7 @@ import { tapAreaOverlay } from "./tapArea";
  * band above a lone review) or a card (owner, Azure dev 2026-12-18: "see the space above review").
  */
 export const rvGrid =
-  "grid grid-cols-1 gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] min-[900px]:items-start";
+  "grid grid-cols-1 gap-5 min-[900px]:grid-cols-[minmax(0,1fr)_minmax(0,3fr)] min-[900px]:items-stretch";
 
 /** The reviews' side: toolbar, the cards, the foot. */
 export const rvMain = "flex min-w-0 flex-col gap-5";
@@ -18,7 +18,7 @@ export const rvMain = "flex min-w-0 flex-col gap-5";
 export const rvCards = "grid grid-cols-1 gap-5 max-[767px]:gap-2 min-[900px]:grid-cols-3";
 
 export const rvSummary =
-  "flex flex-col rounded-[8px] border border-[#e6dccb] bg-[#fffdf8] px-[22px] pt-[22px] pb-5";
+  "flex flex-col self-start rounded-[8px] border border-[#e6dccb] bg-[#fffdf8] px-[22px] pt-[22px] pb-5";
 
 export const rvAvg = "flex items-baseline gap-2.5";
 export const rvAvgNum =
@@ -98,8 +98,16 @@ export const rvVerifiedTipOpen = "visible! opacity-100!";
 export const rvVerifiedDot =
   "grid size-4 flex-none place-items-center rounded-full bg-[#2e6b3f] text-white [&_svg]:size-2.5";
 
-export const rvFoot = "pt-2 text-center";
-export const rvFootCount = "mb-2.5 text-caption text-[var(--ink-2,#5b5148)]";
+/**
+ * "Showing 3 of 7" and "View more reviews": centred under the cards on phones; from 900px at the
+ * end of the row, level with the bottom of the summary box beside it (owner, 2026-12-29).
+ */
+export const rvFoot =
+  "pt-2 text-center min-[900px]:mt-auto min-[900px]:flex min-[900px]:items-center min-[900px]:justify-end min-[900px]:gap-4 min-[900px]:pt-0";
+export const rvFootCount =
+  "mb-2.5 text-caption text-[var(--ink-2,#5b5148)] min-[900px]:mb-0";
+/** The smaller outline button beside the count. */
+export const rvMoreBtn = `${pillOutline} min-h-9! px-4! py-1.5!`;
 
 export const rvBtn =
   "inline-flex min-h-11 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-copper px-6 text-caption font-medium tracking-[0.08em] text-white capitalize hover:bg-copper-deep disabled:opacity-60";

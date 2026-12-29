@@ -37,13 +37,10 @@ import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { useGuestTracking } from "../hooks/useOrderTrackingLookup";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
-import { GuestCancelBlock } from "./GuestCancelBlock";
 import { OrderRefundsPanel } from "@/features/orders/components/OrderRefundsPanel";
-import { StopOrderBlock } from "@/features/orders/components/StopOrderBlock";
 import { readCustomerRefunds } from "@/features/orders/utils/orderRefunds";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 /**
  * Public order tracking. Proof is the customer's own sign-in, or for a guest the link from the
@@ -56,7 +53,6 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
     isAuthenticated,
     loading,
     summary,
-    summaryUpdatedAt,
     timeline,
     guestProof,
     hasProof,
@@ -116,15 +112,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
             ) : null}
           </header>
 
-          {guestProof ? <GuestCancelBlock summary={summary} proof={guestProof} fetchedAt={summaryUpdatedAt} /> : null}
-
-          {guestProof ? (
-            <StopOrderBlock
-              target={{ orderNumber: summary.orderNumber, proof: guestProof }}
-              stopRequest={summary.stopRequest}
-            />
-          ) : null}
-
+          {/* No cancelling here: the track page only follows the order (cancelling is on the account's order page). */}
           <OrderTrackingPanel summary={summary} timeline={timeline}>
             {/* An older backend sends no refunds here. */}
             <OrderRefundsPanel refunds={readCustomerRefunds(summary.refunds)} currency={summary.currency} />
@@ -144,12 +132,10 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
                 href={`/account/orders/${encodeURIComponent(summary.orderId)}`}
               >
                 <span>{t("track.viewFullOrder")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             ) : (
               <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/products">
                 <span>{t("track.continueShopping")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             )}
             <LocaleLink className={checkoutLink} href="/">
@@ -206,7 +192,6 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
             </label>
             <button type="submit" className={checkoutCta}>
               <span>{t("track.trackOrder")}</span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </button>
           </div>
         </form>

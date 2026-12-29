@@ -49,7 +49,7 @@ export const catalogEmPhone = "max-[767px]:text-copper";
 
 /** The description under the title on phones (long ones open with "Read more", CatalogHero). */
 export const catalogIntroPhone =
-  "max-[767px]:mt-2 max-[767px]:text-body-sm max-[767px]:leading-[1.55] max-[767px]:text-[var(--ink-2)]";
+  "max-[767px]:mt-2 max-[767px]:text-label max-[767px]:leading-[1.6] max-[767px]:text-[var(--ink-2)]";
 
 /** Two lines on phones ("Read more" opens the rest), so the first products show (UAE-G834). */
 export const catalogIntroClamped = "max-[767px]:line-clamp-2";
@@ -210,7 +210,7 @@ export const bannerSlideshowDot =
  * invisible on Concentrated Perfume Oils and Private (dev QA, 2026-12-12).
  */
 export const catalogIntroOnLight =
-  "mt-[0.9rem] max-w-measure-52 text-body leading-[1.7] text-[var(--ink-2)]";
+  "mt-[0.9rem] max-w-measure-52 text-label leading-[1.6] text-[var(--ink-2)]";
 
 export const catalogEyebrowOnLight =
   "m-0 mb-3 text-[length:var(--fs-eyebrow,0.68rem)] font-semibold tracking-[0.02em] text-copper capitalize";

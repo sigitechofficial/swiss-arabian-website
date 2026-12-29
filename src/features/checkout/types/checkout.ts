@@ -359,12 +359,22 @@ export interface GuestTrackingResponse {
   message: string;
 }
 
+/** An order linked to another by the thank-you page offer (UAE-G1467). */
+export interface LinkedOrder {
+  orderId: string;
+  orderNumber: string | null;
+}
+
 export interface OrderResponse {
   /**
    * Whether the platform emails this order's confirmation (D140). Absent from older servers (the
    * page then keeps its earlier wording).
    */
   receiptEmail?: { willSend: boolean };
+  /** Thank-you page offer (UAE-G1467): the order this one was added to; it ships with that order. */
+  addOnOf?: LinkedOrder | null;
+  /** Orders added to this one from its thank-you page; they ship with it. */
+  addOns?: LinkedOrder[];
   orderId: string;
   orderNumber: string | null;
   status: string;

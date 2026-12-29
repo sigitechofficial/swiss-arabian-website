@@ -53,6 +53,25 @@ function withBoldTitles(html: string): string {
 }
 
 /**
+ * A piece of the text cut at its headings, with its boxes (`<div>`) whole: a box closing that
+ * opened in an earlier piece is dropped, and one left open is closed. Text pasted from Shopify often
+ * wraps its topics in boxes; without this, an unclosed box would swallow the topics after it.
+ */
+function balancedBoxes(html: string): string {
+  let depth = 0;
+  const kept = html.replace(/<(\/?)div\b[^>]*>/gi, (tag, closing: string) => {
+    if (!closing) {
+      depth += 1;
+      return tag;
+    }
+    if (!depth) return "";
+    depth -= 1;
+    return tag;
+  });
+  return (kept + "</div>".repeat(depth)).trim();
+}
+
+/**
  * The policy split at its top headings (h2, or h3 when it has no h2): the text before the first
  * heading, then each heading with the text under it. Sanitised HTML in, sanitised HTML out.
  */
@@ -67,10 +86,12 @@ export function splitPolicy(source: string): { intro: string; parts: Array<{ id:
     .map((match, index) => {
       const start = (match.index ?? 0) + match[0].length;
       const end = matches[index + 1]?.index ?? html.length;
-      return { id: `part-${index + 1}`, title: plainText(match[1]), html: html.slice(start, end).trim() };
+      return { id: `part-${index + 1}`, title: plainText(match[1]), html: balancedBoxes(html.slice(start, end)) };
     })
     .filter((part) => part.title);
-  return { intro: html.slice(0, matches[0]?.index ?? 0).trim(), parts };
+  const intro = balancedBoxes(html.slice(0, matches[0]?.index ?? 0));
+  // Empty boxes before the first heading are no opening text.
+  return { intro: plainText(intro) || /<(img|table|iframe)\b/i.test(intro) ? intro : "", parts };
 }
 
 function ChecklistCards({
@@ -172,6 +193,15 @@ export function D2NumberedRows({
   );
 }
 
+type RulesConfig = Extract<D2Section, { type: "AFTER_SALES_RULES" }>["config"];
+
+/** The rules a section names that the market has, in the section's order, each with its row. */
+export function pickRules(config: RulesConfig, rules: D2Rule[]) {
+  return config.items
+    .map((item) => ({ item, rule: rules.find((rule) => rule.key === item.rule) }))
+    .filter((entry): entry is { item: RulesConfig["items"][number]; rule: D2Rule } => Boolean(entry.rule));
+}
+
 /** The market's after-sales rules the section names, in the market's words (a rule it does not have is left out). */
 export function D2AfterSalesRules({
   config,
@@ -180,9 +210,7 @@ export function D2AfterSalesRules({
   config: Extract<D2Section, { type: "AFTER_SALES_RULES" }>["config"];
   rules: D2Rule[];
 }) {
-  const picked = config.items
-    .map((item) => ({ item, rule: rules.find((rule) => rule.key === item.rule) }))
-    .filter((entry): entry is { item: (typeof config.items)[number]; rule: D2Rule } => Boolean(entry.rule));
+  const picked = pickRules(config, rules);
   if (!picked.length) return null;
   if (config.layout === "checklists") {
     return (

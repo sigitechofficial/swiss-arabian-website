@@ -20,7 +20,7 @@ import { OfferListNoIndex } from "@/features/catalog/components/OfferListNoIndex
 import { useOfferUnavailable } from "@/features/catalog/hooks/useOfferUnavailable";
 import type { OfferUnavailable } from "@/features/catalog/api/catalog.service";
 import { SapilOfferTile } from "../../components/catalog/SapilOfferTile";
-import type { CatalogListingQuery } from "@/features/catalog/types/catalogFacets";
+import { COLLECTION_DEFAULT_SORT, type CatalogListingQuery } from "@/features/catalog/types/catalogFacets";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { metafieldMediaUrl } from "@/features/catalog/utils/collectionMetafields";
@@ -447,7 +447,13 @@ function CollectionLikeView({
 }) {
   const t = useSapilCopy();
   const { addToCart } = useAddToCart();
-  const listing = useSapilListing({ source, listingQuery, initialListing, initialZoneCode });
+  const listing = useSapilListing({
+    source,
+    listingQuery,
+    initialListing,
+    initialZoneCode,
+    defaultSort: kind === "collection" ? COLLECTION_DEFAULT_SORT : undefined,
+  });
   const explore = useKeepExploring({ products: listing.products, excludeSlug: kind === "collection" ? slug : undefined, promos: false });
   const color = pastelFor(slug);
   const products = listing.products;
@@ -588,7 +594,7 @@ export function SapilCollectionViewFromUrl({
   initialListing,
   ...props
 }: Omit<ListingProps, "listingQuery"> & { serverPage: number; slug: string; collection: CatalogCollection | null }) {
-  const { listingQuery, useServerListing } = useUrlListingQuery(serverPage);
+  const { listingQuery, useServerListing } = useUrlListingQuery(serverPage, COLLECTION_DEFAULT_SORT);
   return <SapilCollectionView {...props} listingQuery={listingQuery} initialListing={useServerListing ? initialListing : null} />;
 }
 

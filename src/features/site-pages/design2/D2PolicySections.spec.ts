@@ -11,6 +11,21 @@ describe("splitPolicy (Design 2 policy text by topic)", () => {
     ]);
   });
 
+  it("keeps each piece's boxes whole, so no topic is left inside an unclosed box", () => {
+    const { intro, parts } = splitPolicy('<div><p>Intro</p><h2>One</h2><div>a</div><h2>Two</h2><p>b</p></div><p>c</p>');
+    expect(intro).toBe("<div><p>Intro</p></div>");
+    expect(parts.map((part) => part.html)).toEqual(["<div>a</div>", "<p>b</p><p>c</p>"]);
+  });
+
+  it("has no opening text when only empty boxes come before the first heading", () => {
+    expect(splitPolicy("<div><h2>One</h2><p>a</p></div>").intro).toBe("");
+  });
+
+  it("keeps boxes that sit side by side", () => {
+    const { intro } = splitPolicy("<div>a</div><h2>One</h2><div>b</div>");
+    expect(intro).toBe("<div>a</div>");
+  });
+
   it("uses h3 when the text has no h2", () => {
     expect(splitPolicy("<h3>Cookies</h3><p>x</p>").parts.map((part) => part.title)).toEqual(["Cookies"]);
   });

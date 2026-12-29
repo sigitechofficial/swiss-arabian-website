@@ -9,6 +9,7 @@ import {
   CategoryDetailPageViewFromUrl,
   CollectionDetailPageViewFromUrl,
 } from "@/features/catalog/components/ListingFromUrl";
+import { COLLECTION_DEFAULT_SORT } from "@/features/catalog/types/catalogFacets";
 import { CollectionDetailPageView } from "@/features/collections/components/CollectionDetailPageView";
 import { CategoryDetailPageView } from "@/features/collections/components/CategoryDetailPageView";
 import { CollectionSeoText } from "@/features/seo-footer/CollectionSeoText";
@@ -258,7 +259,7 @@ export async function CollectionListing({
           { name, url: path },
         ])}
       />
-      <Suspense fallback={<View {...props} listingQuery={{ page }} />}>
+      <Suspense fallback={<View {...props} listingQuery={{ page, sort: COLLECTION_DEFAULT_SORT }} />}>
         <FromUrl {...props} serverPage={page} />
       </Suspense>
       {/* The collection's questions, shown and as FAQPage schema (SEO audit p19); first page only. */}

@@ -8,7 +8,7 @@ import { useReturnToCheckout } from "../hooks/useReturnToCheckout";
 import { retryNowHref } from "../utils/paymentRetryHref";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
-import { collectionTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
+import { ocTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
 import {
   checkoutCta,
   checkoutCtaInline,
@@ -18,7 +18,6 @@ import {
   checkoutError,
   checkoutLink,
 } from "@/styles/checkoutChrome";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 /**
  * Gateway return URL (Paymob, and Stripe after a 3DS redirect). The redirect
@@ -49,11 +48,10 @@ export function PaymentSuccessView() {
       <CheckoutStateShell current={t("checkout.state.payment")}>
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{t("checkout.state.payment")}</p>
-          <h1 className={collectionTitle}>{t("checkout.state.orderNotFound")}</h1>
+          <h1 className={ocTitle}>{t("checkout.state.orderNotFound")}</h1>
           <p>{t("checkout.state.noOrderBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
             <span>{t("checkout.state.returnHome")}</span>
-            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>
@@ -74,7 +72,6 @@ export function PaymentSuccessView() {
           <div className={checkoutDoneActions}>
             <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href={`/order-confirmation/${orderId}?verify=1`}>
               <span>{t("checkout.state.orderStatus")}</span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
             <LocaleLink className={checkoutLink} href="/">
               {t("checkout.state.returnHome")}
@@ -106,7 +103,6 @@ export function PaymentSuccessView() {
         <div className={checkoutDoneActions}>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href={retryNowHref(orderId)}>
             <span>{t("tryAgain")}</span>
-            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
           <button
             type="button"
