@@ -4224,6 +4224,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/orders/by-checkout/{checkoutSessionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The order a checkout placed, when its answer was lost
+         * @description For the shopper of the checkout only (JWT customer, or the guestToken of the bag). `placed` false: this checkout has no order. A guest gets a tracking key again, a few times on the day of the order.
+         */
+        get: operations["StorefrontOrderController_orderOfCheckout"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/orders/from-checkout": {
         parameters: {
             query?: never;
@@ -4235,7 +4255,7 @@ export interface paths {
         put?: never;
         /**
          * Place an order from a validated checkout session
-         * @description Guest orders require guestToken. JWT customerId overrides query/body customerId. Guest order creation returns guestTracking.orderAccessToken / trackingToken once — save it for /storefront/order-tracking. Idempotent replays do not re-issue the raw token.
+         * @description Guest orders require guestToken. JWT customerId overrides query/body customerId. Guest order creation returns guestTracking.orderAccessToken / trackingToken once — save it for /storefront/order-tracking. A repeat of the same checkout gets another key, a few times on the day of the order.
          */
         post: operations["StorefrontOrderController_placeOrderFromCheckout"];
         delete?: never;
@@ -18695,6 +18715,46 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontOrderController_orderOfCheckout: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: never;
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        order?: {
+                            [key: string]: unknown;
+                        } | null;
+                        placed: boolean;
+                    };
+                };
             };
         };
     };

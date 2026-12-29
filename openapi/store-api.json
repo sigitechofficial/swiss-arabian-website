@@ -35463,9 +35463,149 @@
         ]
       }
     },
+    "/storefront/orders/by-checkout/{checkoutSessionId}": {
+      "get": {
+        "description": "For the shopper of the checkout only (JWT customer, or the guestToken of the bag). `placed` false: this checkout has no order. A guest gets a tracking key again, a few times on the day of the order.",
+        "operationId": "StorefrontOrderController_orderOfCheckout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "order": {
+                      "additionalProperties": true,
+                      "nullable": true,
+                      "type": "object"
+                    },
+                    "placed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "placed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "The order a checkout placed, when its answer was lost",
+        "tags": [
+          "Storefront — Orders"
+        ]
+      }
+    },
     "/storefront/orders/from-checkout": {
       "post": {
-        "description": "Guest orders require guestToken. JWT customerId overrides query/body customerId. Guest order creation returns guestTracking.orderAccessToken / trackingToken once — save it for /storefront/order-tracking. Idempotent replays do not re-issue the raw token.",
+        "description": "Guest orders require guestToken. JWT customerId overrides query/body customerId. Guest order creation returns guestTracking.orderAccessToken / trackingToken once — save it for /storefront/order-tracking. A repeat of the same checkout gets another key, a few times on the day of the order.",
         "operationId": "StorefrontOrderController_placeOrderFromCheckout",
         "parameters": [
           {
