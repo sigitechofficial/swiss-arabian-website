@@ -71,6 +71,8 @@ import { useOrderConfirmation, type EndedOrderKind, type OrderPaymentState } fro
 import { orderDeliveryLabel } from "../utils/methodLabels";
 import { orderPaymentText } from "@/features/orders/utils/paidWithText";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
+import { OrderAddOnOffer } from "./OrderAddOnOffer";
+import { OrderAddOnLinks } from "./OrderAddOnLinks";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -346,6 +348,12 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             </>
           )}
         </div>
+        <OrderAddOnLinks
+          order={order}
+          className={`${checkoutNote} mt-4`}
+          addedTo={t("checkout.addOn.addedTo", linkSlots(["order"]))}
+          hasAddOns={t("checkout.addOn.hasAddOns", linkSlots(["orders"]))}
+        />
         {!isGuest ? (
           <LocaleLink className={`${checkoutLink} mt-4`} href="/account/orders">
             {t("checkout.confirmation.allOrders")}
@@ -357,6 +365,8 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
 
       <div className={ocBody}>
         <div className={ocStack}>
+          {/* The thank-you page offer (UAE-G1458): only for a confirmed order that has not ended. */}
+          <OrderAddOnOffer order={order} paymentText={orderPaymentText(order, t, locale)} enabled={state === "success" && !ended} />
           {showProgress ? (
             <section className={ocCard} aria-labelledby="order-progress">
               <h2 id="order-progress">{t("checkout.confirmation.next")}</h2>
