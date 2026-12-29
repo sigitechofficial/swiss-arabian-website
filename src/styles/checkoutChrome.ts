@@ -176,7 +176,7 @@ export const colinePrice =
   "m-0 shrink-0 text-body-sm leading-none font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
 
 export const checkoutTotals =
-  "m-0 mb-3 [&>div]:flex [&>div]:justify-between [&>div]:gap-3 [&>div]:py-1.5 [&>div]:text-label [&_dt]:m-0 [&_dt]:font-normal [&_dt]:text-[var(--ink-2,#5b5148)] [&_dd]:m-0 [&_dd]:font-medium [&_dd]:text-[var(--ink,#241f1b)]";
+  "m-0 mb-3 [&>div]:flex [&>div]:justify-between [&>div]:gap-3 [&>div]:py-1.5 [&>div]:text-label [&_dt]:m-0 [&_dt]:font-normal [&_dt]:text-[var(--ink-2,#5b5148)] [&_dd]:m-0 [&_dd]:font-normal [&_dd]:text-[var(--ink,#241f1b)]";
 
 /** The Total: one step above its rows (label) and never bold. */
 export const checkoutTotalsLine =

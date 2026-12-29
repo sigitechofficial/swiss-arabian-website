@@ -300,7 +300,7 @@ export const cartSummaryTitle =
   "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-caption font-semibold tracking-[0.04em] text-[var(--ink)] capitalize";
 
 export const cartTotals =
-  "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-1.5 [&>div]:text-label [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-normal [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-medium [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
+  "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-1.5 [&>div]:text-label [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-normal [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-normal [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
 
 /** The Total: one step above its rows and never bold, as at checkout. */
 export const cartTotalsLine =
