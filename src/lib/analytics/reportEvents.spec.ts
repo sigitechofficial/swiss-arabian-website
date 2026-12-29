@@ -11,8 +11,10 @@ import { resetConsentCacheForTests } from "@/lib/consent/consent";
 import {
   markPageNotFound,
   pageTypeForPath,
+  resetOrderOfferEventsForTests,
   resetRecommendationEventsForTests,
   resetWebVitalsForTests,
+  trackOrderAddOnOfferViewed,
   trackRecommendationClicked,
   trackRecommendationImpression,
   trackSearchResultClicked,
@@ -33,6 +35,7 @@ import { stripLocalePrefix } from "@/lib/i18n/localePath";
 beforeEach(() => {
   resetTrackerForTests();
   resetRecommendationEventsForTests();
+  resetOrderOfferEventsForTests();
   resetWebVitalsForTests();
   localStorage.clear();
   sessionStorage.clear();
@@ -281,5 +284,27 @@ describe("search events", () => {
     expect(search.properties).toMatchObject({ searchId: "q1", searchTerm: "oud royal", resultCount: 12 });
     expect(click.eventName).toBe("search_result_clicked");
     expect(click.properties).toMatchObject({ searchId: "q1", productId: "p1", variantId: "v1", sku: "SKU1", position: 3 });
+  });
+});
+
+describe("the offer on the thank-you page (680)", () => {
+  it("is sent once per order, also after a reload, and never names the order", () => {
+    trackOrderAddOnOfferViewed("order-1", 2);
+    trackOrderAddOnOfferViewed("order-1", 2);
+    resetOrderOfferEventsForTests(); // a reload: only what the tab keeps is left
+    trackOrderAddOnOfferViewed("order-1", 2);
+    trackOrderAddOnOfferViewed("order-2", 1);
+    const sent = queuedEventsForTests();
+    expect(sent.map((e) => [e.eventName, e.properties.resultCount])).toEqual([
+      ["order_add_on_offer_viewed", 2],
+      ["order_add_on_offer_viewed", 1],
+    ]);
+    expect(JSON.stringify(sent)).not.toContain("order-1");
+  });
+
+  it("follows the analytics answer: nothing after a no", () => {
+    setTrackingConsent("denied");
+    trackOrderAddOnOfferViewed("order-1", 2);
+    expect(queuedEventsForTests()).toEqual([]);
   });
 });

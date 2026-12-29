@@ -9,6 +9,8 @@ import { OrderAddOnOffer } from "./OrderAddOnOffer";
 
 const api = vi.hoisted(() => ({ offers: vi.fn(), add: vi.fn(), startPayment: vi.fn() }));
 vi.mock("../api/orders.service", () => ({ getOrderAddOnOffers: api.offers, addOrderAddOn: api.add }));
+const events = vi.hoisted(() => ({ viewed: vi.fn() }));
+vi.mock("@/lib/analytics/siteEvents", async (original) => ({ ...(await original<object>()), trackOrderAddOnOfferViewed: events.viewed }));
 vi.mock("../utils/startPayment", () => ({ startPayment: api.startPayment }));
 vi.mock("next/navigation", () => ({
   usePathname: () => "/order-confirmation/o-1",
@@ -130,5 +132,30 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UA
     fireEvent.click(screen.getByRole("button", { name: "Confirm and pay" }));
     expect(await screen.findByText("This offer has just closed for this order.")).toBeTruthy();
     expect(api.startPayment).not.toHaveBeenCalled();
+  });
+
+  it("is noted as seen when it comes on the screen, not before (680)", async () => {
+    let onScreen: (entries: Array<{ isIntersecting: boolean }>) => void = () => undefined;
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: typeof onScreen) {
+          onScreen = callback;
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    try {
+      events.viewed.mockReset();
+      await show(brand, order());
+      await screen.findByTestId("order-add-on");
+      onScreen([{ isIntersecting: false }]);
+      expect(events.viewed).not.toHaveBeenCalled();
+      onScreen([{ isIntersecting: true }]);
+      expect(events.viewed.mock.calls).toEqual([["o-1", 1]]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

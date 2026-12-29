@@ -38,7 +38,7 @@ export function OrderAddOnOffer({
   enabled: boolean;
 }) {
   const t = useShopCopy();
-  const offer = useOrderAddOn(order, { enabled });
+  const { sectionRef, ...offer } = useOrderAddOn(order, { enabled });
   // Several can be chosen; they go in one linked order with one payment.
   const [chosenIds, setChosenIds] = useState<string[]>([]);
   if (!offer.open) return null;
@@ -51,6 +51,7 @@ export function OrderAddOnOffer({
 
   return (
     <section
+      ref={sectionRef}
       className="border-t border-[var(--line)] pt-6 min-[1024px]:border-t-0 min-[1024px]:border-s min-[1024px]:ps-8 min-[1024px]:pt-0"
       aria-labelledby="order-add-on"
       data-testid="order-add-on"

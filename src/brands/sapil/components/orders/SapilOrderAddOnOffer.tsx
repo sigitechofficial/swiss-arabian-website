@@ -28,13 +28,14 @@ export function SapilOrderAddOnOffer({
   enabled: boolean;
 }) {
   const t = useSapilCopy();
-  const offer = useOrderAddOn(order, { enabled });
+  const { sectionRef, ...offer } = useOrderAddOn(order, { enabled });
   const [confirming, setConfirming] = useState<string | null>(null);
   if (!offer.open) return null;
   const cod = paysOffline(order.selectedPaymentMethod);
 
   return (
     <section
+      ref={sectionRef}
       className="bg-sapil-p-butter rounded-[24px] py-[24px] px-[26px] mb-[20px] max-900:p-[20px]"
       aria-labelledby="sapil-add-on"
       data-testid="order-add-on"
