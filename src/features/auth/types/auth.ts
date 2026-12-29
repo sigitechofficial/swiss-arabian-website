@@ -35,9 +35,14 @@ export type AuthResult = {
 export type EmailVerificationRequired = {
   status: "EMAIL_VERIFICATION_REQUIRED";
   email: string;
+  /** After Google / Apple only: sent back with the code, so that account is connected too. */
+  socialLinkToken?: string;
 };
 
 export type PasswordLoginResult = AuthResult | EmailVerificationRequired;
+
+/** `isNewCustomer`: this sign-in created the account. */
+export type SocialSignInResult = (AuthResult & { isNewCustomer?: boolean }) | EmailVerificationRequired;
 
 export type EmailLoginCodeConfirmPayload = {
   email: string;
@@ -99,7 +104,11 @@ export function isSignupCompleted(result: SignupConfirmResult): result is Signup
 }
 
 /** Tokens come back only when sign-in was asked for and the backend supports it. */
-export type EmailVerificationConfirmResult = { success: boolean } & Partial<AuthResult>;
+export type EmailVerificationConfirmResult = {
+  success: boolean;
+  /** Only when a `socialLinkToken` was sent: whether the Google / Apple account is now connected. */
+  socialLinked?: boolean;
+} & Partial<AuthResult>;
 
 export type LoginPayload = {
   identifier: string;
@@ -107,9 +116,12 @@ export type LoginPayload = {
   guestToken?: string;
 };
 
-/** `oauth/google` and `oauth/apple`; the market is used only when the account is new. */
+/** `oauth/google` and `oauth/apple`; the market says whose sign-in settings apply and where a new account belongs. */
 export type SocialSignInPayload = {
   idToken: string;
+  /** Apple only, at its first sign-in: names a new account. */
+  firstName?: string;
+  lastName?: string;
   guestToken?: string;
   zoneCode?: string;
   salesChannelCode?: string;

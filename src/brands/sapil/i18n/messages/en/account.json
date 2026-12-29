@@ -119,6 +119,7 @@
   "noticeCodeResent": "Code sent. Check your email.",
   "noticeSignedIn": "Signed in.",
   "noticeEmailVerifiedSignedIn": "Email verified. You’re signed in.",
+  "noticeSignedInNotConnected": "You’re signed in. We couldn’t connect your Google or Apple account, so keep signing in with your email.",
   "noticeEmailVerifiedSignIn": "Email verified. Please sign in.",
   "noticeResetCodeSent": "If an account exists, a reset code has been sent.",
   "noticePasswordUpdated": "Password updated. Please sign in.",

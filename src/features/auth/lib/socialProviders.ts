@@ -14,7 +14,8 @@ export type SocialProvider = "google" | "apple";
 export const PROVIDER_NAME: Record<SocialProvider, string> = { google: "Google", apple: "Apple" };
 
 export type SocialAnswer =
-  | { kind: "token"; idToken: string }
+  /** `name`: from Apple only, which tells it at the first sign-in and never again. */
+  | { kind: "token"; idToken: string; name?: { firstName?: string; lastName?: string } }
   /** The browser did not let the provider's window open. */
   | { kind: "blocked" }
   | { kind: "failed" };
@@ -185,13 +186,25 @@ async function drawGoogle({ host, clientId, nonce, locale, onAnswer }: DrawButto
 /** What Apple reports when the customer closed its window or started again: nothing went wrong. */
 const APPLE_CUSTOMER_LEFT = new Set(["popup_closed_by_user", "user_cancelled_authorize", "user_trigger_new_signin_flow"]);
 
-type AppleSuccess = { authorization?: { id_token?: string; state?: string } };
+type AppleSuccess = {
+  authorization?: { id_token?: string; state?: string };
+  user?: { name?: { firstName?: unknown; lastName?: unknown } };
+};
 type AppleFailure = { error?: string };
 
 /** Apple's documentation shows the answer under `data`; its script has also sent it directly. */
 function appleDetail<T>(event: Event): T {
   const detail = ((event as CustomEvent<unknown>).detail ?? {}) as { data?: T } & T;
   return detail.data ?? detail;
+}
+
+/** The longest first or last name the server takes. */
+const NAME_MAX = 100;
+
+/** The name the customer let Apple share, or nothing: after the first sign-in Apple leaves it out. */
+function appleName(user: AppleSuccess["user"]): { firstName?: string; lastName?: string } {
+  const part = (value: unknown) => (typeof value === "string" ? value.trim().slice(0, NAME_MAX) || undefined : undefined);
+  return { firstName: part(user?.name?.firstName), lastName: part(user?.name?.lastName) };
 }
 
 /**
@@ -216,10 +229,10 @@ async function drawApple({ host, clientId, nonce, locale, onAnswer }: DrawButton
   const api = await loadProvider(`${APPLE_SCRIPT_BASE}/${appleLocale(locale)}/appleid.auth.js`, (from) => from.AppleID?.auth);
   const state = appleStateOfPage();
   const onSuccess = (event: Event) => {
-    const { authorization } = appleDetail<AppleSuccess>(event);
+    const { authorization, user } = appleDetail<AppleSuccess>(event);
     // An answer to a sign-in this button did not start is not used.
     const idToken = authorization?.state === state ? authorization.id_token : undefined;
-    onAnswer(idToken ? { kind: "token", idToken } : { kind: "failed" });
+    onAnswer(idToken ? { kind: "token", idToken, name: appleName(user) } : { kind: "failed" });
   };
   const onFailure = (event: Event) => {
     const { error = "" } = appleDetail<AppleFailure>(event);
@@ -235,8 +248,8 @@ async function drawApple({ host, clientId, nonce, locale, onAnswer }: DrawButton
     Object.assign(into.dataset, { mode: "center-align", type: "continue", color: "white", border: "true", borderRadius: "50" });
     api.init({
       clientId,
-      // Only what the server keeps: it reads the email from Apple's token, never the name.
-      scope: "email",
+      // The email is in Apple's token; the name comes only with the first answer, to this page.
+      scope: "name email",
       redirectURI: appleReturnAddress(),
       state,
       nonce,

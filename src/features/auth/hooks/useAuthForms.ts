@@ -53,6 +53,7 @@ import {
   type SignupPending,
 } from "../types/auth";
 import { markNewAccount } from "../utils/newAccountGreeting";
+import { clearSocialLinkToken, readSocialLinkToken } from "../utils/socialLinkToken";
 import { clearResetIdentifier, readResetIdentifier, storeResetIdentifier } from "../utils/resetIdentifier";
 import { authHrefKeepingReturn, safeReturnPath } from "../utils/safeReturnPath";
 import { ApiClientError } from "@/lib/api/apiError";
@@ -71,6 +72,7 @@ export type AuthNotice =
   | "signedUp"
   | "signedIn"
   | "emailVerifiedSignedIn"
+  | "signedInNotConnected"
   | "emailVerifiedSignIn"
   | "resetCodeSent"
   | "passwordUpdated"
@@ -90,6 +92,7 @@ const DEFAULT_NOTICES: Record<Exclude<AuthNotice, "chooseCountry">, MessageKey> 
   signedUp: "auth.notice.signedUp",
   signedIn: "auth.notice.signedIn",
   emailVerifiedSignedIn: "auth.notice.emailVerifiedSignedIn",
+  signedInNotConnected: "auth.notice.signedInNotConnected",
   emailVerifiedSignIn: "auth.notice.emailVerifiedSignIn",
   resetCodeSent: "auth.notice.resetCodeSent",
   passwordUpdated: "auth.notice.passwordUpdated",
@@ -538,11 +541,15 @@ export function useVerifyForm(feedback?: AuthFeedback) {
         return;
       }
       // A valid code also signs in, so nobody types the password twice.
-      const result = await confirmEmailVerification(email, values.code, { signIn: true });
+      const result = await confirmEmailVerification(email, values.code, {
+        signIn: true,
+        socialLinkToken: readSocialLinkToken(email),
+      });
+      clearSocialLinkToken();
       if (result.token && result.customer) {
         applyAuthResult({ token: result.token, customer: result.customer, bag: result.bag });
         refreshCustomerScopedCaches();
-        say.notice("emailVerifiedSignedIn");
+        say.notice(result.socialLinked === false ? "signedInNotConnected" : "emailVerifiedSignedIn");
         router.push(returnTo);
         return;
       }

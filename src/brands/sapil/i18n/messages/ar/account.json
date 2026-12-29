@@ -119,6 +119,7 @@
   "noticeCodeResent": "تم إرسال الرمز. تحقّق من بريدك.",
   "noticeSignedIn": "تم تسجيل الدخول.",
   "noticeEmailVerifiedSignedIn": "تم التحقق من البريد وتسجيل دخولك.",
+  "noticeSignedInNotConnected": "تم تسجيل دخولك. تعذّر ربط حسابك على Google أو Apple، لذا واصل تسجيل الدخول ببريدك الإلكتروني.",
   "noticeEmailVerifiedSignIn": "تم التحقق من البريد. سجّل الدخول من فضلك.",
   "noticeResetCodeSent": "إن كان الحساب موجودًا، فقد أرسلنا رمز إعادة التعيين.",
   "noticePasswordUpdated": "تم تحديث كلمة المرور. سجّل الدخول من فضلك.",

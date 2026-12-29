@@ -19,6 +19,7 @@ const api = vi.hoisted(() => ({
   loginCustomer: vi.fn(),
   requestEmailLoginCode: vi.fn(),
   requestPhoneLoginCode: vi.fn(),
+  confirmEmailVerification: vi.fn(),
 }));
 
 vi.mock("next/navigation", () => ({
@@ -36,10 +37,12 @@ vi.mock("../api/auth.service", async (importOriginal) => ({
   loginCustomer: api.loginCustomer,
   requestEmailLoginCode: api.requestEmailLoginCode,
   requestPhoneLoginCode: api.requestPhoneLoginCode,
+  confirmEmailVerification: api.confirmEmailVerification,
 }));
 vi.mock("../lib/applyAuthSession", () => ({ applyAuthResult: vi.fn() }));
 vi.mock("@/lib/auth/sessionCache", () => ({ refreshCustomerScopedCaches: vi.fn() }));
 
+import { readSocialLinkToken, storeSocialLinkToken } from "../utils/socialLinkToken";
 import { useLoginFlow, useRegisterForm, useVerifyForm } from "./useAuthForms";
 
 const feedback = { onNotice: vi.fn(), onError: vi.fn() };
@@ -235,6 +238,23 @@ describe("sign-up: one code, to the chosen contact, before any account (D139, id
   it("offers code sign-in from the backend setting", () => {
     expect(renderHook(() => useLoginFlow(feedback), { wrapper: withVerification(true) }).result.current.codeSignInEnabled).toBe(true);
     expect(renderHook(() => useLoginFlow(feedback), { wrapper: withVerification(false) }).result.current.codeSignInEnabled).toBe(false);
+  });
+
+  it.each([
+    [true, "emailVerifiedSignedIn"],
+    [false, "signedInNotConnected"],
+  ])("after Google or Apple, the code also connects that account (connected: %s)", async (socialLinked, notice) => {
+    nav.params = new URLSearchParams({ email: "a@example.test" });
+    storeSocialLinkToken("a@example.test", "made-up-link");
+    api.confirmEmailVerification.mockResolvedValue({ success: true, token: {}, customer: { id: "c" }, socialLinked });
+    const { result } = renderHook(() => useVerifyForm(feedback), { wrapper: withVerification(true) });
+    act(() => result.current.form.setValue("code", "123456"));
+    await act(async () => {
+      await result.current.submit();
+    });
+    expect(api.confirmEmailVerification).toHaveBeenCalledWith("a@example.test", "123456", { signIn: true, socialLinkToken: "made-up-link" });
+    expect(feedback.onNotice).toHaveBeenCalledWith(notice);
+    expect(readSocialLinkToken("a@example.test")).toBeNull();
   });
 
   it("opens the code screen whenever the backend has just asked for a code, even if the setting did not load", () => {

@@ -14,6 +14,7 @@ import type {
   SignupConfirmResult,
   SignupPending,
   SocialSignInPayload,
+  SocialSignInResult,
 } from "../types/auth";
 
 export const authKeys = {
@@ -124,8 +125,8 @@ export async function requestSignInNonce() {
 export async function signInWithProvider(
   provider: "google" | "apple",
   payload: SocialSignInPayload,
-): Promise<PasswordLoginResult> {
-  return apiPost<PasswordLoginResult>(`/storefront/auth/oauth/${provider}`, withGuestToken(payload), { skipAuth: true });
+): Promise<SocialSignInResult> {
+  return apiPost<SocialSignInResult>(`/storefront/auth/oauth/${provider}`, withGuestToken(payload), { skipAuth: true });
 }
 
 export async function requestEmailLoginCode(email: string) {
@@ -195,14 +196,17 @@ export async function requestEmailVerification(email: string) {
 export async function confirmEmailVerification(
   email: string,
   code: string,
-  options: { signIn?: boolean } = {},
+  options: { signIn?: boolean; socialLinkToken?: string | null } = {},
 ) {
   return apiPost<EmailVerificationConfirmResult>(
     "/storefront/auth/verify-email/confirm",
     options.signIn
-      ? withGuestToken<{ email: string; code: string; signIn: true; guestToken?: string }>(
-          { email, code, signIn: true },
-        )
+      ? withGuestToken<{ email: string; code: string; signIn: true; socialLinkToken?: string; guestToken?: string }>({
+          email,
+          code,
+          signIn: true,
+          ...(options.socialLinkToken ? { socialLinkToken: options.socialLinkToken } : {}),
+        })
       : { email, code },
     { skipAuth: true },
   );

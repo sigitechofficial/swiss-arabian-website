@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiClientError } from "@/lib/api/apiError";
 import { KeyedError } from "@/lib/i18n/keyedError";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { signInWithProvider } from "../api/auth.service";
@@ -10,22 +9,11 @@ import { newAccountMarket } from "../lib/newAccountMarket";
 import { signInNonce, signInNonceIsOld, spendSignInNonce } from "../lib/signInNonce";
 import { PROVIDER_NAME, type SocialAnswer, type SocialProvider } from "../lib/socialProviders";
 import { isEmailVerificationRequired } from "../types/auth";
+import { markNewAccount } from "../utils/newAccountGreeting";
+import { storeSocialLinkToken } from "../utils/socialLinkToken";
 import { useAuthFeedback, useReturnTo, verifyEmailHref, type AuthFeedback } from "./useAuthForms";
 
 const NONCE_CHECK_MS = 30_000;
-
-/**
- * Refusals the server gives without a code of their own. Its general sentences do not fit a sign-in
- * ("Please sign in to continue"), so the shop says what happened.
- */
-function refusal(error: unknown): unknown {
-  if (!(error instanceof ApiClientError)) return error;
-  // The provider's answer was not accepted (it took longer than ten minutes, for example).
-  if (error.code === "UNAUTHORIZED") return new KeyedError("auth.social.failed");
-  // The email belongs to an account our team must connect by hand.
-  if (error.code === "BUSINESS_RULE_FAILED") return new KeyedError("auth.social.needsHelp");
-  return error;
-}
 
 /** The nonce for the buttons, replaced before it is too old and after every use. */
 function useSignInNonce(enabled: boolean) {
@@ -89,16 +77,18 @@ export function useSocialSignIn(enabled: boolean, feedback?: AuthFeedback) {
     setBusy(true);
     spendSignInNonce();
     try {
-      const result = await signInWithProvider(provider, { idToken: answer.idToken, ...newAccountMarket() });
+      const result = await signInWithProvider(provider, { idToken: answer.idToken, ...answer.name, ...newAccountMarket() });
       if (isEmailVerificationRequired(result)) {
+        if (result.socialLinkToken) storeSocialLinkToken(result.email, result.socialLinkToken);
         router.push(verifyEmailHref(result.email, returnTo));
         return;
       }
       applyAuthResult(result);
-      say.notice("signedIn");
+      if (result.isNewCustomer) markNewAccount(result.customer.id);
+      say.notice(result.isNewCustomer ? "signedUp" : "signedIn");
       router.push(returnTo);
     } catch (error) {
-      say.error(refusal(error));
+      say.error(error);
       running.current = false;
       setBusy(false);
       renew();

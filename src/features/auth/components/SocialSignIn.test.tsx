@@ -6,6 +6,8 @@ import { getAccessToken, setAccessToken } from "@/lib/auth/token";
 import { SiteIntegrationsProvider } from "@/lib/site/SiteIntegrationsProvider";
 import { ALL_SIGN_IN_WAYS, SITE_INTEGRATIONS_OFF, type SignInWays } from "@/lib/site/siteIntegrations.types";
 import { useUiStore } from "@/stores/useUiStore";
+import { isNewAccount } from "../utils/newAccountGreeting";
+import { readSocialLinkToken } from "../utils/socialLinkToken";
 import { NONCE_USE_WITHIN_MS, spendSignInNonce } from "../lib/signInNonce";
 import { LoginPageView } from "./LoginPageView";
 import { RegisterPageView } from "./RegisterPageView";
@@ -79,6 +81,7 @@ beforeEach(() => {
   nonces = 0;
   scripts.length = 0;
   answer = () => Promise.resolve(signedIn);
+  sessionStorage.clear();
   api.query = "";
   api.guestToken = null;
   api.push.mockReset();
@@ -132,7 +135,7 @@ describe.each([
     await googleButton();
     await appleButton();
     expect(googleConfig).toMatchObject({ client_id: ON.google.clientId, nonce: "nonce-1", ux_mode: "popup" });
-    expect(appleConfig).toMatchObject({ clientId: ON.apple.clientId, nonce: "nonce-1", usePopup: true, scope: "email", redirectURI: `${window.location.origin}/login` });
+    expect(appleConfig).toMatchObject({ clientId: ON.apple.clientId, nonce: "nonce-1", usePopup: true, scope: "name email", redirectURI: `${window.location.origin}/login` });
     expect(nonces).toBe(1);
   });
 
@@ -173,12 +176,31 @@ describe.each([
 
   it("an email Google did not verify goes on to the code step with that email", async () => {
     api.query = "returnTo=%2Fcart";
-    answer = () => Promise.resolve({ status: "EMAIL_VERIFICATION_REQUIRED", provider: "GOOGLE", email: "ann+1@example.test" });
+    answer = () => Promise.resolve({ status: "EMAIL_VERIFICATION_REQUIRED", provider: "GOOGLE", email: "ann+1@example.test", socialLinkToken: "made-up-link" });
     show(page);
     await googleButton();
     await act(async () => googleConfig.callback({ credential: "google-token" }));
     expect(api.push).toHaveBeenCalledWith("/verify?email=ann%2B1%40example.test&returnTo=%2Fcart");
     expect(getAccessToken()).toBeFalsy();
+    // Waits for the code page in this tab, for this email only; never in the address.
+    expect(readSocialLinkToken("ann+1@example.test")).toBe("made-up-link");
+    expect(readSocialLinkToken("other@example.test")).toBeNull();
+  });
+
+  it.each([true, false])("a new account (%s) is welcomed as new, an old one is not", async (isNewCustomer) => {
+    answer = () => Promise.resolve({ ...signedIn, isNewCustomer });
+    show(page);
+    await googleButton();
+    await act(async () => googleConfig.callback({ credential: "google-token" }));
+    expect(isNewAccount("c-1")).toBe(isNewCustomer);
+  });
+
+  it("Apple's name goes along when it tells one, only as short text", async () => {
+    show(page);
+    await appleButton();
+    const authorization = { id_token: "apple-token", state: appleConfig.state };
+    await appleSays("Success", { data: { authorization, user: { name: { firstName: ` ${"N".repeat(120)}`, lastName: { odd: 1 } } } } });
+    expect(signInCalls()[0]![1]).toMatchObject({ idToken: "apple-token", firstName: "N".repeat(100), lastName: undefined });
   });
 
   it.each([
@@ -188,9 +210,8 @@ describe.each([
     ["SOCIAL_SIGN_IN_FAILED", 401, "Server sentence", "Server sentence"],
     ["STOREFRONT_ZONE_REQUIRED", 422, "Server sentence", "Server sentence"],
     ["A_CODE_ADDED_LATER", 422, "Server sentence", "Server sentence"],
-    // No code of their own yet: the server's general sentence would mislead.
-    ["BUSINESS_RULE_FAILED", 422, "We couldn’t do that.", /couldn’t connect that account to your account/],
-    ["UNAUTHORIZED", 401, "Please sign in to continue.", /couldn’t sign you in with that account/],
+    ["SOCIAL_SIGN_IN_NEEDS_REVIEW", 422, "Server sentence", "Server sentence"],
+    ["VERIFICATION_EMAIL_NOT_SENT", 422, "Server sentence", "Server sentence"],
   ])("refused with %s: says so in clear words and a new try has a new number", async (code, status, message, words) => {
     answer = () => Promise.reject(new ApiClientError(status, { code, message }));
     show(page);

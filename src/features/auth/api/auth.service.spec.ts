@@ -60,6 +60,10 @@ describe("sign-in requests carry the guest cart token", () => {
     expect(sentBody()).toEqual({ email: "a@b.com", code: "123456", signIn: true, guestToken: "guest-1" });
 
     apiPost.mockClear();
+    await confirmEmailVerification("a@b.com", "123456", { signIn: true, socialLinkToken: "link" });
+    expect(sentBody()).toMatchObject({ signIn: true, socialLinkToken: "link" });
+
+    apiPost.mockClear();
     await confirmEmailVerification("a@b.com", "123456");
     expect(sentBody()).toEqual({ email: "a@b.com", code: "123456" });
   });
