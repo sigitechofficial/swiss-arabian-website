@@ -93,4 +93,34 @@ describe("NavbarMobile", () => {
     expect(screen.getByText("Shaghaf Oud").closest("a")?.getAttribute("href")).toBe("/products/shaghaf-oud");
     expect(document.querySelector("[data-panel]")?.getAttribute("data-panel")).toBe("open");
   });
+
+  it("shows a small picture beside every name of a list that has pictures, and a % sign for Sale", () => {
+    const withPictures = items.map((item) =>
+      item.type === "link"
+        ? { ...item, picture: { kind: "PERCENT" as const, url: null } }
+        : {
+            ...item,
+            groups: item.groups.map((group) => ({
+              ...group,
+              links: [
+                ...group.links.map((link) => ({ ...link, picture: { kind: "IMAGE" as const, url: "/shaghaf.webp" } })),
+                { label: "Men", href: "/collections/men" },
+              ],
+            })),
+          },
+    );
+    render(<NavbarMobile chrome={chrome({ mobileGroup: "perfumes" })} items={withPictures} />);
+    expect(screen.getByText("%").closest("a")?.getAttribute("href")).toBe("/collections/sale");
+    expect(screen.getByRole("link", { name: "Sale", hidden: true })).toBeTruthy();
+    expect(screen.getByText("Shaghaf Oud").closest("a")?.querySelector("img")?.getAttribute("alt")).toBe("");
+    // A link without a picture keeps its place in the line of names.
+    expect(screen.getByText("Men").closest("a")?.querySelector("img")).toBeNull();
+    expect(screen.getByText("Men").closest("a")?.querySelector("[aria-hidden]")).not.toBeNull();
+    expect(screen.getByText("nav.shopAll").closest("a")?.querySelector("img")).toBeNull();
+  });
+
+  it("stays a plain list when the menu has no pictures", () => {
+    render(<NavbarMobile chrome={chrome({ mobileGroup: "perfumes" })} items={items} />);
+    expect(screen.getByText("Shaghaf Oud").closest("a")?.innerHTML).toBe("<span>Shaghaf Oud</span>");
+  });
 });

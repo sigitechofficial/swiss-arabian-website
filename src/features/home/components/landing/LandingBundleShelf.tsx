@@ -1,5 +1,6 @@
 "use client";
 
+import { hasTopLine } from "./CardScent";
 import { useId, useState } from "react";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import type { ProductSummary } from "@/features/catalog/types/product";
@@ -75,7 +76,7 @@ export function LandingBundleShelf({
     { key: "bundles", label: t("landing.bundles.tab") },
     { key: "gifts", label: t("search.shortcut.giftSets") },
   ];
-  const namesScents = products.some((product) => Boolean(product.fragranceFamilyCodes?.length));
+  const hasTopLines = products.some(hasTopLine);
 
   return (
     <section
@@ -133,7 +134,7 @@ export function LandingBundleShelf({
                 key={product.id}
                 product={product}
                 rail
-                reserveScent={namesScents}
+                reserveScent={hasTopLines}
                 {...cardOffer(product.id)}
               />
             ))}

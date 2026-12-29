@@ -11,7 +11,7 @@ export const photoCorner = "rounded-[8px]";
 // tile is 4:5). Before, the main photo used object-cover and the hover photo was drawn 126% wide,
 // so wide shots (a box beside the bottle) lost their sides.
 const ingredients =
-  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[9/10] min-[768px]:[@media(hover:none)]:before:aspect-[4/5] min-[768px]:before:max-h-[max(18rem,calc(100svh-17rem))] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[8px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-product,none)] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
+  "before:pointer-events-none before:absolute before:top-0 before:start-0 before:z-[4] before:aspect-[18/19] min-[768px]:[@media(hover:none)]:before:aspect-[4/5] min-[768px]:before:max-h-[max(18rem,calc(100svh-17rem))] max-[767px]:before:aspect-[5/7] before:w-full before:origin-center before:scale-100 before:rounded-[8px] before:bg-center before:bg-no-repeat before:opacity-0 before:transition-[opacity,transform] before:duration-[0.6s] before:ease-[ease] before:will-change-[opacity,transform] before:content-[''] before:[background-image:var(--ingredients-bg),var(--tile-product,none)] before:bg-white before:bg-blend-multiply before:[background-size:contain,cover] motion-reduce:before:transition-none [@media(hover:hover)_and_(pointer:fine)]:hover:before:opacity-100";
 
 // `isolate`: the labels, heart and button stack inside their own card, never over a page bar (the
 // product page's docked "Add" bar) that the card scrolls under.
@@ -30,7 +30,7 @@ export function withHoverPicture(cardClass: string, hoverLoaded: boolean): strin
  * between rows; on phones 8px and 16px. A grid's cards keep room for one name line (`--name-lines`):
  * the row grows only when one of its names needs two, so no empty line stands under a row of short names.
  *
- * Every card stands on three lines of the grid (photo, scent, the rest) that its row shares
+ * Every card stands on three lines of the grid (photo, scent and stars, the rest) that its row shares
  * (`gridRowCard`, `gridCardText`): when one card of a row names a scent, the others keep that line
  * empty and all the names start level; a row without any scent has no such line (owner, 2026-12-26).
  * The three lines must touch, so the space between rows is each card's own bottom margin,
@@ -59,15 +59,16 @@ const railCard =
 export const stripCard = `${productCard} ${railCard} snap-start motion-reduce:transform-none!`;
 
 /**
- * The photo's height. With a mouse 9:10, on every laptop and desktop (owner, 2026-12-28; 4:5 before): the
- * square catalogue photo keeps its full size and only empty ground goes. Touch screens keep 4:5 and
+ * The photo's height. With a mouse 18:19, on every laptop and desktop (owner, 2026-12-29; 9:10 and
+ * 4:5 before): the square catalogue photo keeps its full size, at the tile's top, and only empty ground
+ * goes; the strip left under it is for `cardFactsLine`. Touch screens keep 4:5 and
  * phones 5:7, because their Add button always stands under the bottle. This limit is for a still
  * shorter window, so the header and a whole card fit one screen; never under 18rem, a grid card's width.
  * The hover picture (`ingredients`) and the button (`cardAddSlot`), the sizes (`cardSizesSlot`)
  * and the loading shapes take the same height.
  */
 export const cardPhotoShape =
-  "aspect-[9/10] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] min-[768px]:[@media(hover:none)]:aspect-[4/5] max-[767px]:aspect-[5/7]";
+  "aspect-[18/19] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] min-[768px]:[@media(hover:none)]:aspect-[4/5] max-[767px]:aspect-[5/7]";
 
 // The design's tile: a soft gradient behind the bottle (--tile-product: the brand's
 // root-tokens.css; a brand without them keeps a plain white tile). Catalogue photos are on white, so
@@ -98,13 +99,14 @@ export const cardMedia = `${mediaFrame} p-0`;
 
 export const cardMediaSwap = "isolate";
 
+// The square photo stands at the tile's top on every screen, so no empty strip is above it.
 // Touch screens and phone widths show the Add to bag button on the photo all the time. The square
 // catalogue photo is drawn at the top of the 4:5 tile at full width, so the free strip under it holds
 // the button and the bottle shows whole, at full size (shrinking the photo made it look small).
 // On phones the tile is a little taller (5:7) and the photo starts lower, so the bottle is under the
 // label and the heart, not behind them; on a narrow card a little higher, clear of `cardFactsLine`.
 const photoOnTop =
-  "[@media(hover:none)]:object-top max-[767px]:object-top max-[767px]:pt-[clamp(0.75rem,calc(28.6%-1.6rem),1.5rem)]!";
+  "object-top max-[767px]:pt-[clamp(0.75rem,calc(28.6%-1.6rem),1.5rem)]!";
 
 export const cardMediaLink = "block h-full w-full";
 
@@ -188,9 +190,9 @@ export const railCorner = "max-[767px]:top-1.5 max-[767px]:inset-e-1.5";
 /** Several small badges one under the other on a product photo, clear of the bottle (card designs, 2026-12-25). */
 export const cardPhotoPill = "rounded-full px-2 py-[0.3em] text-micro leading-[1.25] font-semibold whitespace-nowrap";
 
-/** "★ 4.3 (12)" (CardRating): a plain line under the name (`cardText` keeps its room). */
+/** "★ 4.3 (12)" (CardRating), at the end of the scent's line, always whole (`cardTopLine`). */
 export const cardRating =
-  "m-0 mt-0.5 mb-2 flex h-3.5 items-center gap-1 text-micro leading-none font-normal whitespace-nowrap text-[var(--ink-2)]";
+  "flex shrink-0 items-center gap-1 text-micro leading-none font-normal whitespace-nowrap text-[var(--ink-2)]";
 
 export const cardRatingStar = "text-body-sm leading-none text-[var(--star)]";
 
@@ -221,24 +223,33 @@ export const cardOfferPlain =
  * shopper's text size. An addition that wraps makes its own card taller, as before.
  */
 export const cardText =
-  "min-h-[calc(var(--scent-line,1.125rem)+var(--name-lines,2)*var(--name-line)+0.5rem+1.125rem+var(--rating-row,0px)+var(--sizes-row,0px)+var(--offer-row,0px)+var(--note-row,0px))] [--name-line:calc(var(--text-body-sm)*1.35)] max-[767px]:[--name-line:calc(var(--text-body)*1.35)] has-[[data-card-rating]]:[--rating-row:1.5rem] min-[768px]:[@media(hover:none)]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] has-[[data-card-offer-line]]:[--offer-row:1.65rem] has-[[data-card-note]]:[--note-row:1.25rem]";
+  "min-h-[calc(var(--scent-line,1.125rem)+var(--name-lines,2)*var(--name-line)+0.5rem+1.125rem+var(--sizes-row,0px)+var(--offer-row,0px)+var(--note-row,0px))] [--name-line:calc(var(--text-body-sm)*1.35)] min-[768px]:[@media(hover:none)]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] has-[[data-card-offer-line]]:[--offer-row:1.65rem] has-[[data-card-note]]:[--note-row:1.25rem]";
 
-/** Where no card of the group names a scent: a rail of gift sets, the chat, the gift chooser. */
+/** Where no card of the group names a scent or shows stars: a rail of gift sets, the chat, the gift chooser. */
 export const cardTextNoScent = `${cardText} [--scent-line:0px]`;
+
+/**
+ * The line above the name: the scent's families, and the stars at its end (owner, 2026-12-29; the
+ * stars had a line of their own under the name). Stars without a family stand at the start, on
+ * a line as tall as with one. The
+ * families give way ("…") where both do not fit; the name, the stars and the price never do.
+ */
+export const cardTopLine = "m-0 flex min-h-[calc(var(--text-caption)*1.5)] min-w-0 items-center justify-between gap-1.5";
 
 /**
  * The scent's main families above the name, small and copper, always on one line. Laptops name two
  * ("Oriental Floral · Woody"), phones the first alone (`cardScentMore`): two often did not fit there on
- * one line, and an empty second line stood under every card that had one.
+ * one line, and an empty second line stood under every card that had one. Letters closer on phones, so
+ * more families fit beside the stars.
  */
 export const cardScent =
-  "m-0 line-clamp-1 text-caption leading-normal tracking-[0.08em] text-copper capitalize";
+  "m-0 line-clamp-1 min-w-0 text-caption leading-normal tracking-[0.08em] max-[767px]:tracking-[0.02em] text-copper capitalize";
 
 export const cardScentMore = "max-[767px]:hidden";
 
-/** At most two lines; `cardText` keeps the room for the second one. */
+/** 14px everywhere (owner, 2026-12-29; 15px on phones before); the menus use 12px (MenuProductCard). At most two lines; `cardText` keeps the room for the second one. */
 export const cardName =
-  "my-1 font-[family-name:var(--font-display)] text-body-sm max-[767px]:text-body leading-[1.35] font-medium text-[var(--ink,#241f1b)] line-clamp-2";
+  "my-1 font-[family-name:var(--font-display)] text-body-sm leading-[1.35] font-medium text-[var(--ink,#241f1b)] line-clamp-2";
 
 export const cardPrice = "text-caption font-semibold text-[var(--copper,#8c4435)]";
 
@@ -248,31 +259,39 @@ export const cardPrice = "text-caption font-semibold text-[var(--copper,#8c4435)
  * Tablets have no hover: always shown, in a row under the price. Phones have `cardFactsLine` instead.
  */
 export const cardSizesSlot =
-  "pointer-events-none absolute inset-x-0 top-0 z-[5] flex aspect-[9/10] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] items-end px-1 pb-[4rem] opacity-0 transition-opacity duration-[var(--dur,0.4s)] group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mt-1.5 [@media(hover:none)]:aspect-auto [@media(hover:none)]:h-11 [@media(hover:none)]:p-0 [@media(hover:none)]:opacity-100 max-[767px]:hidden";
+  "pointer-events-none absolute inset-x-0 top-0 z-[5] flex aspect-[18/19] min-[768px]:max-h-[max(18rem,calc(100svh-17rem))] items-end px-1 pb-[4rem] opacity-0 transition-opacity duration-[var(--dur,0.4s)] group-hover:opacity-100 group-focus-within:opacity-100 [@media(hover:none)]:static [@media(hover:none)]:mt-1.5 [@media(hover:none)]:aspect-auto [@media(hover:none)]:h-11 [@media(hover:none)]:p-0 [@media(hover:none)]:opacity-100 max-[767px]:hidden";
 
 /** Centred over the photo; more bottles than fit go on a second line, never cut. Tablets: one line that scrolls, so the card keeps its height. */
 export const cardSizes =
   "relative mx-auto flex max-w-full flex-wrap justify-center gap-1 group-hover:pointer-events-auto group-focus-within:pointer-events-auto [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:mx-0 [@media(hover:none)]:flex-nowrap [@media(hover:none)]:justify-start [@media(hover:none)]:overflow-x-auto [@media(hover:none)]:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
-/** One bottle: its size, and its price under it. */
+/** One bottle: its size, and its price under it, both 10px as the phones' line (owner, 2026-12-29). */
 export const cardSize =
-  "flex h-11 shrink-0 cursor-pointer flex-col items-center justify-center rounded-[0.625rem] border border-[var(--line)] bg-white px-1 text-caption leading-[1.3] whitespace-nowrap text-[var(--ink)] hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper aria-pressed:border-copper aria-pressed:shadow-[inset_0_0_0_1px_var(--copper)]";
+  "flex h-11 shrink-0 cursor-pointer flex-col items-center justify-center rounded-[0.625rem] border border-[var(--line)] bg-white px-1 text-micro leading-[1.3] whitespace-nowrap text-[var(--ink)] hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper aria-pressed:border-copper aria-pressed:shadow-[inset_0_0_0_1px_var(--copper)]";
 
 export const cardSizePrice = "font-semibold text-copper";
 
-/** Phones: the photo's own box, for the line above the Add button and the panel of sizes. */
-export const cardFactsBox = `pointer-events-none absolute inset-x-0 top-0 z-[5] ${cardPhotoShape} w-full min-[768px]:hidden`;
+/**
+ * The photo's own box, for the line of facts and the phones' panel of sizes. Phones: always, above the
+ * Add button. With a mouse (owner, 2026-12-29): at the photo's foot, and it gives way to the sizes and
+ * the Add button on hover, on keyboard focus and while the card holds the bag's - 1 +. Not on tablets,
+ * where the button always stands in that place and the sizes have their own row.
+ */
+export const cardFactsBox = `pointer-events-none absolute inset-x-0 top-0 z-[5] ${cardPhotoShape} w-full min-[768px]:[@media(hover:none)]:hidden min-[768px]:transition-opacity min-[768px]:duration-[var(--dur,0.4s)] min-[768px]:group-hover:opacity-0 min-[768px]:group-focus-within:opacity-0 min-[768px]:group-has-[[data-card-qty]]:opacity-0`;
 
-/** "EDP · Unisex · 75ML", 7px above the button (8px from the foot, 34px tall). */
+/** "EDP · Unisex · 75ML", 10px (owner, 2026-12-29), 7px above the button (8px from the foot, 34px tall). */
 export const cardFactsLine =
-  "absolute inset-x-1 bottom-12.25 m-0 flex justify-center whitespace-pre text-center text-menu leading-[1.3] text-[var(--ink-2)] max-[374px]:inset-x-0 max-[374px]:bottom-11.75 max-[374px]:text-micro max-[374px]:tracking-tight";
+  "absolute inset-x-1 bottom-12.25 m-0 flex justify-center whitespace-pre text-center text-micro leading-[1.3] text-[var(--ink-2)] max-[374px]:inset-x-0 max-[374px]:bottom-11.75 max-[374px]:tracking-tight min-[768px]:bottom-2.5";
 
 /** The type and who it is for give way ("…") on the narrowest phones; the size never does. */
 export const cardFactsWords = "min-w-0 truncate whitespace-pre";
 
-/** "75ML ▾". The word is small; the area to press reaches past it (`before`), not into the button. */
+/** Laptops: the size as a plain word; their sizes to choose show on hover (`cardSizesSlot`). */
+export const cardFactsSizeWord = "hidden shrink-0 font-medium text-[var(--ink)] min-[768px]:inline";
+
+/** "75ML ▾", phones. The word is small; the area to press reaches past it (`before`), not into the button. */
 export const cardFactsSize =
-  "pointer-events-auto relative inline-flex shrink-0 cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 [font:inherit] font-medium! whitespace-nowrap text-[var(--ink)] before:absolute before:-inset-x-2 before:-top-6 before:-bottom-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-copper";
+  "pointer-events-auto relative inline-flex min-[768px]:hidden shrink-0 cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 [font:inherit] font-medium! whitespace-nowrap text-[var(--ink)] before:absolute before:-inset-x-2 before:-top-6 before:-bottom-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-copper";
 
 /** Every size with its price, only as tall as its rows, so the bottle stays in view above it. */
 export const cardSizePanel =

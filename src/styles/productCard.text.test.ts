@@ -12,7 +12,7 @@ describe("the words under a card's photo", () => {
 
   it("reserves two name lines for the whole block, and counts what a card adds under its price", () => {
     expect(cardText).toContain("var(--name-lines,2)*var(--name-line)");
-    for (const part of ["data-card-rating", "data-card-sizes-row", "data-card-offer-line", "data-card-note"]) {
+    for (const part of ["data-card-sizes-row", "data-card-offer-line", "data-card-note"]) {
       expect(cardText).toContain(`has-[[${part}]]`);
     }
     expect(cardTextNoScent).toContain("[--scent-line:0px]");
@@ -31,11 +31,11 @@ describe("the words under a card's photo", () => {
     const cap = "min-[768px]:max-h-[max(18rem,calc(100svh-17rem))]";
     expect(cardMedia).toContain(cap);
     expect(cardAddSlot).toContain(cap);
-    expect(cardSizesSlot).toContain(`aspect-[9/10] ${cap}`);
+    expect(cardSizesSlot).toContain(`aspect-[18/19] ${cap}`);
     for (const part of [cardMedia, cardAddSlot]) {
-      expect(part).toMatch(/ aspect-\[9\/10\] .*hover:none\)\]:aspect-\[4\/5\] max-\[767px\]:aspect-\[5\/7\]/);
+      expect(part).toMatch(/ aspect-\[18\/19\] .*hover:none\)\]:aspect-\[4\/5\] max-\[767px\]:aspect-\[5\/7\]/);
     }
-    expect(withHoverPicture("", true)).toContain("before:aspect-[9/10]");
+    expect(withHoverPicture("", true)).toContain("before:aspect-[18/19]");
     expect(withHoverPicture("", true)).toContain(cap.replace("max-h", "before:max-h"));
   });
 });

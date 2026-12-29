@@ -55,4 +55,19 @@ describe("apiNavToChromeNav", () => {
       { type: "link", label: "SALE", href: "/collections/sale" },
     ]);
   });
+
+  it("keeps the menu pictures on every level", () => {
+    const percent = { kind: "PERCENT", url: null } as const;
+    const photo = { kind: "IMAGE", url: "/p.webp" } as const;
+    const [sale, oils] = apiNavToChromeNav([
+      { ...nav("s", "SALE", "/collections/sale"), menuPicture: percent },
+      {
+        ...nav("o", "OILS", "/collections/oils"),
+        menuPicture: photo,
+        children: [{ ...nav("m", "MALAKI", "/collections/malaki"), menuPicture: photo }],
+      },
+    ]);
+    expect(sale).toMatchObject({ picture: percent });
+    expect(oils).toMatchObject({ picture: photo, groups: [{ links: [{ label: "MALAKI", picture: photo }] }] });
+  });
 });
