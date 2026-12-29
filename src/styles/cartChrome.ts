@@ -88,7 +88,7 @@ export const drawerLineBody = "grid min-w-0 grid-cols-[minmax(6.25rem,max-conten
 export const drawerLineTop = "col-span-2 flex min-w-0 items-start justify-between gap-3";
 
 export const drawerLineName =
-  "m-0 min-w-0 text-label leading-[1.35] font-semibold break-words text-[var(--ink,#1a1512)] line-clamp-2 max-[480px]:line-clamp-3";
+  "m-0 min-w-0 text-label leading-[1.35] font-medium break-words text-[var(--ink,#1a1512)] line-clamp-2 max-[480px]:line-clamp-3";
 
 /**
  * A line's name with its size right under it, the price beside them both: the size follows the name,
@@ -121,7 +121,7 @@ export const lineRemove =
   "relative -me-[9px] mt-1 grid size-9 cursor-pointer place-items-center justify-self-end rounded-full border-0 bg-transparent p-0 text-[rgb(33_33_33/0.6)] before:absolute before:-inset-1 before:content-[''] hover:bg-[var(--cream-2)] hover:text-[var(--ink)]";
 
 export const drawerLinePrice =
-  "m-0 shrink-0 text-body-sm leading-none font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
+  "m-0 shrink-0 text-body-sm leading-none font-medium whitespace-nowrap text-[var(--copper,#8c4435)]";
 
 export const cartRecs = "px-0 pt-4";
 
@@ -246,10 +246,10 @@ export const cartRowBody =
 export const cartRowTop = "col-span-2 flex min-w-0 items-start justify-between gap-4";
 
 export const cartRowName =
-  "m-0 min-w-0 text-label leading-[1.35] font-semibold text-[var(--ink,#1a1512)] [&_a]:text-inherit [&_a]:no-underline";
+  "m-0 min-w-0 text-label leading-[1.35] font-medium text-[var(--ink,#1a1512)] [&_a]:text-inherit [&_a]:no-underline";
 
 export const cartRowPrice =
-  "m-0 shrink-0 text-end text-body leading-tight font-semibold whitespace-nowrap text-[var(--copper,#8c4435)]";
+  "m-0 shrink-0 text-end text-body-sm leading-tight font-medium whitespace-nowrap text-[var(--copper,#8c4435)]";
 
 export const cartRowMeta = "m-0 text-caption leading-snug text-[var(--ink-2)]";
 
@@ -297,14 +297,14 @@ export const cartSummary =
   `${surfaceCard} ${surfaceCardPad} flex min-w-0 flex-col gap-0 max-[860px]:static min-[861px]:row-span-2 min-[861px]:sticky min-[861px]:top-[calc(var(--site-header-h,9.25rem)+12px)] min-[861px]:self-start`;
 
 export const cartSummaryTitle =
-  "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-caption font-semibold tracking-[0.04em] text-[var(--ink)] capitalize";
+  "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-body-sm font-medium tracking-[0.02em] text-[var(--ink)] capitalize";
 
 export const cartTotals =
-  "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-1.5 [&>div]:text-label [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-normal [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-medium [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
+  "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-1.5 [&>div]:text-label [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-normal [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-normal [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
 
-/** The Total: one step above its rows and the only bold line, as at checkout. */
+/** The Total: one step above its rows and never bold, as at checkout. */
 export const cartTotalsLine =
-  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-body-sm [&_dt]:font-semibold! [&_dt]:tracking-[0.01em] [&_dt]:text-[var(--ink)]! [&_dt]:capitalize [&_dd]:text-body-sm [&_dd]:font-semibold!";
+  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-body-sm [&_dt]:font-medium! [&_dt]:tracking-[0.01em] [&_dt]:text-[var(--ink)]! [&_dt]:capitalize [&_dd]:text-body-sm [&_dd]:font-medium!";
 
 export const cartCta =
   "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-medium! tracking-[0.02em] whitespace-nowrap text-white! capitalize no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
@@ -345,14 +345,14 @@ export const cartEmptyNote = "m-0 mb-3 text-label text-[rgb(33_33_33/0.62)]";
 export const couponBox = "mb-[18px] min-w-0 border-b border-[var(--line)] pb-4";
 
 export const couponLabel =
-  "m-0 mb-2 font-sans text-caption font-semibold tracking-[0.08em] text-[var(--ink)] capitalize";
+  "m-0 mb-2 font-sans text-label font-medium tracking-[0.02em] text-[var(--ink)] capitalize";
 
 /**
  * "+ Redeem a gift card": the line that opens its field (a full touch target). Open, it is the field's
  * heading, as "Promo code" is, with no symbol (owner, 2026-12-17).
  */
 export const couponOpenLink =
-  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-semibold text-copper [&::-webkit-details-marker]:hidden group-open/fold:mb-2 group-open/fold:min-h-0 group-open/fold:text-caption group-open/fold:tracking-[0.08em] group-open/fold:text-[var(--ink)] group-open/fold:capitalize";
+  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-medium text-copper [&::-webkit-details-marker]:hidden group-open/fold:mb-2 group-open/fold:min-h-0 group-open/fold:text-caption group-open/fold:tracking-[0.08em] group-open/fold:text-[var(--ink)] group-open/fold:capitalize";
 
 /**
  * Promo code, gift card and points: the site's one text field (field-box / field-text, QA-51), as
