@@ -39,6 +39,15 @@ describe("message files", () => {
     expect(LANGUAGE_FILES.map((file) => file.locale)).toContain("fr");
   });
 
+  it.each([{ locale: "en", messages: en as Record<string, unknown> }, ...LANGUAGE_FILES])(
+    "$locale: no message syntax the website does not read (a shopper would see it as code)",
+    ({ messages }) => {
+      const foreign = /\{\s*\w+\s*,\s*(?:plural|select|selectordinal|number|date|time)\b/;
+      const found = Object.entries(messages).filter(([, value]) => foreign.test(JSON.stringify(value)));
+      expect(found.map(([key]) => key)).toEqual([]);
+    },
+  );
+
   it("French (draft) reads its own wording with French plural rules", () => {
     // Read the French file directly: which languages a market serves comes from the backend.
     const fr = LANGUAGE_FILES.find((file) => file.locale === "fr")!.messages;
