@@ -67,10 +67,10 @@ export type D2HeroProps = {
   /** A smaller title and intro (24px on phones, 30px from tablets): the compact policy pages. */
   smallTitle?: boolean;
   /**
-   * No low strip across the page, which cuts a tall bottle at both ends: on tablets the photo
-   * whole as a square beside the title, on phones no photo (owner 2026-12-29): the compact policy pages.
+   * The photo on laptops only: on phones and tablets a low strip across the page cuts a tall
+   * bottle at both ends, so the banner is title and intro (owner 2026-12-29): the policy pages.
    */
-  imageBeside?: boolean;
+  laptopPhotoOnly?: boolean;
   /** Nothing overlaps the banner's foot (no figures or tool under it): no room kept for one. */
   flatFoot?: boolean;
 };
@@ -85,7 +85,7 @@ export function D2Hero({
   children,
   compact = false,
   smallTitle = false,
-  imageBeside = false,
+  laptopPhotoOnly = false,
   flatFoot = false,
 }: D2HeroProps) {
   return (
@@ -114,7 +114,7 @@ export function D2Hero({
             sizes="(min-width: 1024px) 74vw, 100vw"
             loading="eager"
             fetchPriority="high"
-            className={`${imageBeside ? "hidden lg:block" : compact ? "h-46 md:h-60" : "h-65 md:h-90"} w-full object-cover object-[50%_45%] lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]`}
+            className={`${laptopPhotoOnly ? "hidden lg:block" : compact ? "h-46 md:h-60" : "h-65 md:h-90"} w-full object-cover object-[50%_45%] lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]`}
           />
         ) : null}
         <div
@@ -126,7 +126,7 @@ export function D2Hero({
         >
           <div className="flex items-center gap-4 md:gap-6">
             <div
-              className={`flex min-w-0 flex-col ${imageBeside ? "max-w-150 flex-1" : "max-w-110"} ${compact ? "gap-2 lg:max-w-[min(48rem,62%)]" : "gap-3.5 lg:max-w-[min(34rem,44%)]"}`}
+              className={`flex min-w-0 flex-col ${laptopPhotoOnly ? "max-w-150 flex-1" : "max-w-110"} ${compact ? "gap-2 lg:max-w-[min(48rem,62%)]" : "gap-3.5 lg:max-w-[min(34rem,44%)]"}`}
             >
               {config.eyebrow ? (
                 <p className="d2-eyebrow text-d2-gold-light">
@@ -151,16 +151,6 @@ export function D2Hero({
               ) : null}
               {children}
             </div>
-            {imageBeside && config.image ? (
-              <SizedImage
-                src={config.image}
-                alt=""
-                width={320}
-                sizes="160px"
-                loading="eager"
-                className="hidden aspect-square w-40 shrink-0 rounded-xl object-cover md:block lg:hidden"
-              />
-            ) : null}
           </div>
         </div>
       </section>
