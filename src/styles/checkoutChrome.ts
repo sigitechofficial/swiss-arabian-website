@@ -178,9 +178,9 @@ export const colinePrice =
 export const checkoutTotals =
   "m-0 mb-3 [&>div]:flex [&>div]:justify-between [&>div]:gap-3 [&>div]:py-1.5 [&>div]:text-label [&_dt]:m-0 [&_dt]:font-normal [&_dt]:text-[var(--ink-2,#5b5148)] [&_dd]:m-0 [&_dd]:font-medium [&_dd]:text-[var(--ink,#241f1b)]";
 
-/** The Total: one step above its rows (label), not a headline. */
+/** The Total: one step above its rows (label) and never bold. */
 export const checkoutTotalsLine =
-  "mt-2 border-t border-[var(--line,#d9ccb4)] pt-3.5 text-body-sm! font-semibold [&_dd]:text-body-sm [&_dd]:font-semibold! [&_dd]:text-[var(--ink,#1a1512)]! [&_dt]:font-semibold! [&_dt]:text-[var(--ink,#1a1512)]!";
+  "mt-2 border-t border-[var(--line,#d9ccb4)] pt-3.5 text-body-sm! font-medium [&_dd]:text-body-sm [&_dd]:font-medium! [&_dd]:text-[var(--ink,#1a1512)]! [&_dt]:font-medium! [&_dt]:text-[var(--ink,#1a1512)]!";
 
 export const checkoutAddons = "m-0 mb-4";
 

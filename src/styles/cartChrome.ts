@@ -302,9 +302,9 @@ export const cartSummaryTitle =
 export const cartTotals =
   "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-1.5 [&>div]:text-label [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-normal [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-medium [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
 
-/** The Total: one step above its rows and the only bold line, as at checkout. */
+/** The Total: one step above its rows and never bold, as at checkout. */
 export const cartTotalsLine =
-  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-body-sm [&_dt]:font-semibold! [&_dt]:tracking-[0.01em] [&_dt]:text-[var(--ink)]! [&_dt]:capitalize [&_dd]:text-body-sm [&_dd]:font-semibold!";
+  "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-body-sm [&_dt]:font-medium! [&_dt]:tracking-[0.01em] [&_dt]:text-[var(--ink)]! [&_dt]:capitalize [&_dd]:text-body-sm [&_dd]:font-medium!";
 
 export const cartCta =
   "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-medium! tracking-[0.02em] whitespace-nowrap text-white! capitalize no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
