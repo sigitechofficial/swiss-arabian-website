@@ -343,6 +343,7 @@
   "odTotal": "الإجمالي",
   "odDeliveryCard": "التوصيل",
   "odPaymentCard": "الدفع",
+  "odPayApproved": "تمت الموافقة على {amount}، ولم يُخصم المبلغ بعد.",
   "odPaid": "تم دفع {amount}",
   "odPaidGiftCard": "المدفوع ببطاقة الهدية",
   "odPaidStoreCredit": "المدفوع برصيد المتجر",

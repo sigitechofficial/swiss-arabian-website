@@ -67,9 +67,10 @@ import {
   type OrderProgressStepName,
 } from "@/features/orders/utils/orderStatus";
 import type { OrderAddressSummary } from "../types/checkout";
-import { paysOffline, useOrderConfirmation, type EndedOrderKind, type OrderPaymentState } from "../hooks/useOrderConfirmation";
+import { useOrderConfirmation, type EndedOrderKind, type OrderPaymentState } from "../hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "../utils/methodLabels";
 import { orderPaymentText } from "@/features/orders/utils/paidWithText";
+import { orderPaymentStage, orderPaymentStageText } from "@/features/orders/utils/orderPaymentStage";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { OrderAddOnOffer } from "./OrderAddOnOffer";
 import { OrderAddOnLinks } from "./OrderAddOnLinks";
@@ -80,9 +81,9 @@ import { SizedImage } from "@/components/ui/SizedImage";
 
 type PaymentState = OrderPaymentState;
 
-const STEP_HINTS: Record<OrderProgressStepName, MessageKey> = {
+/** Under each step; under Confirmed stands what is true of the payment (`orderPaymentStageText`). */
+const STEP_HINTS: Record<Exclude<OrderProgressStepName, "Confirmed">, MessageKey> = {
   Placed: "checkout.confirmation.step.placed",
-  Confirmed: "checkout.confirmation.step.confirmed",
   Preparing: "checkout.confirmation.step.preparing",
   Shipped: "checkout.confirmation.step.shipped",
   Delivered: "checkout.confirmation.step.delivered",
@@ -182,7 +183,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const { orderQuery, polling, state, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
+  const { orderQuery, polling, state, paymentStatus, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
   // Frozen order snapshot — never the last cart estimate.
   const orderReward = useOrderReward(orderId);
 
@@ -240,6 +241,8 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
   const endedDisplay = ended ? customerOrderStatusDisplay(order.customerState, t) : null;
   const currency = order.currency;
   const totals = order.totals;
+  const stage = orderPaymentStage(order, paymentStatus);
+  const stageText = orderPaymentStageText(order, stage, t, locale, (amount) => formatMoney(amount, currency));
 
   return (
     <CheckoutStateShell current={t("checkout.confirmation.crumb")}>
@@ -253,9 +256,9 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             ? endedDisplay.label
             : state === "success"
               ? // What happened, not a vague "confirmed": the money is taken, or the order is placed to pay at the door.
-                paysOffline(order.selectedPaymentMethod)
+                stage === "atDoor"
                 ? t("checkout.confirmation.placedCod")
-                : t("checkout.confirmation.paymentReceived")
+                : stageText
               : state === "failed"
                 ? t("checkout.state.unsuccessful")
                 : t(payOffline ? "checkout.confirmation.cashNotConfirmed" : "checkout.confirmation.notConfirmed")}
@@ -401,7 +404,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                     >
                       <span className={ocStepDot} aria-hidden="true" />
                       <span className={ocStepLabel}>{label ? t(label) : step}</span>
-                      <span className={ocStepHint}>{t(STEP_HINTS[step])}</span>
+                      <span className={ocStepHint}>{step === "Confirmed" ? stageText : t(STEP_HINTS[step])}</span>
                     </li>
                   );
                 })}

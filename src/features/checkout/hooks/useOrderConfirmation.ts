@@ -155,7 +155,8 @@ export function useOrderConfirmation(orderId: string) {
   const order = orderQuery.data;
   // Cash too is confirmed only when the shop says so (AUTHORIZED: it waits for its cash). An order that was never confirmed
   // read "confirmed" here and was cancelled an hour later (640).
-  const state: OrderPaymentState = orderPaymentState(settle.data?.status ?? order?.paymentStatus);
+  const paymentStatus = settle.data?.status ?? order?.paymentStatus;
+  const state: OrderPaymentState = orderPaymentState(paymentStatus);
 
   useAdPurchase(order && state === "success" && !endedOrderKind(order.customerState) ? order : null);
 
@@ -179,6 +180,8 @@ export function useOrderConfirmation(orderId: string) {
     polling,
     failedToLoad: !orderQuery.isPending && (orderQuery.isError || !order),
     state,
+    /** The newest known payment status: `orderPaymentStage` says what is true of it. */
+    paymentStatus,
     payOffline,
     details: order ? orderConfirmationDetails(order, state) : null,
     checking: settle.isFetching,

@@ -60,7 +60,7 @@ export function NewsletterLinkView({ kind }: { kind: NewsletterLinkKind }) {
   const stage = status === "done" ? "done" : status === "expired" || status === "failed" ? "problem" : "ask";
 
   return (
-    <main className={nlMain}>
+    <div className={nlMain}>
       <div className={nlCard}>
         <div className={nlMedia} aria-hidden="true">
           <MediaImage className={nlMediaImage} src={PHOTO} alt="" fill sizes="(min-width: 768px) 520px, 100vw" />
@@ -78,7 +78,7 @@ export function NewsletterLinkView({ kind }: { kind: NewsletterLinkKind }) {
           </div>
         </section>
       </div>
-    </main>
+    </div>
   );
 }
 

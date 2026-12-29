@@ -335,6 +335,7 @@
   "odTotal": "Total",
   "odDeliveryCard": "Delivery",
   "odPaymentCard": "Payment",
+  "odPayApproved": "{amount} is approved, not taken yet.",
   "odPaid": "Paid {amount}",
   "odPaidGiftCard": "Paid by gift card",
   "odPaidStoreCredit": "Paid with store credit",
