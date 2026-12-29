@@ -11,7 +11,6 @@ import { buttonClass } from "../../ui/Button";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
 import { AccountPanel, HelpLinksPanel, OrderStatusPills, orderStatusPill, type HelpLink } from "../../components/account/AccountChrome";
-import { SapilStopOrder } from "../../components/orders/SapilStopOrder";
 import { FormMessage } from "../../components/account/FormCard";
 import { SapilRefunds } from "../../components/orders/SapilOrderAftercare";
 import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
@@ -193,12 +192,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
         notices={
           <>
             {guestProof ? <SapilAfterSalesStart state={afterSales} /> : null}
-            {guestProof ? (
-              <SapilStopOrder
-                target={{ orderNumber: summary.orderNumber, proof: guestProof }}
-                stopRequest={summary.stopRequest}
-              />
-            ) : null}
+            {/* No cancelling here: the track page only follows the order (cancelling is on the account's order page). */}
             <TrackingDetails summary={summary} timeline={tracking.timeline} />
           </>
         }

@@ -20,6 +20,7 @@ import {
 import { fetchPublishedHome } from "@/features/cms/api/cmsContent.service";
 import type { CmsHomeResult } from "@/features/cms/types/cmsHome.types";
 import type { ProductListResult } from "@/features/catalog/api/catalog.service";
+import { COLLECTION_DEFAULT_SORT } from "@/features/catalog/types/catalogFacets";
 import { ApiClientError } from "@/lib/api/apiError";
 import type { StorefrontContextInput } from "@/lib/storefront/context";
 import {
@@ -103,7 +104,7 @@ async function loadInitialCollectionListing(
     const listing = await fetchCollectionProducts(
       slug,
       zoneCode,
-      { page, limit: 24 },
+      { page, limit: 24, sort: COLLECTION_DEFAULT_SORT },
       market,
     );
     return { listing, missing: false };

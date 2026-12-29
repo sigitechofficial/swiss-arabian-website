@@ -44,7 +44,25 @@ function parsePriceTiers(raw: unknown): { maxPrice: number; count: number }[] {
     .filter((tier) => Number.isFinite(tier.maxPrice) && tier.maxPrice > 0);
 }
 
-export type CatalogListingSort = "newest" | "price_asc" | "price_desc" | "bestselling";
+/** `featured`: the shop's own order (the collection's order; the API's `sort_order`). */
+export type CatalogListingSort = "featured" | "newest" | "price_asc" | "price_desc" | "bestselling";
+
+/** Collections list the dearest products first unless the shopper picks another order. */
+export const COLLECTION_DEFAULT_SORT: CatalogListingSort = "price_desc";
+
+/**
+ * The sort to write in the address: none when it is the listing's own default (a clean address,
+ * and the server's prerendered page stays usable), and none for "Featured" on a listing whose
+ * default is already the shop's own order.
+ */
+export function sortForAddress(
+  sort: CatalogListingSort | undefined,
+  defaultSort?: CatalogListingSort,
+): CatalogListingSort | undefined {
+  if (!sort || sort === defaultSort) return undefined;
+  if (sort === "featured" && !defaultSort) return undefined;
+  return sort;
+}
 
 export type CatalogListingQuery = {
   page: number;
@@ -121,6 +139,7 @@ export function parseCatalogFacets(raw: unknown): StorefrontCatalogFacets | null
 }
 
 const LISTING_SORTS = new Set<CatalogListingSort>([
+  "featured",
   "newest",
   "price_asc",
   "price_desc",
@@ -223,5 +242,6 @@ export function applyCatalogListingParams(
   if (options.houseCollection) qs.set("houseCollection", options.houseCollection);
   if (options.featuredNote) qs.set("featuredNote", options.featuredNote);
   if (options.fragranceFamily) qs.set("fragranceFamily", options.fragranceFamily);
-  if (options.sort) qs.set("sort", options.sort);
+  // "Featured" is the API's own order of the list (`sort_order`).
+  if (options.sort) qs.set("sort", options.sort === "featured" ? "sort_order" : options.sort);
 }

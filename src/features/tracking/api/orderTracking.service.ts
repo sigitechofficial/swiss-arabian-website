@@ -1,6 +1,5 @@
 import type { StoreSchema } from "@/lib/api/storeApi";
 import { apiGet, apiPost } from "@/lib/api/apiClient";
-import type { CancelOrderResponse } from "@/features/account/api/customerOrders.service";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 
 /**
@@ -67,24 +66,6 @@ export async function getOrderTracking(
     proof,
   );
   return apiGet<OrderTrackingSummary>(url, options);
-}
-
-/**
- * A guest cancels the whole order from order tracking, inside its cancellation window, when the
- * market lets everyone cancel online. The proof goes in the body; the same key on a retry gets
- * the first answer back.
- */
-export async function cancelOrderAsGuest(
-  orderNumber: string,
-  proof: TrackingProof,
-  idempotencyKey: string,
-): Promise<CancelOrderResponse> {
-  return apiPost<CancelOrderResponse>(
-    `/storefront/order-tracking/${encodeURIComponent(orderNumber)}/cancel`,
-    // No reason text: the backend records its own staff reason.
-    { ...proof, idempotencyKey },
-    { skipAuth: true },
-  );
 }
 
 /** "I no longer want this order" from order tracking, while the summary's stopRequest.canAsk is true. */

@@ -25,6 +25,7 @@ import { CatalogActiveFilters, type ActiveFilterChip } from "./catalog/CatalogAc
 import { useListingNavigation } from "../hooks/useListingNavigation";
 import {
   catalogListingHasActiveFilters,
+  sortForAddress,
   type CatalogListingQuery,
   type CatalogListingSort,
   type StorefrontCatalogFacets,
@@ -46,6 +47,7 @@ function priceBounds(products: readonly CatalogProduct[]) {
 }
 
 function listingSortToUi(sort?: CatalogListingSort): SortOption {
+  if (sort === "featured") return "featured";
   if (sort === "newest") return "newest";
   if (sort === "price_asc") return "price-asc";
   if (sort === "price_desc") return "price-desc";
@@ -56,7 +58,7 @@ function uiSortToListing(sort: SortOption): CatalogListingSort | undefined {
   if (sort === "newest") return "newest";
   if (sort === "price-asc") return "price_asc";
   if (sort === "price-desc") return "price_desc";
-  return undefined;
+  return "featured";
 }
 
 export type CatalogBannerSize = {
@@ -102,7 +104,10 @@ export function ProductCatalogView({
   onRetry,
   keep,
   details,
+  defaultSort,
 }: {
+  /** The listing's own order when the address names none (collections: price, high to low). */
+  defaultSort?: CatalogListingSort;
   /** Drawn under the hero (the collection's description): the collection's "More details". */
   details?: ReactNode;
   /** Address parameters kept on every filter, sort or page change (O5: `offer`). */
@@ -278,7 +283,7 @@ export function ProductCatalogView({
 
   const setSort = (value: SortOption) => {
     if (urlDriven) {
-      const apiSort = uiSortToListing(value);
+      const apiSort = sortForAddress(uiSortToListing(value), defaultSort);
       patchListing({ sort: apiSort });
       return;
     }
