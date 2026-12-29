@@ -38,9 +38,12 @@ export const catalogBannerSlideshowPhone = "max-[767px]:-mx-[var(--chrome-edge,1
 
 export const catalogEyebrowPhone = "max-[767px]:mb-1 max-[767px]:text-copper";
 
-/** 4px under the shared page title on every width (owner, 2026-12-26), with 4px of air above and below. */
+/**
+ * The collection's name: 30px regular on tablets and laptops (owner, 2026-12-29; up to 46px medium before),
+ * 20px medium on phones, still above the 20px and 18px section headings. 4px of air above and below.
+ */
 export const catalogTitlePhone =
-  "py-1 text-[clamp(1.75rem,calc(3.6vw-0.25rem),2.9rem)]! max-[767px]:text-title!";
+  "py-1 text-display-sm! min-[768px]:font-normal! max-[767px]:text-title!";
 
 export const catalogEmPhone = "max-[767px]:text-copper";
 
