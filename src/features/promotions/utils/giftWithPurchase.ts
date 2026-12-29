@@ -57,7 +57,7 @@ export function giftErrorMessage(
 }
 
 export function giftAwardCode(award: PromotionGiftAward): string {
-  return award.promotionCode?.trim() || "gift";
+  return award.choiceCode?.trim() || award.promotionCode?.trim() || "gift";
 }
 
 /** The customer still has to pick. A chosen gift is an awarded line. */

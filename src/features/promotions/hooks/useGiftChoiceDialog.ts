@@ -60,7 +60,7 @@ export function useGiftChoiceDialog(
     try {
       await choice.select.mutateAsync({
         sku,
-        promotionCode: award.promotionCode,
+        promotionCode: award.choiceCode ?? award.promotionCode,
       });
       const reduce =
         typeof window.matchMedia === "function" &&

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readGiftAwards } from "../types/promotions";
-import { awaitingGiftChoice, nextGiftReveal } from "../utils/giftWithPurchase";
+import { readGiftAwards, readPromotionSnapshot } from "../types/promotions";
+import { awaitingGiftChoice, giftAwardCode, nextGiftReveal } from "../utils/giftWithPurchase";
 
 describe("gift choice reveal", () => {
   it("reads a customer-choice quote that is still typed as a gift with purchase", () => {
@@ -40,6 +40,36 @@ describe("gift choice reveal", () => {
     expect(awaitingGiftChoice(awards[0]!)).toBe(false);
     expect(awards[0]?.giftItems.map((gift) => gift.sku)).toEqual(["ROSE"]);
     expect(awards[0]?.selectionMode).toBe("CUSTOMER_CHOICE");
+  });
+
+  // A spend ladder can ask for a gift on several steps, next to one it adds by itself.
+  it("reads one choice for each gift step of a spend ladder, also from the bag's own copy", () => {
+    const parsed = readPromotionSnapshot({
+      applied: [
+        {
+          kind: "COUPON",
+          type: "GIFT_WITH_PURCHASE",
+          code: "MYCODE",
+          amount: "40.00",
+          giftItems: [
+            { sku: "SOAP", quantity: 1, tierId: "auto" },
+            { sku: "ROSE", quantity: 1, tierId: "one" },
+          ],
+          giftChoices: [
+            { code: "LADDER::ONE", tierId: "one", giftOptions: [{ sku: "ROSE", title: "Rose" }, { sku: "OUD" }] },
+            { code: "LADDER::TWO", tierId: "two", giftOptions: [{ sku: "MUSK" }, { sku: "OUD" }] },
+          ],
+        },
+      ],
+    });
+    const awards = readGiftAwards(parsed);
+    expect(awards.map((award) => [giftAwardCode(award), award.giftItems.map((gift) => gift.sku), awaitingGiftChoice(award)])).toEqual([
+      ["MYCODE", ["SOAP"], false],
+      ["LADDER::ONE", ["ROSE"], false],
+      ["LADDER::TWO", [], true],
+    ]);
+    expect(awards[1].choices.map((gift) => gift.name)).toEqual(["Rose", null]);
+    expect(awards.every((award) => award.promotionCode === "MYCODE")).toBe(true);
   });
 
   it("opens once on the cart, then again only after the offer is lost", () => {
