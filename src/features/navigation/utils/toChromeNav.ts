@@ -1,5 +1,5 @@
 import type { ChromeLink, ChromeNavItem } from "@/features/home/constants/chromeNav";
-import type { NavItem } from "../types/navigation";
+import type { NavItem, NavMenuPicture } from "../types/navigation";
 
 function normalize(value: string): string {
   return value.trim().toLowerCase();
@@ -16,9 +16,13 @@ function slugId(value: string): string {
     .replace(/^-+|-+$/g, "");
 }
 
+function picture(item: NavItem): { picture?: NavMenuPicture } {
+  return item.menuPicture ? { picture: item.menuPicture } : {};
+}
+
 function toLinks(items: readonly NavItem[]): ChromeLink[] {
   return items.flatMap((item) =>
-    item.href ? [{ label: item.label, href: item.href }] : [],
+    item.href ? [{ label: item.label, href: item.href, ...picture(item) }] : [],
   );
 }
 
@@ -84,6 +88,7 @@ export function apiNavToChromeNav(items: readonly NavItem[]): ChromeNavItem[] {
           label: item.label,
           href: item.href,
           ...(item.image ? { image: item.image } : {}),
+          ...picture(item),
         });
       }
       continue;
@@ -96,6 +101,7 @@ export function apiNavToChromeNav(items: readonly NavItem[]): ChromeNavItem[] {
       href,
       groups,
       ...(item.image ? { image: item.image } : {}),
+      ...picture(item),
     });
   }
 

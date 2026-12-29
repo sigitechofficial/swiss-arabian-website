@@ -335,6 +335,22 @@ export const mobileNavList = "m-0 flex list-none flex-col p-0 pb-4";
 export const mobileNavLink =
   "flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent py-1 text-start font-[family-name:var(--font-sans)] text-label! font-semibold tracking-[0.1em] text-[var(--ink)]! capitalize no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 rtl:[&_svg]:-scale-x-100";
 
+/**
+ * The small picture beside a name in the phone menu (owner, 2026-12-29): a 44px tile; the links keep 4px of air
+ * above and below it. Catalogue photos leave a wide white edge, so the photo is a little larger than its tile.
+ */
+export const mobileNavPicture =
+  `${productTile} size-11 shrink-0 [&_img]:scale-[1.15]`;
+
+/** The % sign of "Sale", on the same light tile as the bottles. */
+export const mobileNavPicturePercent =
+  "grid size-full place-items-center text-body-lg leading-none font-semibold tracking-normal text-copper";
+
+/** Keeps a name without a picture in line with the names that have one. */
+export const mobileNavPictureSpace = "w-11 shrink-0";
+
+export const mobileNavNamed = "flex min-w-0 items-center gap-3";
+
 /** A category's own panel (the second pane of mobileNavTrack). */
 export const mobileNavPanel =
   `${mobileNavScroll} flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]`;
@@ -359,11 +375,11 @@ export const mobileNavPanelHead =
   "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-1 grid min-h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(0.5rem,2vw,1rem)] pt-[env(safe-area-inset-top,0px)] [&_h3]:m-0 [&_h3]:text-center [&_h3]:text-label [&_h3]:font-semibold [&_h3]:tracking-[0.1em] [&_h3]:capitalize";
 
 export const mobileNavSub =
-  "m-0 list-none p-0 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body [&_a]:text-[var(--ink)] [&_a]:no-underline [&_a]:hover:text-copper";
+  "m-0 list-none p-0 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:py-1 [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body [&_a]:text-[var(--ink)] [&_a]:no-underline [&_a]:hover:text-copper";
 
 /** A group heading in a category panel ("Type", "Collections"), with space and a line above it. */
 export const mobileNavSubLabel =
-  "mt-3 border-t border-[var(--line)] pt-5 pb-1 text-caption font-semibold tracking-[0.1em] text-[var(--ink)] capitalize first:mt-0 first:border-t-0 first:pt-1 [&_a]:min-h-0! [&_a]:text-caption! [&_a]:font-[inherit]! [&_a]:text-inherit! [&_a]:hover:text-copper!";
+  "mt-3 border-t border-[var(--line)] pt-5 pb-1 text-caption font-semibold tracking-[0.1em] text-[var(--ink)] capitalize first:mt-0 first:border-t-0 first:pt-1 [&_a]:min-h-0! [&_a]:py-0! [&_a]:text-caption! [&_a]:font-[inherit]! [&_a]:text-inherit! [&_a]:hover:text-copper!";
 
 export const navSearchDrop =
   "absolute top-[calc(100%+14px)] start-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:start-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
