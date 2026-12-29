@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { mapCatalogProductCards } from "@/features/catalog/api/catalog.service";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
+import { trackOrderAddOnOfferViewed } from "@/lib/analytics/siteEvents";
 import { ApiClientError } from "@/lib/api/apiError";
 import { addOrderAddOn, getOrderAddOnOffers } from "../api/orders.service";
 import type { OrderResponse } from "../types/checkout";
@@ -21,6 +22,9 @@ function newKey(orderId: string, selection: string): string {
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
   return `add-on-${orderId}-${selection.slice(0, 40)}-${random}`;
 }
+
+/** The offer counts as seen with its title on the screen, not with its upper edge alone. */
+const SEEN_MARGIN = "0px 0px -64px 0px";
 
 /**
  * Thank-you page offer (UAE-G1467), for every brand: the products this order can still take, how long the offer is
@@ -115,9 +119,34 @@ export function useOrderAddOn(order: OrderResponse | null | undefined, { enabled
   );
 
   const open = Boolean(data?.open) && products.length > 0 && (minutesLeft == null || minutesLeft > 0);
+
+  // Noted once the offer is on the screen, not when it is only on the page further down.
+  const [section, setSection] = useState<HTMLElement | null>(null);
+  const count = products.length;
+  useEffect(() => {
+    if (!open || !orderId || !section) return;
+    const seen = () => trackOrderAddOnOfferViewed(orderId, count);
+    if (typeof IntersectionObserver === "undefined") {
+      seen();
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        seen();
+        observer.disconnect();
+      },
+      { rootMargin: SEEN_MARGIN },
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [open, orderId, count, section]);
+
   return {
     /** The offer can be shown. */
     open,
+    /** On the offer's section: tells when the shopper has seen it. */
+    sectionRef: setSection,
     products,
     minutesLeft,
     /** The chosen products are being added (their payment page opens next). */

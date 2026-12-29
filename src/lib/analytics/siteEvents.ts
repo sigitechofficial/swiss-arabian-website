@@ -1,5 +1,5 @@
 import { getStoredCartId } from "@/features/cart/utils/guestToken";
-import { track } from "./tracker";
+import { track, trackingMode } from "./tracker";
 
 /**
  * Named browser events. Names are the ones the platform already accepts (see the registry): the
@@ -295,6 +295,34 @@ export function trackRecommendationImpression(
     dedupeKey: `${surface}:${product.id ?? product.slug ?? position}`,
   });
   if (sent) shownRecommendations.add(once);
+}
+
+// The offer on the thank-you page, once per order in this tab. The order itself is never sent.
+const shownOrderOffers = new Set<string>();
+const orderOfferKey = (orderId: string) => `add_on_offer_seen:${orderId}`;
+
+/** The shopper saw the offer of the order just placed (it came into view): once per order, also after a reload. */
+export function trackOrderAddOnOfferViewed(orderId: string, productCount: number): void {
+  if (shownOrderOffers.has(orderId)) return;
+  // Without a yes to analytics nothing is stored, so a reload counts as seen again.
+  const remembers = trackingMode() === "IDENTIFIED";
+  try {
+    if (remembers && sessionStorage.getItem(orderOfferKey(orderId))) return;
+  } catch {
+    // Storage is closed in this browser: once per page load then.
+  }
+  if (!track("order_add_on_offer_viewed", { resultCount: productCount }, { dedupeKey: orderId })) return;
+  shownOrderOffers.add(orderId);
+  try {
+    if (remembers) sessionStorage.setItem(orderOfferKey(orderId), "1");
+  } catch {
+    // As above.
+  }
+}
+
+/** Tests only. */
+export function resetOrderOfferEventsForTests(): void {
+  shownOrderOffers.clear();
 }
 
 /** Tests only. */
