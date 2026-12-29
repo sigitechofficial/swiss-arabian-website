@@ -58,7 +58,7 @@ async function show(brand: "Swiss Arabian" | "Sapil", data: OrderResponse, enabl
 
 const addName = (brand: string) => (brand === "Sapil" ? "Add to order" : /^Add to order: /);
 
-describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UAE-G1458)", (brand) => {
+describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UAE-G1467)", (brand) => {
   beforeEach(() => {
     api.offers.mockReset();
     api.add.mockReset();

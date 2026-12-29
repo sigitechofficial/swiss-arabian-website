@@ -359,7 +359,7 @@ export interface GuestTrackingResponse {
   message: string;
 }
 
-/** An order linked to another by the thank-you page offer (UAE-G1458). */
+/** An order linked to another by the thank-you page offer (UAE-G1467). */
 export interface LinkedOrder {
   orderId: string;
   orderNumber: string | null;
@@ -371,7 +371,7 @@ export interface OrderResponse {
    * page then keeps its earlier wording).
    */
   receiptEmail?: { willSend: boolean };
-  /** Thank-you page offer (UAE-G1458): the order this one was added to; it ships with that order. */
+  /** Thank-you page offer (UAE-G1467): the order this one was added to; it ships with that order. */
   addOnOf?: LinkedOrder | null;
   /** Orders added to this one from its thank-you page; they ship with it. */
   addOns?: LinkedOrder[];

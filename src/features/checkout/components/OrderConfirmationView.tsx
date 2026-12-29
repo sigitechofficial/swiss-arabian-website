@@ -378,7 +378,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           </LocaleLink>
         ) : null}
       </section>
-        {/* The thank-you page offer (UAE-G1458): only for a confirmed order that has not ended. */}
+        {/* The thank-you page offer (UAE-G1467): only for a confirmed order that has not ended. */}
         <div className="mb-5 empty:hidden min-[1024px]:mt-6 min-[1024px]:mb-0">
           <OrderAddOnOffer order={order} paymentText={orderPaymentText(order, t, locale)} enabled={state === "success" && !ended} />
         </div>

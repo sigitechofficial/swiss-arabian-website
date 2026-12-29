@@ -14,7 +14,7 @@ import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 const SMALL = "!h-[40px] !px-[16px] !text-[14px]";
 
 /**
- * Thank-you page offer (UAE-G1458), Sapil: the market's offered products for the order just placed (shared
+ * Thank-you page offer (UAE-G1467), Sapil: the market's offered products for the order just placed (shared
  * `useOrderAddOn`). Confirming places a linked order with the same details and payment method; it ships with this
  * order, with no delivery fee, and its payment opens next (cash on delivery: its own order page).
  */

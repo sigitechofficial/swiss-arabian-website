@@ -23,7 +23,7 @@ function newKey(orderId: string, selection: string): string {
 }
 
 /**
- * Thank-you page offer (UAE-G1458), for every brand: the products this order can still take, how long the offer is
+ * Thank-you page offer (UAE-G1467), for every brand: the products this order can still take, how long the offer is
  * open, and adding one. Adding places a linked order with the first order's contact, address, delivery and payment
  * method (it ships with the first one, no delivery fee), then pays it the shop's usual way: a card or pay-later
  * method opens its payment page for the added amount only; cash on delivery goes straight to the new order's page.

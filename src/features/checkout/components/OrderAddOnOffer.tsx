@@ -21,7 +21,7 @@ const PLUS = "M10 4v12M4 10h12";
 const TICK = "M4.5 10.5l3.5 3.5 7.5-8";
 
 /**
- * Thank-you page offer (UAE-G1458), Swiss Arabian: a panel under the order's hero with the time the offer stays open
+ * Thank-you page offer (UAE-G1467), Swiss Arabian: a panel under the order's hero with the time the offer stays open
  * and the offered products as the shop's own product cards (photo, badges, type, for whom, size, stars, price), whose
  * "Add to bag" is "Add to order" here. A tap asks to confirm in a bar under the cards; confirming places a linked
  * order with the same details and payment method (it ships with this order, no delivery fee) and opens its payment,

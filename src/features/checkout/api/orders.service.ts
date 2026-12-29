@@ -215,7 +215,7 @@ export async function pollUntilPaymentSettles(
   return { success: false, status: last };
 }
 
-/** Why a placed order takes no thank-you page offer (UAE-G1458). */
+/** Why a placed order takes no thank-you page offer (UAE-G1467). */
 export type OrderAddOnClosedReason =
   | "OFF"
   | "NO_PRODUCTS"
@@ -234,7 +234,7 @@ export type OrderAddOnOffersResponse = {
   products: unknown[];
 };
 
-/** The thank-you page offer for a placed order: the products it can still take (UAE-G1458). */
+/** The thank-you page offer for a placed order: the products it can still take (UAE-G1467). */
 export async function getOrderAddOnOffers(orderId: string): Promise<OrderAddOnOffersResponse> {
   return shopperGet<OrderAddOnOffersResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}/add-on-offers?${buildGuestParam().toString()}`,

@@ -4,7 +4,7 @@ import { TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import type { OrderResponse } from "../types/checkout";
 
 /**
- * Thank-you page offer (UAE-G1458): an order added to another after checkout is delivered with it, and its page names
+ * Thank-you page offer (UAE-G1467): an order added to another after checkout is delivered with it, and its page names
  * the first order (the first order's page says nothing more: owner, 2026-12-29). The number stays as it is, left to right.
  */
 export function OrderAddOnLinks({
