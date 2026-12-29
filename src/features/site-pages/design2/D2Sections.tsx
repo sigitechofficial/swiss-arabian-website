@@ -64,7 +64,7 @@ export type D2HeroProps = {
   children?: ReactNode;
   /** A lower banner, for a page whose form should be in view on arrival. */
   compact?: boolean;
-  /** A smaller title too (40px on wide screens): the compact policy pages. */
+  /** A smaller title and intro (24px on phones, 30px from tablets): the compact policy pages. */
   smallTitle?: boolean;
   /**
    * Below laptops, the photo whole as a square beside the title instead of a low strip across
@@ -131,12 +131,18 @@ export function D2Hero({
                 </p>
               ) : null}
               <h1
-                className={`text-d2-heading leading-9.5 font-light ${smallTitle ? "md:text-d2-figure md:leading-11" : "md:text-d2-hero md:leading-13"}`}
+                className={
+                  smallTitle
+                    ? "text-title-lg leading-8 font-light md:text-display-sm md:leading-9.5"
+                    : "text-d2-heading leading-9.5 font-light md:text-d2-hero md:leading-13"
+                }
               >
                 {config.title}
               </h1>
               {config.intro ? (
-                <p className="text-d2-on-dark">
+                <p
+                  className={`text-d2-on-dark ${smallTitle ? "text-body-sm leading-5.5 md:text-body md:leading-6" : ""}`}
+                >
                   <Lines text={config.intro} />
                 </p>
               ) : null}
