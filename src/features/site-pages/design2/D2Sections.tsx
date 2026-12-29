@@ -67,8 +67,8 @@ export type D2HeroProps = {
   /** A smaller title and intro (24px on phones, 30px from tablets): the compact policy pages. */
   smallTitle?: boolean;
   /**
-   * Below laptops, the photo whole as a square beside the title instead of a low strip across
-   * the page, which cuts a tall bottle at both ends: the compact policy pages.
+   * No low strip across the page, which cuts a tall bottle at both ends: on tablets the photo
+   * whole as a square beside the title, on phones no photo (owner 2026-12-29): the compact policy pages.
    */
   imageBeside?: boolean;
 };
@@ -153,9 +153,9 @@ export function D2Hero({
                 src={config.image}
                 alt=""
                 width={320}
-                sizes="(min-width: 768px) 160px, 112px"
+                sizes="160px"
                 loading="eager"
-                className="aspect-square w-28 shrink-0 rounded-xl object-cover md:w-40 lg:hidden"
+                className="hidden aspect-square w-40 shrink-0 rounded-xl object-cover md:block lg:hidden"
               />
             ) : null}
           </div>
