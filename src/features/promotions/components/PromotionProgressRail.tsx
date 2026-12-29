@@ -24,6 +24,9 @@ import type { PdpOffer } from "../types/offerVoucher";
 import { OfferGlyph } from "./OfferGlyph";
 import { iconWell } from "./OffersForYou";
 import {
+  offerStep,
+  offerStepName,
+  offerSteps,
   promoMark,
   promoMarkComplete,
   promoMarkCurrent,
@@ -195,7 +198,7 @@ export function PromotionProgressRail({
             tone={surface === "drawer" ? "cream" : "paper"}
           />
         ) : progress.marks.length > 0 ? (
-          <ol className="m-0 mt-3 flex list-none items-start p-0">
+          <ol className={`m-0 mt-3 ${offerSteps}`}>
             {progress.marks.map((mark, index) => {
               const done = mark.state === "complete";
               const current = mark.state === "current";
@@ -203,7 +206,7 @@ export function PromotionProgressRail({
               return (
                 <li
                   key={`${mark.tierId ?? mark.label}-${mark.detail}-${index}`}
-                  className="relative min-w-0 flex-1 text-center"
+                  className={`relative ${offerStep}`}
                   aria-label={`${mark.label} ${mark.detail}`}
                 >
                   {index > 0 ? (
@@ -225,7 +228,7 @@ export function PromotionProgressRail({
                     )}
                   </span>
                   <strong
-                    className={`mt-1.5 block truncate text-caption font-medium ${current || done ? "text-[#1c1917]" : "text-[#9a9086]"}`}
+                    className={`mt-1.5 ${offerStepName} text-caption font-medium ${current || done ? "text-[#1c1917]" : "text-[#9a9086]"}`}
                   >
                     {mark.label}
                   </strong>
@@ -525,7 +528,7 @@ function RewardRange({
         style={{ insetInlineStart: `${track.edge}%`, width: `${(track.span * fill) / 100}%` }}
         aria-hidden="true"
       />
-      <ol className="relative m-0 flex list-none p-0">
+      <ol className={`relative m-0 ${offerSteps}`}>
         {marks.map((mark, index) => {
           const done = mark.state === "complete";
           const current = mark.state === "current";
@@ -533,7 +536,7 @@ function RewardRange({
           return (
             <li
               key={`${mark.tierId ?? mark.label}-${mark.detail}-${index}`}
-              className="min-w-0 flex-1 text-center"
+              className={offerStep}
               aria-label={`${mark.label} ${spend}`}
               aria-current={current ? "step" : undefined}
             >
@@ -547,7 +550,7 @@ function RewardRange({
                 )}
               </span>
               <strong
-                className={`mt-2 block truncate text-caption leading-tight font-semibold ${done ? "text-[#1c1917]" : current ? "text-copper" : "text-[#b3a496]"}`}
+                className={`mt-2 ${offerStepName} text-caption leading-tight font-semibold ${done ? "text-[#1c1917]" : current ? "text-copper" : "text-[#b3a496]"}`}
               >
                 {mark.label}
               </strong>
