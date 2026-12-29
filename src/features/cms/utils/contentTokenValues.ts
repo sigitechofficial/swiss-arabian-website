@@ -1,4 +1,5 @@
 import { deliveryDaysText, formatDayCount } from "@/lib/format/deliveryDays";
+import { deliveryFeeText } from "@/lib/format/deliveryFee";
 import { formatMoney, parseMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
 import type { StorefrontMarketDelivery, StorefrontMarketReturnWindows } from "@/features/markets/types/market";
@@ -19,7 +20,6 @@ export function contentTokenValues(
     typeof value === "number" && Number.isFinite(value) && value > 0 ? formatDayCount(value, locale) : null;
   const standard = delivery?.standard ?? null;
   const threshold = parseMoney(standard?.freeDeliveryThreshold);
-  const fee = parseMoney(standard?.fee);
   const currency = delivery?.currencyCode ?? null;
   return {
     freeDeliveryThreshold:
@@ -27,7 +27,7 @@ export function contentTokenValues(
         ? formatMoney(threshold, currency, { locale, trimWholeAmounts: true })
         : null,
     deliveryFee:
-      fee != null && fee > 0 && currency ? formatMoney(fee, currency, { locale, trimWholeAmounts: true }) : null,
+      standard && currency ? deliveryFeeText(standard, currency, t, { locale, trimWholeAmounts: true }) : null,
     deliveryDays: standard
       ? deliveryDaysText({ min: standard.estimatedMinDays, max: standard.estimatedMaxDays }, locale, t)
       : null,

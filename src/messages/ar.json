@@ -3615,6 +3615,7 @@
   "pdp.shipping.cutoffHours": "{hours} س",
   "pdp.shipping.cutoffMinutes": "{minutes} د",
   "pdp.shipping.freeOver": "شحن مجاني للطلبات فوق {amount}.",
+  "delivery.feeByWeight": "من {lowest} إلى {highest} حسب الوزن",
   "pdp.shipping.feeBelow": "{fee} للطلبات الأقل من {amount}",
   "pdp.shipping.codAvailable": "متاح",
   "pdp.shipping.codNotForProduct": "غير متاح لهذا المنتج",

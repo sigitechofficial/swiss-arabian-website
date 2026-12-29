@@ -3294,6 +3294,7 @@
   "pdp.shipping.cutoffHours": "{hours} h",
   "pdp.shipping.cutoffMinutes": "{minutes} min",
   "pdp.shipping.freeOver": "Livraison gratuite dès {amount}.",
+  "delivery.feeByWeight": "de {lowest} à {highest} selon le poids",
   "pdp.shipping.feeBelow": "{fee} pour les commandes de moins de {amount}",
   "pdp.shipping.codAvailable": "Disponible",
   "pdp.shipping.codNotForProduct": "Non disponible pour ce produit",

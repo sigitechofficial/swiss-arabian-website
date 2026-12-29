@@ -1,3 +1,4 @@
+import type { DeliveryFeeRange } from "@/lib/format/deliveryFee";
 import type { ClosedDays } from "@/lib/format/closedDays";
 import type { MarketCutoff } from "@/lib/format/marketClock";
 import type { StorefrontMarketDelivery } from "@/features/markets/types/market";
@@ -21,6 +22,8 @@ export type StorefrontShippingPromise = {
   estimatedMaxDays: number | null;
   currencyCode: string;
   baseDeliveryFee: string | null;
+  /** Set when the market prices delivery by weight: the fee is within it. Older backends omit it. */
+  feeByWeight?: DeliveryFeeRange | null;
   freeDeliveryThreshold: string | null;
   /** Orders before this time on the market clock leave the same day; null = none (UAE-G105). */
   orderCutoff: StorefrontOrderCutoff | null;

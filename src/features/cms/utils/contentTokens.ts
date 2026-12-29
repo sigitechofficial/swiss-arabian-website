@@ -4,7 +4,8 @@
  * so the text never states a different amount or delivery time than the shop (QA-60c, B13-4):
  *
  * - `{freeDeliveryThreshold}`: the standard delivery method's free-delivery threshold, as money.
- * - `{deliveryFee}`: the standard delivery method's fee below that threshold, as money.
+ * - `{deliveryFee}`: the standard delivery method's fee below that threshold, as money
+ *   ("AED 15 to AED 50 by weight" when the market prices delivery by weight).
  * - `{deliveryDays}`: the standard delivery method's estimate ("2–5", "3"), from Markets → shipping
  *   (estimatedMinDays / estimatedMaxDays), formatted like every other delivery estimate
  *   (`lib/format/deliveryDays`). The admin writes the words around it

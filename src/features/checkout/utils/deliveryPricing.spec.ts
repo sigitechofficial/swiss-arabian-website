@@ -50,4 +50,14 @@ describe("BUG-009 delivery pricing", () => {
     expect(deliveryPricingKey({ ...base, totalsEstimate: { ...base.totalsEstimate!, discount: "20.00" } })).not.toBe(key);
     expect(deliveryPricingKey(null)).toBeNull();
   });
+
+  it("the pricing key moves when other items come in at the same subtotal: they can weigh more", () => {
+    const holding = (variantId: string) =>
+      ({
+        items: [{ variantId, quantity: "1" }],
+        totalsEstimate: { subtotal: "100.00", discount: "0.00" },
+      }) as unknown as CheckoutSessionResponse;
+    expect(deliveryPricingKey(holding("heavy"))).not.toBe(deliveryPricingKey(holding("light")));
+    expect(deliveryPricingKey(holding("light"))).toBe(deliveryPricingKey(holding("light")));
+  });
 });

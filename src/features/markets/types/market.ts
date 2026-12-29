@@ -1,3 +1,5 @@
+import type { DeliveryFeeRange } from "@/lib/format/deliveryFee";
+
 export type StorefrontMarketCurrency = {
   currencyCode: string;
   displayName: string | null;
@@ -88,6 +90,8 @@ export type StorefrontMarketDeliveryMethod = {
   /** The method's name per language (`{ en, ar, … }`), from the admin. */
   displayNames?: Record<string, string> | null;
   fee: string | null;
+  /** Set when the market prices delivery by weight: the fee is within it. Older backends omit it. */
+  feeByWeight?: DeliveryFeeRange | null;
   freeDeliveryThreshold: string | null;
   estimatedMinDays: number | null;
   estimatedMaxDays: number | null;

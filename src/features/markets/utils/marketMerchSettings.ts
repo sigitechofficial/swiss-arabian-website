@@ -1,3 +1,4 @@
+import { parseFeeRange, type DeliveryFeeRange } from "@/lib/format/deliveryFee";
 import { parseClosedDays, type ClosedDays } from "@/lib/format/closedDays";
 
 /**
@@ -11,6 +12,7 @@ export type MarketDeliveryPromise = {
   methodType: string;
   displayName: string;
   fee: string | null;
+  feeByWeight?: DeliveryFeeRange | null;
   freeDeliveryThreshold: string | null;
   estimatedMinDays: number | null;
   estimatedMaxDays: number | null;
@@ -88,6 +90,7 @@ function readPromise(raw: unknown): MarketDeliveryPromise | null {
     methodType: text(row.methodType) ?? "",
     displayName: text(row.displayName) ?? methodCode,
     fee: text(row.fee),
+    feeByWeight: parseFeeRange(row.feeByWeight),
     freeDeliveryThreshold: text(row.freeDeliveryThreshold),
     estimatedMinDays: int(row.estimatedMinDays),
     estimatedMaxDays: int(row.estimatedMaxDays),
