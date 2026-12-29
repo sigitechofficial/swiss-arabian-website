@@ -36,6 +36,10 @@ export function whatsappWithText(
  * "What do you need help with?": one topic shown at a time, picked with the pills; each shows its
  * line, its button and a WhatsApp chat that starts with the topic's message.
  */
+/** Buttons in the compact form: sentence case, regular weight, no spaced capitals. */
+const denseButton =
+  "min-h-10 text-body-sm! font-normal! tracking-normal! normal-case!";
+
 export function D2HelpTopics({
   heading,
   topics,
@@ -63,7 +67,9 @@ export function D2HelpTopics({
       >
         <h2
           className={
-            dense ? "text-body leading-5.5 font-normal" : "text-title-sm leading-6.5 font-medium md:text-title md:leading-7"
+            dense
+              ? "text-body leading-5.5 font-normal"
+              : "text-title-sm leading-6.5 font-medium md:text-title md:leading-7"
           }
         >
           {heading}
@@ -94,7 +100,15 @@ export function D2HelpTopics({
                 <p className="d2-eyebrow text-d2-copper">{topic.eyebrow}</p>
               ) : null}
               {topic.title ? (
-                <p className={dense ? "text-body leading-5.5 font-normal" : "text-title leading-7 font-medium"}>{topic.title}</p>
+                <p
+                  className={
+                    dense
+                      ? "text-body leading-5.5 font-normal"
+                      : "text-title leading-7 font-medium"
+                  }
+                >
+                  {topic.title}
+                </p>
               ) : null}
               <p
                 className={
@@ -110,13 +124,16 @@ export function D2HelpTopics({
             </div>
             <div className="flex flex-wrap gap-3">
               {topic.href ? (
-                <CmsCtaLink href={topic.href} className={`d2-btn d2-btn-primary ${dense ? "min-h-10" : ""}`}>
+                <CmsCtaLink
+                  href={topic.href}
+                  className={`d2-btn d2-btn-primary ${dense ? denseButton : ""}`}
+                >
                   {topic.ctaLabel}
                 </CmsCtaLink>
               ) : null}
               {chat ? (
                 <a
-                  className={`d2-btn d2-btn-outline ${dense ? "min-h-10" : ""}`}
+                  className={`d2-btn d2-btn-outline ${dense ? denseButton : ""}`}
                   href={chat}
                   target="_blank"
                   rel="noopener noreferrer"
