@@ -16,10 +16,14 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/features/wishlist/components/WishlistHeartButton", () => ({ WishlistHeartButton: () => null }));
-vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => ({
-  useProductDisplayPrice: (product: { price?: number | null; currency?: string | null } | null) =>
-    product?.price != null ? { now: product.price, was: null, currency: product.currency ?? "AED", source: "list", pending: false } : null,
-}));
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => {
+  const price = (product: { price?: number | null; currency?: string | null } | null | undefined) =>
+    product?.price != null ? { now: product.price, was: null, currency: product.currency ?? "AED", source: "list", pending: false } : null;
+  return {
+    useProductDisplayPrice: price,
+    useProductDisplayPrices: (products: Array<{ price?: number | null; currency?: string | null } | null>) => products.map(price),
+  };
+});
 
 const card = {
   productId: "p-1",
@@ -89,10 +93,15 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UA
     await show(brand, order());
     fireEvent.click(await screen.findByRole("button", { name: addName(brand) }));
     expect(api.add).not.toHaveBeenCalled();
-    expect(screen.getByText("You pay only for what you add, on the next page.")).toBeTruthy();
+    expect(
+      screen.getByText(brand === "Sapil" ? "You pay for this item only, on the next page." : /You pay only for what you add, on the next page\./),
+    ).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Confirm and pay" }));
     await waitFor(() => expect(api.startPayment).toHaveBeenCalled());
-    expect(api.add).toHaveBeenCalledWith("o-1", expect.objectContaining({ productId: "p-1", quantity: 1 }));
+    expect(api.add).toHaveBeenCalledWith(
+      "o-1",
+      expect.objectContaining({ items: [expect.objectContaining({ productId: "p-1", quantity: 1 })] }),
+    );
     expect(api.startPayment.mock.calls[0][0]).toBe("o-2");
     expect(api.startPayment.mock.calls[0][2]).toEqual({ zonePaymentMethodId: "zpm", paymentMethodId: "pm", providerCode: "telr" });
   });
