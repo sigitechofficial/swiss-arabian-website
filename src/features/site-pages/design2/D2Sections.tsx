@@ -10,7 +10,11 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { D2DeliveryEstimator } from "./D2DeliveryEstimator";
 import type { D2EstimatorMethod } from "./estimatorMethod";
 import { D2HelpTopics } from "./D2HelpTopics";
-import { D2AfterSalesRules, D2PolicyText, type D2Rule } from "./D2PolicySections";
+import {
+  D2AfterSalesRules,
+  D2PolicyText,
+  type D2Rule,
+} from "./D2PolicySections";
 import type { D2Link, D2Section } from "./sitePageSections";
 
 /**
@@ -62,13 +66,25 @@ export type D2HeroProps = {
   compact?: boolean;
   /** A smaller title too (40px on wide screens): the compact policy pages. */
   smallTitle?: boolean;
+  /**
+   * Below laptops, the photo whole as a square beside the title instead of a low strip across
+   * the page, which cuts a tall bottle at both ends: the compact policy pages.
+   */
+  imageBeside?: boolean;
 };
 
 /**
  * The photo banner: the breadcrumb on the page background above it, then the dark band with the
  * picture on the end side fading in, the eyebrow, title and intro.
  */
-export function D2Hero({ config, breadcrumb, children, compact = false, smallTitle = false }: D2HeroProps) {
+export function D2Hero({
+  config,
+  breadcrumb,
+  children,
+  compact = false,
+  smallTitle = false,
+  imageBeside = false,
+}: D2HeroProps) {
   return (
     <>
       <nav
@@ -95,7 +111,7 @@ export function D2Hero({ config, breadcrumb, children, compact = false, smallTit
             sizes="(min-width: 1024px) 74vw, 100vw"
             loading="eager"
             fetchPriority="high"
-            className={`${compact ? "h-46 md:h-60" : "h-65 md:h-90"} w-full object-cover object-[50%_45%] lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]`}
+            className={`${imageBeside ? "hidden lg:block" : compact ? "h-46 md:h-60" : "h-65 md:h-90"} w-full object-cover object-[50%_45%] lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]`}
           />
         ) : null}
         <div
@@ -105,21 +121,37 @@ export function D2Hero({ config, breadcrumb, children, compact = false, smallTit
         <div
           className={`relative flex flex-col justify-end gap-8 px-5 lg:absolute lg:inset-0 lg:d2-gutter ${compact ? "pt-5 pb-12 md:pb-20" : "pt-7 pb-15 md:pb-22 lg:pt-8 lg:pb-26"}`}
         >
-          <div className={`flex max-w-110 flex-col ${compact ? "gap-2 lg:max-w-[min(48rem,62%)]" : "gap-3.5 lg:max-w-[min(34rem,44%)]"}`}>
-            {config.eyebrow ? (
-              <p className="d2-eyebrow text-d2-gold-light">{config.eyebrow}</p>
-            ) : null}
-            <h1
-              className={`text-d2-heading leading-9.5 font-light ${smallTitle ? "md:text-d2-figure md:leading-11" : "md:text-d2-hero md:leading-13"}`}
+          <div className="flex items-center gap-4 md:gap-6">
+            <div
+              className={`flex min-w-0 flex-col ${imageBeside ? "max-w-150 flex-1" : "max-w-110"} ${compact ? "gap-2 lg:max-w-[min(48rem,62%)]" : "gap-3.5 lg:max-w-[min(34rem,44%)]"}`}
             >
-              {config.title}
-            </h1>
-            {config.intro ? (
-              <p className="text-d2-on-dark">
-                <Lines text={config.intro} />
-              </p>
+              {config.eyebrow ? (
+                <p className="d2-eyebrow text-d2-gold-light">
+                  {config.eyebrow}
+                </p>
+              ) : null}
+              <h1
+                className={`text-d2-heading leading-9.5 font-light ${smallTitle ? "md:text-d2-figure md:leading-11" : "md:text-d2-hero md:leading-13"}`}
+              >
+                {config.title}
+              </h1>
+              {config.intro ? (
+                <p className="text-d2-on-dark">
+                  <Lines text={config.intro} />
+                </p>
+              ) : null}
+              {children}
+            </div>
+            {imageBeside && config.image ? (
+              <SizedImage
+                src={config.image}
+                alt=""
+                width={320}
+                sizes="(min-width: 768px) 160px, 112px"
+                loading="eager"
+                className="aspect-square w-28 shrink-0 rounded-xl object-cover md:w-40 lg:hidden"
+              />
             ) : null}
-            {children}
           </div>
         </div>
       </section>
@@ -163,12 +195,23 @@ function FactCards({
     return (
       <section className="d2-gutter py-12 md:py-16">
         {config.heading ? <SectionHeading heading={config.heading} /> : null}
-        <ul className={`${config.heading ? "mt-8" : ""} grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none`}>
+        <ul
+          className={`${config.heading ? "mt-8" : ""} grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none`}
+        >
           {config.items.map((fact) => (
-            <li key={fact.id} className="flex flex-col gap-2 border-t border-d2-espresso pt-5">
-              <p className="text-d2-figure leading-12 font-light whitespace-nowrap text-d2-copper">{fact.figure}</p>
-              <p className="text-body-lg leading-6.75 text-d2-cocoa">{fact.label}</p>
-              {fact.text ? <p className="text-body leading-6 text-d2-cocoa">{fact.text}</p> : null}
+            <li
+              key={fact.id}
+              className="flex flex-col gap-2 border-t border-d2-espresso pt-5"
+            >
+              <p className="text-d2-figure leading-12 font-light whitespace-nowrap text-d2-copper">
+                {fact.figure}
+              </p>
+              <p className="text-body-lg leading-6.75 text-d2-cocoa">
+                {fact.label}
+              </p>
+              {fact.text ? (
+                <p className="text-body leading-6 text-d2-cocoa">{fact.text}</p>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -215,7 +258,10 @@ function CardText({
       {href ? (
         <>
           {" "}
-          <CmsCtaLink href={href} className="text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark">
+          <CmsCtaLink
+            href={href}
+            className="text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark"
+          >
             {card.linkLabel}
           </CmsCtaLink>
         </>
@@ -234,7 +280,10 @@ function InfoList({
       <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5 d2-sticky-side">
           {config.numeral ? (
-            <p aria-hidden="true" className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper">
+            <p
+              aria-hidden="true"
+              className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper"
+            >
               {config.numeral}
             </p>
           ) : null}
@@ -261,7 +310,10 @@ function InfoList({
               <h3 className="flex-[1_1_220px] text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
                 {row.title}
               </h3>
-              <CardText card={row} className="min-w-0 flex-[1.7_1_340px] text-body-lg leading-6.75 text-d2-cocoa" />
+              <CardText
+                card={row}
+                className="min-w-0 flex-[1.7_1_340px] text-body-lg leading-6.75 text-d2-cocoa"
+              />
             </li>
           ))}
         </ul>
@@ -279,7 +331,9 @@ function PicturePair({
     <section className="bg-d2-linen d2-gutter py-16 md:py-24">
       <div className="flex flex-col gap-12">
         <div className="flex flex-wrap gap-x-18 gap-y-5">
-          <h2 className={`flex-[1_1_380px] ${readingHeadingSize} font-normal text-balance`}>
+          <h2
+            className={`flex-[1_1_380px] ${readingHeadingSize} font-normal text-balance`}
+          >
             {config.heading}
           </h2>
           {config.body ? (
@@ -365,18 +419,33 @@ function InfoGrid({
   config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
 }) {
   const columns =
-    config.columns === 3 ? "md:grid-cols-2 lg:grid-cols-3" : config.columns === 2 ? "md:grid-cols-2" : "";
+    config.columns === 3
+      ? "md:grid-cols-2 lg:grid-cols-3"
+      : config.columns === 2
+        ? "md:grid-cols-2"
+        : "";
   return (
-    <section className={`d2-gutter ${config.layout === "columns" ? "py-12 md:py-16" : "bg-d2-linen py-16 md:py-24"}`}>
-      <SectionHeading eyebrow={config.eyebrow} heading={config.heading} intro={config.intro} />
-      <ul className={`${config.eyebrow || config.heading || config.intro ? "mt-10" : ""} grid grid-cols-1 gap-x-8 gap-y-10 ${columns}`}>
+    <section
+      className={`d2-gutter ${config.layout === "columns" ? "py-12 md:py-16" : "bg-d2-linen py-16 md:py-24"}`}
+    >
+      <SectionHeading
+        eyebrow={config.eyebrow}
+        heading={config.heading}
+        intro={config.intro}
+      />
+      <ul
+        className={`${config.eyebrow || config.heading || config.intro ? "mt-10" : ""} grid grid-cols-1 gap-x-8 gap-y-10 ${columns}`}
+      >
         {config.items.map((card) => (
           <li
             key={card.id}
             className={`flex flex-col gap-2 border-t pt-6 ${config.layout === "columns" ? "border-d2-line" : "border-d2-line-sand"}`}
           >
             <h3 className="text-title leading-7 font-medium">{card.title}</h3>
-            <CardText card={card} className="text-body-lg leading-6.75 text-d2-cocoa" />
+            <CardText
+              card={card}
+              className="text-body-lg leading-6.75 text-d2-cocoa"
+            />
           </li>
         ))}
       </ul>
@@ -390,7 +459,8 @@ function InfoCards({
   config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
 }) {
   if (config.layout === "list") return <InfoList config={config} />;
-  if (config.layout === "grid" || config.layout === "columns") return <InfoGrid config={config} />;
+  if (config.layout === "grid" || config.layout === "columns")
+    return <InfoGrid config={config} />;
   const columns =
     config.columns === 3
       ? "md:grid-cols-2 lg:grid-cols-3"
@@ -421,7 +491,10 @@ function InfoCards({
               ) : null}
               <span>{card.title}</span>
             </h3>
-            <CardText card={card} className="text-body-lg leading-6.75 text-d2-cocoa" />
+            <CardText
+              card={card}
+              className="text-body-lg leading-6.75 text-d2-cocoa"
+            />
           </li>
         ))}
       </ul>
@@ -480,7 +553,11 @@ export function D2LinkList({
   if (config.style === "grid") {
     return (
       <section className="d2-gutter py-16 md:py-20">
-        <SectionHeading eyebrow={config.eyebrow} heading={config.heading} intro={config.intro} />
+        <SectionHeading
+          eyebrow={config.eyebrow}
+          heading={config.heading}
+          intro={config.intro}
+        />
         <div className="mt-8 grid grid-cols-1 gap-x-8 sm:grid-cols-2 lg:grid-cols-3">
           {links.map((item) => (
             <CmsCtaLink
@@ -502,7 +579,10 @@ export function D2LinkList({
         <div className="flex flex-wrap items-start gap-x-18 gap-y-8">
           <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5">
             {config.numeral ? (
-              <p aria-hidden="true" className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper">
+              <p
+                aria-hidden="true"
+                className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper"
+              >
                 {config.numeral}
               </p>
             ) : null}
@@ -511,11 +591,19 @@ export function D2LinkList({
                 {config.heading}
               </h2>
             ) : null}
-            {config.intro ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{config.intro}</p> : null}
+            {config.intro ? (
+              <p className="text-body-lg leading-6.75 text-d2-cocoa">
+                {config.intro}
+              </p>
+            ) : null}
           </div>
           <div className="min-w-0 flex-[1.4_1_420px] rounded-2xl bg-d2-espresso px-6 py-4 text-white md:px-8">
             {/* The design opens the panel with its small line ("You can ask us to"). */}
-            {config.eyebrow ? <p className="d2-eyebrow pt-3 pb-1 text-d2-gold-light">{config.eyebrow}</p> : null}
+            {config.eyebrow ? (
+              <p className="d2-eyebrow pt-3 pb-1 text-d2-gold-light">
+                {config.eyebrow}
+              </p>
+            ) : null}
             {links.map((item) => (
               <CmsCtaLink
                 key={item.id}
@@ -523,8 +611,14 @@ export function D2LinkList({
                 className="flex items-center justify-between gap-5 border-white/15 py-4 text-white no-underline not-last:border-b hover:text-d2-gold-light"
               >
                 <span className="flex flex-col gap-0.5">
-                  <span className="text-title-sm leading-6.5">{item.title}</span>
-                  {item.body ? <span className="text-body text-d2-on-dark">{item.body}</span> : null}
+                  <span className="text-title-sm leading-6.5">
+                    {item.title}
+                  </span>
+                  {item.body ? (
+                    <span className="text-body text-d2-on-dark">
+                      {item.body}
+                    </span>
+                  ) : null}
                 </span>
                 <ArrowIcon />
               </CmsCtaLink>
@@ -546,7 +640,11 @@ export function D2LinkList({
               {config.heading}
             </h2>
           ) : null}
-          {config.intro ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{config.intro}</p> : null}
+          {config.intro ? (
+            <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              {config.intro}
+            </p>
+          ) : null}
         </div>
         <div className="min-w-0 flex-[2_1_540px] border-b border-d2-line-sand">
           {links.map((item) => (
@@ -689,7 +787,11 @@ export function D2SectionList({
   t: Translator;
   whatsappUrl: string | null;
   rules?: D2Rule[];
-  delivery?: { methods: D2EstimatorMethod[]; currencyCode: string | null; place?: string | null } | null;
+  delivery?: {
+    methods: D2EstimatorMethod[];
+    currencyCode: string | null;
+    place?: string | null;
+  } | null;
   policyHtml?: string;
   /** The page's language (letter case rules for policy titles). */
   locale?: string;
@@ -746,9 +848,23 @@ export function D2SectionList({
           case "IMAGE_WITH_TEXT":
             return <ImageWithText key={section.id} config={section.config} />;
           case "AFTER_SALES_RULES":
-            return <D2AfterSalesRules key={section.id} config={section.config} rules={rules} />;
+            return (
+              <D2AfterSalesRules
+                key={section.id}
+                config={section.config}
+                rules={rules}
+              />
+            );
           case "POLICY_TEXT":
-            return <D2PolicyText key={section.id} config={section.config} html={policyHtml} t={t} locale={locale} />;
+            return (
+              <D2PolicyText
+                key={section.id}
+                config={section.config}
+                html={policyHtml}
+                t={t}
+                locale={locale}
+              />
+            );
           case "DELIVERY_ESTIMATOR":
             return delivery?.methods.length ? (
               <D2DeliveryEstimator

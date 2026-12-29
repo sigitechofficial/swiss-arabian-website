@@ -117,6 +117,7 @@ export function D2PolicyPage({
       <D2Hero
         compact
         smallTitle
+        imageBeside
         // No eyebrow over the title (owner 2026-12-29).
         config={{ ...hero.config, eyebrow: null, title: hero.config.title || title }}
         breadcrumb={{ homeLabel: t("home"), label: hero.config.title || title, ariaLabel: t("designPages.breadcrumb") }}
