@@ -254,18 +254,18 @@ export const cardSizesSlot =
 export const cardSizes =
   "relative mx-auto flex max-w-full flex-wrap justify-center gap-1 group-hover:pointer-events-auto group-focus-within:pointer-events-auto [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:mx-0 [@media(hover:none)]:flex-nowrap [@media(hover:none)]:justify-start [@media(hover:none)]:overflow-x-auto [@media(hover:none)]:[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
 
-/** One bottle: its size, and its price under it. */
+/** One bottle: its size, and its price under it, both 10px as the phones' line (owner, 2026-12-29). */
 export const cardSize =
-  "flex h-11 shrink-0 cursor-pointer flex-col items-center justify-center rounded-[0.625rem] border border-[var(--line)] bg-white px-1 text-caption leading-[1.3] whitespace-nowrap text-[var(--ink)] hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper aria-pressed:border-copper aria-pressed:shadow-[inset_0_0_0_1px_var(--copper)]";
+  "flex h-11 shrink-0 cursor-pointer flex-col items-center justify-center rounded-[0.625rem] border border-[var(--line)] bg-white px-1 text-micro leading-[1.3] whitespace-nowrap text-[var(--ink)] hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper aria-pressed:border-copper aria-pressed:shadow-[inset_0_0_0_1px_var(--copper)]";
 
 export const cardSizePrice = "font-semibold text-copper";
 
 /** Phones: the photo's own box, for the line above the Add button and the panel of sizes. */
 export const cardFactsBox = `pointer-events-none absolute inset-x-0 top-0 z-[5] ${cardPhotoShape} w-full min-[768px]:hidden`;
 
-/** "EDP · Unisex · 75ML", 7px above the button (8px from the foot, 34px tall). */
+/** "EDP · Unisex · 75ML", 10px (owner, 2026-12-29), 7px above the button (8px from the foot, 34px tall). */
 export const cardFactsLine =
-  "absolute inset-x-1 bottom-12.25 m-0 flex justify-center whitespace-pre text-center text-menu leading-[1.3] text-[var(--ink-2)] max-[374px]:inset-x-0 max-[374px]:bottom-11.75 max-[374px]:text-micro max-[374px]:tracking-tight";
+  "absolute inset-x-1 bottom-12.25 m-0 flex justify-center whitespace-pre text-center text-micro leading-[1.3] text-[var(--ink-2)] max-[374px]:inset-x-0 max-[374px]:bottom-11.75 max-[374px]:tracking-tight";
 
 /** The type and who it is for give way ("…") on the narrowest phones; the size never does. */
 export const cardFactsWords = "min-w-0 truncate whitespace-pre";
