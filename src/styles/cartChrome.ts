@@ -297,7 +297,7 @@ export const cartSummary =
   `${surfaceCard} ${surfaceCardPad} flex min-w-0 flex-col gap-0 max-[860px]:static min-[861px]:row-span-2 min-[861px]:sticky min-[861px]:top-[calc(var(--site-header-h,9.25rem)+12px)] min-[861px]:self-start`;
 
 export const cartSummaryTitle =
-  "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-caption font-semibold tracking-[0.04em] text-[var(--ink)] capitalize";
+  "m-0 mb-[18px] border-b border-[var(--line)] pb-3.5 font-sans text-body-sm font-medium tracking-[0.02em] text-[var(--ink)] capitalize";
 
 export const cartTotals =
   "m-0 mb-5 border-b border-[var(--line)] pb-[18px] [&>div]:flex [&>div]:items-baseline [&>div]:justify-between [&>div]:gap-3 [&>div]:py-1.5 [&>div]:text-label [&>div]:leading-[1.4] [&_dt]:m-0 [&_dt]:font-normal [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-normal [&_dd]:text-[var(--ink)] [&_dd]:[font-variant-numeric:tabular-nums]";
@@ -345,14 +345,14 @@ export const cartEmptyNote = "m-0 mb-3 text-label text-[rgb(33_33_33/0.62)]";
 export const couponBox = "mb-[18px] min-w-0 border-b border-[var(--line)] pb-4";
 
 export const couponLabel =
-  "m-0 mb-2 font-sans text-caption font-semibold tracking-[0.08em] text-[var(--ink)] capitalize";
+  "m-0 mb-2 font-sans text-label font-medium tracking-[0.02em] text-[var(--ink)] capitalize";
 
 /**
  * "+ Redeem a gift card": the line that opens its field (a full touch target). Open, it is the field's
  * heading, as "Promo code" is, with no symbol (owner, 2026-12-17).
  */
 export const couponOpenLink =
-  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-semibold text-copper [&::-webkit-details-marker]:hidden group-open/fold:mb-2 group-open/fold:min-h-0 group-open/fold:text-caption group-open/fold:tracking-[0.08em] group-open/fold:text-[var(--ink)] group-open/fold:capitalize";
+  "flex min-h-11 w-fit cursor-pointer list-none items-center gap-2 font-sans text-body-sm font-medium text-copper [&::-webkit-details-marker]:hidden group-open/fold:mb-2 group-open/fold:min-h-0 group-open/fold:text-caption group-open/fold:tracking-[0.08em] group-open/fold:text-[var(--ink)] group-open/fold:capitalize";
 
 /**
  * Promo code, gift card and points: the site's one text field (field-box / field-text, QA-51), as
