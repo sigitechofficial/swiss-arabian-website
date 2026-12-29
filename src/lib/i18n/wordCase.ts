@@ -1,5 +1,5 @@
 /** Short forms that stay in capitals inside a text typed all in capitals. */
-const SHORT_FORMS = new Set(["UAE", "KSA", "GCC", "USA", "UK", "EU", "EDP", "EDT", "ML", "FAQ", "VIP", "CPO", "SA"]);
+const SHORT_FORMS = new Set(["UAE", "KSA", "GCC", "USA", "UK", "EU", "EDP", "EDT", "ML", "FAQ", "VIP", "CPO", "SA", "EG"]);
 
 /** I to XXXIX: "THE COLLECTOR'S EDITION II". */
 const ROMAN = /^(?=[IVX])X{0,3}(?:IX|IV|V?I{0,3})$/;

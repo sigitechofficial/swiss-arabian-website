@@ -23,6 +23,7 @@ describe("titleWords", () => {
     ["SHAGHAF OUD 3ml", "Shaghaf Oud 3ML"],
     ["WAFAA-3ML", "Wafaa-3ML"],
     ["ROSE-OUD", "Rose-Oud"],
+    ["صندلية EG 110 - 95 مل", "صندلية EG 110 - 95 مل"],
   ])("%s reads %s", (typed, shown) => expect(titleWords(typed)).toBe(shown));
 
   it.each(["Oud & Raspberry", "Official store in the UAE", "شغف عود", "SA-OUD-12", "25%", ""])("%s stays as typed", (text) =>
