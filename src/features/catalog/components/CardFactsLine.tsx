@@ -7,6 +7,7 @@ import {
   cardFactsBox,
   cardFactsLine,
   cardFactsSize,
+  cardFactsSizeWord,
   cardFactsWords,
   cardSizePanel,
   cardSizePanelClose,
@@ -26,7 +27,8 @@ const WHO = { MEN: "card.for.men", WOMEN: "card.for.women", UNISEX: "card.for.un
 /**
  * Phones: "EDP · Unisex · 75ML" on the photo, above the Add button (owner, 2026-12-28). A scent sold in
  * several bottles has "75ML ▾": a press opens every size with its price in a small panel at the photo's
- * foot, and the card becomes the one chosen. Laptops keep their sizes on hover (`CardBottles`).
+ * foot, and the card becomes the one chosen. Laptops show the same line at the photo's foot (owner,
+ * 2026-12-29), with nothing to press: their sizes show on hover (`CardBottles`).
  */
 export function CardFactsLine({ product, bottles }: { product: ProductSummary; bottles: CardBottlesChoice }) {
   const t = useShopCopy();
@@ -58,6 +60,7 @@ export function CardFactsLine({ product, bottles }: { product: ProductSummary; b
           </span>
         ) : null}
         {words.length && sizeWord ? <span className="shrink-0">{" · "}</span> : null}
+        {chosen ? <bdi className={cardFactsSizeWord}>{sizeWord}</bdi> : null}
         {chosen ? (
           <button
             ref={sizeButton}

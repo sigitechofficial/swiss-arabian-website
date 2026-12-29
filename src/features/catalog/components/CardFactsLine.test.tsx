@@ -66,3 +66,13 @@ describe("the line above a phone card's Add button", () => {
     expect(size).toHaveFocus();
   });
 });
+
+/** Owner, 2026-12-29: the line on laptop cards too; their sizes are chosen on hover (CardBottles). */
+describe("the line on a laptop card", () => {
+  it("shows the size as a word, and the button to phones only", () => {
+    const choices = [bottle("p25", "EDP - 25ML"), bottle("p75", "EDP - 75ML")].map((product) => ({ product, label: product.formatLabel!.replace(" - ", " ") }));
+    const { container } = render(<CardFactsLine product={choices[1].product} bottles={{ choices, choose: () => {} }} />);
+    expect(screen.getByRole("button", { name: "Bottles and sizes: 75ML" })).toHaveClass("min-[768px]:hidden");
+    expect(container.querySelector("p > bdi")).toHaveClass("hidden", "min-[768px]:inline");
+  });
+});

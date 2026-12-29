@@ -260,19 +260,27 @@ export const cardSize =
 
 export const cardSizePrice = "font-semibold text-copper";
 
-/** Phones: the photo's own box, for the line above the Add button and the panel of sizes. */
-export const cardFactsBox = `pointer-events-none absolute inset-x-0 top-0 z-[5] ${cardPhotoShape} w-full min-[768px]:hidden`;
+/**
+ * The photo's own box, for the line of facts and the phones' panel of sizes. Phones: always, above the
+ * Add button. With a mouse (owner, 2026-12-29): at the photo's foot, and it gives way to the sizes and
+ * the Add button on hover, on keyboard focus and while the card holds the bag's - 1 +. Not on tablets,
+ * where the button always stands in that place and the sizes have their own row.
+ */
+export const cardFactsBox = `pointer-events-none absolute inset-x-0 top-0 z-[5] ${cardPhotoShape} w-full min-[768px]:[@media(hover:none)]:hidden min-[768px]:transition-opacity min-[768px]:duration-[var(--dur,0.4s)] min-[768px]:group-hover:opacity-0 min-[768px]:group-focus-within:opacity-0 min-[768px]:group-has-[[data-card-qty]]:opacity-0`;
 
 /** "EDP · Unisex · 75ML", 10px (owner, 2026-12-29), 7px above the button (8px from the foot, 34px tall). */
 export const cardFactsLine =
-  "absolute inset-x-1 bottom-12.25 m-0 flex justify-center whitespace-pre text-center text-micro leading-[1.3] text-[var(--ink-2)] max-[374px]:inset-x-0 max-[374px]:bottom-11.75 max-[374px]:tracking-tight";
+  "absolute inset-x-1 bottom-12.25 m-0 flex justify-center whitespace-pre text-center text-micro leading-[1.3] text-[var(--ink-2)] max-[374px]:inset-x-0 max-[374px]:bottom-11.75 max-[374px]:tracking-tight min-[768px]:bottom-2.5";
 
 /** The type and who it is for give way ("…") on the narrowest phones; the size never does. */
 export const cardFactsWords = "min-w-0 truncate whitespace-pre";
 
-/** "75ML ▾". The word is small; the area to press reaches past it (`before`), not into the button. */
+/** Laptops: the size as a plain word; their sizes to choose show on hover (`cardSizesSlot`). */
+export const cardFactsSizeWord = "hidden shrink-0 font-medium text-[var(--ink)] min-[768px]:inline";
+
+/** "75ML ▾", phones. The word is small; the area to press reaches past it (`before`), not into the button. */
 export const cardFactsSize =
-  "pointer-events-auto relative inline-flex shrink-0 cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 [font:inherit] font-medium! whitespace-nowrap text-[var(--ink)] before:absolute before:-inset-x-2 before:-top-6 before:-bottom-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-copper";
+  "pointer-events-auto relative inline-flex min-[768px]:hidden shrink-0 cursor-pointer items-center gap-0.5 border-0 bg-transparent p-0 [font:inherit] font-medium! whitespace-nowrap text-[var(--ink)] before:absolute before:-inset-x-2 before:-top-6 before:-bottom-1 before:content-[''] focus-visible:outline-2 focus-visible:outline-copper";
 
 /** Every size with its price, only as tall as its rows, so the bottle stays in view above it. */
 export const cardSizePanel =
