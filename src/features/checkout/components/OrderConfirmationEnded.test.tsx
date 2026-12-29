@@ -79,3 +79,25 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: the confirmation page of
     expect(screen.queryByRole("link", { name: /view full order/i })).toBeNull();
   });
 });
+
+describe("the confirmation page says what is true of the payment (UAE-G1484)", () => {
+  const CASH = { providerCode: "cod", methodCode: "cash_on_delivery", displayName: "Cash on delivery", displayNames: {} };
+  const GIFT = { providerCode: "platform_stored_value", methodCode: "stored_value", displayName: "Stored value", displayNames: {} };
+  beforeEach(() => api.getActiveCart.mockResolvedValue(null));
+
+  it.each([
+    ["Swiss Arabian", CASH, "AUTHORIZED", {}, /^Pay .*10.* on delivery$/],
+    ["Swiss Arabian", CASH, "AUTHORIZED", { giftCardApplied: "4", amountPayable: "6" }, /^Pay .*6.* on delivery$/],
+    ["Swiss Arabian", CASH, "PAID", {}, /^Payment received$/],
+    ["Swiss Arabian", GIFT, "PAID", { giftCardApplied: "10", amountPayable: "0" }, /^Paid by gift card$/],
+    ["Sapil", CASH, "AUTHORIZED", { giftCardApplied: "4", amountPayable: "6" }, /^Have .*6.* ready for the courier/],
+    ["Sapil", CASH, "PAID", {}, /^Paid .*10/],
+    ["Sapil", GIFT, "PAID", { giftCardApplied: "10", amountPayable: "0" }, /^Paid by gift card$/],
+  ] as const)("%s, %o %s %o", async (brand, method, status, totals, words) => {
+    const placed = order(null, status);
+    await show(brand, { ...placed, selectedPaymentMethod: { ...method }, totals: { ...placed.totals, ...totals } });
+    expect(screen.getAllByText((_, node) => words.test(node?.textContent?.replace(/[\u2066-\u2069]/g, "") ?? "")).length).toBeGreaterThan(0);
+    if (status === "AUTHORIZED") expect(screen.queryByText(/payment (confirmed|received|approved)|^paid/i, { ignore: "dt" })).toBeNull();
+    expect(screen.queryByText(/stored value/i)).toBeNull();
+  });
+});

@@ -191,7 +191,6 @@
       "checkout.addOn.confirmTitleMany",
       "checkout.confirmation.emailSent",
       "checkout.confirmation.inboxSent",
-      "checkout.confirmation.paymentReceived",
       "checkout.confirmation.placedCod"
     ],
     "sapil:account": [
@@ -519,6 +518,7 @@
       "odTotal",
       "odDeliveryCard",
       "odPaymentCard",
+      "odPayApproved",
       "odPaid",
       "odPaidStoreCredit",
       "odPaidGiftCard",

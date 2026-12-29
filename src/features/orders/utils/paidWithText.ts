@@ -69,6 +69,11 @@ const STORED_VALUE_PROVIDER = "platform_stored_value";
 /** A replacement order the item sent back paid for in full. */
 const EXCHANGE_CREDIT_PROVIDER = "platform_exchange";
 
+/** Nothing was left for a payment method to take. */
+export function isSettledWithoutPayment(method: OrderPaymentSummary | null | undefined): boolean {
+  return method?.providerCode === STORED_VALUE_PROVIDER || method?.providerCode === EXCHANGE_CREDIT_PROVIDER;
+}
+
 /**
  * How an order was paid, for its order page: an order that gift cards, reward points and / or store credit paid
  * in full says so (QA 18 Dec: it read "Payment: Test payment", the method picked at checkout, which

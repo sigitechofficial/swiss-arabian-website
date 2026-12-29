@@ -3,7 +3,8 @@
 import { SapilAfterSalesRequests, SapilAfterSalesStart } from "../../components/afterSales/SapilAfterSales";
 import { useOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
-import { orderPaidWithText } from "@/features/orders/utils/paidWithText";
+import { orderPaymentText } from "@/features/orders/utils/paidWithText";
+import { orderPaymentStage } from "@/features/orders/utils/orderPaymentStage";
 import { useCustomerOrderDetail, type OrderCancelError } from "@/features/orders/hooks/useCustomerOrders";
 import { cancellableOrderLines } from "@/features/orders/utils/cancelItems";
 import { orderProgressStep } from "@/features/orders/utils/orderStatus";
@@ -18,7 +19,7 @@ import { OrderStatusPills, orderStatusPill } from "../../components/account/Acco
 import { SapilStopOrder } from "../../components/orders/SapilStopOrder";
 import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone } from "../../components/orders/SapilOrderView";
 import { SapilCancelPanel, SapilRefunds } from "../../components/orders/SapilOrderAftercare";
-import { AddressLines, itemCountOf, orderLines, orderSteps, orderTenders, orderTotals } from "../../components/orders/orderParts";
+import { AddressLines, itemCountOf, orderLines, orderSteps, orderTenders, orderTotals, sapilPaymentNote } from "../../components/orders/orderParts";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
 
 function cancelErrorText(t: SapilTranslator, error: OrderCancelError): string {
@@ -70,7 +71,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
   const delivery = deliveryHighlight(tracking ?? null);
   const pill = orderStatusPill(t, order.customerState);
   const total = money(Number(order.totals.total), currency);
-  const tenders = orderTenders(t, money, order.totals, currency, orderPaidWithText(order.selectedPaymentMethod, shop, locale));
+  const tenders = orderTenders(t, money, order.totals, currency, orderPaymentText(order, shop, locale));
   // What the payment method itself takes: less than the total when a gift card or points paid part.
   const charged = tenders.charged != null ? money(tenders.charged, currency) : total;
   const activeLines = order.lines.filter((line) => !line.cancelled);
@@ -102,7 +103,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
       highlight={
         delivery
           ? { ...delivery, detail: orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale) }
-          : { label: t("account.odTotalLabel"), value: total, detail: orderPaidWithText(order.selectedPaymentMethod, shop, locale) }
+          : { label: t("account.odTotalLabel"), value: total, detail: orderPaymentText(order, shop, locale) }
       }
       steps={step >= 0 ? orderSteps(t, step, !order.customerState.active) : undefined}
       stopped={step < 0 ? stoppedText(t, order.customerState) : undefined}
@@ -149,10 +150,10 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
           <OrderSideCard title={t("account.odPaymentCard")}>
             <p>
               {/* The card when the order has one ("Visa •••• 4242"), as on Swiss Arabian (D144). */}
-              {orderPaidWithText(order.selectedPaymentMethod, shop, locale)}
+              {orderPaymentText(order, shop, locale)}
               <br />
               <small className="text-[13px] text-sapil-ink-2">
-                {detail.payable ? t("account.odPayPending", { amount: charged }) : t("account.odPaid", { amount: charged })}
+                {order.customerState.stopped === "CANCELLED" ? null : sapilPaymentNote(t, orderPaymentStage(order), charged)}
               </small>
             </p>
             {detail.payable ? (

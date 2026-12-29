@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { useOrderConfirmation } from "@/features/checkout/hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
 import { customerOrderStatus, customerOrderStatusDisplay } from "@/features/orders/utils/orderStatus";
-import { orderPaidWithText } from "@/features/orders/utils/paidWithText";
+import { orderPaymentText } from "@/features/orders/utils/paidWithText";
+import { orderPaymentStage } from "@/features/orders/utils/orderPaymentStage";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -15,7 +16,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
 import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone, type OrderTone } from "../../components/orders/SapilOrderView";
 import { stoppedText } from "../../components/orders/TrackingDetails";
-import { AddressLines, orderLines, orderSteps, orderTenders, orderTotals } from "../../components/orders/orderParts";
+import { AddressLines, orderLines, orderSteps, orderTenders, orderTotals, sapilPaymentNote } from "../../components/orders/orderParts";
 import { SapilOrderAddOnOffer } from "../../components/orders/SapilOrderAddOnOffer";
 import { OrderAddOnLinks } from "@/features/checkout/components/OrderAddOnLinks";
 import { linkSlots } from "@/lib/i18n/TextWithLinks";
@@ -85,7 +86,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const locale = useShopLocale();
   // The shared wording (method names, card word) in the page's language (D142).
   const shop = useShopCopy();
-  const { order, loading, polling, failedToLoad, state, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
+  const { order, loading, polling, failedToLoad, state, paymentStatus, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
 
   if (loading) {
     return (
@@ -127,7 +128,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
         : "pending";
   const totals = orderTotals(t, money, order.totals, currency, order.taxDisplay, locale);
   const deliveryLabel = orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale);
-  const paymentLabel = orderPaidWithText(order.selectedPaymentMethod, shop, locale);
+  const paymentLabel = orderPaymentText(order, shop, locale);
   const tenders = orderTenders(t, money, order.totals, currency, paymentLabel);
   // What the payment method itself takes: less than the total when a gift card or points paid part.
   const charged = tenders.charged != null ? money(tenders.charged, currency) : total;
@@ -158,13 +159,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
     ? ended === "CANCELLED"
       ? null
       : endedDisplay?.label
-    : state === "failed"
-      ? t("account.odPayFailed", { amount: charged })
-      : payOffline
-        ? t("account.odPayCash", { amount: charged })
-        : state === "pending"
-          ? t("account.odPayPending", { amount: charged })
-          : t("account.odPaid", { amount: charged });
+    : sapilPaymentNote(t, orderPaymentStage(order, paymentStatus), charged);
 
   const intro = ended
     ? // "This order was cancelled." says it all; a refund says where the money goes.
