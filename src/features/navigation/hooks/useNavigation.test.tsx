@@ -12,6 +12,7 @@ vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useShopLocale: () => "en" }));
 vi.mock("../api/navigation.service", () => ({
   fetchNavigation: async () => {
     api.asked += 1;
+    if (!api.payload) throw new Error("too slow");
     return api.payload;
   },
 }));
@@ -89,24 +90,40 @@ describe("useNavigation", () => {
 
   describe("a page kept with a menu whose pictures did not come in time (656)", () => {
     const withPicture = [{ ...HEADER[0], menuPicture: { kind: "IMAGE" as const, url: "/a.jpg" } }];
-    const open = (server: NavigationPayload) => {
-      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-      return renderHook(() => useNavigation("SAPIL_URD1"), {
+    const missing = () => payload({ metadata: { ...payload({}).metadata, photosMissing: true } });
+    const open = (server: NavigationPayload, client = new QueryClient({ defaultOptions: { queries: { retry: 1, retryDelay: 1 } } })) =>
+      renderHook(() => useNavigation("SAPIL_URD1"), {
         wrapper: ({ children }: { children: ReactNode }) => (
           <QueryClientProvider client={client}>
             <NavigationProvider value={{ zoneCode: "SAPIL_URD1", language: "en", payload: server }}>{children}</NavigationProvider>
           </QueryClientProvider>
         ),
       });
-    };
 
     it("shows its links at once and asks for the pictures", async () => {
       api.payload = payload({ header: withPicture });
-      const { result } = open(payload({ metadata: { ...payload({}).metadata, photosMissing: true } }));
+      const { result } = open(missing());
       expect(result.current.chromeItems[0].label).toBe("Collections");
       expect(result.current.isLoading).toBe(false);
       await waitFor(() => expect(result.current.chromeItems[0].picture).toEqual({ kind: "IMAGE", url: "/a.jpg" }));
       expect(api.asked).toBe(1);
+    });
+
+    it.each([
+      ["has no pictures either", missing()],
+      ["fails", null],
+    ])("asks once for each page opened, also when the second answer %s", async (_what, second) => {
+      api.payload = second;
+      const client = new QueryClient({ defaultOptions: { queries: { retry: 1, retryDelay: 1 } } });
+      const { result } = open(missing(), client);
+      await waitFor(() => expect(api.asked).toBe(1));
+      // The phone menu and the footer use the same menu and may come later.
+      open(missing(), client);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      open(missing(), client);
+      await new Promise((resolve) => setTimeout(resolve, 60));
+      expect(api.asked).toBe(1);
+      expect(result.current.chromeItems[0].label).toBe("Collections");
     });
 
     it("a menu that is complete is not asked for again", async () => {

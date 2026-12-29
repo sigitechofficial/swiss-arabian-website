@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, type Query } from "@tanstack/react-query";
 import { useUiStore } from "@/stores/useUiStore";
 import type { MobileNavItem, MobileNavLink } from "@/features/home/constants/homeAssets";
 import type { ChromeNavItem } from "@/features/home/constants/chromeNav";
@@ -79,6 +79,16 @@ export function shopByNavFrom(data: Pick<NavigationPayload, "shopBy"> | null | u
   return withoutDisabledSections(withDirectNavHrefs(items));
 }
 
+/**
+ * The page is kept for minutes with its menu in it. A menu whose pictures did not come in time is asked for again when the page opens
+ * (656): once, whatever the answer is, or a slow server would get twice the load just when it is slow.
+ */
+const ASK_ONCE_MORE = {
+  initialDataUpdatedAt: 0,
+  retry: false,
+  refetchOnMount: (query: Query<NavigationPayload>) => query.state.errorUpdateCount === 0,
+};
+
 export function useNavigation(zoneCode?: string | null): UseNavigationReturn {
   // The server layout's menus (UAE-G375). Until the browser knows the shopper's market (the first
   // render, and the server HTML), the page's own market is the server's: the page tree is per market.
@@ -96,8 +106,7 @@ export function useNavigation(zoneCode?: string | null): UseNavigationReturn {
     queryFn: () => fetchNavigation(zone),
     enabled: Boolean(zone),
     initialData: fromServer,
-    // The page is kept for minutes with this menu in it. One without its pictures is asked for again at once (656).
-    initialDataUpdatedAt: fromServer?.metadata.photosMissing ? 0 : undefined,
+    ...(fromServer?.metadata.photosMissing ? ASK_ONCE_MORE : {}),
     placeholderData: (previous, previousQuery) => {
       const key = previousQuery?.queryKey ?? [];
       if (!zone || !key.includes(zone)) return undefined;
