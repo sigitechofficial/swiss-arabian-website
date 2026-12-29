@@ -121,7 +121,6 @@ import {
   SubscriptionsNotOffered,
   type SubscriptionSignupContext,
 } from "./SubscriptionStates";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel } from "@/components/ui/BusyContent";
 import { SizedImage } from "@/components/ui/SizedImage";
 import { SubscriptionBoxMark } from "./SubscriptionBoxMark";
@@ -209,7 +208,6 @@ function PayForm({
       {error ? <p className={checkoutError} role="alert">{error}</p> : null}
       <button aria-busy={Boolean(busy) || undefined} type="button" className={`${checkoutCta} ${stripePayCta}`} disabled={!stripe || !elements || busy} onClick={() => void confirm()}>
         <span><BusyLabel busy={Boolean(busy)} status={t("subs.checkout.processing")}>{t("subs.checkout.payToday")}</BusyLabel></span>
-        <b aria-hidden="true"><ForwardArrow /></b>
       </button>
     </div>
   );
@@ -913,7 +911,6 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 {!checkout?.clientSecret ? (
                   <button aria-busy={Boolean(busy) || undefined} type="submit" className={checkoutCta} disabled={busy || !selectedMethod || !accepted || !activeConsent || !disclosure.isSuccess || !providerSupported}>
                     <span><BusyLabel busy={Boolean(busy)} status={t("subs.checkout.starting")}>{t("subs.checkout.continue")}</BusyLabel></span>
-                    <b aria-hidden="true"><ForwardArrow /></b>
                   </button>
                 ) : null}
                 {!checkout?.clientSecret && !busy && continueBlockers.length > 0 ? (

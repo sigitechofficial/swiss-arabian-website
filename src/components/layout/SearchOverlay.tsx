@@ -269,7 +269,6 @@ export function SearchOverlay() {
                     onClick={() => goToResults()}
                   >
                     {search.total > hits.length ? t("search.drop.allResultsCount", { count: search.total }) : t("search.drop.allResults")}
-                    <ForwardArrow />
                   </button>
                 </div>
               ) : null}

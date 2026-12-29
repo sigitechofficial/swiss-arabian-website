@@ -53,7 +53,7 @@ export const drawerEmptyTitle =
 export const drawerEmptyCopy = "mt-1.5 mb-5 max-w-measure-30 text-label leading-snug text-[rgb(33_33_33/0.6)]";
 
 export const drawerEmptyCta =
-  "inline-flex h-11 items-center justify-center rounded-full bg-[var(--copper,#8c4435)] px-7 text-label font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] hover:bg-[var(--copper-deep,#6d3428)]";
+  "inline-flex h-11 items-center justify-center rounded-full bg-[var(--copper,#8c4435)] px-7 text-label font-medium text-white no-underline transition-colors duration-[var(--dur,0.2s)] hover:bg-[var(--copper-deep,#6d3428)]";
 
 /**
  * Drawer rails: one card with the next peeking in, until lg (drawer 520px)
@@ -194,11 +194,11 @@ export const drawerActions = "mt-1 flex flex-wrap-reverse gap-2";
  * dot and takes no width of its own, so the row cannot jump to two rows and back.
  */
 export const drawerCheckout =
-  "flex h-12 min-w-max flex-[2_1_0%] gap-1.5 px-3 sm:gap-2 sm:px-4 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-label sm:text-body-sm font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45 relative overflow-hidden aria-busy:opacity-100";
+  "flex h-12 min-w-max flex-[2_1_0%] gap-1.5 px-3 sm:gap-2 sm:px-4 cursor-pointer items-center justify-center whitespace-nowrap rounded-full border-0 bg-[var(--copper,#8c4435)] font-sans text-label sm:text-body-sm font-medium text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)] aria-disabled:pointer-events-none aria-disabled:cursor-not-allowed aria-disabled:opacity-45 relative overflow-hidden aria-busy:opacity-100";
 
 /** "View bag" beside it: outline only, so Checkout stays the main step. */
 export const drawerViewLink =
-  "flex h-12 min-w-max flex-[1_1_0%] items-center justify-center whitespace-nowrap rounded-full border border-[var(--copper)] px-3 sm:px-4 font-sans text-label sm:text-body-sm font-semibold text-[var(--copper)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--copper-deep)] hover:text-[var(--copper-deep)]";
+  "flex h-12 min-w-max flex-[1_1_0%] items-center justify-center whitespace-nowrap rounded-full border border-[var(--copper)] px-3 sm:px-4 font-sans text-label sm:text-body-sm font-medium text-[var(--copper)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--copper-deep)] hover:text-[var(--copper-deep)]";
 
 export const drawerCheckoutDot = "relative";
 export const drawerCheckoutRing = "absolute inset-0 flex items-center justify-center [&>*]:me-0 [&>*]:size-[0.85em]";
@@ -305,7 +305,7 @@ export const cartTotalsLine =
   "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-title-sm [&_dt]:font-semibold! [&_dt]:tracking-[0.01em] [&_dt]:text-[var(--ink)]! [&_dt]:capitalize [&_dd]:text-title-sm [&_dd]:font-bold!";
 
 export const cartCta =
-  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.02em] whitespace-nowrap text-white! capitalize no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
+  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-medium! tracking-[0.02em] whitespace-nowrap text-white! capitalize no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
 
 export const cartCtaDisabled = "pointer-events-none opacity-45";
 
@@ -317,7 +317,7 @@ export const cartCtaGlyph = "shrink-0 text-[0.95em] leading-none font-normal";
 export const cartLateNotes = "flex flex-col gap-3 empty:hidden [&:not(:empty)]:mb-4";
 
 export const cartContinue =
-  "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-label! leading-[1.2]! font-semibold! tracking-[0.02em] text-[var(--ink)]! capitalize no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";
+  "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-label! leading-[1.2]! font-medium! tracking-[0.02em] text-[var(--ink)]! capitalize no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";
 
 export const cartHint =
   "my-1.5 text-label leading-[1.5] text-[var(--ink-2)] [&_strong]:text-[var(--ink)]";
@@ -357,7 +357,7 @@ export const couponOpenLink =
  * the delivery fields use it (user, 2026-12-15: the code fields had their own 0.5px grey edge).
  */
 export const couponForm =
-  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-caption! [&_button]:leading-none! [&_button]:font-semibold! [&_button]:tracking-[0.02em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button]:capitalize [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:field-box [&_input]:field-text";
+  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-caption! [&_button]:leading-none! [&_button]:font-medium! [&_button]:tracking-[0.02em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button]:capitalize [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:field-box [&_input]:field-text";
 
 export const couponApplied =
   "mb-2.5 grid grid-cols-[1fr_auto] items-center gap-x-2.5 gap-y-1.5";

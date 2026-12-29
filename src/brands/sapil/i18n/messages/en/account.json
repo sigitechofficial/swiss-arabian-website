@@ -365,7 +365,6 @@
   "addOnClosed": "This offer has just closed for this order.",
   "addOnFailed": "We couldn’t add it. Please try again.",
   "addOnAddedTo": "Added to order {order}. They’re delivered together.",
-  "addOnHasAddOns": "Added to this order later: {orders}. They’re delivered together.",
   "odRetry": "Retry payment",
   "odCheckAgain": "Check again",
   "odChecking": "Checking…",

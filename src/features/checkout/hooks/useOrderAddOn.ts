@@ -14,12 +14,12 @@ import { startPayment } from "../utils/startPayment";
 
 export type OrderAddOnFailure = "closed" | "failed" | { message: string };
 
-function newKey(orderId: string, productId: string): string {
+function newKey(orderId: string, selection: string): string {
   const random =
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
       : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-  return `add-on-${orderId}-${productId}-${random}`;
+  return `add-on-${orderId}-${selection.slice(0, 40)}-${random}`;
 }
 
 /**
@@ -55,24 +55,27 @@ export function useOrderAddOn(order: OrderResponse | null | undefined, { enabled
   }, [closesAt]);
   const minutesLeft = Number.isFinite(closesAt) ? Math.max(0, Math.ceil((closesAt - now) / 60_000)) : null;
 
-  const [adding, setAdding] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const [failure, setFailure] = useState<OrderAddOnFailure | null>(null);
-  // One key per product until it is added: a retry after a lost answer gets the same order back.
+  // One key per chosen set until it is added: a retry after a lost answer gets the same order back.
   const keys = useRef(new Map<string, string>());
 
   const add = useCallback(
-    async (product: ProductSummary, quantity = 1) => {
-      if (!orderId || adding) return;
-      setAdding(product.id);
+    async (products: ProductSummary[]) => {
+      if (!orderId || adding || products.length === 0) return;
+      setAdding(true);
       setFailure(null);
-      const key = keys.current.get(product.id) ?? newKey(orderId, product.id);
-      keys.current.set(product.id, key);
+      const selection = products.map((product) => product.id).sort().join(",");
+      const key = keys.current.get(selection) ?? newKey(orderId, products.length.toString());
+      keys.current.set(selection, key);
       let placedId: string | null = null;
       try {
         const result = await addOrderAddOn(orderId, {
-          productId: product.id,
-          ...(product.variantId ? { variantId: product.variantId } : {}),
-          quantity,
+          items: products.map((product) => ({
+            productId: product.id,
+            ...(product.variantId ? { variantId: product.variantId } : {}),
+            quantity: 1,
+          })),
           idempotencyKey: key,
         });
         const placed = result.order;
@@ -97,8 +100,8 @@ export function useOrderAddOn(order: OrderResponse | null | undefined, { enabled
           window.location.assign(checkoutHref(`/order-confirmation/${encodeURIComponent(placedId)}`));
           return;
         }
-        keys.current.delete(product.id);
-        setAdding(null);
+        keys.current.delete(selection);
+        setAdding(false);
         if (error instanceof ApiClientError && error.code === "ORDER_ADD_ON_CLOSED") {
           setFailure("closed");
           void query.refetch();
@@ -117,7 +120,7 @@ export function useOrderAddOn(order: OrderResponse | null | undefined, { enabled
     open,
     products,
     minutesLeft,
-    /** The product being added (its payment page opens next). */
+    /** The chosen products are being added (their payment page opens next). */
     adding,
     failure,
     add,

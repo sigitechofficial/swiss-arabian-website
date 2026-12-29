@@ -203,7 +203,6 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
             order={order}
             className="bg-sapil-white rounded-[24px] py-[16px] px-[26px] mb-[20px] text-sapil-ink-2 max-900:px-[20px]"
             addedTo={t("account.addOnAddedTo", linkSlots(["order"]))}
-            hasAddOns={t("account.addOnHasAddOns", linkSlots(["orders"]))}
           />
           {/* The thank-you page offer (UAE-G1458): only for a confirmed order that has not ended. */}
           <SapilOrderAddOnOffer order={order} paymentText={paymentLabel} enabled={state === "success" && !ended} />

@@ -20,7 +20,7 @@ import { useStripePromise, useStripeSessionOptions } from "../hooks/useStripeSes
 import { paymentPageTotals } from "../utils/paymentPageTotals";
 import { retryNowHref } from "../utils/paymentRetryHref";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
-import { collectionTitle, pageTitle, stateEyebrow } from "@/styles/shopChrome";
+import { ocTitle, pageTitle, stateEyebrow } from "@/styles/shopChrome";
 import {
   cbox,
   cboxBody,
@@ -54,7 +54,6 @@ import {
   stripePaySummaryState,
 } from "@/styles/checkoutChrome";
 import { StripeCardPaymentForm, StripePayLockIcon } from "./StripeCardPaymentForm";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { SizedImage } from "@/components/ui/SizedImage";
 
 export function OrderSummary({
@@ -223,11 +222,10 @@ export function StripePaymentFormView() {
       <CheckoutStateShell current={t("checkout.state.payment")}>
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{t("checkout.state.payment")}</p>
-          <h1 className={collectionTitle}>{t("checkout.pay.sessionExpired")}</h1>
+          <h1 className={ocTitle}>{t("checkout.pay.sessionExpired")}</h1>
           <p>{t("checkout.pay.sessionExpiredBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href={retryNowHref(orderId)}>
             <span>{t("checkout.state.retryPayment")}</span>
-            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>

@@ -10,6 +10,12 @@ import { OrderAddOnOffer } from "./OrderAddOnOffer";
 const api = vi.hoisted(() => ({ offers: vi.fn(), add: vi.fn(), startPayment: vi.fn() }));
 vi.mock("../api/orders.service", () => ({ getOrderAddOnOffers: api.offers, addOrderAddOn: api.add }));
 vi.mock("../utils/startPayment", () => ({ startPayment: api.startPayment }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/order-confirmation/o-1",
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/features/wishlist/components/WishlistHeartButton", () => ({ WishlistHeartButton: () => null }));
 vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => ({
   useProductDisplayPrice: (product: { price?: number | null; currency?: string | null } | null) =>
     product?.price != null ? { now: product.price, was: null, currency: product.currency ?? "AED", source: "list", pending: false } : null,
@@ -20,7 +26,8 @@ const card = {
   slug: "musk",
   name: "Musk Mist",
   isSellable: true,
-  priceSummary: { price: "45", currencyCode: "AED" },
+  priceSummary: { price: "45", currencyCode: "AED", hasValidPrice: true },
+  inventorySummary: { hasAvailableInventory: true },
   variants: [{ variantId: "v-1", sku: "SKU-1" }],
 };
 
@@ -49,6 +56,8 @@ async function show(brand: "Swiss Arabian" | "Sapil", data: OrderResponse, enabl
   );
 }
 
+const addName = (brand: string) => (brand === "Sapil" ? "Add to order" : /^Add to order: /);
+
 describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UAE-G1458)", (brand) => {
   beforeEach(() => {
     api.offers.mockReset();
@@ -65,10 +74,10 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UA
 
   it("offers the products with the order's payment method and the time left", async () => {
     await show(brand, order());
-    expect(await screen.findByRole("heading", { name: "Add to this order" })).toBeTruthy();
-    expect(screen.getByText(/Musk Mist/i)).toBeTruthy();
-    expect(screen.getByText(/Same address and payment: Visa ending 4242/)).toBeTruthy();
-    expect(screen.getByText(/open for 30 more minutes/)).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: brand === "Sapil" ? "Add to this order" : "Anything else before we pack it?" })).toBeTruthy();
+    expect(screen.getAllByText(/Musk Mist/i).length).toBeGreaterThan(0);
+    expect(screen.getByText(brand === "Sapil" ? /Same address and payment: Visa ending 4242/ : /paid by Visa ending 4242/)).toBeTruthy();
+    expect(screen.getByText(brand === "Sapil" ? /open for 30 more minutes/ : /30 min left/)).toBeTruthy();
   });
 
   it("asks first, then places the linked order and opens its payment with the order's method", async () => {
@@ -78,9 +87,9 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UA
     });
     api.startPayment.mockResolvedValue({ kind: "redirect" });
     await show(brand, order());
-    fireEvent.click(await screen.findByRole("button", { name: "Add to order" }));
+    fireEvent.click(await screen.findByRole("button", { name: addName(brand) }));
     expect(api.add).not.toHaveBeenCalled();
-    expect(screen.getByText("You pay for this item only, on the next page.")).toBeTruthy();
+    expect(screen.getByText("You pay only for what you add, on the next page.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Confirm and pay" }));
     await waitFor(() => expect(api.startPayment).toHaveBeenCalled());
     expect(api.add).toHaveBeenCalledWith("o-1", expect.objectContaining({ productId: "p-1", quantity: 1 }));
@@ -90,7 +99,7 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UA
 
   it("says cash on delivery is paid at the door", async () => {
     await show(brand, order({ providerCode: "cod", methodCode: "cod" }));
-    fireEvent.click(await screen.findByRole("button", { name: "Add to order" }));
+    fireEvent.click(await screen.findByRole("button", { name: addName(brand) }));
     expect(screen.getByRole("button", { name: "Confirm" })).toBeTruthy();
   });
 
@@ -98,7 +107,7 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UA
     api.offers.mockResolvedValue({ open: false, reason: "WINDOW_CLOSED", closesAt: null, products: [] });
     await show(brand, order());
     await waitFor(() => expect(api.offers).toHaveBeenCalled());
-    expect(screen.queryByRole("heading", { name: "Add to this order" })).toBeNull();
+    expect(screen.queryByTestId("order-add-on")).toBeNull();
     api.offers.mockClear();
     await show(brand, order(), false);
     expect(api.offers).not.toHaveBeenCalled();
@@ -108,7 +117,7 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UA
     const { ApiClientError } = await import("@/lib/api/apiError");
     api.add.mockRejectedValue(new ApiClientError(422, { code: "ORDER_ADD_ON_CLOSED", message: "closed" } as never));
     await show(brand, order());
-    fireEvent.click(await screen.findByRole("button", { name: "Add to order" }));
+    fireEvent.click(await screen.findByRole("button", { name: addName(brand) }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm and pay" }));
     expect(await screen.findByText("This offer has just closed for this order.")).toBeTruthy();
     expect(api.startPayment).not.toHaveBeenCalled();

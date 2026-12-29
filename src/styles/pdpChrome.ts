@@ -273,7 +273,7 @@ export const compMoreSpace =
   "invisible float-end h-32 ps-3 text-label font-semibold whitespace-nowrap [shape-outside:inset(6.5rem_0_0)] before:content-[attr(data-label)]";
 
 export const compMoreButton =
-  `${tapAreaOverlay} cursor-pointer appearance-none border-0 bg-transparent p-0 text-label! leading-[1.6rem]! font-semibold! whitespace-nowrap text-copper! underline underline-offset-[3px] hover:text-copper-deep! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`;
+  `${tapAreaOverlay} cursor-pointer appearance-none border-0 bg-transparent p-0 text-label! leading-[1.6rem]! font-medium! whitespace-nowrap text-copper! underline underline-offset-[3px] hover:text-copper-deep! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`;
 
 export const compMoreButtonEnd = "absolute! end-0";
 
@@ -353,7 +353,7 @@ export const reviewsEmpty =
 export const reviewsActions = "flex flex-none items-center gap-4";
 
 export const reviewsWrite =
-  "m-0 cursor-pointer border-0 border-b border-[rgb(116_83_39/0.45)] bg-transparent px-0 pt-0 pb-[2px] text-caption! font-semibold! tracking-[var(--tracking-mid,0.08em)] text-copper! uppercase transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper hover:bg-transparent hover:text-copper!";
+  "m-0 cursor-pointer border-0 border-b border-[rgb(116_83_39/0.45)] bg-transparent px-0 pt-0 pb-[2px] text-caption! font-medium! tracking-[var(--tracking-mid,0.08em)] text-copper! uppercase transition-[border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-b-copper hover:bg-transparent hover:text-copper!";
 
 export const reviewsList =
   "m-0 flex list-none gap-3 overflow-x-auto overflow-y-hidden scroll-smooth p-0 pb-[0.35rem] [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden";

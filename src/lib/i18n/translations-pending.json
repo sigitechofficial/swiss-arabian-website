@@ -175,7 +175,6 @@
       "forms.error.FILE_TYPE_PHOTO",
       "checkout.addOn.title",
       "checkout.addOn.intro",
-      "checkout.addOn.paidWith",
       "checkout.addOn.minutesLeft",
       "checkout.addOn.add",
       "checkout.addOn.cancel",
@@ -187,7 +186,13 @@
       "checkout.addOn.closed",
       "checkout.addOn.failed",
       "checkout.addOn.addedTo",
-      "checkout.addOn.hasAddOns"
+      "checkout.addOn.confirmTitle",
+      "checkout.addOn.chosen",
+      "checkout.addOn.confirmTitleMany",
+      "checkout.confirmation.emailSent",
+      "checkout.confirmation.inboxSent",
+      "checkout.confirmation.paymentReceived",
+      "checkout.confirmation.placedCod"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",
@@ -659,8 +664,7 @@
       "addOnAdding",
       "addOnClosed",
       "addOnFailed",
-      "addOnAddedTo",
-      "addOnHasAddOns"
+      "addOnAddedTo"
     ],
     "sapil:bag": [
       "title",

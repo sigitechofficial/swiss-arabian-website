@@ -225,7 +225,10 @@ export type AddOrderAddOnResponse = {
  */
 export async function addOrderAddOn(
   orderId: string,
-  body: { productId: string; variantId?: string; quantity: number; idempotencyKey: string },
+  body: {
+    items: Array<{ productId: string; variantId?: string; quantity: number }>;
+    idempotencyKey: string;
+  },
 ): Promise<AddOrderAddOnResponse> {
   return shopperPost<AddOrderAddOnResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}/add-ons?${buildContextParams().toString()}`,

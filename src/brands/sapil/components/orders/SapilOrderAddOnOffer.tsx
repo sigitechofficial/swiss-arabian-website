@@ -63,14 +63,14 @@ export function SapilOrderAddOnOffer({
             product={product}
             cod={cod}
             confirming={confirming === product.id}
-            busy={offer.adding === product.id}
+            busy={offer.adding && confirming === product.id}
             disabled={Boolean(offer.adding)}
             onAsk={() => {
               offer.dismissFailure();
               setConfirming(product.id);
             }}
             onCancel={() => setConfirming(null)}
-            onConfirm={() => void offer.add(product)}
+            onConfirm={() => void offer.add([product])}
           />
         ))}
       </ul>
@@ -106,7 +106,6 @@ function OfferTile({
       </span>
       <span className="min-w-0 flex flex-col gap-[2px]">
         <b className="text-[15px] font-[600] leading-[1.3]">{product.title}</b>
-        {product.subtitle ? <small className="text-[13px] text-sapil-muted">{product.subtitle}</small> : null}
         <SapilShopperPrice product={product} className="text-[15px] font-[600] tabular-nums" />
       </span>
       <span className="col-span-2 flex flex-wrap gap-[8px] justify-end items-center">

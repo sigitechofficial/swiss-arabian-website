@@ -282,7 +282,7 @@ export const megaPromoCopy =
   "my-[0.9rem] mb-4 max-w-measure-34 text-body-sm leading-[1.55] text-[#5b5148]";
 
 export const pill =
-  "inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-full px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.08em] capitalize no-underline transition-[background,border-color,color] duration-300";
+  "inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-full px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-medium! tracking-[0.08em] capitalize no-underline transition-[background,border-color,color] duration-300";
 
 export const pillSolid = `${pill} border border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
 

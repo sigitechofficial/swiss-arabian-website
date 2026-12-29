@@ -16,7 +16,7 @@ import {
 import { pickOrderId } from "./TamaraReturnView";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
-import { collectionTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
+import { ocTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
 import {
   checkoutCta,
   checkoutCtaInline,
@@ -27,7 +27,6 @@ import {
   checkoutLink,
   checkoutNote,
 } from "@/styles/checkoutChrome";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 export type TelrResultHint = "authorised" | "declined" | "cancelled" | "unknown";
 
@@ -192,12 +191,10 @@ export function TelrReturnView() {
                 href={`/order-confirmation/${outcome.orderId}?verify=1`}
               >
                 <span>{t("checkout.state.orderStatus")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             ) : (
               <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
                 <span>{t("checkout.state.returnHome")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             )}
             {outcome.orderId ? (
@@ -249,7 +246,6 @@ export function TelrReturnView() {
               href={retryNowHref(outcome.orderId)}
             >
               <span>{t("tryAgain")}</span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
             <button
               type="button"
@@ -283,7 +279,7 @@ export function TelrReturnView() {
         />
         {!orderId ? (
           <section className={checkoutEmpty} style={{ marginTop: "1.5rem", padding: 0 }}>
-            <h2 className={collectionTitle} style={{ fontSize: "1.05rem" }}>
+            <h2 className={ocTitle} style={{ fontSize: "1.05rem" }}>
               {t("checkout.telr.noLocalOrder")}
             </h2>
             <p>{t("checkout.state.noOrderBody")}</p>
@@ -304,12 +300,10 @@ export function TelrReturnView() {
                   ? t("checkout.state.orderStatus")
                   : t("tryAgain")}
               </span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           ) : (
             <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
               <span>{t("checkout.state.returnHome")}</span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           )}
           {orderId ? (
