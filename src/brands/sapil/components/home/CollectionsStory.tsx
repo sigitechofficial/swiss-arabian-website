@@ -20,7 +20,7 @@ const IMG = [
 
 /** v9 collection "scroll story" cards: count, from-price, three bottles, name and line. */
 export function CollectionsStory({
-  heading,
+  heading: _heading,
   title,
   text,
   cards,
@@ -51,7 +51,6 @@ export function CollectionsStory({
         <SectionHead
           as="p"
           id={headingId}
-          eyebrow={heading ? <ContentText>{heading}</ContentText> : t("home.collectionsEyebrow")}
           {...sectionTitleProps(title, t("home.collectionsTitle"), t("home.collectionsAccent"))}
           actions={
             <div className="flex gap-[24px] items-end flex-wrap">
@@ -94,7 +93,7 @@ export function CollectionsStory({
                 })}
               </span>
               <span className="relative z-[2]">
-                <span className="block font-sapil-display text-[clamp(34px,3vw,46px)] leading-[1] tracking-[-.01em]"><ContentText>{c.title}</ContentText></span>
+                <span className="block font-sapil-display text-[20px] leading-[1.15] !font-[500] max-749:text-[18px]"><ContentText>{c.title}</ContentText></span>
                 {c.text ? <span className="block text-sapil-muted text-[15px] mt-[8px] pe-[56px]"><ContentText>{c.text}</ContentText></span> : null}
               </span>
               <span

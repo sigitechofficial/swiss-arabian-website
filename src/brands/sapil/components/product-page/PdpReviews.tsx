@@ -66,7 +66,7 @@ export function PdpReviews({
               id="reviews-heading"
               role="heading"
               aria-level={2}
-              className="sapil-h font-sapil-sans font-[700] text-[clamp(34px,3.4vw,46px)] leading-[1.1] tracking-[-.035em] mt-[14px]"
+              className="sapil-h font-sapil-sans text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mt-[8px]"
             >
               {t("product.reviewsTitle")}
             </p>
@@ -82,7 +82,7 @@ export function PdpReviews({
           <div className="grid grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-[56px] items-start max-900:grid-cols-1 max-900:gap-[20px]">
             <div className="bg-sapil-white rounded-[28px] p-[30px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)]">
               <p className="flex items-baseline gap-[10px]">
-                <b className="font-[700] text-[68px] leading-[1] tracking-[-.04em] max-900:text-[56px]">{summary.averageRating.toFixed(1)}</b>
+                <b className="font-[700] text-[44px] leading-[1] tracking-[-.03em] max-900:text-[36px]">{summary.averageRating.toFixed(1)}</b>
                 <span className="text-[17px] text-sapil-ink-2">{t("product.outOf5")}</span>
               </p>
               <Stars rating={summary.averageRating} label={rc.rated(summary.averageRating)} size={22} className="my-[12px]" />

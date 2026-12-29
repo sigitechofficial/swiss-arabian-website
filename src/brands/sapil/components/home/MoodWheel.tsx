@@ -7,7 +7,7 @@ import { useProductDisplayPrices } from "@/features/promotions/hooks/useProductD
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, Chip, EYEBROW, Wrap, cx, tintValue } from "../../ui";
+import { Button, Chip, Wrap, cx, tintValue } from "../../ui";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import type { Mood } from "./cmsSections";
 import { SapilProductCard, SapilProductRow } from "../product";
@@ -56,7 +56,7 @@ function reduced() {
  * v9 "Shop by mood": a wheel of CMS moods (MOOD_PICKER). Spin for a random mood or
  * pick one from the wheel / legend; the result shows its products and "add all".
  */
-export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: string | null; heading: string | null; spinLabel: string | null; moods: Mood[] }) {
+export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { eyebrow: string | null; heading: string | null; spinLabel: string | null; moods: Mood[] }) {
   const content = useContentLang();
   const t = useSapilCopy();
   const price = useSapilPrice();
@@ -180,13 +180,12 @@ export function MoodWheel({ eyebrow, heading, spinLabel, moods }: { eyebrow: str
               className="absolute left-1/2 top-1/2 w-[30%] aspect-square [transform:translate(-50%,-50%)] rounded-full bg-sapil-white text-sapil-accent z-[2] grid place-content-center gap-[2px] shadow-[0_0_0_8px_var(--sapil-card),var(--sapil-sh-lg)] [transition:transform_.2s_var(--sapil-ease)] hover:[transform:translate(-50%,-50%)_scale(1.05)] active:[transform:translate(-50%,-50%)_scale(.96)] disabled:cursor-wait"
             >
               <small className="text-[11px] tracking-[.14em] uppercase text-sapil-muted">{t("home.moodSpinSmall")}</small>
-              <b className="font-sapil-serif font-[400] text-[clamp(20px,2.2vw,28px)] leading-[1]">{t("home.moodSpinBig")}</b>
+              <b className="font-sapil-serif font-[400] text-[20px] leading-[1]">{t("home.moodSpinBig")}</b>
             </button>
           </div>
           <div ref={result} className="scroll-mt-[72px]">
           <div key={current} aria-live="polite" className="max-900:text-center">
-            <p className={cx(EYEBROW, "animate-[sapil-rise_.55s_var(--sapil-ease)_both]")}>{eyebrow ? <ContentText>{eyebrow}</ContentText> : t("home.moodEyebrow")}</p>
-            <p role="heading" aria-level={2} className="sapil-h text-[clamp(48px,6vw,88px)] mt-[12px] mb-[8px] !tracking-[-.03em] animate-[sapil-rise_.55s_var(--sapil-ease)_both]"><ContentText>{mood.name}</ContentText></p>
+            <p role="heading" aria-level={2} className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[8px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]"><ContentText>{mood.name}</ContentText></p>
             <p className="font-sapil-serif italic text-[22px] text-sapil-ink-2 mb-[28px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">
               <ContentText>{mood.line}</ContentText>
               {mood.notes.length ? ` ${t("home.moodNotes", { notes: mood.notes.join(", ").toLowerCase() })}` : null}

@@ -143,10 +143,10 @@ describe("SapilChrome", () => {
     expect(screen.getByRole("link", { name: "New: The Scent Society" })).toBeInTheDocument();
   });
 
-  it("shows the market's free-delivery and cash-on-delivery note and its price edit chip", () => {
+  it("shows the price edit chip and no delivery note in the Shop by bar (owner 2026-12-29)", () => {
     settings.value = { ...settings.value, freeDeliveryThreshold: 100, cashOnDelivery: true, priceEditTiers: [50, 99, 199] };
     render(<SapilChrome>page</SapilChrome>);
-    expect(screen.getByText(`Free delivery from ${aed("100")} · Pay on delivery`)).toBeInTheDocument();
+    expect(screen.queryByText(`Free delivery from ${aed("100")} · Pay on delivery`)).not.toBeInTheDocument();
     expect(within(screen.getByRole("navigation", { name: "Shop by" })).getByRole("link", { name: `Under ${aed("99")}` })).toHaveAttribute("href", "/products?under=99");
   });
 
