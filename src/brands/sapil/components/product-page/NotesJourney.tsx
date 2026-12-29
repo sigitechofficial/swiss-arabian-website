@@ -20,7 +20,7 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
     >
       <Wrap>
         <div className="text-center mb-[36px]">
-          <h2 id="journey-heading" className="text-[clamp(26px,2.6vw,36px)]">
+          <h2 id="journey-heading" className="text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em]">
             {t("product.journeyTitle")}
           </h2>
           <p className="text-sapil-ink-2 uppercase tracking-[.18em] text-[12px] mt-[10px]">{t("product.journeySub")}</p>
@@ -35,7 +35,7 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
                   {photo ? (
                     <MediaImage src={photo} alt={row.notes.join(", ")} fill sizes="(max-width: 900px) 100vw, 460px" className="object-cover" />
                   ) : (
-                    <span aria-hidden="true" className="font-sapil-serif italic text-[clamp(36px,3.4vw,52px)] text-sapil-accent">
+                    <span aria-hidden="true" className="font-sapil-serif italic text-[24px] text-sapil-accent">
                       {row.notes[0]}
                     </span>
                   )}

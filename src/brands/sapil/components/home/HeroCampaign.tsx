@@ -5,7 +5,7 @@ import { getImageProps } from "next/image";
 import { useEffect, useState } from "react";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, EYEBROW, Wrap, cx } from "../../ui";
+import { Button, Wrap, cx } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import type { CampaignSlide, HeroCampaign as HeroCampaignData } from "./cmsSections";
 
@@ -78,11 +78,10 @@ export function HeroCampaign({ hero }: { hero: HeroCampaignData }) {
                 </div>
                 {slide.heading || slide.text || slide.primary ? (
                   <div className="absolute start-[48px] top-1/2 [transform:translateY(-50%)] w-[min(460px,42%)] bg-[rgba(255,253,250,.94)] rounded-[26px] p-[32px] shadow-sapil-lg max-900:static max-900:[transform:none] max-900:w-auto max-900:rounded-none max-900:shadow-none max-900:pt-[22px] max-900:px-[20px] max-900:pb-[28px] max-900:bg-sapil-white">
-                    {slide.eyebrow ? <p className={cx(EYEBROW, on && "animate-sapil-rise")}>{slide.eyebrow}</p> : null}
                     {slide.heading ? (
                       <p
                         className={cx(
-                          "font-sapil-display text-[clamp(40px,4vw,64px)] leading-[.98] tracking-[-.01em] my-[12px] [text-wrap:balance] max-900:text-[40px]",
+                          "font-sapil-display text-[clamp(1.7rem,3.2vw,2.85rem)] !leading-[1.12] !font-[400] !tracking-normal max-900:text-[clamp(1.55rem,7vw,2.1rem)] my-[12px] [text-wrap:balance]",
                           on && "animate-sapil-rise",
                         )}
                         style={{ animationDelay: ".08s" }}

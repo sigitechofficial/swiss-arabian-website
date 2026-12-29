@@ -7,7 +7,7 @@ import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup, type NewsletterOutcome } 
 import { NewsletterResult } from "@/features/newsletter/components/NewsletterResult";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, Eyebrow, Wrap } from "../../ui";
+import { Button, Wrap } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import type { BrandStory, Newsletter } from "./cmsSections";
 import { HomeSection } from "./HomeParts";
@@ -25,8 +25,7 @@ export function AboutBlock({ story }: { story: BrandStory }) {
           </div>
         ) : null}
         <div className={story.image ? undefined : "col-span-full max-w-[720px]"}>
-          {story.eyebrow ? <Eyebrow><ContentText>{story.eyebrow}</ContentText></Eyebrow> : null}
-          <p id={headingId} role="heading" aria-level={2} className="sapil-h text-[clamp(38px,4.4vw,60px)] mt-[14px] mb-[24px]">
+          <p id={headingId} role="heading" aria-level={2} className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[16px]">
             <ContentText>{story.heading}</ContentText>
           </p>
           {story.paragraphs.map((p, i) => (
@@ -38,7 +37,7 @@ export function AboutBlock({ story }: { story: BrandStory }) {
             <div className="grid grid-cols-3 gap-[24px] my-[36px] pt-[28px] border-t border-sapil-line">
               {story.stats.map((s) => (
                 <div key={s.id}>
-                  <b className="block font-sapil-serif font-[400] text-[40px] leading-[1] mb-[6px] max-900:text-[32px]">{s.value}</b>
+                  <b className="block font-sapil-serif font-[400] text-[24px] leading-[1] mb-[6px] max-749:text-[20px]">{s.value}</b>
                   <span className="text-[14px] text-sapil-muted"><ContentText>{s.label}</ContentText></span>
                 </div>
               ))}
@@ -79,8 +78,7 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
   return (
     <HomeSection labelledBy={`${id}-h`}>
       <Wrap className="text-center max-w-[640px]">
-        {newsletter.eyebrow ? <Eyebrow><ContentText>{newsletter.eyebrow}</ContentText></Eyebrow> : null}
-        <p id={`${id}-h`} role="heading" aria-level={2} className="sapil-h text-[clamp(34px,4.2vw,56px)] mt-[14px] mb-[12px]">
+        <p id={`${id}-h`} role="heading" aria-level={2} className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
           <ContentText>{newsletter.heading}</ContentText>
         </p>
         {newsletter.description ? <p className="text-sapil-ink-2 text-[17px] mb-[24px]">{newsletter.description}</p> : null}

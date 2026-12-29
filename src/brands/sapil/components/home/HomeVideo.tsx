@@ -10,7 +10,7 @@ import type { ShopableVideoSlide } from "@/features/merchandising/types/merch";
 import { shopableDisplayInput } from "@/features/merchandising/utils/playableShopableSlides";
 import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, EYEBROW, SectionHead, Wrap, cx } from "../../ui";
+import { Button, SectionHead, Wrap, cx } from "../../ui";
 import { ArrowIcon, ChatIcon, HeartIcon, InstagramIcon, MutedIcon, PlayIcon, SendIcon, SoundIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import type { TextPart } from "./cmsSections";
@@ -60,7 +60,8 @@ function videoOf(slide: ShopableVideoSlide) {
  * Hero layout 2, video (v9 `.hv`): copy on the start side, three films playing
  * on the end side. Films play muted only while the hero is in view and motion is allowed.
  */
-export function HeroVideo({ heading, title, subtitle }: { heading: string | null; title?: TextPart[]; subtitle?: string | null }) {
+// The admin's small heading was the eyebrow, no longer shown on the home page (owner 2026-12-29).
+export function HeroVideo({ heading: _heading, title, subtitle }: { heading: string | null; title?: TextPart[]; subtitle?: string | null }) {
   const t = useSapilCopy();
   const { slides, isReady } = useShopableVideo();
   const { ref, setRef, inView } = useInView<HTMLDivElement>(0.2);
@@ -86,8 +87,7 @@ export function HeroVideo({ heading, title, subtitle }: { heading: string | null
           className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-[48px] items-center bg-[linear-gradient(135deg,var(--sapil-p-lilac)_0%,var(--sapil-p-pink)_60%,var(--sapil-p-peach)_100%)] rounded-[32px] py-[48px] pe-[48px] ps-[56px] min-h-[min(680px,calc(100svh-190px))] overflow-hidden max-900:grid-cols-1 max-900:pt-[28px] max-900:px-[20px] max-900:pb-[24px] max-900:gap-[24px] max-900:rounded-[24px] max-900:min-h-0"
         >
           <div>
-            <p className={EYEBROW}>{heading ? <ContentText>{heading}</ContentText> : t("home.heroVideoEyebrow")}</p>
-            <p className="font-sapil-display text-[clamp(48px,5.6vw,92px)] leading-[.98] tracking-[-.01em] mt-[16px] mb-[18px] [text-wrap:balance] max-900:text-[46px]">
+            <p className="font-sapil-display text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px] [text-wrap:balance]">
               {title?.length ? (
                 <TitleParts parts={title} />
               ) : (
@@ -152,7 +152,7 @@ export function HeroVideo({ heading, title, subtitle }: { heading: string | null
  * Instagram reels (v9 `.social`): phone-style reels; the focused one plays (muted,
  * only while the row is in view and motion is allowed), then hands over to the next.
  */
-export function HomeReels({ heading, title, subtitle }: { heading: string | null; title?: TextPart[]; subtitle?: string | null }) {
+export function HomeReels({ heading: _heading, title, subtitle }: { heading: string | null; title?: TextPart[]; subtitle?: string | null }) {
   const t = useSapilCopy();
   const headingId = useId();
   const { slides, isReady } = useShopableVideo();
@@ -261,7 +261,6 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
         <SectionHead
           as="p"
           id={headingId}
-          eyebrow={heading ? <ContentText>{heading}</ContentText> : t("home.reelsEyebrow")}
           {...sectionTitleProps(title, t("home.reelsTitle"), t("home.reelsAccent"))}
           description={subtitle ?? undefined}
           actions={

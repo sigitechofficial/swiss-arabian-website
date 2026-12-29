@@ -30,8 +30,12 @@ export function priceEditChip(tiers: number[], currency: string | null, label: (
   };
 }
 
-/** v9 `.subnav`: "Shop by" chips and the market's delivery / payment note. Renders nothing without chips. */
-export function SapilShopBy({ chips, pathname, currency, priceEditTiers, freeDeliveryThreshold, cashOnDelivery }: SapilShopByProps) {
+/**
+ * v9 `.subnav`: the "Shop by" chips. Renders nothing without chips. The delivery / payment note at its
+ * end ("Free delivery from … · Pay on delivery") is not shown (owner 2026-12-29); the top bar and the
+ * product page still tell the shopper both.
+ */
+export function SapilShopBy({ chips, pathname, currency, priceEditTiers }: SapilShopByProps) {
   const t = useSapilCopy();
   const price = useSapilPrice();
   const sale = priceEditChip(priceEditTiers, currency, (amount) => t("shell.underPrice", { amount }), price);
@@ -43,17 +47,10 @@ export function SapilShopBy({ chips, pathname, currency, priceEditTiers, freeDel
     current: isCurrentHref(c.href, pathname) && !c.href.includes("?"),
   }));
   if (!items.length) return null;
-  const notes = [
-    freeDeliveryThreshold != null && currency
-      ? t("shell.freeDeliveryFrom", { amount: price(freeDeliveryThreshold, currency) })
-      : null,
-    cashOnDelivery ? t("shell.payOnDelivery") : null,
-  ].filter(Boolean);
   return (
     <Subnav
       label={t("shell.shopBy")}
       items={items}
-      info={notes.length ? notes.join(" · ") : undefined}
       LinkComponent={SapilLink}
     />
   );
