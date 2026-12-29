@@ -170,7 +170,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const { orderQuery, polling, state, details, checking, checkAgain } = useOrderConfirmation(orderId);
+  const { orderQuery, polling, state, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
   // Frozen order snapshot — never the last cart estimate.
   const orderReward = useOrderReward(orderId);
 
@@ -179,7 +179,11 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
       <CheckoutStateShell current={t("checkout.confirmation.crumb")}>
         <CheckoutSpinnerState
           eyebrow={polling ? t("checkout.state.payment") : undefined}
-          title={polling ? t("checkout.state.confirmingTitle") : t("checkout.confirmation.loading")}
+          title={
+            polling
+              ? t(payOffline ? "checkout.confirmation.cashConfirming" : "checkout.state.confirmingTitle")
+              : t("checkout.confirmation.loading")
+          }
           body={polling ? t("checkout.state.confirmingBody") : undefined}
         />
       </CheckoutStateShell>
@@ -235,7 +239,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
               ? t("checkout.confirmation.confirmed")
               : state === "failed"
                 ? t("checkout.state.unsuccessful")
-                : t("checkout.confirmation.notConfirmed")}
+                : t(payOffline ? "checkout.confirmation.cashNotConfirmed" : "checkout.confirmation.notConfirmed")}
         </p>
         <h1 className={ended === "CANCELLED" ? `${ocTitle} mb-6!` : ocTitle} id="order-heading">
           {endedDisplay ? (
@@ -271,7 +275,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             ) : state === "failed" ? (
               t("checkout.confirmation.failedIntro")
             ) : (
-              t("checkout.confirmation.notConfirmedIntro")
+              t(payOffline ? "checkout.confirmation.cashNotConfirmedIntro" : "checkout.confirmation.notConfirmedIntro")
             )}
           </p>
         )}
@@ -340,9 +344,11 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 <span>{checking ? t("checkout.confirmation.checking") : t("checkout.confirmation.checkAgain")}</span>
                 <b aria-hidden="true"><ForwardArrow /></b>
               </button>
-              <LocaleLink className={checkoutCtaGhost} href={retryHref}>
-                <span>{t("checkout.confirmation.payNow")}</span>
-              </LocaleLink>
+              {payOffline ? null : (
+                <LocaleLink className={checkoutCtaGhost} href={retryHref}>
+                  <span>{t("checkout.confirmation.payNow")}</span>
+                </LocaleLink>
+              )}
             </>
           )}
         </div>

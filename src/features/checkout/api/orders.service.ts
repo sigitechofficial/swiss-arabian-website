@@ -1,5 +1,6 @@
 import type { AdMeasurement } from "@/lib/analytics/adMeasurement";
 import { shopperGet, shopperPost } from "@/lib/api/apiClient";
+import { ApiClientError } from "@/lib/api/apiError";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
   OrderPaymentStatusResponse,
@@ -44,6 +45,22 @@ export async function getOrder(orderId: string): Promise<OrderResponse> {
   return shopperGet<OrderResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}?${buildGuestParam().toString()}`,
   );
+}
+
+/**
+ * The order this checkout placed, when "place order" got no answer (642); null when it has none. A server from before that
+ * does not know the address: null too, and the checkout goes on as it did.
+ */
+export async function orderOfCheckout(checkoutSessionId: string): Promise<OrderResponse | null> {
+  try {
+    const found = await shopperGet<{ placed: boolean; order: OrderResponse | null }>(
+      `/storefront/orders/by-checkout/${encodeURIComponent(checkoutSessionId)}?${buildContextParams().toString()}`,
+    );
+    return found?.placed ? found.order : null;
+  } catch (error) {
+    if (error instanceof ApiClientError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 export type InitiatePaymentDto = {
@@ -118,6 +135,22 @@ export async function getPaymentStatus(
   return shopperGet<OrderPaymentStatusResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}/payment-status?${buildGuestParam().toString()}`,
   );
+}
+
+/**
+ * Whether the platform says the order is paid although paying it ended with an error on the page (643): asked a few times,
+ * because the provider's own message can come a moment later. Not known (offline) is "no": the error stays.
+ */
+export async function paidAfterAll(orderId: string, waits: readonly number[] = [0, 1500, 3000]): Promise<boolean> {
+  for (const wait of waits) {
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+    const status = await getPaymentStatus(orderId).then(
+      (res) => res.orderPaymentStatus,
+      () => null,
+    );
+    if (isPaidStatus(status)) return true;
+  }
+  return false;
 }
 
 const TERMINAL_SUCCESS = new Set(["PAID", "AUTHORIZED"]);

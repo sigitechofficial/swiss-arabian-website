@@ -13,6 +13,7 @@ import {
 import { tabbyRejectionFrom, type TabbyMessage } from "./tabby";
 import { isTamaraCheckoutUrl, tamaraRejectionFrom } from "./tamara";
 import { isAmwalCheckoutUrl } from "./amwal";
+import { notePaymentStarted } from "./paymentStarted";
 
 export type PaymentStartResult =
   | { kind: "redirect" }
@@ -181,6 +182,7 @@ export async function startPayment(
   }
 
   if (payment.paymentTransactionId) storePaymentTransactionId(payment.paymentTransactionId);
+  notePaymentStarted(orderId);
   if (payment.warnings?.length) {
     // Provider config notes — for logs only, never shown to shoppers.
     console.warn("[checkout] payment provider warnings", payment.warnings);

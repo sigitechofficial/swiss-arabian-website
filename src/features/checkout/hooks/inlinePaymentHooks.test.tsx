@@ -2,6 +2,8 @@ import { formatMoney } from "@/lib/format/money";
 import { act, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { notePaymentStarted } from "../utils/paymentStarted";
+
 vi.mock("../utils/paymobPixel", async (original) => ({
   ...(await original<typeof import("../utils/paymobPixel")>()),
   loadPaymobPixel: () => ({ promise: Promise.reject(new Error("blocked")), cancel: () => undefined }),
@@ -22,6 +24,7 @@ describe("useInlinePaymobCard", () => {
     renderHook(() =>
       useInlinePaymobCard({ orderId: "o-1", clientSecret: "cs", publicKey: null, elementId: "x", customStyle: {} }),
     );
+    notePaymentStarted("o-1");
     window.dispatchEvent(new CustomEvent("sa-inline-pay", { detail: { orderId: "o-1" } }));
     expect(seen).toHaveBeenCalledTimes(1);
     window.removeEventListener("payFromOutside", seen);

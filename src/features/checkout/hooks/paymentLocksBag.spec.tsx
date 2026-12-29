@@ -2,7 +2,9 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bagLocked, lockBag, unlockBag, useBagLockScope } from "@/features/cart/utils/bagLock";
 import { flagInlineCardIncomplete, inlineCardIncomplete } from "../utils/inlineCardState";
+import { notePaymentStarted } from "../utils/paymentStarted";
 import type { PaymobPixelOptions } from "../utils/paymobPixel";
+import { paidAfterAll } from "../api/orders.service";
 import { useInlinePaymobCard } from "./useInlinePaymobCard";
 import { useStripeCardPayment } from "./useStripeCardPayment";
 import { useStripeWalletPayment } from "./useStripeWalletPayment";
@@ -13,6 +15,7 @@ vi.mock("../api/orders.service", () => ({
   notePaymentTry: vi.fn(),
   pollUntilPaymentSettles: poll,
   abandonPaymentStep: vi.fn(),
+  paidAfterAll: vi.fn().mockResolvedValue(false),
 }));
 const finishPaidCheckout = vi.hoisted(() => vi.fn());
 vi.mock("../utils/paymobThreeDs", async (original) => ({
@@ -32,6 +35,7 @@ vi.mock("@stripe/react-stripe-js/checkout", () => {
 
 const replace = vi.fn();
 beforeEach(() => {
+  notePaymentStarted("o-1");
   poll.mockReset();
   confirm.mockReset();
   replace.mockReset();
@@ -178,5 +182,39 @@ describe("Stripe's wallets", () => {
     await act(() => result.current.pay({ paymentFailed: vi.fn() } as never));
     expect(during).toBe(true);
     expect(bagLocked()).toBe(false);
+  });
+});
+
+describe("no payment of ours was started for the order (641)", () => {
+  it("no form sends a card for it", async () => {
+    const stripe = renderHook(() => useStripeCardPayment({ orderId: "never-started", ...contact } as never)).result;
+    act(() => stripe.current.onChange({ complete: true }));
+    await act(() => stripe.current.confirm());
+    const wallet = renderHook(() => useStripeWalletPayment({ orderId: "never-started", ...contact } as never)).result;
+    const paymentFailed = vi.fn();
+    await act(() => wallet.current.pay({ paymentFailed } as never));
+    expect(paymentFailed).toHaveBeenCalled();
+    const pixelPays = vi.fn();
+    window.addEventListener("payFromOutside", pixelPays);
+    renderHook(() =>
+      useInlinePaymobCard({ orderId: null, clientSecret: "cs", publicKey: null, elementId: "pm", customStyle: {} }),
+    );
+    window.dispatchEvent(new CustomEvent("sa-inline-pay", { detail: { orderId: "never-started" } }));
+    window.removeEventListener("payFromOutside", pixelPays);
+    expect(confirm).not.toHaveBeenCalled();
+    expect(pixelPays).not.toHaveBeenCalled();
+    expect(bagLocked()).toBe(false);
+  });
+});
+
+describe("the line fails after the card was charged (643)", () => {
+  it("the paid order's page opens instead of an error", async () => {
+    vi.mocked(paidAfterAll).mockResolvedValueOnce(true);
+    confirm.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    const { result } = renderHook(() => useStripeCardPayment({ orderId: "o-1", ...contact } as never));
+    act(() => result.current.onChange({ complete: true }));
+    await act(() => result.current.confirm());
+    expect(replace).toHaveBeenCalledWith(expect.stringContaining("/order-confirmation/o-1"));
+    expect(result.current.error).toBeNull();
   });
 });

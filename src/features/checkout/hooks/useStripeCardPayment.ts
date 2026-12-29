@@ -1,5 +1,7 @@
 "use client";
 
+import { paidAfterAll } from "../api/orders.service";
+import { paymentStartedFor } from "../utils/paymentStarted";
 import { lockBag, unlockBag } from "@/features/cart/utils/bagLock";
 import { usePayState } from "./usePayState";
 import {
@@ -315,6 +317,11 @@ export function useStripeCardPayment({
       setError({ code: "needs_name" });
       return false;
     }
+    // No card without a payment of ours for this order (641): checkout starts it, then asks again.
+    if (!paymentStartedFor(payingOrderId)) {
+      setError({ code: "failed" });
+      return false;
+    }
     setPhase("confirming");
     setError(null);
 
@@ -331,16 +338,35 @@ export function useStripeCardPayment({
         ...(billingAddress ? { billingAddress } : {}),
       });
       if (confirmResult.type === "error") {
-        setError(stripeConfirmError(confirmResult.error));
-        setPhase("idle");
-        return false;
+        // Stripe answered: asked once, so a declined card is said at once.
+        return await failedUnlessPaid(payingOrderId, stripeConfirmError(confirmResult.error), [0]);
       }
     } catch (caught) {
-      setError(caught instanceof Error ? { code: "message", message: caught.message } : { code: "failed" });
-      setPhase("idle");
-      return false;
+      return await failedUnlessPaid(
+        payingOrderId,
+        caught instanceof Error ? { code: "message", message: caught.message } : { code: "failed" },
+      );
     }
 
+    return finish(payingOrderId);
+  }
+
+  /**
+   * An error is only one when the order is not paid (643): the line can fail after the card was charged, and pressing again
+   * then says "already complete". The platform is asked before the shopper reads that it failed.
+   */
+  async function failedUnlessPaid(
+    payingOrderId: string,
+    problem: StripePayError,
+    waits?: readonly number[],
+  ): Promise<boolean> {
+    if (await paidAfterAll(payingOrderId, waits)) return finish(payingOrderId);
+    setError(problem);
+    setPhase("idle");
+    return false;
+  }
+
+  function finish(payingOrderId: string): boolean {
     setPhase("polling");
     clearPaymentState();
     window.location.replace(checkoutHref(`/order-confirmation/${payingOrderId}`));

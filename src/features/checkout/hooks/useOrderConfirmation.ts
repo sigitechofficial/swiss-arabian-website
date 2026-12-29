@@ -126,7 +126,6 @@ export function useOrderConfirmation(orderId: string) {
   // payment-status until the webhook settles it (or we time out).
   const shouldPoll =
     Boolean(loadedOrder) &&
-    !payOffline &&
     (verify || (!endedOrderKind(loadedOrder?.customerState) && orderPaymentState(loadedOrder?.paymentStatus) === "pending"));
 
   const settle = useQuery({
@@ -148,18 +147,15 @@ export function useOrderConfirmation(orderId: string) {
   useEffect(() => {
     const placed = orderQuery.data;
     if (!placed || purchaseSent.current) return;
-    const offline = paysOffline(placed.selectedPaymentMethod);
-    const raw = orderPaymentState(settle.data?.status ?? placed.paymentStatus);
-    const paid = offline && raw === "pending" ? "success" : raw;
-    if (paid !== "success") return;
+    if (orderPaymentState(settle.data?.status ?? placed.paymentStatus) !== "success") return;
     purchaseSent.current = true;
     trackPromotion("promotion_order_completed", { surface: "order" });
   }, [orderQuery.data, settle.data?.status]);
 
   const order = orderQuery.data;
-  const rawState = orderPaymentState(settle.data?.status ?? order?.paymentStatus);
-  // A cash-on-delivery order is confirmed on placement; payment comes later.
-  const state: OrderPaymentState = payOffline && rawState === "pending" ? "success" : rawState;
+  // Cash too is confirmed only when the shop says so (AUTHORIZED: it waits for its cash). An order that was never confirmed
+  // read "confirmed" here and was cancelled an hour later (640).
+  const state: OrderPaymentState = orderPaymentState(settle.data?.status ?? order?.paymentStatus);
 
   useAdPurchase(order && state === "success" && !endedOrderKind(order.customerState) ? order : null);
 
