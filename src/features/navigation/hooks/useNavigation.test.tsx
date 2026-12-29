@@ -3,11 +3,18 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { NavItem, NavigationPayload } from "../types/navigation";
+import { NavigationProvider } from "../NavigationProvider";
 import { shopByNavFrom, useNavigation } from "./useNavigation";
 
-const api = vi.hoisted(() => ({ payload: null as unknown }));
+const api = vi.hoisted(() => ({ payload: null as unknown, asked: 0 }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
-vi.mock("../api/navigation.service", () => ({ fetchNavigation: async () => api.payload }));
+vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useShopLocale: () => "en" }));
+vi.mock("../api/navigation.service", () => ({
+  fetchNavigation: async () => {
+    api.asked += 1;
+    return api.payload;
+  },
+}));
 
 const item = (id: string, type: NavItem["type"], href: string | null, children?: NavItem[]): NavItem => ({
   id,
@@ -42,6 +49,7 @@ function wrapper({ children }: { children: ReactNode }) {
 
 beforeEach(() => {
   api.payload = null;
+  api.asked = 0;
 });
 
 describe("shopByNavFrom", () => {
@@ -77,5 +85,34 @@ describe("useNavigation", () => {
     expect(result.current.shopByNav).toEqual([]);
     expect(result.current.headerNav).toEqual(HEADER);
     expect(result.current.chromeItems.length).toBeGreaterThan(0);
+  });
+
+  describe("a page kept with a menu whose pictures did not come in time (656)", () => {
+    const withPicture = [{ ...HEADER[0], menuPicture: { kind: "IMAGE" as const, url: "/a.jpg" } }];
+    const open = (server: NavigationPayload) => {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      return renderHook(() => useNavigation("SAPIL_URD1"), {
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <QueryClientProvider client={client}>
+            <NavigationProvider value={{ zoneCode: "SAPIL_URD1", language: "en", payload: server }}>{children}</NavigationProvider>
+          </QueryClientProvider>
+        ),
+      });
+    };
+
+    it("shows its links at once and asks for the pictures", async () => {
+      api.payload = payload({ header: withPicture });
+      const { result } = open(payload({ metadata: { ...payload({}).metadata, photosMissing: true } }));
+      expect(result.current.chromeItems[0].label).toBe("Collections");
+      expect(result.current.isLoading).toBe(false);
+      await waitFor(() => expect(result.current.chromeItems[0].picture).toEqual({ kind: "IMAGE", url: "/a.jpg" }));
+      expect(api.asked).toBe(1);
+    });
+
+    it("a menu that is complete is not asked for again", async () => {
+      open(payload({ header: withPicture }));
+      await new Promise((resolve) => setTimeout(resolve, 50));
+      expect(api.asked).toBe(0);
+    });
   });
 });

@@ -96,6 +96,8 @@ export function useNavigation(zoneCode?: string | null): UseNavigationReturn {
     queryFn: () => fetchNavigation(zone),
     enabled: Boolean(zone),
     initialData: fromServer,
+    // The page is kept for minutes with this menu in it. One without its pictures is asked for again at once (656).
+    initialDataUpdatedAt: fromServer?.metadata.photosMissing ? 0 : undefined,
     placeholderData: (previous, previousQuery) => {
       const key = previousQuery?.queryKey ?? [];
       if (!zone || !key.includes(zone)) return undefined;

@@ -29,6 +29,8 @@ export type NavItem = {
 export type NavigationMetadata = {
   generatedAt: string;
   source: "bound_menu" | "catalog_categories";
+  /** The small pictures of the phone menu did not come in time; absent when all is there. */
+  photosMissing?: true;
   cmsAvailable: boolean;
   headerMenuHandle?: string | null;
   footerMenuHandle?: string | null;
