@@ -3,7 +3,12 @@ import { Check, ChevronDown, X } from "lucide-react";
 import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 import type { Translator } from "@/lib/i18n/messages";
 import { ArrowIcon, d2Href, D2SectionList } from "./D2Sections";
-import { pickRules, readableTitle, splitPolicy, type D2Rule } from "./D2PolicySections";
+import {
+  pickRules,
+  readableTitle,
+  splitPolicy,
+  type D2Rule,
+} from "./D2PolicySections";
 import type { D2EstimatorMethod } from "./estimatorMethod";
 import type { D2Link, D2Section } from "./sitePageSections";
 
@@ -29,7 +34,11 @@ type Shared = {
   rules: D2Rule[];
   policyHtml: string;
   whatsappUrl: string | null;
-  delivery: { methods: D2EstimatorMethod[]; currencyCode: string | null; place?: string | null } | null;
+  delivery: {
+    methods: D2EstimatorMethod[];
+    currencyCode: string | null;
+    place?: string | null;
+  } | null;
 };
 
 const rowText = "text-body-sm leading-5.5 text-d2-cocoa";
@@ -69,8 +78,20 @@ function Intro({ text }: { text: string | null | undefined }) {
 }
 
 function Mark({ mark }: { mark: "yes" | "no" | "plain" | null }) {
-  if (mark === "yes") return <Check aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-d2-copper" />;
-  if (mark === "no") return <X aria-hidden="true" className="mt-0.5 size-4.5 shrink-0 text-d2-cocoa" />;
+  if (mark === "yes")
+    return (
+      <Check
+        aria-hidden="true"
+        className="mt-0.5 size-4.5 shrink-0 text-d2-copper"
+      />
+    );
+  if (mark === "no")
+    return (
+      <X
+        aria-hidden="true"
+        className="mt-0.5 size-4.5 shrink-0 text-d2-cocoa"
+      />
+    );
   return null;
 }
 
@@ -79,16 +100,27 @@ function RowGrid({
   rows,
   numbered = false,
 }: {
-  rows: Array<{ id: string; title: string | null; body?: ReactNode; mark?: "yes" | "no" | "plain" | null }>;
+  rows: Array<{
+    id: string;
+    title: string | null;
+    body?: ReactNode;
+    mark?: "yes" | "no" | "plain" | null;
+  }>;
   numbered?: boolean;
 }) {
   const List = numbered ? "ol" : "ul";
   return (
     <List className="m-0 grid list-none grid-cols-1 gap-x-10 p-0 md:grid-cols-2">
       {rows.map((row, index) => (
-        <li key={row.id} className="flex items-start gap-3 border-t border-d2-line py-3.5">
+        <li
+          key={row.id}
+          className="flex items-start gap-3 border-t border-d2-line py-3.5"
+        >
           {numbered ? (
-            <span aria-hidden="true" className="w-6 shrink-0 text-body-lg leading-6.5 font-light text-d2-copper">
+            <span
+              aria-hidden="true"
+              className="w-6 shrink-0 text-body-lg leading-6.5 font-light text-d2-copper"
+            >
               {String(index + 1).padStart(2, "0")}
             </span>
           ) : (
@@ -105,15 +137,25 @@ function RowGrid({
 }
 
 /** Rules with their ticks and crosses, two to a line on wide screens. */
-function Checklist({ items }: { items: Array<{ id: string; text: string; mark: D2Rule["mark"] }> }) {
+function Checklist({
+  items,
+}: {
+  items: Array<{ id: string; text: string; mark: D2Rule["mark"] }>;
+}) {
   return (
     <ul className="m-0 grid list-none grid-cols-1 gap-x-10 p-0 md:grid-cols-2">
       {items.map((item) => (
-        <li key={item.id} className={`flex items-start gap-2.5 border-t border-d2-line py-2.5 ${rowText}`}>
+        <li
+          key={item.id}
+          className={`flex items-start gap-2.5 border-t border-d2-line py-2.5 ${rowText}`}
+        >
           {item.mark ? (
             <Mark mark={item.mark} />
           ) : (
-            <span aria-hidden="true" className="mt-2.5 size-1.5 shrink-0 rounded-full bg-d2-copper" />
+            <span
+              aria-hidden="true"
+              className="mt-2.5 size-1.5 shrink-0 rounded-full bg-d2-copper"
+            />
           )}
           <span>{item.text}</span>
         </li>
@@ -123,7 +165,16 @@ function Checklist({ items }: { items: Array<{ id: string; text: string; mark: D
 }
 
 /** Link tiles: where to go next (send a request, contact us, read the FAQs). */
-function LinkTiles({ items }: { items: Array<{ id: string; title: string; body: string | null; href: string }> }) {
+function LinkTiles({
+  items,
+}: {
+  items: Array<{
+    id: string;
+    title: string;
+    body: string | null;
+    href: string;
+  }>;
+}) {
   return (
     <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((item) => (
@@ -134,7 +185,11 @@ function LinkTiles({ items }: { items: Array<{ id: string; title: string; body: 
         >
           <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
             <span className={rowTitle}>{item.title}</span>
-            {item.body ? <span className="text-body-sm leading-5 text-d2-cocoa">{item.body}</span> : null}
+            {item.body ? (
+              <span className="text-body-sm leading-5 text-d2-cocoa">
+                {item.body}
+              </span>
+            ) : null}
           </span>
           <ArrowIcon />
         </CmsCtaLink>
@@ -165,13 +220,31 @@ function PolicyTopicsFold({
     .slice((config.from ?? 1) - 1, config.to ?? undefined)
     .map((part) => ({ ...part, title: readableTitle(part.title, locale) }));
   if (ranged && !parts.length) return null;
-  if (!parts.length) return <div className={foldBodyClass} dangerouslySetInnerHTML={{ __html: html }} />;
+  if (!parts.length)
+    return (
+      <div
+        className={foldBodyClass}
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    );
   // The opening text folds as the first topic, as on the topics layout.
-  const topics = intro ? [{ id: "introduction", title: t("designPages.policyIntroduction"), html: intro }, ...parts] : parts;
+  const topics = intro
+    ? [
+        {
+          id: "introduction",
+          title: t("designPages.policyIntroduction"),
+          html: intro,
+        },
+        ...parts,
+      ]
+    : parts;
   return (
     <div className="flex flex-col">
       {topics.map((part, index) => (
-        <details key={part.id} className={`group/topic border-d2-line ${index ? "border-t" : ""}`}>
+        <details
+          key={part.id}
+          className={`group/topic border-d2-line ${index ? "border-t" : ""}`}
+        >
           <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2.5 text-body-sm leading-5 font-normal text-d2-espresso hover:text-d2-copper [&::-webkit-details-marker]:hidden">
             <span>{part.title}</span>
             <ChevronDown
@@ -180,7 +253,10 @@ function PolicyTopicsFold({
               className="size-4 shrink-0 text-d2-copper transition-transform duration-200 group-open/topic:rotate-180 motion-reduce:transition-none"
             />
           </summary>
-          <div className={`${foldBodyClass} pb-5`} dangerouslySetInnerHTML={{ __html: part.html }} />
+          <div
+            className={`${foldBodyClass} pb-5`}
+            dangerouslySetInnerHTML={{ __html: part.html }}
+          />
         </details>
       ))}
     </div>
@@ -196,7 +272,10 @@ export function policyFolds(section: D2Section, shared: Shared): D2Fold[] {
   return Array.isArray(fold) ? fold : fold ? [fold] : [];
 }
 
-function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | null {
+function policyFold(
+  section: D2Section,
+  shared: Shared,
+): D2Fold | D2Fold[] | null {
   const { t, locale, rules, policyHtml } = shared;
   switch (section.type) {
     case "PAGE_HERO":
@@ -208,9 +287,17 @@ function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | nul
       if (config.layout === "checklists") {
         // What we do and what we do not: each its own card, under its own heading ("We refund").
         const columns = [
-          { id: "yes", heading: config.yesHeading, items: picked.filter(({ rule }) => rule.mark === "yes") },
+          {
+            id: "yes",
+            heading: config.yesHeading,
+            items: picked.filter(({ rule }) => rule.mark === "yes"),
+          },
           // A cross only for what we do not do; a plain point for a rule that is neither.
-          { id: "no", heading: config.noHeading, items: picked.filter(({ rule }) => rule.mark !== "yes") },
+          {
+            id: "no",
+            heading: config.noHeading,
+            items: picked.filter(({ rule }) => rule.mark !== "yes"),
+          },
         ].filter((column) => column.items.length);
         return columns.map((column, index) => ({
           id: `${section.id}-${column.id}`,
@@ -218,7 +305,13 @@ function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | nul
           body: (
             <>
               {index ? null : <Intro text={config.intro} />}
-              <Checklist items={column.items.map(({ item, rule }) => ({ id: item.id, text: rule.text, mark: rule.mark }))} />
+              <Checklist
+                items={column.items.map(({ item, rule }) => ({
+                  id: item.id,
+                  text: rule.text,
+                  mark: rule.mark,
+                }))}
+              />
             </>
           ),
         }));
@@ -229,7 +322,13 @@ function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | nul
         body: (
           <>
             <Intro text={config.intro} />
-            <RowGrid rows={picked.map(({ item, rule }) => ({ id: item.id, title: item.title, body: rule.text }))} />
+            <RowGrid
+              rows={picked.map(({ item, rule }) => ({
+                id: item.id,
+                title: item.title,
+                body: rule.text,
+              }))}
+            />
           </>
         ),
       };
@@ -244,7 +343,9 @@ function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | nul
             <Intro text={config.intro} />
             <RowGrid
               rows={config.items.map((card) => {
-                const href = card.linkLabel ? d2Href(card.link as D2Link | null) : null;
+                const href = card.linkLabel
+                  ? d2Href(card.link as D2Link | null)
+                  : null;
                 return {
                   id: card.id,
                   title: card.title,
@@ -255,7 +356,10 @@ function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | nul
                       {href ? (
                         <>
                           {" "}
-                          <CmsCtaLink href={href} className="text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark">
+                          <CmsCtaLink
+                            href={href}
+                            className="text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark"
+                          >
                             {card.linkLabel}
                           </CmsCtaLink>
                         </>
@@ -276,14 +380,23 @@ function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | nul
         body: (
           <>
             <Intro text={section.config.intro} />
-            <RowGrid numbered rows={section.config.items.map((step) => ({ id: step.id, title: step.title, body: step.body }))} />
+            <RowGrid
+              numbered
+              rows={section.config.items.map((step) => ({
+                id: step.id,
+                title: step.title,
+                body: step.body,
+              }))}
+            />
           </>
         ),
       };
     case "LINK_CARDS": {
       const items = section.config.items.flatMap((item) => {
         const href = d2Href(item.link);
-        return href ? [{ id: item.id, title: item.title, body: item.body, href }] : [];
+        return href
+          ? [{ id: item.id, title: item.title, body: item.body, href }]
+          : [];
       });
       if (!items.length) return null;
       return {
@@ -304,8 +417,16 @@ function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | nul
         body: (
           <ul className="m-0 grid list-none grid-cols-1 gap-x-8 gap-y-4 p-0 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none">
             {section.config.items.map((fact) => (
-              <li key={fact.id} className="flex flex-col gap-1 border-t border-d2-line pt-3">
-                <p data-house-type className="text-title-lg leading-8 font-light text-d2-copper">{fact.figure}</p>
+              <li
+                key={fact.id}
+                className="flex flex-col gap-1 border-t border-d2-line pt-3"
+              >
+                <p
+                  data-house-type
+                  className="text-title-lg leading-8 font-light text-d2-copper"
+                >
+                  {fact.figure}
+                </p>
                 <p className={rowTitle}>{fact.label}</p>
                 {fact.text ? <p className={rowText}>{fact.text}</p> : null}
               </li>
@@ -325,10 +446,20 @@ function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | nul
       };
     case "POLICY_TEXT": {
       if (!policyHtml) return null;
-      const body = <PolicyTopicsFold config={section.config} html={policyHtml} locale={locale} t={t} />;
+      const body = (
+        <PolicyTopicsFold
+          config={section.config}
+          html={policyHtml}
+          locale={locale}
+          t={t}
+        />
+      );
       // The whole text under "Read the full policy" when staff set no heading of their own.
       const title =
-        section.config.heading ?? (section.config.layout === "panel" ? t("designPages.readFullPolicy") : null);
+        section.config.heading ??
+        (section.config.layout === "panel"
+          ? t("designPages.readFullPolicy")
+          : null);
       return { id: section.id, title, body };
     }
     default:
@@ -354,19 +485,34 @@ function policyFold(section: D2Section, shared: Shared): D2Fold | D2Fold[] | nul
   }
 }
 
-/** A card: folded under its heading, or always open without one. */
-export function D2FoldCard({ fold }: { fold: D2Fold }) {
+/** A card: folding under its heading (open when asked), or always open without one. */
+export function D2FoldCard({
+  fold,
+  open = false,
+}: {
+  fold: D2Fold;
+  open?: boolean;
+}) {
   if (!fold.title) {
     return (
-      <section id={`part-${fold.id}`} className="d2-card scroll-mt-(--d2-anchor-top) px-4 py-4 md:px-5">
+      <section
+        id={`part-${fold.id}`}
+        className="d2-card scroll-mt-(--d2-anchor-top) px-4 py-4 md:px-5"
+      >
         {fold.body}
       </section>
     );
   }
   return (
-    <details id={`part-${fold.id}`} className="group d2-card scroll-mt-(--d2-anchor-top)">
+    <details
+      id={`part-${fold.id}`}
+      open={open}
+      className="group d2-card scroll-mt-(--d2-anchor-top)"
+    >
       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 md:px-5 [&::-webkit-details-marker]:hidden">
-        <h2 className="min-w-0 text-body leading-5.5 font-normal text-d2-espresso">{fold.title}</h2>
+        <h2 className="min-w-0 text-body leading-5.5 font-normal text-d2-espresso">
+          {fold.title}
+        </h2>
         <ChevronDown
           aria-hidden="true"
           strokeWidth={1.5}
