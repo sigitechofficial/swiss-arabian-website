@@ -1,27 +1,22 @@
+"use client";
+
 import { CardRating } from "@/features/catalog/components/CardRating";
 import type { CardRatingValue } from "@/features/catalog/utils/cardRating";
+import { familyWords, useFamilyName } from "@/lib/site/useFamilyName";
 import { cardScent, cardScentMore, cardTopLine } from "@/styles/productCard";
 
 /** How many scent families a card names, as in the design ("WOODY · AROMATIC"). */
 const SHOWN = 2;
 
-/** The backend's family codes as the words it labels them with ("white-floral": "White Floral"). */
-export function scentLabels(codes: readonly string[] | null | undefined): string[] {
-  return (codes ?? [])
-    .slice(0, SHOWN)
-    .map((code) =>
-      code
-        .split("-")
-        .filter(Boolean)
-        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(" "),
-    )
-    .filter(Boolean);
+/** The family codes a card names: the first two. */
+export function shownFamilies(codes: readonly string[] | null | undefined): string[] {
+  return (codes ?? []).filter((code) => familyWords(code)).slice(0, SHOWN);
 }
 
 /** The families as words, for a line in the `cardScent` look: phones show the first alone. */
 export function ScentWords({ codes, firstOnly }: { codes?: readonly string[] | null; firstOnly?: boolean }) {
-  const [main, ...rest] = scentLabels(codes);
+  const familyName = useFamilyName();
+  const [main, ...rest] = shownFamilies(codes).map(familyName);
   const more = firstOnly ? [] : rest;
   if (!main) return null;
   return (
@@ -34,7 +29,7 @@ export function ScentWords({ codes, firstOnly }: { codes?: readonly string[] | n
 
 /** Whether a card has anything for its line above the name: a row or rail of cards keeps the line if one has. */
 export function hasTopLine(product: { fragranceFamilyCodes?: readonly string[] | null; rating?: CardRatingValue | null }): boolean {
-  return scentLabels(product.fragranceFamilyCodes).length > 0 || (product.rating?.count ?? 0) > 0;
+  return shownFamilies(product.fragranceFamilyCodes).length > 0 || (product.rating?.count ?? 0) > 0;
 }
 
 /**
@@ -64,7 +59,7 @@ export function CardScent({
   }
   return (
     <span className={cardTopLine}>
-      {scentLabels(codes).length ? (
+      {shownFamilies(codes).length ? (
         <span className={cardScent}>
           <ScentWords codes={codes} firstOnly={firstOnly} />
         </span>

@@ -421,20 +421,20 @@ export const navSearchDropCards =
   "m-0 mt-3 grid list-none grid-cols-4 gap-[0.65rem] p-0 [&_a]:flex [&_a]:flex-col [&_a]:gap-[0.45rem] [&_a]:text-[#241f1b] [&_a]:no-underline [&_img]:block [&_img]:aspect-[4/5] [&_img]:w-full [&_img]:object-contain [&_span]:text-caption [&_span]:leading-[1.3]";
 
 export const siteFooter =
-  "border-t border-[rgb(165_134_79/0.3)] bg-copper px-0 pt-10 pb-9 font-[family-name:var(--font-sans)] text-body leading-[1.5] text-white/88 max-[1023px]:pt-9 max-[1023px]:pb-7 max-[767px]:pt-8 max-[767px]:pb-6 [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_h1]:text-[length:inherit] [&_h2]:text-[length:inherit] [&_h2]:leading-[1.15] [&_h2]:font-[inherit]";
+  "border-t border-[rgb(165_134_79/0.3)] bg-copper px-0 pt-9 pb-5 font-[family-name:var(--font-sans)] text-body leading-[1.5] text-white/88 max-[1023px]:pt-8 max-[1023px]:pb-4 max-[767px]:pt-7 max-[767px]:pb-3 min-[1024px]:[&>[data-floating-space]]:h-[calc(var(--sa-bottom-bar,0px)+var(--sa-campaign-bar,0px)+var(--sa-bottom-card,0px))]! [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_h1]:text-[length:inherit] [&_h2]:text-[length:inherit] [&_h2]:leading-[1.15] [&_h2]:font-[inherit]";
 
 /**
  * The logo on the footer's leading side, beside the centred newsletter; above it below 1024px, in a
  * column that never outgrows the screen (the email box made every page wider than a small phone).
  */
 export const footerTop =
-  "grid grid-cols-[minmax(0,1fr)] items-start gap-y-7 min-[1024px]:grid-cols-[1fr_minmax(0,28rem)_1fr]";
+  "grid grid-cols-[minmax(0,1fr)] items-start gap-y-5 min-[1024px]:grid-cols-[1fr_minmax(0,28rem)_1fr]";
 
 export const footerLogo =
   "inline-flex w-fit justify-self-start [&_img]:h-auto [&_img]:w-[clamp(8.5rem,13vw,11.5rem)]";
 
 export const footerNewsletter =
-  "mb-[clamp(2.5rem,5vw,4rem)] flex flex-col items-center gap-6 text-center";
+  "mb-[clamp(1.75rem,3vw,2.5rem)] flex flex-col items-center gap-5 text-center";
 
 export const footerNewsletterTitle =
   "m-0 text-caption font-semibold tracking-[0.18em] text-white capitalize";
@@ -449,10 +449,10 @@ export const footerNewsletterSubmit =
   "h-8 min-h-8 shrink-0 cursor-pointer rounded-full border-0 bg-white px-[0.85rem] py-0 text-caption! leading-none font-medium! text-[var(--ink,#241f1b)]! shadow-none [font:inherit]! hover:bg-white hover:text-[var(--ink,#241f1b)]!";
 
 export const footerCols =
-  "grid grid-cols-4 items-start gap-x-10 gap-y-8 max-[1023px]:grid-cols-2 max-[1023px]:gap-x-6 max-[1023px]:gap-y-7 max-[767px]:grid-cols-1 max-[767px]:gap-0 [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0";
+  "grid grid-cols-4 items-start gap-x-10 gap-y-6 max-[1023px]:grid-cols-2 max-[1023px]:gap-x-6 max-[1023px]:gap-y-5 max-[767px]:grid-cols-1 max-[767px]:gap-0 [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0";
 
 export const footerColTitle =
-  "mb-[0.85rem] text-label font-semibold tracking-[0.02em] text-white max-[1023px]:text-label";
+  "mb-[0.6rem] text-label font-semibold tracking-[0.02em] text-white max-[1023px]:text-label";
 
 export const footerColTitleCaps = "tracking-[0.12em] capitalize";
 
@@ -473,7 +473,7 @@ export const footerFoldBody =
   "max-[767px]:noscript:visible max-[767px]:noscript:grid-rows-[1fr] max-[767px]:invisible max-[767px]:grid max-[767px]:grid-rows-[0fr] max-[767px]:transition-[grid-template-rows,padding,visibility] max-[767px]:duration-200 motion-reduce:transition-none";
 
 export const footerColLinks =
-  "[&_a]:inline-block [&_a]:py-[0.28rem] [&_a]:text-body-sm [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_a]:hover:no-underline max-[1023px]:[&_a]:py-[0.3rem] max-[1023px]:[&_a]:text-label max-[1023px]:[&_a]:leading-[1.35] max-[767px]:[&_a]:text-caption max-[767px]:[&_a]:inline-flex max-[767px]:[&_a]:min-h-11 max-[767px]:[&_a]:items-center max-[767px]:[&_a]:py-0";
+  "[&_a]:inline-block [&_a]:py-[0.2rem] [&_a]:text-body-sm [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_a]:hover:no-underline max-[1023px]:[&_a]:py-[0.22rem] max-[1023px]:[&_a]:text-label max-[1023px]:[&_a]:leading-[1.35] max-[767px]:[&_a]:text-caption max-[767px]:[&_a]:inline-flex max-[767px]:[&_a]:min-h-11 max-[767px]:[&_a]:items-center max-[767px]:[&_a]:py-0";
 
 export const footerSocial =
   "m-0 flex list-none flex-wrap items-center gap-[0.65rem] p-0";
@@ -482,7 +482,7 @@ export const socialLink =
   "inline-flex size-[22px] items-center justify-center rounded-none border-0 bg-transparent p-0 text-white hover:bg-transparent hover:text-[var(--beige,#e8d8bb)] [&_svg]:size-[18px]";
 
 export const footerLegal =
-  "mt-[clamp(2.5rem,5vw,4.25rem)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-center text-caption text-white/78 max-[1023px]:mt-9 max-[767px]:mt-7 max-[767px]:flex-col max-[767px]:gap-3";
+  "mt-[clamp(1.5rem,2.5vw,2rem)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-center text-caption text-white/78 max-[1023px]:mt-7 max-[767px]:mt-6 max-[767px]:flex-col max-[767px]:gap-3";
 
 export const footerPayments =
   "m-0 flex list-none flex-wrap items-center justify-center gap-[0.45rem] p-0";

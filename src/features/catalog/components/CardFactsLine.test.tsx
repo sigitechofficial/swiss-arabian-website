@@ -1,3 +1,5 @@
+import { ShopLocaleProvider } from "@/lib/i18n/ShopLocaleProvider";
+import ar from "@/messages/ar.json";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ProductSummary } from "../types/product";
@@ -17,6 +19,16 @@ describe("the line above a phone card's Add button", () => {
     const { container } = render(<CardFactsLine product={bottle("p75", "EDP - 75ML")} bottles={none} />);
     expect(container).toHaveTextContent("EDP · Unisex · 75ML");
     expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("writes the size as the page's language does, also out of a format with words of its own", () => {
+    const { container } = render(
+      <ShopLocaleProvider locale="ar" messages={ar}>
+        <CardFactsLine product={bottle("vetiver", "EDP - For Men - 100ML")} bottles={none} />
+      </ShopLocaleProvider>,
+    );
+    expect(container).toHaveTextContent("100 مل");
+    expect(container).not.toHaveTextContent("100ML");
   });
 
   it("draws nothing for a product without any of them", () => {

@@ -1,7 +1,7 @@
 "use client";
 
 import { MediaImage } from "@/components/ui/MediaImage";
-import { brandDisplayName } from "@/lib/brand";
+import { useBrandName } from "@/lib/storefront/StorefrontHostProvider";
 import { useShopLocale, useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 import { intlLocale } from "@/lib/i18n/locales";
 import { StoreMap } from "@/features/stores/components/map/StoreMap";
@@ -54,8 +54,7 @@ function AreaChips({ title, areas }: { title: string; areas: Array<{ slug: strin
 /** Sapil `StoreLocatorPageView` (/store-locator). */
 export function SapilStoreLocatorPage({ data }: { data: StoreLocatorData }) {
   const t = useShopTranslator();
-  const locale = useShopLocale();
-  const brand = brandDisplayName(locale);
+  const brand = useBrandName();
   return (
     <Wrap className="pb-[88px]">
       <Breadcrumbs label={t("stores.breadcrumb")} items={[{ label: t("home"), href: "/" }, { label: t("pages.stores.title") }]} LinkComponent={SapilLink} />
@@ -73,8 +72,7 @@ export function SapilStoreLocatorPage({ data }: { data: StoreLocatorData }) {
 /** Sapil `StoreAreaPageView` (/store-locator/<area>). */
 export function SapilStoreAreaPage({ data }: { data: StoreAreaData }) {
   const t = useShopTranslator();
-  const locale = useShopLocale();
-  const brand = brandDisplayName(locale);
+  const brand = useBrandName();
   return (
     <Wrap className="pb-[88px]">
       <Breadcrumbs

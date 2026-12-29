@@ -77,6 +77,11 @@ export type SiteIntegrations = {
    * market. A page not listed, or listed with a design this build does not carry, shows Design 1.
    */
   pageDesigns: Record<string, number>;
+  /**
+   * The brand's scent families by the code products and the filter carry, with their name per language
+   * (UAE-G1446; admin → Products → Scent families). Empty: the code's own words are shown.
+   */
+  fragranceFamilies: Record<string, Record<string, string>>;
 };
 
 /** Everything off: no answer from the backend never means "use some default". */
@@ -113,6 +118,7 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   firstPartyTracking: false,
   consentRequired: true,
   pageDesigns: {},
+  fragranceFamilies: {},
 };
 
 /**

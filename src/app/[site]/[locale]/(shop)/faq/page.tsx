@@ -14,7 +14,6 @@ import { sanitizePageHtml, withoutRepeatedTitle } from "@/lib/html/sanitizePageH
 import { MarketFaqView } from "@/features/faq/components/MarketFaqView";
 import { faqSectionsFromHtml } from "@/features/faq/utils/faqSections";
 import { getTranslator } from "@/lib/i18n/messages";
-import { brandDisplayName } from "@/lib/brand";
 import { faqEntriesFromHtml } from "@/lib/seo/faqContent";
 import { pageMetadata } from "@/lib/seo/pageSeo";
 import { CatalogJsonLd, FaqPageView, SitePageView } from "@brand-ui";
@@ -33,7 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
     return pageMetadata({
       path: "/faq",
       title: t("pages.faq.title"),
-      description: t("pages.faq.description", { brand: brandDisplayName(locale) }),
+      description: t("pages.faq.description"),
     });
   }
   return marketFixedPageMetadata("/faq", locale, page);
@@ -72,7 +71,7 @@ export default async function FaqPage() {
         ) : content ? (
           <MarketFaqView
             title={page.title}
-            intro={(await getTranslator(locale))("pages.faq.description", { brand: brandDisplayName(locale) })}
+            intro={(await getTranslator(locale))("pages.faq.description")}
             content={content}
           />
         ) : (

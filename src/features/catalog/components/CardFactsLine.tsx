@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, X } from "lucide-react";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   cardFactsBox,
@@ -19,7 +20,7 @@ import {
 } from "@/styles/productCard";
 import type { CardBottlesChoice } from "../hooks/useCardBottles";
 import type { ProductSummary } from "../types/product";
-import { cardFacts } from "../utils/cardFacts";
+import { cardFacts, sizeInPageLanguage } from "../utils/cardFacts";
 import { ShopperPrice } from "./ShopperPrice";
 
 const WHO = { MEN: "card.for.men", WOMEN: "card.for.women", UNISEX: "card.for.unisex" } as const;
@@ -32,6 +33,7 @@ const WHO = { MEN: "card.for.men", WOMEN: "card.for.women", UNISEX: "card.for.un
  */
 export function CardFactsLine({ product, bottles }: { product: ProductSummary; bottles: CardBottlesChoice }) {
   const t = useShopCopy();
+  const locale = useShopLocale();
   const [open, setOpen] = useState(false);
   const sizeButton = useRef<HTMLButtonElement>(null);
   const chosen = bottles.choices.find((choice) => choice.product.id === product.id);
@@ -39,7 +41,8 @@ export function CardFactsLine({ product, bottles }: { product: ProductSummary; b
   // The linked bottle's own label can know more ("CPO 12ML") than the product's format ("12ML").
   const label = cardFacts({ formatLabel: chosen?.label, targetGender: null });
   const { who } = facts;
-  const size = label.size ?? facts.size;
+  const found = label.size ?? facts.size;
+  const size = found && sizeInPageLanguage(found, locale);
   const type = label.type ?? facts.type;
   const words = [type, who && t(WHO[who])].filter((word): word is string => Boolean(word));
   const sizeWord = size ?? chosen?.label;
@@ -102,6 +105,7 @@ function SizePanel({
   onClose: (refocus: boolean) => void;
 }) {
   const t = useShopCopy();
+  const locale = useShopLocale();
   const panel = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
   useEffect(() => {
@@ -121,7 +125,8 @@ function SizePanel({
     const own = cardFacts(product);
     const linked = cardFacts({ formatLabel: label, targetGender: null });
     // The label is what the product page shows; the product's own format can say another type.
-    return { type: linked.type ?? own.type, size: linked.size ?? own.size };
+    const size = linked.size ?? own.size;
+    return { type: linked.type ?? own.type, size: size && sizeInPageLanguage(size, locale) };
   });
   const sizes = facts.map(({ size }) => size);
   const oneType = new Set(facts.map(({ type }) => type).filter(Boolean)).size < 2;

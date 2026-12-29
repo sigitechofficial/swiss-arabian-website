@@ -6,6 +6,7 @@ import {
   localeFromPathname,
   localePrefixOf,
   localizeHref,
+  publicPathname,
   stripLocalePrefix,
   withLocalePrefix,
 } from "./localePath";
@@ -46,6 +47,31 @@ describe("locale paths", () => {
     expect(localizeHref("/checkout", "/products")).toBe("/checkout");
     expect(localizeHref("/ar/faq", "/")).toBe("/ar/faq");
     expect(localizeHref("https://example.com/x", "/ar")).toBe("https://example.com/x");
+  });
+
+  it("reads the page's internal path on the server as the address the shopper sees (626)", () => {
+    const AR_EN: LocaleConfig = { locales: ["ar", "en"], defaultLocale: "ar" };
+    for (const [internal, seen, config] of [
+      ["/sp.localhost__3045/en", "/", EN_AR],
+      ["/sp.localhost__3045/en/blog", "/blog", EN_AR],
+      ["/uae.swissarabian.com/ar/products/oud", "/ar/products/oud", EN_AR],
+      ["/swissarabian.com~KSA/en/faq", "/~KSA/faq", EN_AR],
+      ["/swissarabian.com~KSA/ar/faq", "/~KSA/ar/faq", EN_AR],
+      ["/swissarabian.com~KSA/ar", "/~KSA", AR_EN],
+      ["/localhost__3004/en/faq", "/en/faq", AR_EN],
+    ] as const) {
+      expect(publicPathname(internal, config), internal).toBe(seen);
+      expect(localizeHref("/products?sort=new#top", internal, config)).toBe(
+        localizeHref("/products?sort=new#top", seen, config),
+      );
+      expect(stripLocalePrefix(internal)).toBe(stripLocalePrefix(seen));
+    }
+  });
+
+  it("leaves the addresses shoppers see as they are", () => {
+    for (const path of ["/", "/ar", "/blog", "/~KSA/ar/faq", "/en/faq", "/products/no.5", "/no.5/details", "/collections/ar/x"]) {
+      expect(publicPathname(path, EN_AR)).toBe(path);
+    }
   });
 
   it("lists every configured language and x-default in the alternates", () => {

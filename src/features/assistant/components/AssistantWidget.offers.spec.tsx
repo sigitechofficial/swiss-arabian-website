@@ -12,6 +12,8 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
   ),
 }));
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/products", useRouter: () => ({ push: vi.fn() }) }));
+
 const eid: AssistantOfferCard = {
   campaignCode: "EID",
   title: "Eid offer",

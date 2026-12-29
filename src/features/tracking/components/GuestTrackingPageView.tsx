@@ -38,7 +38,9 @@ import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAft
 import { useGuestTracking } from "../hooks/useOrderTrackingLookup";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
 import { GuestCancelBlock } from "./GuestCancelBlock";
+import { OrderRefundsPanel } from "@/features/orders/components/OrderRefundsPanel";
 import { StopOrderBlock } from "@/features/orders/components/StopOrderBlock";
+import { readCustomerRefunds } from "@/features/orders/utils/orderRefunds";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
@@ -123,7 +125,10 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
             />
           ) : null}
 
-          <OrderTrackingPanel summary={summary} timeline={timeline} />
+          <OrderTrackingPanel summary={summary} timeline={timeline}>
+            {/* An older backend sends no refunds here. */}
+            <OrderRefundsPanel refunds={readCustomerRefunds(summary.refunds)} currency={summary.currency} />
+          </OrderTrackingPanel>
 
           {guestProof ? (
             <AfterSalesRequestsPanel

@@ -8,14 +8,13 @@ import { useAnnouncementBar, useCmsGlobalRegion, useFooterContent } from "@/feat
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useStorefrontMarkets } from "@/features/markets/hooks/useStorefrontMarkets";
 import { useNavigation } from "@/features/navigation";
-import { signInHref } from "@/features/auth/utils/signInHref";
+import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
 import { SapilGiftChoiceDialog } from "../bag/SapilGiftChoiceDialog";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useSessionView } from "@/features/auth/components/SessionSwitch";
-import { getBrand, localized } from "@/lib/brand";
+import { useBrandName, useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
 import { stripLocalePrefix } from "@/lib/i18n/localePath";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarket } from "@/providers/MarketProvider";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
@@ -34,14 +33,8 @@ import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData
 import { useSapilPrice } from "../shared/useSapilPrice";
 
 function useSapilLogo(): SapilLogo {
-  const locale = useShopLocale();
-  const brand = getBrand();
-  return {
-    src: brand.logo.src,
-    alt: localized(brand.logo.alt, locale, brand.defaultLocale),
-    width: brand.logo.width,
-    height: brand.logo.height,
-  };
+  const { src, alt, width, height } = useStorefrontLogo();
+  return { src, alt, width, height };
 }
 
 /**
@@ -64,8 +57,7 @@ export function SapilChrome({
   const t = useSapilCopy();
   const price = useSapilPrice();
   const logo = useSapilLogo();
-  const brandName = getBrand().name;
-  const locale = useShopLocale();
+  const brand = useBrandName();
   const pathname = stripLocalePrefix(usePathname() || "/");
   const { marketId } = useMarket();
   const { headerNav, shopByNav, footerItems, isLoading } = useNavigation(marketId || undefined);
@@ -100,7 +92,7 @@ export function SapilChrome({
   // The account link, signed in or not from the first paint (SessionSwitch). Signed out: sign in and
   // come back to this page.
   const session = useSessionView();
-  const signIn = signInHref(pathname);
+  const signIn = useSignInLink();
   const closeMenu = useCallback(() => setMenuOpen(false), []);
   const openSearch = useCallback(() => setSearchOpen(true), [setSearchOpen]);
 
@@ -112,7 +104,7 @@ export function SapilChrome({
       pathname={pathname}
       bagCount={bagCount}
       session={session}
-      signInHref={signIn}
+      signIn={signIn}
       onOpenMenu={() => setMenuOpen(true)}
       onOpenSearch={openSearch}
       onOpenBag={() => setCartOpen(true)}
@@ -126,7 +118,7 @@ export function SapilChrome({
       menu={menu}
       quickLinks={[...chips, ...(sale ? [sale] : [])]}
       session={session}
-      signInHref={signIn}
+      signIn={signIn}
       onOpenSearch={openSearch}
     />
   );
@@ -186,7 +178,7 @@ export function SapilChrome({
         newsletterHeading={footer.newsletterHeading}
         newsletterPlaceholder={footer.newsletterPlaceholder}
         newsletterButtonLabel={footer.newsletterButtonLabel}
-        copyright={footer.copyrightText || t("shell.copyright", { year: new Date().getFullYear(), brand: localized(brandName, locale) })}
+        copyright={footer.copyrightText || t("shell.copyright", { year: new Date().getFullYear(), brand })}
         legalEnd={<SapilLocaleSwitcher />}
         socialLinks={socialLinks}
       />

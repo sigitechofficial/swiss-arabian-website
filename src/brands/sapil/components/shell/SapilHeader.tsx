@@ -1,5 +1,6 @@
 "use client";
 
+import type { SignInLink } from "@/features/auth/hooks/useSignInLink";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
 import { SessionSwitch, type SessionView } from "@/features/auth/components/SessionSwitch";
@@ -22,8 +23,8 @@ export type SapilHeaderProps = {
   bagCount: number;
   /** Signed in or not (null until the session is known: the first paint's mark decides). */
   session: SessionView;
-  /** Signed out, the account link signs in and comes back here. */
-  signInHref: string;
+  /** Sign in and come back to this page, with its query and section. */
+  signIn: SignInLink;
   onOpenMenu: () => void;
   onOpenSearch: () => void;
   onOpenBag: () => void;
@@ -114,7 +115,7 @@ export function SapilHeader({
   pathname,
   bagCount,
   session,
-  signInHref,
+  signIn,
   onOpenMenu,
   onOpenSearch,
   onOpenBag,
@@ -275,7 +276,7 @@ export function SapilHeader({
                 </IconButton>
               }
               signedOut={
-                <IconButton label={t("shell.account")} href={signInHref} LinkComponent={SapilLink}>
+                <IconButton label={t("shell.account")} {...signIn} LinkComponent={SapilLink}>
                   <AccountIcon />
                 </IconButton>
               }

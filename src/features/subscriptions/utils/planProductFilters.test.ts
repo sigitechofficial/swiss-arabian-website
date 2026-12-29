@@ -21,7 +21,7 @@ describe("fragrance picker filters (P1)", () => {
   });
 
   it("offers each family once, by name, and knows when the list is narrowed", () => {
-    expect(planFamilyOptions(rows)).toEqual([
+    expect(planFamilyOptions(rows, (code) => code.charAt(0).toUpperCase() + code.slice(1))).toEqual([
       { code: "amber", label: "Amber", count: 1 },
       { code: "fruity", label: "Fruity", count: 1 },
       { code: "woody", label: "Woody", count: 1 },

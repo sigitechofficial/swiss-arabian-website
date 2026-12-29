@@ -3,7 +3,7 @@
 import { Select } from "@/components/ui/select/Select";
 import { checkoutCta, checkoutCtaGhost } from "@/styles/checkoutChrome";
 import { useEffect, useMemo, type FormEvent } from "react";
-import { brandDisplayName } from "@/lib/brand";
+import { useBrandName } from "@/lib/storefront/StorefrontHostProvider";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopLocale, useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 import { intlLocale } from "@/lib/i18n/locales";
@@ -115,7 +115,7 @@ export function SaStoreFinder({
 }) {
   const t = useShopTranslator();
   const locale = useShopLocale();
-  const brand = brandDisplayName(locale);
+  const brand = useBrandName();
   const f = useStoreLocator(stores);
   const router = useLocaleRouter();
   const pins = useMemo(

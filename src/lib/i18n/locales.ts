@@ -12,8 +12,9 @@
  *   website serves, which one has no URL prefix, the language picker, hreflang and
  *   the sitemap. Adding a language to a market needs no rebuild.
  *
- * When a market's languages cannot be read (backend not reachable), every language the
- * website can show is served, English first. There is no build setting for languages.
+ * When a market's languages cannot be read (backend not reachable), its last known list is
+ * served (`resolveCatalogMarketFor`), and without one the default language alone: a language
+ * that is switched off is never offered by an outage. There is no build setting for languages.
  */
 
 /** A configured shop locale, e.g. "en" or "ar" (lowercase, as in the URL). */
@@ -65,13 +66,13 @@ export type LocaleConfig = {
 };
 
 /**
- * Used when the market's languages cannot be read (backend not reachable, or a
- * market with none of the website's languages): every language the website can show,
- * DEFAULT_LOCALE first.
+ * Used when nothing is known about the market's languages (backend not reachable and no
+ * earlier answer), or the market has none of the website's: the default language alone.
+ * Addresses in another language are still read (`localePrefixOf` knows them all).
  */
 export function fallbackLocaleConfig(): LocaleConfig {
   return {
-    locales: [DEFAULT_LOCALE, ...MESSAGE_LOCALES.filter((c) => c !== DEFAULT_LOCALE)],
+    locales: [DEFAULT_LOCALE],
     defaultLocale: DEFAULT_LOCALE,
   };
 }

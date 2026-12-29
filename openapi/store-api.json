@@ -16,6 +16,26 @@
         ],
         "type": "object"
       },
+      "AccountDeletionStoreCreditSeenDto": {
+        "properties": {
+          "balance": {
+            "description": "Decimal string.",
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "marketCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketCode",
+          "currencyCode",
+          "balance"
+        ],
+        "type": "object"
+      },
       "AckJourneyEventsDto": {
         "properties": {},
         "type": "object"
@@ -1194,6 +1214,13 @@
               true
             ],
             "type": "boolean"
+          },
+          "storeCreditSeen": {
+            "description": "The `storeCredit` of the check the shopper was shown. When there is more by now, nothing is deleted: 409 ACCOUNT_DELETION_CREDIT_CHANGED, and the page shows it and asks once more.",
+            "items": {
+              "$ref": "#/components/schemas/AccountDeletionStoreCreditSeenDto"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -1761,6 +1788,13 @@
           "paymentStatus": {
             "type": "string"
           },
+          "refunds": {
+            "description": "The order's refunds, newest first. Card digits, wallets and gift card codes are left out unless the owner of the order is signed in.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontCustomerRefundDto"
+            },
+            "type": "array"
+          },
           "shipments": {
             "items": {
               "$ref": "#/components/schemas/GuestShipmentSummaryDto"
@@ -1798,6 +1832,7 @@
           "deliveredAt",
           "cancellationWindow",
           "stopRequest",
+          "refunds",
           "timeline"
         ],
         "type": "object"
@@ -2809,7 +2844,7 @@
       "RequestPhoneLoginCodeDto": {
         "properties": {
           "channel": {
-            "default": "SMS",
+            "description": "The channel to use when it sends in the market; else the other one is used. Default: SMS first.",
             "enum": [
               "SMS",
               "WHATSAPP"
@@ -2829,7 +2864,7 @@
       "RequestPhoneVerificationDto": {
         "properties": {
           "channel": {
-            "default": "SMS",
+            "description": "The channel to use when it sends in the market; else the other one is used. Default: SMS first.",
             "enum": [
               "SMS",
               "WHATSAPP"
@@ -2915,6 +2950,37 @@
           "identifier",
           "code",
           "newPassword"
+        ],
+        "type": "object"
+      },
+      "SaveCheckoutContactDto": {
+        "properties": {
+          "countryCode": {
+            "description": "The country of the delivery address: a national number is read in it.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Left out: stays as it is. Null or empty: taken out again. An incomplete email changes nothing.",
+            "nullable": true,
+            "type": "string"
+          },
+          "phone": {
+            "description": "As typed. Left out: stays as it is. Null or empty: taken out again. A number that is not valid changes nothing.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
+      "SaveCheckoutContactResponseDto": {
+        "properties": {
+          "saved": {
+            "description": "False when nothing was written.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "saved"
         ],
         "type": "object"
       },
@@ -3471,9 +3537,18 @@
           },
           "currencyCode": {
             "type": "string"
+          },
+          "marketCode": {
+            "type": "string"
+          },
+          "marketName": {
+            "description": "The market the credit can be spent in.",
+            "type": "string"
           }
         },
         "required": [
+          "marketCode",
+          "marketName",
           "balance",
           "currencyCode"
         ],
@@ -10502,6 +10577,22 @@
             "example": false,
             "type": "boolean"
           },
+          "fragranceFamilies": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "description": "The brand's scent families by the code products and the filter carry, with their name per language (admin → Products → Scent families). Empty while the brand keeps no list: the website then shows the code's own words.",
+            "example": {
+              "white-floral": {
+                "ar": "زهور بيضاء",
+                "en": "White Floral"
+              }
+            },
+            "type": "object"
+          },
           "googleMaps": {
             "allOf": [
               {
@@ -10622,7 +10713,8 @@
           "onsiteMessages",
           "firstPartyTracking",
           "consentRequired",
-          "pageDesigns"
+          "pageDesigns",
+          "fragranceFamilies"
         ],
         "type": "object"
       },
@@ -22687,6 +22779,10 @@
                       ],
                       "type": "object"
                     },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -23338,6 +23434,162 @@
           }
         ],
         "summary": "Report a card form failure, automatic retry or recovery",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      }
+    },
+    "/storefront/checkout/{checkoutSessionId}/contact": {
+      "post": {
+        "description": "Sent when the shopper leaves the field, only when the session says keepsContact. Only for a guest, only while there is no order, only where the market keeps it. It changes nothing else of the checkout: the order takes the contact sent with the address.",
+        "operationId": "StorefrontCheckoutController_saveContact",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveCheckoutContactDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SaveCheckoutContactResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Keep a guest's email and phone before the order is placed",
         "tags": [
           "Storefront — Checkout"
         ]
@@ -24257,6 +24509,10 @@
                       ],
                       "type": "object"
                     },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -25061,6 +25317,10 @@
                       ],
                       "type": "object"
                     },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
+                    },
                     "staffPurchase": {
                       "allOf": [
                         {
@@ -25278,6 +25538,10 @@
                         "products"
                       ],
                       "type": "object"
+                    },
+                    "keepsContact": {
+                      "description": "The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper.",
+                      "type": "boolean"
                     },
                     "staffPurchase": {
                       "allOf": [
@@ -25867,7 +26131,7 @@
         ]
       },
       "post": {
-        "description": "The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.",
+        "description": "The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Store credit ends with the account; 409 ACCOUNT_DELETION_CREDIT_CHANGED when there is more than `storeCreditSeen`. Audited as the customer's own action.",
         "operationId": "StorefrontCustomerAccountController_deleteMyAccount",
         "parameters": [],
         "requestBody": {

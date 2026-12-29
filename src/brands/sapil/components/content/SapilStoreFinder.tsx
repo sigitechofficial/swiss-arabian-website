@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, type FormEvent } from "react";
-import { brandDisplayName } from "@/lib/brand";
+import { useBrandName } from "@/lib/storefront/StorefrontHostProvider";
 import { useShopLocale, useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 import { intlLocale } from "@/lib/i18n/locales";
 import { StoreMap } from "@/features/stores/components/map/StoreMap";
@@ -77,7 +77,7 @@ function SapilStoreItem({ store, active, now, onFocus }: { store: LocatorStore; 
 export function SapilStoreFinder({ stores, areas, fixedArea }: { stores: StoreCard[]; areas?: StoreAreaSummary[]; fixedArea?: boolean }) {
   const t = useShopTranslator();
   const locale = useShopLocale();
-  const brand = brandDisplayName(locale);
+  const brand = useBrandName();
   const f = useStoreLocator(stores);
   const pins = useMemo(
     () => f.results.map((s, i) => ({ id: s.slug, latitude: s.latitude, longitude: s.longitude, title: s.name, label: String(i + 1) })),

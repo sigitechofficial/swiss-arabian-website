@@ -7,7 +7,7 @@ import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { getOrder } from "../api/orders.service";
 import {
   clearPaymentState,
-  getStoredOrderId,
+  getCardPaymentOrderId,
   getStoredPaymobClientSecret,
   getStoredPaymobPublicKey,
   getStoredStripeClientSecret,
@@ -36,12 +36,12 @@ export function useCardPaymentSession(provider: "stripe" | "paymob") {
           ? {
               clientSecret: getStoredStripeClientSecret(),
               providerKey: getStoredStripePublishableKey(),
-              orderId: getStoredOrderId(),
+              orderId: getCardPaymentOrderId(),
             }
           : {
               clientSecret: getStoredPaymobClientSecret(),
               providerKey: getStoredPaymobPublicKey(),
-              orderId: getStoredOrderId(),
+              orderId: getCardPaymentOrderId(),
             }
         : null,
     [hydrated, provider],

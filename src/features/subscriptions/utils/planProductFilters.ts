@@ -19,19 +19,24 @@ export function isFiltering(filter: PlanProductFilter): boolean {
 }
 
 /** The families the plan's fragrances belong to, once each, by name, with how many (the shop's facet shape). */
-export function planFamilyOptions(rows: readonly PlanProduct[]): Array<{ code: string; label: string; count: number }> {
+export function planFamilyOptions(
+  rows: readonly PlanProduct[],
+  /** A family's name in the page's language (`useFamilyName`). */
+  nameOf: (code: string) => string,
+  locale?: string,
+): Array<{ code: string; label: string; count: number }> {
   const byCode = new Map<string, { label: string; count: number }>();
   for (const row of rows) {
     for (const family of row.families ?? []) {
       if (!family.code) continue;
       const seen = byCode.get(family.code);
       if (seen) seen.count += 1;
-      else byCode.set(family.code, { label: family.name || family.code, count: 1 });
+      else byCode.set(family.code, { label: nameOf(family.code), count: 1 });
     }
   }
   return [...byCode.entries()]
     .map(([code, { label, count }]) => ({ code, label, count }))
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .sort((a, b) => a.label.localeCompare(b.label, locale));
 }
 
 /**

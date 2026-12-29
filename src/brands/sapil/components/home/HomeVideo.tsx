@@ -3,7 +3,7 @@
 import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import { getBrand } from "@/lib/brand";
+import { useBrand } from "@/lib/storefront/StorefrontHostProvider";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useShopableVideo } from "@/features/merchandising";
 import type { ShopableVideoSlide } from "@/features/merchandising/types/merch";
@@ -165,7 +165,7 @@ export function HomeReels({ heading, title, subtitle }: { heading: string | null
   const videos = useRef<Array<HTMLVideoElement | null>>([]);
   const settle = useRef<number | null>(null);
   const hover = useRef<number | null>(null);
-  const brand = getBrand();
+  const brand = useBrand();
   // The brand's Instagram from SEO Management → Brand identity (UAE-G456).
   const instagram = useBrandSocialLinks().find((link) => link.network === "instagram")?.url ?? null;
 

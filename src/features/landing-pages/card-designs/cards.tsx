@@ -14,6 +14,7 @@ import { StockAlertButton } from "@/features/catalog/components/pdp/StockAlertBu
 import type { CatalogProduct } from "@/features/catalog/constants/catalogProducts";
 import { PRODUCT_BADGE_LABEL } from "@/features/catalog/constants/productBadges";
 import { useCardBottles } from "@/features/catalog/hooks/useCardBottles";
+import { cardFacts } from "@/features/catalog/utils/cardFacts";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { WishlistHeartButton } from "@/features/wishlist/components/WishlistHeartButton";
@@ -395,8 +396,8 @@ function PhotoTop({ product, stars }: CardProps & { stars?: string }) {
  * The sizes, always ONE row however many there are: as many cells as fit (4, on phones 3); with more,
  * the last cell is "+3", which opens the full list over the photo. The chosen size is always in view.
  */
-/** The volume of a product with one size ("100ML"), or null. */
-const onlySize = (p: CatalogProduct) => p.formatLabel?.match(/\d+(?:\.\d+)?\s*(?:ML|G)\b/i)?.[0] ?? null;
+/** The volume of a product with one size ("100ML", "100 مل"), or null: read as the shop's own cards read it. */
+const onlySize = (p: CatalogProduct) => cardFacts({ formatLabel: p.formatLabel, targetGender: null }).size;
 
 /** One size: said in the same place as the choices, so no card has a hole there. */
 function OnlySize({ product }: CardProps) {

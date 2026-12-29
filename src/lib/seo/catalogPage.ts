@@ -1,5 +1,6 @@
 import { cache } from "react";
 import { shareImageFor } from "@/lib/seo/shareImage";
+import { currentSiteHost } from "@/lib/site/currentSite";
 import { storefrontLogo } from "@/lib/storefront/brand";
 import type { Metadata } from "next";
 import {
@@ -300,6 +301,7 @@ export async function catalogMetadata(
   const metadata = buildCatalogMetadata(input, {
     brand,
     countryCode: "countryCode" in market ? market.countryCode : null,
+    host: await currentSiteHost(),
     t: await getTranslator(input.locale),
     localeConfig: servedLocaleConfig(marketConfig, ownServed),
   });
@@ -368,6 +370,8 @@ export function buildCatalogMetadata(
     brand: Pick<BrandIdentity, "name" | "names"> &
       Partial<Pick<BrandIdentity, "shareImage" | "logo">>;
     countryCode?: string | null;
+    /** The page's address, for its brand's logo (default: this deployment's brand). */
+    host?: string | null;
     /** Wording in the page's language (default listing description). */
     t?: Translator;
     /** The market's languages (hreflang, Open Graph alternates). */
@@ -385,7 +389,7 @@ export function buildCatalogMetadata(
     input.image,
     context.brand.shareImage,
     context.brand.logo,
-    storefrontLogo().src,
+    storefrontLogo(context.host).src,
   ]
     .map((src) => src?.trim())
     .find((src): src is string => Boolean(src));

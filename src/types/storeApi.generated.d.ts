@@ -1659,6 +1659,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/checkout/{checkoutSessionId}/contact": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Keep a guest's email and phone before the order is placed
+         * @description Sent when the shopper leaves the field, only when the session says keepsContact. Only for a guest, only while there is no order, only where the market keeps it. It changes nothing else of the checkout: the order takes the contact sent with the address.
+         */
+        post: operations["StorefrontCheckoutController_saveContact"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/checkout/{checkoutSessionId}/delivery-method": {
         parameters: {
             query?: never;
@@ -1980,7 +2000,7 @@ export interface paths {
         put?: never;
         /**
          * Delete my account (irreversible)
-         * @description The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.
+         * @description The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Store credit ends with the account; 409 ACCOUNT_DELETION_CREDIT_CHANGED when there is more than `storeCreditSeen`. Audited as the customer's own action.
          */
         post: operations["StorefrontCustomerAccountController_deleteMyAccount"];
         delete?: never;
@@ -5822,6 +5842,12 @@ export interface components {
             claimSecret: string;
             invitationId: string;
         };
+        AccountDeletionStoreCreditSeenDto: {
+            /** @description Decimal string. */
+            balance: string;
+            currencyCode: string;
+            marketCode: string;
+        };
         AckJourneyEventsDto: Record<string, never>;
         AddCartItemDto: {
             acquisition?: components["schemas"]["StorefrontAcquisitionDto"];
@@ -6192,6 +6218,8 @@ export interface components {
              * @enum {boolean}
              */
             confirm: true;
+            /** @description The `storeCredit` of the check the shopper was shown. When there is more by now, nothing is deleted: 409 ACCOUNT_DELETION_CREDIT_CHANGED, and the page shows it and asks once more. */
+            storeCreditSeen?: components["schemas"]["AccountDeletionStoreCreditSeenDto"][];
         };
         EarlyAccessItemDto: {
             /** Format: date-time */
@@ -6356,6 +6384,8 @@ export interface components {
             orderId: string;
             orderNumber: string;
             paymentStatus: string;
+            /** @description The order's refunds, newest first. Card digits, wallets and gift card codes are left out unless the owner of the order is signed in. */
+            refunds: components["schemas"]["StorefrontCustomerRefundDto"][];
             shipments: components["schemas"]["GuestShipmentSummaryDto"][];
             stopRequest: components["schemas"]["StorefrontStopRequestDto"];
             timeline: components["schemas"]["GuestTimelineEntryDto"][];
@@ -6757,19 +6787,19 @@ export interface components {
         };
         RequestPhoneLoginCodeDto: {
             /**
-             * @default SMS
+             * @description The channel to use when it sends in the market; else the other one is used. Default: SMS first.
              * @enum {string}
              */
-            channel: "SMS" | "WHATSAPP";
+            channel?: "SMS" | "WHATSAPP";
             /** @description Verified mobile number in E.164, e.g. +9715... */
             phone: string;
         };
         RequestPhoneVerificationDto: {
             /**
-             * @default SMS
+             * @description The channel to use when it sends in the market; else the other one is used. Default: SMS first.
              * @enum {string}
              */
-            channel: "SMS" | "WHATSAPP";
+            channel?: "SMS" | "WHATSAPP";
             /** @description Phone number (local for the market, or E.164) */
             phone: string;
         };
@@ -6795,6 +6825,18 @@ export interface components {
             /** @description Email or phone number for the account */
             identifier: string;
             newPassword: string;
+        };
+        SaveCheckoutContactDto: {
+            /** @description The country of the delivery address: a national number is read in it. */
+            countryCode?: string;
+            /** @description Left out: stays as it is. Null or empty: taken out again. An incomplete email changes nothing. */
+            email?: string | null;
+            /** @description As typed. Left out: stays as it is. Null or empty: taken out again. A number that is not valid changes nothing. */
+            phone?: string | null;
+        };
+        SaveCheckoutContactResponseDto: {
+            /** @description False when nothing was written. */
+            saved: boolean;
         };
         SelectCartGiftDto: {
             /**
@@ -7022,6 +7064,9 @@ export interface components {
             /** @description Decimal string. */
             balance: string;
             currencyCode: string;
+            marketCode: string;
+            /** @description The market the credit can be spent in. */
+            marketName: string;
         };
         StorefrontAcquisitionDto: Record<string, never>;
         StorefrontAddWishlistItemDto: {
@@ -9013,6 +9058,20 @@ export interface components {
              * @example false
              */
             firstPartyTracking: boolean;
+            /**
+             * @description The brand's scent families by the code products and the filter carry, with their name per language (admin → Products → Scent families). Empty while the brand keeps no list: the website then shows the code's own words.
+             * @example {
+             *       "white-floral": {
+             *         "ar": "زهور بيضاء",
+             *         "en": "White Floral"
+             *       }
+             *     }
+             */
+            fragranceFamilies: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
             googleMaps?: components["schemas"]["SiteGoogleMapsDto"] | null;
             /** @example ksa.swissarabian.com */
             host: string;
@@ -13229,6 +13288,8 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13411,6 +13472,50 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CardFormEventResponseDto"];
+                };
+            };
+        };
+    };
+    StorefrontCheckoutController_saveContact: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SaveCheckoutContactDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SaveCheckoutContactResponseDto"];
                 };
             };
         };
@@ -13669,6 +13774,8 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13894,6 +14001,8 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {
@@ -13955,6 +14064,8 @@ export interface operations {
                                 productId: string;
                             }[];
                         } | null;
+                        /** @description The market keeps a guest's email and phone before the order is placed (POST …/contact); false for a signed-in shopper. */
+                        keepsContact?: boolean;
                         staffPurchase?: components["schemas"]["StorefrontStaffPurchaseDto"] | null;
                         /** @description The shopper's store credit for this bag; null when there is none to use. */
                         storeCredit?: {

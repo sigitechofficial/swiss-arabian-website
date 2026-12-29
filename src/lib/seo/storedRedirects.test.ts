@@ -131,4 +131,25 @@ describe("redirectsFor", () => {
     const map = await redirectsFor("market-b.example", "KSA");
     expect(map.get("/pages/contact")).toBe("/pages/contact-us");
   });
+
+  it("requests arriving during the first load wait for it, with one call to the backend", async () => {
+    const fetchMock = stubBackend({
+      DOMAIN: [{ from: "/pages/contact", to: "/pages/contact-us" }],
+    });
+    const maps = await Promise.all([1, 2, 3].map(() => redirectsFor("market-c.example")));
+    expect(maps.map((map) => map.get("/pages/contact"))).toEqual(Array(3).fill("/pages/contact-us"));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("a backend that cannot be reached means no redirects, for every waiting request", async () => {
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const fetchMock = vi.fn().mockRejectedValue(new Error("down"));
+    vi.stubGlobal("fetch", fetchMock);
+    const maps = await Promise.all([1, 2].map(() => redirectsFor("market-d.example")));
+    expect(maps.map((map) => map.size)).toEqual([0, 0]);
+    // Not asked again on every request: the next try is after a minute.
+    await redirectsFor("market-d.example");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    vi.restoreAllMocks();
+  });
 });
