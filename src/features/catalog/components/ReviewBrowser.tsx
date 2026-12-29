@@ -199,7 +199,7 @@ export function ReviewBrowser<T extends StorefrontPublicReview>({
             {shown < total ? (
               <button
                 type="button"
-                className={c.rvBtnLine}
+                className={c.rvMoreBtn}
                 disabled={loading}
                 onClick={() => void viewMore()}
               >
