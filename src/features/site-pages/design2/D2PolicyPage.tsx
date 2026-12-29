@@ -15,8 +15,7 @@ import {
   policyFolds,
   type D2Fold,
 } from "./D2PolicyFolds";
-import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
-import { d2Href, D2Hero, D2SectionList } from "./D2Sections";
+import { D2Hero, D2SectionList } from "./D2Sections";
 import type { D2Section } from "./sitePageSections";
 
 /** A policy's type (Pages & policies) → its page key under Website → Page designs. */
@@ -41,7 +40,7 @@ export function policyPageKey(policyType: string | null | undefined) {
  * drawn from the market's own settings where they exist (After-sales rules, delivery methods), the
  * policy's own text (Pages & policies, never shortened, each topic folding on its own), its contact
  * details — with the market's other policies beside it on laptops. The first card stands open (the
- * policy stated on arrival), the rest fold; help topics leave only their next-step buttons. Body text is in the
+ * policy stated on arrival), the rest fold; help topics are not drawn. Body text is in the
  * reading font (src/fonts/readingFont.ts), headings in the house font; no eyebrows.
  */
 export function D2PolicyPage({
@@ -75,23 +74,8 @@ export function D2PolicyPage({
   if (!hero || hero.type !== "PAGE_HERO") return null;
   const title = readableTitle(page.title, locale);
   // A policy states its rules; it does not quiz the shopper (owner 2026-12-29). Help topics
-  // ("What happened?") repeat rules the cards already state, so only their next steps stay: one
-  // button per place they lead (staff's own button words and links), in the banner.
-  const helpTopics = sections.filter(
-    (section) => section.type === "HELP_TOPICS",
-  );
-  const actions = helpTopics
-    .flatMap((section) =>
-      section.type === "HELP_TOPICS" ? section.config.items : [],
-    )
-    .flatMap((item) => {
-      const href = d2Href(item.link);
-      return href ? [{ id: item.id, label: item.ctaLabel, href }] : [];
-    })
-    .filter(
-      (action, index, all) =>
-        all.findIndex((other) => other.href === action.href) === index,
-    );
+  // ("What happened?") repeat rules the cards already state, and the policy's own "How to ask"
+  // says where to start a return: they are not drawn on policy pages (they stay in the admin).
   const shown = sections.filter((section) => section.type !== "HELP_TOPICS");
   // Right under the banner, over its edge: the key figures, or the delivery estimator.
   const next = shown[shown.indexOf(hero) + 1];
@@ -176,6 +160,7 @@ export function D2PolicyPage({
         compact
         smallTitle
         imageBeside
+        flatFoot={!figures && !tool}
         // No eyebrow over the title (owner 2026-12-29).
         config={{
           ...hero.config,
@@ -187,25 +172,7 @@ export function D2PolicyPage({
           label: hero.config.title || title,
           ariaLabel: t("designPages.breadcrumb"),
         }}
-      >
-        {actions.length ? (
-          <div className="mt-2 flex flex-wrap gap-2.5">
-            {actions.map((action, index) => (
-              <CmsCtaLink
-                key={action.id}
-                href={action.href}
-                className={`inline-flex min-h-10 items-center rounded-[2px] px-4 text-body-sm leading-5 no-underline ${
-                  index
-                    ? "border border-white/40 text-white hover:bg-white/10"
-                    : "bg-d2-copper text-white hover:bg-d2-copper-dark"
-                }`}
-              >
-                {action.label}
-              </CmsCtaLink>
-            ))}
-          </div>
-        ) : null}
-      </D2Hero>
+      />
       {figures ? (
         <section className="d2-gutter">
           {/* Side by side from tablets; on phones one under the other, each figure beside its words. */}

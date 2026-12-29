@@ -71,6 +71,8 @@ export type D2HeroProps = {
    * whole as a square beside the title, on phones no photo (owner 2026-12-29): the compact policy pages.
    */
   imageBeside?: boolean;
+  /** Nothing overlaps the banner's foot (no figures or tool under it): no room kept for one. */
+  flatFoot?: boolean;
 };
 
 /**
@@ -84,6 +86,7 @@ export function D2Hero({
   compact = false,
   smallTitle = false,
   imageBeside = false,
+  flatFoot = false,
 }: D2HeroProps) {
   return (
     <>
@@ -119,7 +122,7 @@ export function D2Hero({
           className="absolute inset-0 hidden d2-hero-fade lg:block"
         />
         <div
-          className={`relative flex flex-col justify-end gap-8 px-5 lg:absolute lg:inset-0 lg:d2-gutter ${compact ? "pt-5 pb-12 md:pb-20" : "pt-7 pb-15 md:pb-22 lg:pt-8 lg:pb-26"}`}
+          className={`relative flex flex-col justify-end gap-8 px-5 lg:absolute lg:inset-0 lg:d2-gutter ${compact ? (flatFoot ? "pt-5 pb-7 md:pb-10" : "pt-5 pb-12 md:pb-20") : "pt-7 pb-15 md:pb-22 lg:pt-8 lg:pb-26"}`}
         >
           <div className="flex items-center gap-4 md:gap-6">
             <div
