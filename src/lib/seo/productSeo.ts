@@ -1,3 +1,4 @@
+import { productNameWords } from "@/lib/i18n/wordCase";
 import type { SeoOverrideFields } from "@/lib/seo/pageSeo";
 
 /** Admin product SEO (Products → SEO): brand values plus per-market overrides keyed by market id. */
@@ -64,3 +65,17 @@ export function parseSchemaOverride(
     return null;
   }
 }
+
+/** The product's name as its page writes it ("SHAGHAF OUD MARINE": "Shaghaf Oud Marine"), for its title and for search engines. */
+export const productPageName = (product: { title?: string | null } | null | undefined, slug: string): string =>
+  (product?.title && productNameWords(product.title)) || slug;
+
+/**
+ * The browser title and the title of a shared link: what staff wrote for this market or brand, exactly as they wrote it, else the
+ * product's name as the page writes it.
+ */
+export const productPageTitle = (
+  product: { title?: string | null; seoTitle?: string | null } | null | undefined,
+  seo: { title?: string } | null,
+  slug: string,
+): string => seo?.title || product?.seoTitle || productPageName(product, slug);

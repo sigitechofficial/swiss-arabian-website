@@ -17,7 +17,7 @@ import { loadBrandIdentityFor } from "@/lib/seo/brandIdentity";
 import { loadMarketReturnTerms } from "@/lib/seo/marketReturnTerms";
 import { loadMarketShippingFacts } from "@/lib/seo/marketShippingFacts";
 import { applySeoOverrides } from "@/lib/seo/pageSeo";
-import { effectiveProductSeo, parseSchemaOverride } from "@/lib/seo/productSeo";
+import { effectiveProductSeo, parseSchemaOverride, productPageName, productPageTitle } from "@/lib/seo/productSeo";
 import { absoluteUrl, requestOrigin, requestSiteBase } from "@/lib/seo/requestOrigin";
 import { currentSiteHost } from "@/lib/site/currentSite";
 import { storefrontLogo } from "@/lib/storefront/brand";
@@ -47,7 +47,7 @@ export async function generateMetadata({
   const path = canonicalCatalogPath(`/products/${handle}`, locale, localeConfig);
   // Admin product SEO for this market wins; listing SEO fields, then the product, are the fallback.
   const seo = effectiveProductSeo(product?.seo, market.zoneId);
-  const title = seo?.title || product?.seoTitle || product?.title || slug;
+  const title = productPageTitle(product, seo, slug);
   // The page's "no description yet" text is never a meta description.
   const description =
     seo?.description ||
@@ -134,7 +134,7 @@ export default async function ProductDetailPage({
   }
   const handle = product?.slug || slug;
   const path = canonicalCatalogPath(`/products/${handle}`, locale, localeConfig);
-  const name = product?.title || slug;
+  const name = productPageName(product, slug);
   const seo = effectiveProductSeo(product?.seo, market.zoneId);
   const schemaOverride = parseSchemaOverride(seo?.schemaOverride);
   const [brand, returnPolicy, shippingFacts] = await Promise.all([
