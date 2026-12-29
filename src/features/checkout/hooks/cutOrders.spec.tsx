@@ -19,6 +19,7 @@ const api = vi.hoisted(() => ({
   method: { providerCode: "paymob", methodCode: "paymob_card" },
   placeOrder: vi.fn(),
   orderOfCheckout: vi.fn(),
+  paidAfterAll: vi.fn(),
   startPayment: vi.fn(),
   returnToCheckout: vi.fn(),
 }));
@@ -42,6 +43,7 @@ vi.mock("../api/orders.service", async (original) => ({
   ...(await original<typeof import("../api/orders.service")>()),
   placeOrder: api.placeOrder,
   orderOfCheckout: api.orderOfCheckout,
+  paidAfterAll: api.paidAfterAll,
 }));
 vi.mock("../utils/lostAnswer", async (original) => {
   const own = await original<typeof import("../utils/lostAnswer")>();
@@ -168,6 +170,7 @@ beforeEach(() => {
   cardsSent = [];
   api.session = session;
   api.orderOfCheckout.mockResolvedValue(null);
+  api.paidAfterAll.mockReset().mockResolvedValue(false);
   api.startPayment.mockReset().mockImplementation(inlineStart);
   api.placeOrder.mockReset();
   useCartStore.setState({ cartId: "cart-1", lines: [line] });
@@ -201,6 +204,31 @@ describe("cash (640)", () => {
     expect(api.startPayment).toHaveBeenCalledTimes(2);
     expect(api.placeOrder).toHaveBeenCalledTimes(1);
     expect(confirmations()).toEqual([expect.stringContaining("cash-2")]);
+  });
+});
+
+describe("the start worked and only its answer was lost", () => {
+  it("the paid order's confirmation opens at once", async () => {
+    api.placeOrder.mockResolvedValue({ orderId: "done-1", created: true, paymentStatus: "PENDING" });
+    api.startPayment.mockRejectedValueOnce(lineLost());
+    api.paidAfterAll.mockResolvedValueOnce(true);
+    const { result, press } = await checkoutWith(CASH);
+    await press();
+    expect(confirmations()).toEqual([expect.stringContaining("done-1")]);
+    expect(result.current.errorMsg).toBeNull();
+  });
+
+  it("or at the next press, when starting it again is refused because it is paid", async () => {
+    api.placeOrder.mockResolvedValue({ orderId: "done-2", created: true, paymentStatus: "PENDING" });
+    api.startPayment
+      .mockRejectedValueOnce(lineLost())
+      .mockRejectedValueOnce(new ApiClientError(400, { code: "ORDER_NOT_PAYABLE", message: "No" }));
+    api.paidAfterAll.mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+    const { press } = await checkoutWith(CASH);
+    await press();
+    expect(confirmations()).toEqual([]);
+    await press();
+    expect(confirmations()).toEqual([expect.stringContaining("done-2")]);
   });
 });
 

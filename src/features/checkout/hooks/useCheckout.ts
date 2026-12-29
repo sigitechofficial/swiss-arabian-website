@@ -53,6 +53,7 @@ import { adMeasurement } from "@/lib/analytics/adMeasurement";
 import {
   isPaidStatus,
   orderOfCheckout,
+  paidAfterAll,
   placeOrder,
 } from "../api/orders.service";
 import { answerLost, orderPlacedAnyway } from "../utils/lostAnswer";
@@ -1426,7 +1427,7 @@ export function useCheckout({
        * Pays the placed order as chosen. A card is only sent once the server has started this order's payment (641); the
        * confirmation only opens once there is nothing left to start (640).
        */
-      const payOrder = async (orderId: string) => {
+      const startChosen = async (orderId: string) => {
         if (usesCardForm) {
           if (paymentStartedFor(orderId)) {
             setStatus("ready");
@@ -1451,6 +1452,16 @@ export function useCheckout({
           paymentMethodArg,
         );
         if (started.kind !== "redirect") goToConfirmation(orderId);
+      };
+      const payOrder = async (orderId: string) => {
+        try {
+          await startChosen(orderId);
+        } catch (e) {
+          // The start may have worked and only its answer was lost: a method that needs nobody (cash, the test payment)
+          // is then done, and starting it again is refused as "cannot be paid". The order itself says which it is.
+          if (!(await paidAfterAll(orderId, [0]))) throw e;
+          goToConfirmation(orderId);
+        }
       };
 
       if (placedOrderIdRef.current) {
