@@ -11,6 +11,7 @@ import { usePendingCouponCode } from "@/features/promotions/hooks/usePendingCoup
 import { AuthTermsNotice } from "./AuthTermsNotice";
 import { AuthCheckbox } from "./AuthCheckbox";
 import { AuthOtpField } from "./AuthOtpField";
+import { SocialSignIn } from "./SocialSignIn";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { AuthField, AuthPasswordField, AuthSubmitButton } from "./AuthFormControls";
 import { BusyLabel } from "@/components/ui/BusyContent";
@@ -118,6 +119,7 @@ export function RegisterPageView() {
       subtitle={t("auth.register.subtitle")}
       notice={pendingCoupon ? t("promotions.coupon.waitingForSignIn", { code: pendingCoupon }) : null}
     >
+      <SocialSignIn />
       <form className="flex w-full flex-col" onSubmit={submit} noValidate>
         <div className="flex w-full flex-col gap-4">
           {/* Sign up with the email OR the mobile: one code, to that one (D139). The other can be

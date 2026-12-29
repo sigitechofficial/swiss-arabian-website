@@ -18,6 +18,7 @@ import {
   AuthSubmitButton,
 } from "./AuthFormControls";
 import { AuthOtpField } from "./AuthOtpField";
+import { SocialSignIn } from "./SocialSignIn";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
 const linkButtonClass =
@@ -84,6 +85,7 @@ export function LoginPageView() {
       subtitle={subtitle}
       notice={pendingCoupon ? t("promotions.coupon.waitingForSignIn", { code: pendingCoupon }) : null}
     >
+      {step.kind === "code-confirm" ? null : <SocialSignIn />}
       {step.kind === "password" ? (
         <form
           className="flex w-full flex-col"
