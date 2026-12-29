@@ -158,6 +158,8 @@ export type PromotionGiftLine = {
 export type PromotionGiftAward = {
   type: string;
   promotionCode: string | null;
+  /** A spend ladder's gift step: the code its choice is sent with. Each step has its own choice. */
+  choiceCode?: string | null;
   status: string | null;
   message: string | null;
   giftItems: PromotionGiftLine[];
@@ -749,6 +751,7 @@ function normalizeGiftAward(item: unknown): PromotionGiftAward | null {
   return {
     type: awaiting ? "CUSTOMER_CHOICE" : declared || "GIFT_WITH_PURCHASE",
     promotionCode: asString(award.promotionCode) ?? asString(award.code) ?? asString(meta.promotionCode),
+    ...(asString(award.choiceCode) ? { choiceCode: asString(award.choiceCode) } : {}),
     status: asString(award.status) ?? asString(meta.status),
     message: asString(award.message) ?? asString(meta.message),
     giftItems,
@@ -766,13 +769,43 @@ function normalizeGiftAward(item: unknown): PromotionGiftAward | null {
 }
 
 /** Gifts from `gifts`, or from an applied gift row when the snapshot has not been parsed yet. */
+function asRecords(value: unknown): Record<string, unknown>[] {
+  return (Array.isArray(value) ? value : []).flatMap((item: unknown) => {
+    const record = asRecord(item);
+    return record ? [record] : [];
+  });
+}
+
+/**
+ * A spend ladder can ask for a gift on more than one step (`giftChoices`): each step is an award of
+ * its own, so the shopper chooses and changes each gift. The gifts the ladder adds by itself stay one.
+ */
+function perGiftStep(item: unknown): unknown[] {
+  const applied = asRecord(item);
+  const steps = asRecords(applied?.giftChoices);
+  if (!applied || steps.length === 0) return [item];
+  const { giftChoices: _steps, ...row } = applied;
+  const gifts = asRecords(row.giftItems);
+  const own = gifts.filter((gift) => !steps.some((step) => step.tierId === gift.tierId));
+  return [
+    ...(own.length > 0 ? [{ ...row, giftItems: own }] : []),
+    ...steps.map((step) => ({
+      ...row,
+      choiceCode: step.code,
+      giftSelectionMode: "CUSTOMER_CHOICE",
+      giftOptions: step.giftOptions,
+      giftItems: gifts.filter((gift) => gift.tierId === step.tierId),
+    })),
+  ];
+}
+
 export function readGiftAwards(raw: unknown): PromotionGiftAward[] {
   const row = asRecord(raw);
   if (!row) return [];
   const source = Array.isArray(row.gifts)
     ? row.gifts
     : Array.isArray(row.applied)
-      ? row.applied.filter(isGiftApplied)
+      ? row.applied.filter(isGiftApplied).flatMap(perGiftStep)
       : [];
   const awards = source.flatMap((item) => {
     const award = normalizeGiftAward(item);

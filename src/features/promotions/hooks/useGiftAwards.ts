@@ -111,8 +111,9 @@ export function useGiftOfferWorth(
 ): number | null {
   const { awards, catalog } = useGiftAwards(snapshot, currency);
   const wanted = code?.trim().toUpperCase() ?? "";
-  const award = awards.find((item) => giftAwardCode(item).toUpperCase() === wanted);
-  const worth = award ? giftWorth(award, catalog) : 0;
+  const worth = awards
+    .filter((award) => award.promotionCode?.trim().toUpperCase() === wanted)
+    .reduce((sum, award) => sum + giftWorth(award, catalog), 0);
   return worth > 0 ? worth : null;
 }
 
