@@ -26,6 +26,9 @@ import { SapilLocaleLink } from "../product/SapilLocaleLink";
 import { SapilWishlistButton } from "../product/SapilWishlistButton";
 import { deliveryPerks } from "./deliveryPerks";
 import { BagIcon, DeliveryPerksList } from "./DeliveryPerksList";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { leavesOnText } from "@/lib/format/closedDays";
 import { cutoffParts, useMinutesToCutoff } from "@/features/catalog/hooks/useOrderCutoff";
 import { SAPIL_MORE_DETAILS_CLASSES, useSapilMoreDetailsWords } from "./moreDetails";
 import { noteRows, noteTone } from "./notes";
@@ -85,6 +88,9 @@ export function PdpBuyBox({
   moreDetails?: readonly StorefrontMetafield[];
 }) {
   const t = useSapilCopy();
+  // Wording both brands share (closed days).
+  const shared = useShopCopy();
+  const locale = useShopLocale();
   const moreDetailsWords = useSapilMoreDetailsWords();
   const reviewsCopy = useReviewsCopy();
   const purchase = useProductPurchase(product, cartLine);
@@ -110,6 +116,8 @@ export function PdpBuyBox({
   const perks = deliveryPerks(shippingPromise, marketDelivery, returnPromise, codAllowed).filter((perk) => buyable || perk.kind !== "days");
   // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
   const cutoffMinutes = useMinutesToCutoff(buyable ? shippingPromise?.orderCutoff : null);
+  // While closed days hold orders back (ST-16).
+  const leavesLine = buyable ? leavesOnText(shippingPromise?.leavesOn, shared, locale) : null;
   const cutoff = cutoffMinutes == null ? null : cutoffParts(cutoffMinutes);
   const layerLabel = { top: t("product.top"), heart: t("product.heart"), base: t("product.base") };
   const layerHint = { top: t("product.topHint"), heart: t("product.heartHint"), base: t("product.baseHint") };
@@ -327,6 +335,11 @@ export function PdpBuyBox({
         </dl>
       ) : null}
 
+      {leavesLine ? (
+        <p data-leaves-on className="m-0 mt-[16px] text-[15px] font-[600] text-sapil-ink">
+          {leavesLine}
+        </p>
+      ) : null}
       {cutoff ? (
         <p data-order-cutoff className="m-0 mt-[16px] text-[15px] font-[600] text-sapil-ink">
           {t("product.cutoff", {

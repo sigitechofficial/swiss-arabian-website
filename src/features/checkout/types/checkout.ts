@@ -194,6 +194,13 @@ export interface CheckoutCodBlock {
   products: { productId: string; name: string | null }[];
 }
 
+/** Lowest and highest order (null: no limit) and this bag on the same measure: goods after discounts, without delivery. */
+export interface CheckoutOrderLimits {
+  min: string | null;
+  max: string | null;
+  amount: string;
+}
+
 export interface CheckoutSessionResponse {
   checkoutSessionId: string;
   /**
@@ -236,6 +243,8 @@ export interface CheckoutSessionResponse {
   questions?: CheckoutQuestion[];
   /** Answers saved on the session so far. */
   answers?: CheckoutAnswers;
+  /** The amounts this market takes and what the bag comes to; absent from an older backend: any amount. */
+  orderLimits?: CheckoutOrderLimits | null;
   /** Which fields are asked for; absent from an older backend: the checkout as it always was. */
   fields?: CheckoutFields;
   /** The marketing boxes; absent or empty: none. */
@@ -284,6 +293,8 @@ export interface DeliveryMethodOption {
   metadata?: {
     estimatedMinDays?: number | null;
     estimatedMaxDays?: number | null;
+    /** The day the order leaves, when closed days hold it back (the days above already count it). */
+    leavesOn?: string | null;
     [key: string]: unknown;
   } | null;
 }

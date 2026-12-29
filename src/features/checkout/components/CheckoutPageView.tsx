@@ -38,6 +38,7 @@ import { CheckoutDelivery } from "./checkout/CheckoutDelivery";
 import { CheckoutMarketingBoxes } from "./checkout/CheckoutMarketingBoxes";
 import { CheckoutPayment } from "./checkout/CheckoutPayment";
 import { CodBlockNote } from "./checkout/CodBlockNote";
+import { OrderLimitNote } from "./checkout/OrderLimitNote";
 import { CheckoutQuestions } from "./checkout/CheckoutQuestions";
 import { OrderChangedModal } from "./OrderChangedModal";
 import { CheckoutShippingMethod } from "./checkout/CheckoutShippingMethod";
@@ -212,6 +213,10 @@ export function CheckoutPageView() {
                       </ul>
                     </div>
                   ) : null}
+                  <OrderLimitNote
+                    session={session}
+                    className="m-0 rounded-[var(--radius-lg,4px)] border border-copper bg-white px-4 py-3 text-label text-[var(--ink)]"
+                  />
                   {/* One block: the rows sit close together, whatever gap the page has between its cards.
                       16px to the contact card, as between the rows (owner, 2026-12-25): the form's 20px gap and the
                       list's 4px, less 8px. */}

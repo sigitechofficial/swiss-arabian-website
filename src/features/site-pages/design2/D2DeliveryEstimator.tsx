@@ -55,7 +55,10 @@ export function D2DeliveryEstimator({
   if (!method) return null;
 
   const money = (amount: number) => formatMoney(amount, currencyCode, { locale, trimWholeAmounts: true });
-  const lateDays = late && method.cutoff ? 1 : 0;
+  const past = late && Boolean(method.cutoff);
+  // On a closed day the order leaves on the next open day, whatever the time.
+  const closedToday = Boolean(method.wait?.before);
+  const lateDays = (past && !closedToday ? 1 : 0) + ((past ? method.wait?.after : method.wait?.before) ?? 0);
   const min = method.minDays == null ? null : method.minDays + lateDays;
   const maxDays = method.maxDays == null ? min : method.maxDays + lateDays;
   const title =

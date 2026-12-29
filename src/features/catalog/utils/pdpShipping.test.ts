@@ -16,6 +16,7 @@ const promise = (over: Partial<StorefrontShippingPromise> = {}): StorefrontShipp
   baseDeliveryFee: "1.5",
   freeDeliveryThreshold: "20",
   orderCutoff: null,
+  leavesOn: null,
   ...over,
 });
 type Cod = NonNullable<MarketShippingFacts["cashOnDelivery"]>;

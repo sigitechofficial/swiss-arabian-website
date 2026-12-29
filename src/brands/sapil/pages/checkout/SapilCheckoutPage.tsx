@@ -84,6 +84,9 @@ import {
 } from "../../components/commerce/shared";
 import { useLastKnown } from "@/components/ui/BusyContent";
 import { CodBlockNote } from "@/features/checkout/components/checkout/CodBlockNote";
+import { OrderLimitNote } from "@/features/checkout/components/checkout/OrderLimitNote";
+import { leavesOnText } from "@/lib/format/closedDays";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -165,6 +168,8 @@ function focusField(id: string) {
  */
 export function SapilCheckoutPage() {
   const t = useSapilCopy();
+  // Wording both brands share (closed days).
+  const shared = useShopCopy();
   const locale = useShopLocale();
   const money = useSapilMoney();
   const moneyParts = useSapilMoneyParts();
@@ -417,7 +422,8 @@ export function SapilCheckoutPage() {
   const deliveryOptions: RadioCardOption[] = checkout.deliveryMethods.map((method) => ({
     value: method.zoneDeliveryMethodId,
     title: deliveryTitles.get(method.zoneDeliveryMethodId) ?? method.displayName,
-    description: etaText(method, t, locale),
+    description:
+      [etaText(method, t, locale), leavesOnText(method.metadata?.leavesOn, shared, locale)].filter(Boolean).join(" · ") || undefined,
     fee: feeText(method, currency, money, t),
     disabled: f.submitting,
   }));
@@ -548,6 +554,7 @@ export function SapilCheckoutPage() {
         <div className="min-w-0 max-900:order-3">
           <GooglePlacesProvider>
             <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} className="flex flex-col gap-[20px]">
+              <OrderLimitNote session={session} className="m-0 rounded-[14px] bg-sapil-p-peach px-[16px] py-[12px] text-[14px] text-sapil-ink" />
               <MissThisRow products={f.missThis} canAdd={f.canAddToOrder} onAdd={(product) => f.addFromCheckout(product)} />
               {f.missThisSections.map((section) => (
                 <MissThisRow

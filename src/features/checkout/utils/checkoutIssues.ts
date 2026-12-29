@@ -36,8 +36,8 @@ const ISSUE_TYPES = new Set([
 ]);
 
 /**
- * What the market's checkout settings ask for: the backend files them all under ADDRESS_INVALID, and
- * the code says which field is missing, so these are worded by code first.
+ * What the market's checkout settings and shipping rules ask for: the backend files them under broad
+ * types, and the code says what is wrong, so these are worded by code first.
  */
 const FIELD_CODES = new Set([
   "CHECKOUT_EMAIL_REQUIRED",
@@ -46,6 +46,9 @@ const FIELD_CODES = new Set([
   "CHECKOUT_ADDRESS_LINE2_REQUIRED",
   "CHECKOUT_POSTAL_CODE_REQUIRED",
   "CHECKOUT_PAYMENT_METHOD_NEEDS_EMAIL",
+  "CHECKOUT_ORDER_TOO_SMALL",
+  "CHECKOUT_ORDER_TOO_LARGE",
+  "CHECKOUT_PLACE_NOT_SERVED",
 ]);
 
 function isError(issue: CheckoutValidationIssue): boolean {

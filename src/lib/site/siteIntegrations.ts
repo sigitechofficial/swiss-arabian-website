@@ -91,6 +91,10 @@ const responseSchema = z.object({
   onsiteMessages: z.boolean(),
   firstPartyTracking: z.boolean(),
   consentRequired: z.boolean(),
+  cookieBanner: z.record(
+    z.string().regex(/^[a-z]{2}(-[A-Za-z]{2,4})?$/),
+    z.object({ title: z.string().trim().min(1).max(400).optional(), body: z.string().trim().min(1).max(2000).optional() }),
+  ),
   pageDesigns: z
     .record(z.string().regex(/^[a-z][a-z0-9.-]{0,63}$/), z.number().int().min(1).max(99))
     .refine((value) => Object.keys(value).length <= 100),
@@ -142,6 +146,8 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
     firstPartyTracking: pick(shape.firstPartyTracking, data.firstPartyTracking, false),
     // Fail-safe the other way: missing (older backend) = consent required, as before.
     consentRequired: pick(shape.consentRequired, data.consentRequired, true),
+    // Missing or malformed (older backend): the usual words.
+    cookieBanner: pick(shape.cookieBanner, data.cookieBanner, {}),
     // Missing or malformed (older backend): every page shows Design 1.
     pageDesigns: pick(shape.pageDesigns, data.pageDesigns, {}),
   };
@@ -183,9 +189,9 @@ export async function loadSiteIntegrations(
   try {
     return await unstable_cache(
       () => fetchSiteIntegrations(host, market),
-      // "v6": the answer gained tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns ("v3": paymentBadgeNames, UAE-G1230; "v2":
-      // paymentBadges)); a kept answer without it is never read as the new shape.
-      ["site-integrations", "v6", host, market ?? ""],
+      // "v7": cookieBanner ("v6": the answer gained tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns ("v3": paymentBadgeNames, UAE-G1230; "v2":
+      // paymentBadges))); a kept answer without it is never read as the new shape.
+      ["site-integrations", "v7", host, market ?? ""],
       {
         revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
         tags: [siteIntegrationsTag(host)],

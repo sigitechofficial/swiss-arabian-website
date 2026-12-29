@@ -113,6 +113,8 @@ export type StorefrontMarketDelivery = {
     websiteUrl: string | null;
     trackingUrlTemplate: string | null;
   }> | null;
+  /** Days on which no order leaves (admin Settings → Shipping rules); null: none. Older backends omit it. */
+  closedDays?: { weekdays: number[]; dates: Array<{ from: string; to: string }>; timeZone: string } | null;
   /**
    * Countries the market delivers to (its delivery methods' lists, admin Market → Shipping); null
    * when a method is not limited to a list. Older backends omit it.

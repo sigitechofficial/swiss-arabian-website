@@ -2209,6 +2209,9 @@
   "checkout.issue.CHECKOUT_ADDRESS_LINE2_REQUIRED": "Please enter the apartment, suite or floor for the delivery address.",
   "checkout.issue.CHECKOUT_POSTAL_CODE_REQUIRED": "Please enter the postal code for the delivery address.",
   "checkout.issue.CHECKOUT_PAYMENT_METHOD_NEEDS_EMAIL": "This payment method needs your email address. Please add it, or choose another method.",
+  "checkout.issue.CHECKOUT_ORDER_TOO_SMALL": "Your order is below the lowest amount we take. Please add something to your bag.",
+  "checkout.issue.CHECKOUT_ORDER_TOO_LARGE": "Your order is above the highest amount we take. Please take something out of your bag.",
+  "checkout.issue.CHECKOUT_PLACE_NOT_SERVED": "We don’t deliver to this place yet. Please use another delivery address.",
   "checkout.err.start": "We couldn’t start checkout. Please try again.",
   "checkout.err.options": "We couldn’t load shipping and payment options. Please refresh.",
   "checkout.err.noShipping": "No shipping options are available for this order right now.",
@@ -2712,6 +2715,7 @@
   "checkout.method.redirectNote": "Completed on the provider’s secure page",
   "checkout.method.paymobWalletNote": "You’ll pay with Apple Pay or Google Pay on a secure payment page",
   "checkout.delivery.etaRange": "Arrives in {min}–{max} working days",
+  "checkout.delivery.leavesOn": "Orders leave on {day}",
   "format.dayRange": "{min}–{max}",
   "checkout.delivery.etaDays": {
     "one": "Arrives in {count} working day",
@@ -2797,6 +2801,8 @@
     "other": "Cash on delivery isn’t available for {first}, {second} and {count} more."
   },
   "checkout.codBlock.some": "Cash on delivery isn’t available for some products in your bag.",
+  "checkout.limits.tooSmall": "The lowest order here is {min}. Add {missing} more to your bag to place this order.",
+  "checkout.limits.tooLarge": "The highest order here is {max}. Please take something out of your bag to place this order.",
   "checkout.pay.cardFormFailed": "We couldn’t load the secure card form. Try again, or choose another way to pay.",
   "checkout.pay.cardUnavailable": "Card payment isn’t available right now. Choose another way to pay, or try again in a moment.",
   "checkout.pay.walletSoon": "{wallet}, coming soon",

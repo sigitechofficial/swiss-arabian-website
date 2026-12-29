@@ -48,6 +48,8 @@ type PdpBuyBoxProps = {
   showReviewRating: boolean;
   metafields: StorefrontPdpMetafields | null | undefined;
   daysLine: string | null;
+  /** "Orders leave on Sunday, 3 January", while closed days hold orders back (ST-16). */
+  leavesLine?: string | null;
   thresholdLine: string | null;
   /** The return promise from the market's after-sales policy (D128); null: none. */
   returnLine?: string | null;
@@ -70,6 +72,7 @@ export function PdpBuyBox({
   showReviewRating,
   metafields,
   daysLine,
+  leavesLine = null,
   thresholdLine,
   returnLine = null,
   orderCutoff,
@@ -175,7 +178,10 @@ export function PdpBuyBox({
                 <circle cx="6" cy="14.8" r="1.7" />
                 <circle cx="14" cy="14.8" r="1.7" />
               </svg>
-              <span>{daysLine}</span>
+              <span>
+                {daysLine}
+                {leavesLine ? <span className="block" data-leaves-on>{leavesLine}</span> : null}
+              </span>
             </li>
           ) : null}
           {thresholdLine ? (

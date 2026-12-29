@@ -2397,6 +2397,9 @@
   "checkout.issue.CHECKOUT_ADDRESS_LINE2_REQUIRED": "يرجى إدخال رقم الشقة أو المكتب أو الطابق في عنوان التوصيل.",
   "checkout.issue.CHECKOUT_POSTAL_CODE_REQUIRED": "يرجى إدخال الرمز البريدي لعنوان التوصيل.",
   "checkout.issue.CHECKOUT_PAYMENT_METHOD_NEEDS_EMAIL": "تتطلب طريقة الدفع هذه بريدك الإلكتروني. يرجى إضافته أو اختيار طريقة أخرى.",
+  "checkout.issue.CHECKOUT_ORDER_TOO_SMALL": "طلبك أقل من أقل مبلغ نقبله. يرجى إضافة منتج إلى حقيبتك.",
+  "checkout.issue.CHECKOUT_ORDER_TOO_LARGE": "طلبك أكبر من أعلى مبلغ نقبله. يرجى إزالة بعض المنتجات من حقيبتك.",
+  "checkout.issue.CHECKOUT_PLACE_NOT_SERVED": "لا نوصل إلى هذا المكان حاليًا. يرجى استخدام عنوان توصيل آخر.",
   "checkout.err.start": "تعذّر بدء إتمام الشراء. يُرجى المحاولة مرة أخرى.",
   "checkout.err.options": "تعذّر تحميل خيارات التوصيل والدفع. يُرجى تحديث الصفحة.",
   "checkout.err.noShipping": "لا تتوفر خيارات توصيل لهذا الطلب حاليًا.",
@@ -2934,6 +2937,7 @@
   "checkout.method.redirectNote": "يكتمل الدفع على الصفحة الآمنة لمزوّد الخدمة",
   "checkout.method.paymobWalletNote": "ستدفع عبر Apple Pay أو Google Pay في صفحة دفع آمنة",
   "checkout.delivery.etaRange": "يصل خلال {min}–{max} أيام عمل",
+  "checkout.delivery.leavesOn": "تخرج الطلبات يوم {day}",
   "format.dayRange": "{min}–{max}",
   "checkout.delivery.etaDays": {
     "one": "يصل خلال يوم عمل واحد",
@@ -3029,6 +3033,8 @@
     "other": "الدفع عند الاستلام غير متاح للمنتجات {first} و{second} و{count} منتج آخر."
   },
   "checkout.codBlock.some": "الدفع عند الاستلام غير متاح لبعض المنتجات في حقيبتك.",
+  "checkout.limits.tooSmall": "أقل طلب هنا هو {min}. أضف {missing} إلى حقيبتك لإتمام الطلب.",
+  "checkout.limits.tooLarge": "أعلى طلب هنا هو {max}. يرجى إزالة بعض المنتجات من حقيبتك لإتمام الطلب.",
   "checkout.pay.cardFormFailed": "تعذّر تحميل نموذج البطاقة الآمن. حاول مرة أخرى، أو اختر طريقة دفع أخرى.",
   "checkout.pay.cardUnavailable": "الدفع بالبطاقة غير متاح الآن. اختر طريقة دفع أخرى، أو حاول مرة أخرى بعد قليل.",
   "checkout.pay.walletSoon": "{wallet}، قريبًا",

@@ -2161,6 +2161,9 @@
   "checkout.issue.CHECKOUT_ADDRESS_LINE2_REQUIRED": "Veuillez saisir l’appartement, le bureau ou l’étage de l’adresse de livraison.",
   "checkout.issue.CHECKOUT_POSTAL_CODE_REQUIRED": "Veuillez saisir le code postal de l’adresse de livraison.",
   "checkout.issue.CHECKOUT_PAYMENT_METHOD_NEEDS_EMAIL": "Ce moyen de paiement nécessite votre adresse e-mail. Veuillez l’ajouter ou choisir un autre moyen.",
+  "checkout.issue.CHECKOUT_ORDER_TOO_SMALL": "Votre commande est inférieure au montant minimum. Veuillez ajouter un article à votre panier.",
+  "checkout.issue.CHECKOUT_ORDER_TOO_LARGE": "Votre commande dépasse le montant maximum. Veuillez retirer un article de votre panier.",
+  "checkout.issue.CHECKOUT_PLACE_NOT_SERVED": "Nous ne livrons pas encore à cet endroit. Veuillez choisir une autre adresse de livraison.",
   "checkout.err.start": "Nous n’avons pas pu lancer la finalisation de la commande. Veuillez réessayer.",
   "checkout.err.options": "Nous n’avons pas pu charger les options de livraison et de paiement. Veuillez actualiser la page.",
   "checkout.err.noShipping": "Aucune option de livraison n’est disponible pour cette commande pour le moment.",
@@ -2672,6 +2675,7 @@
   "checkout.method.redirectNote": "À finaliser sur la page sécurisée du prestataire",
   "checkout.method.paymobWalletNote": "Vous paierez avec Apple Pay ou Google Pay sur une page de paiement sécurisée",
   "checkout.delivery.etaRange": "Livraison sous {min} à {max} jours ouvrés",
+  "checkout.delivery.leavesOn": "Expédition le {day}",
   "format.dayRange": "{min}–{max}",
   "checkout.delivery.etaDays": {
     "one": "Livraison sous {count} jour ouvré",
@@ -2759,6 +2763,8 @@
     "other": "Le paiement à la livraison n’est pas disponible pour {first}, {second} et {count} autres produits."
   },
   "checkout.codBlock.some": "Le paiement à la livraison n’est pas disponible pour certains produits de votre panier.",
+  "checkout.limits.tooSmall": "La commande minimum est de {min}. Ajoutez {missing} à votre panier pour commander.",
+  "checkout.limits.tooLarge": "La commande maximum est de {max}. Veuillez retirer un article de votre panier pour commander.",
   "checkout.pay.cardFormFailed": "Nous n’avons pas pu charger le formulaire de carte sécurisé. Réessayez ou choisissez un autre moyen de paiement.",
   "checkout.pay.cardUnavailable": "Le paiement par carte n’est pas disponible pour le moment. Choisissez un autre moyen de paiement ou réessayez dans un instant.",
   "checkout.haveAccount": "Vous avez un compte ?",

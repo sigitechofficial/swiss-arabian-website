@@ -75,6 +75,11 @@ export type SiteIntegrations = {
    */
   consentRequired: boolean;
   /**
+   * The brand's own words for the cookie banner per language (admin Settings → Customer privacy);
+   * a text it did not write is the website's usual one. Words only: the choices stay as they are.
+   */
+  cookieBanner: Record<string, { title?: string; body?: string }>;
+  /**
    * Pages that show a design other than Design 1 (admin Website → Page designs), for this address's
    * market. A page not listed, or listed with a design this build does not carry, shows Design 1.
    */
@@ -120,6 +125,7 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   onsiteMessages: false,
   firstPartyTracking: false,
   consentRequired: true,
+  cookieBanner: {},
   pageDesigns: {},
 };
 

@@ -19,6 +19,7 @@ import type { ProductDetail } from "../types/product";
 import { toCatalogProduct } from "../utils/toCatalogProduct";
 import { pyramidFromMetafields } from "../utils/pdpMetafields";
 import { moreDetailsFields } from "../utils/storefrontMetafields";
+import { leavesOnText } from "@/lib/format/closedDays";
 import { returnPromiseLine, shippingDaysLine, shippingThresholdLine } from "../utils/pdpShipping";
 import { useMarketDocument } from "./useMarketDocument";
 import { useProductSource } from "./productSource";
@@ -83,6 +84,7 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   // product's structured data follows (UAE-G459).
   const showReviewRating = Boolean(reviewSummary && pdpReviews?.starsVisible);
   const daysLine = shippingPromise ? shippingDaysLine(shippingPromise, t, locale) : null;
+  const leavesLine = leavesOnText(shippingPromise?.leavesOn, t, locale);
   const thresholdLine = shippingPromise ? shippingThresholdLine(shippingPromise, t) : null;
   // The return promise from the market's after-sales policy (D128/D133), both brands: the same rule
   // as the page's structured data, never a fixed number of days.
@@ -211,6 +213,7 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
     reviewSummary,
     showReviewRating,
     daysLine,
+    leavesLine,
     thresholdLine,
     /** "Free returns within 14 days." (SA wording), from the market's policy; null: none. */
     returnLine,

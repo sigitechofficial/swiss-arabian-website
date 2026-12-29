@@ -5,6 +5,7 @@ import userEvent from "@testing-library/user-event";
 let pathname = "/";
 let trackingEnabled = true;
 let insiderEnabled = true;
+let cookieBanner: Record<string, { title?: string; body?: string }> = {};
 
 vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
 // What the address loads comes from the switchboard (ADR-005 phase E; first-party tracking and
@@ -16,6 +17,7 @@ vi.mock("@/lib/site/SiteIntegrationsProvider", () => ({
     insiderTag: insiderEnabled ? { accountId: "acc", scriptHost: "x" } : null,
     firstPartyTracking: trackingEnabled,
     onsiteMessages: false,
+    cookieBanner,
   }),
 }));
 
@@ -37,6 +39,7 @@ describe("ConsentBanner", () => {
     pathname = "/";
     trackingEnabled = true;
     insiderEnabled = true;
+    cookieBanner = {};
     privacyPath = "/pages/privacy-policy";
     window.localStorage.clear();
     resetConsentCacheForTests();
@@ -52,6 +55,13 @@ describe("ConsentBanner", () => {
     privacyPath = undefined;
     render(<ConsentBanner />);
     expect(screen.queryByRole("link", { name: "Privacy policy" })).toBeNull();
+  });
+
+  it("shows the brand's own words, only where it wrote some, and the same choices (ST-18)", () => {
+    cookieBanner = { en: { title: "Cookies at our shop" }, fr: { title: "Vos cookies", body: "Texte" } };
+    render(<ConsentBanner />);
+    expect(screen.getByRole("region", { name: "Cookies at our shop" }).textContent).toContain("We use cookies and similar tools");
+    for (const name of ["Accept all", "Reject all", "Manage choices"]) expect(screen.getByRole("button", { name })).toBeTruthy();
   });
 
   it("asks when something optional is on and nobody has chosen", () => {

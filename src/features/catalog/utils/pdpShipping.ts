@@ -4,6 +4,7 @@ import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import type { MarketShippingFacts, StorefrontShippingPromise } from "../types/pdpShipping";
 import { parseOrderCutoff } from "./orderCutoff";
+import { closedDaysWait, parseClosedDays } from "@/lib/format/closedDays";
 import { deliveryDaysText } from "@/lib/format/deliveryDays";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
@@ -33,18 +34,26 @@ export function parseShippingPromise(raw: unknown): StorefrontShippingPromise | 
   if (!zoneDeliveryMethodId || !partnerCode || !methodCode || !displayName || !currencyCode) {
     return null;
   }
+  const closed = parseClosedDays(row.closedDays);
+  const orderCutoff = parseOrderCutoff(row.orderCutoff, closed);
+  const { extraDays, leavesOn } = closedDaysWait(closed, new Date(), orderCutoff);
+  const days = (value: unknown) => {
+    const own = asInt(value);
+    return own == null ? null : own + extraDays;
+  };
   return {
     zoneDeliveryMethodId,
     partnerCode,
     methodCode,
     displayName,
     isDefault: row.isDefault === true,
-    estimatedMinDays: asInt(row.estimatedMinDays),
-    estimatedMaxDays: asInt(row.estimatedMaxDays),
+    estimatedMinDays: days(row.estimatedMinDays),
+    estimatedMaxDays: days(row.estimatedMaxDays),
     currencyCode,
     baseDeliveryFee: asText(row.baseDeliveryFee),
     freeDeliveryThreshold: asText(row.freeDeliveryThreshold),
-    orderCutoff: parseOrderCutoff(row.orderCutoff),
+    orderCutoff,
+    leavesOn,
   };
 }
 

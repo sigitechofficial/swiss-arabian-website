@@ -16,6 +16,7 @@ import {
 import { clearTrackingQueue } from "@/lib/analytics/tracker";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 
@@ -48,6 +49,9 @@ export function ConsentBanner() {
     [needed, analyticsUsed, marketingUsed],
   );
   const copy = useShopCopy();
+  const locale = useShopLocale();
+  // The brand's own words for this language, when it wrote some; else the usual ones.
+  const ownWords = integrations.cookieBanner[locale] ?? integrations.cookieBanner[locale.split("-")[0]];
   // The market's published privacy policy (UAE-G457); none published: no "Learn more" link.
   const privacyPath = usePolicyLinks().PRIVACY;
   // The banner sits outside any brand subtree: the brand's accent comes from the page root
@@ -118,9 +122,9 @@ export function ConsentBanner() {
         <div className="flex gap-3 [flex-direction:column] max-sm:gap-2 sm:items-center sm:justify-between sm:[flex-direction:row]">
           <p className="m-0 max-w-3xl">
             <strong id={titleId} className="font-medium">
-              {copy("consentTitle")}
+              {ownWords?.title ?? copy("consentTitle")}
             </strong>{" "}
-            <span className="opacity-80 max-sm:sr-only">{copy("consentBody")}</span>
+            <span className="opacity-80 max-sm:sr-only">{ownWords?.body ?? copy("consentBody")}</span>
             {privacyPath ? (
               <>
                 {" "}
