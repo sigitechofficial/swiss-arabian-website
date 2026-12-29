@@ -13,6 +13,7 @@ import {
 } from "@/features/auth/hooks/useAuthForms";
 import { AuthMethodTabs, type AuthMethodTabsLook } from "@/features/auth/components/AuthMethodTabs";
 import { OtherContactLink } from "@/features/auth/components/OtherContactLink";
+import { SocialSignIn, type SocialSignInLook } from "@/features/auth/components/SocialSignIn";
 import type { AuthMethod } from "@/features/auth/schemas/auth.schema";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { Button, Checkbox, Field } from "../../ui";
@@ -60,6 +61,15 @@ const METHOD_TABS_LOOK: AuthMethodTabsLook = {
     "h-[40px] cursor-pointer rounded-full text-[14px] [transition:all_.18s_var(--sapil-ease)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sapil-accent disabled:cursor-default disabled:opacity-60",
   selected: "bg-sapil-card font-[600] text-sapil-ink shadow-[0_1px_2px_rgba(0,86,150,0.12)]",
   unselected: "font-[500] text-sapil-ink-2 hover:text-sapil-ink",
+};
+
+/** Around the Google and Apple buttons; what goes wrong is said in the page's own message line. */
+const SOCIAL_LOOK: SocialSignInLook = {
+  line: "bg-sapil-line-2",
+  or: "text-[13px] text-sapil-muted",
+  note: "text-[13px] text-sapil-ink-2",
+  retry: cx(buttonClass("link"), "!text-[13px]"),
+  error: "text-[13px] text-sapil-sale",
 };
 
 function MethodTabs({ value, onChange, methods }: { value: AuthMethod; onChange: (method: AuthMethod) => void; methods: readonly AuthMethod[] }) {
@@ -117,6 +127,7 @@ export function SapilLoginForm() {
       <FormCard eyebrow={t("account.loginEyebrow")} title={t("account.loginCodeTitle")} accent={t("account.loginCodeAccent")} lede={t(flow.method === "email" ? "account.loginCodeLede" : "account.loginCodeLedePhone")} footer={codeIsFirst ? createAccount : undefined}>
         {codeIsFirst ? couponWaiting : null}
         {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
+        <SocialSignIn feedback={messages.feedback} look={SOCIAL_LOOK} />
         <form onSubmit={flow.submitCodeRequest} noValidate className="flex flex-col gap-[14px]">
           <MethodTabs value={flow.method} onChange={flow.setMethod} methods={flow.methods} />
           {flow.method === "email" ? (
@@ -222,6 +233,7 @@ export function SapilLoginForm() {
     >
       {couponWaiting}
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
+      <SocialSignIn feedback={messages.feedback} look={SOCIAL_LOOK} />
       <form onSubmit={flow.submitPassword} noValidate className="flex flex-col gap-[14px]">
         <MethodTabs value={flow.method} onChange={flow.setMethod} methods={flow.methods} />
         {flow.method === "email" ? (
@@ -404,6 +416,7 @@ export function SapilRegisterForm() {
         <FormMessage tone="ok">{t("account.promoWaitingForSignIn", { code: pendingCoupon })}</FormMessage>
       ) : null}
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
+      <SocialSignIn feedback={messages.feedback} look={SOCIAL_LOOK} />
       <form onSubmit={submit} noValidate className="flex flex-col gap-[14px]">
         {/* Sign up with the email AND the mobile: each gets a code, and the account exists
             only once both codes are entered. */}

@@ -13,6 +13,7 @@ import type {
   RegisterPayload,
   SignupConfirmResult,
   SignupPending,
+  SocialSignInPayload,
 } from "../types/auth";
 
 export const authKeys = {
@@ -112,6 +113,19 @@ export async function loginCustomer(
     withGuestToken(payload),
     { skipAuth: true },
   );
+}
+
+/** The single-use number a Google / Apple sign-in must carry back (10 minutes). */
+export async function requestSignInNonce() {
+  return apiPost<{ nonce: string; expiresAt: string }>("/storefront/auth/oauth/nonce", {}, { skipAuth: true });
+}
+
+/** Signs in, or creates the account, with the ID token Google or Apple gave the page. */
+export async function signInWithProvider(
+  provider: "google" | "apple",
+  payload: SocialSignInPayload,
+): Promise<PasswordLoginResult> {
+  return apiPost<PasswordLoginResult>(`/storefront/auth/oauth/${provider}`, withGuestToken(payload), { skipAuth: true });
 }
 
 export async function requestEmailLoginCode(email: string) {

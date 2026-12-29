@@ -12,8 +12,6 @@ import { refreshCustomerScopedCaches } from "@/lib/auth/sessionCache";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { resolveStorefrontContext, toAuthZoneCode } from "@/lib/storefront/context";
-import { useUiStore } from "@/stores/useUiStore";
 import {
   confirmEmailLoginCode,
   confirmEmailVerification,
@@ -31,6 +29,7 @@ import {
   toLoginIdentifier,
 } from "../api/auth.service";
 import { applyAuthResult } from "../lib/applyAuthSession";
+import { newAccountMarket } from "../lib/newAccountMarket";
 import { signInAccess } from "../lib/signInAccess";
 import {
   forgotPasswordSchema,
@@ -96,7 +95,7 @@ const DEFAULT_NOTICES: Record<Exclude<AuthNotice, "chooseCountry">, MessageKey> 
   passwordUpdated: "auth.notice.passwordUpdated",
 };
 
-function useFeedback(feedback: AuthFeedback = {}) {
+export function useAuthFeedback(feedback: AuthFeedback = {}) {
   const copy = useShopCopy();
   return {
     notice: (notice: AuthNotice) => {
@@ -115,9 +114,14 @@ export function useAuthHref(path: "/login" | "/register" | "/forgot-password"): 
 }
 
 /** `?returnTo=` when it is a path on this site, else the account page. */
-function useReturnTo(fallbackWhenMissing = "/account") {
+export function useReturnTo(fallbackWhenMissing = "/account") {
   const searchParams = useSearchParams();
   return safeReturnPath(searchParams.get("returnTo"), fallbackWhenMissing);
+}
+
+/** The page that asks for the code sent to an email, still on the way to the shopper's page. */
+export function verifyEmailHref(email: string, returnTo: string): string {
+  return `/verify?${new URLSearchParams({ email, returnTo }).toString()}`;
 }
 
 /** The email or mobile and password don't match an account (the server never says which). */
@@ -171,7 +175,7 @@ function useSignInAccess() {
 export function useLoginFlow(feedback?: AuthFeedback) {
   const access = useSignInAccess();
   const router = useLocaleRouter();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const copy = useShopCopy();
   const searchParams = useSearchParams();
   const returnTo = safeReturnPath(searchParams.get("returnTo"));
@@ -231,11 +235,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
         password: values.password,
       });
       if (isEmailVerificationRequired(result)) {
-        const query = new URLSearchParams({
-          email: result.email,
-          returnTo,
-        });
-        router.push(`/verify?${query.toString()}`);
+        router.push(verifyEmailHref(result.email, returnTo));
         return;
       }
       if (isAuthResult(result)) {
@@ -361,7 +361,7 @@ const SIX_DIGITS = /^\d{6}$/;
  */
 export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedback) {
   const router = useLocaleRouter();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const returnTo = useReturnTo();
   const access = useSignInAccess();
   const [step, setStep] = useState<SignupStep>({ kind: "details" });
@@ -396,16 +396,13 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
     try {
       const firstName = values.firstName.trim();
       const lastName = values.lastName.trim() || undefined;
-      const saved = useUiStore.getState();
-      const zoneCode = toAuthZoneCode(saved.catalogContext?.zoneCode || saved.selectedMarketId);
-      if (!zoneCode) {
+      const market = newAccountMarket();
+      if (!market) {
         say.notice("chooseCountry");
         return;
       }
-      const context = resolveStorefrontContext({ zoneCode });
       const pending = await registerCustomer({
-        zoneCode: context.zoneCode || zoneCode,
-        salesChannelCode: context.salesChannelCode || undefined,
+        ...market,
         // The chosen contact only: one code (D139). A mobile code goes by WhatsApp: there is no
         // SMS gateway yet (decided 2026-12-09); the mobile is E.164 from its field.
         ...(values.method === "email"
@@ -518,7 +515,7 @@ type VerifyFormValues = z.infer<typeof verifySchema>;
 /** Confirm an email (a valid code also signs in) or finish a code sign-in (`?mode=login-code`). */
 export function useVerifyForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const searchParams = useSearchParams();
   const email = searchParams.get("email") ?? "";
   const isLoginCode = searchParams.get("mode") === "login-code";
@@ -589,7 +586,7 @@ export function useVerifyForm(feedback?: AuthFeedback) {
 export function useForgotPasswordForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
   const searchParams = useSearchParams();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const form = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { identifier: "" },
@@ -615,7 +612,7 @@ export function useForgotPasswordForm(feedback?: AuthFeedback) {
 export function useResetPasswordForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
   const searchParams = useSearchParams();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const form = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { identifier: "", code: "", newPassword: "" },

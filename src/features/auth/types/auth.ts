@@ -107,6 +107,14 @@ export type LoginPayload = {
   guestToken?: string;
 };
 
+/** `oauth/google` and `oauth/apple`; the market is used only when the account is new. */
+export type SocialSignInPayload = {
+  idToken: string;
+  guestToken?: string;
+  zoneCode?: string;
+  salesChannelCode?: string;
+};
+
 export type CustomerSessionView = {
   id: string;
   ipAddress: string | null;
