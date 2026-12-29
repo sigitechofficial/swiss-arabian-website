@@ -51,3 +51,30 @@
     repeating-linear-gradient(45deg, rgb(255 255 255 / 0.35) 0 1px, transparent 1px 10px),
     repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.2) 0 1px, transparent 1px 12px);
 }
+/*
+ * Compact policies: a tool or picture part (help topics, delivery estimator, a picture) set inside a
+ * card of the reading column keeps its look but drops its own band spacing and its pull over the
+ * banner. Unlayered, so it wins over the parts' own utilities.
+ */
+.d2-fold-raw > section {
+  padding: 0;
+  background: none;
+}
+.d2-fold-raw > section > :first-child {
+  margin-block-start: 0;
+}
+.d2-fold-raw .d2-card {
+  border: 0;
+  padding: 0;
+}
+/*
+ * Compact policies: body text in the reading font (Outfit, narrower than the house font), headings,
+ * figures and buttons in the house font. Outfit has no Arabic letters: Arabic falls through to the
+ * site's stack. To go back: drop the class d2-reading from D2PolicyPage.
+ */
+.d2-reading {
+  font-family: var(--font-reading), var(--font-site);
+}
+.d2-reading :is(h1, h2, h3, summary, button, .d2-btn, [data-house-type]) {
+  font-family: var(--font-site);
+}

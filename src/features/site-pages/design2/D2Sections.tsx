@@ -60,13 +60,15 @@ export type D2HeroProps = {
   children?: ReactNode;
   /** A lower banner, for a page whose form should be in view on arrival. */
   compact?: boolean;
+  /** A smaller title too (40px on wide screens): the compact policy pages. */
+  smallTitle?: boolean;
 };
 
 /**
  * The photo banner: the breadcrumb on the page background above it, then the dark band with the
  * picture on the end side fading in, the eyebrow, title and intro.
  */
-export function D2Hero({ config, breadcrumb, children, compact = false }: D2HeroProps) {
+export function D2Hero({ config, breadcrumb, children, compact = false, smallTitle = false }: D2HeroProps) {
   return (
     <>
       <nav
@@ -107,7 +109,9 @@ export function D2Hero({ config, breadcrumb, children, compact = false }: D2Hero
             {config.eyebrow ? (
               <p className="d2-eyebrow text-d2-gold-light">{config.eyebrow}</p>
             ) : null}
-            <h1 className="text-d2-heading leading-9.5 font-light md:text-d2-hero md:leading-13">
+            <h1
+              className={`text-d2-heading leading-9.5 font-light ${smallTitle ? "md:text-d2-figure md:leading-11" : "md:text-d2-hero md:leading-13"}`}
+            >
               {config.title}
             </h1>
             {config.intro ? (
@@ -679,6 +683,7 @@ export function D2SectionList({
   delivery = null,
   policyHtml = "",
   locale = "en",
+  dense = false,
 }: {
   sections: D2Section[];
   t: Translator;
@@ -688,6 +693,8 @@ export function D2SectionList({
   policyHtml?: string;
   /** The page's language (letter case rules for policy titles). */
   locale?: string;
+  /** Tools (help topics, delivery estimator) in their compact form: the policy pages. */
+  dense?: boolean;
 }) {
   const ruleText = (keys: string[]) =>
     keys
@@ -718,6 +725,7 @@ export function D2SectionList({
                 topicsLabel={t("designPages.topics")}
                 askOnWhatsApp={t("designPages.askOnWhatsApp")}
                 whatsappUrl={whatsappUrl}
+                dense={dense}
                 topics={section.config.items.map((topic) => ({
                   id: topic.id,
                   label: topic.label,
@@ -752,6 +760,7 @@ export function D2SectionList({
                 place={delivery.place ?? null}
                 valueHeading={section.config.valueHeading}
                 resultEyebrow={section.config.resultEyebrow}
+                dense={dense}
               />
             ) : null;
         }
