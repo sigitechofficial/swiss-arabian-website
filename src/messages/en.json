@@ -746,7 +746,7 @@
   "account.deleteNotNow": "We can’t delete your account right now because you still have store credit. Nothing was deleted. Please try again in a few hours.",
   "account.deleteCreditChanged": "Your store credit has changed. Please check the amount and confirm again.",
   "account.deleteWhatEmails": "You stop getting our offers by email and text message.",
-  "account.deleteWhatEmailService": "We also ask the service that sends our emails to delete your data, and keep your newsletter address only until it has accepted.",
+  "account.deleteWhatEmailService": "We also ask the service that sends our emails to delete your data, and keep your email address and phone number only until it has done so.",
   "account.deleteWhatSignOut": "You are signed out on every device.",
   "account.deleteWhatOrders": "Your past orders are kept without your name, for our tax records.",
   "account.deleteTypeLabel": "Type {word} to confirm",

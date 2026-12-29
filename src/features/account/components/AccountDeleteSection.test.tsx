@@ -151,7 +151,7 @@ describe.each(BRANDS)("My Account -> Delete account ($name)", (shop) => {
     expect(screen.getByText("account.deleteWhatOrders")).toBeInTheDocument();
     // Points are only named where the brand has them.
     expect(Boolean(screen.queryByText("account.deleteWhatPoints"))).toBe(shop.features.loyalty);
-    // Said honestly: the newsletter address stays until the sending service has accepted its deletion.
+    // Said honestly: address and phone stay until the sending service has deleted the person.
     expect(screen.getByText("account.deleteWhatEmailService")).toBeInTheDocument();
     expect(confirm).toBeDisabled();
     fireEvent.change(screen.getByLabelText("account.deleteTypeLabel"), { target: { value: "nope" } });
