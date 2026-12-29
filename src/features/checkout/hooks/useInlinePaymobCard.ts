@@ -1,5 +1,6 @@
 "use client";
 
+import { paymentStartedFor } from "../utils/paymentStarted";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag } from "@/features/cart/utils/bagLock";
 import { notePaymentTry, pollUntilPaymentSettles } from "../api/orders.service";
@@ -174,7 +175,8 @@ export function useInlinePaymobCard({
     function pay(event: Event) {
       const id =
         (event as CustomEvent<{ orderId?: string }>).detail?.orderId || orderId;
-      if (!id) {
+      // Nor without a payment of ours for this order (641): checkout starts it before it asks.
+      if (!id || !paymentStartedFor(id)) {
         unlockBag("card");
         return;
       }

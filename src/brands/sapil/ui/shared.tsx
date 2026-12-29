@@ -7,7 +7,9 @@ import type {
 
 /** Join class names, skipping falsy values. */
 /** One vertical rhythm for page sections (desktop / tablet / phone): home and product pages. */
-export const SECTION_PAD = "py-[44px] max-900:py-[36px] max-749:py-[28px]";
+// Swiss Arabian's rhythm (owner 2026-12-29: "keep the gaps between the sections the same as Swiss Arabian"):
+// 16px on phones growing to 20px, top and bottom.
+export const SECTION_PAD = "py-[clamp(1rem,2vw,1.25rem)]";
 
 export function cx(...parts: Array<string | false | null | undefined>): string {
   return parts.filter(Boolean).join(" ");

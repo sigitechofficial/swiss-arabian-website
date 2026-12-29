@@ -1,7 +1,6 @@
 "use client";
 
 import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
-import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useMemo } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { ProductSummary } from "@/features/catalog/types/product";
@@ -9,7 +8,7 @@ import { hasProductPrice } from "@/features/catalog/utils/productPrice";
 import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, EYEBROW, Serif, Wrap, cx } from "../../ui";
+import { Button, Serif, Wrap, cx } from "../../ui";
 import { ArrowIcon } from "../shared/icons";
 import { richText, useSapilMoneyParts } from "../commerce/shared";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
@@ -97,15 +96,14 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
               aria-hidden="true"
               className="absolute top-[28px] end-[28px] z-[3] w-[96px] h-[96px] rounded-full bg-sapil-p-butter text-sapil-ink grid place-content-center text-center font-[700] text-[12px] leading-[1.15] [transform:rotate(12deg)] shadow-[0_10px_24px_-12px_rgba(120,90,20,.3)] max-900:hidden"
             >
-              <b className="block font-sapil-display font-[400] text-[28px] leading-[1]">{/* Written as money is written, never raw or rounded (AUD-07). */}
+              <b className="block font-sapil-display font-[500] text-[20px] leading-[1]">{/* Written as money is written, never raw or rounded (AUD-07). */}
                 {parts(Number(settings.freeDeliveryThreshold), currency).amount}+
               </b>
               {t("home.shipsFree")}
             </span>
           ) : null}
           <div>
-            <p className={cx(EYEBROW, "!text-sapil-rose")}>{copy?.eyebrow ? <ContentText>{copy?.eyebrow}</ContentText> : t("home.priceEyebrow", { amount: ceiling })}</p>
-            <p role="heading" aria-level={2} className="sapil-h font-sapil-display !font-[400] text-[clamp(48px,5vw,80px)] !leading-[.95] !tracking-[-.01em] mt-[16px] mb-[18px] max-900:text-[46px]">
+            <p role="heading" aria-level={2} className="sapil-h font-sapil-display text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
               {copy?.title.length ? (
                 <TitleParts parts={copy.title} />
               ) : (
@@ -210,7 +208,7 @@ function ShelfBottle({ product: p, index: i }: { product: ProductSummary; index:
             <small className="text-[9px] font-[700] tracking-[.14em]">{shown.currency}</small>{" "}
           </>
         )}
-        <b className="font-sapil-display font-[400] text-[24px] mt-[2px] max-900:text-[19px]">
+        <b className="font-sapil-display font-[500] text-[18px] mt-[2px] max-900:text-[16px]">
           {/* The currency's sign at the price's size, before it (UAE-G900). */}
           <bdi dir="ltr">
             {currencySignPrefix(shown.currency)}

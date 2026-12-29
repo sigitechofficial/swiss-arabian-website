@@ -171,7 +171,7 @@ function OffersDialog({
           <p
             role="heading"
             aria-level={2}
-            className="sapil-h text-[30px] max-600:text-[26px] leading-[1.05] mt-[4px]"
+            className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mt-[4px]"
           >
             {t("product.offersTitle")}
           </p>
@@ -336,7 +336,7 @@ function OfferStamp({
             {shop("promo.upTo")}
           </small>
         ) : null}
-        <b className="block font-sapil-display font-[400] text-[24px]">
+        <b className="block font-sapil-display font-[500] text-[20px]">
           {stamp ? `${stamp.percent}%` : count}
         </b>
         <small className="block text-[10px] font-[700] tracking-[.12em] uppercase mt-[3px]">

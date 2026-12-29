@@ -28,7 +28,10 @@ vi.mock("@/providers/MarketProvider", () => ({
   useOptionalMarket: () => ({ catalogContext: { zoneCode: "UAE" } }),
 }));
 vi.mock("@/features/cart/api/cart.service", () => ({ getActiveCart: api.getActiveCart }));
-vi.mock("../api/orders.service", () => ({ placeOrder: api.placeOrder }));
+vi.mock("../api/orders.service", async (original) => ({
+  ...(await original<typeof import("../api/orders.service")>()),
+  placeOrder: api.placeOrder,
+}));
 vi.mock("../api/checkout.service", () => ({
   cancelCheckout: api.cancelCheckout,
   createCheckoutFromCart: api.createCheckoutFromCart,

@@ -10,6 +10,12 @@ files/<family>-<weight>-<letters>.woff2 are the files Google Fonts served on 202
   latin-ext  ğ, ł, ş and other extended Latin letters
 Not kept, because no shop language uses them: Vietnamese, Cyrillic and Devanagari.
 
+Sapil's files are its own font kit ("Sapil Fonts", owner 2026-12-29), not Google's:
+  sapil-poppins-<weight>[-italic]-<letters>.woff2  Poppins 300-900, roman and italic, cut from the kit's TTFs
+                                                   into the same latin / latin-ext ranges (fontTools, woff2)
+  sapil-almarai-<weight>-arabic.woff2              Almarai 300/400/700/800, Arabic-script letters only
+The older Sapil files (gloock, fraunces, ibm-plex-sans-arabic, poppins-*) are no longer loaded by Sapil.
+
 To add or update a font: put its woff2 files in files/, name them the same way, copy the unicode-range
 of each from Google's stylesheet into the localFont() call, and add its copyright line below.
 
@@ -20,6 +26,7 @@ Gloock                 Copyright 2022 The Gloock Project Authors (https://github
 IBM Plex Sans Arabic   Copyright 2019 IBM Corp. All rights reserved.
 Outfit                 Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
 Poppins                Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)
+Almarai                Copyright 2018 The Almarai Project Authors (Boutros Fonts)
 Cormorant Garamond     Copyright 2015 The Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)
 
 All are licensed under the SIL Open Font License, Version 1.1: https://openfontlicense.org

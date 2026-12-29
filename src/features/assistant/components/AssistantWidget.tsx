@@ -37,7 +37,8 @@ import { ReplyText } from "./ReplyText";
 import { ComparisonTable } from "./ComparisonTable";
 import { OfferCards } from "./OfferCards";
 import { WritingText } from "./WritingText";
-import { assistantFontStyle } from "../assistantFont";
+// Per brand (@brand-ui/client): Swiss Arabian's Outfit, or Sapil's own page font.
+import { assistantFontStyle } from "@brand-ui/client";
 import { hiddenContentBelow, jumpTarget, topInList } from "../lib/chatScroll";
 import { AssistantReturnFlow } from "./AssistantReturnFlow";
 import { GuestReturnForm, type GuestReturnValues } from "./GuestReturnForm";

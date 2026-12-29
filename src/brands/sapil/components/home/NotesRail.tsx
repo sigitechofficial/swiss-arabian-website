@@ -31,7 +31,7 @@ const RAIL_CARDS =
 
 /** "Shop by note": the merchandised fragrance notes, as round images or colour cards; each opens the shop filtered to it. */
 export function NotesRail({
-  heading,
+  heading: _heading,
   title,
   subtitle,
   tileStyle,
@@ -56,7 +56,6 @@ export function NotesRail({
         <SectionHead
           as="p"
           id={headingId}
-          eyebrow={heading ? <ContentText>{heading}</ContentText> : t("home.notesEyebrow")}
           {...sectionTitleProps(title, t("home.notesTitle"), t("home.notesAccent"))}
           actions={
             <div className="flex gap-[24px] items-end flex-wrap">
@@ -102,7 +101,7 @@ export function NotesRail({
                       </span>
                     ) : null}
                     <span className="relative z-[2] flex items-end justify-between gap-[12px]">
-                      <span className="block font-sapil-sans font-[700] text-[32px] leading-[1.05] tracking-[-.03em] text-sapil-ink max-900:text-[22px]">{tile.name}</span>
+                      <span className="block font-sapil-sans font-[500] text-[20px] leading-[1.15] text-sapil-ink max-749:text-[18px]">{tile.name}</span>
                       <span
                         aria-hidden="true"
                         className="w-[56px] h-[56px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center flex-none [transition:transform_.35s_var(--sapil-ease)] group-hover/n:[transform:translateX(4px)] rtl:group-hover/n:[transform:translateX(-4px)] [&_svg]:w-[22px] [&_svg]:h-[22px] rtl:[&_svg]:[transform:scaleX(-1)] max-900:w-[40px] max-900:h-[40px] max-900:[&_svg]:w-[18px] max-900:[&_svg]:h-[18px]"

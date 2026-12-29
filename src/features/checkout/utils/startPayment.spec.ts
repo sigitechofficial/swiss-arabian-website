@@ -15,6 +15,8 @@ vi.mock("./checkoutSession", () => ({
 }));
 
 import { initiatePayment } from "../api/orders.service";
+import { storePaymobClientSecret, storeStripeClientSecret } from "./checkoutSession";
+import { paymentStartedFor } from "./paymentStarted";
 import { ApiClientError } from "@/lib/api/apiError";
 import { PaymentGatewayError, PaymentRejectedError, startPayment } from "./startPayment";
 
@@ -36,6 +38,24 @@ describe("startPayment", () => {
     expect(initiatePayment).toHaveBeenCalled();
     expect(window.location.replace).toHaveBeenCalledWith("/order-confirmation/order-1");
     expect(result.kind).toBe("confirmation");
+  });
+
+  it.each([
+    ["stripe", { publishableKey: "pk_test" }, storeStripeClientSecret],
+    ["paymob", { publicKey: "pk_test" }, storePaymobClientSecret],
+  ])("a card form's secret and the note that its payment started come together (641): %s", async (provider, metadata, storeSecret) => {
+    const answer = { providerCode: provider, paymentAction: "INLINE_CARD", clientSecret: "cs", metadata, warnings: [] };
+    vi.mocked(storeSecret).mockClear();
+    vi.mocked(initiatePayment).mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await expect(startPayment(`open-${provider}`, vi.fn())).rejects.toThrow();
+    expect(storeSecret).not.toHaveBeenCalled();
+    expect(paymentStartedFor(`open-${provider}`)).toBe(false);
+    vi.mocked(initiatePayment).mockResolvedValueOnce(answer as never);
+    const open = vi.fn();
+    await startPayment(`open-${provider}`, open);
+    expect(open).toHaveBeenCalledWith(`/checkout/payment/${provider}`);
+    expect(storeSecret).toHaveBeenCalledWith("cs");
+    expect(paymentStartedFor(`open-${provider}`)).toBe(true);
   });
 
   it("keeps Stripe card confirm on the checkout page when inline is requested", async () => {
