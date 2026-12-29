@@ -159,7 +159,7 @@ export function D2PolicyPage({
       <D2Hero
         compact
         smallTitle
-        imageBeside
+        laptopPhotoOnly
         flatFoot={!figures && !tool}
         // No eyebrow over the title (owner 2026-12-29).
         config={{
