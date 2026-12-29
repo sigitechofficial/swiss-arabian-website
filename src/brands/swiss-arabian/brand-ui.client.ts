@@ -6,3 +6,5 @@
 export { StorefrontShell } from "@/components/layout/StorefrontShell";
 export { NotFoundView } from "@/components/layout/NotFoundView";
 export { CrashFallback } from "@/components/ui/CrashFallback";
+// The shopping assistant's reading font (Outfit, assistantFont.ts).
+export { assistantFontStyle } from "@/features/assistant/assistantFont";

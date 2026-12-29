@@ -251,8 +251,8 @@ function AccountTabs() {
                 className={cx(
                   "inline-flex h-[36px] shrink-0 items-center gap-[6px] rounded-full px-[11px] text-[12px] whitespace-nowrap [transition:background-color_.2s,color_.2s]",
                   current
-                    ? "bg-sapil-accent px-[14px] font-[600] text-sapil-white shadow-[0_4px_12px_rgba(0,86,150,.22)]"
-                    : "text-sapil-ink-2 hover:bg-[rgba(0,86,150,.08)] hover:text-sapil-ink [&_svg]:text-sapil-accent",
+                    ? "bg-sapil-accent px-[14px] font-[600] text-sapil-white shadow-[0_4px_12px_rgba(0,0,0,.22)]"
+                    : "text-sapil-ink-2 hover:bg-[rgba(0,0,0,.06)] hover:text-sapil-ink [&_svg]:text-sapil-accent",
                 )}
               >
                 {Icon ? <Icon size={14} strokeWidth={1.8} aria-hidden="true" className="shrink-0" /> : null}

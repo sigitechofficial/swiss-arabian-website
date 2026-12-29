@@ -4,23 +4,23 @@
  * where theme.css scopes Sapil's own tokens, so those never reached them (UAE-G247: the chat
  * header and buttons were white on white). Imported by Sapil's BrandHead, so only a Sapil build
  * carries it; Sapil's scoped tokens in theme.css are unchanged.
- * --brand-accent is the Sapil logo blue (theme.css --sapil-accent; a test keeps them equal).
+ * --brand-accent is the Sapil accent, black like the logo (theme.css --sapil-accent; a test keeps them equal).
  * --brand-spark is the chat launcher's spark icon, white on its pill; --brand-strong is the shared
- *   widgets' strong fill (the launcher, the shopper's bubble, Send, filled buttons), the logo blue
- *   (owner 2026-12-24: the chat in Sapil's blue and white, not Swiss Arabian's black).
+ *   widgets' strong fill (the launcher, the shopper's bubble, Send, filled buttons), Sapil's black
+ *   (owner 2026-12-29: every Sapil blue is black now; was the logo blue from 2026-12-24).
  * --brand-ink is Sapil ink (theme.css --sapil-ink; a test keeps them equal; UAE-G478).
  * --brand-surface is Sapil paper (theme.css --sapil-paper; a test keeps them equal).
  * On-site campaigns in the brand's style (QA-88, QA-94) also read: --brand-on-accent (white on the
- * blue button), --brand-line (--sapil-line-2, its fields' edge), --brand-muted (--sapil-muted), its
- * pill buttons, 14px fields (ui/Forms.tsx) and 24px cards. Its heading typeface (Gloock) is set by
- * BrandHead, which knows the font's built name.
+ * black button), --brand-line (--sapil-line-2, its fields' edge), --brand-muted (--sapil-muted), its
+ * pill buttons, 14px fields (ui/Forms.tsx) and 24px cards. Its typeface (Poppins, the Sapil font kit) is
+ * set by BrandHead, which knows the font's built name.
  */
 :root {
-  --brand-accent: #005696;
+  --brand-accent: #000000;
   --brand-ink: #1e1b18;
   --brand-surface: #f7f3ee;
   --brand-spark: #ffffff;
-  --brand-strong: #005696;
+  --brand-strong: #000000;
   --brand-on-accent: #ffffff;
   --brand-line: #d6cdc0;
   --brand-muted: #6f665b;
@@ -33,10 +33,10 @@
 }
 
 /* Shared widgets still drawn in Swiss Arabian's palette (the chat's product cards: Add button, "% off"
-   badge; focus rings) read its copper: on Sapil that is the logo blue (owner 2026-12-24). html:root,
+   badge; focus rings) read its copper: on Sapil that is black (owner 2026-12-29; was the logo blue). html:root,
    one step stronger than :root, so it wins over Swiss Arabian's palette whichever loads last. */
 html:root {
-  --copper: #005696;
-  --copper-deep: #00477c;
-  --copper-soft: #005696;
+  --copper: #000000;
+  --copper-deep: #2b2b2b;
+  --copper-soft: #000000;
 }

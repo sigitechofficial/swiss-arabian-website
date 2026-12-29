@@ -85,18 +85,18 @@
   --sapil-muted: #6f665b;
   --sapil-line: #e4ddd2;
   --sapil-line-2: #d6cdc0;
-  /* one accent: the Sapil logo blue (owner 2026-12-14; was v9 navy #16305c). 6.2:1 or more on paper,
-     sand and every pastel; white on it is 7.6:1. accent-2 is the same blue, darker, for gradients and
-     map pins only; accent-soft is its tint. */
-  --sapil-accent: #005696;
-  --sapil-accent-2: #00477c;
-  --sapil-accent-soft: #e3eef7;
+  /* one accent: black, like the logo (owner 2026-12-29: "wherever we have blue color of sapil use
+     black"; was the logo blue #005696 from 2026-12-14). White on it is 21:1. accent-2 is a softer
+     black for gradients, hovers and map pins; accent-soft is its light grey tint. */
+  --sapil-accent: #000000;
+  --sapil-accent-2: #2b2b2b;
+  --sapil-accent-soft: #ececec;
   /* nine pastels */
   --sapil-p-pink: #fbe5ee;
   --sapil-p-peach: #fdebe1;
   --sapil-p-butter: #fff3d4;
   --sapil-p-mint: #dff3ea;
-  --sapil-p-sky: #e2edfb;
+  --sapil-p-sky: #ececec; /* was pastel blue #e2edfb; every Sapil blue is neutral now (owner 2026-12-29) */
   --sapil-p-lilac: #eee6fb;
   --sapil-p-sand: #f4ece1;
   --sapil-p-sage: #e9efe1;
@@ -120,16 +120,17 @@
   --sapil-pol-muted: #5b5148;
   --sapil-pol-line: #ddd5c8;
   --sapil-pol-field: #8a8378;
-  --sapil-pol-link-hover: #003e6d;
+  --sapil-pol-link-hover: #000000;
   --sapil-pol-sand: #f5e9dc;
   --sapil-pol-butter: #fdf2d0;
-  --sapil-pol-sky: #e0edfc;
-  --sapil-pol-sky-text: #40464e;
-  --sapil-pol-sky-shadow: #bfd3ea;
-  --sapil-pol-sky-cap: #0b4f86;
-  --sapil-pol-sky-body: #3078b8;
-  --sapil-pol-sky-body-2: #3c8fd0;
-  --sapil-pol-sky-shine: #7db9e8;
+  /* the "sky" bottle is black, not blue (owner 2026-12-29: every Sapil blue is black) */
+  --sapil-pol-sky: #ececec;
+  --sapil-pol-sky-text: #3a3a3a;
+  --sapil-pol-sky-shadow: #d2d2d2;
+  --sapil-pol-sky-cap: #000000;
+  --sapil-pol-sky-body: #1f1f1f;
+  --sapil-pol-sky-body-2: #3a3a3a;
+  --sapil-pol-sky-shine: #8c8c8c;
   --sapil-pol-pink: #fbe6ef;
   --sapil-pol-pink-text: #54434a;
   --sapil-pol-pink-shadow: #e8c6d4;
@@ -154,12 +155,12 @@
   --sapil-mood: var(--sapil-p-pink);
   /* type: SapilRoot sets --font-sapil-* on the same element (see fonts.ts) */
   /* "Currency Signs" first: the riyal and dirham signs only (src/app/globals.css, UAE-G900).
-     Each script's own face follows the Latin one (fonts.ts): it carries only its script's letters,
-     so Arabic text takes IBM Plex Sans Arabic and Latin words inside it keep the Latin face. */
-  --sapil-script-faces: var(--font-sapil-arabic, "IBM Plex Sans Arabic");
-  --sapil-serif: "Currency Signs", var(--font-sapil-fraunces, "Fraunces"), var(--sapil-script-faces), Georgia, serif;
+     Then the Sapil font kit only (fonts.ts): Poppins for Latin letters, Almarai for Arabic script.
+     Display, serif and sans are one family now; the three names stay so components keep their roles. */
+  --sapil-script-faces: var(--font-sapil-arabic, "Almarai");
   --sapil-sans: "Currency Signs", var(--font-sapil-poppins, "Poppins"), var(--sapil-script-faces), system-ui, sans-serif;
-  --sapil-display: "Currency Signs", var(--font-sapil-gloock, "Gloock"), var(--sapil-script-faces), Georgia, serif;
+  --sapil-serif: var(--sapil-sans);
+  --sapil-display: var(--sapil-sans);
   /* shape, depth, motion, layout */
   --sapil-r: 16px;
   --sapil-r-sm: 10px;
@@ -177,9 +178,9 @@
 
 /* 2 · Tailwind theme (inline: utilities read the scoped vars) */
 @theme inline {
-  /* `bg-copper`, `text-copper` … in shared widgets (the chat's product cards): Sapil's blue, not
-     Swiss Arabian's copper (owner 2026-12-24). The blue is set on the --copper vars, in
-     root-tokens.css, which only a Sapil page loads. Read them here, never a blue: `next dev` loads
+  /* `bg-copper`, `text-copper` … in shared widgets (the chat's product cards): Sapil's black, not
+     Swiss Arabian's copper (owner 2026-12-29). The black is set on the --copper vars, in
+     root-tokens.css, which only a Sapil page loads. Read them here, never a colour of its own: `next dev` loads
      this file for Swiss Arabian's pages too (next.config.ts brandStyles), and they stay copper. */
   --color-copper: var(--copper);
   --color-copper-deep: var(--copper-deep);
