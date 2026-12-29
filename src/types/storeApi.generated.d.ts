@@ -4284,6 +4284,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/orders/{orderId}/add-on-offers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * The thank-you page offer for a placed order
+         * @description Same access as reading the order. `open` false with `reason` (OFF, NO_PRODUCTS, WINDOW_CLOSED, ORDER_NOT_CONFIRMED, ORDER_SHIPPING, ADD_ON_ORDER) when nothing can be added; else the offered products as listing cards, in the market's order, and `closesAt`.
+         */
+        get: operations["StorefrontOrderAddOnController_offers"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/orders/{orderId}/add-ons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Add an offered product to a placed order
+         * @description Places a linked order with the first order's contact, address, delivery and payment method; it ships with the first order (no delivery fee). Answers as POST /storefront/orders/from-checkout (`order`) plus `payment`, the method to pay it with (POST /storefront/orders/:orderId/payment/initiate). ORDER_ADD_ON_CLOSED when the offer is no longer open.
+         */
+        post: operations["StorefrontOrderAddOnController_add"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/orders/{orderId}/payment-status": {
         parameters: {
             query?: never;
@@ -5885,6 +5925,22 @@ export interface components {
         AddCartItemsDto: {
             items: components["schemas"]["BatchCartItemDto"][];
         };
+        AddOrderAddOnDto: {
+            customerId?: string;
+            guestToken?: string;
+            /** @description One per click: a retry with the same key answers with the same add-on order. */
+            idempotencyKey: string;
+            /** @description The offered products to add, each once; all go in one linked order. */
+            items: components["schemas"]["AddOrderAddOnItemDto"][];
+        };
+        AddOrderAddOnItemDto: {
+            /** @description An offered product (the thank-you page lists them). */
+            productId: string;
+            /** @example 1 */
+            quantity: number;
+            /** @description The product's variant; default its first. */
+            variantId?: string;
+        };
         AfterSalesPhotoDto: {
             /** @example image/jpeg */
             contentType: string;
@@ -6647,6 +6703,33 @@ export interface components {
             zonePaymentMethodId?: string;
         };
         OpenLinkBodyDto: Record<string, never>;
+        OrderAddOnOffersDto: {
+            /** Format: date-time */
+            closesAt: string | null;
+            /** @example AED */
+            currency?: string | null;
+            open: boolean;
+            /** @description The offered products, in the market's order. */
+            products: components["schemas"]["StorefrontProductCardDto"][];
+            /**
+             * @description Why nothing can be added; null while the offer is open.
+             * @enum {string|null}
+             */
+            reason: "OFF" | "NO_PRODUCTS" | "WINDOW_CLOSED" | "ORDER_NOT_CONFIRMED" | "ORDER_SHIPPING" | "ADD_ON_ORDER" | null;
+        };
+        OrderAddOnPaymentDto: {
+            paymentMethodId: string | null;
+            providerCode: string | null;
+            zonePaymentMethodId: string | null;
+        };
+        OrderAddOnPlacedDto: {
+            /** @description The linked order, as POST /storefront/orders/from-checkout. */
+            order: {
+                [key: string]: unknown;
+            };
+            /** @description What to pay it with: the first order's method. */
+            payment: components["schemas"]["OrderAddOnPaymentDto"];
+        };
         PauseSubscriptionDto: {
             /**
              * @description N5: months to pause (1 to the market limit); it resumes by itself after.
@@ -18828,6 +18911,80 @@ export interface operations {
                     } & {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    StorefrontOrderAddOnController_offers: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderAddOnOffersDto"];
+                };
+            };
+        };
+    };
+    StorefrontOrderAddOnController_add: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: never;
+            path: {
+                orderId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AddOrderAddOnDto"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrderAddOnPlacedDto"];
                 };
             };
         };
