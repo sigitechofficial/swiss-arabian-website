@@ -34,6 +34,7 @@ import {
   selectPaymentMethod,
   setCheckoutAddress,
   setCheckoutDestination,
+  setCheckoutPlace,
   setCheckoutAnswers,
   setCheckoutMarketing,
   validateCheckout,
@@ -60,8 +61,10 @@ import {
   type RedirectProvider,
 } from "../utils/cardFormIssue";
 import type {
+  CheckoutAddressSnapshot,
   CheckoutAnswers,
   CheckoutMarketingChannel,
+  CheckoutPaymentRules,
   CheckoutSessionResponse,
   DeliveryMethodOption,
   PaymentMethodOption,
@@ -98,6 +101,7 @@ import {
   usesInlineCardForm,
 } from "../utils/methodLabels";
 import { codBlockKey } from "../utils/codBlock";
+import { hiddenByRule, paymentRulesKey } from "../utils/paymentRules";
 import {
   checkoutLineSignature,
   checkoutSignatureChanged,
@@ -499,6 +503,17 @@ export function useCheckout({
   /** Shopper's choices, re-applied when a session is rebuilt. */
   const deliveryChoiceRef = useRef<string | null>(null);
   const paymentChoiceRef = useRef<string | null>(null);
+  /** The chosen method itself: named when a rule takes it away, chosen again when it comes back. */
+  const paymentPickRef = useRef<PaymentMethodOption | null>(null);
+  /** The chosen method a rule has hidden: nothing is chosen in its place, the shopper is told. */
+  const [hiddenPick, setHiddenPick] = useState<PaymentMethodOption | null>(null);
+  const paymentRulesRef = useRef<CheckoutPaymentRules | null>(null);
+  useEffect(() => {
+    paymentRulesRef.current = session?.paymentRules ?? null;
+  }, [session?.paymentRules]);
+  /** The region or city on its way to the server: the order's own address goes after it. */
+  const placeSendRef = useRef<Promise<void> | null>(null);
+  const submittingRef = useRef(false);
   /** The shopper left checkout: work still running for them stops at the next step. */
   const pageLeftRef = useRef(false);
   const placedOrderIdRef = useRef<string | null>(null);
@@ -623,6 +638,8 @@ export function useCheckout({
     setInlinePayment(null);
     setSelectedDeliveryId(null);
     setSelectedPaymentId(null);
+    paymentPickRef.current = null;
+    setHiddenPick(null);
     setErrorMsg(null);
     setStatus("loading");
   }, [cartSyncing, scopeKey]);
@@ -733,6 +750,33 @@ export function useCheckout({
       : null,
   );
 
+  /**
+   * Which of the offered methods is chosen: the shopper's choice while it is offered, otherwise the
+   * default. A choice taken away by a rule is not replaced silently: null, until it is offered again
+   * or the shopper chooses.
+   */
+  const settlePayment = useCallback(
+    (offered: PaymentMethodOption[], rules: CheckoutPaymentRules | null | undefined) => {
+      const chosen = paymentPickRef.current;
+      const kept = offered.find(
+        (p) => p.zonePaymentMethodId === chosen?.zonePaymentMethodId,
+      );
+      const gone = !kept && hiddenByRule(chosen, rules) ? chosen : null;
+      const pick = kept ?? (gone ? null : (pickDefaultPaymentMethod(offered) ?? null));
+      setHiddenPick(gone);
+      if (!gone) paymentPickRef.current = pick;
+      paymentChoiceRef.current = pick?.zonePaymentMethodId ?? null;
+      setSelectedPaymentId(pick?.zonePaymentMethodId ?? null);
+      if (pick) {
+        storeZonePaymentMethodId(pick.zonePaymentMethodId);
+        storePaymentMethodId(pick.paymentMethodId);
+        storePaymentProviderCode(pick.providerCode ?? "");
+      }
+      return pick;
+    },
+    [],
+  );
+
   useEffect(() => {
     if (!sessionId || !methodsKey) return;
     // Nothing to list until the session is for the shopper's country: no "no shipping" message
@@ -776,17 +820,7 @@ export function useCheckout({
         // No delivery method: the delivery section says so in place, with a next step
         // (CheckoutNoOptions, UAE-G824), not a toast over the header.
 
-        const paymentPick =
-          payment.find(
-            (p) => p.zonePaymentMethodId === paymentChoiceRef.current,
-          ) ?? pickDefaultPaymentMethod(payment);
-        if (paymentPick) {
-          paymentChoiceRef.current = paymentPick.zonePaymentMethodId;
-          setSelectedPaymentId(paymentPick.zonePaymentMethodId);
-          storeZonePaymentMethodId(paymentPick.zonePaymentMethodId);
-          storePaymentMethodId(paymentPick.paymentMethodId);
-          storePaymentProviderCode(paymentPick.providerCode ?? "");
-        }
+        const paymentPick = settlePayment(payment, paymentRulesRef.current);
         // Both choices in one request (QA-123): the server rebuilds the totals and offers once,
         // where one request after the other rebuilt them twice before the card form could load.
         if (deliveryPick || paymentPick) {
@@ -814,6 +848,7 @@ export function useCheckout({
     awaitingDestination,
     destination,
     copy,
+    settlePayment,
   ]);
 
   // BUG-009: the bag crossed the free-delivery threshold (or a coupon took it away) on the same
@@ -840,36 +875,63 @@ export function useCheckout({
   }, [sessionId, methodsKey, deliveryPricing, status, updatingNow]);
   /**
    * Reads the payment methods again for the bag as it is now. The shopper's choice stays while it
-   * is still offered; otherwise the default takes its place, as on the first load.
+   * is still offered (see `settlePayment`). `rules`: the session's, as just read. Answers whether a
+   * rule hides the shopper's choice.
    */
-  const refreshPaymentMethods = useCallback(async (id: string) => {
+  const refreshPaymentMethods = useCallback(async (
+    id: string,
+    rules: CheckoutPaymentRules | null | undefined,
+  ): Promise<boolean> => {
     const offered = offeredPaymentMethods(
       await listPaymentMethods(id),
       useCartStore.getState().cartId,
     );
     // Another session took over meanwhile: it reads its own list.
-    if (methodsSessionRef.current?.split("|")[0] !== id) return;
+    if (methodsSessionRef.current?.split("|")[0] !== id) return false;
     setPaymentMethods(offered);
-    if (
-      offered.some((p) => p.zonePaymentMethodId === paymentChoiceRef.current)
-    )
-      return;
-    const pick = pickDefaultPaymentMethod(offered) ?? null;
-    paymentChoiceRef.current = pick?.zonePaymentMethodId ?? null;
-    setSelectedPaymentId(pick?.zonePaymentMethodId ?? null);
-    if (!pick) return;
-    storeZonePaymentMethodId(pick.zonePaymentMethodId);
-    storePaymentMethodId(pick.paymentMethodId);
-    storePaymentProviderCode(pick.providerCode ?? "");
+    const before = paymentChoiceRef.current;
+    const pick = settlePayment(offered, rules);
+    if (!pick) return hiddenByRule(paymentPickRef.current, rules);
+    if (pick.zonePaymentMethodId === before) return false;
     const saved = await selectPaymentMethod(id, pick.paymentMethodId);
     setSession((now) => (now?.checkoutSessionId === id ? saved : now));
-  }, []);
+    return false;
+  }, [settlePayment]);
 
-  // The bag gained or lost a product without cash on delivery, or the amount to pay moved past a
-  // method's limits, on the same session: the list is read again, so it never offers a method the
+  /**
+   * Tells the server where the order goes while the form is being filled in, for a market whose rules
+   * hide methods by region or city. False: it did not arrive (Place order sends the address anyway).
+   */
+  const sendPlace = useCallback(
+    async (place: Partial<CheckoutAddressSnapshot>): Promise<boolean> => {
+      if (!sessionId || submittingRef.current || placedOrderIdRef.current) return false;
+      // One after the other, so the server ends with the last one.
+      const before = placeSendRef.current;
+      let arrived = false;
+      const send = (async () => {
+        await before;
+        if (submittingRef.current || placedOrderIdRef.current) return;
+        try {
+          const next = await setCheckoutPlace(sessionId, place);
+          arrived = true;
+          setSession((now) => (now?.checkoutSessionId === sessionId ? next : now));
+        } catch {
+          // The rules are checked again with the order's address.
+        }
+      })();
+      placeSendRef.current = send;
+      await send;
+      if (placeSendRef.current === send) placeSendRef.current = null;
+      return arrived;
+    },
+    [sessionId],
+  );
+
+  // The bag gained or lost a product without cash on delivery, the amount to pay moved past a
+  // method's limits, or a rule now hides or gives back a method, on the same session: the list is read again, so it never offers a method the
   // order would be refused with.
   const paymentOffer = session
-    ? `${session.totalsEstimate?.amountPayable ?? session.totalsEstimate?.total ?? ""}|${codBlockKey(session.codBlock)}`
+    ? `${session.totalsEstimate?.amountPayable ?? session.totalsEstimate?.total ?? ""}|${codBlockKey(session.codBlock)}|${paymentRulesKey(session.paymentRules)}`
     : null;
   useEffect(() => {
     if (!sessionId || !methodsKey || paymentOffer === null) return;
@@ -879,7 +941,7 @@ export function useCheckout({
     const previous = paymentListedRef.current;
     paymentListedRef.current = key;
     if (previous === null || !previous.startsWith(`${methodsKey}#`) || previous === key) return;
-    void refreshPaymentMethods(sessionId).catch(() => {
+    void refreshPaymentMethods(sessionId, paymentRulesRef.current).catch(() => {
       // The list stays; the server checks the method again when the order is placed.
     });
   }, [sessionId, methodsKey, paymentOffer, status, updatingNow, refreshPaymentMethods]);
@@ -922,8 +984,9 @@ export function useCheckout({
     paymentMethods.find(
       (method) => method.zonePaymentMethodId === selectedPaymentId,
     ) ?? null;
+  // The server still holds a choice that a rule has hidden: no form for that one.
   const selectedForForm =
-    pickedForForm ?? session?.selectedPaymentMethod ?? null;
+    pickedForForm ?? (hiddenPick ? null : session?.selectedPaymentMethod) ?? null;
   // Same id whether it comes from the pick or the saved method: a pick restored on load that the server
   // already holds does not ask for the form twice.
   const inlineZonePaymentMethodId =
@@ -1136,6 +1199,8 @@ export function useCheckout({
       );
       if (!method || !sessionId) return;
       paymentChoiceRef.current = zonePaymentMethodId;
+      paymentPickRef.current = method;
+      setHiddenPick(null);
       setSelectedPaymentId(zonePaymentMethodId);
       // The card form's `loaded` report says how long the shopper waited from this tap (UAE-G1181).
       setCardFormPickedAt(usesInlineCardForm(method) ? Date.now() : null);
@@ -1412,10 +1477,16 @@ export function useCheckout({
       const shownTotals = active.totalsEstimate;
       // The chosen method can no longer be used: the reason and the methods that can are read
       // before the shopper gets the page back, so the next try is not refused the same way.
-      const reopenPaymentChoice = async () => {
-        const fresh = cartId ? await rereadSession(id, cartId) : null;
+      // True: a rule hides it, which the checkout says by the method's name.
+      const reopenPaymentChoice = async (
+        known?: CheckoutSessionResponse,
+      ): Promise<boolean> => {
+        const fresh = known ?? (cartId ? await rereadSession(id, cartId) : null);
         if (fresh) adopt(fresh);
-        await refreshPaymentMethods(id).catch(() => undefined);
+        return refreshPaymentMethods(
+          id,
+          fresh?.paymentRules ?? paymentRulesRef.current,
+        ).catch(() => false);
       };
 
       try {
@@ -1435,7 +1506,15 @@ export function useCheckout({
                   countryCode,
                 }),
               };
-        await setCheckoutAddress(id, addressDto);
+        await placeSendRef.current;
+        const addressed = await setCheckoutAddress(id, addressDto);
+        // This address has the chosen method hidden: said now, before anything is placed.
+        if (!covered && hiddenByRule(payment, addressed?.paymentRules)) {
+          const said = await reopenPaymentChoice(addressed);
+          if (!said) setErrorMsg(copy("checkout.issue.PAYMENT_METHOD_UNAVAILABLE"));
+          setStatus("ready");
+          return;
+        }
 
         // The market's checkout questions: only sent when it asks some, so a
         // market without questions makes exactly the calls it always made.
@@ -1480,13 +1559,12 @@ export function useCheckout({
         const validated = await validateCheckout(id);
         setSession(validated);
         if (validated.validation?.isValid !== true) {
-          if (
+          const said =
             validated.validationIssues?.some(
               (issue) => issue.issueType === "PAYMENT_METHOD_UNAVAILABLE",
-            )
-          )
-            await reopenPaymentChoice();
-          setErrorMsg(checkoutIssueMessage(validated.validationIssues, copy));
+            ) && (await reopenPaymentChoice());
+          if (!said)
+            setErrorMsg(checkoutIssueMessage(validated.validationIssues, copy));
           setStatus("ready");
           return;
         }
@@ -1571,12 +1649,11 @@ export function useCheckout({
           setStatus("ready");
           return;
         }
-        if (
+        const said =
           e instanceof ApiClientError &&
-          PAYMENT_REFUSED_CODES.has(e.code ?? "")
-        )
-          await reopenPaymentChoice();
-        setErrorMsg(checkoutErrorMessage(e));
+          PAYMENT_REFUSED_CODES.has(e.code ?? "") &&
+          (await reopenPaymentChoice());
+        if (!said) setErrorMsg(checkoutErrorMessage(e));
         setStatus("ready");
         if (
           e instanceof ApiClientError &&
@@ -1678,7 +1755,12 @@ export function useCheckout({
       options: CheckoutSubmitOptions = {},
     ): Promise<string | null> => {
       const outcome: { orderId: string | null } = { orderId: null };
-      await runSubmitCheckout(values, options, outcome);
+      submittingRef.current = true;
+      try {
+        await runSubmitCheckout(values, options, outcome);
+      } finally {
+        submittingRef.current = false;
+      }
       return outcome.orderId;
     },
     [runSubmitCheckout],
@@ -1749,7 +1831,16 @@ export function useCheckout({
           ? ("ready" as CheckoutStatus)
           : status
         : ("idle" as CheckoutStatus),
-    errorMsg,
+    errorMsg:
+      errorMsg ??
+      // With nothing left to choose, the payment section itself says so (noOptions).
+      (hiddenPick && paymentMethods.length > 0
+        ? copy("checkout.pay.hiddenNow", { method: hiddenPick.displayName })
+        : null),
+    /** Every way to pay is hidden by the market's rules for this bag, amount or address. */
+    allPaymentHidden:
+      paymentMethods.length === 0 && Boolean(session?.paymentRules?.hidden.length),
+    sendPlace,
     /** What changed when the order was placed; shown in the order-changed step. */
     orderChanges,
     /** Agree to the changed order and place it with the same details. */

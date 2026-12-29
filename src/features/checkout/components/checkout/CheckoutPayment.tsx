@@ -81,6 +81,8 @@ type CheckoutPaymentProps = {
   tabbyLang?: TabbyLang;
   /** Tamara pre-check for this shopper and total. */
   tamaraPrecheck?: TamaraPrecheck;
+  /** The market's rules hide every method for this order. */
+  allHidden?: boolean;
   /** Above the methods, also when nothing is left to pay (store credit). */
   before?: ReactNode;
 };
@@ -96,6 +98,7 @@ export function CheckoutPayment({
   onRetry,
   onSelect,
   canSubmit,
+  allHidden = false,
   payWait = null,
   ctaLabel,
   amountPayable,
@@ -287,7 +290,7 @@ export function CheckoutPayment({
               optionsNotKnownYet(status) ? (
                 <PaymentOptionsLoading label={t("checkout.pay.loadingOptions")} />
               ) : (
-                <CheckoutNoOptions message={t("checkout.pay.noOptions")} />
+                <CheckoutNoOptions message={t(allHidden ? "checkout.pay.allHidden" : "checkout.pay.noOptions")} />
               )
             ) : null}
           </>

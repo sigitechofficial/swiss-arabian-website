@@ -235,6 +235,8 @@ export interface CheckoutSessionResponse {
   storeCredit?: CheckoutStoreCredit | null;
   /** The products that keep COD from this bag; null (or absent from an older backend) when none does. */
   codBlock?: CheckoutCodBlock | null;
+  /** The market's rules that hide a payment method; null (or absent from an older backend) while it has none. */
+  paymentRules?: CheckoutPaymentRules | null;
   /** Customer-safe staff purchase DTO. Absent for a normal customer. */
   staffPurchase?: unknown;
   /** @deprecated Prefer `staffPurchase`. Legacy Backend envelope. */
@@ -252,6 +254,14 @@ export interface CheckoutSessionResponse {
 }
 
 // ─── Available methods ───────────────────────────────────────────────────────
+
+/** What the admin's "When to hide a method" does to this checkout. */
+export interface CheckoutPaymentRules {
+  /** `methodCode`s a rule takes away now; the payment list leaves them out. */
+  hidden: string[];
+  /** A rule looks at the region or city: the answer may change with the address. */
+  dependsOnPlace: boolean;
+}
 
 export interface PaymentMethodOption {
   zonePaymentMethodId: string;

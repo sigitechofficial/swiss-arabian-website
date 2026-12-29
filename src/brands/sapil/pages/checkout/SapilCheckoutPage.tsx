@@ -657,7 +657,7 @@ export function SapilCheckoutPage() {
                   optionsNotKnownYet(checkout.status) ? (
                     <PaymentOptionsLoading palette={SAPIL_PAYMENT_LOADING} announce={false} label={t("checkout.paymentLoading")} />
                   ) : (
-                    <SapilNoOptions message={t("checkout.paymentNone")} />
+                    <SapilNoOptions message={checkout.allPaymentHidden ? shared("checkout.pay.allHidden") : t("checkout.paymentNone")} />
                   )
                 }
                 kindsText={paymentKindsText(payKinds, locale, t)}

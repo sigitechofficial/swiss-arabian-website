@@ -332,6 +332,7 @@ export function CheckoutPageView() {
                     status={checkout.status}
                     submitting={submitting}
                     errorMsg={checkout.errorMsg}
+                    allHidden={checkout.allPaymentHidden}
                     onRetry={checkout.retry}
                     onSelect={(id) => checkout.choosePayment(id)}
                     canSubmit={canSubmit}

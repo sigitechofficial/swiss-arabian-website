@@ -48,6 +48,7 @@ import { trackPromotion } from "@/features/promotions/utils/promotionAnalytics";
 import { env } from "@/lib/config/env";
 import { usePayState } from "./usePayState";
 import { useCheckout } from "./useCheckout";
+import { useDeliveryPlace } from "./useDeliveryPlace";
 import { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import { useTabbyPrescore } from "./useTabbyPrescore";
 import { useTabbyLang } from "./useTabbyLang";
@@ -349,6 +350,15 @@ export function useCheckoutForm() {
       );
     }
   }
+
+  useDeliveryPlace({
+    session: checkoutSession,
+    ready: checkout.status === "ready",
+    shipping,
+    parts: shippingParts,
+    countryCode,
+    sendPlace: checkout.sendPlace,
+  });
 
   const visibleLines = useMemo(
     () => (hydrated ? lines : []),

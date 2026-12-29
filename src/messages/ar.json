@@ -3027,6 +3027,8 @@
   "checkout.pay.loadingWallet": "جارٍ تحميل {wallet}…",
   "checkout.pay.loadingOptions": "جارٍ تحميل خيارات الدفع…",
   "checkout.pay.noOptions": "لا توجد خيارات دفع متاحة حاليًا.",
+  "checkout.pay.hiddenNow": "طريقة الدفع «{method}» غير متاحة لهذا الطلب. يُرجى اختيار طريقة دفع أخرى.",
+  "checkout.pay.allHidden": "لا تتوفر أي طريقة دفع لهذا الطلب. قد يتغيّر ذلك إذا غيّرت عنوان التوصيل أو محتويات الحقيبة.",
   "checkout.codBlock.one": "الدفع عند الاستلام غير متاح للمنتج {first}.",
   "checkout.codBlock.two": "الدفع عند الاستلام غير متاح للمنتجين {first} و{second}.",
   "checkout.codBlock.more": {

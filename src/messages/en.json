@@ -2799,6 +2799,8 @@
   "checkout.pay.loadingWallet": "Loading {wallet}…",
   "checkout.pay.loadingOptions": "Loading payment options…",
   "checkout.pay.noOptions": "No payment options are available right now.",
+  "checkout.pay.hiddenNow": "{method} isn’t available for this order. Please choose another way to pay.",
+  "checkout.pay.allHidden": "No payment method is available for this order. A different delivery address or bag may change that.",
   "checkout.codBlock.one": "Cash on delivery isn’t available for {first}.",
   "checkout.codBlock.two": "Cash on delivery isn’t available for {first} and {second}.",
   "checkout.codBlock.more": {

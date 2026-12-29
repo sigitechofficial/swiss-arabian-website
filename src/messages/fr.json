@@ -2761,6 +2761,8 @@
   "checkout.pay.loadingWallet": "Chargement de {wallet}…",
   "checkout.pay.loadingOptions": "Chargement des options de paiement…",
   "checkout.pay.noOptions": "Aucune option de paiement n’est disponible pour le moment.",
+  "checkout.pay.hiddenNow": "Le mode de paiement « {method} » n’est pas disponible pour cette commande. Veuillez en choisir un autre.",
+  "checkout.pay.allHidden": "Aucun mode de paiement n’est disponible pour cette commande. Une autre adresse de livraison ou un autre panier peut changer cela.",
   "checkout.codBlock.one": "Le paiement à la livraison n’est pas disponible pour {first}.",
   "checkout.codBlock.two": "Le paiement à la livraison n’est pas disponible pour {first} et {second}.",
   "checkout.codBlock.more": {
