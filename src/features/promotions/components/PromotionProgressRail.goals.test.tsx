@@ -302,3 +302,35 @@ describe("bag goals (owner 2026-12-13: free delivery line missing, offer line li
     expect(container.querySelector("a[data-goal=TIER]")?.textContent).toContain("away from 10% off");
   });
 });
+
+describe("a step's name (owner 2026-12-29: \"Free delivery + 10% off + free gi…\")", () => {
+  const steps = (reward: boolean) =>
+    readApplicablePromotions({
+      offers: [],
+      freeDelivery: null,
+      progress: {
+        primary: null,
+        primaryProgress: null,
+        unlockedSummary: null,
+        unlocked: [],
+        secondary: [],
+        marks: ["Free delivery", "Free delivery + 10% off", "Free delivery + 10% off + free gift"].map((label, index) => ({
+          label,
+          detail: "AED",
+          state: "complete",
+          tierId: `t${index}`,
+          threshold: ["200", "400", "500"][index],
+          ...(reward ? { rewardType: "PERCENTAGE" } : {}),
+        })),
+      },
+    });
+
+  it.each([true, false])("is never cut, however long (reward steps: %s)", (reward) => {
+    api.data = steps(reward);
+    show("cart");
+    const name = screen.getByText("Free delivery + 10% off + free gift");
+    expect(name).not.toHaveClass("truncate");
+    // Circle, name and spend are rows every step shares, so a longer name keeps the spends level.
+    expect(name.closest("li")).toHaveClass("row-span-3", "grid-rows-subgrid");
+  });
+});

@@ -450,6 +450,20 @@ export const giftChoiceSelect =
 /** "Not now": the sheet's footer button, an outline pill (full width on phones, as "Apply filters"). */
 export const giftChoiceLater = contentModalFooterButton;
 
+/**
+ * The steps of an offer in the bag (spend goals, bundle parts), both brands: equal columns, and each step
+ * shares its rows with the others (circle, name, spend). A long name shows in full on more lines
+ * (owner 2026-12-29: "Free delivery + 10% off + free gi…"), and the spends still stand on one line.
+ */
+export const offerSteps =
+  "grid auto-cols-[minmax(0,1fr)] grid-flow-col grid-rows-[auto_auto_auto] list-none p-0";
+
+export const offerStep =
+  "row-span-3 grid min-w-0 grid-cols-[minmax(0,1fr)] grid-rows-subgrid gap-y-0 text-center";
+
+/** Room between two names side by side; a word longer than its column breaks instead of running over. */
+export const offerStepName = "block px-1 text-balance [overflow-wrap:anywhere]";
+
 export const promoMarks =
   "m-0 mb-2.5 flex list-none gap-2 overflow-x-auto p-0";
 
