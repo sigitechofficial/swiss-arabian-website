@@ -2,6 +2,7 @@
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { nlPrimary } from "@/styles/newsletterChrome";
 import { PREFERENCES_PATH, useUnsubscribe } from "../hooks/useEmailLinks";
 
 /** Swiss Arabian's unsubscribe page (logic: useUnsubscribe, every brand). */
@@ -21,7 +22,7 @@ export function UnsubscribeView() {
             type="button"
             onClick={confirm}
             disabled={status === "working"}
-            className="rounded-full bg-black px-6 py-3 text-sm uppercase tracking-wider text-white disabled:opacity-60"
+            className={nlPrimary}
           >
             {copy("unsubscribeAction")}
           </button>
@@ -30,7 +31,7 @@ export function UnsubscribeView() {
       {(status === "done" || status === "failed") && (
         <LocaleLink
           href={PREFERENCES_PATH}
-          className="rounded-full bg-black px-6 py-3 text-sm uppercase tracking-wider text-white"
+          className={nlPrimary}
         >
           {copy("unsubscribeManage")}
         </LocaleLink>
