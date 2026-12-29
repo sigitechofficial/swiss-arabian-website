@@ -2640,8 +2640,6 @@
   "checkout.confirmation.thanksEm": "votre commande",
   "checkout.confirmation.preparing": "Nous allons commencer à préparer votre commande très prochainement.",
   "checkout.confirmation.receiptNotEmailed": "Conservez votre numéro de commande : il vous permet de suivre cette commande.",
-  "checkout.confirmation.emailSent": "Une confirmation est en route vers {email}.",
-  "checkout.confirmation.inboxSent": "Une confirmation est en route vers votre boîte de réception.",
   "checkout.confirmation.failedIntro": "Votre commande est enregistrée, mais le paiement n’a pas été finalisé. Vous pouvez réessayer ci-dessous.",
   "checkout.confirmation.cashConfirming": "Confirmation de votre commande…",
   "checkout.confirmation.cashNotConfirmed": "Commande pas encore confirmée",

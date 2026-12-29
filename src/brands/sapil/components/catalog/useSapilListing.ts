@@ -5,7 +5,7 @@ import type { CatalogListingSource } from "@/features/catalog/api/fetchCatalogLi
 import type { ProductListResult } from "@/features/catalog/api/catalog.service";
 import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
 import { useListingNavigation } from "@/features/catalog/hooks/useListingNavigation";
-import type { CatalogListingQuery, CatalogListingSort } from "@/features/catalog/types/catalogFacets";
+import { sortForAddress, type CatalogListingQuery, type CatalogListingSort } from "@/features/catalog/types/catalogFacets";
 import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { firstCurrencyCode } from "@/lib/format/money";
@@ -38,7 +38,10 @@ export function useSapilListing({
   ceiling,
   include,
   keep: keepExtra,
+  defaultSort,
 }: {
+  /** The listing's own order when the address names none (collections: price, high to low). */
+  defaultSort?: CatalogListingSort;
   /** Address parameters kept on every change (O5: an offer list keeps `offer`). */
   keep?: Record<string, string>;
   source: CatalogListingSource;
@@ -96,13 +99,13 @@ export function useSapilListing({
   const toolbar: ListingToolbarProps = {
     facets,
     sorts: listingSorts(t, ceiling != null),
-    sort: query.sort ?? "",
+    sort: query.sort ?? "featured",
     countLabel: plp.products ? t("catalog.count", { shown, total }) : undefined,
     onToggle: (key, value) => nav.patch(toggleFacet(query, key, value, ceiling)),
     onClearFacet: (key) => nav.patch(clearFacet(key, ceiling)),
     onClearAll: () =>
       nav.push({ page: 1, ...(query.sort ? { sort: query.sort } : {}), ...(ceiling != null ? { maxPrice: String(ceiling) } : {}) }),
-    onSort: (value) => nav.patch({ sort: (value || undefined) as CatalogListingSort | undefined }),
+    onSort: (value) => nav.patch({ sort: sortForAddress((value || undefined) as CatalogListingSort | undefined, defaultSort) }),
   };
 
   const nextHref =

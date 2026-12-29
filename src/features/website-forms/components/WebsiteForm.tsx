@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 import { DecisionDialog } from "@/components/ui/DecisionDialog";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -248,7 +247,6 @@ export function WebsiteForm({ form, zoneCode }: { form: WebsiteFormDefinition; z
             <div ref={actions} className={wfActions}>
               {at > 0 ? (
                 <button type="button" className={wfBack} disabled={state.busy} onClick={state.back}>
-                  <ForwardArrow className="-scale-x-100 rtl:scale-x-100" />
                   <span className="max-md:sr-only">{t("forms.back")}</span>
                 </button>
               ) : null}
@@ -256,7 +254,6 @@ export function WebsiteForm({ form, zoneCode }: { form: WebsiteFormDefinition; z
                 <BusyLabel busy={state.busy} status={t("forms.sending")}>
                   {nextLabel}
                 </BusyLabel>
-                {step ? <ForwardArrow /> : null}
               </button>
             </div>
           </form>

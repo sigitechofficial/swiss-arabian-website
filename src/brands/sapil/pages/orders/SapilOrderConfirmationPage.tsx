@@ -16,6 +16,9 @@ import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../componen
 import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone, type OrderTone } from "../../components/orders/SapilOrderView";
 import { stoppedText } from "../../components/orders/TrackingDetails";
 import { AddressLines, orderLines, orderSteps, orderTenders, orderTotals } from "../../components/orders/orderParts";
+import { SapilOrderAddOnOffer } from "../../components/orders/SapilOrderAddOnOffer";
+import { OrderAddOnLinks } from "@/features/checkout/components/OrderAddOnLinks";
+import { linkSlots } from "@/lib/i18n/TextWithLinks";
 
 /**
  * Copy to the clipboard; true when copied. Falls back to a selected text field when the
@@ -200,6 +203,17 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       intro={intro}
       highlight={{ label: t("account.odTotalLabel"), value: total, detail: paymentLabel }}
       steps={details.showProgress ? orderSteps(t, details.currentStep) : undefined}
+      notices={
+        <>
+          <OrderAddOnLinks
+            order={order}
+            className="bg-sapil-white rounded-[24px] py-[16px] px-[26px] mb-[20px] text-sapil-ink-2 max-900:px-[20px]"
+            addedTo={t("account.addOnAddedTo", linkSlots(["order"]))}
+          />
+          {/* The thank-you page offer (UAE-G1458): only for a confirmed order that has not ended. */}
+          <SapilOrderAddOnOffer order={order} paymentText={paymentLabel} enabled={state === "success" && !ended} />
+        </>
+      }
       itemsTitle={t("account.odItems", { count: details.itemCount })}
       lines={orderLines(t, money, order.lines, currency, order.promotions, locale)}
       totals={totals.rows}

@@ -8,10 +8,11 @@ import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useEffect, useState } from "react";
+import { PackageSearch } from "lucide-react";
 import { formatMoney } from "@/lib/format/money";
 import { hasOrderLoyaltySection, OrderRewardNote } from "@/features/loyalty/components/OrderRewardNote";
 import { useOrderReward } from "@/features/loyalty/hooks/useOrderReward";
-import { collectionTitle, ocEm, ocEyebrow, ocTitle, stateEyebrow } from "@/styles/shopChrome";
+import { ocTitle, ocEm, ocEyebrow } from "@/styles/shopChrome";
 import {
   checkoutCta,
   checkoutCtaGhost,
@@ -34,7 +35,6 @@ import {
   ocBody,
   ocCard,
   ocCardCount,
-  ocCopy,
   ocHero,
   ocHeroIntro,
   ocLine,
@@ -67,14 +67,15 @@ import {
   type OrderProgressStepName,
 } from "@/features/orders/utils/orderStatus";
 import type { OrderAddressSummary } from "../types/checkout";
-import { useOrderConfirmation, type EndedOrderKind, type OrderPaymentState } from "../hooks/useOrderConfirmation";
+import { paysOffline, useOrderConfirmation, type EndedOrderKind, type OrderPaymentState } from "../hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "../utils/methodLabels";
 import { orderPaymentText } from "@/features/orders/utils/paidWithText";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
+import { OrderAddOnOffer } from "./OrderAddOnOffer";
+import { OrderAddOnLinks } from "./OrderAddOnLinks";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { SizedImage } from "@/components/ui/SizedImage";
 
 type PaymentState = OrderPaymentState;
@@ -124,7 +125,11 @@ function StatusBadge({ state }: { state: PaymentState }) {
   );
 }
 
-function CopyButton({ value }: { value: string }) {
+/**
+ * The order number, copied when clicked (owner, 2026-12-29: no separate COPY pill). The number is shown as stored,
+ * left to right; "Copied" shows beside it for a moment and is read out.
+ */
+function CopyableNumber({ value }: { value: string }) {
   const t = useShopCopy();
   const [copied, setCopied] = useState(false);
 
@@ -135,16 +140,23 @@ function CopyButton({ value }: { value: string }) {
   }, [copied]);
 
   return (
-    <button
-      type="button"
-      className={ocCopy}
-      onClick={() => {
-        void navigator.clipboard?.writeText(value).then(() => setCopied(true));
-      }}
-      aria-label={copied ? t("checkout.confirmation.numberCopied") : t("checkout.confirmation.copyNumber")}
-    >
-      {copied ? t("checkout.confirmation.copied") : t("checkout.confirmation.copy")}
-    </button>
+    <>
+      <button
+        type="button"
+        dir="ltr"
+        className="cursor-pointer border-0 bg-transparent p-0 text-inherit [font:inherit] tracking-[0.02em] whitespace-nowrap underline decoration-dotted decoration-1 underline-offset-4 hover:text-copper focus-visible:text-copper"
+        title={t("checkout.confirmation.copyNumber")}
+        aria-label={`${value}. ${t("checkout.confirmation.copyNumber")}`}
+        onClick={() => {
+          void navigator.clipboard?.writeText(value).then(() => setCopied(true));
+        }}
+      >
+        {value}
+      </button>
+      <span role="status" className="text-caption font-normal text-copper">
+        {copied ? t("checkout.confirmation.copied") : null}
+      </span>
+    </>
   );
 }
 
@@ -195,12 +207,13 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
     return (
       <CheckoutStateShell current={t("checkout.confirmation.crumb")}>
         <section className={checkoutEmpty}>
-          <p className={stateEyebrow}>{t("account.orderLabel")}</p>
-          <h1 className={collectionTitle}>{t("checkout.confirmation.loadFailed")}</h1>
+          <span className={`${ocBadge} mx-auto text-copper`} aria-hidden="true">
+            <PackageSearch strokeWidth={1.5} />
+          </span>
+          <h1 className={ocTitle}>{t("checkout.confirmation.loadFailed")}</h1>
           <p>{t("checkout.confirmation.loadFailedBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
             <span>{t("checkout.state.returnHome")}</span>
-            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>
@@ -230,13 +243,19 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
 
   return (
     <CheckoutStateShell current={t("checkout.confirmation.crumb")}>
+      {/* With an offer open, laptops show it beside the thank-you, in the first view (owner, 2026-12-29);
+          tablets and phones show it right under it. */}
+      <div className="min-[1024px]:has-[[data-testid=order-add-on]]:mx-auto min-[1024px]:has-[[data-testid=order-add-on]]:grid min-[1024px]:has-[[data-testid=order-add-on]]:max-w-[1040px] min-[1024px]:has-[[data-testid=order-add-on]]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1024px]:has-[[data-testid=order-add-on]]:items-start min-[1024px]:has-[[data-testid=order-add-on]]:gap-8 min-[1024px]:has-[[data-testid=order-add-on]]:[&_dl]:grid-cols-2 min-[1024px]:has-[[data-testid=order-add-on]]:[&_dl>div:nth-child(3)]:border-s-0 min-[1024px]:has-[[data-testid=order-add-on]]:[&_dl>div:nth-child(n+3)]:border-t min-[1024px]:has-[[data-testid=order-add-on]]:[&_[data-oc-actions]]:max-w-none min-[1024px]:has-[[data-testid=order-add-on]]:mb-6">
       <section className={ocHero} aria-labelledby="order-heading">
         <StatusBadge state={ended ? ENDED_BADGE[ended] : state} />
         <p className={ocEyebrow}>
           {endedDisplay
             ? endedDisplay.label
             : state === "success"
-              ? t("checkout.confirmation.confirmed")
+              ? // What happened, not a vague "confirmed": the money is taken, or the order is placed to pay at the door.
+                paysOffline(order.selectedPaymentMethod)
+                ? t("checkout.confirmation.placedCod")
+                : t("checkout.confirmation.paymentReceived")
               : state === "failed"
                 ? t("checkout.state.unsuccessful")
                 : t(payOffline ? "checkout.confirmation.cashNotConfirmed" : "checkout.confirmation.notConfirmed")}
@@ -285,8 +304,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             <div>
               <dt>{t("checkout.confirmation.number")}</dt>
               <dd className={ocMetaNumber}>
-                <span dir="ltr">{order.orderNumber}</span>
-                <CopyButton value={order.orderNumber} />
+                <CopyableNumber value={order.orderNumber} />
               </dd>
             </div>
           ) : null}
@@ -304,12 +322,11 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           </div>
         </dl>
 
-        <div className={ocActions}>
+        <div className={ocActions} data-oc-actions="">
           {ended || state === "success" ? (
             <>
               <LocaleLink className={checkoutCta} href="/products">
                 <span>{t("track.continueShopping")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
               {ended ? (
                 orderHref ? (
@@ -327,7 +344,6 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             <>
               <LocaleLink className={checkoutCta} href={retryNowHref}>
                 <span>{t("checkout.state.retryPayment")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
               <LocaleLink className={checkoutCtaGhost} href="/products">
                 <span>{t("track.continueShopping")}</span>
@@ -342,7 +358,6 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 onClick={checkAgain}
               >
                 <span>{checking ? t("checkout.confirmation.checking") : t("checkout.confirmation.checkAgain")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </button>
               {payOffline ? null : (
                 <LocaleLink className={checkoutCtaGhost} href={retryHref}>
@@ -352,14 +367,22 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             </>
           )}
         </div>
+        <OrderAddOnLinks
+          order={order}
+          className={`${checkoutNote} mt-4`}
+          addedTo={t("checkout.addOn.addedTo", linkSlots(["order"]))}
+        />
         {!isGuest ? (
           <LocaleLink className={`${checkoutLink} mt-4`} href="/account/orders">
             {t("checkout.confirmation.allOrders")}
           </LocaleLink>
-        ) : order.orderNumber ? (
-          <p className={`${checkoutNote} mt-4`}>{t("checkout.confirmation.keepNumber")}</p>
         ) : null}
       </section>
+        {/* The thank-you page offer (UAE-G1458): only for a confirmed order that has not ended. */}
+        <div className="mb-5 empty:hidden min-[1024px]:mt-6 min-[1024px]:mb-0">
+          <OrderAddOnOffer order={order} paymentText={orderPaymentText(order, t, locale)} enabled={state === "success" && !ended} />
+        </div>
+      </div>
 
       <div className={ocBody}>
         <div className={ocStack}>

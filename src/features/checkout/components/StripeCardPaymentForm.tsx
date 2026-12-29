@@ -29,7 +29,6 @@ import {
 } from "../hooks/useStripeCardPayment";
 import { useStripeWalletPayment } from "../hooks/useStripeWalletPayment";
 import { useWalletButton } from "../hooks/useWalletButton";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
 function LockIcon() {
@@ -206,7 +205,6 @@ export function StripeCardPaymentForm({
                 {pay.updating ? t("checkout.summary.updatingTotal") : t("checkout.confirmation.payNow")}
               </BusyLabel>
             </span>
-            <b aria-hidden="true"><ForwardArrow /></b>
           </button>
         </>
       )}

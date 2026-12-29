@@ -545,6 +545,11 @@ function normalizePagination(
   };
 }
 
+/** Listing cards from the API (a list the page asked for by id, e.g. the thank-you page offer). */
+export function mapCatalogProductCards(raw: unknown[], marketCurrency?: string | null): ProductDetail[] {
+  return raw.map((card) => mapProduct(card as ApiCatalogProduct, marketCurrency));
+}
+
 function mapProductList(
   data: ApiProductListData,
   page: number,

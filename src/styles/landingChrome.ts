@@ -79,7 +79,7 @@ export const heroCta =
   "mt-[1.65rem] flex flex-col items-stretch gap-3 max-[700px]:w-full min-[701px]:flex-row min-[701px]:flex-wrap min-[701px]:items-center";
 
 const heroBtn =
-  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-[1.45rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.14em] capitalize no-underline transition-[background,color,border-color] duration-300 min-[701px]:w-auto";
+  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-[1.45rem] font-[family-name:var(--font-sans)] text-caption! font-medium! tracking-[0.14em] capitalize no-underline transition-[background,color,border-color] duration-300 min-[701px]:w-auto";
 
 export const heroBtnSolid = `${heroBtn} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
 
@@ -415,7 +415,7 @@ export const planFeatures =
   "grid flex-1 content-start list-none gap-2 p-0 [&_li]:relative [&_li]:ps-[1.45rem] [&_li]:text-label [&_li]:text-[var(--ink,#241f1b)] [&_li]:before:absolute [&_li]:before:start-0 [&_li]:before:top-[0.22em] [&_li]:before:h-[6px] [&_li]:before:w-[11px] [&_li]:before:-rotate-45 [&_li]:before:border-b-[1.6px] [&_li]:before:border-s-[1.6px] rtl:[&_li]:before:border-s-0 rtl:[&_li]:before:border-e-[1.6px] [&_li]:before:border-copper [&_li]:before:content-['']";
 
 const planBtn =
-  "mt-2 inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-8 text-label! font-semibold! tracking-[0.08em] capitalize no-underline transition-[background,color,border-color] duration-300";
+  "mt-2 inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-8 text-label! font-medium! tracking-[0.08em] capitalize no-underline transition-[background,color,border-color] duration-300";
 
 export const planCta = `${planBtn} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
 
