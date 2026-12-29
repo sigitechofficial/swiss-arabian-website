@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { apiPost } from "@/lib/api/apiClient";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { nlPrimary } from "@/styles/newsletterChrome";
 
 type Status = "idle" | "working" | "done" | "failed";
 
@@ -49,7 +50,7 @@ export function StopStockAlertView() {
             type="button"
             onClick={confirm}
             disabled={status === "working"}
-            className="rounded-full bg-black px-6 py-3 text-sm uppercase tracking-wider text-white disabled:opacity-60"
+            className={nlPrimary}
           >
             {copy("stockAlertStopAction")}
           </button>
