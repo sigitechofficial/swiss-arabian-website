@@ -96,7 +96,7 @@ export const RAIL_HEAD_DESKTOP_ONLY = "max-749:hidden";
 export function RailFooter({ start, controls, flush }: { start?: ReactNode; controls: ReactNode; /** rail already ends in padding */ flush?: boolean }) {
   if (!start && !controls) return null;
   return (
-    <div className={cx("hidden max-749:flex items-center justify-between gap-[16px]", !flush && "mt-[24px]")}>
+    <div className={cx("hidden max-749:flex items-center justify-between gap-[16px]", !flush &&"mt-[24px]")}>
       {start ?? <span />}
       {controls}
     </div>

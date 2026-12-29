@@ -347,7 +347,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                             className={cx(
                               selected
                                 ? "grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft aria-disabled:cursor-not-allowed aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"
-                                : cx(buttonClass("add"), "w-full disabled:opacity-50 disabled:cursor-not-allowed"),
+                                : cx(buttonClass("add"),"w-full disabled:opacity-50 disabled:cursor-not-allowed"),
                             )}
                             aria-label={selected ? shared("bundle.addOne", { name: product.title }) : undefined}
                             // Once picked, a full group makes the "+" aria-disabled, not disabled: a disabled

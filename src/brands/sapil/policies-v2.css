@@ -11,7 +11,7 @@
 }
 .sp2 a { color: var(--sapil-accent); }
 .sp2 a:hover { color: var(--sapil-pol-link-hover); }
-.sp2 em { font-style: italic; }
+.sp2 em { font-style: normal; } /* owner 2026-12-30: no italics, one style per heading */
 .sp2-main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 88px; }
 .sp2-main--hub { padding-top: 72px; }
 .sp2-serif { font-family: var(--sapil-serif); }
@@ -57,7 +57,7 @@
 /* Steps (how a return works) */
 .sp2-steps { list-style: none; margin: 32px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
 .sp2-steps li { background: var(--sapil-white); border-radius: 24px; padding: 28px; }
-.sp2-steps__n { font-family: var(--sapil-serif); font-style: italic; font-size: 30px; color: var(--sapil-pol-pink-num); }
+.sp2-steps__n { font-family: var(--sapil-serif); font-size: 30px; color: var(--sapil-pol-pink-num); }
 .sp2-steps h3 { margin: 20px 0 8px; font-size: 17px; font-weight: 600; }
 .sp2-steps p { margin: 0; font-size: 15px; line-height: 1.65; color: var(--sapil-pol-body); }
 

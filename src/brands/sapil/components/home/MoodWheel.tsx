@@ -114,7 +114,7 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
     >
       <Wrap>
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[72px] items-center max-900:grid-cols-1 max-900:gap-[40px]">
-          <div className="relative w-[min(480px,100%)] aspect-square justify-self-center">
+          <div className="relative w-[min(480px,100%,calc(var(--sapil-fit-h)-100px))] aspect-square justify-self-center">
             <svg
               key={tick}
               aria-hidden="true"
@@ -186,11 +186,11 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
           <div ref={result} className="scroll-mt-[72px]">
           <div key={current} aria-live="polite" className="max-900:text-center">
             <p role="heading" aria-level={2} className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[8px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]"><ContentText>{mood.name}</ContentText></p>
-            <p className="font-sapil-serif italic text-[22px] text-sapil-ink-2 mb-[28px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">
+            <p className="font-sapil-serif text-[22px] text-sapil-ink-2 mb-[28px] short:mb-[16px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">
               <ContentText>{mood.line}</ContentText>
               {mood.notes.length ? ` ${t("home.moodNotes", { notes: mood.notes.join(", ").toLowerCase() })}` : null}
             </p>
-            <div className="grid grid-cols-3 gap-[16px] mb-[28px] text-start max-900:grid-cols-none max-900:grid-flow-col max-900:auto-cols-[58%] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:mb-[24px] max-900:px-sapil-gut max-749:hidden">
+            <div className="grid grid-cols-3 gap-[16px] mb-[28px] short:mb-[16px] [--sapil-card-img-max:max(150px,calc(var(--sapil-fit-h)-338px))] text-start max-900:grid-cols-none max-900:grid-flow-col max-900:auto-cols-[58%] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:mb-[24px] max-900:px-sapil-gut max-749:hidden">
               {mood.products.slice(0, 3).map(({ product }) => (
                 <div key={product.id} className="max-900:snap-start [&_.sapil-h]:!text-[15px] [&_.tabular-nums]:!text-[15px]">
                   {/* white tiles: the cards sit on the mood's coloured band */}
@@ -214,14 +214,14 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
           </div>
           </div>
         </div>
-        <div role="group" aria-label={t("home.moodChoose")} className="flex flex-wrap gap-[8px] mt-[40px] justify-center">
+        <div role="group" aria-label={t("home.moodChoose")} className="flex flex-wrap gap-[8px] mt-[40px] short:mt-[20px] justify-center">
           {moods.map((m, i) => (
             <Chip
               key={m.id}
               dot={m.color}
               pressed={i === current}
               onClick={() => pick(i)}
-              className={i === current ? undefined : "!bg-[rgba(255,253,250,.7)] !border-transparent"}
+              className={i === current ? undefined :"!bg-[rgba(255,253,250,.7)] !border-transparent"}
             >
               <ContentText>{m.name}</ContentText>
             </Chip>

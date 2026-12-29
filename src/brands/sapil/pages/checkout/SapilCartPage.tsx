@@ -284,7 +284,7 @@ export function SapilCartPage() {
                   content: (
                     <>
                       {richText(t("checkout.promoSignInToUse"), { code: <b>{coupon.signIn.code}</b> })}{" "}
-                      <SapilLink href={coupon.signIn.href} className={cx(buttonClass("link"), "!text-[13px]")}>
+                      <SapilLink href={coupon.signIn.href} className={cx(buttonClass("link"),"!text-[13px]")}>
                         {t("checkout.promoSignInLink")}
                       </SapilLink>
                     </>
@@ -298,7 +298,7 @@ export function SapilCartPage() {
                     content: (
                       <>
                         {richText(t("checkout.promoApplied"), { code: <b>{coupon.applied.code}</b> })}{" "}
-                        <button type="button" className={cx(buttonClass("link"), "!text-[13px]")} onClick={() => void coupon.onRemove()}>
+                        <button type="button" className={cx(buttonClass("link"),"!text-[13px]")} onClick={() => void coupon.onRemove()}>
                           {coupon.removing ? t("checkout.promoRemoving") : t("checkout.promoRemove")}
                         </button>
                       </>
@@ -350,7 +350,7 @@ export function SapilCartPage() {
                   </BusyLabel>
                 </Button>
               </div>
-              <SapilLink href="/products" className={cx(buttonClass("link"), "self-center !text-[14px]")}>
+              <SapilLink href="/products" className={cx(buttonClass("link"),"self-center !text-[14px]")}>
                 {t("bag.continueShopping")}
               </SapilLink>
               {/* No return-terms line on the bag (owner 2026-12-14, as in the drawer since QA-59). */}

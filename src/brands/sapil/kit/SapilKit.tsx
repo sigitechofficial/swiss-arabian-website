@@ -82,7 +82,7 @@ export function SapilKit({ only }: { only?: string }) {
   const [toast, setToast] = useState(false);
 
   return (
-    <div className={only ? undefined : "pb-[120px]"}>
+    <div className={only ? undefined :"pb-[120px]"}>
       <Kit id="announce" only={only}>
         <AnnouncementBar href="#scent-society">
           New: <b>The Scent Society</b> · Four expressions, one signature →
@@ -92,10 +92,10 @@ export function SapilKit({ only }: { only?: string }) {
         <Subnav label="Shop by" items={SUBNAV} info="Free delivery over AED 100 · Pay on delivery" />
       </Kit>
 
-      <Wrap className={only ? "!max-w-none !px-0" : undefined}>
+      <Wrap className={only ?"!max-w-none !px-0" : undefined}>
         {!only && (
           <h1 data-kit-chrome className="font-sapil-display text-[56px] mt-[40px]">
-            Sapil kit <span className="font-sapil-serif italic">v9</span>
+            Sapil kit <span className="font-sapil-serif">v9</span>
           </h1>
         )}
 
@@ -148,7 +148,7 @@ export function SapilKit({ only }: { only?: string }) {
         )}
 
         <Label only={only}>Product card</Label>
-        <Kit id="card" only={only} className={only ? undefined : "w-[330px]"}>
+        <Kit id="card" only={only} className={only ? undefined :"w-[330px]"}>
           <ProductCard
             name={BERRY.name}
             href={BERRY.href}
@@ -222,7 +222,7 @@ export function SapilKit({ only }: { only?: string }) {
         </Kit>
 
         <Label only={only}>Fields</Label>
-        <Kit id="fields" only={only} className={only ? undefined : "max-w-[779px]"}>
+        <Kit id="fields" only={only} className={only ? undefined :"max-w-[779px]"}>
           <Fieldset legend="Contact">
             <FieldGrid>
               <Field label="Email" name="email" type="email" autoComplete="email" required placeholder="you@email.com" />
@@ -253,7 +253,7 @@ export function SapilKit({ only }: { only?: string }) {
         )}
 
         <Label only={only}>Radio cards</Label>
-        <Kit id="radiocards" only={only} className={cx2(only, "bg-sapil-white")}>
+        <Kit id="radiocards" only={only} className={cx2(only,"bg-sapil-white")}>
           <RadioCardGroup
             name="pay"
             aria-label="Payment"

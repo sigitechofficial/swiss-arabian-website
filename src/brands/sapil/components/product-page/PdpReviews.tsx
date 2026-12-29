@@ -298,7 +298,7 @@ function SapilReviewActions({ review }: { review: StorefrontPublicReview }) {
         </button>
       )}
       {note ? (
-        <span role={note.error ? "alert" : "status"} className={cx("basis-full", note.error ? "text-sapil-sale" : "text-sapil-ok")}>
+        <span role={note.error ? "alert" : "status"} className={cx("basis-full", note.error ?"text-sapil-sale" : "text-sapil-ok")}>
           {note.text}
         </span>
       ) : null}

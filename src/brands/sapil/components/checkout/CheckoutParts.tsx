@@ -117,7 +117,7 @@ export function SummaryToggle({ open, onToggle, total }: { open: boolean; onTogg
     >
       <span className="flex items-center gap-[6px] [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:[transition:transform_.2s]">
         {open ? t("checkout.hideSummary") : t("checkout.showSummary")}
-        <span className={cx("inline-grid", open && "[&_svg]:rotate-180")}>
+        <span className={cx("inline-grid", open &&"[&_svg]:rotate-180")}>
           <ChevronIcon />
         </span>
       </span>
@@ -308,7 +308,7 @@ export const NextButton = forwardRef<
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={cx(buttonClass("dark"), "!h-[58px] !rounded-[18px] !text-[17px] [&_svg]:w-[20px] [&_svg]:h-[20px]")}
+      className={cx(buttonClass("dark"),"!h-[58px] !rounded-[18px] !text-[17px] [&_svg]:w-[20px] [&_svg]:h-[20px]")}
     >
       {children}
       {arrow ? (
@@ -333,7 +333,7 @@ export function ReviewBlock({ rows }: { rows: Array<{ label: string; value: Reac
         >
           <dt className="text-sapil-muted text-[14px] max-900:col-span-full">{row.label}</dt>
           <dd className="min-w-0 break-words">{row.value}</dd>
-          <button type="button" onClick={row.onChange} className={cx(buttonClass("link"), "!text-[14px]")}>
+          <button type="button" onClick={row.onChange} className={cx(buttonClass("link"),"!text-[14px]")}>
             {t("checkout.change")}
           </button>
         </div>
@@ -527,7 +527,7 @@ export function OrderSummary({
               {row.label}
               {row.sub ? <small className="block text-[12px] text-sapil-muted">{row.sub}</small> : null}
             </dt>
-            <dd className={cx("font-[500] tabular-nums whitespace-nowrap", row.tone === "save" ? "text-sapil-ok" : "text-sapil-ink")}>
+            <dd className={cx("font-[500] tabular-nums whitespace-nowrap", row.tone ==="save" ? "text-sapil-ok" : "text-sapil-ink")}>
               {row.was ? (
                 <s className="me-[6px] text-[13px] font-[400] text-sapil-muted">
                   <span className="sr-only">{t("bag.was")} </span>

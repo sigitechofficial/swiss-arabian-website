@@ -3,7 +3,7 @@ import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { SECTION_PAD, Serif, cx } from "../../ui";
 import type { TextPart } from "./cmsSections";
 
-/** Text with its emphasised part in the italic serif (v9 `.serif`). */
+/** Text with its emphasised part in the serif accent (upright: owner 2026-12-30, no italics) (v9 `.serif`). */
 export function PartsText({ parts, serifClassName }: { parts: TextPart[]; serifClassName?: string }) {
   return (
     <>
@@ -65,7 +65,7 @@ export function HomeSection({
       id={id}
       aria-label={label}
       aria-labelledby={labelledBy}
-      className={cx(HOME_SECTION_PAD, "scroll-mt-[88px]", band && "bg-sapil-white", className)}
+      className={cx(HOME_SECTION_PAD,"scroll-mt-[88px]", band &&"bg-sapil-white", className)}
     >
       {children}
     </section>

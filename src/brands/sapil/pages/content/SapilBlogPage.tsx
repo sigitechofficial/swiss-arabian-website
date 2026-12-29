@@ -19,7 +19,7 @@ function SectionChip({ href, label, count, current }: { href: string; label: str
       )}
     >
       {label}
-      {count !== undefined ? <small className={cx("text-[12px]", current ? "text-sapil-on-dark" : "text-sapil-muted")}>{count}</small> : null}
+      {count !== undefined ? <small className={cx("text-[12px]", current ?"text-sapil-on-dark" : "text-sapil-muted")}>{count}</small> : null}
     </SapilLink>
   );
 }

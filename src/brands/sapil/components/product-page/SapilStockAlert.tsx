@@ -65,7 +65,7 @@ export function SapilStockAlert({
                   onChange={(event) => alert.setEmail(event.target.value)}
                   error={alert.error || undefined}
                 />
-                <Button aria-busy={Boolean(alert.busy) || undefined} type="submit" disabled={alert.busy} className={cx("w-full", alert.busy && "opacity-60 cursor-wait")}>
+                <Button aria-busy={Boolean(alert.busy) || undefined} type="submit" disabled={alert.busy} className={cx("w-full", alert.busy &&"opacity-60 cursor-wait")}>
                   <BusyLabel busy={Boolean(alert.busy)} status={t("stockAlert.saving")}>{t("stockAlert.notifyMe")}</BusyLabel>
                 </Button>
               </form>

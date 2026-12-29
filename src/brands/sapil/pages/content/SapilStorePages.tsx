@@ -175,7 +175,7 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
                 <table className="w-full text-[15px]">
                   <tbody>
                     {days.map((d, i) => (
-                      <tr key={d.day} className={cx("border-b border-sapil-line last:border-0", now && i === 0 ? "font-[600]" : "text-sapil-ink-2")}>
+                      <tr key={d.day} className={cx("border-b border-sapil-line last:border-0", now && i === 0 ?"font-[600]" : "text-sapil-ink-2")}>
                         <th scope="row" className="py-[10px] pe-[16px] text-start font-[inherit]">
                           {now && i === 0 ? t("stores.today") : dayName(d.day, intl)}
                           {d.label ? <span className="ms-[8px] text-[12px] font-[600] text-sapil-accent">{d.label}</span> : null}

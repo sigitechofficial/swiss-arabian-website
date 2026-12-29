@@ -57,7 +57,7 @@ function SapilExchangeMoney({
         </p>
       ) : null}
       {view.canPay ? (
-        <Button onClick={view.pay} disabled={view.opening} className={cx("mt-[10px] !h-[44px] !px-[18px] !text-[14px]", view.opening && "opacity-60 cursor-wait")}>
+        <Button onClick={view.pay} disabled={view.opening} className={cx("mt-[10px] !h-[44px] !px-[18px] !text-[14px]", view.opening &&"opacity-60 cursor-wait")}>
           {view.payLabel}
         </Button>
       ) : null}
@@ -116,7 +116,7 @@ function SapilProgress({ request }: { request: StorefrontReturnSummaryView | Sto
     <ol className="relative m-0 mt-[16px] flex list-none gap-[6px] p-0 max-600:pb-[24px]" aria-label={t("afterSales.flow.progressLabel")}>
       {steps.map((step) => (
         <li key={step.label} className="min-w-0 flex-1" aria-current={step.state === "current" ? "step" : undefined}>
-          <span aria-hidden="true" className={cx("block h-[5px] rounded-full", step.state === "next" ? "bg-sapil-line" : "bg-sapil-accent")} />
+          <span aria-hidden="true" className={cx("block h-[5px] rounded-full", step.state ==="next" ? "bg-sapil-line" : "bg-sapil-accent")} />
           <span
             className={cx(
               "mt-[6px] block text-[12px] leading-[1.3]",

@@ -77,7 +77,7 @@ export function QuantityStepper({
       </button>
       <span
         aria-live="polite"
-        className={cx("text-center tabular-nums", big ? "min-w-[28px] text-[16px] font-[600]" : "min-w-[20px] text-[14px]")}
+        className={cx("text-center tabular-nums", big ?"min-w-[28px] text-[16px] font-[600]" : "min-w-[20px] text-[14px]")}
       >
         {value}
       </span>

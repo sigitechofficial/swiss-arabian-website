@@ -80,7 +80,7 @@ function SapilCancelItems({
             <p>{t("orders.cancel.preview.loading")}</p>
           ) : pick.preview ? (
             cancelPreviewLines(pick.preview, (value) => money(Number(value), currency), t).map((row) => (
-              <p key={row.key} className={cx(row.tone === "strong" && "font-[600]", row.tone === "small" && "text-[13px] text-sapil-ink-2")}>
+              <p key={row.key} className={cx(row.tone === "strong" && "font-[600]", row.tone ==="small" && "text-[13px] text-sapil-ink-2")}>
                 {row.text}
               </p>
             ))
@@ -95,7 +95,7 @@ function SapilCancelItems({
         <Button aria-busy={Boolean(pending) || undefined} onClick={() => onConfirm(pick.items)} disabled={pending || !pick.canConfirm} className={cx(SMALL, (pending || !pick.canConfirm) && "opacity-50")}>
           <BusyLabel busy={Boolean(pending)} status={t("orders.cancel.cancelling")}>{t("orders.cancel.confirmItems")}</BusyLabel>
         </Button>
-        <button type="button" disabled={pending} onClick={onBack} className={cx(buttonClass("link"), "!text-[14px]")}>
+        <button type="button" disabled={pending} onClick={onBack} className={cx(buttonClass("link"),"!text-[14px]")}>
           {t("orders.cancel.back")}
         </button>
       </div>
@@ -183,7 +183,7 @@ export function SapilCancelPanel({
               <Button onClick={onConfirm} disabled={pending} className={SMALL}>
                 {pending ? t("account.odCancelling") : t("account.odCancelYes")}
               </Button>
-              <button type="button" disabled={pending} onClick={() => setConfirming(false)} className={cx(buttonClass("link"), "!text-[14px]")}>
+              <button type="button" disabled={pending} onClick={() => setConfirming(false)} className={cx(buttonClass("link"),"!text-[14px]")}>
                 {t("account.odCancelKeep")}
               </button>
             </div>
@@ -249,7 +249,7 @@ export function SapilRefunds({ refunds, currency }: { refunds: CustomerRefund[];
                   {refund.parts.map((part, partIndex) => (
                     <li key={`${part.type}-${partIndex}`} className="flex items-start justify-between gap-[10px]">
                       <span className="min-w-0 break-words">{refundPartText(part, refundCurrency, t)}</span>
-                      <span className={cx("shrink-0 text-[13px]", part.state === "done" ? "font-[600] text-sapil-ok" : "text-sapil-muted")}>
+                      <span className={cx("shrink-0 text-[13px]", part.state ==="done" ? "font-[600] text-sapil-ok" : "text-sapil-muted")}>
                         {part.state === "done" ? t("orders.refund.part.done") : t("orders.refund.part.pending")}
                       </span>
                     </li>

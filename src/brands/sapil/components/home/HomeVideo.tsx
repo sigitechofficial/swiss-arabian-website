@@ -11,7 +11,7 @@ import { shopableDisplayInput } from "@/features/merchandising/utils/playableSho
 import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, SectionHead, Wrap, cx } from "../../ui";
-import { ArrowIcon, ChatIcon, HeartIcon, InstagramIcon, MutedIcon, PlayIcon, SendIcon, SoundIcon } from "../shared/icons";
+import { ChatIcon, HeartIcon, InstagramIcon, MutedIcon, PlayIcon, SendIcon, SoundIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import type { TextPart } from "./cmsSections";
 import { HOME_SECTION_PAD, TitleParts, sectionTitleProps } from "./HomeParts";
@@ -48,9 +48,7 @@ function canHover() {
 }
 
 const SHOP_PILL =
-  "absolute left-[12px] right-[12px] bottom-[14px] z-[4] flex items-center justify-between gap-[8px] bg-[rgba(255,255,255,.95)] rounded-full py-[8px] pe-[8px] ps-[16px] text-[13px] font-[600] shadow-[0_8px_20px_-10px_rgba(0,0,0,.35)] [transition:background_.2s] hover:bg-sapil-white";
-const SHOP_PILL_GO =
-  "w-[32px] h-[32px] rounded-full bg-sapil-accent text-sapil-white grid place-items-center flex-none [&_svg]:w-[16px] [&_svg]:h-[16px] rtl:[&_svg]:[transform:scaleX(-1)]";
+  "absolute left-[12px] right-[12px] bottom-[14px] z-[4] flex items-center justify-center gap-[8px] bg-[rgba(255,255,255,.95)] rounded-full py-[10px] px-[16px] text-[13px] font-[600] shadow-[0_8px_20px_-10px_rgba(0,0,0,.35)] [transition:background_.2s] hover:bg-sapil-white";
 
 function videoOf(slide: ShopableVideoSlide) {
   return slide.video?.url ?? null;
@@ -92,7 +90,7 @@ export function HeroVideo({ heading: _heading, title, subtitle }: { heading: str
                 <TitleParts parts={title} />
               ) : (
                 <>
-                  {t("home.heroVideoTitle")} <span className="font-sapil-serif italic">{t("home.heroVideoAccent")}</span>
+                  {t("home.heroVideoTitle")} <span className="font-sapil-serif">{t("home.heroVideoAccent")}</span>
                 </>
               )}
             </p>
@@ -126,14 +124,11 @@ export function HeroVideo({ heading: _heading, title, subtitle }: { heading: str
                       className="w-full h-full object-cover block"
                     />
                     {slide.slug ? (
-                      <SapilLink href={`/products/${slide.slug}`} className={cx(SHOP_PILL, "!left-[10px] !right-[10px] !bottom-[10px] !text-[12px]")}>
+                      <SapilLink href={`/products/${slide.slug}`} className={cx(SHOP_PILL,"!left-[10px] !right-[10px] !bottom-[10px] !text-[12px]")}>
                         <span>
                           {slide.name}
                           {/* This shopper's price (the one rule, D56). */}
                           <SapilShopperPrice product={shopableDisplayInput(slide)} prefix=" · " />
-                        </span>
-                        <span aria-hidden="true" className={SHOP_PILL_GO}>
-                          <ArrowIcon strokeWidth={2} />
                         </span>
                       </SapilLink>
                     ) : null}
@@ -299,7 +294,7 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
                 if (hover.current) window.clearTimeout(hover.current);
               }}
               className={cx(
-                "relative flex-[0_0_270px] h-[560px] bg-sapil-white rounded-[44px] p-[10px] text-start snap-start origin-left rtl:origin-right [transition:transform_.55s_var(--sapil-ease),opacity_.4s,box-shadow_.4s] max-900:flex-[0_0_230px] max-900:h-[470px] max-900:rounded-[38px]",
+                "relative [--phone-h:clamp(320px,calc((var(--sapil-fit-h)-133px)/1.04),560px)] flex-[0_0_calc(var(--phone-h)*0.482)] h-[var(--phone-h)] bg-sapil-white rounded-[44px] p-[10px] text-start snap-start origin-left rtl:origin-right [transition:transform_.55s_var(--sapil-ease),opacity_.4s,box-shadow_.4s] max-900:flex-[0_0_230px] max-900:h-[470px] max-900:rounded-[38px]",
                 "before:content-[''] before:absolute before:top-[20px] before:left-1/2 before:w-[76px] before:h-[20px] before:-ml-[38px] before:rounded-full before:bg-sapil-sand before:z-[5]",
                 on
                   ? "[transform:scale(1.04)] opacity-100 shadow-[0_2px_4px_rgba(90,60,90,.06),0_40px_80px_-30px_rgba(120,70,110,.5)]"
@@ -381,9 +376,6 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
                 {slide.slug ? (
                   <SapilLink href={`/products/${slide.slug}`} tabIndex={on ? 0 : -1} className={SHOP_PILL}>
                     <span>{t("home.reelShop", { name: slide.name })}</span>
-                    <span aria-hidden="true" className={SHOP_PILL_GO}>
-                      <ArrowIcon strokeWidth={2} />
-                    </span>
                   </SapilLink>
                 ) : null}
               </div>

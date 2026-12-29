@@ -4,15 +4,12 @@ import { useEffect, useId, useState, type CSSProperties } from "react";
 import { canBuyNow } from "@/features/catalog/utils/productPrice";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
-import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
 import { SapilShopperPrice } from "../shared/SapilShopperPrice";
-import { currencySign, currencySignPrefix, parseMoney } from "@/lib/format/money";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { Button, cx, tintValue } from "../../ui";
 import { CheckIcon, PlusIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
-import { useSapilMoneyParts } from "../commerce/shared";
 import type { HeroGallery as HeroGalleryData } from "./cmsSections";
 import { PartsText } from "./HomeParts";
 
@@ -28,17 +25,6 @@ function useReducedMotion() {
   return reduce;
 }
 
-/** The gallery stats line: products in the market and the lowest price (listing total + price facet). */
-function useCatalogStats() {
-  const listing = useCatalogPlp({ kind: "products" }, { page: 1 });
-  const price = listing.facets?.price ?? null;
-  return {
-    total: listing.pagination?.total ?? null,
-    from: parseMoney(price?.min),
-    currency: price?.currencyCode ?? null,
-  };
-}
-
 /* .d-intro start padding: the page gutter, aligned with the 1440px wrap on wide screens */
 const INTRO_START = "min(clamp(28px,3.4vw,56px),max(var(--sapil-gut),calc((100vw - var(--sapil-wrap))/2 + var(--sapil-gut))))";
 const RISE = "animate-sapil-rise";
@@ -51,11 +37,9 @@ const RISE = "animate-sapil-rise";
 export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
   const t = useSapilCopy();
   // "AED" in English (v9), the language's own sign elsewhere ("د.إ." in Arabic).
-  const moneyParts = useSapilMoneyParts();
   const reduce = useReducedMotion();
   const { addToCart } = useAddToCart();
   const baseId = useId();
-  const stats = useCatalogStats();
   const [open, setOpen] = useState(hero.initialRoom);
   const [added, setAdded] = useState<string | null>(null);
 
@@ -74,11 +58,11 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
       aria-label={t("home.heroGalleryLabel")}
       className="bg-sapil-paper overflow-hidden border-b border-sapil-line"
     >
-      <div className="grid grid-cols-[minmax(320px,31%)_minmax(0,1fr)] min-h-[clamp(620px,calc(100svh-112px),880px)] max-1100:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] max-900:grid-cols-1 max-900:min-h-0">
+      <div className="grid grid-cols-[minmax(320px,31%)_minmax(0,1fr)] h-[var(--sapil-hero-h)] max-1100:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] max-900:grid-cols-1 max-900:h-auto">
         <div
           data-hero-intro=""
           style={{ "--intro-ps": INTRO_START } as CSSProperties}
-          className="flex flex-col justify-center py-[48px] pe-[clamp(28px,3.4vw,56px)] ps-[var(--intro-ps)] max-900:pt-[40px] max-900:pb-[34px] max-900:px-sapil-gut"
+          className="flex flex-col justify-center py-[48px] short:py-[24px] pe-[clamp(28px,3.4vw,56px)] ps-[var(--intro-ps)] max-900:pt-[40px] max-900:pb-[34px] max-900:px-sapil-gut"
         >
           {/* Not a heading: the page's one H1 is the SEO title (see app/[site]/[locale]/(shop)/page.tsx). */}
           <p
@@ -88,15 +72,15 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
             )}
             style={{ animationDelay: ".08s" }}
           >
-            <ContentText><PartsText parts={hero.heading} serifClassName="!font-[300]" /></ContentText>
+            <ContentText><PartsText parts={hero.heading} /></ContentText>
           </p>
           {hero.lead ? (
-            <p className={cx("text-[16px] text-sapil-ink-2 max-w-[380px]", RISE)} style={{ animationDelay: ".16s" }}>
+            <p className={cx("text-[16px] text-sapil-ink-2 max-w-[380px]", RISE)} style={{ animationDelay:".16s" }}>
               <ContentText>{hero.lead}</ContentText>
             </p>
           ) : null}
           {hero.primary || hero.secondary ? (
-            <div className={cx("flex gap-[10px] flex-wrap mt-[28px]", RISE)} style={{ animationDelay: ".24s" }}>
+            <div className={cx("flex gap-[10px] flex-wrap mt-[28px] short:mt-[20px] min-[901px]:[&_a]:!h-[44px] min-[901px]:[&_a]:!px-[18px]", RISE)} style={{ animationDelay:".24s" }}>
               {hero.primary ? (
                 <Button href={hero.primary.href} LinkComponent={SapilLink}>
                   <ContentText>{hero.primary.label}</ContentText>
@@ -109,36 +93,6 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
               ) : null}
             </div>
           ) : null}
-          <div
-            className={cx("flex gap-[28px] mt-[40px] pt-[18px] border-t border-sapil-line max-480:gap-[20px]", RISE)}
-            style={{ animationDelay: ".32s" }}
-          >
-            {stats.total != null ? (
-              <div className="text-[12px] text-sapil-muted">
-                <b className="block font-sapil-serif font-[500] text-[20px] text-sapil-ink tabular-nums">{stats.total}</b>
-                {t("home.heroFragrances", { count: stats.total })}
-              </div>
-            ) : null}
-            <div className="text-[12px] text-sapil-muted">
-              <b className="block font-sapil-serif font-[500] text-[20px] text-sapil-ink tabular-nums">{hero.rooms.length}</b>
-              {t("home.heroRooms", { count: hero.rooms.length })}
-            </div>
-            {stats.from != null && stats.currency ? (
-              <div className="text-[12px] text-sapil-muted">
-                <b className="block font-sapil-serif font-[500] text-[20px] text-sapil-ink tabular-nums">
-                  {/* The currency's sign belongs on the number, at its size (UAE-G900). */}
-                  <bdi dir="ltr">
-                    {currencySignPrefix(stats.currency)}
-                    {/* The amount as money is written (never rounded: ⃃52.60 is not "53"). */}
-                    {moneyParts(stats.from, stats.currency).amount}
-                  </bdi>
-                </b>
-                {currencySign(stats.currency)
-                  ? t("home.heroFromSigned")
-                  : t("home.heroFrom", { currency: moneyParts(stats.from, stats.currency).currency })}
-              </div>
-            ) : null}
-          </div>
         </div>
         <div
           className="group/doors flex min-w-0 max-900:flex-col"
@@ -199,7 +153,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                     on ? "opacity-0 pointer-events-none" : "hover:bg-[rgba(255,255,255,.25)]",
                   )}
                 >
-                  <span className="font-sapil-serif italic text-[20px] leading-[1] max-900:text-[18px] max-900:w-[28px]"><ContentText>{room.number}</ContentText></span>
+                  <span className="font-sapil-serif text-[20px] leading-[1] max-900:text-[18px] max-900:w-[28px]"><ContentText>{room.number}</ContentText></span>
                   <span className="[writing-mode:vertical-rl] [transform:rotate(180deg)] text-[11px] font-[600] tracking-[.2em] uppercase whitespace-nowrap bg-[var(--wc)] py-[14px] px-[4px] max-900:[writing-mode:horizontal-tb] max-900:[transform:none] max-900:p-0 max-900:bg-transparent">
                     {room.collection.name}
                   </span>
@@ -224,14 +178,21 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                 >
                   <div>
                     <p role="heading" aria-level={2} className="sapil-h text-[20px] leading-[1.15] !font-[500] max-749:text-[18px] whitespace-nowrap max-900:whitespace-normal">
-                      <ContentText><PartsText parts={room.title} serifClassName="!font-[300]" /></ContentText>
+                      <ContentText><PartsText parts={room.title} /></ContentText>
                     </p>
                   </div>
                   <div className="bg-[rgba(255,253,250,.92)] rounded-sapil pt-[16px] pe-[16px] pb-[16px] ps-[18px] shadow-sapil">
                     <div className="flex items-center gap-[14px]">
                       <div className="min-w-0 me-auto">
-                        <small className="block text-[10px] font-[600] tracking-[.2em] uppercase text-sapil-muted">{t("home.heroNowShowing")}</small>
-                        <b className="block font-sapil-serif font-[400] text-[18px] leading-[1.1] mt-[4px] whitespace-nowrap overflow-hidden text-ellipsis">{p.title}</b>
+                        {/* Owner 2026-12-30: no "Now showing" label and no "View piece" link (the bottle opens the
+                            product too); the name is the product's link. */}
+                        <SapilLink
+                          href={productHref}
+                          tabIndex={on ? 0 : -1}
+                          className="block font-sapil-serif font-[400] text-[18px] leading-[1.1] whitespace-nowrap overflow-hidden text-ellipsis hover:underline hover:underline-offset-[3px]"
+                        >
+                          {p.title}
+                        </SapilLink>
                       </div>
                       {/* This shopper's price (the one rule, D56). */}
                       <SapilShopperPrice product={p} className="tabular-nums font-[600] text-[17px] whitespace-nowrap" />
@@ -253,7 +214,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                             });
                           }}
                           className={cx(
-                            "w-[48px] h-[48px] rounded-full grid place-items-center flex-none shadow-[inset_0_0_0_1px_var(--sapil-line-2)] [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
+                            "w-[48px] h-[48px] rounded-full grid place-items-center flex-none [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
                             "bg-sapil-accent text-sapil-white border border-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
                           )}
                         >
@@ -264,9 +225,6 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                     <div className="flex items-center justify-between gap-[12px] mt-[14px] pt-[12px] border-t border-sapil-line">
                       <Button href={roomHref} LinkComponent={SapilLink} tabIndex={on ? 0 : -1} className="!h-[40px] !px-[18px] !text-[14px]">
                         {room.ctaLabel ? <ContentText>{room.ctaLabel}</ContentText> : t("home.heroEnterRoom", { number: room.number })}
-                      </Button>
-                      <Button href={productHref} variant="link" LinkComponent={SapilLink} tabIndex={on ? 0 : -1} className="!text-[14px] max-480:hidden">
-                        {t("home.heroViewPiece")}
                       </Button>
                     </div>
                   </div>

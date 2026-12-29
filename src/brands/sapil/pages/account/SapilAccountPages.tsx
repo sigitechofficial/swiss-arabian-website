@@ -81,7 +81,7 @@ import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
-const linkBtn = cx(buttonClass("link"), "!text-[14px]");
+const linkBtn = cx(buttonClass("link"),"!text-[14px]");
 
 function Loading() {
   return (
@@ -1184,7 +1184,7 @@ export function SapilPaymentsPage() {
                   {orderDisplayNumber(order) ?? order.orderId.slice(0, 8).toUpperCase()}
                 </SapilLink>
                 <span className="text-sapil-ink-2">{date(order.createdAt)}</span>
-                <span className={cx("font-[600] tabular-nums", kind === "refunded" && "text-sapil-sale")}>
+                <span className={cx("font-[600] tabular-nums", kind ==="refunded" && "text-sapil-sale")}>
                   {money(Number(order.total), order.currency)}
                 </span>
                 <span className="flex items-center gap-[12px] justify-end">

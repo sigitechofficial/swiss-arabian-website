@@ -9,7 +9,6 @@ import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Serif, Wrap, cx } from "../../ui";
-import { ArrowIcon } from "../shared/icons";
 import { richText, useSapilMoneyParts } from "../commerce/shared";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { SapilLink } from "../shared/SapilLink";
@@ -130,13 +129,8 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
               </div>
             ) : null}
             <div className="flex items-center gap-[18px] flex-wrap">
-              <Button
-                href={`/products?under=${tier}`}
-                LinkComponent={SapilLink}
-                className="group/cta [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:[transition:transform_.25s_var(--sapil-ease)] hover:[&_svg]:[transform:translateX(4px)] rtl:[&_svg]:[transform:scaleX(-1)]"
-              >
+              <Button href={`/products?under=${tier}`} LinkComponent={SapilLink}>
                 {t("home.priceCta")}
-                <ArrowIcon />
               </Button>
               {settings.freeDeliveryThreshold != null ? (
                 <span className="text-[14px] text-sapil-ink-2 [&_b]:text-sapil-ink">
@@ -159,7 +153,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
               </p>
             ) : null}
           </div>
-          <div className="relative h-[460px] flex items-end justify-center px-[4%] pb-[40px] after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-[8px] after:h-[44px] after:rounded-full after:bg-[rgba(255,255,255,.7)] after:shadow-[0_18px_30px_-18px_rgba(150,80,60,.35)] max-900:h-[280px] max-900:pb-[26px]">
+          <div className="relative h-[clamp(320px,calc(var(--sapil-fit-h)-144px),460px)] flex items-end justify-center px-[4%] pb-[40px] after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-[8px] after:h-[44px] after:rounded-full after:bg-[rgba(255,255,255,.7)] after:shadow-[0_18px_30px_-18px_rgba(150,80,60,.35)] max-900:h-[280px] max-900:pb-[26px]">
             <span
               aria-hidden="true"
               className="absolute left-1/2 top-[-6px] [transform:translateX(-50%)] font-sapil-display text-[clamp(220px,24vw,360px)] leading-[.8] text-[rgba(255,255,255,.75)] pointer-events-none select-none max-900:text-[200px]"

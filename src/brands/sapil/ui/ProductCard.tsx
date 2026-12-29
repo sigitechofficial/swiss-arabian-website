@@ -72,9 +72,11 @@ export type ProductCardProps = {
 
 /** Image zoom per shape; pages that pass their own image element apply it themselves. */
 export const PRODUCT_CARD_ZOOM = {
-  bottle: "[transform:scale(1.62)] group-hover:[transform:scale(1.72)]",
-  gift: "[transform:scale(1)] group-hover:[transform:scale(1.06)]",
-  deo: "[transform:scale(1.15)] group-hover:[transform:scale(1.22)]",
+  // Owner 2026-12-30: bottles well inside the tile (v9 zoomed 1.62 and tall bottles touched its top and
+  // bottom once the tile is short), with room around them; no zoom on hover (the second photo instead).
+  bottle: "[transform:scale(1.15)]",
+  gift: "[transform:scale(1)]",
+  deo: "[transform:scale(1)]",
 } as const;
 
 /** v9 `.card`: tinted 1:1.5 media tile, −% badge, hover "Shop Now", tags, name, price. */
@@ -116,7 +118,9 @@ export function ProductCard({
         style={tintStyle("--sapil-tile", tile)}
         // clip, not hidden: the zoomed image overflows, and a hidden-overflow box can be scrolled
         // (focusing the add button scrolled the bottle out of place). A clip box never scrolls.
-        className="relative aspect-[1/1.5] rounded-[18px] bg-sapil-tile overflow-clip w-full max-749:rounded-[16px]"
+        // Tall where the screen allows; on a short screen no taller than keeps the whole card in view
+        // (--sapil-card-img-max, theme.css): the picture is contained, so the bottle is never cut.
+        className="relative aspect-[1/1.5] max-h-[var(--sapil-card-img-max)] rounded-[18px] bg-sapil-tile overflow-clip w-full max-749:rounded-[16px]"
       >
         {badge || discountPercent ? (
           <span className="absolute top-[12px] start-[12px] z-[3] bg-sapil-white text-sapil-sale rounded-full py-[5px] px-[10px] text-[12px] font-[700] pointer-events-none">
@@ -126,7 +130,7 @@ export function ProductCard({
         <LinkComponent
           href={href}
           aria-label={viewLabel}
-          className="absolute inset-0 w-full h-full block [&>img]:w-full [&>img]:h-full [&>img]:object-contain [&>img]:[transition:transform_.45s]"
+          className="absolute inset-0 w-full h-full block [&>img]:w-full [&>img]:h-full [&>img]:object-contain"
         >
           {typeof image === "string" ? (
             image.trim() ? (

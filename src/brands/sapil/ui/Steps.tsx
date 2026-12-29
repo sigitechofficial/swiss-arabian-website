@@ -37,7 +37,7 @@ export function Steps({ steps, label, className }: { steps: Step[]; /** accessib
             >
               {s.state === "done" ? <CheckIcon /> : <b className="font-[700]">{i + 1}</b>}
             </i>
-            <span className={cx("flex flex-col gap-[2px] whitespace-nowrap", s.state !== "current" && "max-900:hidden")}>
+            <span className={cx("flex flex-col gap-[2px] whitespace-nowrap", s.state !=="current" && "max-900:hidden")}>
               <b className="text-[15px] font-[600]">{s.label}</b>
               {s.hint && <small className="text-[13px] text-sapil-muted max-900:hidden">{s.hint}</small>}
             </span>

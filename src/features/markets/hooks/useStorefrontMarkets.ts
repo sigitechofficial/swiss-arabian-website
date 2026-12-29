@@ -6,6 +6,7 @@ import { isTransientFailure, retryTransientFailures } from "@/lib/api/queryRetry
 import { isShopUnavailablePath } from "@/lib/storefront/brand";
 import { marketsKeys } from "../api/markets.keys";
 import { fetchStorefrontMarkets } from "../api/markets.service";
+import { useServerMarkets } from "../ServerMarketsProvider";
 
 /** While the list can't be read for a passing reason, it is asked again this often. */
 export const MARKETS_RECHECK_MS = 15_000;
@@ -18,7 +19,12 @@ export const MARKETS_RECHECK_MS = 15_000;
  */
 export function useStorefrontMarkets() {
   const pathname = usePathname();
+  // The server layout's list: in the first HTML, then refreshed at once (a cached page's list may
+  // be minutes old, so it counts as stale).
+  const server = useServerMarkets();
   return useApiQuery(marketsKeys.list(), fetchStorefrontMarkets, {
+    initialData: server ?? undefined,
+    initialDataUpdatedAt: 0,
     staleTime: 5 * 60 * 1000,
     enabled: !isShopUnavailablePath(pathname),
     retry: retryTransientFailures(4),

@@ -59,7 +59,7 @@ export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardDat
         big && "!grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] mb-[24px] max-900:grid-cols-1",
       )}
     >
-      <span className={cx("relative block bg-sapil-sand overflow-hidden", big ? "min-h-[380px] max-900:min-h-0 max-900:aspect-[16/9]" : "aspect-[16/9]")}>
+      <span className={cx("relative block bg-sapil-sand overflow-hidden", big ?"min-h-[380px] max-900:min-h-0 max-900:aspect-[16/9]" : "aspect-[16/9]")}>
         {post.image ? (
           <MediaImage
             src={post.image}
@@ -74,7 +74,7 @@ export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardDat
           <PostCover slug={post.slug} />
         )}
       </span>
-      <span className={cx("flex flex-col gap-[10px]", big ? "justify-center p-[40px] max-900:p-[22px]" : "pt-[20px] px-[22px] pb-[24px] flex-1")}>
+      <span className={cx("flex flex-col gap-[10px]", big ?"justify-center p-[40px] max-900:p-[22px]" : "pt-[20px] px-[22px] pb-[24px] flex-1")}>
         {post.category ? (
           <span className="text-[13px] text-sapil-muted">
             <b className="text-sapil-accent font-[600]">{post.category}</b>
@@ -99,7 +99,7 @@ export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardDat
           </span>
         ) : null}
         <span className="text-[14px] font-[600] text-sapil-accent mt-auto">
-          {t("content.readArticle")} <span aria-hidden="true">→</span>
+          {t("content.readArticle")}
         </span>
       </span>
     </SapilLink>

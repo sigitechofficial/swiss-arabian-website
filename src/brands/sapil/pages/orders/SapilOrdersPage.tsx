@@ -31,7 +31,7 @@ function OrderList({ title, orders }: { title: string; orders: OrderSummaryApi[]
                 >
                   <span dir="ltr">{number}</span>
                 </SapilLink>
-                <span className="text-sapil-ink-2">{date(order.createdAt, { day: "numeric", month: "short", year: "numeric" })}</span>
+                <span className="text-sapil-ink-2">{date(order.createdAt, { day:"numeric", month:"short", year:"numeric" })}</span>
                 <span className="flex items-center gap-[8px] flex-wrap">
                   <span className="text-sapil-ink-2">{t("account.ordersItems", { count: order.itemCount })}</span>
                   <OrderStatusPills state={order.customerState} />
@@ -41,7 +41,7 @@ function OrderList({ title, orders }: { title: string; orders: OrderSummaryApi[]
                   {order.customerState.payable ? (
                     <SapilLink
                       href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
-                      className={cx(buttonClass("link"), "block ms-auto mt-[4px] !text-[13px] w-fit")}
+                      className={cx(buttonClass("link"),"block ms-auto mt-[4px] !text-[13px] w-fit")}
                     >
                       {t("account.ordersPay")}
                     </SapilLink>

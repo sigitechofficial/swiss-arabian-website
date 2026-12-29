@@ -29,7 +29,7 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
       // line (2026-12-20, Sapil checkout at 375: "Choose your free gift" broke out of the 36px button).
       <div className="flex flex-wrap items-center justify-between gap-[12px] my-[12px] py-[12px] px-[14px] rounded-[14px] bg-sapil-p-mint">
         <b className="min-w-0 text-[14px] font-[600]">{t("bag.giftWaiting")}</b>
-        <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"), "!h-[36px] shrink-0 whitespace-nowrap")}>
+        <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"),"!h-[36px] shrink-0 whitespace-nowrap")}>
           {t("bag.giftChoose")}
         </button>
       </div>
@@ -47,7 +47,7 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
             size === "bag" ? "grid-cols-[72px_minmax(0,1fr)_auto] py-[16px]" : "grid-cols-[68px_minmax(0,1fr)_auto] py-[12px]",
           )}
         >
-          <span className={cx("aspect-square bg-sapil-p-mint grid place-items-center", size === "bag" ? "rounded-sapil-sm" : "rounded-[14px]")}>
+          <span className={cx("aspect-square bg-sapil-p-mint grid place-items-center", size ==="bag" ? "rounded-sapil-sm" : "rounded-[14px]")}>
             {item.imageSrc ? (
               <SizedImage width={80} src={item.imageSrc} alt="" className="h-[84%] object-contain" />
             ) : null}
@@ -85,7 +85,7 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
         </div>
       ))}
       {gift.onChange ? (
-        <button type="button" onClick={gift.onChange} className={cx(buttonClass("link"), "mt-[10px] !text-[13px]")}>
+        <button type="button" onClick={gift.onChange} className={cx(buttonClass("link"),"mt-[10px] !text-[13px]")}>
           {t("bag.giftChange")}
         </button>
       ) : null}

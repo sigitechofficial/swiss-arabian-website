@@ -77,6 +77,12 @@ beforeEach(() => {
   window.matchMedia ??= ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} })) as never;
 });
 
+/** The emphasised words of a heading: their own span, with no styling of their own. */
+function expectPlainEmphasis(el: HTMLElement) {
+  expect(el.tagName).toBe("SPAN");
+  expect(el.getAttribute("class")).toBeNull();
+}
+
 describe("SapilHomeSections", () => {
   it("renders the v9 sections from CMS data and skips unknown or empty ones", () => {
     render(<SapilHomeSections sections={FIXTURE_HOME_SECTIONS} />);
@@ -131,7 +137,8 @@ describe("SapilHomeSections", () => {
       />,
     );
     const h = screen.getByRole("heading", { name: "Fresh in, still fizzing." });
-    expect(screen.getByText("still fizzing.")).toHaveClass("font-sapil-serif", "italic");
+    // One style per heading (owner 2026-12-30): the emphasis is a plain span, styled as its heading.
+    expectPlainEmphasis(screen.getByText("still fizzing."));
     expect(h).toContainElement(screen.getByText("still fizzing."));
     expect(screen.getByText("Five new bottles this week.")).toBeInTheDocument();
     // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
@@ -146,7 +153,7 @@ describe("SapilHomeSections", () => {
   it("keeps today's copy when the CMS title is empty", () => {
     render(<SapilHomeSections sections={withData({ new: { title: "  ", titleEmphasis: "x", subtitle: "" } })} />);
     const h = screen.getByRole("heading", { name: "Just landed, still fizzing." });
-    expect(h.innerHTML).toBe('Just landed, <span class="font-sapil-serif italic font-[400]">still fizzing.</span>');
+    expect(h.innerHTML).toBe("Just landed, <span>still fizzing.</span>");
   });
 
   it("takes the collections, notes and bundles row heads from the CMS", () => {
@@ -161,7 +168,7 @@ describe("SapilHomeSections", () => {
       />,
     );
     expect(screen.getByRole("heading", { name: "Our worlds of scent" })).toBeInTheDocument();
-    expect(screen.getByText("worlds")).toHaveClass("font-sapil-serif");
+    expectPlainEmphasis(screen.getByText("worlds"));
     expect(screen.getByText("Six moods, one shelf.")).toBeInTheDocument();
     // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
     expect(screen.queryByText("By note")).not.toBeInTheDocument();
@@ -171,7 +178,7 @@ describe("SapilHomeSections", () => {
     // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
     expect(screen.queryByText("Sets")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Two is better" })).toBeInTheDocument();
-    expect(screen.getByText("better")).toHaveClass("font-sapil-serif");
+    expectPlainEmphasis(screen.getByText("better"));
     expect(screen.getByText("Saved in your bag.")).toBeInTheDocument();
     expect(screen.queryByText("Bundle line")).toBeNull();
     expect(screen.queryByText(/Ignored/)).toBeNull();
@@ -193,7 +200,7 @@ describe("SapilHomeSections", () => {
     // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
     expect(screen.queryByText("Small treats")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Under a hundred, all of them" })).toBeInTheDocument();
-    expect(screen.getByText("all of them")).toHaveClass("font-sapil-serif");
+    expectPlainEmphasis(screen.getByText("all of them"));
     expect(screen.queryByText(/small price/)).toBeNull();
     expect(screen.queryByText(/Shop under/)).toBeNull();
   });
@@ -206,7 +213,7 @@ describe("SapilHomeSections", () => {
     // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
     expect(screen.queryByText("On Instagram")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "See it worn" })).toBeInTheDocument();
-    expect(screen.getByText("worn")).toHaveClass("font-sapil-serif");
+    expectPlainEmphasis(screen.getByText("worn"));
     expect(screen.getByText("Real people, real bottles.")).toBeInTheDocument();
     expect(screen.queryByText(/Watch the/)).toBeNull();
     reels.unmount();
@@ -220,7 +227,7 @@ describe("SapilHomeSections", () => {
     );
     // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
     expect(screen.queryByText("Showing now")).not.toBeInTheDocument();
-    expect(screen.getByText("every day")).toHaveClass("font-sapil-serif");
+    expectPlainEmphasis(screen.getByText("every day"));
     expect(screen.getByText("Films first.")).toBeInTheDocument();
     expect(screen.queryByText("Now playing")).toBeNull();
     expect(screen.queryByText(/worn every day/)).toBeNull();

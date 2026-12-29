@@ -202,9 +202,9 @@ export function PdpBuyBox({
         </div>
       ) : null}
       {/* The button keeps its label on one line: below ~200px of room it moves to its own row (SE-7). */}
-      <div ref={addRowRef} data-sapil="buy-row" className={cx("flex flex-wrap gap-[12px] items-center", description && purchase.needsAlert && "mt-[24px]")}>
+      <div ref={addRowRef} data-sapil="buy-row" className={cx("flex flex-wrap gap-[12px] items-center", description && purchase.needsAlert &&"mt-[24px]")}>
         {purchase.needsAlert && purchase.unavailable ? (
-          <button type="button" disabled className={cx(buttonClass("dark"), "flex-[1_1_200px] whitespace-nowrap !h-[58px] !text-[17px] !rounded-[18px] max-900:!text-[15px]")}>
+          <button type="button" disabled className={cx(buttonClass("dark"),"flex-[1_1_200px] whitespace-nowrap !h-[58px] !text-[17px] !rounded-[18px] max-900:!text-[15px]")}>
             {t("product.unavailable")}
           </button>
         ) : purchase.needsAlert ? (
@@ -213,7 +213,7 @@ export function PdpBuyBox({
             <p className="basis-full text-[15px] font-[600] text-sapil-sale m-0">{t("product.outOfStock")}</p>
             <SapilStockAlert
               product={product}
-              className={cx(buttonClass("dark"), "flex-[1_1_200px] whitespace-nowrap !h-[58px] !text-[17px] !rounded-[18px] max-900:!text-[15px]")}
+              className={cx(buttonClass("dark"),"flex-[1_1_200px] whitespace-nowrap !h-[58px] !text-[17px] !rounded-[18px] max-900:!text-[15px]")}
             />
           </>
         ) : (

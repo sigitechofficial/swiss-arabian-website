@@ -111,7 +111,7 @@ function SapilStripeInlineCard({
         <div className="flex flex-col items-start gap-[6px]">
           <ErrorNote>{t("checkout.cardFormFailed")}</ErrorNote>
           {pay.retry ? (
-            <button type="button" onClick={pay.retry} className={cx(buttonClass("link"), "!text-[13px]")}>
+            <button type="button" onClick={pay.retry} className={cx(buttonClass("link"),"!text-[13px]")}>
               {t("checkout.tryAgain")}
             </button>
           ) : null}
@@ -191,7 +191,7 @@ function SapilStripeInlineWallet({
           {t(apple ? "checkout.walletAppleUnavailable" : "checkout.walletGoogleUnavailable")}
         </p>
       ) : (
-        <p className="text-[13px] text-sapil-ink-2">{t(apple ? "checkout.walletAppleNote" : "checkout.walletGoogleNote")}</p>
+        <p className="text-[13px] text-sapil-ink-2">{t(apple ?"checkout.walletAppleNote" : "checkout.walletGoogleNote")}</p>
       )}
     </div>
   );
@@ -219,7 +219,7 @@ function SapilPaymobInline({ session }: { session: InlinePaymentSession }) {
         // A way on, not a dead end: try the form again, or pick another method above (tester 2026-12-12).
         <div className="flex flex-col items-start gap-[6px]">
           <ErrorNote>{t("checkout.cardFormDidNotLoad")}</ErrorNote>
-          <button type="button" onClick={retry} className={cx(buttonClass("link"), "!text-[13px]")}>
+          <button type="button" onClick={retry} className={cx(buttonClass("link"),"!text-[13px]")}>
             {t("checkout.tryAgain")}
           </button>
         </div>

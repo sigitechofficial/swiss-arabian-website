@@ -75,9 +75,9 @@ export function PdpCompanions({
                       )}
                     >
                       {/* The whole card selects (owner, Azure dev 2026-12-18); the product page is the link under the price. */}
-                      <label className={cx("flex flex-1 flex-col", product.inStock ? "cursor-pointer" : "cursor-not-allowed")}>
+                      <label className={cx("flex flex-1 flex-col", product.inStock ?"cursor-pointer" : "cursor-not-allowed")}>
                         <span className="flex items-center justify-between gap-[8px] px-[4px] pb-[8px]">
-                          <span className={cx("text-[11px] font-[700] tracking-[.12em] uppercase", on ? "text-sapil-accent" : "text-sapil-muted")}>{label}</span>
+                          <span className={cx("text-[11px] font-[700] tracking-[.12em] uppercase", on ?"text-sapil-accent" : "text-sapil-muted")}>{label}</span>
                           <input
                             type="checkbox"
                             checked={on}
@@ -122,7 +122,7 @@ export function PdpCompanions({
                   type="button"
                   disabled={!c.ready}
                   onClick={c.addSelected}
-                  className={cx(buttonClass("bag"), "w-full mt-[8px] disabled:opacity-50 disabled:cursor-not-allowed")}
+                  className={cx(buttonClass("bag"),"w-full mt-[8px] disabled:opacity-50 disabled:cursor-not-allowed")}
                 >
                   {copy.addSelected}
                 </button>

@@ -49,7 +49,7 @@ function MegaTile({ option, index }: { option: MenuLink; index: number }) {
           className="h-[84px] w-auto object-contain [filter:drop-shadow(0_10px_10px_rgba(22,20,15,.16))]"
         />
       ) : null}
-      <b className={cx("text-[14px] font-[600] leading-[1.2]", option.image && "mt-[10px]")}>{option.label}</b>
+      <b className={cx("text-[14px] font-[600] leading-[1.2]", option.image &&"mt-[10px]")}>{option.label}</b>
     </SapilLink>
   );
 }
@@ -215,7 +215,7 @@ export function SapilHeader({
             width={logo.width}
             height={logo.height}
             preload
-            className="h-[34px] w-auto max-900:h-[28px]"
+            className="h-[48px] w-auto max-900:h-[40px]"
           />
         </SapilLink>
         <nav ref={navRef} aria-label={t("shell.mainMenu")} className="flex items-center mx-auto max-1280:hidden">

@@ -452,7 +452,7 @@ function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
                       {option.sameItem && distinctVariantName(option.productName ?? name, option.variantName) ? (
                         <small className="block text-[12px] text-sapil-muted">{distinctVariantName(option.productName ?? name, option.variantName)}</small>
                       ) : null}
-                      <small className={cx("block text-[13px] mt-[2px]", option.inStock ? "text-sapil-ink-2" : "text-sapil-sale")}>
+                      <small className={cx("block text-[13px] mt-[2px]", option.inStock ?"text-sapil-ink-2" : "text-sapil-sale")}>
                         {option.inStock ? price(option) : t("afterSales.flow.replacement.outOfStock")}
                       </small>
                     </span>
@@ -560,7 +560,7 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
         {t("afterSales.flow.summary.title")}
       </h2>
       {kind ? (
-        <p className="font-[600] mb-[10px]">{kind === "return" ? t("afterSales.flow.choose.return") : t("afterSales.flow.choose.exchange")}</p>
+        <p className="font-[600] mb-[10px]">{kind ==="return" ? t("afterSales.flow.choose.return") : t("afterSales.flow.choose.exchange")}</p>
       ) : null}
       {flow.picked.length ? (
         <ul className="flex flex-col gap-[6px] text-[14px] mb-[12px]">

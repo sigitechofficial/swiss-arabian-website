@@ -1,7 +1,7 @@
 "use client";
 
 import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { SapilBagDrawer } from "@/brands/sapil/components/bag/SapilBagDrawer";
 import { useAnnouncementBar, useCmsGlobalRegion, useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
@@ -29,6 +29,7 @@ import { SapilSearchDialog } from "./SapilSearchDialog";
 import { SapilShopBy, priceEditChip } from "./SapilShopBy";
 import { SapilToastHost } from "./SapilToastHost";
 import { SapilTopBar } from "./SapilTopBar";
+import { useChromeHeights } from "./useChromeHeights";
 import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData";
 import { useSapilPrice } from "../shared/useSapilPrice";
 
@@ -73,6 +74,8 @@ export function SapilChrome({
   const footer = useFooterContent();
   const socialLinks = useBrandSocialLinks();
   const hydrated = useHydrated();
+  const mainRef = useRef<HTMLElement>(null);
+  useChromeHeights(mainRef);
   const persistedCount = useCartStore((s) => s.itemCount());
   // The persisted bag lives in the browser: show its count after hydration.
   const bagCount = hydrated ? persistedCount : 0;
@@ -167,7 +170,7 @@ export function SapilChrome({
           {phoneMenu}
         </>
       )}
-      <main id="main" className="flex flex-1 flex-col">
+      <main ref={mainRef} id="main" className="flex flex-1 flex-col">
         {children}
       </main>
       {beforeFooter}

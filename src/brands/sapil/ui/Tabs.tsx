@@ -18,7 +18,7 @@ const tabClass = (on: boolean) =>
   cx(TAB, on ? "bg-sapil-accent border-sapil-accent text-sapil-white" : "bg-sapil-card border-sapil-line-2 hover:border-sapil-ink");
 
 function Count({ on, children }: { on: boolean; children: ReactNode }) {
-  return <small className={cx("text-[12px] font-[500]", on ? "text-sapil-on-dark" : "text-sapil-muted")}>{children}</small>;
+  return <small className={cx("text-[12px] font-[500]", on ?"text-sapil-on-dark" : "text-sapil-muted")}>{children}</small>;
 }
 
 export type TabsProps = {

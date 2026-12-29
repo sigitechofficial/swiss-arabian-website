@@ -19,17 +19,18 @@ export const sapil = defineBrand({
     local: ["sapil.test"],
   },
   logo: {
-    src: "/assets/sapil-online-perfume-store.png",
+    // The official logo with "Since 1997", as on uae.sapil.com (owner 2026-12-30), trimmed to its ink.
+    src: "/assets/sapil-online-perfume-store-since-1997.png",
     alt: { en: "Sapil Online Perfume Store", ar: "متجر عطور سابيل أونلاين", fr: "Sapil, parfumerie en ligne" },
-    width: 195,
-    height: 80,
+    width: 468,
+    height: 240,
   },
   // Sapil's surface (src/brands/sapil/root-tokens.css --brand-surface).
   appColors: { theme: "#f7f3ee", background: "#f7f3ee" },
   icons: {
-    // TODO(brand): Sapil favicon / app icons.
-    favicon: "/assets/sapil-online-perfume-store.png",
-    appleTouchIcon: "/assets/sapil-online-perfume-store.png",
+    // Sapil's own favicon, as on uae.sapil.com (owner 2026-12-30); a favicon set in the admin wins.
+    favicon: "/assets/sapil-favicon.png",
+    appleTouchIcon: "/assets/sapil-apple-touch-icon.png",
     appIcons: [],
   },
   seo: {

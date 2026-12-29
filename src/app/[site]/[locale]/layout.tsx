@@ -5,7 +5,10 @@ import { InsiderScripts } from "@/components/layout/InsiderScripts";
 import { AnalyticsScripts } from "@/components/layout/AnalyticsScripts";
 import { ConsentBanner } from "@/components/layout/ConsentBanner";
 import { CONSENT_STORAGE_KEY, CONSENT_VERSION } from "@/lib/consent/consent";
-import { insiderPageContext, type InsiderPageContext } from "@/lib/insiderPageContext";
+import {
+  insiderPageContext,
+  type InsiderPageContext,
+} from "@/lib/insiderPageContext";
 import { JourneyEventsPoller } from "@/components/layout/JourneyEventsPoller";
 import { AssistantHost } from "@/components/layout/AssistantHost";
 import { OnsiteMessageHost } from "@/components/layout/OnsiteMessageHost";
@@ -15,15 +18,32 @@ import { paymentReturnScript } from "@/features/checkout/utils/paymentReturn";
 import { NavigationProgress } from "@/components/layout/NavigationProgress";
 import { getBrand } from "@/lib/brand";
 import { loadRequestBrandIdentity } from "@/lib/seo/catalogPage";
-import { resolveCatalogMarketFor } from "@/lib/seo/serverMarket";
+import {
+  loadServerMarkets,
+  resolveCatalogMarketFor,
+} from "@/lib/seo/serverMarket";
+import { ServerMarketsProvider } from "@/features/markets/ServerMarketsProvider";
 import { requestSiteBase } from "@/lib/seo/requestOrigin";
 import { currentSiteHost } from "@/lib/site/currentSite";
 import { loadSiteIntegrations } from "@/lib/site/siteIntegrations";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { parseSiteKey } from "@/lib/site/siteKey";
-import { browserRuntimeConfig, runtimeConfigScript, seoIndexingEnabled } from "@/lib/config/runtime";
-import { dir, isLocale, localeScript, servesLocale, type LocaleConfig } from "@/lib/i18n/locales";
-import { marketLocaleConfig, serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
+import {
+  browserRuntimeConfig,
+  runtimeConfigScript,
+  seoIndexingEnabled,
+} from "@/lib/config/runtime";
+import {
+  dir,
+  isLocale,
+  localeScript,
+  servesLocale,
+  type LocaleConfig,
+} from "@/lib/i18n/locales";
+import {
+  marketLocaleConfig,
+  serverLocaleConfig,
+} from "@/lib/i18n/serverLocaleConfig";
 import { loadClientMessages } from "@/lib/i18n/messages";
 import { BrandHead } from "@brand-ui";
 import { AppProviders } from "@/app/providers";
@@ -56,7 +76,10 @@ export const revalidate = 3600;
  * address renders on its first visit, in the environment it runs in, and is
  * cached in the shared page cache (ISR); a deployment warms it up.
  */
-export function generateStaticParams(): Array<{ site: string; locale: string }> {
+export function generateStaticParams(): Array<{
+  site: string;
+  locale: string;
+}> {
   return [];
 }
 
@@ -124,13 +147,20 @@ const insiderQueueBootScriptTemplate = `(function(){try{window.__SA_INSIDER_ON__
  * signed-in shopper is known by the readable companion of the httpOnly session cookie
  * (src/lib/auth/sessionCookies.ts): the tokens are never readable by a script (UAE-G369).
  */
-function insiderQueueBootBody(localeConfig: LocaleConfig, signedInCookie: string): string {
+function insiderQueueBootBody(
+  localeConfig: LocaleConfig,
+  signedInCookie: string,
+): string {
   return (
     insiderQueueBootScriptTemplate
       .replace("__SA_SIGNED_IN_COOKIE__", JSON.stringify(signedInCookie))
       .replace(
         "__SA_LOCALE_PREFIXES__",
-        JSON.stringify(localeConfig.locales.filter((code) => code !== localeConfig.defaultLocale)),
+        JSON.stringify(
+          localeConfig.locales.filter(
+            (code) => code !== localeConfig.defaultLocale,
+          ),
+        ),
       )
       // The template is an immediately-run function; keep only its body to run on demand.
       .replace(/^\(function\(\)\{/, "")
@@ -172,18 +202,27 @@ export default async function RootLayout({
   // anything else (a hand-made internal path) is a 404.
   const siteKey = parseSiteKey(site);
   if (!siteKey || !isLocale(locale)) notFound();
-  const [messages, storefrontHost, catalogMarket, registeredHost] = await Promise.all([
+  const [
+    messages,
+    storefrontHost,
+    catalogMarket,
+    registeredHost,
+    serverMarkets,
+  ] = await Promise.all([
     // Only what differs from English: English is in the browser bundle already (UAE-G841).
     loadClientMessages(locale),
     siteHost(),
     resolveCatalogMarketFor(locale),
     resolveStorefrontHost(),
+    // Already read for the page's market (one request per render): handed to the browser too.
+    loadServerMarkets(),
   ]);
   // What this address may load (analytics, Insider tag, promos, Maps): the
   // switchboard's answer for its market (ADR-005 phase E), cached per address.
   // A market page tree (`swissarabian.com~KSA`) only for one of the address's
   // markets: anything else is a hand-made internal path (never a cached page).
-  if (siteKey.marketCode && catalogMarket.zoneCode !== siteKey.marketCode) notFound();
+  if (siteKey.marketCode && catalogMarket.zoneCode !== siteKey.marketCode)
+    notFound();
   // The market's languages (admin: Markets → languages). The proxy sends shoppers of a
   // language the market does not serve to its default language (307) before they get
   // here. It reads the market's languages from its own copy (refreshed every minute),
@@ -196,7 +235,10 @@ export default async function RootLayout({
     ? marketConfig
     : { ...marketConfig, locales: [...marketConfig.locales, locale] };
   // On an address that serves several markets: that of this page tree.
-  const integrations = await loadSiteIntegrations(registeredHost, siteKey.marketCode);
+  const integrations = await loadSiteIntegrations(
+    registeredHost,
+    siteKey.marketCode,
+  );
   const { insiderTag } = integrations;
   // The market's menus, loaded here so the header and footer links are in the server HTML
   // (UAE-G375). A failed read fails the page like its other reads; ISR keeps the last good copy.
@@ -212,8 +254,14 @@ export default async function RootLayout({
   const analyticsContext = {
     siteHost: storefrontHost,
     market: catalogMarket.zoneCode || null,
-    country: "countryCode" in marketContext ? (marketContext.countryCode ?? null) : null,
-    currency: "currencyCode" in marketContext ? (marketContext.currencyCode ?? null) : null,
+    country:
+      "countryCode" in marketContext
+        ? (marketContext.countryCode ?? null)
+        : null,
+    currency:
+      "currencyCode" in marketContext
+        ? (marketContext.currencyCode ?? null)
+        : null,
     language: locale,
   };
   return (
@@ -233,7 +281,11 @@ export default async function RootLayout({
         <BrandHead />
         <ServerInlineScript html={themeInitScript} />
         {/* Signed in? From the readable companion cookie, before the header paints (no "Sign in" flash). */}
-        <ServerInlineScript html={sessionHintScript(sessionCookieNamesForHost(storefrontHost).signedIn)} />
+        <ServerInlineScript
+          html={sessionHintScript(
+            sessionCookieNamesForHost(storefrontHost).signedIn,
+          )}
+        />
         {insiderTag ? (
           <ServerInlineScript
             html={insiderHeadScript(
@@ -251,30 +303,38 @@ export default async function RootLayout({
       </head>
       <body className="flex min-h-dvh flex-col">
         <NavigationProgress />
-        <AnalyticsScripts ids={integrations.analytics} context={analyticsContext} />
-        <AppProviders
-          storefrontHost={storefrontHost}
-          locale={locale}
-          messages={messages}
-          localeConfig={localeConfig}
-          integrations={integrations}
-          marketTimeZone={marketTimeZone(catalogMarket.timeZone)}
-          runtimeConfig={browserRuntimeConfig()}
-        >
-          {/* Inside the providers: it reads the address's Insider tag setting from them. Outside,
+        <AnalyticsScripts
+          ids={integrations.analytics}
+          context={analyticsContext}
+        />
+        {/* Outside the providers: the market provider inside them reads this list too (same answer on the server and in the browser). */}
+        <ServerMarketsProvider value={serverMarkets}>
+          <AppProviders
+            storefrontHost={storefrontHost}
+            locale={locale}
+            messages={messages}
+            localeConfig={localeConfig}
+            integrations={integrations}
+            marketTimeZone={marketTimeZone(catalogMarket.timeZone)}
+            runtimeConfig={browserRuntimeConfig()}
+          >
+            {/* Inside the providers: it reads the address's Insider tag setting from them. Outside,
               it saw "tag off", so ins.js only loaded on the next page load after consent. */}
-          <InsiderScripts />
-          {/* Journeys, first-party tracking, on-site messages and the consent banner (inside the
+            <InsiderScripts />
+            {/* Journeys, first-party tracking, on-site messages and the consent banner (inside the
               providers so the banner speaks the page's language). */}
-          <JourneyEventsPoller />
-          <PlatformTracker />
-          <AdPixels />
-          <WebVitalsTracker />
-          <OnsiteMessageHost />
-          <AssistantHost />
-          <ConsentBanner />
-          <NavigationProvider value={navigation}>{children}</NavigationProvider>
-        </AppProviders>
+            <JourneyEventsPoller />
+            <PlatformTracker />
+            <AdPixels />
+            <WebVitalsTracker />
+            <OnsiteMessageHost />
+            <AssistantHost />
+            <ConsentBanner />
+            <NavigationProvider value={navigation}>
+              {children}
+            </NavigationProvider>
+          </AppProviders>
+        </ServerMarketsProvider>
       </body>
     </html>
   );

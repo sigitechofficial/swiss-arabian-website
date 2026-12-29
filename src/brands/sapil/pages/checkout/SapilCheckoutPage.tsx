@@ -500,7 +500,7 @@ export function SapilCheckoutPage() {
         content: (
           <>
             {richText(t("checkout.promoSignInToUse"), { code: <b>{coupon.signIn.code}</b> })}{" "}
-            <SapilLink href={coupon.signIn.href} className={cx(buttonClass("link"), "!text-[13px]")}>
+            <SapilLink href={coupon.signIn.href} className={cx(buttonClass("link"),"!text-[13px]")}>
               {t("checkout.promoSignInLink")}
             </SapilLink>
           </>
@@ -515,7 +515,7 @@ export function SapilCheckoutPage() {
             <>
               {richText(t("checkout.promoApplied"), { code: <b>{coupon.applied.code}</b> })}
               {coupon.appliedView?.label ? `: ${coupon.appliedView.label}` : ""}.{" "}
-              <button type="button" className={cx(buttonClass("link"), "!text-[13px]")} onClick={() => void coupon.onRemove()} disabled={coupon.busy}>
+              <button type="button" className={cx(buttonClass("link"),"!text-[13px]")} onClick={() => void coupon.onRemove()} disabled={coupon.busy}>
                 {coupon.removing ? t("checkout.promoRemoving") : t("checkout.promoRemove")}
               </button>
             </>
@@ -592,7 +592,7 @@ export function SapilCheckoutPage() {
                   {f.testData ? (
                     <p className="flex flex-wrap items-center justify-between gap-x-[12px] gap-y-[6px] mb-[16px] py-[8px] px-[12px] rounded-[12px] border border-dashed border-sapil-line-2 text-[13px] text-sapil-ink-2">
                       <span className="min-w-0 flex-[1_1_12rem]">{t("checkout.testData")}</span>
-                      <button type="button" onClick={f.fillTestData} className={cx(buttonClass("link"), "!text-[13px] shrink-0")}>
+                      <button type="button" onClick={f.fillTestData} className={cx(buttonClass("link"),"!text-[13px] shrink-0")}>
                         {t("checkout.testDataFill")}
                       </button>
                     </p>
@@ -661,7 +661,7 @@ export function SapilCheckoutPage() {
                   {checkout.status === "error" ? (
                     <>
                       {" "}
-                      <button type="button" onClick={checkout.retry} className={cx(buttonClass("link"), "!text-[14px]")}>
+                      <button type="button" onClick={checkout.retry} className={cx(buttonClass("link"),"!text-[14px]")}>
                         {t("checkout.tryAgain")}
                       </button>
                     </>

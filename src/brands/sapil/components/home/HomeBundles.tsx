@@ -80,7 +80,7 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
           {...sectionTitleProps(first?.row.title, t("home.bundlesTitle"), t("home.bundlesAccent"))}
           actions={<p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{first?.row.subtitle || first?.description ? <ContentText>{first?.row.subtitle ?? first?.description}</ContentText> : t("home.bundlesText")}</p>}
         />
-        <div className={cx("grid grid-cols-4 gap-[24px] max-900:grid-cols-none max-900:grid-flow-col", bundles.length > 1 ? "max-900:auto-cols-[78%]" : "max-900:auto-cols-[100%]", "max-900:gap-[14px] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:px-sapil-gut")}>
+        <div className={cx("grid grid-cols-4 gap-[24px] max-900:grid-cols-none max-900:grid-flow-col", bundles.length > 1 ?"max-900:auto-cols-[78%]" : "max-900:auto-cols-[100%]","max-900:gap-[14px] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:px-sapil-gut")}>
           {bundles.map((b, bi) => {
             const n = b.products.length;
             const canAdd = sellableAll(b.products);
@@ -89,7 +89,7 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
               <article
                 key={b.id}
                 style={{ "--bc": tintValue(BUNDLE_TINTS[bi % BUNDLE_TINTS.length]) } as CSSProperties}
-                className="group/b [--sp:19%] hover:[--sp:24%] relative h-[540px] rounded-[32px] bg-[var(--bc)] overflow-hidden p-[24px] flex flex-col justify-between [transition:transform_.5s_var(--sapil-ease)] hover:[transform:translateY(-6px)] max-900:h-[460px] max-900:rounded-[24px] max-900:snap-start"
+                className="group/b [--sp:19%] hover:[--sp:24%] relative h-[clamp(400px,calc(var(--sapil-fit-h)-94px),540px)] rounded-[32px] bg-[var(--bc)] overflow-hidden p-[24px] flex flex-col justify-between [transition:transform_.5s_var(--sapil-ease)] hover:[transform:translateY(-6px)] max-900:h-[460px] max-900:rounded-[24px] max-900:snap-start"
               >
                 <span className="relative z-[2] flex justify-between items-center text-[13px] text-sapil-muted">
                   {b.eyebrow ? (
@@ -100,7 +100,7 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
                   <span>{t("home.bundleBottles", { count: n })}</span>
                 </span>
                 {/* Phones: the bottles take the room left between the top row and the text, so a long title never runs into them. */}
-                <span aria-hidden="true" className="absolute left-[6%] right-[6%] top-[13%] bottom-[36%] max-900:relative max-900:inset-auto max-900:flex-1 max-900:min-h-[140px] max-900:my-[12px]">
+                <span aria-hidden="true" className="absolute left-[6%] right-[6%] top-[13%] bottom-[max(36%,170px)] max-900:relative max-900:inset-auto max-900:flex-1 max-900:min-h-[140px] max-900:my-[12px]">
                   {b.products.map(({ product: p }, i) => {
                     const x = i - (n - 1) / 2;
                     if (!p.imageUrl) return null;
@@ -168,7 +168,7 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
       <Wrap>
         <div
           className={cx(
-            "grid gap-[20px] min-h-[min(640px,calc(100svh-190px))] max-900:grid-cols-1 max-900:min-h-0",
+            "grid gap-[20px] min-h-[min(640px,calc(var(--sapil-fit-h)-113px))] max-900:grid-cols-1 max-900:min-h-0",
             tiles.length ? "grid-cols-[minmax(0,7fr)_minmax(0,5fr)]" : "grid-cols-1",
           )}
         >

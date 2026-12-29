@@ -31,7 +31,7 @@ export function SapilSeoTextBody({ html }: { html: string }) {
           aria-expanded={open}
           aria-controls={id}
           onClick={toggle}
-          className={cx(buttonClass("link"), "mt-[14px]")}
+          className={cx(buttonClass("link"),"mt-[14px]")}
         >
           {open ? t("seoText.less") : t("seoText.more")}
         </button>

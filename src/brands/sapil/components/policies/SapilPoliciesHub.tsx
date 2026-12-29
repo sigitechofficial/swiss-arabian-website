@@ -86,7 +86,7 @@ export async function SapilPoliciesHub() {
               <h2>{t(card.title)}</h2>
               <p className="sp2-tone-text">{card.text}</p>
               <span className="sp2-hub-card__go">
-                {t(card.go)} <span className="sp2-arrow">→</span>
+                {t(card.go)}
               </span>
             </PolicyLink>
           ))}

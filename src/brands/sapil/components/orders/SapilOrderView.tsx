@@ -78,9 +78,9 @@ function HeroMark({ tone }: { tone: OrderTone }) {
 
 function TotalRow({ row }: { row: OrderTotalRow }) {
   return (
-    <div className={cx("flex justify-between gap-[16px] py-[5px] text-[15px]", row.tone === "save" ? "text-sapil-ok" : "text-sapil-ink-2")}>
+    <div className={cx("flex justify-between gap-[16px] py-[5px] text-[15px]", row.tone ==="save" ? "text-sapil-ok" : "text-sapil-ink-2")}>
       <dt>{row.label}</dt>
-      <dd className={cx("font-[500] tabular-nums whitespace-nowrap", row.tone === "save" ? "text-sapil-ok" : "text-sapil-ink")}>
+      <dd className={cx("font-[500] tabular-nums whitespace-nowrap", row.tone ==="save" ? "text-sapil-ok" : "text-sapil-ink")}>
         {row.value}
       </dd>
     </div>
@@ -298,7 +298,7 @@ export function SapilOrderView({
 /** Side card (v9 `.od-card` with an uppercase `h3`). */
 export function OrderSideCard({ title, children, help }: { title: ReactNode; children: ReactNode; help?: boolean }) {
   return (
-    <div className={cx("rounded-[24px] py-[24px] px-[26px] max-900:p-[20px] text-[15px] leading-[1.55]", help ? "bg-sapil-p-sky" : "bg-sapil-white")}>
+    <div className={cx("rounded-[24px] py-[24px] px-[26px] max-900:p-[20px] text-[15px] leading-[1.55]", help ?"bg-sapil-p-sky" : "bg-sapil-white")}>
       <h3 className="font-sapil-sans font-[600] text-[13px] leading-[normal] tracking-[.1em] uppercase text-sapil-muted mb-[10px]">{title}</h3>
       {children}
     </div>

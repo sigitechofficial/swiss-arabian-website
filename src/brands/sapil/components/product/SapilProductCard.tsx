@@ -4,6 +4,8 @@ import { useBagLineRoom } from "@/features/cart/hooks/useBagLineRoom";
 import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { useEffect, useMemo, useState, type ElementType } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { useLoadedImages } from "@/features/catalog/hooks/useLoadedImages";
+import { hoverImageUrl } from "@/features/home/utils/stripImages";
 import { useAddToCart } from "@/features/cart";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -130,18 +132,38 @@ export function SapilProductCard({
   const [imageFailed, setImageFailed] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
 
+  // The product's second photo on hover, as on Swiss Arabian's cards (owner 2026-12-30, in place of the
+  // zoom): only on screens that hover, and only once it has really loaded (many catalog URLs 404).
+  const hover = hoverImageUrl(product);
+  const loadedImages = useLoadedImages([hover], { hoverOnly: true });
+  const showHover = !imageFailed && hover != null && loadedImages.has(hover);
+
   const image =
     model.image && !imageFailed ? (
-      <MediaImage
-        src={model.image}
-        alt={t("product.imageAlt", { name: model.name })}
-        fill
-        sizes={imageSizes}
-        loading={imagePriority === "lazy" ? "lazy" : "eager"}
-        fetchPriority={imagePriority === "high" ? "high" : undefined}
-        onError={() => setImageFailed(true)}
-        className={PRODUCT_CARD_ZOOM[model.shape]}
-      />
+      <>
+        <MediaImage
+          src={model.image}
+          alt={t("product.imageAlt", { name: model.name })}
+          fill
+          sizes={imageSizes}
+          loading={imagePriority === "lazy" ? "lazy" : "eager"}
+          fetchPriority={imagePriority === "high" ? "high" : undefined}
+          onError={() => setImageFailed(true)}
+          className={cx(PRODUCT_CARD_ZOOM[model.shape], showHover && "[transition:opacity_.35s] group-hover:opacity-0")}
+        />
+        {showHover ? (
+          <MediaImage
+            src={hover}
+            alt=""
+            aria-hidden="true"
+            fill
+            sizes={imageSizes}
+            loading="lazy"
+            // Whole, never cropped, and above the "Shop Now" pill (bottom 20% of the tile).
+            className="!object-contain px-[8%] pt-[10%] pb-[22%] opacity-0 [transition:opacity_.35s] group-hover:opacity-100"
+          />
+        ) : null}
+      </>
     ) : (
       <span aria-hidden="true" />
     );

@@ -9,16 +9,20 @@ export function Eyebrow({ className, ...rest }: HTMLAttributes<HTMLParagraphElem
   return <p {...rest} className={cx(EYEBROW, className)} />;
 }
 
-/** v9 `.serif`: the italic accent inside headings (Poppins Italic, from the Sapil font kit). */
-export function Serif({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
-  return <span {...rest} className={cx("font-sapil-serif italic font-[400]", className)} />;
+/**
+ * The heading's emphasised words (v9 `.serif`). Owner 2026-12-30: one style per heading or line, so it
+ * takes the heading's own font, weight and style (no italic, no lighter weight). Kept as a span so the
+ * admin's emphasis still has a hook; a caller's typography classes are not applied.
+ */
+export function Serif({ className: _typography, ...rest }: HTMLAttributes<HTMLSpanElement>) {
+  return <span {...rest} />;
 }
 
 export type SectionHeadProps = {
   eyebrow?: ReactNode;
   /** heading text before the accent, e.g. "Just landed," */
   title: ReactNode;
-  /** italic serif ending, e.g. "still fizzing." */
+  /** accent ending, e.g. "still fizzing." */
   accent?: ReactNode;
   description?: ReactNode;
   /** right-hand side: links, rail arrows */
@@ -28,7 +32,7 @@ export type SectionHeadProps = {
   className?: string;
 };
 
-/** v9 `.sec-head`: eyebrow + serif h2 with an italic accent, optional lead and actions. */
+/** v9 `.sec-head`: eyebrow + serif h2 with an accent, optional lead and actions. */
 export function SectionHead({ eyebrow, title, accent, description, actions, as: H = "h2", id, className }: SectionHeadProps) {
   return (
     <div className={cx("flex items-end justify-between gap-[24px] mb-[16px] flex-wrap", className)}>
@@ -40,7 +44,7 @@ export function SectionHead({ eyebrow, title, accent, description, actions, as: 
           // As plain text (SEO audit p5, p12) it stays a heading for screen readers.
           {...(H === "p" ? { role: "heading", "aria-level": 2 } : {})}
           // Swiss Arabian's section title size: 20px, 18px on phones, medium (owner 2026-12-29).
-          className={cx("text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em]", H === "p" && "sapil-h")}
+          className={cx("text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em]", H ==="p" && "sapil-h")}
         >
           {title}
           {accent && (
@@ -70,7 +74,7 @@ export type PriceProps = {
 };
 
 /** v9 `.price` with optional `<s>` was-price. */
-export function Price({ value, was, wasLabel = "was", variant = "plain", className }: PriceProps) {
+export function Price({ value, was, wasLabel = "was", variant ="plain", className }: PriceProps) {
   return (
     <span
       className={cx(
@@ -86,7 +90,7 @@ export function Price({ value, was, wasLabel = "was", variant = "plain", classNa
       {was && (
         <>
           {" "}
-          <s className={cx("text-sapil-muted font-[400] ms-[6px]", variant === "card" ? "text-[14px] max-749:text-[13px]" : "text-[.875em]")}>
+          <s className={cx("text-sapil-muted font-[400] ms-[6px]", variant ==="card" ? "text-[14px] max-749:text-[13px]" : "text-[.875em]")}>
             <span className="sr-only">{wasLabel} </span>
             {was}
           </s>

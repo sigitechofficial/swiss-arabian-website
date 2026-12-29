@@ -79,7 +79,7 @@ export function SapilBlogArticlePage({
         <header className="max-w-[820px] mx-auto px-sapil-gut text-center mt-[24px] mb-[32px]">
           {article.heroEyebrow ? <p className={EYEBROW}>{article.heroEyebrow}</p> : null}
           <h1 className="font-sapil-display !font-[400] text-[clamp(36px,5vw,72px)] !leading-[1.04] mt-[14px] mb-[12px]">{title}</h1>
-          {article.heroSubtitle ? <p className="font-sapil-serif italic text-[20px] text-sapil-ink-2">{article.heroSubtitle}</p> : null}
+          {article.heroSubtitle ? <p className="font-sapil-serif text-[20px] text-sapil-ink-2">{article.heroSubtitle}</p> : null}
           <p className="mt-[16px] flex flex-wrap items-center justify-center gap-x-[8px] gap-y-[4px] text-[14px] text-sapil-muted" lang={locale}>
             {article.author ? (
               <SapilLink href={`/blog/author/${article.author.slug}`} className="font-[600] text-sapil-ink hover:text-sapil-accent">
@@ -134,7 +134,7 @@ export function SapilBlogArticlePage({
                   <dl key={key} className="border-t border-sapil-line">
                     {block.rows.map((row) => (
                       <div key={row.label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-[12px] py-[12px] border-b border-sapil-line text-[15px]">
-                        <dt className={cx(EYEBROW, "pt-[3px]")}>{row.label}</dt>
+                        <dt className={cx(EYEBROW,"pt-[3px]")}>{row.label}</dt>
                         <dd className="text-sapil-ink">{row.notes}</dd>
                       </div>
                     ))}
@@ -193,7 +193,7 @@ export function SapilBlogArticlePage({
                 </span>
               ) : null}
               <div className="min-w-0">
-                <p className={cx(EYEBROW, "!mt-0")}>{t("content.aboutAuthor")}</p>
+                <p className={cx(EYEBROW,"!mt-0")}>{t("content.aboutAuthor")}</p>
                 <p className="!mt-[4px] font-[600] text-sapil-ink">{article.author.name}</p>
                 {article.author.role ? <p className="!mt-0 !text-[14px] text-sapil-muted">{article.author.role}</p> : null}
                 {article.author.bio ? <p className="!mt-[8px] !text-[15px] text-sapil-ink-2">{article.author.bio}</p> : null}

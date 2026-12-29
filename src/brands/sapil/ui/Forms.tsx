@@ -66,7 +66,7 @@ type FieldShell = {
 
 /** v9 `.fld` input look for a control built elsewhere (e.g. an address autocomplete). */
 export function fieldControlClass(invalid?: boolean): string {
-  return cx(CONTROL, "rounded-[14px]", invalid ? "border-sapil-sale" : "border-sapil-line-2");
+  return cx(CONTROL, "rounded-[14px]", invalid ?"border-sapil-sale" : "border-sapil-line-2");
 }
 
 /** The control's `aria-describedby`: its hint, its error, then any ids the caller gave. */
@@ -91,7 +91,7 @@ function Shell({
   children,
 }: FieldShell & { id: string; errorId: string; children: ReactNode }) {
   return (
-    <div className={cx("flex flex-col gap-[6px] text-[14px] font-[500]", wide && "col-span-full", className)}>
+    <div className={cx("flex flex-col gap-[6px] text-[14px] font-[500]", wide &&"col-span-full", className)}>
       <label id={`${id}-label`} htmlFor={id}>
         {label}
         {optional && (
@@ -186,7 +186,7 @@ export function TextAreaField({ label, optional, error, help, wide, className, i
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={fieldDescribedBy(fid, help, error, area["aria-describedby"])}
-        className={cx(CONTROL, "h-auto py-[12px] rounded-[14px] resize-y", error ? "border-sapil-sale" : "border-sapil-line-2")}
+        className={cx(CONTROL, "h-auto py-[12px] rounded-[14px] resize-y", error ?"border-sapil-sale" : "border-sapil-line-2")}
       />
     </Shell>
   );

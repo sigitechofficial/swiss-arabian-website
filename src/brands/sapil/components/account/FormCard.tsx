@@ -63,7 +63,7 @@ function CardFormCard({
   className,
 }: FormCardProps) {
   return (
-    <div className={cx("mx-auto w-full py-[48px] max-900:py-[28px]", wide ? "max-w-[640px]" : "max-w-[480px]", className)}>
+    <div className={cx("mx-auto w-full py-[48px] max-900:py-[28px]", wide ?"max-w-[640px]" : "max-w-[480px]", className)}>
       <div className="bg-sapil-white rounded-[28px] py-[40px] px-[36px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)] max-600:py-[28px] max-600:px-[20px] max-600:rounded-[22px]">
         <header className="text-center mb-[24px]">
           {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}

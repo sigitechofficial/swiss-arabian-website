@@ -66,7 +66,7 @@ export function IconButton(props: IconButtonProps) {
       </LinkComponent>
     );
   }
-  const { label, variant = "plain", badge: _b, bump: _u, className, children: _c, type = "button", ...rest } = props;
+  const { label, variant = "plain", badge: _b, bump: _u, className, children: _c, type ="button", ...rest } = props;
   return (
     <button type={type} {...rest} aria-label={label} className={cx(BASE, VARIANT[variant], className)}>
       {inner}

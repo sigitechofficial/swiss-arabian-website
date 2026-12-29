@@ -59,7 +59,12 @@ export function NotesRail({
           {...sectionTitleProps(title, t("home.notesTitle"), t("home.notesAccent"))}
           actions={
             <div className="flex gap-[24px] items-end flex-wrap">
-              <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{subtitle ? <ContentText>{subtitle}</ContentText> : t("home.notesText")}</p>
+              {/* Owner 2026-12-30: no built-in line here ("Pick a note to see every bottle…"); an admin-written one still shows. */}
+              {subtitle ? (
+                <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">
+                  <ContentText>{subtitle}</ContentText>
+                </p>
+              ) : null}
               <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
             </div>
           }

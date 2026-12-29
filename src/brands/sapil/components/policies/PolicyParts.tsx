@@ -19,7 +19,7 @@ export function richMessage(template: string, parts: Record<string, ReactNode>):
     .map((piece, index) => (index % 2 === 1 && piece in parts ? <Fragment key={index}>{parts[piece]}</Fragment> : piece));
 }
 
-/** A heading in the design's two voices: its words, then the italic accent (on a new line when `broken`). */
+/** A heading in the design's two voices: its words, then the accent (on a new line when `broken`). */
 export function TwoVoice({ title, accent, broken = false }: { title: string; accent: string; broken?: boolean }) {
   return (
     <>

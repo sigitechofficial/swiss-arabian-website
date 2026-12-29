@@ -36,7 +36,7 @@ export function TierTabs({
         >
           {tier.label}
           {tier.count != null ? (
-            <small className={cx("text-[12px] font-[500]", tier.current ? "text-sapil-on-dark" : "text-sapil-muted")}>
+            <small className={cx("text-[12px] font-[500]", tier.current ?"text-sapil-on-dark" : "text-sapil-muted")}>
               {tier.count}
             </small>
           ) : null}
@@ -128,7 +128,7 @@ export function PriceEditHero({
           </div>
         ) : null}
         <div className="flex items-center gap-[18px] flex-wrap">
-          <LinkComponent href={ctaHref} className={cx(buttonClass("dark"), "group/cta [&_svg]:w-[18px] [&_svg]:h-[18px]")}>
+          <LinkComponent href={ctaHref} className={cx(buttonClass("dark"),"group/cta [&_svg]:w-[18px] [&_svg]:h-[18px]")}>
             {ctaLabel}
             <svg
               viewBox="0 0 24 24"
