@@ -47,7 +47,7 @@ export function OrderAddOnOffer({
   return (
     <section className={ocCard} aria-labelledby="order-add-on" data-testid="order-add-on">
       <h2 id="order-add-on">{t("checkout.addOn.title")}</h2>
-      <p className="m-0 mb-1 text-label text-[var(--ink,#241f1b)]">{t("checkout.addOn.intro")}</p>
+      <p className="m-0 mb-1 text-label text-ink">{t("checkout.addOn.intro")}</p>
       <p className={`${checkoutNote} m-0 mb-3`}>
         {t("checkout.addOn.paidWith", { method: paymentText })}
         {offer.minutesLeft != null ? <> · {t("checkout.addOn.minutesLeft", { count: offer.minutesLeft })}</> : null}
