@@ -30,7 +30,7 @@ export function withHoverPicture(cardClass: string, hoverLoaded: boolean): strin
  * between rows; on phones 8px and 16px. A grid's cards keep room for one name line (`--name-lines`):
  * the row grows only when one of its names needs two, so no empty line stands under a row of short names.
  *
- * Every card stands on three lines of the grid (photo, scent, the rest) that its row shares
+ * Every card stands on three lines of the grid (photo, scent and stars, the rest) that its row shares
  * (`gridRowCard`, `gridCardText`): when one card of a row names a scent, the others keep that line
  * empty and all the names start level; a row without any scent has no such line (owner, 2026-12-26).
  * The three lines must touch, so the space between rows is each card's own bottom margin,
@@ -190,9 +190,9 @@ export const railCorner = "max-[767px]:top-1.5 max-[767px]:inset-e-1.5";
 /** Several small badges one under the other on a product photo, clear of the bottle (card designs, 2026-12-25). */
 export const cardPhotoPill = "rounded-full px-2 py-[0.3em] text-micro leading-[1.25] font-semibold whitespace-nowrap";
 
-/** "★ 4.3 (12)" (CardRating): a plain line under the name (`cardText` keeps its room). */
+/** "★ 4.3 (12)" (CardRating), at the end of the scent's line, always whole (`cardTopLine`). */
 export const cardRating =
-  "m-0 mt-0.5 mb-2 flex h-3.5 items-center gap-1 text-micro leading-none font-normal whitespace-nowrap text-[var(--ink-2)]";
+  "flex shrink-0 items-center gap-1 text-micro leading-none font-normal whitespace-nowrap text-[var(--ink-2)]";
 
 export const cardRatingStar = "text-body-sm leading-none text-[var(--star)]";
 
@@ -223,24 +223,33 @@ export const cardOfferPlain =
  * shopper's text size. An addition that wraps makes its own card taller, as before.
  */
 export const cardText =
-  "min-h-[calc(var(--scent-line,1.125rem)+var(--name-lines,2)*var(--name-line)+0.5rem+1.125rem+var(--rating-row,0px)+var(--sizes-row,0px)+var(--offer-row,0px)+var(--note-row,0px))] [--name-line:calc(var(--text-body-sm)*1.35)] max-[767px]:[--name-line:calc(var(--text-body)*1.35)] has-[[data-card-rating]]:[--rating-row:1.5rem] min-[768px]:[@media(hover:none)]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] has-[[data-card-offer-line]]:[--offer-row:1.65rem] has-[[data-card-note]]:[--note-row:1.25rem]";
+  "min-h-[calc(var(--scent-line,1.125rem)+var(--name-lines,2)*var(--name-line)+0.5rem+1.125rem+var(--sizes-row,0px)+var(--offer-row,0px)+var(--note-row,0px))] [--name-line:calc(var(--text-body-sm)*1.35)] min-[768px]:[@media(hover:none)]:has-[[data-card-sizes-row]]:[--sizes-row:3.125rem] has-[[data-card-offer-line]]:[--offer-row:1.65rem] has-[[data-card-note]]:[--note-row:1.25rem]";
 
-/** Where no card of the group names a scent: a rail of gift sets, the chat, the gift chooser. */
+/** Where no card of the group names a scent or shows stars: a rail of gift sets, the chat, the gift chooser. */
 export const cardTextNoScent = `${cardText} [--scent-line:0px]`;
+
+/**
+ * The line above the name: the scent's families, and the stars at its end (owner, 2026-12-29; the
+ * stars had a line of their own under the name). Stars without a family stand at the start, on
+ * a line as tall as with one. The
+ * families give way ("…") where both do not fit; the name, the stars and the price never do.
+ */
+export const cardTopLine = "m-0 flex min-h-[calc(var(--text-caption)*1.5)] min-w-0 items-center justify-between gap-1.5";
 
 /**
  * The scent's main families above the name, small and copper, always on one line. Laptops name two
  * ("Oriental Floral · Woody"), phones the first alone (`cardScentMore`): two often did not fit there on
- * one line, and an empty second line stood under every card that had one.
+ * one line, and an empty second line stood under every card that had one. Letters closer on phones, so
+ * more families fit beside the stars.
  */
 export const cardScent =
-  "m-0 line-clamp-1 text-caption leading-normal tracking-[0.08em] text-copper capitalize";
+  "m-0 line-clamp-1 min-w-0 text-caption leading-normal tracking-[0.08em] max-[767px]:tracking-[0.02em] text-copper capitalize";
 
 export const cardScentMore = "max-[767px]:hidden";
 
-/** At most two lines; `cardText` keeps the room for the second one. */
+/** 14px everywhere (owner, 2026-12-29; 15px on phones before); the menus use 12px (MenuProductCard). At most two lines; `cardText` keeps the room for the second one. */
 export const cardName =
-  "my-1 font-[family-name:var(--font-display)] text-body-sm max-[767px]:text-body leading-[1.35] font-medium text-[var(--ink,#241f1b)] line-clamp-2";
+  "my-1 font-[family-name:var(--font-display)] text-body-sm leading-[1.35] font-medium text-[var(--ink,#241f1b)] line-clamp-2";
 
 export const cardPrice = "text-caption font-semibold text-[var(--copper,#8c4435)]";
 

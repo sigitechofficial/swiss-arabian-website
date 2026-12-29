@@ -1,6 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { CardScent, scentLabels } from "./CardScent";
+import { CardScent, hasTopLine, scentLabels } from "./CardScent";
 
 describe("CardScent: the scent's main families above a card's name", () => {
   it("shows the first two, in the product's order", () => {
@@ -27,7 +27,27 @@ describe("CardScent: the scent's main families above a card's name", () => {
 
   it("keeps the line empty, and silent, beside cards that name a scent (owner, 2026-12-26)", () => {
     const { container } = render(<CardScent codes={null} keepLine />);
-    expect(container.querySelector("p")).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector("span")).toHaveAttribute("aria-hidden", "true");
     expect(container.textContent?.trim()).toBe("");
+  });
+
+  it("has the stars at the end of the line, never cut; the families give way (owner, 2026-12-29)", () => {
+    const { container } = render(<CardScent codes={["oriental-floral-woody"]} rating={{ average: 4.9, count: 16 }} />);
+    const [family, stars] = container.firstElementChild!.children;
+    expect(family).toHaveClass("line-clamp-1", "min-w-0");
+    expect(stars).toHaveAttribute("data-card-rating");
+    expect(stars).toHaveClass("shrink-0");
+  });
+
+  it("names one family on a narrow card (the menu, Pairs Well With)", () => {
+    const { container } = render(<CardScent codes={["amber", "woody"]} firstOnly />);
+    expect(container).toHaveTextContent(/^Amber$/);
+  });
+
+  it("shows stars alone for a product without families, and keeps the line for them in a rail", () => {
+    const { container } = render(<CardScent codes={[]} rating={{ average: 5, count: 1 }} />);
+    expect(container.firstElementChild!.children).toHaveLength(1);
+    expect(hasTopLine({ rating: { average: 5, count: 1 } })).toBe(true);
+    expect(hasTopLine({ fragranceFamilyCodes: [], rating: null })).toBe(false);
   });
 });

@@ -1,5 +1,6 @@
 "use client";
 
+import { hasTopLine } from "./CardScent";
 import { contentOr } from "@/lib/i18n/ContentLanguage";
 import { type ReactNode, useId } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -65,7 +66,7 @@ export function LandingProductsBand({
   // Nothing real to show (empty collection or the request failed): no strip.
   if (!pending && products.length === 0) return null;
 
-  const namesScents = products.some((product) => Boolean(product.fragranceFamilyCodes?.length));
+  const hasTopLines = products.some(hasTopLine);
 
   return (
     <section ref={revealOnScroll} className={productsBand} aria-labelledby={titleId}>
@@ -106,7 +107,7 @@ export function LandingProductsBand({
                 key={product.id}
                 product={product}
                 rail
-                reserveScent={namesScents}
+                reserveScent={hasTopLines}
                 {...cardOffer(product.id)}
               />
             ))}

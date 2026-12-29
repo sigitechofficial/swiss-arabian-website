@@ -39,7 +39,6 @@ import { StockAlertButton } from "../pdp/StockAlertButton";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { hoverImageUrl, STRIP_IMAGE_SIZES } from "@/features/home/utils/stripImages";
 import { OfferLineMark } from "@/features/promotions/components/OfferLineMark";
-import { CardRating } from "@/features/catalog/components/CardRating";
 import { CardCorner } from "@/features/catalog/components/CardCorner";
 import { ShopperPrice } from "../ShopperPrice";
 import { CardBottles } from "../CardBottles";
@@ -186,11 +185,10 @@ function BottleCard({
         <ProductCardTags badge={product.merchBadge} />
       </div>
       <div className={`${reserveScent ? cardText : cardTextNoScent} ${rail ? "" : gridCardText}`}>
-        {/* The scent's main families above the name, as on the homepage cards (owner 2026-12-18). */}
-        <CardScent codes={product.fragranceFamilyCodes} keepLine={rail && reserveScent} />
+        {/* The scent's main families and the stars above the name (owner, 2026-12-18 and 2026-12-29). */}
+        <CardScent codes={product.fragranceFamilyCodes} rating={product.rating} keepLine={rail && reserveScent} />
         <div>
           <p className={cardName}>{titleWords(product.title)}</p>
-          <CardRating rating={product.rating} />
           <p className={cardPrice}>
             {/* One line whenever it fits (UAE-G835); with very large text on a two-column card the
                 amount may go under the currency rather than push the page sideways (UAE-G873). The

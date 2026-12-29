@@ -9,6 +9,12 @@ describe("CardRating", () => {
     expect(screen.getByText(/5\.0 out of 5 stars, 12 reviews/)).toBeTruthy();
   });
 
+  it("shortens thousands on the card and keeps the exact number in words", () => {
+    const { container } = render(<CardRating rating={{ average: 4.9, count: 1999 }} />);
+    expect(container.querySelector("[data-card-rating] bdi")!.textContent).toBe("4.9 (1.9K)");
+    expect(screen.getByText(/1,?999 reviews/)).toBeTruthy();
+  });
+
   it("shows nothing without reviews", () => {
     const { container } = render(<CardRating rating={null} />);
     expect(container.innerHTML).toBe("");

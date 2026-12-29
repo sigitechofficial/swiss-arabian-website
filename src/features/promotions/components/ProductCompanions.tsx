@@ -7,12 +7,11 @@ import { RecommendationSection } from "@/components/shared/RecommendationSection
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { ScentWords, scentLabels } from "@/features/home/components/landing/CardScent";
+import { CardScent, hasTopLine } from "@/features/home/components/landing/CardScent";
 import { bottle } from "@/styles/landingChrome";
-import { cardName, cardPrice, cardScent, cardText, cardTextNoScent, photoCorner } from "@/styles/productCard";
+import { cardName, cardPrice, cardText, cardTextNoScent, photoCorner } from "@/styles/productCard";
 import { pageContainer } from "@/styles/siteChrome";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
-import { CardRating } from "@/features/catalog/components/CardRating";
 import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { formatMoney } from "@/lib/format/money";
 import { MoneySummary } from "./MoneySummary";
@@ -133,7 +132,7 @@ export function ProductCompanions({
   const copy = companionCopy(data?.copy ?? {}, t);
   // Gap 37: related rows show the same offer line and promo price as the collection grid.
   const cardOffer = useCardOffers((later ?? []).flatMap((group) => group.products.map((product) => product.productId)));
-  const namesScents = pieces.some((piece) => scentLabels(piece.fragranceFamilyCodes).length > 0);
+  const hasTopLines = pieces.some(hasTopLine);
   if (pending) return null;
   if (empty || !data) return <>{fallback}</>;
 
@@ -202,19 +201,18 @@ export function ProductCompanions({
                         </span>
                         {/* The label fills the card, so the links under it are level: no room is kept
                             for a second name line that no card in the row has. */}
-                        <span className={`mx-2 mt-2.5 flex flex-col [--name-lines:1] max-[767px]:m-0 max-[767px]:min-h-0! ${namesScents ? cardText : cardTextNoScent}`}>
-                          {scentLabels(product.fragranceFamilyCodes).length ? (
-                            <span className={cardScent}>
-                              <ScentWords codes={product.fragranceFamilyCodes} />
-                            </span>
-                          ) : namesScents ? (
-                            // Beside cards that name a scent the line stays, empty: the names start level.
-                            <span className={`${cardScent} max-[767px]:hidden`} aria-hidden="true">{"\u00a0"}</span>
-                          ) : null}
+                        <span className={`mx-2 mt-2.5 flex flex-col [--name-lines:1] max-[767px]:m-0 max-[767px]:min-h-0! ${hasTopLines ? cardText : cardTextNoScent}`}>
+                          {/* Beside cards with this line it stays, empty: the names start level. */}
+                          <CardScent
+                            codes={product.fragranceFamilyCodes}
+                            rating={product.rating}
+                            keepLine={hasTopLines}
+                            firstOnly
+                            className="max-[767px]:hidden"
+                          />
                           <span className={cardName}>
                             {titleWords(product.title)}
                           </span>
-                          <CardRating rating={product.rating} />
                           {itemPrice(product, currency) ? (
                             <span className={cardPrice}>
                               {itemPrice(product, currency)}
