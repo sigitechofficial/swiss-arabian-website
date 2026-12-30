@@ -44,8 +44,8 @@ export function pastelFromPixels(data: Uint8ClampedArray): string | null {
   }
   let best: { weight: number; h: number; s: number } | null = null;
   for (const bucket of buckets.values()) if (!best || bucket.weight > best.weight) best = bucket;
-  // Too few coloured pixels to say (under 3% of a 32×32 sample): no tint of its own.
-  if (!best || best.weight < 30) return null;
+  // Too few coloured pixels to say (about 2% of a 32×32 sample): no tint of its own.
+  if (!best || best.weight < 12) return null;
   const hue = Math.round(best.h / best.weight);
   const saturation = Math.round(Math.min(best.s / best.weight, 0.6) * 100);
   return `hsl(${hue} ${saturation}% 92%)`;

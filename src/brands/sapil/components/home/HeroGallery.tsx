@@ -133,15 +133,17 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   <span
                     aria-hidden="true"
                     className={cx(
-                      "absolute left-1/2 top-[var(--bottle-top)] bottom-[var(--bottle-bottom)] w-[420px] [transition:transform_1s_var(--sapil-ease),opacity_.4s] [filter:drop-shadow(0_26px_24px_rgba(30,27,24,.22))] max-900:w-[min(340px,86vw)] max-900:top-[15%] max-900:bottom-auto max-900:h-[52%]",
-                      on ? "[transform:translateX(-50%)]" : "[transform:translateX(-50%)_scale(1.06)] max-900:opacity-0",
+                      "absolute left-1/2 top-[var(--bottle-top)] bottom-[var(--bottle-bottom)] [transition:transform_1s_var(--sapil-ease),opacity_.4s,width_.9s_var(--sapil-ease)] [filter:drop-shadow(0_26px_24px_rgba(30,27,24,.22))] max-900:w-[min(340px,86vw)] max-900:top-[15%] max-900:bottom-auto max-900:h-[52%]",
+                      // Open: as wide as the room allows (the pictures carry wide clear margins), so the bottle fills
+                      // the space between title and card; closed doors keep the 420px crop.
+                      on ? "w-[min(640px,calc(100%_-_48px))] [transform:translateX(-50%)]" : "w-[420px] [transform:translateX(-50%)_scale(1.06)] max-900:opacity-0",
                     )}
                   >
                     <MediaImage
                       src={p.imageUrl}
                       alt={t("product.imageAlt", { name: p.title })}
                       fill
-                      sizes="(max-width: 900px) 86vw, 420px"
+                      sizes="(max-width: 900px) 86vw, 640px"
                       preload={i === hero.initialRoom}
                       loading={i === hero.initialRoom ? "eager" : "lazy"}
                       className="!object-contain"
