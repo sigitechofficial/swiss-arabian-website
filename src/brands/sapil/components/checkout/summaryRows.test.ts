@@ -18,6 +18,14 @@ describe("Sapil words for the shared money rows (UAE-G1079)", () => {
     expect(out.after).toEqual([]);
   });
 
+  it("checkout without a delivery option never reads Free (ST-45)", () => {
+    const out = toSapilSummaryRows(
+      moneySummaryRows({ subtotal: 40, discount: 0, shippingUnavailable: true, total: 42 }),
+      { surface: "checkout", t, money, currency: "AED", locale: "en" },
+    );
+    expect(labels(out.rows)).toEqual(["checkout.subtotal=AED 40", "checkout.delivery=checkout.deliveryUnavailable"]);
+  });
+
   it("checkout with tenders: the total row, tenders, rounding; the grand figure is the amount due", () => {
     const out = toSapilSummaryRows(
       moneySummaryRows({

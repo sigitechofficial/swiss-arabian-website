@@ -120,12 +120,15 @@ export function useOrderConfirmation(orderId: string) {
 
   const loadedOrder = orderQuery.data;
   const payOffline = paysOffline(loadedOrder?.selectedPaymentMethod);
+  // ST-22: the shopper sends the money from their bank; staff confirm it days later. Nothing to wait for here.
+  const transfer = loadedOrder?.bankTransfer ?? null;
 
   // Gateways (Paymob, Stripe 3DS) send the shopper here straight after paying —
   // that proves nothing. While an online payment still reads pending, poll
   // payment-status until the webhook settles it (or we time out).
   const shouldPoll =
     Boolean(loadedOrder) &&
+    !transfer &&
     (verify || (!endedOrderKind(loadedOrder?.customerState) && orderPaymentState(loadedOrder?.paymentStatus) === "pending"));
 
   const settle = useQuery({
@@ -183,6 +186,8 @@ export function useOrderConfirmation(orderId: string) {
     /** The newest known payment status: `orderPaymentStage` says what is true of it. */
     paymentStatus,
     payOffline,
+    /** How to pay, while the order waits for its bank transfer. */
+    transfer,
     details: order ? orderConfirmationDetails(order, state) : null,
     checking: settle.isFetching,
     checkAgain: () => {

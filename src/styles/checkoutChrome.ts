@@ -62,7 +62,7 @@ export const fldSelectTrigger =
   "flex w-full cursor-pointer items-center justify-between gap-2 text-start field-box field-text";
 
 export const fldCheck =
-  `${fld} flex-row items-center gap-2.5 font-medium [&>span]:text-body-sm! [&>span]:tracking-normal! [&>span]:text-[var(--ink,#241f1b)]! [&>span]:normal-case!`;
+  `${fld} flex-row items-center gap-2.5 font-medium [&>input]:shrink-0 [&>span]:text-body-sm! [&>span]:tracking-normal! [&>span]:text-[var(--ink,#241f1b)]! [&>span]:normal-case!`;
 
 export const fldHint =
   "text-caption font-normal tracking-normal text-[var(--ink-2,#5b5148)] normal-case";
@@ -292,7 +292,7 @@ export const ocMetaStacked = "flex flex-col items-start gap-1 [&_bdi]:whitespace
 export const ocMetaNumber = "flex items-center gap-2 [&_span]:tracking-[0.02em] [&_span]:whitespace-nowrap";
 
 export const ocCopy =
-  "cursor-pointer rounded-full border border-[var(--line,#d9ccb4)] bg-transparent px-2 py-0.5 text-caption! tracking-[0.06em] text-[var(--ink-2,#5b5148)]! uppercase [font:inherit]! hover:border-copper hover:text-copper!";
+  "cursor-pointer rounded-full border border-[var(--line,#d9ccb4)] bg-transparent px-2 py-0.5 text-caption! text-[var(--ink-2,#5b5148)]! [font:inherit]! hover:border-copper hover:text-copper!";
 
 // A column is at least 200px only when the row is that wide (min(100%,…)): on a phone the
 // buttons stack instead of pushing the page wider than the screen (U75).
@@ -344,14 +344,14 @@ export const ocLineDiscount = "text-caption text-[var(--ink-2,#5b5148)]";
 export const ocLinePrice = "text-label font-medium whitespace-nowrap text-copper";
 
 export const ocAddress =
-  "oc-address [:is(.oc-address)+&]:mt-4 [&_address]:text-label [&_address]:leading-[1.6] [&_address]:text-[var(--ink,#241f1b)] [&_address]:not-italic [&_address_span]:block [&_h3]:m-0 [&_h3]:mb-1 [&_h3]:text-caption [&_h3]:font-medium [&_h3]:tracking-[0.1em] [&_h3]:text-[var(--ink-2,#5b5148)] [&_h3]:uppercase";
+  "oc-address [:is(.oc-address)+&]:mt-4 [&_address]:text-label [&_address]:leading-[1.6] [&_address]:text-[var(--ink,#241f1b)] [&_address]:not-italic [&_address_span]:block [&_h3]:m-0 [&_h3]:mb-1 [&_h3]:text-caption [&_h3]:font-medium [&_h3]:text-[var(--ink-2,#5b5148)]";
 
 export const ocAddressName = "font-medium";
 
 export const ocAddressSame = "m-0 text-label text-[var(--ink-2,#5b5148)]";
 
 export const ocMethods =
-  "mt-[18px] grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[var(--line,#d9ccb4)] pt-4 [&_dt]:m-0 [&_dt]:mb-1 [&_dt]:text-caption [&_dt]:font-medium [&_dt]:tracking-[0.1em] [&_dt]:text-[var(--ink-2,#5b5148)] [&_dt]:uppercase [&_dd]:m-0 [&_dd]:text-label [&_dd]:break-words [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0";
+  "mt-[18px] grid grid-cols-2 gap-x-6 gap-y-3 border-t border-[var(--line,#d9ccb4)] pt-4 [&_dt]:m-0 [&_dt]:mb-1 [&_dt]:text-caption [&_dt]:font-medium [&_dt]:text-[var(--ink-2,#5b5148)] [&_dd]:m-0 [&_dd]:text-label [&_dd]:break-words [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0";
 
 export const stripePayBrands =
   "ms-auto text-caption tracking-[0.06em] text-[var(--ink-2,#5b5148)] uppercase";

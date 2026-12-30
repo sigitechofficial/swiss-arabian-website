@@ -91,7 +91,7 @@ beforeEach(() => {
 });
 
 describe("a bag change on the checkout page", () => {
-  it("refreshes the same session: no cancel, no new session, the method lists are not loaded again", async () => {
+  it("refreshes the same session: no cancel, no new session, the delivery list is read once more", async () => {
     createCheckoutFromCart
       .mockResolvedValueOnce(sessionWith(["line-1"]))
       .mockResolvedValueOnce(sessionWith(["line-1", "line-2"]));
@@ -115,7 +115,8 @@ describe("a bag change on the checkout page", () => {
     expect(result.current.session?.checkoutSessionId).toBe("sess-1");
     expect(cancelCheckout).not.toHaveBeenCalled();
     expect(createCheckoutFromCart).toHaveBeenCalledTimes(2);
-    expect(listDeliveryMethods).toHaveBeenCalledTimes(1);
+    // Once for the new bag: delivery can be priced by weight (ST-24), so other items can change it.
+    await waitFor(() => expect(listDeliveryMethods).toHaveBeenCalledTimes(2));
   });
 
   // Tester 2026-12-12: Pay pressed 0.5 s after an add sent the old total (the server refused it).

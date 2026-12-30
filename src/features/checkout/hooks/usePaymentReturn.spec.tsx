@@ -86,6 +86,20 @@ describe("usePaymentRetry", () => {
     expect(mocks.startPayment).not.toHaveBeenCalled();
   });
 
+  it("an order whose bank transfer may be on its way is not paid again: it opens its bank details (ST-22)", async () => {
+    mocks.status.mockResolvedValue({ orderPaymentStatus: "PENDING", payments: [{ providerCode: "bank_transfer", status: "INITIATED" }] });
+    const { result } = renderHook(() => usePaymentRetry({ queryOrderId: "o", storedOrderId: null, gatewayReason: false }));
+    await waitFor(() => expect(mocks.replace).toHaveBeenCalledWith("/order-confirmation/o"));
+    expect(result.current.canRetry).toBe(false);
+  });
+
+  it("offers another try once the transfer was cancelled", async () => {
+    mocks.status.mockResolvedValue({ orderPaymentStatus: "PENDING", payments: [{ providerCode: "bank_transfer", status: "CANCELLED" }] });
+    const { result } = renderHook(() => usePaymentRetry({ queryOrderId: "o", storedOrderId: null, gatewayReason: false }));
+    await waitFor(() => expect(result.current.canRetry).toBe(true));
+    expect(mocks.replace).not.toHaveBeenCalled();
+  });
+
   it("a cancelled payment is closed: no retry is offered (Azure dev 2026-12-23)", async () => {
     mocks.status.mockResolvedValue({ orderPaymentStatus: "CANCELLED" });
     const { result } = renderHook(() => usePaymentRetry({ queryOrderId: "o", storedOrderId: null, gatewayReason: false }));

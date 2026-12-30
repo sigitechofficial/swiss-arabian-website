@@ -367,6 +367,12 @@ describe("startPayment", () => {
     expect(window.location.replace).not.toHaveBeenCalled();
   });
 
+  it("an order that already waits for its bank transfer opens its page with the bank details (ST-22)", async () => {
+    vi.mocked(initiatePayment).mockRejectedValue(new ApiClientError(409, { code: "BANK_TRANSFER_WAITING", message: "no" } as never));
+    await expect(startPayment("order-1", vi.fn())).resolves.toEqual({ kind: "confirmation" });
+    expect(window.location.replace).toHaveBeenCalledWith("/order-confirmation/order-1");
+  });
+
   it("passes other errors through unchanged", async () => {
     const other = new ApiClientError(404, { code: "ORDER_NOT_FOUND", message: "Not found" } as never);
     vi.mocked(initiatePayment).mockRejectedValue(other);

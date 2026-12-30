@@ -4,6 +4,7 @@ import { shopperGet, shopperPost, shopperDelete } from "@/lib/api/apiClient";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
   CheckoutAddressSnapshot,
+  CheckoutMarketingChannel,
   CheckoutAnswers,
   CheckoutSessionResponse,
   DeliveryMethodOption,
@@ -216,9 +217,20 @@ export async function setCheckoutDestination(
   checkoutSessionId: string,
   countryCode: string,
 ): Promise<CheckoutSessionResponse> {
+  return setCheckoutPlace(checkoutSessionId, { countryCode });
+}
+
+/**
+ * Where the order goes, before the whole address is given: for a market that hides payment methods by
+ * region or city. The full address still follows on Place order.
+ */
+export async function setCheckoutPlace(
+  checkoutSessionId: string,
+  addressSnapshot: Partial<CheckoutAddressSnapshot>,
+): Promise<CheckoutSessionResponse> {
   return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/address?${buildGuestParam().toString()}`,
-    { addressSnapshot: { countryCode } },
+    { addressSnapshot },
   );
 }
 
@@ -234,6 +246,20 @@ export async function setCheckoutAnswers(
   return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/answers?${buildGuestParam().toString()}`,
     { answers },
+  );
+}
+
+/**
+ * POST …/marketing — the marketing boxes the shopper ticked (none: an earlier choice is cleared).
+ * They become consent when the order is placed.
+ */
+export async function setCheckoutMarketing(
+  checkoutSessionId: string,
+  channels: readonly CheckoutMarketingChannel[],
+): Promise<{ channels: CheckoutMarketingChannel[] }> {
+  return shopperPost<{ channels: CheckoutMarketingChannel[] }>(
+    `/storefront/checkout/${checkoutSessionId}/marketing?${buildGuestParam().toString()}`,
+    { channels: [...channels] },
   );
 }
 

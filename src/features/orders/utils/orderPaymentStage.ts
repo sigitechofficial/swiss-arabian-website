@@ -1,5 +1,6 @@
 import { orderPaymentState, paysOffline } from "@/features/checkout/hooks/useOrderConfirmation";
 import type { Translator } from "@/lib/i18n/messages";
+import type { BankTransfer } from "./bankTransfer";
 import { isSettledWithoutPayment, orderPaymentText, type OrderPaymentSummary } from "./paidWithText";
 
 /**
@@ -16,11 +17,15 @@ export type OrderPaymentStage =
   /** A gift card, points, store credit or an exchange covers all of it: no payment method took anything. */
   | "settled"
   | "waiting"
+  /** The shopper sends the money from their bank; the shop has not seen it yet (ST-22). */
+  | "transfer"
   | "failed";
 
 type PaidOrder = {
   paymentStatus?: string | null;
   selectedPaymentMethod?: OrderPaymentSummary | null;
+  /** How to pay, only while the order waits for its bank transfer. */
+  bankTransfer?: BankTransfer | null;
   totals: {
     total: string;
     amountPayable?: string | null;
@@ -36,7 +41,7 @@ export function orderPaymentStage(order: PaidOrder, status = order.paymentStatus
   if (state === "failed") return "failed";
   const reserved = status?.toUpperCase() === "AUTHORIZED";
   if (paysOffline(order.selectedPaymentMethod)) return state === "success" && !reserved ? "received" : "atDoor";
-  if (state === "pending") return "waiting";
+  if (state === "pending") return order.bankTransfer ? "transfer" : "waiting";
   if (isSettledWithoutPayment(order.selectedPaymentMethod)) return "settled";
   return reserved ? "approved" : "received";
 }
@@ -59,6 +64,8 @@ export function orderPaymentStageText(
       return t("orders.paymentStage.atDoor", { amount: money(orderAmountDue(order)) });
     case "settled":
       return orderPaymentText(order, t, language);
+    case "transfer":
+      return t("orders.bankTransfer.waiting");
     default:
       return t(`orders.paymentStage.${stage}`);
   }

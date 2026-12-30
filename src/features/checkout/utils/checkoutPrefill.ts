@@ -12,6 +12,7 @@ export type TouchedField = "email" | `shipping.${keyof AddressFields}` | "billin
 
 const SHIPPING_FIELD_NAMES: Record<string, keyof AddressFields> = {
   delName: "fullName",
+  delCompany: "company",
   delPhone: "phone",
   delAddr1: "address1",
   delAddr2: "address2",
@@ -33,6 +34,7 @@ export function touchedFieldFor(name: string | null | undefined): TouchedField |
 
 const ADDRESS_KEYS: (keyof AddressFields)[] = [
   "fullName",
+  "company",
   "phone",
   "address1",
   "address2",
@@ -70,6 +72,7 @@ export function savedAddressFields(
   if (!saved) return {};
   return {
     fullName: saved.fullName ?? "",
+    company: saved.company ?? "",
     phone: saved.phone ?? "",
     address1: saved.address1 ?? "",
     address2: saved.address2 ?? "",
@@ -88,6 +91,7 @@ export function savedAccountAddressFields(
     fullName?: string | null;
     firstName?: string | null;
     lastName?: string | null;
+    company?: string | null;
     phoneE164?: string | null;
     address1?: string | null;
     address2?: string | null;
@@ -99,6 +103,7 @@ export function savedAccountAddressFields(
 ): AddressFields {
   return {
     fullName: address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" "),
+    company: address.company || "",
     phone: address.phoneE164 || "",
     address1: address.address1 || "",
     address2: address.address2 || "",

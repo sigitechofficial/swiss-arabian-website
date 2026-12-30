@@ -1,6 +1,5 @@
 "use client";
 
-import { countryUsesPostalCode } from "@/lib/address/postalCodes";
 import { Fragment, type ChangeEvent, type ReactNode } from "react";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import {
@@ -30,7 +29,8 @@ import {
 import { Select } from "@/components/ui/select/Select";
 import { FieldErrorText, fieldErrorId, fieldErrorProps, useFieldError, useFieldErrorMap } from "./FieldErrors";
 import type { AddressFields, AddressParts } from "../../utils/addressSnapshot";
-import type { AddressFormatField, AddressPartKey } from "@/features/account/utils/addressRegions";
+import { checkoutFieldRules, type CheckoutFieldRules, type ExtraAddressField } from "../../utils/checkoutFields";
+import { addressLinesFromParts, type AddressFormatField, type AddressPartKey } from "@/features/account/utils/addressRegions";
 
 type FieldBind = {
   value: string;
@@ -54,8 +54,8 @@ type CheckoutDeliveryProps = {
    */
   destinations?: ReadonlyArray<string> | null;
   onDestination?: (countryCode: string) => void;
-  /** The postcode is required (a multi-country market delivering to a country that has postcodes). */
-  postalRequired?: boolean;
+  /** Which of the optional fields are asked for here; absent: the checkout as it always was. */
+  rules?: CheckoutFieldRules;
   /** The country's address-format parts typed so far (UAE-G827). */
   parts?: AddressParts;
   onPart?: (key: AddressPartKey, value: string) => void;
@@ -67,8 +67,8 @@ type CheckoutDeliveryProps = {
    * only repeat it). Absent: the fields, for a new address.
    */
   savedAddress?: ReactNode;
-  /** The chosen saved address has no postcode of its own: a delivery that needs one asks for it here. */
-  savedAddressLacksPostal?: boolean;
+  /** Required fields the chosen saved address does not hold: asked for under it. */
+  savedAddressLacks?: readonly ExtraAddressField[];
 };
 
 export function CheckoutDelivery({
@@ -82,13 +82,13 @@ export function CheckoutDelivery({
   regionSet,
   destinations,
   onDestination,
-  postalRequired = false,
+  rules = checkoutFieldRules(null, { countryCode, severalCountries: false }),
   parts,
   onPart,
   beforeFields,
   addressPicker,
   savedAddress,
-  savedAddressLacksPostal = false,
+  savedAddressLacks = [],
 }: CheckoutDeliveryProps) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -122,21 +122,32 @@ export function CheckoutDelivery({
               <FieldErrorText name="delAddr1" />
             </label>
   );
-  const address2Field = (
-    <label className={fldFull}>
-              <span>
-                {t("checkout.form.address2")}{" "}
-                <span className={fldHint}>{t("checkout.form.optional")}</span>
-              </span>
-              <input
-                type="text"
-                name="delAddr2"
-                autoComplete="address-line2"
-                placeholder={t("checkout.form.address2Placeholder")}
-                {...bind("address2")}
-              />
-            </label>
+  const address2Field = rules.address2 === "HIDDEN" ? null : (
+    <ExtraField
+      name="delAddr2"
+      label={t("checkout.form.address2")}
+      required={rules.address2 === "REQUIRED"}
+      autoComplete="address-line2"
+      placeholder={t("checkout.form.address2Placeholder")}
+      {...bind("address2")}
+    />
   );
+  const companyField = rules.company === "HIDDEN" ? null : (
+    <ExtraField
+      name="delCompany"
+      label={t("checkout.form.company")}
+      required={rules.company === "REQUIRED"}
+      autoComplete="organization"
+      {...bind("company")}
+    />
+  );
+  // A country's own address format makes the second line from its parts (building, floor, flat). A
+  // required second line is asked for only when those parts can leave it empty, and do.
+  const formatNeedsLine2 =
+    rules.address2 === "REQUIRED" &&
+    Boolean(formatFields) &&
+    !formatFields?.some((field) => field.key === "address2" || (field.key === "building" && field.required)) &&
+    !addressLinesFromParts(parts ?? {}).address2;
   const cityField = (
     <label className={fld}>
               <span>{t("address.city")}</span>
@@ -196,31 +207,20 @@ export function CheckoutDelivery({
               </label>
             )
   );
-  const postalField = (
-    countryUsesPostalCode(countryCode) ? (
-              <label className={fldFull}>
-                <span>
-                  {t("checkout.form.postal")}
-                  {postalRequired ? null : (
-                    <>
-                      {" "}
-                      <span className={fldHint}>{t("checkout.form.optional")}</span>
-                    </>
-                  )}
-                </span>
-                <input
-                  type="text"
-                  name="delPostal"
-                  required={postalRequired}
-                  aria-label={postalRequired ? t("checkout.form.postal") : t("checkout.form.postalOptional")}
-                  autoComplete="postal-code"
-                  {...bind("postalCode")}
-                  {...err("delPostal")}
-                />
-                <FieldErrorText name="delPostal" />
-              </label>
-            ) : null
+  const postalField = rules.postalCode === "HIDDEN" ? null : (
+    <ExtraField
+      name="delPostal"
+      label={t("checkout.form.postal")}
+      required={rules.postalCode === "REQUIRED"}
+      autoComplete="postal-code"
+      {...bind("postalCode")}
+    />
   );
+  const extraFields: Record<ExtraAddressField, ReactNode> = {
+    company: companyField,
+    address2: address2Field,
+    postalCode: postalField,
+  };
   return (
     <section className={cbox}>
       <header className={cboxHead}>
@@ -247,7 +247,6 @@ export function CheckoutDelivery({
         ) : null}
         <FieldErrorText name="delCountry" className="col-span-full -mt-2" />
         {addressPicker}
-        {savedAddress && savedAddressLacksPostal && postalRequired ? postalField : null}
         {savedAddress ?? (
           <>
             <label className={fldFull}>
@@ -263,6 +262,7 @@ export function CheckoutDelivery({
               />
               <FieldErrorText name="delName" />
             </label>
+            {companyField}
             {/* Not a <label>: it would name the country button, not the number (U109). */}
             <div className={fldFull}>
               <span>{t("checkout.form.phone")}</span>
@@ -301,6 +301,7 @@ export function CheckoutDelivery({
                             />
                           ),
                 )}
+                {formatNeedsLine2 ? address2Field : null}
               </>
             ) : (
               <>
@@ -313,8 +314,41 @@ export function CheckoutDelivery({
             )}
           </>
         )}
+        {savedAddress ? savedAddressLacks.map((field) => <Fragment key={field}>{extraFields[field]}</Fragment>) : null}
       </div>
     </section>
+  );
+}
+
+/** One field a market can hide, offer or require (company, second address line, postcode). */
+function ExtraField({
+  name,
+  label,
+  required,
+  ...input
+}: {
+  name: string;
+  label: string;
+  required: boolean;
+  autoComplete: string;
+  placeholder?: string;
+} & FieldBind) {
+  const t = useShopCopy();
+  const errorsByName = useFieldErrorMap();
+  return (
+    <label className={fldFull}>
+      <span>
+        {label}
+        {required ? null : (
+          <>
+            {" "}
+            <span className={fldHint}>{t("checkout.form.optional")}</span>
+          </>
+        )}
+      </span>
+      <input type="text" name={name} required={required} {...input} {...fieldErrorProps(errorsByName, name)} />
+      <FieldErrorText name={name} />
+    </label>
   );
 }
 

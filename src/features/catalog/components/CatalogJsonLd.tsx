@@ -79,6 +79,8 @@ export function productJsonLd(input: {
   shipping?: {
     country?: string | null;
     fee?: string | number | null;
+    /** Priced by weight: the most it can cost, written as a highest amount instead of `fee`. */
+    highestFee?: string | null;
     freeFrom?: string | number | null;
     minDays?: number | null;
     maxDays?: number | null;
@@ -177,7 +179,9 @@ export function offerShippingDetails(
   currency: string,
 ) {
   const country = shipping?.country?.trim().toUpperCase();
-  const fee = shipping?.fee == null ? NaN : Number(shipping.fee);
+  const byWeight = shipping?.highestFee != null;
+  const amount = shipping?.highestFee ?? shipping?.fee;
+  const fee = amount == null ? NaN : Number(amount);
   if (!country || !Number.isFinite(fee)) return undefined;
   const freeFrom = shipping?.freeFrom == null ? NaN : Number(shipping.freeFrom);
   // This product alone already reaches free delivery → its delivery costs nothing.
@@ -186,7 +190,11 @@ export function offerShippingDetails(
   const max = shipping?.maxDays ?? min;
   return {
     "@type": "OfferShippingDetails",
-    shippingRate: { "@type": "MonetaryAmount", value: toDecimalString(rate, currency), currency },
+    shippingRate: {
+      "@type": "MonetaryAmount",
+      [byWeight && rate > 0 ? "maxValue" : "value"]: toDecimalString(rate, currency),
+      currency,
+    },
     shippingDestination: { "@type": "DefinedRegion", addressCountry: country },
     ...(min != null && max != null
       ? {

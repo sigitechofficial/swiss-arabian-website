@@ -13,6 +13,8 @@ import type {
   RegisterPayload,
   SignupConfirmResult,
   SignupPending,
+  SocialSignInPayload,
+  SocialSignInResult,
 } from "../types/auth";
 
 export const authKeys = {
@@ -114,6 +116,19 @@ export async function loginCustomer(
   );
 }
 
+/** The single-use number a Google / Apple sign-in must carry back (10 minutes). */
+export async function requestSignInNonce() {
+  return apiPost<{ nonce: string; expiresAt: string }>("/storefront/auth/oauth/nonce", {}, { skipAuth: true });
+}
+
+/** Signs in, or creates the account, with the ID token Google or Apple gave the page. */
+export async function signInWithProvider(
+  provider: "google" | "apple",
+  payload: SocialSignInPayload,
+): Promise<SocialSignInResult> {
+  return apiPost<SocialSignInResult>(`/storefront/auth/oauth/${provider}`, withGuestToken(payload), { skipAuth: true });
+}
+
 export async function requestEmailLoginCode(email: string) {
   return apiPost<{ success: boolean; message: string }>(
     "/storefront/auth/login/email-code/request",
@@ -181,14 +196,17 @@ export async function requestEmailVerification(email: string) {
 export async function confirmEmailVerification(
   email: string,
   code: string,
-  options: { signIn?: boolean } = {},
+  options: { signIn?: boolean; socialLinkToken?: string | null } = {},
 ) {
   return apiPost<EmailVerificationConfirmResult>(
     "/storefront/auth/verify-email/confirm",
     options.signIn
-      ? withGuestToken<{ email: string; code: string; signIn: true; guestToken?: string }>(
-          { email, code, signIn: true },
-        )
+      ? withGuestToken<{ email: string; code: string; signIn: true; socialLinkToken?: string; guestToken?: string }>({
+          email,
+          code,
+          signIn: true,
+          ...(options.socialLinkToken ? { socialLinkToken: options.socialLinkToken } : {}),
+        })
       : { email, code },
     { skipAuth: true },
   );

@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { deliveryFeeText } from "@/lib/format/deliveryFee";
 import type { D2EstimatorMethod } from "./estimatorMethod";
 
 /** "15:00" in the page's language and clock style. */
@@ -60,7 +61,10 @@ export function D2DeliveryEstimator({
   const pill = `${pillBase} ${dense ? pillSize.dense : pillSize.normal}`;
 
   const money = (amount: number) => formatMoney(amount, currencyCode, { locale, trimWholeAmounts: true });
-  const lateDays = late && method.cutoff ? 1 : 0;
+  const past = late && Boolean(method.cutoff);
+  // On a closed day the order leaves on the next open day, whatever the time.
+  const closedToday = Boolean(method.wait?.before);
+  const lateDays = (past && !closedToday ? 1 : 0) + ((past ? method.wait?.after : method.wait?.before) ?? 0);
   const min = method.minDays == null ? null : method.minDays + lateDays;
   const maxDays = method.maxDays == null ? min : method.maxDays + lateDays;
   const title =
@@ -72,7 +76,9 @@ export function D2DeliveryEstimator({
           ? t("designPages.estimateDaysRange", { min, max: maxDays })
           : t("designPages.estimateDays", { count: maxDays ?? min ?? 0 });
   const free = method.freeFrom != null && value >= method.freeFrom;
-  const charge = free || !method.fee ? null : method.fee;
+  const charge = free
+    ? null
+    : deliveryFeeText({ fee: method.fee?.toString(), feeByWeight: method.feeByWeight }, currencyCode, t, { locale, trimWholeAmounts: true });
 
   return (
     <section className="d2-gutter">
@@ -168,7 +174,7 @@ export function D2DeliveryEstimator({
             <div className="flex flex-col gap-1.5 border-t border-d2-line pt-5">
               <p className={`flex items-baseline justify-between gap-4 ${dense ? "text-body" : "text-title-sm"}`}>
                 <span>{t("designPages.shippingCharge")}</span>
-                <bdi>{charge == null ? t("designPages.free") : money(charge)}</bdi>
+                <bdi>{charge ?? t("designPages.free")}</bdi>
               </p>
               {method.freeFrom != null ? (
                 <p className={dense ? "text-body-sm leading-5.5 text-d2-cocoa" : "text-body leading-6 text-d2-cocoa"}>

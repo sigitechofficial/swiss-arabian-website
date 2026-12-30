@@ -81,6 +81,9 @@ const ALLOWED: Record<string, string[]> = {
     "You cancelled the Tamara payment. Please retry or choose another payment method.",
     "Split into 4 interest-free payments of {} with Tamara.",
   ],
+  // Sign-in provider names, the same in every language (the sentences around them are message keys).
+  // "name email" is the scope sent to Apple, never shown.
+  "features/auth/lib/socialProviders.ts": ["Google", "Apple", "name email"],
   // Wallet names.
   "features/checkout/utils/paymentOptions.ts": ["Apple Pay", "Google Pay"],
   // The Tamara wordmark (a logo drawn as text).

@@ -67,25 +67,30 @@ export const codeRequestSchema = z
  * one code, to that contact only. The other can be added and verified later from the account.
  * Every check is in this one refinement, so all missing fields show at once (D100).
  */
-export const registerSchema = z
-  .object({
-    method: z.enum(AUTH_METHODS),
-    firstName: z.string(),
-    /** Optional: some customers have one name only. */
-    lastName: z.string(),
-    email: z.string(),
-    phone: z.string(),
-    password: z.string(),
-    /** Sent with the sign-up (stored as the customer's email / SMS consent). */
-    marketingConsent: z.boolean(),
-    smsConsent: z.boolean(),
-  })
-  .superRefine((values, ctx) => {
+const registerFields = z.object({
+  method: z.enum(AUTH_METHODS),
+  firstName: z.string(),
+  /** Optional: some customers have one name only. */
+  lastName: z.string(),
+  email: z.string(),
+  phone: z.string(),
+  password: z.string(),
+  /** Sent with the sign-up (stored as the customer's email / SMS consent). */
+  marketingConsent: z.boolean(),
+  smsConsent: z.boolean(),
+});
+
+/** `needsPassword`: whether an account with this contact signs in with a password on this website. */
+export function registerSchemaFor(needsPassword: (method: AuthMethod) => boolean) {
+  return registerFields.superRefine((values, ctx) => {
     if (!values.firstName.trim()) ctx.addIssue({ code: "custom", path: ["firstName"], message: formError("formError.firstNameRequired") });
     checkContact(values.method, values.method === "email" ? values.email : values.phone, ctx, values.method, CONTACT_MESSAGES);
-    if (values.password.length < 8)
+    if (needsPassword(values.method) && values.password.length < 8)
       ctx.addIssue({ code: "custom", path: ["password"], message: formError("formError.passwordMin8") });
   });
+}
+
+export const registerSchema = registerSchemaFor(() => true);
 
 /** The sign-up codes (each optional once its own code was confirmed, or when not asked). */
 export const signupCodesSchema = z.object({

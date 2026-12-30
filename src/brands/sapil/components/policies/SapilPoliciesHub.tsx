@@ -4,6 +4,7 @@ import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import { sapilTranslator } from "../../i18n/server";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { PolicyBottle, PolicyHelpBand, PolicyLink, TwoVoice, type PolicyTone } from "./PolicyParts";
+import { policyCare } from "./policyCare";
 import { figureOf, freeFrom, policyHref, windowText } from "./SapilPolicyV2";
 
 /**
@@ -13,9 +14,10 @@ import { figureOf, freeFrom, policyHref, windowText } from "./SapilPolicyV2";
  */
 export async function SapilPoliciesHub() {
   const [{ zoneCode, locale }, { t }] = await Promise.all([resolveRequestCatalogMarket(), sapilTranslator()]);
-  const [paths, tokens] = await Promise.all([
+  const [paths, tokens, care] = await Promise.all([
     zoneCode ? fetchMarketPolicies(zoneCode).catch(() => ({})) : Promise.resolve({}),
     serverContentTokenValues(locale, zoneCode),
+    policyCare(zoneCode, locale, t),
   ]);
   const amount = freeFrom(tokens);
   const returns = policyHref(paths, "returns");
@@ -105,7 +107,7 @@ export async function SapilPoliciesHub() {
           </div>
         </section>
       </div>
-      <PolicyHelpBand t={t} />
+      <PolicyHelpBand t={t} care={care} />
     </div>
   );
 }

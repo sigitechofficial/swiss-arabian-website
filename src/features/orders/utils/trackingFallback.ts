@@ -21,6 +21,7 @@ export function trackingSummaryFromDetail(
     paymentStatus: order.paymentStatus,
     // The server's state for the order and its parcels (UAE-G460).
     customerState: order.customerState,
+    bankTransfer: order.bankTransfer,
     createdAt: order.createdAt,
     currency: order.currency,
     total: order.totals.total,

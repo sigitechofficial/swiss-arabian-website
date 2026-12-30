@@ -11,6 +11,7 @@ import { usePendingCouponCode } from "@/features/promotions/hooks/usePendingCoup
 import { AuthTermsNotice } from "./AuthTermsNotice";
 import { AuthCheckbox } from "./AuthCheckbox";
 import { AuthOtpField } from "./AuthOtpField";
+import { SocialSignIn } from "./SocialSignIn";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { AuthField, AuthPasswordField, AuthSubmitButton } from "./AuthFormControls";
 import { BusyLabel } from "@/components/ui/BusyContent";
@@ -20,9 +21,9 @@ const linkButtonClass = "font-medium text-terra disabled:opacity-60";
 /** Sign-up: the details, then the code sent to the email and the code sent to the mobile. */
 export function RegisterPageView() {
   const loginHref = useAuthHref("/login");
-  const register = useRegisterForm();
-  const { form, submit, step } = register;
   const t = useShopCopy();
+  const register = useRegisterForm(t("auth.register.offersConsent"));
+  const { form, submit, step } = register;
   const pendingCoupon = usePendingCouponCode();
   const offersWanted = form.watch("marketingConsent") && form.watch("smsConsent");
 
@@ -118,11 +119,12 @@ export function RegisterPageView() {
       subtitle={t("auth.register.subtitle")}
       notice={pendingCoupon ? t("promotions.coupon.waitingForSignIn", { code: pendingCoupon }) : null}
     >
+      <SocialSignIn />
       <form className="flex w-full flex-col" onSubmit={submit} noValidate>
         <div className="flex w-full flex-col gap-4">
           {/* Sign up with the email OR the mobile: one code, to that one (D139). The other can be
               added and verified later from the account. */}
-          <AuthMethodTabs value={register.method} onChange={register.setMethod} />
+          <AuthMethodTabs value={register.method} onChange={register.setMethod} methods={register.methods} />
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <AuthField
               id="firstName"
@@ -167,14 +169,16 @@ export function RegisterPageView() {
               )}
             />
           )}
-          <AuthPasswordField
-            id="password"
-            label={t("account.password")}
-            autoComplete="new-password"
-            placeholder={t("auth.passwordPlaceholder")}
-            {...form.register("password")}
-            error={formErrorText(t, form.formState.errors.password?.message)}
-          />
+          {register.passwordNeeded ? (
+            <AuthPasswordField
+              id="password"
+              label={t("account.password")}
+              autoComplete="new-password"
+              placeholder={t("auth.passwordPlaceholder")}
+              {...form.register("password")}
+              error={formErrorText(t, form.formState.errors.password?.message)}
+            />
+          ) : null}
           {/* One box for offers by email and SMS: ticking it agrees to both channels. They are
               still stored (and sent to Insider) per channel, so the shopper can switch either off
               later in their account's communication preferences. */}

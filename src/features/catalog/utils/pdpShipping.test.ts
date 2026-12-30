@@ -16,6 +16,7 @@ const promise = (over: Partial<StorefrontShippingPromise> = {}): StorefrontShipp
   baseDeliveryFee: "1.5",
   freeDeliveryThreshold: "20",
   orderCutoff: null,
+  leavesOn: null,
   ...over,
 });
 type Cod = NonNullable<MarketShippingFacts["cashOnDelivery"]>;
@@ -34,6 +35,15 @@ describe("shippingRows", () => {
     ["unknown", { baseDeliveryFee: null }, []],
   ])("delivery fee %s", (_name, over, expected) => {
     expect(rows(promise(over))).toEqual(expected);
+  });
+
+  it.each([
+    ["two ends", { lowest: "1", highest: "4" }, ["Delivery fee: KWD 1 to KWD 4 by weight on orders below KWD 20"]],
+    ["the same price for every weight", { lowest: "2", highest: "2" }, ["Delivery fee: KWD 2 on orders below KWD 20"]],
+    ["free for a light bag only", { lowest: "0", highest: "4" }, ["Delivery fee: KWD 0 to KWD 4 by weight on orders below KWD 20"]],
+    ["free for every weight", { lowest: "0", highest: "0" }, ["Delivery fee: Free"]],
+  ])("priced by weight, never one end as if it were the price: %s", (_name, feeByWeight, expected) => {
+    expect(rows(promise({ feeByWeight }))).toEqual(expected);
   });
 
   it("no delivery method: no fee row", () => {

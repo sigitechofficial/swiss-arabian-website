@@ -5,6 +5,7 @@ import { taxSummary } from "@/features/cart/utils/taxSummary";
 import type { ReactNode } from "react";
 import { orderProgressStepStates } from "@/features/orders/utils/orderStatus";
 import type { OrderPaymentStage } from "@/features/orders/utils/orderPaymentStage";
+import type { Translator } from "@/lib/i18n/messages";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import type { SapilMoney } from "../commerce/shared";
@@ -39,10 +40,11 @@ const PAYMENT_NOTE = {
   atDoor: "account.odPayCash",
   waiting: "account.odPayPending",
   failed: "account.odPayFailed",
-} as const satisfies Record<Exclude<OrderPaymentStage, "settled">, SapilCopyKey>;
+} as const satisfies Record<Exclude<OrderPaymentStage, "settled" | "transfer">, SapilCopyKey>;
 
 /** Under the payment method: what is true of the money. Nothing when a gift card, points or credit covered it: the line above says so. */
-export function sapilPaymentNote(t: SapilTranslator, stage: OrderPaymentStage, amount: string): string | null {
+export function sapilPaymentNote(t: SapilTranslator, shop: Translator, stage: OrderPaymentStage, amount: string): string | null {
+  if (stage === "transfer") return shop("orders.bankTransfer.waiting");
   return stage === "settled" ? null : t(PAYMENT_NOTE[stage], { amount });
 }
 

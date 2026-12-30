@@ -57,6 +57,19 @@ describe("paymentGroups", () => {
     );
   });
 
+  it("follows the order set in the admin, whatever the method (ST-08)", () => {
+    const at = (option: PaymentMethodOption, position: number) => ({ ...option, position });
+    expect(rowsOf([at(cod, 0), at(stripe, 1)]).map((row) => row.key)).toEqual([
+      "z-cod",
+      "card@stripe",
+      "apple_pay@stripe",
+      "google_pay@stripe",
+    ]);
+    // No order set (null from the backend): the usual order.
+    const none = (option: PaymentMethodOption) => ({ ...option, position: null });
+    expect(rowsOf([none(cod), none(stripe)]).map((row) => row.key)).toEqual(rowsOf([cod, stripe]).map((row) => row.key));
+  });
+
   it("shows each way to pay once when several providers offer it: the market's default, then its order (C90)", () => {
     const paymob = method({
       zonePaymentMethodId: "z-paymob",

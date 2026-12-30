@@ -188,6 +188,7 @@ export default async function ProductDetailPage({
             shipping: {
               country: "countryCode" in market ? market.countryCode : null,
               fee: delivery?.baseDeliveryFee ?? null,
+              highestFee: delivery?.feeByWeight?.highest ?? null,
               freeFrom: delivery?.freeDeliveryThreshold ?? null,
               minDays: delivery?.estimatedMinDays ?? null,
               maxDays: delivery?.estimatedMaxDays ?? null,

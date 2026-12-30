@@ -1,4 +1,5 @@
 /** Checkout + orders API types — mirrors `/storefront/checkout` and `/storefront/orders`. */
+import type { StoreSchema } from "@/lib/api/storeApi";
 import type { PaidWithSummary } from "@/features/orders/utils/paidWithText";
 
 import type { CustomerOrderState } from "@/features/orders/utils/orderStatus";
@@ -129,6 +130,34 @@ export interface CheckoutQuestion {
 /** Answers by question key; an empty string is no answer. CHECKBOX answers are "true" / "false". */
 export type CheckoutAnswers = Record<string, string>;
 
+/** Whether checkout asks for a field: not at all, if the shopper likes, or always. */
+export type CheckoutFieldRule = "HIDDEN" | "OPTIONAL" | "REQUIRED";
+
+/** What this market asks for (admin: Settings → Checkout). The backend refuses an order without a required one. */
+export interface CheckoutFields {
+  email: "REQUIRED" | "OPTIONAL";
+  company: CheckoutFieldRule;
+  addressLine2: CheckoutFieldRule;
+  /** AUTOMATIC: required where the market delivers to several countries, else optional. */
+  postalCode: "AUTOMATIC" | "OPTIONAL" | "REQUIRED";
+}
+
+export type CheckoutMarketingChannel = "EMAIL" | "SMS";
+
+export interface CheckoutMarketingBox {
+  channel: CheckoutMarketingChannel;
+  text: string;
+  /** The server keeps a tick from an earlier try to order. Never used to tick the box. */
+  kept?: boolean;
+}
+
+/** The marketing boxes to show, worded by the backend in the shopper's language. Never ticked beforehand. */
+export interface CheckoutMarketing {
+  language: string;
+  wordingVersion: string;
+  boxes: CheckoutMarketingBox[];
+}
+
 export interface CheckoutTotalsEstimate {
   subtotal: string;
   discount: string;
@@ -145,6 +174,7 @@ export type CheckoutSavedAddressFields = {
   fullName?: string;
   phone?: string;
   email?: string;
+  company?: string;
   address1?: string;
   address2?: string;
   city?: string;
@@ -163,6 +193,13 @@ export type CheckoutSavedAddress = {
 export interface CheckoutCodBlock {
   code: string;
   products: { productId: string; name: string | null }[];
+}
+
+/** Lowest and highest order (null: no limit) and this bag on the same measure: goods after discounts, without delivery. */
+export interface CheckoutOrderLimits {
+  min: string | null;
+  max: string | null;
+  amount: string;
 }
 
 export interface CheckoutSessionResponse {
@@ -201,6 +238,8 @@ export interface CheckoutSessionResponse {
   keepsContact?: boolean;
   /** The products that keep COD from this bag; null (or absent from an older backend) when none does. */
   codBlock?: CheckoutCodBlock | null;
+  /** The market's rules that hide a payment method; null (or absent from an older backend) while it has none. */
+  paymentRules?: CheckoutPaymentRules | null;
   /** Customer-safe staff purchase DTO. Absent for a normal customer. */
   staffPurchase?: unknown;
   /** @deprecated Prefer `staffPurchase`. Legacy Backend envelope. */
@@ -209,9 +248,23 @@ export interface CheckoutSessionResponse {
   questions?: CheckoutQuestion[];
   /** Answers saved on the session so far. */
   answers?: CheckoutAnswers;
+  /** The amounts this market takes and what the bag comes to; absent from an older backend: any amount. */
+  orderLimits?: CheckoutOrderLimits | null;
+  /** Which fields are asked for; absent from an older backend: the checkout as it always was. */
+  fields?: CheckoutFields;
+  /** The marketing boxes; absent or empty: none. */
+  marketing?: CheckoutMarketing;
 }
 
 // ─── Available methods ───────────────────────────────────────────────────────
+
+/** What the admin's "When to hide a method" does to this checkout. */
+export interface CheckoutPaymentRules {
+  /** `methodCode`s a rule takes away now; the payment list leaves them out. */
+  hidden: string[];
+  /** A rule looks at the region or city: the answer may change with the address. */
+  dependsOnPlace: boolean;
+}
 
 export interface PaymentMethodOption {
   zonePaymentMethodId: string;
@@ -221,6 +274,8 @@ export interface PaymentMethodOption {
   methodType?: string;
   displayName: string;
   isDefault: boolean;
+  /** Its place in the order set in the admin; null (or absent) while the market uses the usual order. */
+  position?: number | null;
   /** `true` when checkout should continue to a payment step (Paymob, and any hosted gateway). */
   requiresRedirect?: boolean;
   isEnabled?: boolean;
@@ -251,6 +306,8 @@ export interface DeliveryMethodOption {
   metadata?: {
     estimatedMinDays?: number | null;
     estimatedMaxDays?: number | null;
+    /** The day the order leaves, when closed days hold it back (the days above already count it). */
+    leavesOn?: string | null;
     [key: string]: unknown;
   } | null;
 }
@@ -258,6 +315,7 @@ export interface DeliveryMethodOption {
 /** Free-form JSON the address endpoint stores as-is. Shipping and billing share it. */
 export interface CheckoutAddressSnapshot {
   fullName: string;
+  company?: string;
   address1: string;
   address2?: string;
   city: string;
@@ -382,6 +440,8 @@ export interface OrderResponse {
   fulfillmentStatus: string;
   /** Where the order is for its customer, as the server decides it (UAE-G460). */
   customerState: CustomerOrderState;
+  /** How to pay while the order waits for its bank transfer (ST-22). Absent from older servers. */
+  bankTransfer?: StoreSchema<"StorefrontBankTransferDto"> | null;
   checkoutSessionId: string | null;
   cartId: string | null;
   customer: OrderCustomerSummary;

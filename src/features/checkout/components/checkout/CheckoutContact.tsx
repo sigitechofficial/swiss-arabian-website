@@ -3,7 +3,7 @@
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { cbox, cboxGrid, cboxHead, fldFull } from "@/styles/checkoutChrome";
+import { cbox, cboxGrid, cboxHead, fldFull, fldHint } from "@/styles/checkoutChrome";
 import { useCheckoutSignIn } from "../../hooks/useCheckoutSignIn";
 import { FieldErrorText, fieldErrorProps, useFieldErrorMap } from "./FieldErrors";
 
@@ -16,10 +16,16 @@ import { FieldErrorText, fieldErrorProps, useFieldErrorMap } from "./FieldErrors
 export function CheckoutContact({
   email,
   onEmail,
+  emailRequired = true,
   beforeFields,
+  afterFields,
 }: {
   email: string;
   onEmail: (value: string) => void;
+  /** False where the market reaches shoppers by phone alone (admin: Settings → Checkout). */
+  emailRequired?: boolean;
+  /** Shown under the email (the marketing boxes). */
+  afterFields?: ReactNode;
   /** Shown above the email (the test site's "Fill test data" box). */
   beforeFields?: ReactNode;
 }) {
@@ -44,11 +50,19 @@ export function CheckoutContact({
       <div className={cboxGrid}>
         {beforeFields}
         <label className={fldFull}>
-          <span>{t("account.email")}</span>
+          <span>
+            {t("account.email")}
+            {emailRequired ? null : (
+              <>
+                {" "}
+                <span className={fldHint}>{t("checkout.form.optional")}</span>
+              </>
+            )}
+          </span>
           <input
             type="email"
             name="email"
-            required
+            required={emailRequired}
             autoComplete="email"
             placeholder="you@example.com"
             value={email}
@@ -57,6 +71,7 @@ export function CheckoutContact({
           />
           <FieldErrorText name="email" />
         </label>
+        {afterFields}
       </div>
     </section>
   );

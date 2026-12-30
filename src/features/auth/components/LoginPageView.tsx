@@ -8,6 +8,7 @@ import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { maskEmail, phoneEnding, useAuthHref, useLoginFlow } from "../hooks/useAuthForms";
 import { usePendingCouponCode } from "@/features/promotions/hooks/usePendingCouponCode";
 import { AuthMethodTabs } from "./AuthMethodTabs";
+import { OtherContactLink } from "./OtherContactLink";
 import { AuthShell } from "./AuthShell";
 import { AuthTermsNotice } from "./AuthTermsNotice";
 import { AUTH_CHECKBOX_BOX_CLASS } from "./AuthCheckbox";
@@ -17,15 +18,18 @@ import {
   AuthSubmitButton,
 } from "./AuthFormControls";
 import { AuthOtpField } from "./AuthOtpField";
+import { SocialSignIn } from "./SocialSignIn";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
 const linkButtonClass =
   "mt-4 cursor-pointer text-center text-caption font-normal text-sa-primary underline underline-offset-2 hover:text-terra";
 
 export function LoginPageView() {
+  const flow = useLoginFlow();
   const {
     step,
     method,
+    methods,
     setMethod,
     codeSignInEnabled,
     form,
@@ -40,8 +44,19 @@ export function LoginPageView() {
     onResend,
     switchToCode,
     switchToPassword,
-  } = useLoginFlow();
+    passwordSignInEnabled,
+  } = flow;
   const t = useShopCopy();
+  const otherContact = (
+    <OtherContactLink
+      flow={flow}
+      className={linkButtonClass}
+      words={{
+        only: { email: t("auth.login.onlyEmail"), phone: t("auth.login.onlyPhone") },
+        back: { email: t("auth.login.withEmail"), phone: t("auth.login.withPhone") },
+      }}
+    />
+  );
   // A password reset still ends on the page the shopper signed in from (?returnTo=).
   const forgotHref = useAuthHref("/forgot-password");
   const pendingCoupon = usePendingCouponCode();
@@ -59,7 +74,9 @@ export function LoginPageView() {
         ? t("auth.login.codeSubtitle", { email: maskEmail(step.identifier) })
         : t("auth.codeSentToMobile", { digits: phoneEnding(step.identifier) })
       : step.kind === "code-request"
-        ? t("auth.login.requestSubtitle")
+        ? methods.length > 1
+          ? t("auth.login.requestSubtitle")
+          : t(method === "email" ? "auth.login.requestSubtitleEmail" : "auth.login.requestSubtitlePhone")
         : t("auth.login.subtitle");
 
   return (
@@ -68,6 +85,7 @@ export function LoginPageView() {
       subtitle={subtitle}
       notice={pendingCoupon ? t("promotions.coupon.waitingForSignIn", { code: pendingCoupon }) : null}
     >
+      {step.kind === "code-confirm" ? null : <SocialSignIn />}
       {step.kind === "password" ? (
         <form
           className="flex w-full flex-col"
@@ -75,7 +93,7 @@ export function LoginPageView() {
           onSubmit={submitPassword}
         >
           <div className="flex w-full flex-col gap-4">
-            <AuthMethodTabs value={method} onChange={setMethod} />
+            <AuthMethodTabs value={method} onChange={setMethod} methods={methods} />
             {method === "email" ? (
               <AuthField
                 key="identifier-email"
@@ -148,6 +166,7 @@ export function LoginPageView() {
               {t("auth.login.codeInstead")}
             </button>
           ) : null}
+          {otherContact}
           <AuthFooterLinks />
         </form>
       ) : null}
@@ -159,7 +178,7 @@ export function LoginPageView() {
           onSubmit={submitCodeRequest}
         >
           <div className="flex w-full flex-col gap-4">
-            <AuthMethodTabs value={method} onChange={setMethod} />
+            <AuthMethodTabs value={method} onChange={setMethod} methods={methods} />
             {method === "email" ? (
               <AuthField
                 key="code-email"
@@ -195,13 +214,16 @@ export function LoginPageView() {
               <BusyLabel busy={Boolean(codeRequestForm.formState.isSubmitting)} status={t("auth.sending")}>{t("auth.login.emailCode")}</BusyLabel>
             </AuthSubmitButton>
           </div>
-          <button
-            type="button"
-            className={linkButtonClass}
-            onClick={() => switchToPassword()}
-          >
-            {t("auth.login.passwordInstead")}
-          </button>
+          {passwordSignInEnabled ? (
+            <button
+              type="button"
+              className={linkButtonClass}
+              onClick={() => switchToPassword()}
+            >
+              {t("auth.login.passwordInstead")}
+            </button>
+          ) : null}
+          {otherContact}
           <AuthFooterLinks />
         </form>
       ) : null}
@@ -244,7 +266,7 @@ export function LoginPageView() {
             className="cursor-pointer text-center text-caption font-normal text-sa-primary underline underline-offset-2 hover:text-terra"
             onClick={() => switchToPassword({ method: step.method, identifier: step.identifier })}
           >
-            {t("auth.login.backToPassword")}
+            {passwordSignInEnabled ? t("auth.login.backToPassword") : t("auth.login.changeContact")}
           </button>
         </form>
       ) : null}

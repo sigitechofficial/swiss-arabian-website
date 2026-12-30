@@ -1,5 +1,6 @@
 "use client";
 
+import { SapilBankTransfer } from "../../components/orders/SapilBankTransfer";
 import { SapilAfterSalesRequests, SapilAfterSalesStart } from "../../components/afterSales/SapilAfterSales";
 import { useOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
@@ -90,7 +91,11 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
         { label: <bdi dir="ltr">{detail.reference}</bdi> },
       ]}
       tone={orderHeroTone(pill.tone)}
-      eyebrow={<span dir="ltr">{t("account.odEyebrow", { number: detail.reference, date: date(order.createdAt) })}</span>}
+      eyebrow={
+        <span>
+          {richText(t("account.odEyebrow"), { number: <bdi dir="ltr">{detail.reference}</bdi>, date: <bdi>{date(order.createdAt)}</bdi> })}
+        </span>
+      }
       headline={
         <>
           {t("account.odOrder")}{" "}
@@ -109,6 +114,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
       stopped={step < 0 ? stoppedText(t, order.customerState) : undefined}
       notices={
         <>
+          <SapilBankTransfer transfer={order.bankTransfer} />
           <SapilAfterSalesStart state={afterSales} />
           <SapilStopOrder target={{ orderId: order.orderId }} stopRequest={detail.data?.stopRequest} />
           {feedback ? (
@@ -153,7 +159,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
               {orderPaymentText(order, shop, locale)}
               <br />
               <small className="text-[13px] text-sapil-ink-2">
-                {order.customerState.stopped === "CANCELLED" ? null : sapilPaymentNote(t, orderPaymentStage(order), charged)}
+                {order.customerState.stopped === "CANCELLED" ? null : sapilPaymentNote(t, shop, orderPaymentStage(order), charged)}
               </small>
             </p>
             {detail.payable ? (

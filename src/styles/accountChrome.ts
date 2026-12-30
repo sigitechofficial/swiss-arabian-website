@@ -22,7 +22,7 @@ export { crumbs as accountCrumbs } from "./shopChrome";
 export const accountHead = "flex flex-wrap items-end justify-between gap-x-6 gap-y-4 pt-1 pb-7 min-[768px]:pt-2";
 
 export const accountEyebrow =
-  "m-0 mb-2.5 text-caption font-semibold tracking-[0.18em] text-[var(--copper,#8c4435)] uppercase";
+  "m-0 mb-2.5 text-caption font-semibold text-[var(--copper,#8c4435)]";
 
 export const accountLede = "m-0 mt-3 max-w-measure-54 text-label leading-[1.6] text-[var(--ink-2,#5b5148)]";
 
@@ -41,7 +41,7 @@ export const accountPanelHead =
   "flex items-center justify-between gap-4 border-b border-[var(--line)] px-6 py-4 max-[599px]:px-5";
 
 export const accountPanelTitle =
-  "m-0 font-sans text-caption font-semibold tracking-[0.1em] text-[var(--ink)] uppercase";
+  "m-0 font-sans text-label font-semibold text-[var(--ink)]";
 
 export const accountPanelLink = `${tapArea} ` +
   "inline-flex shrink-0 items-center gap-1 text-caption font-medium text-[var(--copper,#8c4435)] no-underline hover:underline";
@@ -146,7 +146,7 @@ export const orderFact = "bg-white px-6 py-4 max-[599px]:px-5";
 
 /** Secondary ink, not 50% black: that grey on white is under the 4.5:1 small-text contrast. */
 export const orderFactLabel =
-  "m-0 text-caption font-semibold tracking-[0.12em] text-[var(--ink-2)] uppercase";
+  "m-0 text-caption text-[var(--ink-2)]";
 
 export const orderFactValue = "m-0 mt-1.5 text-body-sm font-semibold text-[var(--ink,#241f1b)]";
 

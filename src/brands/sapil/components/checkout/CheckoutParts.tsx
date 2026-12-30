@@ -32,6 +32,7 @@ const PAY_KIND_KEY = {
   card: "checkout.payKindCard",
   tabby: "checkout.payKindTabby",
   tamara: "checkout.payKindTamara",
+  bank: "checkout.payKindBank",
   cash: "checkout.payKindCash",
 } as const;
 
@@ -136,7 +137,7 @@ export type AddressValue = {
   city: string;
   emirate: string;
 };
-export type AddressErrors = Partial<Record<"email" | "phone" | "fullName" | "emirate" | "city" | "address1", string>>;
+export type AddressErrors = Partial<Record<"email" | "phone" | "fullName" | "emirate" | "city" | "address1" | "address2" | "company" | "postalCode", string>>;
 
 export function ContactFieldset({
   email,

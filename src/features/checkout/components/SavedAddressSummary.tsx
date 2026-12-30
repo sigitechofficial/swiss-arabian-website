@@ -26,6 +26,7 @@ export function SavedAddressSummary({
       data-saved-address=""
     >
       <p className="m-0 font-semibold">{address.fullName}</p>
+      {address.company ? <p className="m-0">{address.company}</p> : null}
       <p className="m-0">{[address.address1, address.address2].filter(Boolean).join(", ")}</p>
       {/* "Dubai, Dubai": a city named like its emirate is said once. */}
       <p className="m-0">{[address.city, region !== address.city ? region : "", address.postalCode].filter(Boolean).join(", ")}</p>

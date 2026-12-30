@@ -18,6 +18,7 @@ import {
   TwoVoice,
   richMessage,
 } from "./PolicyParts";
+import { policyCare, type PolicyCare } from "./policyCare";
 import { PolicyTrackForm } from "./PolicyTrackForm";
 
 /**
@@ -75,17 +76,17 @@ export async function SapilPolicyV2({ page, policyType, policyPaths, locale }: D
   const [{ zoneCode }, { t }] = await Promise.all([resolveRequestCatalogMarket(), sapilTranslator()]);
   // The market's own values (never typed): delivery amount, fee and days (the design's [FEE], [DAYS]),
   // and the return and exchange windows (After-sales, UAE-G1233).
-  const tokens = await serverContentTokenValues(locale, zoneCode);
+  const [tokens, care] = await Promise.all([serverContentTokenValues(locale, zoneCode), policyCare(zoneCode, locale, t)]);
   const updated = lastUpdated(page, locale);
   const body =
     policyType === "SHIPPING" ? (
       <ShippingV2 t={t} tokens={tokens} />
     ) : policyType === "PRIVACY" ? (
-      <PrivacyV2 t={t} updated={updated} />
+      <PrivacyV2 t={t} care={care} updated={updated} />
     ) : policyType === "TERMS" ? (
       <TermsV2 t={t} paths={policyPaths} updated={updated} />
     ) : (
-      <ReturnsV2 t={t} tokens={tokens} />
+      <ReturnsV2 t={t} tokens={tokens} care={care} />
     );
   return (
     <div className="sp2">
@@ -93,7 +94,7 @@ export async function SapilPolicyV2({ page, policyType, policyPaths, locale }: D
         {body}
         <PolicyFullText label={t("policies.readFullPolicy")} html={policyText(page)} />
       </div>
-      <PolicyHelpBand t={t} />
+      <PolicyHelpBand t={t} care={care} />
     </div>
   );
 }
@@ -174,7 +175,7 @@ function ShippingV2({ t, tokens }: { t: SapilTranslator; tokens: ContentTokenVal
   );
 }
 
-function ReturnsV2({ t, tokens }: { t: SapilTranslator; tokens: ContentTokenValues }) {
+function ReturnsV2({ t, tokens, care }: { t: SapilTranslator; tokens: ContentTokenValues; care: PolicyCare }) {
   const four = [1, 2, 3, 4] as const;
   // The market's windows (After-sales); a figure the market has no value for is left out.
   const returnWindow = windowText(t, tokens.returnWindowDays);
@@ -229,7 +230,7 @@ function ReturnsV2({ t, tokens }: { t: SapilTranslator; tokens: ContentTokenValu
               <div className="sp2-steps__n">{n}</div>
               <div>
                 <h3>{t(`policies.step${n}Title`)}</h3>
-                <p>{t(`policies.step${n}Text`)}</p>
+                <p>{t(`policies.step${n}Text`, { phone: care.phone })}</p>
               </div>
             </li>
           ))}
@@ -274,7 +275,7 @@ function ReturnsV2({ t, tokens }: { t: SapilTranslator; tokens: ContentTokenValu
   );
 }
 
-function PrivacyV2({ t, updated }: { t: SapilTranslator; updated: string | null }) {
+function PrivacyV2({ t, care, updated }: { t: SapilTranslator; care: PolicyCare; updated: string | null }) {
   const lists = [
     { title: t("policies.collectTitle"), items: ([1, 2, 3, 4] as const).map((n) => t(`policies.collect${n}`)) },
     { title: t("policies.whenTitle"), items: ([1, 2, 3, 4] as const).map((n) => t(`policies.when${n}`)) },
@@ -322,7 +323,7 @@ function PrivacyV2({ t, updated }: { t: SapilTranslator; updated: string | null 
         <div className="sp2-card sp2-tone--pink">
           <h2 className="sp2-h2 sp2-h2--32">{t("policies.emailsTitle")}</h2>
           <p className="sp2-body sp2-tone-text">{t("policies.emailsText")}</p>
-          <a href="mailto:customerservice@sapguae.com" className="sp2-btn sp2-btn--white">
+          <a href={care.emailUrl} className="sp2-btn sp2-btn--white">
             {t("policies.emailsButton")}
           </a>
         </div>

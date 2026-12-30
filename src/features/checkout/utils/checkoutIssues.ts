@@ -35,11 +35,28 @@ const ISSUE_TYPES = new Set([
   "CHECKOUT_ANSWER_INVALID",
 ]);
 
+/**
+ * What the market's checkout settings and shipping rules ask for: the backend files them under broad
+ * types, and the code says what is wrong, so these are worded by code first.
+ */
+const FIELD_CODES = new Set([
+  "CHECKOUT_EMAIL_REQUIRED",
+  "CHECKOUT_PHONE_REQUIRED",
+  "CHECKOUT_COMPANY_REQUIRED",
+  "CHECKOUT_ADDRESS_LINE2_REQUIRED",
+  "CHECKOUT_POSTAL_CODE_REQUIRED",
+  "CHECKOUT_PAYMENT_METHOD_NEEDS_EMAIL",
+  "CHECKOUT_ORDER_TOO_SMALL",
+  "CHECKOUT_ORDER_TOO_LARGE",
+  "CHECKOUT_PLACE_NOT_SERVED",
+]);
+
 function isError(issue: CheckoutValidationIssue): boolean {
   return (issue.severity ?? "").toUpperCase() === "ERROR";
 }
 
 function issueKey(issue: CheckoutValidationIssue): MessageKey | null {
+  if (issue.code && FIELD_CODES.has(issue.code)) return `checkout.issue.${issue.code}` as MessageKey;
   const type = [issue.issueType, issue.code].find((value) => value && ISSUE_TYPES.has(value));
   return type ? (`checkout.issue.${type}` as MessageKey) : null;
 }

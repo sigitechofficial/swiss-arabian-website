@@ -25,6 +25,7 @@ import { AccountStatusPill } from "@/features/account/components/AccountStatus";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
 import { orderPaymentText } from "../utils/paidWithText";
+import { BankTransferDetails } from "./BankTransferDetails";
 import { formatMoney } from "@/lib/format/money";
 import { OrderTrackingPanel } from "@/features/tracking/components/OrderTrackingPanel";
 import { customerOrderNote, formatOrderDate, customerOrderStatusDisplay } from "../utils/orderStatus";
@@ -363,6 +364,14 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             <AfterSalesStart state={afterSales} />
           )}
         </header>
+
+        {order.bankTransfer ? (
+          <div className="mb-[clamp(20px,3vw,28px)]">
+            <Panel title={t("orders.bankTransfer.title")}>
+              <BankTransferDetails transfer={order.bankTransfer} />
+            </Panel>
+          </div>
+        ) : null}
 
         {data.subscription ? (
           // D50/D51: a subscription box says which subscription and month it is, and how boxes are

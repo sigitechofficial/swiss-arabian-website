@@ -51,6 +51,10 @@ describe("productJsonLd", () => {
     expect(free.offers?.shippingDetails?.shippingRate.value).toBe("0.00");
     expect(free.offers?.shippingDetails).not.toHaveProperty("deliveryTime");
 
+    // Priced by weight: the most it can cost, never one price as if it were the fee.
+    const byWeight = productJsonLd({ ...base, shipping: { country: "AE", fee: "15", highestFee: "50" } });
+    expect(byWeight.offers?.shippingDetails?.shippingRate).toEqual({ "@type": "MonetaryAmount", maxValue: "50.00", currency: "AED" });
+
     const unknownFee = productJsonLd({ ...base, shipping: { country: "AE", fee: null } });
     expect(unknownFee.offers?.shippingDetails).toBeUndefined();
   });

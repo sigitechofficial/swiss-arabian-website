@@ -55,6 +55,7 @@ import {
   ocStepLabel,
   ocSteps,
 } from "@/styles/checkoutChrome";
+import { BankTransferDetails } from "@/features/orders/components/BankTransferDetails";
 import { HistoricalGiftNote } from "@/features/orders/components/HistoricalGiftNote";
 import { OrderGiftPrice, OrderLineOffers, OrderLinePrice, orderLineAmount } from "@/features/orders/components/OrderLineOffers";
 import { distinctSize } from "@/features/cart/utils/distinctSize";
@@ -183,7 +184,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
-  const { orderQuery, polling, state, paymentStatus, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
+  const { orderQuery, polling, state, paymentStatus, transfer, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
   // Frozen order snapshot — never the last cart estimate.
   const orderReward = useOrderReward(orderId);
 
@@ -261,7 +262,9 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 : stageText
               : state === "failed"
                 ? t("checkout.state.unsuccessful")
-                : t(payOffline ? "checkout.confirmation.cashNotConfirmed" : "checkout.confirmation.notConfirmed")}
+                : transfer
+                  ? t("orders.bankTransfer.waiting")
+                  : t(payOffline ? "checkout.confirmation.cashNotConfirmed" : "checkout.confirmation.notConfirmed")}
         </p>
         <h1 className={ended === "CANCELLED" ? `${ocTitle} mb-6!` : ocTitle} id="order-heading">
           {endedDisplay ? (
@@ -296,6 +299,8 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
               </>
             ) : state === "failed" ? (
               t("checkout.confirmation.failedIntro")
+            ) : transfer ? (
+              t("orders.bankTransfer.thanks")
             ) : (
               t(payOffline ? "checkout.confirmation.cashNotConfirmedIntro" : "checkout.confirmation.notConfirmedIntro")
             )}
@@ -326,7 +331,19 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
         </dl>
 
         <div className={ocActions} data-oc-actions="">
-          {ended || state === "success" ? (
+          {transfer && !ended ? (
+            // The next step is to send the money: straight to the bank details.
+            <>
+              <a className={checkoutCta} href="#bank-transfer">
+                <span>{t("orders.bankTransfer.title")}</span>
+              </a>
+              {orderHref ? (
+                <LocaleLink className={checkoutCtaGhost} href={orderHref}>
+                  <span>{t("track.viewFullOrder")}</span>
+                </LocaleLink>
+              ) : null}
+            </>
+          ) : ended || state === "success" ? (
             <>
               <LocaleLink className={checkoutCta} href="/products">
                 <span>{t("track.continueShopping")}</span>
@@ -389,6 +406,13 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
 
       <div className={ocBody}>
         <div className={ocStack}>
+          {transfer ? (
+            <section className={`${ocCard} scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)]`} id="bank-transfer" aria-labelledby="bank-transfer-title">
+              <h2 id="bank-transfer-title">{t("orders.bankTransfer.title")}</h2>
+              <BankTransferDetails transfer={transfer} />
+            </section>
+          ) : null}
+
           {showProgress ? (
             <section className={ocCard} aria-labelledby="order-progress">
               <h2 id="order-progress">{t("checkout.confirmation.next")}</h2>

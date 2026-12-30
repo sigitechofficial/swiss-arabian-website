@@ -55,6 +55,8 @@ export type SiteIntegrations = {
    * the code screen. The backend is the only source (no build setting).
    */
   accountVerification: boolean;
+  /** The ways customers sign in and sign up here (admin Settings → Customer accounts). The server enforces them. */
+  signInWays: SignInWays;
   /**
    * The website's own pop-ups and banners are on for this market (admin switchboard
    * "On-site messages"; was NEXT_PUBLIC_ONSITE_ENABLED). Shown only after marketing consent.
@@ -72,6 +74,11 @@ export type SiteIntegrations = {
    * nothing optional runs before a choice. Fail-safe: unknown = required.
    */
   consentRequired: boolean;
+  /**
+   * The brand's own words for the cookie banner per language (admin Settings → Customer privacy);
+   * a text it did not write is the website's usual one. Words only: the choices stay as they are.
+   */
+  cookieBanner: Record<string, { title?: string; body?: string }>;
   /**
    * Pages that show a design other than Design 1 (admin Website → Page designs), for this address's
    * market. A page not listed, or listed with a design this build does not carry, shows Design 1.
@@ -92,6 +99,11 @@ export type PaymentBadgeGroups = {
   payLater: string[];
   cashOnDelivery: boolean;
 };
+
+export type SignInWays = { emailPassword: boolean; emailCode: boolean; phonePassword: boolean; phoneCode: boolean };
+
+/** Nothing said: every way is shown, and the server refuses the ones that are off. */
+export const ALL_SIGN_IN_WAYS: SignInWays = { emailPassword: true, emailCode: true, phonePassword: true, phoneCode: true };
 
 export const NO_PAYMENT_BADGE_GROUPS: PaymentBadgeGroups = {
   cards: [],
@@ -114,9 +126,11 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   googleMaps: null,
   signIn: { google: null, apple: null },
   accountVerification: false,
+  signInWays: ALL_SIGN_IN_WAYS,
   onsiteMessages: false,
   firstPartyTracking: false,
   consentRequired: true,
+  cookieBanner: {},
   pageDesigns: {},
   fragranceFamilies: {},
 };

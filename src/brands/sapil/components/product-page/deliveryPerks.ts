@@ -1,4 +1,5 @@
 import type { StorefrontShippingPromise } from "@/features/catalog/types/pdpShipping";
+import { closedDaysWait } from "@/lib/format/closedDays";
 import type { MarketDelivery } from "@/features/markets/utils/marketMerchSettings";
 import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 
@@ -30,8 +31,13 @@ export function deliveryPerks(
   // The standard method's own threshold (D87), as the bag and checkout apply it.
   const threshold = amount(promise?.freeDeliveryThreshold) ?? amount(market?.standard?.freeDeliveryThreshold);
   if (threshold != null) perks.push({ kind: "free", threshold });
-  const min = promise?.estimatedMinDays ?? market?.standard?.estimatedMinDays ?? null;
-  const max = promise?.estimatedMaxDays ?? market?.standard?.estimatedMaxDays ?? null;
+  // The promise already counts closed days (`parseShippingPromise`); the market's own days do not.
+  const own = promise?.estimatedMinDays ?? promise?.estimatedMaxDays;
+  const usual = own == null ? market?.standard : null;
+  const wait = usual ? closedDaysWait(market?.closedDays, new Date()).extraDays : 0;
+  const plus = (days: number | null | undefined) => (days == null ? null : days + wait);
+  const min = usual ? plus(usual.estimatedMinDays) : (promise?.estimatedMinDays ?? null);
+  const max = usual ? plus(usual.estimatedMaxDays) : (promise?.estimatedMaxDays ?? null);
   if (min != null || max != null) perks.push({ kind: "days", min: min ?? (max as number), max: max ?? (min as number) });
   if (codAllowed && market?.cashOnDelivery.available) perks.push({ kind: "cod" });
   if (returns) perks.push({ kind: "returns", days: returns.days, free: returns.free });

@@ -1,3 +1,6 @@
+import { parseFeeRange, type DeliveryFeeRange } from "@/lib/format/deliveryFee";
+import { parseClosedDays, type ClosedDays } from "@/lib/format/closedDays";
+
 /**
  * Market-wide merchandising settings from `GET /storefront/markets` (per market):
  * the "Under <currency> X" price-edit tiers and the delivery / cash-on-delivery
@@ -9,6 +12,7 @@ export type MarketDeliveryPromise = {
   methodType: string;
   displayName: string;
   fee: string | null;
+  feeByWeight?: DeliveryFeeRange | null;
   freeDeliveryThreshold: string | null;
   estimatedMinDays: number | null;
   estimatedMaxDays: number | null;
@@ -23,6 +27,8 @@ export type MarketDelivery = {
   freeDeliveryThreshold: string | null;
   standard: MarketDeliveryPromise | null;
   express: MarketDeliveryPromise | null;
+  /** Days on which no order leaves (ST-16); null: none. */
+  closedDays?: ClosedDays | null;
   cashOnDelivery: {
     available: boolean;
     minOrderAmount: string | null;
@@ -84,6 +90,7 @@ function readPromise(raw: unknown): MarketDeliveryPromise | null {
     methodType: text(row.methodType) ?? "",
     displayName: text(row.displayName) ?? methodCode,
     fee: text(row.fee),
+    feeByWeight: parseFeeRange(row.feeByWeight),
     freeDeliveryThreshold: text(row.freeDeliveryThreshold),
     estimatedMinDays: int(row.estimatedMinDays),
     estimatedMaxDays: int(row.estimatedMaxDays),
@@ -101,6 +108,7 @@ export function readMarketDelivery(raw: unknown): MarketDelivery | null {
     freeDeliveryThreshold: text(row.freeDeliveryThreshold),
     standard: readPromise(row.standard),
     express: readPromise(row.express),
+    closedDays: parseClosedDays(row.closedDays),
     cashOnDelivery: {
       available: cod.available === true,
       minOrderAmount: text(cod.minOrderAmount),

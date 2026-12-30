@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
+const days = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/i18n/useShopCopy", () => ({
-  useShopCopy: () => (key: string, values?: Record<string, unknown>) => (values?.place ? `(${values.place} time)` : `[${key}]`),
+  useShopCopy: () => (key: string, values?: Record<string, unknown>) => (key === "designPages.estimateDaysRange" && days(values), values?.place ? `(${values.place} time)` : `[${key}]`),
 }));
 vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({ useShopLocale: () => "en" }));
 vi.mock("@/lib/seo/serverMarket", () => ({ loadServerMarkets: vi.fn() }));
@@ -17,6 +18,21 @@ describe("Design 2 delivery estimator", () => {
   it("says the cut-off times are the market's clock (\"When will you order? (UAE time)\")", () => {
     render(<D2DeliveryEstimator {...props} place="UAE" />);
     expect(screen.getByRole("group", { name: "When will you order? (UAE time)" })).toBeTruthy();
+  });
+
+  it("adds the wait for closed days, before and after the cut-off (ST-16)", () => {
+    const words = (wait: { before: number; after: number }) => {
+      const view = render(<D2DeliveryEstimator {...props} methods={[{ ...standard, wait }]} />);
+      const read = () => days.mock.calls.at(-1)?.[0];
+      const before = read();
+      fireEvent.click(screen.getByRole("button", { name: "[designPages.afterCutoff]" }));
+      const after = read();
+      view.unmount();
+      return [before, after];
+    };
+    expect(words({ before: 0, after: 0 })).toEqual([{ min: 1, max: 3 }, { min: 2, max: 4 }]);
+    expect(words({ before: 0, after: 2 })).toEqual([{ min: 1, max: 3 }, { min: 4, max: 6 }]);
+    expect(words({ before: 2, after: 2 })).toEqual([{ min: 3, max: 5 }, { min: 3, max: 5 }]);
   });
 
   it("shows the heading alone when the market's place is not known", () => {

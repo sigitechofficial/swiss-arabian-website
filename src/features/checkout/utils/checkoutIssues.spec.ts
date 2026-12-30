@@ -23,6 +23,21 @@ describe("checkoutErrorMessage", () => {
 });
 
 describe("checkoutIssueMessage", () => {
+  it("says which field is missing, not only that the address is incomplete (ST-06)", () => {
+    for (const code of [
+      "CHECKOUT_EMAIL_REQUIRED",
+      "CHECKOUT_PHONE_REQUIRED",
+      "CHECKOUT_COMPANY_REQUIRED",
+      "CHECKOUT_ADDRESS_LINE2_REQUIRED",
+      "CHECKOUT_POSTAL_CODE_REQUIRED",
+      "CHECKOUT_PAYMENT_METHOD_NEEDS_EMAIL",
+    ] as const) {
+      expect(
+        checkoutIssueMessage([{ issueType: "ADDRESS_INVALID", severity: "ERROR", code, message: "raw" }] as never, arabic),
+      ).toBe(ar[`checkout.issue.${code}`]);
+    }
+  });
+
   it("words the blocking issue in the page's language", () => {
     expect(
       checkoutIssueMessage([{ issueType: "ADDRESS_INVALID", severity: "ERROR", message: "raw" }] as never, arabic),

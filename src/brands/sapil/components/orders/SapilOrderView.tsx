@@ -150,7 +150,7 @@ export function SapilOrderView({
         <div className="min-w-0">
           {/* Taller lines so a wrapped order number reads as two lines; on small screens an
               action in the eyebrow (copy) sits centred on its own line below it. */}
-          <Eyebrow className="!leading-[1.7] max-900:flex max-900:flex-col max-900:items-center max-900:gap-[10px]">{eyebrow}</Eyebrow>
+          <Eyebrow className="!leading-[1.7] !normal-case !tracking-normal max-900:flex max-900:flex-col max-900:items-center max-900:gap-[10px]">{eyebrow}</Eyebrow>
           {/* `.order-ref`: an order number is a code, not a word. On small screens it takes its
               own line at a smaller size and may break anywhere, instead of wrapping mid-code. */}
           <h1 className="font-sapil-display font-[400] text-[clamp(36px,4vw,56px)] leading-[1.02] mt-[10px] mb-[12px] [&_.serif]:font-sapil-serif [&_.order-ref]:[overflow-wrap:anywhere] max-600:[&_.order-ref]:block max-600:[&_.order-ref]:text-[0.62em] max-600:[&_.order-ref]:leading-[1.1] max-600:[&_.order-ref]:mt-[4px]">
@@ -160,7 +160,7 @@ export function SapilOrderView({
         </div>
         {highlight ? (
           <div className="bg-sapil-white rounded-[22px] py-[20px] px-[24px] text-center min-w-[190px] max-900:min-w-0 max-900:w-full">
-            <small className="block text-[12px] font-[600] tracking-[.1em] uppercase text-sapil-muted">{highlight.label}</small>
+            <small className="block text-[12px] font-[600] text-sapil-muted">{highlight.label}</small>
             <b className="block font-sapil-sans font-[700] text-[26px] leading-[1.2] tracking-[-.02em] mt-[6px] mb-[2px] tabular-nums">
               {highlight.value}
             </b>
@@ -295,11 +295,11 @@ export function SapilOrderView({
   );
 }
 
-/** Side card (v9 `.od-card` with an uppercase `h3`). */
+/** Side card (v9 `.od-card` with a small `h3`). */
 export function OrderSideCard({ title, children, help }: { title: ReactNode; children: ReactNode; help?: boolean }) {
   return (
     <div className={cx("rounded-[24px] py-[24px] px-[26px] max-900:p-[20px] text-[15px] leading-[1.55]", help ? "bg-sapil-p-sky" : "bg-sapil-white")}>
-      <h3 className="font-sapil-sans font-[600] text-[13px] leading-[normal] tracking-[.1em] uppercase text-sapil-muted mb-[10px]">{title}</h3>
+      <h3 className="font-sapil-sans font-[600] text-[13px] leading-[normal] text-sapil-muted mb-[10px]">{title}</h3>
       {children}
     </div>
   );

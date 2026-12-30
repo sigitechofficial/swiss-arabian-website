@@ -1,0 +1,99 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { KeyedError } from "@/lib/i18n/keyedError";
+import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
+import { signInWithProvider } from "../api/auth.service";
+import { applyAuthResult } from "../lib/applyAuthSession";
+import { newAccountMarket } from "../lib/newAccountMarket";
+import { signInNonce, signInNonceIsOld, spendSignInNonce } from "../lib/signInNonce";
+import { PROVIDER_NAME, type SocialAnswer, type SocialProvider } from "../lib/socialProviders";
+import { isEmailVerificationRequired } from "../types/auth";
+import { markNewAccount } from "../utils/newAccountGreeting";
+import { storeSocialLinkToken } from "../utils/socialLinkToken";
+import { useAuthFeedback, useReturnTo, verifyEmailHref, type AuthFeedback } from "./useAuthForms";
+
+const NONCE_CHECK_MS = 30_000;
+
+/** The nonce for the buttons, replaced before it is too old and after every use. */
+function useSignInNonce(enabled: boolean) {
+  const [state, setState] = useState<{ nonce: string | null; failed: boolean }>({ nonce: null, failed: false });
+  const [turn, setTurn] = useState(0);
+  const renew = useCallback(() => setTurn((value) => value + 1), []);
+
+  useEffect(() => {
+    if (!enabled) return;
+    let live = true;
+    signInNonce().then(
+      (nonce) => live && setState({ nonce, failed: false }),
+      () => live && setState({ nonce: null, failed: true }),
+    );
+    return () => {
+      live = false;
+    };
+  }, [enabled, turn]);
+
+  useEffect(() => {
+    if (!enabled) return;
+    // Only while the page is looked at: a tab left open asks for nothing until the customer is back.
+    const check = () => {
+      if (document.visibilityState === "visible" && signInNonceIsOld()) renew();
+    };
+    const timer = window.setInterval(check, NONCE_CHECK_MS);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, [enabled, renew]);
+
+  return { ...state, renew };
+}
+
+/**
+ * Sign in or sign up with Google / Apple, the same for every brand and for both pages: the server
+ * signs in the customer it knows and creates an account for a new one. The guest bag, the page to
+ * return to and what the shopper was doing are kept as with every other sign-in.
+ */
+export function useSocialSignIn(enabled: boolean, feedback?: AuthFeedback) {
+  const router = useLocaleRouter();
+  const say = useAuthFeedback(feedback);
+  const returnTo = useReturnTo();
+  const { nonce, failed: nonceFailed, renew } = useSignInNonce(enabled);
+  const [busy, setBusy] = useState(false);
+  const running = useRef(false);
+
+  async function onAnswer(provider: SocialProvider, answer: SocialAnswer) {
+    if (running.current) return;
+    if (answer.kind !== "token") {
+      say.error(
+        answer.kind === "blocked"
+          ? new KeyedError("auth.social.popupBlocked", { provider: PROVIDER_NAME[provider] })
+          : new KeyedError("auth.social.failed"),
+      );
+      return;
+    }
+    running.current = true;
+    setBusy(true);
+    spendSignInNonce();
+    try {
+      const result = await signInWithProvider(provider, { idToken: answer.idToken, ...answer.name, ...newAccountMarket() });
+      if (isEmailVerificationRequired(result)) {
+        if (result.socialLinkToken) storeSocialLinkToken(result.email, result.socialLinkToken);
+        router.push(verifyEmailHref(result.email, returnTo));
+        return;
+      }
+      applyAuthResult(result);
+      if (result.isNewCustomer) markNewAccount(result.customer.id);
+      say.notice(result.isNewCustomer ? "signedUp" : "signedIn");
+      router.push(returnTo);
+    } catch (error) {
+      say.error(error);
+      running.current = false;
+      setBusy(false);
+      renew();
+    }
+  }
+
+  return { nonce, nonceFailed, renewNonce: renew, busy, onAnswer };
+}

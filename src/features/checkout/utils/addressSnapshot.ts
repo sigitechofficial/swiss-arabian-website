@@ -5,6 +5,8 @@ import type { CheckoutAddressSnapshot } from "../types/checkout";
 /** What the checkout form collects for one address. */
 export type AddressFields = {
   fullName: string;
+  /** Asked for only where the market's checkout settings say so. */
+  company?: string;
   phone: string;
   address1: string;
   address2?: string;
@@ -58,6 +60,7 @@ export function buildAddressSnapshot(
   // value would show on order pages and travel to carriers and D365. Payment
   // providers that need one get their own default at their boundary.
   if (fields.postalCode?.trim()) snapshot.postalCode = fields.postalCode.trim();
+  if (fields.company?.trim()) snapshot.company = fields.company.trim();
   if (lines.address2.trim()) snapshot.address2 = lines.address2.trim();
   if (fields.emirate) snapshot.province = fields.emirate;
   if (extra.email?.trim()) snapshot.email = extra.email.trim();

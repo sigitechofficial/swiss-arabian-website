@@ -35,8 +35,10 @@ import { CheckoutBilling } from "./checkout/CheckoutBilling";
 import { CheckoutLoading } from "./CheckoutLoading";
 import { CheckoutContact } from "./checkout/CheckoutContact";
 import { CheckoutDelivery } from "./checkout/CheckoutDelivery";
+import { CheckoutMarketingBoxes } from "./checkout/CheckoutMarketingBoxes";
 import { CheckoutPayment } from "./checkout/CheckoutPayment";
 import { CodBlockNote } from "./checkout/CodBlockNote";
+import { OrderLimitNote } from "./checkout/OrderLimitNote";
 import { CheckoutQuestions } from "./checkout/CheckoutQuestions";
 import { OrderChangedModal } from "./OrderChangedModal";
 import { CheckoutShippingMethod } from "./checkout/CheckoutShippingMethod";
@@ -57,7 +59,12 @@ export function CheckoutPageView() {
     regionSet,
     destinations,
     chooseDestination,
-    postalRequired,
+    fieldRules,
+    emailRequired,
+    savedAddressLacks,
+    marketingBoxes,
+    marketing,
+    setMarketingChoice,
     shippingParts,
     setShippingPart,
     testData,
@@ -86,6 +93,7 @@ export function CheckoutPageView() {
     currency,
     subtotal,
     shippingFee,
+    deliveryUnavailable,
     discount,
     tax,
     total,
@@ -207,6 +215,10 @@ export function CheckoutPageView() {
                       </ul>
                     </div>
                   ) : null}
+                  <OrderLimitNote
+                    session={session}
+                    className="m-0 rounded-[var(--radius-lg,4px)] border border-copper bg-white px-4 py-3 text-label text-[var(--ink)]"
+                  />
                   {/* One block: the rows sit close together. To the contact card it keeps the page's own gap
                       between sections, like every other section (owner, 2026-12-29); -4px takes off the
                       sideways row's own bottom room. */}
@@ -236,6 +248,8 @@ export function CheckoutPageView() {
                   <CheckoutContact
                     email={email}
                     onEmail={setEmail}
+                    emailRequired={emailRequired}
+                    afterFields={<CheckoutMarketingBoxes boxes={marketingBoxes} ticked={marketing} onChange={setMarketingChoice} />}
                     beforeFields={
                       testData ? (
                         <div className="col-span-full flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-md border border-dashed border-[var(--line,#d9ccb4)] px-3 py-2 text-label text-[var(--ink-2,#5b5148)]">
@@ -267,7 +281,7 @@ export function CheckoutPageView() {
                     regionSet={regionSet}
                     destinations={destinations}
                     onDestination={chooseDestination}
-                    postalRequired={postalRequired}
+                    rules={fieldRules}
                     parts={shippingParts}
                     onPart={setShippingPart}
                     addressPicker={
@@ -285,7 +299,7 @@ export function CheckoutPageView() {
                         <SavedAddressSummary address={activeSavedAddress} countryCode={countryCode} />
                       ) : undefined
                     }
-                    savedAddressLacksPostal={Boolean(activeSavedAddress && !activeSavedAddress.postalCode?.trim())}
+                    savedAddressLacks={savedAddressLacks}
                   />
                   <CheckoutQuestions
                     questions={questions}
@@ -320,6 +334,7 @@ export function CheckoutPageView() {
                     status={checkout.status}
                     submitting={submitting}
                     errorMsg={checkout.errorMsg}
+                    allHidden={checkout.allPaymentHidden}
                     onRetry={checkout.retry}
                     onSelect={(id) => checkout.choosePayment(id)}
                     canSubmit={canSubmit}
@@ -369,6 +384,7 @@ export function CheckoutPageView() {
                 onCheckoutSession={checkout.adoptSession}
                 discount={discount}
                 shippingFee={shippingFee}
+                deliveryUnavailable={deliveryUnavailable}
                 shipDiscount={shipDiscount}
                 tax={tax}
                 total={total}

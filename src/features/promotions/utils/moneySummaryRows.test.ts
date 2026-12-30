@@ -12,6 +12,11 @@ describe("moneySummaryRows: one set of money rows for every summary, both brands
     expect(rows.at(-1)).toEqual({ kind: "total", amount: 252, final: true });
   });
 
+  it("no delivery option: the row says so instead of a free delivery (ST-45)", () => {
+    const rows = moneySummaryRows({ subtotal: 40, discount: 0, shippingUnavailable: true, total: 42 });
+    expect(rows[1]).toEqual({ kind: "shipping", state: "unavailable", amount: null, estimated: false });
+  });
+
   it("no second Discount row when the offers are listed one by one (AUD-05); a coupon keeps its row", () => {
     expect(kinds(moneySummaryRows({ subtotal: 340, discount: 34, offersListed: true, total: 306 }))).toEqual(["subtotal", "total"]);
     expect(moneySummaryRows({ subtotal: 340, discount: 34, couponCode: " SAVE10 ", total: 306 })[1]).toEqual({

@@ -237,7 +237,7 @@ export function SapilKit({ only }: { only?: string }) {
                 prefix="+971"
               />
             </FieldGrid>
-            <Checkbox name="news" defaultChecked>
+            <Checkbox name="news">
               Send me new drops and offers by email
             </Checkbox>
           </Fieldset>

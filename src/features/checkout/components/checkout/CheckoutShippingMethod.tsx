@@ -6,6 +6,7 @@ import { cbox, cboxHead, payMockNote, payOpt, payOptActive, payOptNote, payOptTi
 import type { CheckoutStatus } from "../../hooks/useCheckout";
 import { optionsNotKnownYet } from "../../utils/optionsNotKnownYet";
 import type { DeliveryMethodOption } from "../../types/checkout";
+import { leavesOnText } from "@/lib/format/closedDays";
 import { deliveryEta, deliveryFeeLabel, deliveryOptionTitles } from "../../utils/methodLabels";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
@@ -56,7 +57,7 @@ export function CheckoutShippingMethod({
                 <span>
                   <span className={payOptTitle}>{title}</span>
                   <span id={`ship-opt-note-${method.zoneDeliveryMethodId}`} className={payOptNote}>
-                    {[eta, deliveryFeeLabel(method, currency, t)].filter(Boolean).join(" · ")}
+                    {[eta, leavesOnText(method.metadata?.leavesOn, t, locale), deliveryFeeLabel(method, currency, t)].filter(Boolean).join(" · ")}
                   </span>
                 </span>
               </label>

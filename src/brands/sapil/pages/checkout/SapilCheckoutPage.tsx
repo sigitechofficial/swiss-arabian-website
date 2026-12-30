@@ -1,5 +1,6 @@
 "use client";
 
+import { isBankTransferMethod } from "@/features/orders/utils/bankTransfer";
 import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { SAPIL_PAYMENT_LOADING } from "@/brands/sapil/components/checkout/sapilPaymentLoading";
 import { PaymentFormLoading, PaymentOptionsLoading } from "@/features/checkout/components/PaymentFormLoading";
@@ -31,6 +32,7 @@ import { applyGooglePlace, useCheckoutForm } from "@/features/checkout/hooks/use
 import { usePaymentOptions } from "@/features/checkout/hooks/usePaymentOptions";
 import { usePaymentFormWait } from "@/features/checkout/hooks/usePaymentFormWait";
 import type { CheckoutAnswers, CheckoutQuestion } from "@/features/checkout/types/checkout";
+import type { CheckoutFieldRules } from "@/features/checkout/utils/checkoutFields";
 import { isAnswerMissing } from "@/features/checkout/utils/checkoutQuestions";
 import { deliveryOptionTitles, paymentStepKinds } from "@/features/checkout/utils/methodLabels";
 import type { PayRow } from "@/features/checkout/utils/paymentOptions";
@@ -83,6 +85,9 @@ import {
 } from "../../components/commerce/shared";
 import { useLastKnown } from "@/components/ui/BusyContent";
 import { CodBlockNote } from "@/features/checkout/components/checkout/CodBlockNote";
+import { OrderLimitNote } from "@/features/checkout/components/checkout/OrderLimitNote";
+import { leavesOnText } from "@/lib/format/closedDays";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -95,10 +100,15 @@ function validateAddress(
   /** What the region is called; null when the country has no region list (the region is then optional). */
   regionKey: "emirate" | "region" | null,
   marketCountry: string,
-  withContact = true,
+  /** What the market asks for, for the delivery address; left out for billing. */
+  delivery?: { rules: CheckoutFieldRules; emailRequired: boolean },
 ): AddressErrors {
   const errors: AddressErrors = {};
-  if (withContact && !EMAIL.test(email.trim())) errors.email = t("checkout.emailError");
+  const withContact = Boolean(delivery);
+  if (delivery && (delivery.emailRequired || email.trim()) && !EMAIL.test(email.trim())) errors.email = t("checkout.emailError");
+  if (delivery?.rules.company === "REQUIRED" && !address.company?.trim()) errors.company = t("checkout.companyError");
+  if (delivery?.rules.address2 === "REQUIRED" && !address.address2?.trim()) errors.address2 = t("checkout.apartmentError");
+  if (delivery?.rules.postalCode === "REQUIRED" && !address.postalCode?.trim()) errors.postalCode = t("checkout.postalCodeError");
   if (!address.fullName.trim()) errors.fullName = t("checkout.fullNameError");
   if (withContact && !isValidMobile(address.phone)) {
     // An example only for a known country (the typed number's, else the market's).
@@ -129,10 +139,13 @@ function validateQuestions(questions: readonly CheckoutQuestion[], answers: Chec
 const SHIP_FIELDS: Array<[keyof AddressErrors, string]> = [
   ["email", "co-email"],
   ["fullName", "ship-name"],
+  ["company", "ship-company"],
   ["phone", "co-phone"],
   ["address1", "ship-street"],
+  ["address2", "ship-apt"],
   ["city", "ship-area"],
   ["emirate", "ship-region"],
+  ["postalCode", "ship-postal"],
 ];
 const BILL_FIELDS: Array<[keyof AddressErrors, string]> = [
   ["fullName", "bill-name"],
@@ -156,6 +169,8 @@ function focusField(id: string) {
  */
 export function SapilCheckoutPage() {
   const t = useSapilCopy();
+  // Wording both brands share (closed days).
+  const shared = useShopCopy();
   const locale = useShopLocale();
   const money = useSapilMoney();
   const moneyParts = useSapilMoneyParts();
@@ -218,12 +233,13 @@ export function SapilCheckoutPage() {
   const tamaraSiteKey = useSiteIntegrations().paymentPromos.tamara?.publicKey ?? "";
 
   /** Delivery, the checkout questions and (when separate) billing; focuses the first field to fix. */
+  const deliveryRules = { rules: f.fieldRules, emailRequired: f.emailRequired };
   function checkFields(): boolean {
     const requiredRegion = f.regionSet ? regionKey : null;
-    const shipFound = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode);
+    const shipFound = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode, deliveryRules);
     const billFound = f.billingSame
       ? {}
-      : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode, false);
+      : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode);
     setErrors(shipFound);
     setBillingErrors(billFound);
     const questionsFound = validateQuestions(f.questions, f.answers, t);
@@ -254,10 +270,10 @@ export function SapilCheckoutPage() {
   const walletFieldsCheck = {
     isComplete: (): boolean => {
       const requiredRegion = f.regionSet ? regionKey : null;
-      const ship = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode);
+      const ship = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode, deliveryRules);
       const bill = f.billingSame
         ? {}
-        : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode, false);
+        : validateAddress(f.email, { ...f.billing, phone: f.shipping.phone }, t, requiredRegion, f.countryCode);
       const questions = validateQuestions(f.questions, f.answers, t);
       const none = (found: object) => Object.values(found).every((value) => !value);
       return none(ship) && none(bill) && none(questions) && f.walletFieldsCheck.isComplete();
@@ -345,7 +361,6 @@ export function SapilCheckoutPage() {
   // too, so it is never hidden (2026-12-20, both brands).
   const giftToChoose = giftData.find((gift) => gift.kind === "choose");
 
-  const estimate = session?.totalsEstimate;
   // The checkout session's own quote wins over the cart's stored one.
   const sessionPointsQuote = readLoyaltyRedemption(f.promoSnapshot, session?.promotionSnapshot, session?.promotions);
   const points = loyaltyLineFromQuote(sessionPointsQuote ?? cartLoyalty);
@@ -364,7 +379,8 @@ export function SapilCheckoutPage() {
             offersListed: offersCoverDiscount(listedOfferSaving(f.promoSnapshot), f.discount),
             deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(f.promoSnapshot), f.shipDiscount),
             // Delivery once the session has priced it (a chosen method), else no row.
-            shipping: estimate ? f.shippingFee : undefined,
+            shipping: f.shippingFee ?? undefined,
+            shippingUnavailable: f.deliveryUnavailable,
             shippingDiscount: f.shipDiscount,
             tax: taxDisplay ? { amount: f.tax, pricesIncludeTax: taxDisplay.pricesIncludeTax === true, taxLabel: taxDisplay.taxLabel, taxLabels: taxDisplay.taxLabels } : null,
             total: f.total,
@@ -407,7 +423,8 @@ export function SapilCheckoutPage() {
   const deliveryOptions: RadioCardOption[] = checkout.deliveryMethods.map((method) => ({
     value: method.zoneDeliveryMethodId,
     title: deliveryTitles.get(method.zoneDeliveryMethodId) ?? method.displayName,
-    description: etaText(method, t, locale),
+    description:
+      [etaText(method, t, locale), leavesOnText(method.metadata?.leavesOn, shared, locale)].filter(Boolean).join(" · ") || undefined,
     fee: feeText(method, currency, money, t),
     disabled: f.submitting,
   }));
@@ -480,7 +497,8 @@ export function SapilCheckoutPage() {
       ? t("checkout.placeOrder", { amount: payableText })
       : f.ctaKind === "continue"
         ? t("checkout.continueToPay", { amount: payableText })
-        : activeRow?.method && isCashMethod(activeRow.method)
+        : // Nothing is paid on this page: the courier or the shopper's bank comes later.
+          activeRow?.method && (isCashMethod(activeRow.method) || isBankTransferMethod(activeRow.method))
           ? t("checkout.placeOrder", { amount: payableText })
           : t("checkout.payAmount", { amount: payableText });
   const payNowLabel = f.submitting
@@ -538,6 +556,7 @@ export function SapilCheckoutPage() {
         <div className="min-w-0 max-900:order-3">
           <GooglePlacesProvider>
             <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} onBlur={f.onFieldLeft} className="flex flex-col gap-[20px]">
+              <OrderLimitNote session={session} className="m-0 rounded-[14px] bg-sapil-p-peach px-[16px] py-[12px] text-[14px] text-sapil-ink" />
               <MissThisRow products={f.missThis} canAdd={f.canAddToOrder} onAdd={(product) => f.addFromCheckout(product)} />
               {f.missThisSections.map((section) => (
                 <MissThisRow
@@ -558,6 +577,12 @@ export function SapilCheckoutPage() {
                 onField={setShippingField}
                 onPlace={(parsed) => applyGooglePlace(f.setShipping, parsed, f.regionSet)}
                 errors={errors}
+                rules={f.fieldRules}
+                emailRequired={f.emailRequired}
+                savedAddressLacks={f.savedAddressLacks}
+                marketingBoxes={f.marketingBoxes}
+                marketing={f.marketing}
+                onMarketing={f.setMarketingChoice}
                 addressPicker={
                   f.addressChoices.length ? (
                     <SavedAddressPicker choices={f.addressChoices} value={f.activeAddressId} onChoose={f.chooseSavedAddress} />
@@ -634,7 +659,7 @@ export function SapilCheckoutPage() {
                   optionsNotKnownYet(checkout.status) ? (
                     <PaymentOptionsLoading palette={SAPIL_PAYMENT_LOADING} announce={false} label={t("checkout.paymentLoading")} />
                   ) : (
-                    <SapilNoOptions message={t("checkout.paymentNone")} />
+                    <SapilNoOptions message={checkout.allPaymentHidden ? shared("checkout.pay.allHidden") : t("checkout.paymentNone")} />
                   )
                 }
                 kindsText={paymentKindsText(payKinds, locale, t)}

@@ -85,7 +85,9 @@ export function toSapilSummaryRows(
               ? money(row.amount, currency)
               : row.state === "free"
                 ? word.free
-                : t("bag.deliveryAtCheckout"),
+                : row.state === "unavailable"
+                  ? t("checkout.deliveryUnavailable")
+                  : t("bag.deliveryAtCheckout"),
         });
         break;
       case "shippingDiscount":

@@ -68,7 +68,9 @@ type CheckoutSummaryProps = {
   session: CheckoutSessionResponse | null | undefined;
   onCheckoutSession: (session: CheckoutSessionResponse) => void | Promise<void>;
   discount: number;
-  shippingFee: number;
+  /** `null`: delivery is not priced yet. */
+  shippingFee: number | null;
+  deliveryUnavailable?: boolean;
   shipDiscount: number;
   tax: number;
   total: number | null;
@@ -94,6 +96,7 @@ export function CheckoutSummary({
   onCheckoutSession,
   discount,
   shippingFee,
+  deliveryUnavailable,
   shipDiscount,
   tax,
   total,
@@ -259,6 +262,7 @@ export function CheckoutSummary({
         subtotal={subtotal}
         discount={discount}
         shipping={shippingFee}
+        shippingUnavailable={deliveryUnavailable}
         shippingDiscount={shipDiscount}
         deliveryListFee={deliveryListFee}
         tax={tax}

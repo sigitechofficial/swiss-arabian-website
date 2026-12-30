@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { checkoutFieldRules } from "../../utils/checkoutFields";
 import { CheckoutDelivery } from "./CheckoutDelivery";
 
 vi.mock("@/lib/google/PlacesAddressInput", () => ({ PlacesAddressInput: () => null }));
@@ -22,7 +23,13 @@ const base = {
 describe("checkout destination country (UAE-G825)", () => {
   it("asks a multi-country market's shopper for the country, from the market's list", () => {
     const { container } = render(
-      <CheckoutDelivery {...base} countryCode="GB" destinations={["GB", "US", "DE"]} onDestination={vi.fn()} postalRequired />,
+      <CheckoutDelivery
+        {...base}
+        countryCode="GB"
+        destinations={["GB", "US", "DE"]}
+        onDestination={vi.fn()}
+        rules={checkoutFieldRules(null, { countryCode: "GB", severalCountries: true })}
+      />,
     );
     expect(container.querySelector('[name="delCountry"]')).not.toBeNull();
     expect(screen.getAllByText("United Kingdom").length).toBeGreaterThan(0);

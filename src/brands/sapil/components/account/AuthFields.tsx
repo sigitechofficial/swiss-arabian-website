@@ -62,6 +62,7 @@ const NOTICE_KEYS: Record<Exclude<AuthNotice, "chooseCountry">, SapilCopyKey> = 
   signedUp: "account.noticeSignedUp",
   signedIn: "account.noticeSignedIn",
   emailVerifiedSignedIn: "account.noticeEmailVerifiedSignedIn",
+  signedInNotConnected: "account.noticeSignedInNotConnected",
   emailVerifiedSignIn: "account.noticeEmailVerifiedSignIn",
   resetCodeSent: "account.noticeResetCodeSent",
   passwordUpdated: "account.noticePasswordUpdated",

@@ -1,9 +1,11 @@
+import { deliveryFeeText, highestDeliveryFee, parseFeeRange } from "@/lib/format/deliveryFee";
 import { formatMoney, parseMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
 import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import type { MarketShippingFacts, StorefrontShippingPromise } from "../types/pdpShipping";
 import { parseOrderCutoff } from "./orderCutoff";
+import { closedDaysWait, parseClosedDays } from "@/lib/format/closedDays";
 import { deliveryDaysText } from "@/lib/format/deliveryDays";
 import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 
@@ -33,18 +35,27 @@ export function parseShippingPromise(raw: unknown): StorefrontShippingPromise | 
   if (!zoneDeliveryMethodId || !partnerCode || !methodCode || !displayName || !currencyCode) {
     return null;
   }
+  const closed = parseClosedDays(row.closedDays);
+  const orderCutoff = parseOrderCutoff(row.orderCutoff, closed);
+  const { extraDays, leavesOn } = closedDaysWait(closed, new Date(), orderCutoff);
+  const days = (value: unknown) => {
+    const own = asInt(value);
+    return own == null ? null : own + extraDays;
+  };
   return {
     zoneDeliveryMethodId,
     partnerCode,
     methodCode,
     displayName,
     isDefault: row.isDefault === true,
-    estimatedMinDays: asInt(row.estimatedMinDays),
-    estimatedMaxDays: asInt(row.estimatedMaxDays),
+    estimatedMinDays: days(row.estimatedMinDays),
+    estimatedMaxDays: days(row.estimatedMaxDays),
     currencyCode,
     baseDeliveryFee: asText(row.baseDeliveryFee),
+    feeByWeight: parseFeeRange(row.feeByWeight),
     freeDeliveryThreshold: asText(row.freeDeliveryThreshold),
-    orderCutoff: parseOrderCutoff(row.orderCutoff),
+    orderCutoff,
+    leavesOn,
   };
 }
 
@@ -102,10 +113,11 @@ export function shippingRows(
 ): ShippingRow[] {
   const rows: ShippingRow[] = [];
 
-  const fee = promise ? parseMoney(promise.baseDeliveryFee) : null;
-  if (promise && fee != null && fee >= 0) {
+  const delivery = promise && { fee: promise.baseDeliveryFee, feeByWeight: promise.feeByWeight };
+  const fee = delivery && highestDeliveryFee(delivery);
+  if (promise && delivery && fee != null && fee >= 0) {
     const amount = positiveMoney(promise.freeDeliveryThreshold, promise.currencyCode);
-    const money = positiveMoney(promise.baseDeliveryFee, promise.currencyCode);
+    const money = deliveryFeeText(delivery, promise.currencyCode, t);
     const value = !money ? t("orders.free") : amount ? t("pdp.shipping.feeBelow", { fee: money, amount }) : money;
     rows.push({ key: "fee", label: t("returnEstimate.delivery"), value });
   }

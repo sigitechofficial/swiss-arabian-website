@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { useOrderConfirmation } from "@/features/checkout/hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
 import { customerOrderStatus, customerOrderStatusDisplay } from "@/features/orders/utils/orderStatus";
@@ -11,72 +10,16 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Button, Serif } from "../../ui";
 import { buttonClass } from "../../ui/Button";
-import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink, richText, useSapilDate, useSapilMoney } from "../../components/commerce/shared";
+import { CopyValue } from "../../components/orders/CopyValue";
+import { SapilBankTransfer } from "../../components/orders/SapilBankTransfer";
 import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone, type OrderTone } from "../../components/orders/SapilOrderView";
 import { stoppedText } from "../../components/orders/TrackingDetails";
 import { AddressLines, orderLines, orderSteps, orderTenders, orderTotals, sapilPaymentNote } from "../../components/orders/orderParts";
 import { SapilOrderAddOnOffer } from "../../components/orders/SapilOrderAddOnOffer";
 import { OrderAddOnLinks } from "@/features/checkout/components/OrderAddOnLinks";
 import { linkSlots } from "@/lib/i18n/TextWithLinks";
-
-/**
- * Copy to the clipboard; true when copied. Falls back to a selected text field when the
- * Clipboard API is missing or refused (older browsers, insecure origin, page not focused).
- */
-async function copyText(value: string): Promise<boolean> {
-  try {
-    if (navigator.clipboard?.writeText) {
-      await navigator.clipboard.writeText(value);
-      return true;
-    }
-  } catch {
-    // refused: try the fallback below
-  }
-  const field = document.createElement("textarea");
-  field.value = value;
-  field.setAttribute("readonly", "");
-  field.style.cssText = "position:fixed;opacity:0;inset-inline-start:-9999px";
-  document.body.appendChild(field);
-  field.select();
-  let ok = false;
-  try {
-    ok = document.execCommand("copy");
-  } catch {
-    ok = false;
-  }
-  field.remove();
-  return ok;
-}
-
-function CopyNumber({ value }: { value: string }) {
-  const t = useSapilCopy();
-  const [copied, setCopied] = useState(false);
-  useEffect(() => {
-    if (!copied) return;
-    const id = setTimeout(() => setCopied(false), 1800);
-    return () => clearTimeout(id);
-  }, [copied]);
-  return (
-    <button
-      type="button"
-      onClick={() => void copyText(value).then((ok) => ok && setCopied(true))}
-      className={cx(
-        buttonClass("link"),
-        "!text-[12px] ms-[8px] normal-case tracking-normal",
-        // Small screens: a tappable pill on its own line under the order number.
-        "max-900:ms-0 max-900:inline-flex max-900:items-center max-900:gap-[6px] max-900:h-[34px] max-900:px-[14px] max-900:rounded-full max-900:border-0 max-900:pb-0 max-900:bg-sapil-white max-900:text-sapil-ink max-900:shadow-[0_6px_16px_-12px_rgba(31,122,77,.6)]",
-      )}
-    >
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="hidden max-900:block w-[14px] h-[14px]">
-        <rect x="9" y="9" width="11" height="11" rx="2" />
-        <path d="M5 15V6a2 2 0 0 1 2-2h9" />
-      </svg>
-      <span aria-live="polite">{copied ? t("account.odCopied") : t("account.odCopy")}</span>
-    </button>
-  );
-}
 
 /** `/order-confirmation/[orderId]`: the v9 "Your order is confirmed" view from the placed order. */
 export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
@@ -86,7 +29,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const locale = useShopLocale();
   // The shared wording (method names, card word) in the page's language (D142).
   const shop = useShopCopy();
-  const { order, loading, polling, failedToLoad, state, paymentStatus, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
+  const { order, loading, polling, failedToLoad, state, paymentStatus, transfer, payOffline, details, checking, checkAgain } = useOrderConfirmation(orderId);
 
   if (loading) {
     return (
@@ -140,6 +83,12 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       <>
         {t("account.odFailedTitle")} <Serif className="serif">{t("account.odFailedAccent")}</Serif>
       </>
+    ) : transfer ? (
+      <>
+        {details.firstName ? t("account.odThanks", { name: details.firstName }) : t("account.odThanksNoName")}
+        <br />
+        <Serif className="serif">{shop("orders.bankTransfer.waiting")}</Serif>
+      </>
     ) : state === "pending" && payOffline ? (
       <Serif className="serif">{shop("checkout.confirmation.cashNotConfirmed")}</Serif>
     ) : state === "pending" ? (
@@ -159,7 +108,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
     ? ended === "CANCELLED"
       ? null
       : endedDisplay?.label
-    : sapilPaymentNote(t, orderPaymentStage(order, paymentStatus), charged);
+    : sapilPaymentNote(t, shop, orderPaymentStage(order, paymentStatus), charged);
 
   const intro = ended
     ? // "This order was cancelled." says it all; a refund says where the money goes.
@@ -168,6 +117,8 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       : stoppedText(t, order.customerState)
     : state === "failed"
       ? t("account.odFailedBody")
+      : transfer
+        ? shop("orders.bankTransfer.thanks")
       : state === "pending"
         ? payOffline
           ? shop("checkout.confirmation.cashNotConfirmedIntro")
@@ -190,16 +141,24 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       tone={tone}
       eyebrow={
         <>
-          <span dir="ltr">{t("account.odEyebrow", { number, date: date(order.createdAt) })}</span>
-          {order.orderNumber ? <CopyNumber value={order.orderNumber} /> : null}
+          <span>{richText(t("account.odEyebrow"), { number: <bdi dir="ltr">{number}</bdi>, date: <bdi>{date(order.createdAt)}</bdi> })}</span>
+          {order.orderNumber ? (
+            <CopyValue
+              value={order.orderNumber}
+              // Small screens: a tappable pill on its own line under the order number.
+              className="ms-[8px] max-900:ms-0 max-900:inline-flex max-900:items-center max-900:gap-[6px] max-900:h-[34px] max-900:px-[14px] max-900:rounded-full max-900:border-0 max-900:pb-0 max-900:bg-sapil-white max-900:text-sapil-ink max-900:shadow-[0_6px_16px_-12px_rgba(31,122,77,.6)]"
+            />
+          ) : null}
         </>
       }
       headline={headline}
       intro={intro}
       highlight={{ label: t("account.odTotalLabel"), value: total, detail: paymentLabel }}
-      steps={details.showProgress ? orderSteps(t, details.currentStep) : undefined}
+      steps={details.showProgress && !transfer ? orderSteps(t, details.currentStep) : undefined}
+      // Until the transfer comes the bank details are the next step, so they stand first.
       notices={
         <>
+          <SapilBankTransfer transfer={transfer} />
           <OrderAddOnLinks
             order={order}
             className="bg-sapil-white rounded-[24px] py-[16px] px-[26px] mb-[20px] text-sapil-ink-2 max-900:px-[20px]"
@@ -231,7 +190,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
           <OrderSideCard title={t("account.odHelp")} help>
             <p>{t("account.odHelpBody")}</p>
             <div className="flex gap-[8px] flex-wrap mt-[14px]">
-              {ended ? (
+              {ended || transfer ? (
                 details.orderHref ? (
                   <Button href={details.orderHref} LinkComponent={SapilLink} className="!h-[44px] !px-[18px] !text-[14px]">
                     {shop("track.viewFullOrder")}

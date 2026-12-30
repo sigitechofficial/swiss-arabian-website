@@ -1,5 +1,6 @@
 "use client";
 
+import { SapilBankTransfer } from "../../components/orders/SapilBankTransfer";
 import type { ReactNode } from "react";
 import { CircleHelp, MessageCircle, Package } from "lucide-react";
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
@@ -55,7 +56,7 @@ function TrackFrame({
           LinkComponent={SapilLink}
         />
         <header className="pt-[16px] pb-[28px]">
-          <p className="mb-[10px] text-[11px] font-[600] uppercase tracking-[.18em] text-sapil-accent">{t("account.trackEyebrow")}</p>
+          <p className="mb-[10px] text-[11px] font-[600] text-sapil-accent">{t("account.trackEyebrow")}</p>
           <h1 className="font-sapil-display text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] tracking-[-0.015em]">
             {t("account.trackTitle")} {t("account.trackAccent")}
           </h1>
@@ -83,7 +84,7 @@ export function SapilTrackLookupPage() {
     <TrackFrame lede={t("account.trackLedeContact")} signedIn={isAuthenticated} signInHref="/login?returnTo=%2Faccount%2Forders">
       {recent.orders.length ? (
         <nav aria-label={t("account.trackRecentTitle")} className="mb-[18px]">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.08em]">{t("account.trackRecentTitle")}</p>
+          <p className="text-[13px] font-semibold">{t("account.trackRecentTitle")}</p>
           <ul className="mt-[6px] flex flex-col" role="list">
             {recent.orders.map((order) => (
               <li key={order.orderId} className="border-b border-sapil-line last:border-b-0">
@@ -191,6 +192,7 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
         stopped={step < 0 ? stoppedText(t, summary.customerState) : undefined}
         notices={
           <>
+            <SapilBankTransfer transfer={summary.bankTransfer} />
             {guestProof ? <SapilAfterSalesStart state={afterSales} /> : null}
             {/* No cancelling here: the track page only follows the order (cancelling is on the account's order page). */}
             <TrackingDetails summary={summary} timeline={tracking.timeline} />

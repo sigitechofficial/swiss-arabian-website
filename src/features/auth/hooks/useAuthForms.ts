@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
 import { useForm, useWatch } from "react-hook-form";
@@ -12,8 +12,6 @@ import { refreshCustomerScopedCaches } from "@/lib/auth/sessionCache";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { resolveStorefrontContext, toAuthZoneCode } from "@/lib/storefront/context";
-import { useUiStore } from "@/stores/useUiStore";
 import {
   confirmEmailLoginCode,
   confirmEmailVerification,
@@ -31,13 +29,15 @@ import {
   toLoginIdentifier,
 } from "../api/auth.service";
 import { applyAuthResult } from "../lib/applyAuthSession";
+import { newAccountMarket } from "../lib/newAccountMarket";
+import { signInAccess } from "../lib/signInAccess";
 import {
   forgotPasswordSchema,
   codeRequestSchema,
   loginSchema,
   type AuthMethod,
   type CodeRequestFormValues,
-  registerSchema,
+  registerSchemaFor,
   resetPasswordSchema,
   type ForgotPasswordFormValues,
   type LoginFormValues,
@@ -53,6 +53,7 @@ import {
   type SignupPending,
 } from "../types/auth";
 import { markNewAccount } from "../utils/newAccountGreeting";
+import { clearSocialLinkToken, readSocialLinkToken } from "../utils/socialLinkToken";
 import { clearResetIdentifier, readResetIdentifier, storeResetIdentifier } from "../utils/resetIdentifier";
 import { authHrefKeepingReturn, safeReturnPath } from "../utils/safeReturnPath";
 import { ApiClientError } from "@/lib/api/apiError";
@@ -71,6 +72,7 @@ export type AuthNotice =
   | "signedUp"
   | "signedIn"
   | "emailVerifiedSignedIn"
+  | "signedInNotConnected"
   | "emailVerifiedSignIn"
   | "resetCodeSent"
   | "passwordUpdated"
@@ -90,12 +92,13 @@ const DEFAULT_NOTICES: Record<Exclude<AuthNotice, "chooseCountry">, MessageKey> 
   signedUp: "auth.notice.signedUp",
   signedIn: "auth.notice.signedIn",
   emailVerifiedSignedIn: "auth.notice.emailVerifiedSignedIn",
+  signedInNotConnected: "auth.notice.signedInNotConnected",
   emailVerifiedSignIn: "auth.notice.emailVerifiedSignIn",
   resetCodeSent: "auth.notice.resetCodeSent",
   passwordUpdated: "auth.notice.passwordUpdated",
 };
 
-function useFeedback(feedback: AuthFeedback = {}) {
+export function useAuthFeedback(feedback: AuthFeedback = {}) {
   const copy = useShopCopy();
   return {
     notice: (notice: AuthNotice) => {
@@ -114,9 +117,14 @@ export function useAuthHref(path: "/login" | "/register" | "/forgot-password"): 
 }
 
 /** `?returnTo=` when it is a path on this site, else the account page. */
-function useReturnTo(fallbackWhenMissing = "/account") {
+export function useReturnTo(fallbackWhenMissing = "/account") {
   const searchParams = useSearchParams();
   return safeReturnPath(searchParams.get("returnTo"), fallbackWhenMissing);
+}
+
+/** The page that asks for the code sent to an email, still on the way to the shopper's page. */
+export function verifyEmailHref(email: string, returnTo: string): string {
+  return `/verify?${new URLSearchParams({ email, returnTo }).toString()}`;
 }
 
 /** The email or mobile and password don't match an account (the server never says which). */
@@ -157,29 +165,35 @@ export type LoginStep =
   | { kind: "code-request" }
   | { kind: "code-confirm"; method: AuthMethod; identifier: string };
 
+/** The ways to sign in that this website shows (admin Settings → Customer accounts). */
+function useSignInAccess() {
+  const { signInWays, accountVerification } = useSiteIntegrations();
+  return useMemo(() => signInAccess({ signInWays, accountVerification }), [signInWays, accountVerification]);
+}
+
 /**
- * Sign in: password, or a one-time code by email (request → enter code →
- * signed in) when verification is on. Unverified accounts go to /verify.
+ * Sign in: password, or a one-time code by email or mobile (request → enter code →
+ * signed in), whichever the store has on. Unverified accounts go to /verify.
  */
 export function useLoginFlow(feedback?: AuthFeedback) {
-  const site = useSiteIntegrations();
+  const access = useSignInAccess();
   const router = useLocaleRouter();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const copy = useShopCopy();
   const searchParams = useSearchParams();
   const returnTo = safeReturnPath(searchParams.get("returnTo"));
-  const [step, setStep] = useState<LoginStep>({ kind: "password" });
+  const [step, setStep] = useState<LoginStep>(() => firstStep(access.methods[0]));
   const [resendSeconds, setResendSeconds] = useState(0);
 
   // Email / Phone tabs: one choice for the password form and the one-time code form.
-  const [method, setMethodState] = useState<AuthMethod>("email");
+  const [method, setMethodState] = useState<AuthMethod>(access.methods[0]);
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
-    defaultValues: { method: "email", identifier: "", password: "", remember: false },
+    defaultValues: { method: access.methods[0], identifier: "", password: "", remember: false },
   });
   const codeRequestForm = useForm<CodeRequestFormValues>({
     resolver: zodResolver(codeRequestSchema),
-    defaultValues: { method: "email", identifier: "" },
+    defaultValues: { method: access.methods[0], identifier: "" },
   });
   const codeForm = useForm<CodeValues>({
     resolver: zodResolver(codeSchema),
@@ -192,6 +206,11 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     const id = window.setTimeout(() => setResendSeconds((seconds) => seconds - 1), 1000);
     return () => window.clearTimeout(id);
   }, [resendSeconds]);
+
+  /** The password form, or the code form where this contact has no password. */
+  function firstStep(next: AuthMethod): LoginStep {
+    return access.password(next) ? { kind: "password" } : { kind: "code-request" };
+  }
 
   function finishLogin() {
     router.push(returnTo);
@@ -206,6 +225,9 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     setMethodState(next);
     form.reset({ ...form.getValues(), method: next, identifier: "" });
     codeRequestForm.reset({ method: next, identifier: "" });
+    // The code form stays only when the shopper chose it, and only where there are codes.
+    const choseCode = step.kind === "code-request" && access.password(method);
+    if (!choseCode || !access.code(next)) setStep(firstStep(next));
   }
 
   async function onSubmit(values: LoginFormValues) {
@@ -216,11 +238,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
         password: values.password,
       });
       if (isEmailVerificationRequired(result)) {
-        const query = new URLSearchParams({
-          email: result.email,
-          returnTo,
-        });
-        router.push(`/verify?${query.toString()}`);
+        router.push(verifyEmailHref(result.email, returnTo));
         return;
       }
       if (isAuthResult(result)) {
@@ -247,14 +265,17 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     setStep({ kind: "code-request" });
   }
 
-  /** Back to the password form, on the tab the code was for, with that email or mobile. */
+  /**
+   * Back to the password form, on the tab the code was for, with that email or mobile. Where there
+   * is no password: back to the code form, to use another one.
+   */
   function switchToPassword(target?: { method: AuthMethod; identifier: string }) {
     if (target) {
       setMethodState(target.method);
       form.reset({ ...form.getValues(), method: target.method, identifier: target.identifier });
     }
     codeForm.reset({ code: "" });
-    setStep({ kind: "password" });
+    setStep(firstStep(target?.method ?? method));
   }
 
   async function onRequestCode(values: CodeRequestFormValues) {
@@ -305,8 +326,14 @@ export function useLoginFlow(feedback?: AuthFeedback) {
     /** The selected Email / Phone tab. */
     method,
     setMethod,
-    // The backend's setting (site integrations), not a build flag.
-    codeSignInEnabled: site.accountVerification,
+    /** The Email / Phone tabs to show; with one contact there is nothing to choose. */
+    methods: access.methods,
+    /** With one contact: the other one, for customers who signed up with only that, and back again. */
+    otherMethod: access.closedMethod && (method === access.closedMethod ? access.methods[0] : access.closedMethod),
+    isClosedMethod: method === access.closedMethod,
+    // The backend's settings (site integrations), not build flags.
+    codeSignInEnabled: access.code(method),
+    passwordSignInEnabled: access.password(method),
     form,
     codeRequestForm,
     codeForm,
@@ -333,17 +360,19 @@ const SIX_DIGITS = /^\d{6}$/;
  * we already have (an earlier store account, a guest order), the code claims it:
  * "we found your account"; a proven mobile adopts imported records holding it.
  * The other contact can be added and verified later from the account.
+ * `offersConsentText`: the words next to the offers box, kept with the choice.
  */
-export function useRegisterForm(feedback?: AuthFeedback) {
+export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedback) {
   const router = useLocaleRouter();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const returnTo = useReturnTo();
+  const access = useSignInAccess();
   const [step, setStep] = useState<SignupStep>({ kind: "details" });
   const [resendSeconds, setResendSeconds] = useState(0);
   const form = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerSchema),
+    resolver: zodResolver(registerSchemaFor(access.passwordAtSignUp)),
     defaultValues: {
-      method: "email",
+      method: access.methods[0],
       firstName: "",
       lastName: "",
       email: "",
@@ -370,25 +399,23 @@ export function useRegisterForm(feedback?: AuthFeedback) {
     try {
       const firstName = values.firstName.trim();
       const lastName = values.lastName.trim() || undefined;
-      const saved = useUiStore.getState();
-      const zoneCode = toAuthZoneCode(saved.catalogContext?.zoneCode || saved.selectedMarketId);
-      if (!zoneCode) {
+      const market = newAccountMarket();
+      if (!market) {
         say.notice("chooseCountry");
         return;
       }
-      const context = resolveStorefrontContext({ zoneCode });
       const pending = await registerCustomer({
-        zoneCode: context.zoneCode || zoneCode,
-        salesChannelCode: context.salesChannelCode || undefined,
+        ...market,
         // The chosen contact only: one code (D139). A mobile code goes by WhatsApp: there is no
         // SMS gateway yet (decided 2026-12-09); the mobile is E.164 from its field.
         ...(values.method === "email"
           ? { email: values.email.trim() }
           : { phone: values.phone, phoneChannel: "WHATSAPP" as const }),
-        password: values.password,
+        ...(access.passwordAtSignUp(values.method) ? { password: values.password } : {}),
         firstName,
         lastName,
         marketingConsent: values.marketingConsent,
+        ...(values.marketingConsent || values.smsConsent ? { marketingConsentText: offersConsentText } : {}),
         smsConsent: values.smsConsent,
       });
       codesForm.reset({ emailCode: "", phoneCode: "" });
@@ -455,6 +482,8 @@ export function useRegisterForm(feedback?: AuthFeedback) {
   return {
     form,
     submit: form.handleSubmit(onSubmit),
+    methods: access.methods,
+    passwordNeeded: access.passwordAtSignUp(method),
     /** Sign up with the email or the mobile (the Email / Phone tabs): one code, to that one (D139). */
     method,
     setMethod: (next: "email" | "phone") => {
@@ -489,7 +518,7 @@ type VerifyFormValues = z.infer<typeof verifySchema>;
 /** Confirm an email (a valid code also signs in) or finish a code sign-in (`?mode=login-code`). */
 export function useVerifyForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const searchParams = useSearchParams();
   const email = searchParams.get("email") ?? "";
   const isLoginCode = searchParams.get("mode") === "login-code";
@@ -512,11 +541,15 @@ export function useVerifyForm(feedback?: AuthFeedback) {
         return;
       }
       // A valid code also signs in, so nobody types the password twice.
-      const result = await confirmEmailVerification(email, values.code, { signIn: true });
+      const result = await confirmEmailVerification(email, values.code, {
+        signIn: true,
+        socialLinkToken: readSocialLinkToken(email),
+      });
+      clearSocialLinkToken();
       if (result.token && result.customer) {
         applyAuthResult({ token: result.token, customer: result.customer, bag: result.bag });
         refreshCustomerScopedCaches();
-        say.notice("emailVerifiedSignedIn");
+        say.notice(result.socialLinked === false ? "signedInNotConnected" : "emailVerifiedSignedIn");
         router.push(returnTo);
         return;
       }
@@ -560,7 +593,7 @@ export function useVerifyForm(feedback?: AuthFeedback) {
 export function useForgotPasswordForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
   const searchParams = useSearchParams();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const form = useForm<ForgotPasswordFormValues>({
     resolver: zodResolver(forgotPasswordSchema),
     defaultValues: { identifier: "" },
@@ -586,7 +619,7 @@ export function useForgotPasswordForm(feedback?: AuthFeedback) {
 export function useResetPasswordForm(feedback?: AuthFeedback) {
   const router = useLocaleRouter();
   const searchParams = useSearchParams();
-  const say = useFeedback(feedback);
+  const say = useAuthFeedback(feedback);
   const form = useForm<ResetPasswordFormValues>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { identifier: "", code: "", newPassword: "" },

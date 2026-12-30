@@ -61,7 +61,7 @@ export async function loadD2PolicyData(input: {
   }));
   const market = markets?.markets.find((item) => item.zoneCode === zoneCode) ?? null;
   const methods = [market?.delivery?.standard, market?.delivery?.express]
-    .map((method) => estimatorMethod(method, locale))
+    .map((method) => estimatorMethod(method, locale, market?.delivery?.closedDays))
     .filter((method): method is D2EstimatorMethod => Boolean(method));
   const base = locale.split("-")[0];
   const otherPolicies = POLICY_ORDER.flatMap((type) => {

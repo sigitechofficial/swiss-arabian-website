@@ -5,15 +5,17 @@ import type { CheckoutSessionResponse, DeliveryMethodOption } from "../types/che
  * at the old fee after the bag crossed the free-delivery threshold (or lost it after a coupon),
  * while the order summary already said Free.
  *
- * What the delivery prices depend on, read from the session: the bag's subtotal and discount and
- * the offers' delivery discount. Not the shipping total itself, which moves whenever a method is
- * chosen. When this changes on the same session, the delivery list is read again.
+ * What the delivery prices depend on, read from the session: the bag's subtotal and discount, the
+ * offers' delivery discount, and which items it holds (delivery can be priced by their weight).
+ * Not the shipping total itself, which moves whenever a method is chosen. When this changes on the
+ * same session, the delivery list is read again.
  */
 export function deliveryPricingKey(session: CheckoutSessionResponse | null | undefined): string | null {
   if (!session) return null;
   const totals = session.totalsEstimate;
   const snapshot = session.promotionSnapshot ?? session.promotions ?? null;
-  return [totals?.subtotal ?? "", totals?.discount ?? "", snapshot?.totals?.shippingDiscount ?? ""].join("|");
+  const items = (session.items ?? []).map((item) => `${item.variantId ?? item.sku ?? ""}x${item.quantity ?? ""}`).sort();
+  return [totals?.subtotal ?? "", totals?.discount ?? "", snapshot?.totals?.shippingDiscount ?? "", items.join(",")].join("|");
 }
 
 /**

@@ -13,7 +13,7 @@ const cacheCalls: Array<{ keys: string[]; options: { tags: string[]; revalidate:
 
 import { POST } from "@/app/api/site-config/revalidate/route";
 import { loadSiteIntegrations, parseSiteIntegrations, SITE_INTEGRATIONS_REVALIDATE_SECONDS } from "./siteIntegrations";
-import { SITE_INTEGRATIONS_OFF, siteIntegrationsTag } from "./siteIntegrations.types";
+import { ALL_SIGN_IN_WAYS, SITE_INTEGRATIONS_OFF, siteIntegrationsTag } from "./siteIntegrations.types";
 import { checkSiteRefresh, siteRefreshSignature } from "./siteRefreshSignature";
 
 const full = {
@@ -32,9 +32,11 @@ const full = {
   googleMaps: { browserKey: "AIzaSyTestKeyForSpecs-123", mapId: null },
   signIn: { google: { clientId: "123-abc.apps.googleusercontent.com" }, apple: null },
   accountVerification: true,
+  signInWays: { emailPassword: true, emailCode: false, phonePassword: false, phoneCode: false },
   onsiteMessages: true,
   firstPartyTracking: false,
   consentRequired: false,
+  cookieBanner: { en: { title: "Cookies at our shop" }, ar: { body: "نص" } },
   pageDesigns: { contact: 2, "policy.refund": 2 },
   fragranceFamilies: { "white-floral": { en: "White Floral", ar: "زهور بيضاء" } },
 };
@@ -59,6 +61,13 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
     expect(parseSiteIntegrations(older).consentRequired).toBe(true);
     expect(parseSiteIntegrations({ ...full, consentRequired: "no" }).consentRequired).toBe(true);
     expect(SITE_INTEGRATIONS_OFF.consentRequired).toBe(true);
+  });
+
+  it("cookie banner words: an older backend or a malformed answer means the usual words", () => {
+    const { cookieBanner: _c, ...older } = full;
+    expect(parseSiteIntegrations(older).cookieBanner).toEqual({});
+    expect(parseSiteIntegrations({ ...full, cookieBanner: { en: { title: 5 } } }).cookieBanner).toEqual({});
+    expect(SITE_INTEGRATIONS_OFF.cookieBanner).toEqual({});
   });
 
   it("page designs: an older backend or a malformed answer means Design 1 everywhere", () => {
@@ -122,6 +131,12 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
     expect(parseSiteIntegrations(older).accountVerification).toBe(false);
   });
 
+  it("sign-in ways follow the backend; missing or malformed shows every way, as before", () => {
+    expect(parseSiteIntegrations(full).signInWays).toEqual(full.signInWays);
+    expect(parseSiteIntegrations({ ...full, signInWays: undefined }).signInWays).toEqual(ALL_SIGN_IN_WAYS);
+    expect(parseSiteIntegrations({ ...full, signInWays: { emailPassword: false } }).signInWays).toEqual(ALL_SIGN_IN_WAYS);
+  });
+
   it("is all off for nonsense", () => {
     expect(parseSiteIntegrations(null)).toEqual(SITE_INTEGRATIONS_OFF);
     expect(parseSiteIntegrations("x")).toEqual(SITE_INTEGRATIONS_OFF);
@@ -156,7 +171,7 @@ describe("loadSiteIntegrations", () => {
     const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/storefront\/site\/integrations\?market=KSA$/);
     const call = cacheCalls[cacheCalls.length - 1];
-    expect(call.keys).toEqual(["site-integrations", "v7", "swissarabian.com", "KSA"]);
+    expect(call.keys).toEqual(["site-integrations", "v8", "swissarabian.com", "KSA"]);
     expect(call.options.tags).toEqual([siteIntegrationsTag("swissarabian.com")]);
   });
 

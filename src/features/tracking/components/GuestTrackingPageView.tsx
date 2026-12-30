@@ -32,11 +32,13 @@ import {
   trackResultColumn,
   trackTitle,
 } from "@/styles/trackChrome";
+import { accountPanel, accountPanelBody, accountPanelHead, accountPanelTitle } from "@/styles/accountChrome";
 import { PackageSearch } from "lucide-react";
 import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/components/OrderAfterSalesPanels";
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { useGuestTracking } from "../hooks/useOrderTrackingLookup";
 import { OrderTrackingPanel } from "./OrderTrackingPanel";
+import { BankTransferDetails } from "@/features/orders/components/BankTransferDetails";
 import { OrderRefundsPanel } from "@/features/orders/components/OrderRefundsPanel";
 import { readCustomerRefunds } from "@/features/orders/utils/orderRefunds";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -111,6 +113,17 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
               </div>
             ) : null}
           </header>
+
+          {summary.bankTransfer ? (
+            <section className={accountPanel} aria-labelledby="bank-transfer">
+              <header className={accountPanelHead}>
+                <h2 id="bank-transfer" className={accountPanelTitle}>{t("orders.bankTransfer.title")}</h2>
+              </header>
+              <div className={accountPanelBody}>
+                <BankTransferDetails transfer={summary.bankTransfer} />
+              </div>
+            </section>
+          ) : null}
 
           {/* No cancelling here: the track page only follows the order (cancelling is on the account's order page). */}
           <OrderTrackingPanel summary={summary} timeline={timeline}>

@@ -31,6 +31,7 @@ export function MoneySummary({
   subtotal,
   discount,
   shipping = null,
+  shippingUnavailable = false,
   shippingLabel,
   shippingDiscount,
   tax = 0,
@@ -72,6 +73,8 @@ export function MoneySummary({
   /** The method's own fee before free delivery (server): struck out beside what is charged. */
   deliveryListFee?: number | null;
   /** The delivery row's name (the bag's "Standard delivery" estimate); default "Shipping". */
+  /** No delivery option exists for this address. */
+  shippingUnavailable?: boolean;
   shippingLabel?: string;
   shippingDiscount: number;
   tax?: number;
@@ -111,6 +114,7 @@ export function MoneySummary({
     deliveryOffersListed,
     // Here a missing delivery figure means delivery is not part of this total: no row.
     shipping: shipping == null ? undefined : shipping,
+    shippingUnavailable,
     shippingDiscount,
     deliveryListFee,
     tax: { amount: tax, pricesIncludeTax: taxIncluded, taxLabel, taxLabels },
@@ -151,7 +155,7 @@ export function MoneySummary({
             return (
               <div key="shipping">
                 <dt>{shippingLabel ?? t("orders.shipping")}</dt>
-                <dd dir="ltr"><Shimmer busy={busy}>{row.was != null ? <WasAmount>{formatMoney(row.was, currency)}</WasAmount> : null}{row.state === "charged" ? formatMoney(row.amount ?? 0, currency) : t("orders.free")}</Shimmer></dd>
+                <dd dir="ltr"><Shimmer busy={busy}>{row.was != null ? <WasAmount>{formatMoney(row.was, currency)}</WasAmount> : null}{row.state === "charged" ? formatMoney(row.amount ?? 0, currency) : t(row.state === "unavailable" ? "checkout.summary.deliveryUnavailable" : "orders.free")}</Shimmer></dd>
               </div>
             );
           case "shippingDiscount":

@@ -44,6 +44,16 @@ describe("what an order says about its payment (UAE-G1484)", () => {
     expect(orderPaymentStage(order(CARD, "PENDING"), "PAID")).toBe("received");
   });
 
+  it("an order that waits for a bank transfer says so, until the money is there", async () => {
+    const method = { providerCode: "bank_transfer", methodCode: "bank_transfer" };
+    const placed = { ...order(method, "PENDING"), bankTransfer: { lastDay: "2026-12-31" } as never };
+    expect(orderPaymentStage(placed)).toBe("transfer");
+    const t = createTranslator("en", await loadMessages("en"));
+    expect(orderPaymentStageText(placed, "transfer", t, "en", String)).toBe("Waiting for your bank transfer");
+    expect(orderPaymentStage(placed, "PAID")).toBe("received");
+    expect(orderPaymentStage(placed, "CANCELLED")).toBe("failed");
+  });
+
   it("in the other languages", async () => {
     expect(await say("ar", CASH, "AUTHORIZED")).toBe("ادفع AED 125 عند الاستلام");
     expect(await say("fr", CASH, "AUTHORIZED")).toBe("AED 125 à payer à la livraison");
