@@ -52,7 +52,7 @@ export function SapilWishlistButton({
         "grid place-items-center rounded-full [transition:background_.2s,color_.2s] disabled:cursor-wait",
         variant === "card"
           ? "w-[40px] h-[40px] bg-sapil-white [&_svg]:w-[20px] [&_svg]:h-[20px] hover:bg-sapil-accent hover:!text-sapil-white"
-          : "w-[58px] h-[58px] flex-none rounded-[18px] bg-sapil-white border border-sapil-line [&_svg]:w-[22px] [&_svg]:h-[22px] hover:border-sapil-accent hover:bg-sapil-accent hover:!text-sapil-white",
+          : "w-[48px] h-[48px] flex-none rounded-[16px] bg-sapil-white border border-sapil-line [&_svg]:w-[22px] [&_svg]:h-[22px] hover:border-sapil-accent hover:bg-sapil-accent hover:!text-sapil-white",
         // Saved or not, the heart is the logo blue (filled when saved), white on blue when hovered (owner 2026-12-15).
         "text-sapil-accent",
         className,

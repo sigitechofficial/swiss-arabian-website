@@ -1,9 +1,11 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { cx, DefaultLink, type SapilLinkComponent } from "./shared";
 
-/** v9 `.eyebrow`: 12px uppercase kicker. */
-export const EYEBROW =
-  "font-sapil-sans font-[500] text-[12px] leading-[1.2] tracking-[.14em] uppercase text-sapil-muted";
+/**
+ * Small label text (once v9's uppercase "eyebrow" kicker). Owner 2026-12-30: no eyebrows anywhere; where a label
+ * carries information (a field name, a store's type, an order's number) it is plain small grey text.
+ */
+export const EYEBROW = "font-sapil-sans font-[500] text-[13px] leading-[1.35] text-sapil-ink-2";
 
 export function Eyebrow({ className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
   return <p {...rest} className={cx(EYEBROW, className)} />;
@@ -157,7 +159,7 @@ export function Breadcrumbs({
   label: string;
 }) {
   return (
-    <nav aria-label={label} className={cx("text-[14px] text-sapil-muted pt-[24px]", className)}>
+    <nav aria-label={label} className={cx("text-[10px] leading-[1.4] text-sapil-muted pt-[12px]", className)}>
       {items.map((c, i) => {
         const last = i === items.length - 1;
         return (

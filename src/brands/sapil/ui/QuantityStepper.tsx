@@ -43,7 +43,7 @@ export function QuantityStepper({
   const btn = cx(
     // − and + in the logo blue, like every Sapil icon (owner 2026-12-15; were ink).
     "grid place-items-center text-sapil-accent",
-    big ? "w-[46px] h-[56px] text-[18px]" : variant === "compact" ? "w-[28px] h-[28px] text-[15px]" : "w-[32px] h-[32px] text-[15px]",
+    big ? "w-[40px] h-[46px] text-[17px]" : variant === "compact" ? "w-[28px] h-[28px] text-[15px]" : "w-[32px] h-[32px] text-[15px]",
     "disabled:opacity-40 disabled:cursor-not-allowed",
   );
   const atMin = value <= min;
@@ -54,7 +54,7 @@ export function QuantityStepper({
       className={cx(
         "inline-flex items-center border",
         big
-          ? "h-[58px] m-0 rounded-[18px] bg-sapil-white border-sapil-line px-[6px]"
+          ? "h-[48px] m-0 rounded-[16px] bg-sapil-white border-sapil-line px-[4px]"
           : variant === "compact"
             ? "rounded-full mt-[6px]"
             : "rounded-full mt-[8px]",

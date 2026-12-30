@@ -88,7 +88,7 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
             >
-              <p className="text-[13px] font-[500] tracking-[0.02em] text-[rgba(255,255,255,.8)]">{t(key("Kicker"))}</p>
+              {/* No kicker above the heading (owner 2026-12-30: no eyebrows anywhere). */}
               <h2 className="text-[clamp(1.5rem,2.08vw,1.8rem)] font-[500] leading-[1.07]">
                 {t(key("Heading"))}
               </h2>

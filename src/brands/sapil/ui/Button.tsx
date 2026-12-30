@@ -6,7 +6,7 @@ export type ButtonVariant = "dark" | "line" | "link" | "add" | "bag";
 // Class strings are written out in full so Tailwind's scanner can see them.
 // .btn
 const BTN =
-  "inline-flex items-center justify-center gap-[8px] h-[48px] px-[24px] rounded-full font-[500] text-[14px] [transition:background_.18s_var(--sapil-ease),color_.18s_var(--sapil-ease),transform_.18s_var(--sapil-ease),box-shadow_.18s_var(--sapil-ease)] active:[transform:scale(.97)] disabled:opacity-50 disabled:cursor-not-allowed";
+  "inline-flex items-center justify-center gap-[8px] h-[44px] px-[22px] rounded-full font-[500] text-[14px] [transition:background_.18s_var(--sapil-ease),color_.18s_var(--sapil-ease),transform_.18s_var(--sapil-ease),box-shadow_.18s_var(--sapil-ease)] active:[transform:scale(.97)] disabled:opacity-50 disabled:cursor-not-allowed";
 const VARIANT: Record<ButtonVariant, string> = {
   // .btn.btn-dark
   dark: `${BTN} border border-sapil-accent bg-sapil-accent text-sapil-white hover:bg-sapil-white hover:text-sapil-accent`,

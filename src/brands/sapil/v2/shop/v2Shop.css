@@ -443,3 +443,18 @@
 .sv2s .v2-ct-body a,.sv2 .v2-prev a{text-decoration-color:rgba(127,127,127,.5);text-decoration-thickness:1px}
 /* sign-in pages: the "Show password" and other text links underline lightly too */
 [data-sapil-auth] main [class*="border-current"]{border-color:rgba(17,17,17,.22)!important}
+
+/* ——— no eyebrows on v2 (owner 2026-12-30) ———
+   Labels that only name the series, the chapter number or "since 1997" above a title are gone; a label that
+   carries information (a scent family, a size) sits under its name as plain text. */
+.sv2 #story .lab,.ssoc .cIntro .eb,.ssoc .cCap .eb.top,.ssoc #inTop,.ssoc .eb.top{display:none!important}
+.sv2 .pn,.sv2s .v2-buy{display:flex;flex-direction:column}
+.sv2 .pn .fam{order:2;margin:8px 0 0;font-size:13px;color:var(--ink2)}
+.sv2 .pn h3{order:1}
+.sv2 .pn .tg{order:3}
+.sv2s .v2-buy .fam{order:2;margin:8px 0 0;font-size:13px;color:var(--ink2)}
+.sv2s .v2-buy .v2-pn{order:1}
+.sv2s .v2-buy>*:not(.fam):not(.v2-pn){order:3}
+.ssoc .eb{font-weight:400;color:var(--mist)}
+/* breadcrumbs: 10px (owner 2026-12-30) */
+.sv2s .v2-crumbs{font-size:10px;padding-block:12px 0}
