@@ -288,23 +288,22 @@ describe("search events", () => {
 });
 
 describe("the offer on the thank-you page (680)", () => {
-  it("is sent once per order, also after a reload, and never names the order", () => {
-    trackOrderAddOnOfferViewed("order-1", 2);
-    trackOrderAddOnOfferViewed("order-1", 2);
+  it("is sent once per order, also after a reload, with the order and the products the server counts by", () => {
+    trackOrderAddOnOfferViewed("order-1", ["p1", "p2"]);
+    trackOrderAddOnOfferViewed("order-1", ["p1", "p2"]);
     resetOrderOfferEventsForTests(); // a reload: only what the tab keeps is left
-    trackOrderAddOnOfferViewed("order-1", 2);
-    trackOrderAddOnOfferViewed("order-2", 1);
+    trackOrderAddOnOfferViewed("order-1", ["p1", "p2"]);
+    trackOrderAddOnOfferViewed("order-2", ["p1"]);
     const sent = queuedEventsForTests();
-    expect(sent.map((e) => [e.eventName, e.properties.resultCount])).toEqual([
-      ["order_add_on_offer_viewed", 2],
-      ["order_add_on_offer_viewed", 1],
+    expect(sent.map((e) => [e.eventName, e.properties])).toEqual([
+      ["order_add_on_offer_viewed", expect.objectContaining({ orderId: "order-1", productIds: "p1,p2", resultCount: 2 })],
+      ["order_add_on_offer_viewed", expect.objectContaining({ orderId: "order-2", productIds: "p1", resultCount: 1 })],
     ]);
-    expect(JSON.stringify(sent)).not.toContain("order-1");
   });
 
   it("follows the analytics answer: nothing after a no", () => {
     setTrackingConsent("denied");
-    trackOrderAddOnOfferViewed("order-1", 2);
+    trackOrderAddOnOfferViewed("order-1", ["p1", "p2"]);
     expect(queuedEventsForTests()).toEqual([]);
   });
 });
