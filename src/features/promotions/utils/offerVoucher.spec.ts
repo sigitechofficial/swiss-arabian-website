@@ -202,6 +202,19 @@ describe("what limits an offer (723)", () => {
     expect(card.short).toBe("Buy 3, 15% off");
   });
 
+  it("the sentence under the title names the minimum, also when the first one repeats the title (744)", () => {
+    const three = {
+      ...limited,
+      shortMessage: "Buy 3 or more: 15% off every piece.",
+      details: { ...limited.details, whatYouGet: "Buy 3 or more: 15% off every piece.", howToQualify: "Buy 3 or more. On every piece." },
+    };
+    expect(mapDiscoveryOffers([three], t)[0].text).toBe(
+      "Buy 3 or more. On every piece. Up to 3 pieces per order get the saving, the most expensive first.",
+    );
+    // A title typed by staff that says something else: the whole sentence.
+    expect(mapDiscoveryOffers([{ ...three, badge: "Weekend", publicTitle: "Weekend" }], t)[0].text).toMatch(/^Buy 3 or more: 15% off every piece\./);
+  });
+
   it("an offer without a limit reads as before", () => {
     const free = { ...limited, details: { ...limited.details, restrictions: [] } };
     expect(mapDiscoveryOffers([free], t)[0].text).toBe("Add any piece.");
