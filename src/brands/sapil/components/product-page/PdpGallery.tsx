@@ -61,13 +61,17 @@ export function PdpGallery({
   return (
     <div
       data-sapil="gallery"
-      // The size Swiss Arabian's product image has (owner 2026-12-24: "too big"): a square no
-      // larger than min(62svh, 500px), with the thumbnails in a column on its start side, as on
-      // Swiss Arabian (pdpChrome thumbsCol: 56px wide, 12px gap), the pair centred. Phones: the
-      // picture full width and square, swiped, with dots.
+      // The size Swiss Arabian's product image has (owner 2026-12-24: "too big"): a square no larger
+      // than 500px, and never taller than the screen between the sticky header and the bottom Add to
+      // bag bar leaves with 20px above and below (--sapil-fit-h, owner 2026-12-30: whole in view on any
+      // laptop), never smaller than 280px. Thumbnails in a column on its start side, as on Swiss Arabian
+      // (pdpChrome thumbsCol: 56px wide, 12px gap), the pair centred. Phones: the picture full width and
+      // square, swiped, with dots.
       className={cx(
-        "sticky top-[96px] mx-auto flex w-full flex-row items-start gap-[12px] max-900:static max-749:max-w-none max-749:flex-col max-749:items-stretch",
-        images.length > 1 ? "max-w-[calc(min(62svh,500px)+68px)]" : "max-w-[min(62svh,500px)]",
+        "sticky top-[calc(var(--sapil-sticky-h,77px)+20px)] mx-auto flex w-full flex-row items-start gap-[12px] max-900:static max-749:max-w-none max-749:flex-col max-749:items-stretch",
+        images.length > 1
+          ? "max-w-[calc(min(max(280px,var(--sapil-fit-h)_-_40px),500px)_+_68px)]"
+          : "max-w-[min(max(280px,var(--sapil-fit-h)_-_40px),500px)]",
       )}
       aria-label={t("product.gallery")}
       role="group"

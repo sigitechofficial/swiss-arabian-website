@@ -26,7 +26,7 @@ export function SapilStoreStatus({ store, now, className }: { store: StoreCard; 
   if (!status) return null;
   return (
     <span className={cx("text-[14px]", className)}>
-      <b className={cx("font-[600]", TONE[status.tone])}>{status.text}</b>
+      <b className={cx("font-[500]", TONE[status.tone])}>{status.text}</b>
       {status.detail ? <span className="text-sapil-ink-2"> · {status.detail}</span> : null}
     </span>
   );
@@ -44,10 +44,10 @@ function SapilStoreItem({ store, active, now, onFocus }: { store: LocatorStore; 
       )}
     >
       <div className="flex flex-wrap items-baseline justify-between gap-[8px]">
-        <SapilLink href={storePath(store)} className="font-sapil-serif text-[22px] leading-[1.2] hover:text-sapil-accent">
+        <SapilLink href={storePath(store)} className="font-sapil-serif text-[20px] leading-[1.2] hover:text-sapil-accent">
           {store.name}
         </SapilLink>
-        <span className="text-[12px] font-[600] uppercase tracking-[.12em] text-sapil-muted">{t(`stores.type.${store.storeType}`)}</span>
+        <span className="text-[12px] font-[500] uppercase tracking-[.12em] text-sapil-muted">{t(`stores.type.${store.storeType}`)}</span>
       </div>
       <p className="mt-[6px] text-[14px] text-sapil-ink-2">{store.address}</p>
       <div className="mt-[6px] flex flex-wrap gap-x-[12px]">
@@ -61,7 +61,7 @@ function SapilStoreItem({ store, active, now, onFocus }: { store: LocatorStore; 
           {t("stores.directions")}
         </Button>
         {store.phone ? (
-          <a href={telUrl(store.phone)} className="text-[15px] font-[600] hover:text-sapil-accent" dir="ltr">
+          <a href={telUrl(store.phone)} className="text-[14px] font-[500] hover:text-sapil-accent" dir="ltr">
             {store.phone}
           </a>
         ) : null}
@@ -108,7 +108,7 @@ export function SapilStoreFinder({ stores, areas, fixedArea }: { stores: StoreCa
             value={f.query}
             onChange={(e) => f.setQuery(e.target.value)}
             placeholder={t("stores.searchPlaceholder")}
-            className="w-full bg-transparent text-[15px] outline-none placeholder:text-sapil-muted"
+            className="w-full bg-transparent text-[14px] outline-none placeholder:text-sapil-muted"
           />
         </label>
         <Button variant="line" onClick={f.locate} disabled={f.geo === "locating"}>
@@ -153,7 +153,7 @@ export function SapilStoreFinder({ stores, areas, fixedArea }: { stores: StoreCa
             {t("stores.count", { count: f.results.length })}
             {f.sortedByDistance ? ` · ${t("stores.sortedByDistance")}` : ""}
             {f.filtered ? (
-              <button type="button" onClick={f.clear} className="ms-[12px] font-[600] text-sapil-ink underline">
+              <button type="button" onClick={f.clear} className="ms-[12px] font-[500] text-sapil-ink underline">
                 {t("stores.clearFilters")}
               </button>
             ) : null}

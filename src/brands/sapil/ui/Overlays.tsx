@@ -143,12 +143,12 @@ export function Drawer({ open, onClose, title, count, closeLabel, ship, footer, 
       >
         <div className="flex justify-between items-center py-[20px] px-[24px] border-b border-transparent bg-[linear-gradient(120deg,var(--sapil-p-pink),var(--sapil-p-peach)_55%,var(--sapil-p-butter))]">
           {/* The drawer is in every page (closed): a heading for screen readers, not an h2 tag (SEO audit p12). */}
-          <div id={titleId} role="heading" aria-level={2} aria-label={count?.value ? count.label : undefined} className="sapil-h text-[26px]">
+          <div id={titleId} role="heading" aria-level={2} aria-label={count?.value ? count.label : undefined} className="sapil-h text-[22px]">
             {title}
             {count?.value ? (
               <span
                 aria-hidden="true"
-                className="inline-grid place-items-center min-w-[28px] h-[28px] px-[9px] ms-[6px] rounded-full bg-sapil-white font-sapil-sans text-[13px] font-[600] text-sapil-ink align-middle shadow-[0_1px_3px_rgba(60,45,30,.1)]"
+                className="inline-grid place-items-center min-w-[28px] h-[28px] px-[9px] ms-[6px] rounded-full bg-sapil-white font-sapil-sans text-[13px] font-[500] text-sapil-ink align-middle shadow-[0_1px_3px_rgba(60,45,30,.1)]"
               >
                 {count.value}
               </span>
@@ -233,7 +233,7 @@ export function Toast({ open, message, action, tone = "info", role = "status" }:
         <button
           type="button"
           onClick={action.onClick}
-          className="ms-[12px] font-[700] text-sapil-white underline underline-offset-[3px] pointer-events-auto"
+          className="ms-[12px] font-[500] text-sapil-white underline underline-offset-[3px] pointer-events-auto"
         >
           {action.label}
         </button>
@@ -292,12 +292,12 @@ export function FreeDeliveryCard({ percent, unlocked, title, detail, badge, icon
         {icon ?? (unlocked ? TICK : TRUCK)}
       </span>
       <span className="leading-[1.35]">
-        <b className="block text-[14px] font-[600] text-sapil-ink">{title}</b>
+        <b className="block text-[14px] font-[500] text-sapil-ink">{title}</b>
         {detail && <small className="block text-[12px] text-sapil-ink-2">{detail}</small>}
       </span>
       <span
         className={cx(
-          "self-start py-[3px] px-[9px] rounded-full text-[12px] font-[700] tabular-nums",
+          "self-start py-[3px] px-[9px] rounded-full text-[12px] font-[500] tabular-nums",
           unlocked ? "bg-sapil-ok text-sapil-white" : "bg-sapil-white text-sapil-accent",
         )}
       >
@@ -341,12 +341,13 @@ export function SummaryRow({
         "flex justify-between gap-[12px] text-[14px] leading-[1.4] mb-[3px]",
         variant === "default" && "text-sapil-ink-2",
         variant === "save" && "text-sapil-sale",
-        variant === "total" && "!text-[16px] !leading-[1.3] text-sapil-ink font-[600] mt-[8px] !mb-[10px] pt-[8px] border-t border-sapil-line",
+        // A total with no rows above it draws no divider line (nothing to separate it from).
+        variant === "total" && "!text-[15px] !leading-[1.3] text-sapil-ink font-[500] mt-[8px] !mb-[10px] pt-[8px] border-t border-sapil-line first:mt-0 first:pt-0 first:border-t-0",
       )}
     >
       {/* The label wraps, the amount keeps its line: nothing widens the drawer at 320px. */}
       <span className="min-w-0 [overflow-wrap:anywhere]">{label}</span>
-      <span className="shrink-0 whitespace-nowrap text-end tabular-nums font-[600]">{value}</span>
+      <span className="shrink-0 whitespace-nowrap text-end tabular-nums font-[500]">{value}</span>
     </div>
   );
 }

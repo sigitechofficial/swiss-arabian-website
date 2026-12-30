@@ -26,7 +26,7 @@ export async function SapilFooterSeoText() {
     >
       <Wrap className="max-w-[820px]">
         {text.heading ? (
-          <FooterSeoHeading className="font-sapil-sans !font-[700] !text-[24px] !leading-[1.25] !tracking-[-.02em] text-center mb-[20px]">
+          <FooterSeoHeading className="font-sapil-sans font-[500] !text-[20px] !leading-[1.25] text-center mb-[20px]">
             {text.heading}
           </FooterSeoHeading>
         ) : null}

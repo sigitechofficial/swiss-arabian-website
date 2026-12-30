@@ -23,8 +23,8 @@ import { Breadcrumbs, Button, EYEBROW, Wrap, cx } from "../../ui";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { SapilStoreFinder, SapilStoreStatus } from "../../components/content/SapilStoreFinder";
 
-const H1 = "font-sapil-display !font-[400] text-[clamp(40px,5vw,72px)] !leading-[1.02] mt-[14px] mb-[12px]";
-const H2 = "font-sapil-serif text-[24px] leading-[1.2] mb-[12px]";
+const H1 = "font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1.02] mt-[14px] mb-[12px]";
+const H2 = "font-sapil-serif text-[20px] leading-[1.2] mb-[12px]";
 const CARD = "rounded-sapil border border-sapil-line bg-sapil-card p-[24px]";
 
 function AreaChips({ title, areas }: { title: string; areas: Array<{ slug: string; name: string; storeCount?: number }> }) {
@@ -59,9 +59,8 @@ export function SapilStoreLocatorPage({ data }: { data: StoreLocatorData }) {
     <Wrap className="pb-[88px]">
       <Breadcrumbs label={t("stores.breadcrumb")} items={[{ label: t("home"), href: "/" }, { label: t("pages.stores.title") }]} LinkComponent={SapilLink} />
       <header className="max-w-[760px] mt-[24px] mb-[32px]">
-        <p className={EYEBROW}>{t("stores.eyebrow")}</p>
         <h1 className={H1}>{t("stores.title", { brand })}</h1>
-        <p className="text-sapil-ink-2 text-[17px]">{t("stores.lead")}</p>
+        <p className="text-sapil-ink-2 text-[15px]">{t("stores.lead")}</p>
       </header>
       <SapilStoreFinder stores={data.stores} areas={data.areas} />
       <AreaChips title={t("stores.byArea")} areas={data.areas} />
@@ -81,9 +80,8 @@ export function SapilStoreAreaPage({ data }: { data: StoreAreaData }) {
         LinkComponent={SapilLink}
       />
       <header className="max-w-[760px] mt-[24px] mb-[32px]">
-        <p className={EYEBROW}>{t("stores.eyebrow")}</p>
         <h1 className={H1}>{t("stores.storesIn", { area: data.area.name })}</h1>
-        <p className="text-sapil-ink-2 text-[17px] whitespace-pre-line">{data.area.intro || t("stores.areaLead", { brand, area: data.area.name })}</p>
+        <p className="text-sapil-ink-2 text-[15px] whitespace-pre-line">{data.area.intro || t("stores.areaLead", { brand, area: data.area.name })}</p>
       </header>
       <SapilStoreFinder stores={data.stores} fixedArea />
       <AreaChips title={t("stores.otherAreas")} areas={data.otherAreas} />
@@ -122,11 +120,11 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
         <div className="min-w-0">
           <p className={EYEBROW}>{t(`stores.type.${store.storeType}`)}</p>
           <h1 className={H1}>{store.name}</h1>
-          <SapilStoreStatus store={store} now={now} className="text-[16px]" />
+          <SapilStoreStatus store={store} now={now} className="text-[15px]" />
 
           {closed ? (
             <div className={cx(CARD, "mt-[20px]")}>
-              <b className="block font-sapil-serif font-[400] text-[22px]">{t("stores.closedTitle")}</b>
+              <b className="block font-sapil-serif font-[400] text-[20px]">{t("stores.closedTitle")}</b>
               <p className="mt-[4px] text-sapil-ink-2">{t("stores.closedText")}</p>
             </div>
           ) : null}
@@ -135,10 +133,10 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
             <h2 id="store-address" className={H2}>
               {t("stores.address")}
             </h2>
-            <p className="text-[16px]">{store.address}</p>
+            <p className="text-[15px]">{store.address}</p>
             {store.directionsNote ? (
-              <p className="mt-[8px] text-[15px] text-sapil-ink-2">
-                <b className="font-[600] text-sapil-ink">{t("stores.howToFind")}: </b>
+              <p className="mt-[8px] text-[14px] text-sapil-ink-2">
+                <b className="font-[500] text-sapil-ink">{t("stores.howToFind")}: </b>
                 {store.directionsNote}
               </p>
             ) : null}
@@ -172,13 +170,13 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
                 {t("stores.hoursTitle")}
               </h2>
               {hasHours(store) ? (
-                <table className="w-full text-[15px]">
+                <table className="w-full text-[14px]">
                   <tbody>
                     {days.map((d, i) => (
-                      <tr key={d.day} className={cx("border-b border-sapil-line last:border-0", now && i === 0 ? "font-[600]" : "text-sapil-ink-2")}>
+                      <tr key={d.day} className={cx("border-b border-sapil-line last:border-0", now && i === 0 ?"font-[500]" : "text-sapil-ink-2")}>
                         <th scope="row" className="py-[10px] pe-[16px] text-start font-[inherit]">
                           {now && i === 0 ? t("stores.today") : dayName(d.day, intl)}
-                          {d.label ? <span className="ms-[8px] text-[12px] font-[600] text-sapil-accent">{d.label}</span> : null}
+                          {d.label ? <span className="ms-[8px] text-[12px] font-[500] text-sapil-accent">{d.label}</span> : null}
                         </th>
                         <td className="py-[10px] text-end tabular-nums">
                           {dayHoursText(d, t, intl)}
@@ -213,7 +211,7 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
               <h2 id="store-about" className={H2}>
                 {t("stores.about")}
               </h2>
-              <p className="text-sapil-ink-2 text-[16px] whitespace-pre-line">{store.description}</p>
+              <p className="text-sapil-ink-2 text-[15px] whitespace-pre-line">{store.description}</p>
             </section>
           ) : null}
 
@@ -230,13 +228,13 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
                         {"★".repeat(r.rating)}
                         <span className="text-sapil-line-2">{"★".repeat(5 - r.rating)}</span>
                       </span>
-                      <b className="font-[600]">{r.author ?? t("stores.anonymousReviewer")}</b>
+                      <b className="font-[500]">{r.author ?? t("stores.anonymousReviewer")}</b>
                       <span className="text-sapil-muted">{reviewMonth(r.createdAt, intl, store.timeZone)}</span>
                     </p>
-                    <p className="mt-[6px] text-[15px] text-sapil-ink-2 whitespace-pre-line line-clamp-4">{r.text}</p>
+                    <p className="mt-[6px] text-[14px] text-sapil-ink-2 whitespace-pre-line line-clamp-4">{r.text}</p>
                     {r.reply ? (
                       <p className="mt-[8px] border-s-2 border-sapil-line ps-[10px] text-[14px] text-sapil-muted">
-                        <b className="font-[600] text-sapil-ink">{t("stores.reviewReply")}: </b>
+                        <b className="font-[500] text-sapil-ink">{t("stores.reviewReply")}: </b>
                         {r.reply}
                       </p>
                     ) : null}
@@ -246,7 +244,7 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
             </section>
           ) : null}
 
-          <div className="mt-[20px] flex flex-wrap items-center gap-[16px] text-[15px]">
+          <div className="mt-[20px] flex flex-wrap items-center gap-[16px] text-[14px]">
             {store.googleRating != null ? (
               <span>
                 <span aria-hidden className="text-sapil-accent">★ </span>
@@ -298,7 +296,7 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
           <ul className="grid grid-cols-3 gap-[16px] max-900:grid-cols-1">
             {store.nearby.map((n) => (
               <li key={n.slug} className={CARD}>
-                <SapilLink href={storePath(n)} className="font-sapil-serif text-[20px] hover:text-sapil-accent">
+                <SapilLink href={storePath(n)} className="font-sapil-serif text-[18px] hover:text-sapil-accent">
                   {n.name}
                 </SapilLink>
                 <p className="mt-[4px] text-[14px] text-sapil-ink-2">{n.address}</p>
@@ -312,7 +310,7 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
 
       <section className={cx(CARD, "mt-[56px] flex flex-wrap items-center justify-between gap-[16px] bg-sapil-sand")}>
         <div>
-          <b className="block font-sapil-serif font-[400] text-[24px]">{t("stores.shopOnline")}</b>
+          <b className="block font-sapil-serif font-[400] text-[20px]">{t("stores.shopOnline")}</b>
           <p className="mt-[4px] text-sapil-ink-2">{t("stores.shopOnlineText")}</p>
         </div>
         <Button href="/collections" LinkComponent={SapilLink}>

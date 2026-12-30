@@ -43,7 +43,7 @@ export function SapilPhoneField({
           dial={phone.dial}
           countries={phone.countries}
           onPick={phone.pick}
-          triggerClassName={cx(fieldControlClass(Boolean(error)), "!w-auto inline-flex items-center gap-[8px] px-[12px] cursor-pointer font-[600]")}
+          triggerClassName={cx(fieldControlClass(Boolean(error)), "!w-auto inline-flex items-center gap-[8px] px-[12px] cursor-pointer font-[500]")}
         />
         <input
           ref={inputRef}

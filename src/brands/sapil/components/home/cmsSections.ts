@@ -105,8 +105,18 @@ export function priceEditCopy(data: Rec): PriceEditCopy {
   return { eyebrow: str(data.priceEditEyebrow), title: textParts(str(data.priceEditTitle), str(data.priceEditTitleEmphasis)) };
 }
 
+/**
+ * A button's label as Sapil shows it: no arrow drawn in the text ("Enter the gallery →"). Owner
+ * 2026-12-30: buttons carry no arrows, the admin's imported labels included.
+ */
+export function buttonLabel(value: unknown): string | null {
+  const text = str(value);
+  if (!text) return null;
+  return text.replace(/^[\s→←➔➜➝⟶⟵›‹»«]+|[\s→←➔➜➝⟶⟵›‹»«]+$/g, "") || null;
+}
+
 function cta(label: unknown, l: unknown, ctx?: CmsLinkContext): Cta | null {
-  const text = str(label);
+  const text = buttonLabel(label);
   const href = resolveCmsLink(link(l), ctx);
   return text && href ? { label: text, href } : null;
 }
@@ -152,7 +162,7 @@ export function parseHeroGallery(data: Rec, ctx?: CmsLinkContext): HeroGallery |
           wall: pastel(r.wallColor) ?? "sand",
           collection: { id: String(collection.id ?? ""), slug: str(collection.slug), name },
           piece,
-          ctaLabel: str(r.ctaLabel),
+          ctaLabel: buttonLabel(r.ctaLabel),
         },
       ];
     });

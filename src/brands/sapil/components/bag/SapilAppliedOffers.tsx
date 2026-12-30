@@ -67,7 +67,7 @@ function AppliedList({
               {endsOf(row.code) ? <span className="block text-[12px] opacity-80">{endsOf(row.code)}</span> : null}
             </span>
           </span>
-          <span className="max-w-[55%] shrink-0 text-end font-[600] text-sapil-ok tabular-nums">
+          <span className="max-w-[55%] shrink-0 text-end font-[500] text-sapil-ok tabular-nums">
             {row.kind === "applied" ? (
               <>
                 {t("bag.appliedRow")} · {money(row.amount, currency)}

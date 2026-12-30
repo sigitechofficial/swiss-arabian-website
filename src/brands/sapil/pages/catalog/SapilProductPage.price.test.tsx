@@ -52,7 +52,6 @@ vi.mock("../../components/product-page/PdpRelatedRail", () => ({ PdpRelatedRail:
 vi.mock("../../components/product-page/PdpRecentlyViewed", () => ({ PdpRecentlyViewed: () => null }));
 vi.mock("../../components/product-page/PdpReviews", () => ({ PdpReviews: () => null }));
 vi.mock("../../components/product-page/PdpPrVideo", () => ({ PdpPrVideo: () => null }));
-vi.mock("../../components/product-page/NotesJourney", () => ({ NotesJourney: () => null }));
 
 describe("Sapil product page: one price for the buy box and the sticky bar (D56)", () => {
   it("both read this shopper's price: 162, was 180", () => {

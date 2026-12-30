@@ -72,7 +72,7 @@ export function BagLine({
       </LinkComponent>
       <div>
         <LinkComponent href={href} className="block [transition:color_.18s] hover:text-sapil-accent">
-          <b className="font-sapil-serif font-[400] text-[18px] block leading-[1.2]">{name}</b>
+          <b className="font-sapil-serif font-[400] text-[16px] block leading-[1.2]">{name}</b>
         </LinkComponent>
         <small className="text-[13px] text-sapil-muted">{detail}</small>
         <br />
@@ -89,7 +89,7 @@ export function BagLine({
         {extra}
       </div>
       <div className="text-end">
-        <span className="font-[600] tabular-nums">
+        <span className="font-[500] tabular-nums">
           {total}
           {was && (
             <s className="block text-[13px] font-[400] text-sapil-muted">

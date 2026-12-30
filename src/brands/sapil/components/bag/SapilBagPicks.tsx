@@ -5,24 +5,19 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { railHeading, useEmptyBagRecovery } from "@/features/promotions/hooks/useEmptyBagRecovery";
 import { usePromotionQuickAdd } from "@/features/promotions/hooks/usePromotionQuickAdd";
+import { pricedItem } from "@/features/promotions/utils/itemPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { cx } from "../../ui";
-import { SapilLink, useSapilMoney } from "../commerce/shared";
+import { SapilLink } from "../commerce/shared";
+import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { AccountPanel } from "../account/AccountChrome";
 
-type Pick = { sku: string; title: string; image: string | null; amount?: string | null; slug: string | null };
+type Pick = { productId?: string | null; sku: string; title: string; image: string | null; amount?: string | null; slug: string | null };
 
-/**
- * A pick's price from its amount in the market's currency, in Sapil's money style (QA-111). The
- * API's price text follows the page language's order ("53.00 AED" in Arabic) and is never parsed.
- */
-function usePickPrice() {
-  const money = useSapilMoney();
-  const currency = useMarketCurrency();
-  return (pick: Pick): string | null => {
-    const amount = Number(pick.amount ?? "");
-    return pick.amount && Number.isFinite(amount) && currency ? money(amount, currency) || null : null;
-  };
+/** What this shopper pays for a pick, in Sapil's money style, as on its own page. */
+function PickPrice({ pick, className }: { pick: Pick; className: string }) {
+  const priced = pricedItem(pick, useMarketCurrency());
+  return priced ? <SapilShopperPrice product={priced} className={className} /> : null;
 }
 
 /** A row of small v9 tiles with a round "+" that adds one to the bag. */
@@ -46,10 +41,9 @@ function PicksRail({
   className?: string;
 }) {
   const t = useSapilCopy();
-  const priceOf = usePickPrice();
   return (
     <div ref={rootRef} className={cx("mt-[18px]", className)} data-sapil="bag-picks">
-      <p className="text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{heading}</p>
+      <p className="text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{heading}</p>
       <ul className="list-none p-0 m-0 flex gap-[10px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-[2px]">
         {picks.map((pick) => (
           // Outlined like checkout's "Don't miss this" cards (owner 2026-12-14): white on the white bag panel needs an edge.
@@ -65,7 +59,7 @@ function PicksRail({
               ) : (
                 <span className="block text-[14px] leading-[1.25] font-[500] line-clamp-2">{pick.title}</span>
               )}
-              {priceOf(pick) ? <span className="block text-[13px] font-[600] text-sapil-accent tabular-nums">{priceOf(pick)}</span> : null}
+              <PickPrice pick={pick} className="block text-[13px] font-[500] text-sapil-accent tabular-nums" />
             </span>
             <button
               type="button"
@@ -128,7 +122,6 @@ function PicksPanel({
   onOpen?: () => void;
 }) {
   const t = useSapilCopy();
-  const priceOf = usePickPrice();
   return (
     <AccountPanel id={id} title={heading}>
       {/* Each product its own card: a short list (one recently viewed bottle) leaves white space, not grey cells. */}
@@ -162,7 +155,7 @@ function PicksPanel({
                 ) : (
                   <span className="block text-[14px] leading-[1.25] font-[500] line-clamp-2">{pick.title}</span>
                 )}
-                {priceOf(pick) ? <span className="mt-[2px] block text-[13px] font-[600] text-sapil-accent tabular-nums">{priceOf(pick)}</span> : null}
+                <PickPrice pick={pick} className="mt-[2px] block text-[13px] font-[500] text-sapil-accent tabular-nums" />
               </span>
               <button
                 type="button"

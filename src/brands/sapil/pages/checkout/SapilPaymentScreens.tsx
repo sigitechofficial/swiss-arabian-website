@@ -12,7 +12,7 @@ import { TABBY_CANCELLED_MESSAGE, TABBY_REJECTED_MESSAGE, tabbyLang } from "@/fe
 import { TAMARA_CANCELLED_MESSAGE, TAMARA_REJECTED_MESSAGE, tamaraLang } from "@/features/checkout/utils/tamara";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
-import { Breadcrumbs, Button, Eyebrow, Serif, Wrap } from "../../ui";
+import { Breadcrumbs, Button, Serif, Wrap } from "../../ui";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { SapilLink } from "../../components/commerce/shared";
 
@@ -26,7 +26,7 @@ export function SapilCheckoutStateShell({ children }: { current?: string; childr
         items={[{ label: t("checkout.stepBag"), href: "/cart" }, { label: t("checkout.title") }]}
         LinkComponent={SapilLink}
       />
-      <div className="mt-[24px] bg-sapil-white rounded-[28px] py-[40px] px-[36px] max-900:py-[28px] max-900:px-[18px] max-900:rounded-[22px] [&_h1]:font-sapil-display [&_h1]:text-[clamp(30px,3.4vw,40px)]">
+      <div className="mt-[24px] bg-sapil-white rounded-[28px] py-[40px] px-[36px] max-900:py-[28px] max-900:px-[18px] max-900:rounded-[22px] [&_h1]:font-sapil-display [&_h1]:text-[clamp(24px,2.6vw,32px)]">
         {children}
       </div>
     </Wrap>
@@ -34,12 +34,11 @@ export function SapilCheckoutStateShell({ children }: { current?: string; childr
 }
 
 /** Sapil spinner: blue ring on the paper card, announced politely. */
-export function SapilCheckoutSpinner({ eyebrow, title, body }: { eyebrow?: string; title: string; body?: string }) {
+export function SapilCheckoutSpinner({ eyebrow: _eyebrow, title, body }: { eyebrow?: string; title: string; body?: string }) {
   return (
     <section className="text-center py-[24px]" aria-live="polite" aria-busy="true">
       <span aria-hidden="true" className="block mx-auto mb-[18px] w-[36px] h-[36px] rounded-full border-[3px] border-sapil-line border-t-sapil-accent motion-safe:animate-spin" />
-      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-      <h1 className="font-sapil-display text-[clamp(30px,3.4vw,40px)] mt-[8px]">{title}</h1>
+      <h1 className="font-sapil-display text-[clamp(24px,2.6vw,32px)] mt-[8px]">{title}</h1>
       {body ? <p className="mt-[10px] text-sapil-ink-2">{body}</p> : null}
     </section>
   );
@@ -81,8 +80,10 @@ function PaymentPanel({
     );
   return (
     <section className="text-center py-[16px] max-w-[620px] mx-auto">
-      <Eyebrow>{eyebrow}</Eyebrow>
-      <h1 role={alert ? "alert" : undefined} className="font-sapil-display !font-[400] !leading-[1.05] mt-[12px]">
+      {/* The outcome ("Payment declined", "Payment pending") is information, not an eyebrow: a plain
+          status line, not the small uppercase kicker the rest of Sapil dropped (owner 2026-12-30). */}
+      <p className="text-[14px] font-[500] text-sapil-ink-2">{eyebrow}</p>
+      <h1 role={alert ? "alert" : undefined} className="font-sapil-display font-[400] !leading-[1.05] mt-[8px]">
         {title}
         {accent ? (
           <>
@@ -91,7 +92,7 @@ function PaymentPanel({
           </>
         ) : null}
       </h1>
-      {body ? <p className="mt-[14px] text-[16px] text-sapil-ink-2">{body}</p> : null}
+      {body ? <p className="mt-[14px] text-[15px] text-sapil-ink-2">{body}</p> : null}
       {error ? (
         <p role="alert" className="mt-[16px] rounded-sapil-sm bg-sapil-p-pink text-sapil-sale text-[14px] py-[12px] px-[16px]">
           {error}

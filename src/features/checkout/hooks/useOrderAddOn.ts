@@ -122,10 +122,10 @@ export function useOrderAddOn(order: OrderResponse | null | undefined, { enabled
 
   // Noted once the offer is on the screen, not when it is only on the page further down.
   const [section, setSection] = useState<HTMLElement | null>(null);
-  const count = products.length;
+  const shown = products.map((product) => product.id).join(",");
   useEffect(() => {
     if (!open || !orderId || !section) return;
-    const seen = () => trackOrderAddOnOfferViewed(orderId, count);
+    const seen = () => trackOrderAddOnOfferViewed(orderId, shown.split(","));
     if (typeof IntersectionObserver === "undefined") {
       seen();
       return;
@@ -140,7 +140,7 @@ export function useOrderAddOn(order: OrderResponse | null | undefined, { enabled
     );
     observer.observe(section);
     return () => observer.disconnect();
-  }, [open, orderId, count, section]);
+  }, [open, orderId, shown, section]);
 
   return {
     /** The offer can be shown. */

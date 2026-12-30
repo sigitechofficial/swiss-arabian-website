@@ -4,7 +4,9 @@ import { fontFamilies } from "@/fonts/fontStack";
 /*
  * Sapil typefaces: only the brand's own font kit ("Sapil Fonts", owner decision 2026-12-29), from our own
  * files (src/fonts/files, see src/fonts/README.txt); the build asks nobody for a font.
- *   English and every Latin-script language: Poppins, 300 / 400 / 500 / 600 / 700 / 800 / 900, roman and italic.
+ *   English and every Latin-script language: Poppins, 200 / 300 / 400 / 500 / 600 / 700 / 800 / 900, upright only (200: the v2
+ *   landing page's thin titles). No italic anywhere on Sapil (owner 2026-12-30): the italic faces are not loaded, and
+ *   styles.css sets every Sapil page upright.
  *   Arabic script: Almarai 300 / 400 / 700 / 800 (the kit has no other weights; a 500 or 600 request draws
  *   the nearest of these, never a faked weight, because SapilRoot turns font-synthesis off).
  * No other family is loaded for Sapil: headings, accents and body all use Poppins.
@@ -15,20 +17,14 @@ import { fontFamilies } from "@/fonts/fontStack";
  */
 const poppins = localFont({
   src: [
+    { path: "../../fonts/files/sapil-poppins-200-latin.woff2", weight: "200", style: "normal" },
     { path: "../../fonts/files/sapil-poppins-300-latin.woff2", weight: "300", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-300-italic-latin.woff2", weight: "300", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-400-latin.woff2", weight: "400", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-400-italic-latin.woff2", weight: "400", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-500-latin.woff2", weight: "500", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-500-italic-latin.woff2", weight: "500", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-600-latin.woff2", weight: "600", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-600-italic-latin.woff2", weight: "600", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-700-latin.woff2", weight: "700", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-700-italic-latin.woff2", weight: "700", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-800-latin.woff2", weight: "800", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-800-italic-latin.woff2", weight: "800", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-900-latin.woff2", weight: "900", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-900-italic-latin.woff2", weight: "900", style: "italic" },
   ],
   display: "swap",
   adjustFontFallback: false,
@@ -37,20 +33,14 @@ const poppins = localFont({
 
 const poppinsExtended = localFont({
   src: [
+    { path: "../../fonts/files/sapil-poppins-200-latin-ext.woff2", weight: "200", style: "normal" },
     { path: "../../fonts/files/sapil-poppins-300-latin-ext.woff2", weight: "300", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-300-italic-latin-ext.woff2", weight: "300", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-400-latin-ext.woff2", weight: "400", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-400-italic-latin-ext.woff2", weight: "400", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-500-latin-ext.woff2", weight: "500", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-500-italic-latin-ext.woff2", weight: "500", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-600-latin-ext.woff2", weight: "600", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-600-italic-latin-ext.woff2", weight: "600", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-700-latin-ext.woff2", weight: "700", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-700-italic-latin-ext.woff2", weight: "700", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-800-latin-ext.woff2", weight: "800", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-800-italic-latin-ext.woff2", weight: "800", style: "italic" },
     { path: "../../fonts/files/sapil-poppins-900-latin-ext.woff2", weight: "900", style: "normal" },
-    { path: "../../fonts/files/sapil-poppins-900-italic-latin-ext.woff2", weight: "900", style: "italic" },
   ],
   display: "swap",
   preload: false,

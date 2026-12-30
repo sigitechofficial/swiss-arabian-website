@@ -10,7 +10,7 @@ import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import type { CollectionCard, TextPart } from "./cmsSections";
 import { HomeSection, sectionTitleProps } from "./HomeParts";
-import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter, useRail } from "./useRail";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls, useRail } from "./useRail";
 
 const IMG = [
   "z-[2] [transform:translateX(-50%)]",
@@ -22,12 +22,13 @@ const IMG = [
 export function CollectionsStory({
   heading: _heading,
   title,
-  text,
+  text: _text,
   cards,
 }: {
   heading: string | null;
   /** CMS title (emphasis in the serif); empty keeps the built-in title */
   title?: TextPart[];
+  /** The admin's subtitle: not shown (owner 2026-12-30). */
   text: string | null;
   cards: CollectionCard[];
 }) {
@@ -53,10 +54,8 @@ export function CollectionsStory({
           id={headingId}
           {...sectionTitleProps(title, t("home.collectionsTitle"), t("home.collectionsAccent"))}
           actions={
-            <div className="flex gap-[24px] items-end flex-wrap">
-              <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{text ? <ContentText>{text}</ContentText> : t("home.collectionsText")}</p>
-              <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
-            </div>
+            // No subtitle (owner 2026-12-30: "One gallery, many rooms" removed) and no arrows on phones.
+            <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
           }
         />
       </Wrap>
@@ -93,12 +92,12 @@ export function CollectionsStory({
                 })}
               </span>
               <span className="relative z-[2]">
-                <span className="block font-sapil-display text-[20px] leading-[1.15] !font-[500] max-749:text-[18px]"><ContentText>{c.title}</ContentText></span>
-                {c.text ? <span className="block text-sapil-muted text-[15px] mt-[8px] pe-[56px]"><ContentText>{c.text}</ContentText></span> : null}
+                <span className="block font-sapil-display text-[18px] leading-[1.15] font-[500] max-749:text-[16px]"><ContentText>{c.title}</ContentText></span>
+                {c.text ? <span className="block text-sapil-muted text-[14px] mt-[8px] pe-[56px]"><ContentText>{c.text}</ContentText></span> : null}
               </span>
               <span
                 aria-hidden="true"
-                className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[18px] z-[2] [transition:transform_.4s_var(--sapil-ease)] group-hover/cc:[transform:rotate(-45deg)] rtl:[transform:scaleX(-1)] rtl:group-hover/cc:[transform:scaleX(-1)_rotate(-45deg)]"
+                className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[16px] z-[2] [transition:transform_.4s_var(--sapil-ease)] group-hover/cc:[transform:rotate(-45deg)] rtl:[transform:scaleX(-1)] rtl:group-hover/cc:[transform:scaleX(-1)_rotate(-45deg)]"
               >
                 →
               </span>
@@ -107,7 +106,6 @@ export function CollectionsStory({
         })}
       </div>
       <Wrap>
-        <RailFooter controls={controls} />
       </Wrap>
     </HomeSection>
   );

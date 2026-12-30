@@ -77,20 +77,20 @@ export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardDat
       <span className={cx("flex flex-col gap-[10px]", big ? "justify-center p-[40px] max-900:p-[22px]" : "pt-[20px] px-[22px] pb-[24px] flex-1")}>
         {post.category ? (
           <span className="text-[13px] text-sapil-muted">
-            <b className="text-sapil-accent font-[600]">{post.category}</b>
+            <b className="text-sapil-accent font-[500]">{post.category}</b>
           </span>
         ) : null}
         <span
           className={cx(
             "text-sapil-ink",
             big
-              ? "font-sapil-display font-[400] text-[clamp(28px,2.8vw,40px)] leading-[1.1]"
-              : "font-sapil-sans font-[600] text-[19px] leading-[1.3] tracking-[-.01em]",
+              ? "font-sapil-display font-[400] text-[clamp(22px,2.24vw,32px)] leading-[1.1]"
+              : "font-sapil-sans font-[500] text-[17px] leading-[1.3]",
           )}
         >
           {post.title}
         </span>
-        {big && post.excerpt ? <span className="text-sapil-ink-2 text-[15px]">{post.excerpt}</span> : null}
+        {big && post.excerpt ? <span className="text-sapil-ink-2 text-[14px]">{post.excerpt}</span> : null}
         {post.author || post.readingMinutes ? (
           <span className="text-[13px] text-sapil-muted">
             {[post.author ? t("content.byline", { author: post.author.name }) : null, post.readingMinutes ? t("content.readingTime", { count: post.readingMinutes }) : null]
@@ -98,8 +98,8 @@ export function SapilBlogPostCard({ post, big, eager }: { post: SapilPostCardDat
               .join(" · ")}
           </span>
         ) : null}
-        <span className="text-[14px] font-[600] text-sapil-accent mt-auto">
-          {t("content.readArticle")} <span aria-hidden="true">→</span>
+        <span className="text-[14px] font-[500] text-sapil-accent mt-auto">
+          {t("content.readArticle")}
         </span>
       </span>
     </SapilLink>

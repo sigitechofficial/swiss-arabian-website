@@ -59,7 +59,7 @@ const METHOD_TABS_LOOK: AuthMethodTabsLook = {
   group: "grid w-full grid-cols-2 gap-[4px] rounded-full border border-sapil-line-2 bg-sapil-paper p-[4px]",
   option:
     "h-[40px] cursor-pointer rounded-full text-[14px] [transition:all_.18s_var(--sapil-ease)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sapil-accent disabled:cursor-default disabled:opacity-60",
-  selected: "bg-sapil-card font-[600] text-sapil-ink shadow-[0_1px_2px_rgba(0,0,0,0.12)]",
+  selected: "bg-sapil-card font-[500] text-sapil-ink shadow-[0_1px_2px_rgba(0,0,0,0.12)]",
   unselected: "font-[500] text-sapil-ink-2 hover:text-sapil-ink",
 };
 
@@ -202,7 +202,7 @@ export function SapilLoginForm() {
           <p className="text-center text-[14px] text-sapil-ink-2">
             {t("account.loginNoCode")}{" "}
             {flow.resendSeconds > 0 ? (
-              <span className="font-[600]" aria-live="polite">
+              <span className="font-[500]" aria-live="polite">
                 {t("account.loginResendIn", { seconds: String(flow.resendSeconds).padStart(2, "0") })}
               </span>
             ) : (
@@ -331,6 +331,17 @@ export function SapilRegisterForm() {
               email: pending.email ?? "",
             })
           : t("account.registerCodesLedePhone", { digits: pending.phoneHint ?? "" });
+    // Over: no code of this sign-up works any more, so only a new one is offered.
+    if (register.expired) {
+      return (
+        <FormCard eyebrow={t("account.registerEyebrow")} title={t("account.registerTitle")} accent={t("account.registerAccent")}>
+          {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
+          <Button type="button" autoFocus className="w-full mt-[6px]" onClick={register.startOver}>
+            {t("account.registerStartAgain")}
+          </Button>
+        </FormCard>
+      );
+    }
     return (
       <FormCard
         eyebrow={t("account.registerEyebrow")}
@@ -373,7 +384,7 @@ export function SapilRegisterForm() {
             {busy ? t("account.registerConfirming") : t("account.registerConfirm")}
           </Button>
           {register.resendSeconds > 0 ? (
-            <p className="text-center text-[14px] font-[600] text-sapil-ink-2" aria-live="polite">
+            <p className="text-center text-[14px] font-[500] text-sapil-ink-2" aria-live="polite">
               {t("account.loginResendIn", { seconds: String(register.resendSeconds).padStart(2, "0") })}
             </p>
           ) : (

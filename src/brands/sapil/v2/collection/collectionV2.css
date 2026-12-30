@@ -1,0 +1,89 @@
+/*
+ * Sapil v2 collection pages other than The Scent Society (owner 2026-12-30, "others adapted"): that page's
+ * room (societyV2.css: .ssoc, header, eyebrows, buttons, grain, vignette) drawn flat, one chapter per bottle.
+ * The page colour (--bg) and accent (--ac) follow the bottle in view (CollectionV2Client).
+ */
+.ssoc.scol{cursor:auto;transition:background-color .9s}
+.ssoc.scol #atmo .a1{background:radial-gradient(closest-side,var(--ac),transparent)}
+.ssoc.scol #atmo .a2{background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 70%,var(--sapil-v2-black)),transparent)}
+.ssoc.scol #atmo .a3{background:radial-gradient(closest-side,var(--fg),transparent)}
+.ssoc.scol #atmo .a1{opacity:.26}.ssoc.scol #atmo .a2{opacity:.22}.ssoc.scol #atmo .a3{opacity:.06}
+.ssoc .cMarq{position:fixed;left:0;top:50%;z-index:1;pointer-events:none;white-space:nowrap;font-weight:600;font-size:clamp(110px,17vw,300px);line-height:1;letter-spacing:.04em;transform:translateY(-52%);color:transparent;-webkit-text-stroke:1px rgba(247,243,238,.06);animation:scol-marq 60s linear infinite}
+@keyframes scol-marq{to{transform:translate(-50%,-52%)}}
+
+.ssoc .cIntro{position:relative;z-index:10;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(110px,16vh,160px) 18px clamp(90px,14vh,130px)}
+.ssoc .cIntro .cIn{max-width:760px}
+.ssoc .cIntro h1{font-size:var(--hd);font-weight:700;text-transform:uppercase;letter-spacing:.01em;line-height:1;margin:22px 0 18px}
+.ssoc .cIntro .st{font-size:15px;color:var(--mist);max-width:520px;margin:0 auto}
+.ssoc .cIntro .meta{margin-top:22px}
+.ssoc .cRow{display:flex;align-items:flex-end;justify-content:center;gap:clamp(6px,1.6vw,26px);height:min(26vh,240px);margin-top:clamp(30px,6vh,56px);max-width:100%}
+.ssoc .cRow img{height:100%;width:auto;max-width:calc((100vw - 36px - (var(--n,8) - 1)*6px)/var(--n,8));object-fit:contain;object-position:bottom;filter:drop-shadow(0 24px 20px rgba(0,0,0,.45))}
+.ssoc .cHint{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);font-size:11px;letter-spacing:.38em;color:var(--mist);display:flex;flex-direction:column-reverse;align-items:center;gap:10px}
+.ssoc .cHint i{width:1px;height:44px;background:linear-gradient(var(--ac),transparent);animation:ssoc-hi 2.2s ease-in-out infinite;transform-origin:top}
+
+.ssoc .cRail{position:fixed;right:clamp(18px,3vw,48px);top:50%;transform:translateY(-50%);z-index:20;display:flex;flex-direction:column;gap:16px;text-align:right;opacity:0;pointer-events:none;transition:opacity .6s}
+.ssoc .cRail.on{opacity:1;pointer-events:auto}
+.ssoc .cRail a{display:flex;align-items:center;justify-content:flex-end;gap:12px;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(247,243,238,.4);transition:color .5s}
+.ssoc .cRail a em{font-style:normal;max-width:0;overflow:hidden;white-space:nowrap;transition:max-width .7s cubic-bezier(.2,.8,.2,1)}
+.ssoc .cRail a span::after{content:"";display:inline-block;vertical-align:middle;height:1px;width:16px;margin-inline-start:10px;background:currentColor;transition:width .6s cubic-bezier(.2,.8,.2,1)}
+.ssoc .cRail a.on{color:var(--fg)}
+.ssoc .cRail a.on em,.ssoc .cRail:hover a em{max-width:220px}
+.ssoc .cRail a.on span::after{width:40px;background:var(--ac)}
+
+.ssoc .cStory{position:relative;z-index:10}
+.ssoc .cCh{min-height:100svh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,4vw,70px);padding:clamp(90px,12vh,130px) clamp(70px,9vw,170px) clamp(60px,8vh,90px) clamp(18px,7vw,130px)}
+.ssoc .cCap .top{display:flex;align-items:center;gap:14px}
+.ssoc .cCap .top i{font-style:normal;color:var(--mist)}
+.ssoc .cCap .top i::before{content:"";display:inline-block;vertical-align:middle;width:28px;height:1px;background:var(--line);margin-inline-end:14px}
+.ssoc .cCap h2{font-size:var(--h);font-weight:600;text-transform:uppercase;letter-spacing:.05em;line-height:1.05;margin:22px 0 14px}
+.ssoc .cCap .tg{font-size:clamp(18px,1.5vw,24px);color:var(--ac);margin-bottom:16px;font-weight:400;transition:color .9s}
+.ssoc .cCap .st{font-size:15px;color:var(--mist);max-width:440px}
+.ssoc .cCap .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.ssoc .cCap .meta span{font-size:10.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;padding:8px 13px;border-radius:30px;border:1px solid var(--line)}
+.ssoc .cCap .ct{display:flex;align-items:center;flex-wrap:wrap;gap:20px;margin-top:28px}
+.ssoc .cCap .price{font-size:20px;font-weight:400;letter-spacing:.04em;display:inline-flex;align-items:baseline;gap:10px}
+.ssoc .cCap .price s{font-size:14px;color:var(--mist)}
+.ssoc .cPic{position:relative;display:grid;place-items:center;height:min(78svh,720px)}
+.ssoc .cHalo{position:absolute;width:min(34vw,520px);aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ac) 55%,transparent),transparent 72%);transition:background .9s}
+.ssoc .cBottle{position:relative;display:block;height:100%;will-change:transform}
+.ssoc .cBottle img{height:100%;width:auto;max-width:100%;object-fit:contain;filter:drop-shadow(0 40px 40px rgba(0,0,0,.5))}
+
+.ssoc .cEnd{position:relative;z-index:10;min-height:80svh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(90px,14vh,150px) 18px}
+.ssoc .cEnd .eight{display:flex;align-items:flex-end;justify-content:center;gap:clamp(4px,1.3vw,22px);height:min(26vh,240px);margin-bottom:clamp(26px,5vh,48px);max-width:100%}
+.ssoc .cEnd .eight img{height:100%;width:auto;max-width:calc((100vw - 36px - (var(--n,8) - 1)*4px)/var(--n,8));object-fit:contain;object-position:bottom;filter:drop-shadow(0 26px 22px rgba(0,0,0,.45))}
+.ssoc .cEnd h2{font-size:clamp(30px,3.8vw,58px);font-weight:300;text-transform:uppercase;letter-spacing:.16em;margin:0 0 14px}
+.ssoc .cEnd p{color:var(--mist);max-width:520px}
+.ssoc .cEnd .ctas{display:flex;gap:14px;margin-top:30px;flex-wrap:wrap;justify-content:center}
+.ssoc .btn.o{background:transparent;color:var(--fg);border:1px solid var(--line)}
+
+/* What follows a v2 story (the full listing, SEO text, questions, footer): its own look, above the fixed layers. */
+.sv2-after{position:relative;z-index:45;background:var(--sapil-paper)}
+.sv2-list{padding-top:clamp(40px,7vh,80px)}
+.ssoc-tail{position:relative;z-index:45;min-height:0!important}
+.ssoc header{transition:background-color .4s}
+.ssoc header.solid{background:var(--bg)}
+/* The listing's filter bar stays under the v2 header (76px is the shop header it was made for). */
+.sv2-list .sticky{top:clamp(66px,7vw,76px)}
+
+@media (max-width:760px){
+  .ssoc .cRail{display:none}
+  .ssoc .cCh{grid-template-columns:1fr;padding:96px 22px 64px;gap:8px;align-content:center}
+  .ssoc .cPic{order:-1;height:46svh}
+  .ssoc .cHalo{width:78vw}
+  .ssoc .cCap h2{margin:14px 0 8px}
+  .ssoc .cCap .st{font-size:14px}
+  .ssoc .cCap .ct{margin-top:20px}
+  .ssoc .cRow,.ssoc .cEnd .eight{height:min(22svh,calc(150vw/var(--n,8)))}
+  .ssoc .cPic{height:42svh}
+}
+/* The intro's entrance runs from the first paint (no script needed, so the page paints its title at once). */
+@keyframes scol-rise{from{opacity:0;transform:translateY(36px)}}
+@keyframes scol-drop{from{opacity:0;transform:translateY(110px)}}
+.ssoc .cIntro .cIn>*{animation:scol-rise 1.1s cubic-bezier(.2,.8,.2,1) both}
+.ssoc .cIntro .cIn>*:nth-child(2){animation-delay:.08s}.ssoc .cIntro .cIn>*:nth-child(3){animation-delay:.16s}.ssoc .cIntro .cIn>*:nth-child(4){animation-delay:.24s}
+.ssoc .cRow img{animation:scol-drop 1.3s cubic-bezier(.16,1,.3,1) both}
+.ssoc .cRow img:nth-child(2){animation-delay:.06s}.ssoc .cRow img:nth-child(3){animation-delay:.12s}.ssoc .cRow img:nth-child(4){animation-delay:.18s}
+.ssoc .cRow img:nth-child(5){animation-delay:.24s}.ssoc .cRow img:nth-child(6){animation-delay:.3s}.ssoc .cRow img:nth-child(7){animation-delay:.36s}.ssoc .cRow img:nth-child(8){animation-delay:.42s}
+@media (prefers-reduced-motion:reduce){.ssoc .cMarq,.ssoc .cIntro .cIn>*,.ssoc .cRow img{animation:none}}
+/* Our search, account and bag share the design's header: on small phones its name tag steps aside. */
+@media (max-width:520px){.ssoc header .htag{display:none}}

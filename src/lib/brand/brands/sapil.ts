@@ -18,18 +18,21 @@ export const sapil = defineBrand({
     staging: ["sapil-website.vercel.app"],
     local: ["sapil.test"],
   },
+  // The "Sapil · Since 1997" logo (owner 2026-12-30, "SAPIL Logo + Since 1997 -- Final 01.pdf"), as vector files:
+  // dark for light backgrounds, white for dark ones. The old PNG stays so existing links keep working.
   logo: {
-    src: "/assets/sapil-online-perfume-store.png",
+    src: "/assets/sapil-online-perfume-store.svg",
+    footerSrc: "/assets/sapil-online-perfume-store-white.svg",
     alt: { en: "Sapil Online Perfume Store", ar: "متجر عطور سابيل أونلاين", fr: "Sapil, parfumerie en ligne" },
-    width: 195,
-    height: 80,
+    width: 194,
+    height: 100,
   },
   // Sapil's surface (src/brands/sapil/root-tokens.css --brand-surface).
   appColors: { theme: "#f7f3ee", background: "#f7f3ee" },
   icons: {
-    // TODO(brand): Sapil favicon / app icons.
-    favicon: "/assets/sapil-online-perfume-store.png",
-    appleTouchIcon: "/assets/sapil-online-perfume-store.png",
+    // The new logo on a white square (owner 2026-12-30).
+    favicon: "/assets/sapil-online-perfume-store-icon.png",
+    appleTouchIcon: "/assets/sapil-online-perfume-store-apple-icon.png",
     appIcons: [],
   },
   seo: {

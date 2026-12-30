@@ -8,10 +8,12 @@ import type { RecommendedProduct } from "@/lib/analytics/siteEvents";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { companionCopy } from "@/features/promotions/types/companions";
+import { pricedItem } from "@/features/promotions/utils/itemPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SECTION_PAD, SectionHead, SummaryRow, Wrap, buttonClass, cx } from "../../ui";
 import { RailButtons } from "../catalog/RailButtons";
 import { SapilProductCard } from "../product";
+import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
 
 const RAIL_SIZES = "(max-width: 900px) 50vw, (max-width: 1100px) 33vw, 340px";
@@ -58,50 +60,57 @@ export function PdpCompanions({
               id="companion-heading"
               eyebrow={t("product.companionsEyebrow")}
               title={c.bundle.heading}
-              description={c.message ?? undefined}
+              // The server says "No extra saving on this selection" when there is none: shown only when the
+              // selection saves something (owner 2026-12-30).
+              description={c.message && c.discount != null && c.discount > 0 ? c.message : undefined}
             />
             <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-[24px] items-start max-900:grid-cols-1">
-              <ul className="list-none p-0 m-0 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-[16px]">
+              {/* Cards on wider screens; on phones compact rows, as the mood list (owner 2026-12-30): the photo
+                  small at the start, name, price and the product link beside it, the tick at the end. The whole
+                  card or row selects; the product page is the link under the price. */}
+              {/* Five card places a row on laptops, so a card keeps one size whether the bundle has two pieces or
+                  five (two do not stretch to half the row each); a sixth starts a new row. Between phone and
+                  laptop as many 150px cards as fit, never wider than 200px. */}
+              <ul className="list-none p-0 m-0 grid grid-cols-5 gap-[16px] max-900:grid-cols-[repeat(auto-fill,minmax(150px,200px))] max-749:grid-cols-1 max-749:gap-[10px]">
                 {c.pieces.map((product) => {
                   const current = product.sku === data.current?.sku;
                   const on = c.selected.includes(product.sku);
+                  const priced = pricedItem(product, c.currency);
                   const label = current ? copy.thisProduct : on ? t("product.companionsAdded") : t("product.companionsAdd");
                   return (
                     <li
                       key={product.sku}
                       className={cx(
-                        "relative flex h-full flex-col rounded-[22px] bg-sapil-paper p-[12px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
+                        "relative flex flex-col rounded-[22px] bg-sapil-paper p-[12px] max-749:flex-row max-749:items-center max-749:gap-[12px] max-749:rounded-[18px] max-749:p-[10px] max-749:pe-[14px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
                         !product.inStock ? "opacity-50 border-transparent" : on ? "border-sapil-accent" : "border-transparent hover:border-sapil-line-2",
                       )}
                     >
-                      {/* The whole card selects (owner, Azure dev 2026-12-18); the product page is the link under the price. */}
-                      <label className={cx("flex flex-1 flex-col", product.inStock ? "cursor-pointer" : "cursor-not-allowed")}>
-                        <span className="flex items-center justify-between gap-[8px] px-[4px] pb-[8px]">
-                          <span className={cx("text-[11px] font-[700] tracking-[.12em] uppercase", on ? "text-sapil-accent" : "text-sapil-muted")}>{label}</span>
-                          <input
-                            type="checkbox"
-                            checked={on}
-                            disabled={!product.inStock}
-                            aria-label={product.title}
-                            onChange={() => c.toggle(product.sku)}
-                            className="w-[22px] h-[22px] accent-[var(--sapil-accent)]"
-                          />
-                        </span>
-                        <span className="block relative aspect-square rounded-[16px] bg-sapil-tile overflow-hidden">
+                      <label className={cx("flex flex-1 min-w-0 flex-col gap-[10px] max-749:flex-row max-749:items-center max-749:gap-[12px]", product.inStock ? "cursor-pointer" : "cursor-not-allowed")}>
+                        <span className="block relative shrink-0 w-full aspect-square rounded-[16px] bg-sapil-tile overflow-hidden max-749:w-[72px] max-749:aspect-[1/1.15] max-749:rounded-[12px]">
                           {product.image ? (
-                            <MediaImage src={product.image} alt={t("product.imageAlt", { name: product.title })} fill sizes="200px" className="object-contain p-[10px]" />
+                            <MediaImage src={product.image} alt={t("product.imageAlt", { name: product.title })} fill sizes="(max-width: 749px) 72px, 200px" className="object-contain p-[10px] max-749:p-[6px]" />
                           ) : null}
                         </span>
-                        <span className="mt-[10px] flex-1 px-[4px] text-[15px] leading-[1.25] font-[500]">{product.title}</span>
-                        {/* Sapil's money style ("⃃105", never "⃃105.00"), from the amount; the server's text if none. */}
-                        {product.amount != null || product.price ? (
-                          <span className="px-[4px] text-[14px] font-[600] text-sapil-accent tabular-nums">
-                            {product.amount != null && Number.isFinite(Number(product.amount)) ? money(Number(product.amount)) : product.price}
-                          </span>
-                        ) : null}
+                        <span className="flex min-w-0 flex-1 flex-col gap-[2px] px-[4px] max-749:px-0">
+                          <span className={cx("text-[11px] font-[500] tracking-[.12em] uppercase", on ? "text-sapil-accent" : "text-sapil-muted")}>{label}</span>
+                          <span className="text-[14px] leading-[1.25] font-[500] max-749:truncate">{product.title}</span>
+                          {/* What this shopper pays for it, as its own page says and the box's sum counts. */}
+                          {priced ? <SapilShopperPrice product={priced} className="text-[14px] font-[500] text-sapil-accent tabular-nums" /> : null}
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          disabled={!product.inStock}
+                          aria-label={product.title}
+                          onChange={() => c.toggle(product.sku)}
+                          className="absolute top-[18px] end-[18px] shrink-0 w-[22px] h-[22px] accent-[var(--sapil-accent)] max-749:static"
+                        />
                       </label>
                       {product.slug ? (
-                        <SapilLocaleLink href={`/products/${product.slug}`} className="mt-[6px] w-fit px-[4px] text-[13px] text-sapil-muted underline underline-offset-[3px] hover:text-sapil-accent">
+                        <SapilLocaleLink
+                          href={`/products/${product.slug}`}
+                          className="mt-[6px] w-fit px-[4px] text-[13px] text-sapil-muted underline underline-offset-[3px] hover:text-sapil-accent max-749:absolute max-749:bottom-[12px] max-749:end-[50px] max-749:mt-0 max-749:px-0 max-749:text-[12px]"
+                        >
                           {t("product.companionsView")}
                         </SapilLocaleLink>
                       ) : null}
@@ -110,13 +119,18 @@ export function PdpCompanions({
                 })}
               </ul>
               <aside className="bg-sapil-paper rounded-[24px] p-[22px]">
-                <p className="text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{t("product.companionsSummary")}</p>
+                <p className="text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{t("product.companionsSummary")}</p>
                 {c.subtotal != null && c.total != null && c.discount != null ? (
-                  <>
-                    <SummaryRow label={copy.before} value={money(c.subtotal)} />
-                    {c.discount > 0 ? <SummaryRow variant="save" label={copy.saving} value={`−${money(c.discount)}`} /> : null}
+                  <div>
+                    {/* "Before savings" only when there is a saving: otherwise it repeats the total. */}
+                    {c.discount > 0 ? (
+                      <>
+                        <SummaryRow label={copy.before} value={money(c.subtotal)} />
+                        <SummaryRow variant="save" label={copy.saving} value={`−${money(c.discount)}`} />
+                      </>
+                    ) : null}
                     <SummaryRow variant="total" label={copy.total} value={money(c.total)} />
-                  </>
+                  </div>
                 ) : null}
                 <button
                   type="button"
@@ -167,7 +181,7 @@ function CompanionRail({
           actions={
             <div className="flex items-center gap-[16px]">
               {seeAllPath ? (
-                <SapilLocaleLink href={seeAllPath} className="text-[15px] font-[600] text-sapil-accent hover:underline">
+                <SapilLocaleLink href={seeAllPath} className="text-[14px] font-[500] text-sapil-accent hover:underline">
                   {seeAll}
                 </SapilLocaleLink>
               ) : null}

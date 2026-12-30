@@ -153,7 +153,7 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: thank-you page offer (UA
       onScreen([{ isIntersecting: false }]);
       expect(events.viewed).not.toHaveBeenCalled();
       onScreen([{ isIntersecting: true }]);
-      expect(events.viewed.mock.calls).toEqual([["o-1", 1]]);
+      expect(events.viewed.mock.calls).toEqual([["o-1", ["p-1"]]]);
     } finally {
       vi.unstubAllGlobals();
     }

@@ -98,7 +98,7 @@ export function SapilThreeDsModal({ src, frameRef, onFrameLoad, onCancel, cancel
         <span aria-hidden="true" className="mx-auto mb-[10px] grid place-items-center w-[32px] h-[32px] rounded-full bg-sapil-accent-soft text-sapil-accent">
           <LockIcon />
         </span>
-        <h2 id="sapil-3ds-title" className="!font-sapil-sans !font-[700] !text-[18px] !tracking-[-.01em]">
+        <h2 id="sapil-3ds-title" className="!font-sapil-sans font-[500] !text-[16px]">
           {t("checkout.threeDsTitle")}
         </h2>
         <p id="sapil-3ds-body" className="mt-[4px] text-[13px] text-sapil-ink-2">

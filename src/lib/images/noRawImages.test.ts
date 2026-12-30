@@ -18,6 +18,10 @@ const STATIC_IMAGE_FILES: Record<string, string> = {
   "src/components/payments/TabbyLogo.tsx": "Tabby's own file, never re-encoded",
   "src/features/auth/components/AuthShell.tsx": "brand logo",
   "src/features/auth/components/AuthVisualPanel.tsx": "brand logo",
+  "src/brands/sapil/v2/home/HomeV2Client.tsx": "Sapil v2 design's own pictures from /public, WebP at the size shown",
+  "src/brands/sapil/v2/collection/SocietyV2Client.tsx": "brand logo and the design's bottle pictures from /public",
+  "src/brands/sapil/v2/collection/SocietyHeader.tsx": "brand logo from /public",
+  "src/brands/sapil/v2/collection/CollectionV2Client.tsx": "brand logo from /public (product photos use MediaImage)",
 };
 
 /** `<picture>` banners: phone and desktop files, each with its own sized srcSet (stripImages / bannerSource). */

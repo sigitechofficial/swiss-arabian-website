@@ -73,6 +73,9 @@ afterEach(() => {
   window.history.replaceState(null, "", "/");
 });
 
+/** The phone menu's quick links (the Shop by chips), once the menu is open. */
+const quickLinks = () => within(screen.getByRole("dialog", { name: "Menu" })).getByRole("group", { name: "Quick links", hidden: true });
+
 describe("SapilChrome", () => {
   it("signs in from the header and the phone menu and comes back to the same page, query and section (626)", () => {
     nextNav.pathname = "/~SAPIL_KSA/ar/blog";
@@ -93,8 +96,8 @@ describe("SapilChrome", () => {
     expect(screen.getByRole("link", { name: "New: The Scent Society" })).toHaveAttribute("href", "/collections/scent-society");
     const main = screen.getByRole("navigation", { name: "Main" });
     expect(within(main).getByRole("link", { name: "Blogs" })).toHaveAttribute("aria-current", "page");
-    const shopBy = screen.getByRole("navigation", { name: "Shop by" });
-    expect(within(shopBy).getByRole("link", { name: "Sarab" })).toHaveAttribute("href", "/collections/sarab");
+    // No Shop by row under the header (owner 2026-12-30): its links are the phone menu's quick links.
+    expect(screen.queryByRole("navigation", { name: "Shop by" })).toBeNull();
     expect(screen.getByRole("link", { name: "Track your order" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Bag, 0 items" })).toBeInTheDocument();
     expect(screen.getByTestId("bag")).toBeInTheDocument();
@@ -128,26 +131,26 @@ describe("SapilChrome", () => {
     expect(screen.getByText("Your account · Your orders").closest("[data-session-view]")).toHaveAttribute("data-session-view", "signed-in");
   });
 
-  it("holds the announcement and Shop by rows' height while their data loads (no layout shift)", () => {
+  it("holds the announcement row's height while its data loads (no layout shift); no Shop by row at all", () => {
     loading.region = true;
     loading.markets = true;
     const { container, rerender } = render(<SapilChrome>page</SapilChrome>);
     expect(container.querySelector('[data-sapil-reserve="announce"]')).not.toBeNull();
-    expect(container.querySelector('[data-sapil-reserve="shop-by"]')).not.toBeNull();
-    expect(screen.queryByRole("navigation", { name: "Shop by" })).toBeNull();
+    expect(container.querySelector('[data-sapil-reserve="shop-by"]')).toBeNull();
     loading.region = false;
     loading.markets = false;
     rerender(<SapilChrome>page</SapilChrome>);
     expect(container.querySelector("[data-sapil-reserve]")).toBeNull();
-    expect(screen.getByRole("navigation", { name: "Shop by" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Shop by" })).toBeNull();
     expect(screen.getByRole("link", { name: "New: The Scent Society" })).toBeInTheDocument();
   });
 
-  it("shows the price edit chip and no delivery note in the Shop by bar (owner 2026-12-29)", () => {
+  it("shows the price edit chip in the phone menu's quick links and no delivery note (owner 2026-12-29)", () => {
     settings.value = { ...settings.value, freeDeliveryThreshold: 100, cashOnDelivery: true, priceEditTiers: [50, 99, 199] };
     render(<SapilChrome>page</SapilChrome>);
     expect(screen.queryByText(`Free delivery from ${aed("100")} · Pay on delivery`)).not.toBeInTheDocument();
-    expect(within(screen.getByRole("navigation", { name: "Shop by" })).getByRole("link", { name: `Under ${aed("99")}` })).toHaveAttribute("href", "/products?under=99");
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(within(quickLinks()).getByRole("link", { name: `Under ${aed("99")}`, hidden: true })).toHaveAttribute("href", "/products?under=99");
   });
 
   it("opens the bag, search and phone menu, and shows shared toasts", () => {
@@ -173,7 +176,9 @@ describe("SapilChrome", () => {
       ...Array.from({ length: 6 }, (_, i) => nav(`Extra ${i}`, "COLLECTION", `/collections/extra-${i}`)),
     ];
     render(<SapilChrome>page</SapilChrome>);
-    const links = within(screen.getByRole("navigation", { name: "Shop by" })).getAllByRole("link");
+    // The phone menu is a modal <dialog> (UAE-G373): its links are read once it is open.
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    const links = within(quickLinks()).getAllByRole("link", { hidden: true });
     expect(links.map((l) => l.textContent)).toEqual([
       "For her",
       "Find your mood",
@@ -189,20 +194,14 @@ describe("SapilChrome", () => {
     expect(links[1]).toHaveAttribute("href", "/#mood");
     expect(links[0]).toHaveAttribute("href", "/collections/for-her");
     // the header's collection links are not used when the menu has items
-    expect(within(screen.getByRole("navigation", { name: "Shop by" })).queryByRole("link", { name: "Sarab" })).toBeNull();
-    // the phone menu's quick links are the same chips
-    // The phone menu is a modal <dialog> (UAE-G373): its links are read once it is open.
-    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
-    const phone = screen.getByRole("dialog", { name: "Menu" });
-    expect(within(phone).getByRole("link", { name: "Find your mood", hidden: true })).toHaveAttribute("href", "/#mood");
-    expect(within(phone).getByRole("link", { name: `Under ${aed("99")}`, hidden: true })).toBeInTheDocument();
+    expect(within(quickLinks()).queryByRole("link", { name: "Sarab", hidden: true })).toBeNull();
   });
 
   it("falls back to the header's collection links when the Shop-by menu is empty", () => {
     navState.shopByNav = [];
     render(<SapilChrome>page</SapilChrome>);
-    const shopBy = screen.getByRole("navigation", { name: "Shop by" });
-    expect(within(shopBy).getAllByRole("link").map((l) => l.textContent)).toEqual(["Sarab"]);
+    fireEvent.click(screen.getByRole("button", { name: "Open menu" }));
+    expect(within(quickLinks()).getAllByRole("link", { hidden: true }).map((l) => l.textContent)).toEqual(["Sarab"]);
   });
 
   it("shows the top bar with both dropdowns and the announcement; the header has no switchers", () => {

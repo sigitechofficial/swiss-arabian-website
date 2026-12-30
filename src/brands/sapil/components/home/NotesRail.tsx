@@ -12,7 +12,7 @@ import { ArrowIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import type { TextPart } from "./cmsSections";
 import { HomeSection, sectionTitleProps } from "./HomeParts";
-import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter, useRail } from "./useRail";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls, useRail } from "./useRail";
 
 /** Note tile colours, in v9's order: the card background, or the circle behind a round image while it loads. */
 const NOTE_TINTS: SapilPastel[] = ["pink", "sky", "lime", "butter", "lilac", "peach", "mint", "pink", "sky", "lime", "butter", "lilac"];
@@ -59,7 +59,12 @@ export function NotesRail({
           {...sectionTitleProps(title, t("home.notesTitle"), t("home.notesAccent"))}
           actions={
             <div className="flex gap-[24px] items-end flex-wrap">
-              <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{subtitle ? <ContentText>{subtitle}</ContentText> : t("home.notesText")}</p>
+              {/* Owner 2026-12-30: no built-in line here ("Pick a note to see every bottle…"); an admin-written one still shows. */}
+              {subtitle ? (
+                <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">
+                  <ContentText>{subtitle}</ContentText>
+                </p>
+              ) : null}
               <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
             </div>
           }
@@ -101,7 +106,7 @@ export function NotesRail({
                       </span>
                     ) : null}
                     <span className="relative z-[2] flex items-end justify-between gap-[12px]">
-                      <span className="block font-sapil-sans font-[500] text-[20px] leading-[1.15] text-sapil-ink max-749:text-[18px]">{tile.name}</span>
+                      <span className="block font-sapil-sans font-[500] text-[18px] leading-[1.15] text-sapil-ink max-749:text-[16px]">{tile.name}</span>
                       <span
                         aria-hidden="true"
                         className="w-[56px] h-[56px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center flex-none [transition:transform_.35s_var(--sapil-ease)] group-hover/n:[transform:translateX(4px)] rtl:group-hover/n:[transform:translateX(-4px)] [&_svg]:w-[22px] [&_svg]:h-[22px] rtl:[&_svg]:[transform:scaleX(-1)] max-900:w-[40px] max-900:h-[40px] max-900:[&_svg]:w-[18px] max-900:[&_svg]:h-[18px]"
@@ -131,12 +136,11 @@ export function NotesRail({
                         />
                       ) : null}
                     </span>
-                    <span className="block font-sapil-sans font-[600] text-[17px] leading-[1.2] tracking-[-.01em] text-sapil-ink max-900:text-[15px]">{tile.name}</span>
+                    <span className="block font-sapil-sans font-[500] text-[15px] leading-[1.2] text-sapil-ink max-900:text-[14px]">{tile.name}</span>
                   </SapilLink>
                 );
               })}
         </div>
-        <RailFooter controls={controls} />
       </Wrap>
     </HomeSection>
   );

@@ -1,3 +1,8 @@
+import { pageDesign } from "@/lib/site/pageDesigns";
+import { resolveServerCatalogMarket } from "@/lib/seo/catalogPage";
+import { CollectionV2View, CollectionV2ViewFromUrl, SocietyV2View, SocietyV2ViewFromUrl } from "../../v2/collection/CollectionV2Views";
+import { SOCIETY_COLLECTION_SLUG, SOCIETY_PRODUCTS, SOCIETY_SET_SLUG } from "../../v2/collection/societyData";
+import { loadV2Products } from "../../v2/shared/loadV2Products";
 import type { ComponentProps } from "react";
 import {
   CategoryListing,
@@ -35,12 +40,62 @@ export async function SapilProductsListing({ page }: { page: number }) {
 export async function SapilCollectionListing({ slug, page }: { slug: string; page: number }) {
   return (
     <CatalogCopy>
-      <CollectionListing
-        slug={slug}
-        page={page}
-        view={{ View: SapilCollectionView, FromUrl: SapilCollectionViewFromUrl, SeoText: SapilCollectionSeoText, SeoFaq: SapilSeoFaqSection }}
-      />
+      <CollectionListing slug={slug} page={page} view={await collectionView(slug, page)} />
     </CatalogCopy>
+  );
+}
+
+/** /preview/design-2/collections/[slug] (local and dev only): the v2 collection page whatever the market has chosen. */
+export async function SapilDesignPreviewCollection({ slug }: { slug: string }) {
+  return (
+    <CatalogCopy>
+      <CollectionListing slug={slug} page={1} view={await collectionView(slug, 1, 2)} />
+    </CatalogCopy>
+  );
+}
+
+const DESIGN1_COLLECTION = {
+  View: SapilCollectionView,
+  FromUrl: SapilCollectionViewFromUrl,
+  SeoText: SapilCollectionSeoText,
+  SeoFaq: SapilSeoFaqSection,
+};
+
+/**
+ * The collection page's views. Website → Page designs → Collection → Design 2 (Sapil v2, owner 2026-12-30)
+ * draws the first page in the v2 design (The Scent Society exactly as designed, every other collection in
+ * its style); later pages (/p/2…) and Design 1 keep the listing. Everything else the route does (data,
+ * redirects, 404, structured data, FAQ, SEO text) is the same for both.
+ */
+async function collectionView(slug: string, page: number, design?: number) {
+  if (page !== 1 || (design ?? (await pageDesign("collection"))) !== 2) return DESIGN1_COLLECTION;
+  // The v2 page's fixed layers sit under what follows the story (FAQ, SEO text): those keep their own look.
+  const after = { SeoText: V2SeoText, SeoFaq: V2SeoFaq };
+  if (slug !== SOCIETY_COLLECTION_SLUG) return { View: CollectionV2View, FromUrl: CollectionV2ViewFromUrl, ...after };
+  // The Scent Society shows all eight of the series and the set, from the catalogue of this market.
+  const market = await resolveServerCatalogMarket();
+  const products = await loadV2Products(market.zoneCode || null, [...SOCIETY_PRODUCTS.map((p) => p.slug), SOCIETY_SET_SLUG]);
+  return {
+    View: (props: ComponentProps<typeof SapilCollectionView>) => <SocietyV2View {...props} products={products} />,
+    FromUrl: (props: ComponentProps<typeof SapilCollectionViewFromUrl>) => <SocietyV2ViewFromUrl {...props} products={products} />,
+    ...after,
+  };
+}
+
+/** The collection's SEO text and questions after a v2 page's story: their own look, above its fixed layers. */
+function V2SeoText(props: ComponentProps<typeof SapilCollectionSeoText>) {
+  return (
+    <div className="sv2-after">
+      <SapilCollectionSeoText {...props} />
+    </div>
+  );
+}
+
+async function V2SeoFaq(props: ComponentProps<typeof SapilSeoFaqSection>) {
+  return (
+    <div className="sv2-after">
+      <SapilSeoFaqSection {...props} />
+    </div>
   );
 }
 
