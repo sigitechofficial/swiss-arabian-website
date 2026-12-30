@@ -18,7 +18,6 @@
   "backToTop": "Back to top",
   "top": "Top",
   "loading": "Loading",
-
   "heroName": "Welcome",
   "heroHint": "Move over the shelf, then scroll slowly",
   "heroLeftTitle": "The Scent Society",
@@ -32,16 +31,13 @@
   "heroLine3": "every moment",
   "heroSince": "Sapil · since 1997",
   "scroll": "Scroll",
-
   "storyName": "Our story",
   "storyLabel": "( Since 1997 )",
   "storyText": "Sapil makes fragrances for every mood, every moment {chip1} and every version of you. From the capsule flacons of The Scent Society {chip2} to the carved bottles of Sarab and Royale {chip3} there is one for every day you have planned.",
-
   "facesName": "New faces",
   "facesTitle": "Every version of you",
   "facesSub": "The new launch campaign",
   "campaignAlt": "{name} campaign",
-
   "launchName": "New launches",
   "launchHint": "Scroll through the six new launches, or tap a bottle",
   "launchTitle": "New launches",
@@ -82,7 +78,6 @@
   "launch5Family": "Eau de Parfum · 100ml",
   "launch5Tagline": "New for her.",
   "launch5Word": "Fantasy",
-
   "societyName": "The Scent Society",
   "societyHint": "Each bottle opens into its top, heart and base notes",
   "societyTitle": "The Scent Society",
@@ -96,7 +91,6 @@
   "societySave": "Save {percent}%",
   "societyEnter": "Enter The Scent Society",
   "societyShopSet": "Shop the set",
-
   "worldsName": "Collections",
   "worldsHint": "Keep scrolling to walk through every collection",
   "worldsTitle": "Collections",
@@ -113,7 +107,6 @@
   "world_intense": "Intense",
   "world_solid": "Solid",
   "world_raveBound": "Rave & Bound",
-
   "notesName": "Shop by notes",
   "notesHint": "Pick a note to see every perfume that has it",
   "notesTitle": "Shop by notes",
@@ -138,7 +131,6 @@
   "noteLower_spicy": "spicy",
   "noteLower_fresh": "fresh / citrus",
   "noteLower_aromatic": "aromatic",
-
   "moodsName": "Shop by mood",
   "moodsHint": "Scroll or tap a person to change the mood",
   "moodsTitle": "Shop by mood",
@@ -161,20 +153,16 @@
   "moodShop_bold": "Shop bold",
   "moodShop_fresh": "Shop fresh",
   "moodShop_calm": "Shop calm",
-
   "trendName": "Best sellers",
   "trendTitle": "Best sellers",
   "trendSub": "What the UAE is wearing",
-
   "uspDelivery": "Free delivery",
   "uspDeliveryText": "On orders over {threshold}",
   "uspSamples": "Complimentary samples",
   "uspSamplesText": "With every order",
   "uspPayments": "Secure payments",
-  "uspPaymentsText": "Visa, Mastercard, Amex",
   "uspService": "Customer service",
   "uspServiceText": "On WhatsApp, any day",
-
   "newsTitle": "Be the first to know",
   "newsSub": "Sign up to our newsletter to receive exclusive offers",
   "newsPlaceholder": "Your email address",
@@ -182,7 +170,6 @@
   "newsSubmit": "Subscribe",
   "newsThanks": "Thank you for subscribing.",
   "newsError": "That didn’t work. Please try again.",
-
   "footBrand": "Sapil UAE",
   "footText": "Fragrances for every mood, every moment.",
   "footShop": "Shop",
@@ -199,5 +186,6 @@
   "footTerms": "Terms & conditions",
   "footReturns": "Return policy",
   "footCopyright": "© {year} Sapil UAE",
-  "footTagline": "Fragrances for every mood, every moment"
+  "footTagline": "Fragrances for every mood, every moment",
+  "uspPaymentsFallback": "Encrypted checkout"
 }

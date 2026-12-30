@@ -176,6 +176,11 @@ const ALLOWED: Record<string, string[]> = {
     "{} border border-sapil-line-2 bg-sapil-card hover:border-sapil-accent",
   ],
   "brands/sapil/components/checkout/paymentLook.ts": ["Poppins, system-ui, sans-serif"],
+  // Sapil v2 pages: GSAP scroll positions ("top top") and message-key names built from parts
+  // (`launch${n}Word`, `soc_${key}_note${j}Name`); never shown.
+  "brands/sapil/v2/home/HomeV2Client.tsx": ["Top", "Heart", "Base", "launch {} {}", "launch {} Word", "launch {} Family", "launch {} Tagline", "top top", "bottom bottom", "top bottom", "bottom top", "left right", "right left"],
+  "brands/sapil/v2/collection/SocietyV2Client.tsx": ["note {} Name", "note {} Text"],
+  "brands/sapil/v2/collection/CollectionV2Client.tsx": ["top top", "top bottom", "bottom top"],
   "features/checkout/utils/stripeCheckoutAppearance.ts": ["Benton Sans Wide"],
   // The local font the text logo is sized from while its own font loads.
   "components/layout/navbar/brandWordmarkFont.ts": ["Times New Roman"],

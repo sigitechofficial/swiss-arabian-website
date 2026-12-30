@@ -5,6 +5,8 @@
  * Pictures are the design's own files under /assets/sapil-v2/. Wording is in messages/<lang>/homeV2.json.
  */
 
+import { v2Var } from "../shared/v2Tokens";
+
 export const V2_ASSETS = "/assets/sapil-v2";
 
 /**
@@ -78,9 +80,9 @@ export const HERO_SHELVES: readonly [readonly number[], readonly number[]] = [
 
 /** Story chips: picture and tint. */
 export const STORY_CHIPS = [
-  { i: 0, tint: "#f6dcdc" },
-  { i: 2, tint: "#c9d6ee" },
-  { i: 11, tint: "#f3e2d0" },
+  { i: 0, tint: v2Var("story-chips-p0-tint") },
+  { i: 2, tint: v2Var("story-chips-p2-tint") },
+  { i: 11, tint: v2Var("story-chips-p11-tint") },
 ] as const;
 
 /** "Every version of you": the campaign photos, in the design's staggered order. */
@@ -94,20 +96,20 @@ export const FACES: ReadonlyArray<{ i: number; cls: string }> = [
 
 /** New launches: product, background colour; family, tagline, notes and big word are in messages (launch.<i>.*). */
 export const LAUNCHES: ReadonlyArray<{ i: number; bg: string; notes: boolean }> = [
-  { i: 0, bg: "#f6dcdc", notes: true },
-  { i: 1, bg: "#f1c49b", notes: true },
-  { i: 2, bg: "#c9d6ee", notes: true },
-  { i: 3, bg: "#f2dcc0", notes: true },
-  { i: 4, bg: "#cfe0d3", notes: false },
-  { i: 5, bg: "#f5cadb", notes: false },
+  { i: 0, bg: v2Var("launches-p0-bg"), notes: true },
+  { i: 1, bg: v2Var("launches-p1-bg"), notes: true },
+  { i: 2, bg: v2Var("launches-p2-bg"), notes: true },
+  { i: 3, bg: v2Var("launches-p3-bg"), notes: true },
+  { i: 4, bg: v2Var("launches-p4-bg"), notes: false },
+  { i: 5, bg: v2Var("launches-p5-bg"), notes: false },
 ];
 
 /** The Scent Society chapters: product, ingredient photo key, background. */
 export const SOCIETY: ReadonlyArray<{ i: number; key: string; bg: string }> = [
-  { i: 0, key: "musk", bg: "#f3dede" },
-  { i: 1, key: "amber", bg: "#f0cfb0" },
-  { i: 2, key: "bleu", bg: "#cfd9ec" },
-  { i: 3, key: "vanilla", bg: "#f1dfc6" },
+  { i: 0, key: "musk", bg: v2Var("society-musk-bg") },
+  { i: 1, key: "amber", bg: v2Var("society-amber-bg") },
+  { i: 2, key: "bleu", bg: v2Var("society-bleu-bg") },
+  { i: 3, key: "vanilla", bg: v2Var("society-vanilla-bg") },
 ];
 export const SOCIETY_STAGES = ["ing", "ih", "ib"] as const;
 /** The eight bottles on the set's closing screen. */
@@ -118,16 +120,16 @@ export const SOCIETY_EIGHT = [0, 1, 2, 3, 6, 7, 9, 8] as const;
  * panel colour, and where "shop" goes (our collection page, or a search when we have none).
  */
 export const WORLDS: ReadonlyArray<{ key: string; items: readonly number[]; photo: number; bg: string; href: string }> = [
-  { key: "zeyn", items: [15, 14, 13], photo: 15, bg: "#efe3c9", href: "/collections/zeyn" },
-  { key: "alchemy", items: [18, 17, 16], photo: 18, bg: "#e2dded", href: "/collections/alchemy" },
-  { key: "sarab", items: [10, 11, 12], photo: 11, bg: "#f5e0d9", href: "/collections/sarab" },
-  { key: "royale", items: [22, 24, 23], photo: 23, bg: "#ece2d2", href: "/collections/royale" },
-  { key: "ombre", items: [19, 20, 21], photo: 21, bg: "#dde9e6", href: "/collections/ombre" },
-  { key: "elixir", items: [26, 25, 27], photo: 26, bg: "#f4dccb", href: "/collections/elixir" },
-  { key: "oudelicious", items: [28, 29, 30], photo: -1, bg: "#f4e3e7", href: "/collections/oudelicious" },
-  { key: "intense", items: [34, 35, 41], photo: 34, bg: "#dbe4ef", href: "/search?q=Intense" },
-  { key: "solid", items: [31, 32, 33, 4], photo: 31, bg: "#e3e7ec", href: "/search?q=Solid" },
-  { key: "raveBound", items: [37, 43, 36, 42], photo: 37, bg: "#e4eeec", href: "/search?q=Rave" },
+  { key: "zeyn", items: [15, 14, 13], photo: 15, bg: v2Var("worlds-zeyn-bg"), href: "/collections/zeyn" },
+  { key: "alchemy", items: [18, 17, 16], photo: 18, bg: v2Var("worlds-alchemy-bg"), href: "/collections/alchemy" },
+  { key: "sarab", items: [10, 11, 12], photo: 11, bg: v2Var("worlds-sarab-bg"), href: "/collections/sarab" },
+  { key: "royale", items: [22, 24, 23], photo: 23, bg: v2Var("worlds-royale-bg"), href: "/collections/royale" },
+  { key: "ombre", items: [19, 20, 21], photo: 21, bg: v2Var("worlds-ombre-bg"), href: "/collections/ombre" },
+  { key: "elixir", items: [26, 25, 27], photo: 26, bg: v2Var("worlds-elixir-bg"), href: "/collections/elixir" },
+  { key: "oudelicious", items: [28, 29, 30], photo: -1, bg: v2Var("worlds-oudelicious-bg"), href: "/collections/oudelicious" },
+  { key: "intense", items: [34, 35, 41], photo: 34, bg: v2Var("worlds-intense-bg"), href: "/search?q=Intense" },
+  { key: "solid", items: [31, 32, 33, 4], photo: 31, bg: v2Var("worlds-solid-bg"), href: "/search?q=Solid" },
+  { key: "raveBound", items: [37, 43, 36, 42], photo: 37, bg: v2Var("worlds-rave-bound-bg"), href: "/search?q=Rave" },
 ];
 
 /**
@@ -135,24 +137,24 @@ export const WORLDS: ReadonlyArray<{ key: string; items: readonly number[]; phot
  * fragrance family, or every product when we have no such family).
  */
 export const NOTES: ReadonlyArray<{ key: string; pic: string; bg: string; items: readonly number[]; href: string }> = [
-  { key: "floral", pic: "ih-vanilla", bg: "#f6eef3", items: [0, 3, 42, 12, 11, 6, 44, 28, 25, 41, 10, 23, 9, 43, 7, 40, 8, 45, 13], href: "/products?fragranceFamily=floral" },
-  { key: "fruity", pic: "ing-berry", bg: "#fbefee", items: [42, 6, 29, 10, 23, 43, 15, 24, 7, 14, 8, 16], href: "/products?fragranceFamily=fruity" },
-  { key: "gourmand", pic: "ing-vanilla", bg: "#f8f1e6", items: [3, 30, 27, 6, 26, 28, 9, 24, 8], href: "/products?fragranceFamily=gourmand" },
-  { key: "woody", pic: "ib-bleu", bg: "#f1efe9", items: [0, 1, 2, 27, 33, 19, 32, 21, 39, 14, 18, 16], href: "/products?fragranceFamily=woody" },
-  { key: "oriental", pic: "ib-amber", bg: "#f5ece4", items: [36, 11, 28, 25, 33, 19, 29, 21, 15, 13, 17], href: "/products" },
-  { key: "spicy", pic: "ing-amber", bg: "#f8ede4", items: [1, 22, 36, 37, 34], href: "/products" },
-  { key: "fresh", pic: "ing-bleu", bg: "#eef3f6", items: [2, 12, 31, 37, 44, 26, 23], href: "/products?fragranceFamily=fresh" },
-  { key: "aromatic", pic: "ih-amber", bg: "#f1f2ec", items: [22, 37, 34, 35, 20, 38, 32, 39, 16], href: "/products" },
+  { key: "floral", pic: "ih-vanilla", bg: v2Var("notes-floral-bg"), items: [0, 3, 42, 12, 11, 6, 44, 28, 25, 41, 10, 23, 9, 43, 7, 40, 8, 45, 13], href: "/products?fragranceFamily=floral" },
+  { key: "fruity", pic: "ing-berry", bg: v2Var("notes-fruity-bg"), items: [42, 6, 29, 10, 23, 43, 15, 24, 7, 14, 8, 16], href: "/products?fragranceFamily=fruity" },
+  { key: "gourmand", pic: "ing-vanilla", bg: v2Var("notes-gourmand-bg"), items: [3, 30, 27, 6, 26, 28, 9, 24, 8], href: "/products?fragranceFamily=gourmand" },
+  { key: "woody", pic: "ib-bleu", bg: v2Var("notes-woody-bg"), items: [0, 1, 2, 27, 33, 19, 32, 21, 39, 14, 18, 16], href: "/products?fragranceFamily=woody" },
+  { key: "oriental", pic: "ib-amber", bg: v2Var("notes-oriental-bg"), items: [36, 11, 28, 25, 33, 19, 29, 21, 15, 13, 17], href: "/products" },
+  { key: "spicy", pic: "ing-amber", bg: v2Var("notes-spicy-bg"), items: [1, 22, 36, 37, 34], href: "/products" },
+  { key: "fresh", pic: "ing-bleu", bg: v2Var("notes-fresh-bg"), items: [2, 12, 31, 37, 44, 26, 23], href: "/products?fragranceFamily=fresh" },
+  { key: "aromatic", pic: "ih-amber", bg: v2Var("notes-aromatic-bg"), items: [22, 37, 34, 35, 20, 38, 32, 39, 16], href: "/products" },
 ];
 
 /** Shop by mood: key (picture u/mood-<key>.webp), colour, the design's bottles. */
 export const MOODS: ReadonlyArray<{ key: string; color: string; items: readonly number[] }> = [
-  { key: "confident", color: "#d6dc4a", items: [12, 22, 31, 34, 35, 41] },
-  { key: "playful", color: "#f7a35c", items: [6, 28, 9, 24, 8, 7] },
-  { key: "romantic", color: "#e56be8", items: [12, 6, 41, 25, 7, 18] },
-  { key: "bold", color: "#f0625f", items: [36, 27, 34, 35, 21, 13] },
-  { key: "fresh", color: "#3fd7e8", items: [37, 6, 34, 19, 10, 23] },
-  { key: "calm", color: "#6fa8f0", items: [12, 11, 31, 28, 26, 10] },
+  { key: "confident", color: v2Var("moods-confident-color"), items: [12, 22, 31, 34, 35, 41] },
+  { key: "playful", color: v2Var("moods-playful-color"), items: [6, 28, 9, 24, 8, 7] },
+  { key: "romantic", color: v2Var("moods-romantic-color"), items: [12, 6, 41, 25, 7, 18] },
+  { key: "bold", color: v2Var("moods-bold-color"), items: [36, 27, 34, 35, 21, 13] },
+  { key: "fresh", color: v2Var("moods-fresh-color"), items: [37, 6, 34, 19, 10, 23] },
+  { key: "calm", color: v2Var("moods-calm-color"), items: [12, 11, 31, 28, 26, 10] },
 ];
 
 /** Best sellers: two rows that scroll sideways. */

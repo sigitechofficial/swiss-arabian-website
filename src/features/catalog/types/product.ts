@@ -56,6 +56,8 @@ export type ProductSummary = {
    * bottle colour. Null/absent: the brand's default tile.
    */
   tileColor?: string | null;
+  /** The bottle's own colour (a "#rrggbb" hex) as set in the admin; null when not set. */
+  bottleColor?: string | null;
   /** The server's markdown: was-price and whole percentage off (UAE-G450); null = no markdown. */
   markdown?: Markdown | null;
   /** Full price before a markdown (struck out next to `price`): the markdown's was-price. */

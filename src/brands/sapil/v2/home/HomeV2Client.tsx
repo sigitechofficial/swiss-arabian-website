@@ -1,5 +1,11 @@
 "use client";
 
+import { v2Colour } from "../shared/v2Tokens";
+import { tidyCardLabel } from "@/features/checkout/utils/acceptedCards";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
+import type { Markdown } from "@/features/catalog/utils/priceSummary";
+import { V2Deal, V2Price, useV2FromPrice } from "../shared/V2Price";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
@@ -41,12 +47,13 @@ import {
 } from "./homeV2Data";
 
 export type V2Product = {
+  /** Catalogue product id: this shopper's price (automatic discounts) is asked by it. */
+  id: string;
   slug: string;
   name: string;
   price: number | null;
-  compareAt: number | null;
-  percentOff: number | null;
   currency: string | null;
+  markdown: Markdown | null;
   sellable: boolean;
 };
 
@@ -74,6 +81,10 @@ export function HomeV2Client({ products }: Props) {
   const { marketId } = useMarket();
   const markets = useStorefrontMarkets().data?.markets ?? [];
   const brandName = useBrandName();
+  // The market's cards (Admin > Payments, D218), never a list written here.
+  const { paymentBadgeGroups, paymentBadgeNames } = useSiteIntegrations();
+  const shopCopy = useShopCopy();
+  const cardsLine = paymentBadgeGroups.cards.map((code) => paymentBadgeNames[code] || tidyCardLabel(code)).join(shopCopy("checkout.pay.cardSeparator"));
   const hydrated = useHydrated();
   const bagCount = useCartStore((s) => s.itemCount());
   const setCartOpen = useUiStore((s) => s.setCartOpen);
@@ -86,16 +97,7 @@ export function HomeV2Client({ products }: Props) {
   const ratio = (i: number) => V2_PRODUCTS[i]?.ratio ?? 1;
   const name = (i: number) => P(i)?.name ?? "";
   const href = (i: number) => `/products/${V2_PRODUCTS[i].slug}`;
-  const priceH = (i: number) => {
-    const p = P(i);
-    if (!p || p.price == null) return null;
-    return (
-      <span className="price">
-        {money(p.price, p.currency)}
-        {p.compareAt ? <s>{money(p.compareAt, p.currency)}</s> : null}
-      </span>
-    );
-  };
+  const priceH = (i: number) => <V2Price product={P(i)} />;
   const bottle = (i: number, cls = "") => (
     // eslint-disable-next-line @next/next/no-img-element
     <img className={cls} style={{ "--r": Math.min(ratio(i), 1) } as CSSProperties} src={cutout(i)} alt={name(i)} loading="lazy" />
@@ -454,10 +456,10 @@ export function HomeV2Client({ products }: Props) {
     gsap.set("#lbx", { opacity: 0, rotationY: 0 });
     if (RM) {
       lbs.forEach((b, k) => (b.style.opacity = k === j ? "1" : "0"));
-      gsap.set("#lbg", { backgroundColor: LAUNCHES[j].bg });
+      gsap.set("#lbg", { backgroundColor: v2Colour(LAUNCHES[j].bg) });
       return;
     }
-    gsap.to("#lbg", { backgroundColor: LAUNCHES[j].bg, duration: 1.2, ease: "power2.out" });
+    gsap.to("#lbg", { backgroundColor: v2Colour(LAUNCHES[j].bg), duration: 1.2, ease: "power2.out" });
     gsap.fromTo("#lword span", { yPercent: dir * 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: "power4.out", stagger: 0.035 });
     gsap.fromTo(["#lPn", "#lD", "#lP"], { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.06 });
     if (p > -1 && lbs[p]) gsap.to(lbs[p], { y: -60 * dir, x: -140 * dir, rotation: -10 * dir, opacity: 0, rotationY: 0, duration: 0.8, ease: "power3.in", overwrite: true });
@@ -493,13 +495,13 @@ export function HomeV2Client({ products }: Props) {
     if (RM) {
       wins.forEach((w) => (w.style.opacity = w === nw ? "1" : "0"));
       sbs.forEach((b, k) => (b.style.opacity = k === c ? "1" : "0"));
-      gsap.set("#sbg", { backgroundColor: SOCIETY[c].bg });
+      gsap.set("#sbg", { backgroundColor: v2Colour(SOCIETY[c].bg) });
       return;
     }
     if (ow && ow !== nw) gsap.to(ow, { opacity: 0, duration: 0.9, ease: "power2.out" });
     gsap.fromTo(nw, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power3.out" });
     if (c !== pc) {
-      gsap.to("#sbg", { backgroundColor: SOCIETY[c].bg, duration: 1, ease: "power2.out" });
+      gsap.to("#sbg", { backgroundColor: v2Colour(SOCIETY[c].bg), duration: 1, ease: "power2.out" });
       if (pc > -1) gsap.to(sbs[pc], { opacity: 0, y: -30, duration: 0.5, ease: "power2.in", overwrite: true });
       gsap.fromTo(sbs[c], { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.2, ease: "expo.out", delay: 0.1, overwrite: true });
       gsap.fromTo("#sName>*", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: "power3.out" });
@@ -514,7 +516,7 @@ export function HomeV2Client({ products }: Props) {
     if (!el) return;
     const first = prev.current.n === -1;
     prev.current.n = nCur;
-    gsap.to("#notes", { backgroundColor: NOTES[nCur].bg, duration: first ? 0 : 0.8 });
+    gsap.to("#notes", { backgroundColor: v2Colour(NOTES[nCur].bg), duration: first ? 0 : 0.8 });
     const sc = el.querySelector<HTMLElement>("#nSc");
     if (sc) sc.scrollLeft = 0;
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -566,7 +568,7 @@ export function HomeV2Client({ products }: Props) {
           parts.push(
             <span key={`c${n}`} className="chip w" style={{ "--t": c.tint } as CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cutout(c.i)} alt="" />
+              <img src={cutout(c.i)} alt="" loading="lazy" decoding="async" />
             </span>,
           );
           return;
@@ -616,7 +618,7 @@ export function HomeV2Client({ products }: Props) {
         </div>
       </div>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="bigLogo" id="bigLogo" src={LOGO} alt="Sapil" />
+      <img className="bigLogo" id="bigLogo" src={LOGO} alt={brandName} />
       <div className="fb">
         <span>{tk("footCopyright", { year: new Date().getFullYear() })}</span>
         <span>{tk("footTagline")}</span>
@@ -629,7 +631,7 @@ export function HomeV2Client({ products }: Props) {
       <div id="loader">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={LOGO} alt="Sapil" />
+          <img src={LOGO} alt={brandName} />
           <div className="bar" aria-label={tk("loading")}>
             <i />
           </div>
@@ -648,7 +650,7 @@ export function HomeV2Client({ products }: Props) {
         </nav>
         <a href="#hero" data-go="hero" aria-label={tk("home")}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="logo" src={LOGO} alt="Sapil" />
+          <img className="logo" src={LOGO} alt={brandName} />
         </a>
         <div className="hr">
           <button type="button" className="ico" aria-label={tk("search")} onClick={() => setSearchOpen(true)}>
@@ -704,7 +706,7 @@ export function HomeV2Client({ products }: Props) {
                 {row.map((i, k) => (
                   <div key={i} className="bo" style={{ "--r": ratio(i) } as CSSProperties} data-d={depth(s * 4 + k)}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={cutout(i)} alt={name(i)} />
+                    <img src={cutout(i)} alt={name(i)} fetchPriority={s === 0 ? "high" : "auto"} decoding="async" />
                   </div>
                 ))}
               </div>
@@ -769,7 +771,7 @@ export function HomeV2Client({ products }: Props) {
           ))}
           <div className="lbx" id="lbx">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={boxShot(launch.i)} alt="" />
+            <img src={boxShot(launch.i)} alt="" loading="lazy" decoding="async" />
           </div>
         </div>
         <div className="lBand">
@@ -804,7 +806,7 @@ export function HomeV2Client({ products }: Props) {
           {LAUNCHES.map(({ i }, j) => (
             <button key={i} type="button" data-j={j} aria-label={name(i)} className={j === lCur ? "on" : undefined}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={cutout(i)} alt="" />
+              <img src={cutout(i)} alt="" loading="lazy" decoding="async" />
             </button>
           ))}
         </div>
@@ -816,14 +818,14 @@ export function HomeV2Client({ products }: Props) {
           {SOCIETY.map((c) =>
             SOCIETY_STAGES.map((stage) => (
               // eslint-disable-next-line @next/next/no-img-element
-              <img key={`${c.key}-${stage}`} src={`${V2_ASSETS}/${stage}-${c.key}.jpg`} alt="" loading="lazy" />
+              <img key={`${c.key}-${stage}`} src={`${V2_ASSETS}/${stage}-${c.key}.webp`} alt="" loading="lazy" />
             )),
           )}
         </div>
         <div className="sBot" id="sBot">
           {SOCIETY.map((c) => (
             // eslint-disable-next-line @next/next/no-img-element
-            <img key={c.key} src={cutout(c.i)} alt={name(c.i)} />
+            <img key={c.key} src={cutout(c.i)} alt={name(c.i)} loading="lazy" decoding="async" />
           ))}
         </div>
         <div id="leads">
@@ -867,13 +869,11 @@ export function HomeV2Client({ products }: Props) {
           </div>
           <h2 className="ttl">{tk("societyTitle")}</h2>
           <p>{tk("societyEndText")}</p>
-          {set && set.price != null ? (
-            <div className="deal price">
-              {tk("societyDeal", { price: money(set.price, set.currency) })}
-              {set.compareAt ? <s>{money(set.compareAt, set.currency)}</s> : null}
-              {set.percentOff ? <em>{tk("societySave", { percent: set.percentOff })}</em> : null}
-            </div>
-          ) : null}
+          <V2Deal
+            product={set}
+            line={(price) => tk("societyDeal", { price })}
+            save={(percent) => tk("societySave", { percent })}
+          />
           <div className="bs">
             <SapilLink className="btn" href="/collections/the-scent-society">
               {tk("societyEnter")} <Arrow />
@@ -890,8 +890,6 @@ export function HomeV2Client({ products }: Props) {
         <div className="wNum" id="wNum" />
         <div id="wtrack">
           {WORLDS.map((w) => {
-            const prices = w.items.map((i) => P(i)?.price).filter((n): n is number => n != null);
-            const cur = P(w.items[0])?.currency ?? null;
             return (
               <div key={w.key} className="wp" style={{ "--wc": w.bg } as CSSProperties}>
                 <div className={`wImg${w.photo < 0 ? " none" : ""}`}>
@@ -903,8 +901,13 @@ export function HomeV2Client({ products }: Props) {
                   )}
                 </div>
                 <div className="wTx">
-                  <h3>{tk(`world_${w.key}`)}</h3>
-                  <p>{prices.length ? tk("worldsCount", { count: w.items.length, price: money(Math.min(...prices), cur) }) : null}</p>
+                  {/* The design's title, linked to the collection's own page (the v2 collection pages). */}
+                  <h3>
+                    <SapilLink href={w.href} className="wLink">
+                      {tk(`world_${w.key}`)}
+                    </SapilLink>
+                  </h3>
+                  <WorldFrom products={w.items.map((i) => P(i))} text={(price) => tk("worldsCount", { count: w.items.length, price })} />
                   <div className="line">
                     {w.items.map((i) => (
                       <SapilLink key={i} href={href(i)}>
@@ -928,7 +931,7 @@ export function HomeV2Client({ products }: Props) {
           {NOTES.map((f, j) => (
             <button key={f.key} type="button" data-j={j} className={j === nCur ? "on" : undefined} onClick={() => setNCur(j)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${V2_ASSETS}/${f.pic}.jpg`} alt="" />
+              <img src={`${V2_ASSETS}/${f.pic}.webp`} alt="" loading="lazy" decoding="async" />
               {tk(`note_${f.key}`)}
             </button>
           ))}
@@ -975,7 +978,7 @@ export function HomeV2Client({ products }: Props) {
           {MOODS.map((m, j) => (
             <button key={m.key} type="button" className="mod" data-j={j} aria-label={tk(`mood_${m.key}`)}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${V2_ASSETS}/u/mood-${m.key}.webp`} alt={tk("moodAlt", { mood: tk(`mood_${m.key}`) })} />
+              <img src={`${V2_ASSETS}/u/mood-${m.key}.webp`} alt={tk("moodAlt", { mood: tk(`mood_${m.key}`) })} loading="lazy" decoding="async" />
             </button>
           ))}
         </div>
@@ -1018,7 +1021,7 @@ export function HomeV2Client({ products }: Props) {
         {[
           { icon: <><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z" /><circle cx="7" cy="17.5" r="1.6" /><circle cx="17" cy="17.5" r="1.6" /></>, title: tk("uspDelivery"), text: freeDeliveryThreshold ? tk("uspDeliveryText", { threshold: freeDeliveryThreshold }) : null },
           { icon: <path d="M9 3h6M10 3v4l-4 9a3 3 0 0 0 3 4h6a3 3 0 0 0 3-4l-4-9V3" />, title: tk("uspSamples"), text: tk("uspSamplesText") },
-          { icon: <><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>, title: tk("uspPayments"), text: tk("uspPaymentsText") },
+          { icon: <><rect x="4" y="10" width="16" height="10" rx="2" /><path d="M8 10V7a4 4 0 0 1 8 0v3" /></>, title: tk("uspPayments"), text: cardsLine || tk("uspPaymentsFallback") },
           { icon: <path d="M4 13a8 8 0 0 1 16 0v3a2 2 0 0 1-2 2h-1v-6h3M4 13v3a2 2 0 0 0 2 2h1v-6H4" />, title: tk("uspService"), text: tk("uspServiceText") },
         ].map((u) => (
           <div key={u.title} className="rv">
@@ -1051,4 +1054,10 @@ export function HomeV2Client({ products }: Props) {
       {footSlot ? createPortal(<div className="sv2">{footer}</div>, footSlot) : null}
     </div>
   );
+}
+
+/** A world's "N fragrances, from …" line, at this shopper's prices. */
+function WorldFrom({ products, text }: { products: Array<V2Product | null>; text: (price: string) => string }) {
+  const from = useV2FromPrice(products);
+  return <p>{from ? text(from) : null}</p>;
 }

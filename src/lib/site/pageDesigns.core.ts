@@ -24,6 +24,7 @@ export const PAGE_KEYS = [
   "sales-partner",
   "product-catalogue",
   "home",
+  "collection",
 ] as const;
 
 export type PageKey = (typeof PAGE_KEYS)[number];
@@ -53,6 +54,8 @@ const BRAND_PAGE_DESIGNS: Readonly<Record<string, Partial<Record<PageKey, readon
   sapil: {
     // Sapil v2 landing page (owner 2026-12-30): Design 1 (today's home) stays the default.
     home: [2],
+    // Sapil v2 collection pages (owner 2026-12-30): The Scent Society exact, the others in its style.
+    collection: [2],
     "policy.exchange-return": [2],
     "policy.refund": [2],
     "policy.shipping": [2],
