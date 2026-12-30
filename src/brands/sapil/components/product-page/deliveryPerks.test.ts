@@ -16,12 +16,9 @@ describe("deliveryPerks: delivery days", () => {
   });
 });
 
-describe("deliveryPerks: pay on delivery", () => {
-  const market = { standard: null, cashOnDelivery: { available: true } } as MarketDelivery;
-  const kinds = (codAllowed?: boolean) => deliveryPerks(null, market, null, codAllowed).map((perk) => perk.kind);
-
-  it("is promised where the market offers it, unless the product cannot be paid that way", () => {
-    expect(kinds()).toEqual(["cod"]);
-    expect(kinds(false)).toEqual([]);
+describe("deliveryPerks: no pay on delivery note", () => {
+  it("never lists cash on delivery, even where the market offers it (owner 2026-12-30)", () => {
+    const market = { standard: null, cashOnDelivery: { available: true } } as MarketDelivery;
+    expect(deliveryPerks(null, market, null)).toEqual([]);
   });
 });

@@ -70,7 +70,6 @@
   "unitLb": "{value} lb",
   "perkFreeDeliveryFrom": "Free delivery from {price}",
   "perkDeliveryDays": "Delivered in {days} working days",
-  "perkCod": "Pay on delivery",
   "perkReturnsFree": "Free returns within {days} days",
   "perkReturnsWithin": "Returns within {days} days",
   "cutoff": "Order within {time} for dispatch today.",

@@ -82,7 +82,6 @@
   "unitLb": "{value} رطل",
   "perkFreeDeliveryFrom": "توصيل مجاني للطلبات من {price}",
   "perkDeliveryDays": "التوصيل خلال {days} أيام عمل",
-  "perkCod": "الدفع عند الاستلام",
   "perkReturnsFree": "إرجاع مجاني خلال {days} يومًا",
   "perkReturnsWithin": "إرجاع خلال {days} يومًا",
   "cutoff": "اطلب خلال {time} ليُشحن طلبك اليوم.",

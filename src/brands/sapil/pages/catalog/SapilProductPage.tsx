@@ -131,7 +131,6 @@ export function SapilProductPage({
             reviewSummary={page.reviewSummary}
             showReviewRating={page.showReviewRating}
             shippingPromise={page.shippingPromise}
-            codAllowed={page.detail?.codAllowed}
             marketDelivery={delivery}
             cartLine={page.cartLine}
             money={money}
