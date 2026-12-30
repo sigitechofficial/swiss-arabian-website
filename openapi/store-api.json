@@ -992,6 +992,51 @@
         ],
         "type": "object"
       },
+      "CommunicationPreferenceDto": {
+        "properties": {
+          "channel": {
+            "enum": [
+              "EMAIL",
+              "SMS",
+              "WHATSAPP",
+              "PUSH"
+            ],
+            "type": "string"
+          },
+          "needsPhone": {
+            "description": "WHATSAPP only: it can be switched on once the customer has a confirmed mobile number.",
+            "type": "boolean"
+          },
+          "subscribed": {
+            "description": "True: marketing is sent on this channel.",
+            "type": "boolean"
+          },
+          "text": {
+            "description": "WHATSAPP only: the whole sentence to show next to the switch, with the number. Null: it can only be switched off.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "subscribed"
+        ],
+        "type": "object"
+      },
+      "CommunicationPreferencesDto": {
+        "properties": {
+          "channels": {
+            "items": {
+              "$ref": "#/components/schemas/CommunicationPreferenceDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "channels"
+        ],
+        "type": "object"
+      },
       "CompanionPreviewDto": {
         "properties": {},
         "type": "object"
@@ -2882,6 +2927,15 @@
             "description": "Random behavior visitor UUIDv4.",
             "type": "string"
           },
+          "whatsappConsent": {
+            "description": "The WhatsApp marketing box was ticked (shown only when `whatsappMarketing` of GET /storefront/site/integrations is there, never ticked beforehand). Needs `phone` and `whatsappConsentText`; without them the sign-up goes on and nothing is kept.",
+            "type": "boolean"
+          },
+          "whatsappConsentText": {
+            "description": "The words next to the WhatsApp box as the shopper read them, with their number in international form (+971…). Kept as proof.",
+            "maxLength": 1000,
+            "type": "string"
+          },
           "zoneCode": {
             "description": "Zone/market code, e.g. UAE",
             "type": "string"
@@ -3261,7 +3315,8 @@
             "items": {
               "enum": [
                 "EMAIL",
-                "SMS"
+                "SMS",
+                "WHATSAPP"
               ],
               "type": "string"
             },
@@ -3298,6 +3353,11 @@
               "PUSH"
             ],
             "example": "EMAIL",
+            "type": "string"
+          },
+          "shownText": {
+            "description": "Needed for a yes to WHATSAPP: the text of the list, as the shopper read it. Kept as proof.",
+            "maxLength": 1000,
             "type": "string"
           },
           "subscribed": {
@@ -3627,6 +3687,25 @@
         },
         "required": [
           "pixelId"
+        ],
+        "type": "object"
+      },
+      "SiteWhatsAppMarketingDto": {
+        "properties": {
+          "texts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The sentence per language (a language that is not there: English). Put the number in international form (+971…) in place of `{phone}`, and send the whole sentence as `whatsappConsentText`.",
+            "type": "object"
+          },
+          "wordingVersion": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "wordingVersion",
+          "texts"
         ],
         "type": "object"
       },
@@ -11182,7 +11261,7 @@
                 "$ref": "#/components/schemas/SiteSignInWaysDto"
               }
             ],
-            "description": "The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it."
+            "description": "The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it; both mobile ways are false in a market without an SMS or WhatsApp service."
           },
           "snapchatPixel": {
             "allOf": [
@@ -11201,6 +11280,16 @@
             ],
             "nullable": true,
             "type": "object"
+          },
+          "whatsappMarketing": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SiteWhatsAppMarketingDto"
+              }
+            ],
+            "description": "The WhatsApp marketing box of the sign-up page (admin Settings → Checkout). Null: no box. Never tick it beforehand; show it only while a mobile number is being signed up.",
+            "nullable": true,
+            "type": "object"
           }
         },
         "required": [
@@ -11217,6 +11306,7 @@
           "firstPartyTracking",
           "consentRequired",
           "cookieBanner",
+          "whatsappMarketing",
           "pageDesigns",
           "fragranceFamilies"
         ],
@@ -23466,7 +23556,8 @@
                               "channel": {
                                 "enum": [
                                   "EMAIL",
-                                  "SMS"
+                                  "SMS",
+                                  "WHATSAPP"
                                 ],
                                 "type": "string"
                               },
@@ -23475,6 +23566,7 @@
                                 "type": "boolean"
                               },
                               "text": {
+                                "description": "Show it exactly as it is: it is kept as proof. WhatsApp names the number.",
                                 "type": "string"
                               }
                             },
@@ -25483,7 +25575,8 @@
                               "channel": {
                                 "enum": [
                                   "EMAIL",
-                                  "SMS"
+                                  "SMS",
+                                  "WHATSAPP"
                                 ],
                                 "type": "string"
                               },
@@ -25492,6 +25585,7 @@
                                 "type": "boolean"
                               },
                               "text": {
+                                "description": "Show it exactly as it is: it is kept as proof. WhatsApp names the number.",
                                 "type": "string"
                               }
                             },
@@ -26422,7 +26516,8 @@
                               "channel": {
                                 "enum": [
                                   "EMAIL",
-                                  "SMS"
+                                  "SMS",
+                                  "WHATSAPP"
                                 ],
                                 "type": "string"
                               },
@@ -26431,6 +26526,7 @@
                                 "type": "boolean"
                               },
                               "text": {
+                                "description": "Show it exactly as it is: it is kept as proof. WhatsApp names the number.",
                                 "type": "string"
                               }
                             },
@@ -26775,7 +26871,8 @@
                               "channel": {
                                 "enum": [
                                   "EMAIL",
-                                  "SMS"
+                                  "SMS",
+                                  "WHATSAPP"
                                 ],
                                 "type": "string"
                               },
@@ -26784,6 +26881,7 @@
                                 "type": "boolean"
                               },
                               "text": {
+                                "description": "Show it exactly as it is: it is kept as proof. WhatsApp names the number.",
                                 "type": "string"
                               }
                             },
@@ -27780,9 +27878,57 @@
     "/storefront/customer/communication-preferences": {
       "get": {
         "operationId": "StorefrontCustomerAccountController_getCommunicationPreferences",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "Page language tag",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Alias of locale",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Market of the page (not used for scoping)",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sales channel of the page (not used for scoping)",
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "example": "platform_sa_urd1",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationPreferencesDto"
+                }
+              }
+            },
             "description": ""
           }
         },
@@ -27800,8 +27946,50 @@
         ]
       },
       "put": {
+        "description": "WhatsApp: a yes needs `shownText`, the words the list gave. Refused with CHANNEL_NOT_OFFERED (the market does not ask), WHATSAPP_PHONE_REQUIRED (no confirmed mobile number) or WHATSAPP_WORDS_CHANGED (load the list again). A no is always taken.",
         "operationId": "StorefrontCustomerAccountController_setCommunicationPreference",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "Page language tag",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Alias of locale",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Market of the page (not used for scoping)",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sales channel of the page (not used for scoping)",
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "example": "platform_sa_urd1",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -27814,6 +28002,13 @@
         },
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommunicationPreferencesDto"
+                }
+              }
+            },
             "description": ""
           }
         },
