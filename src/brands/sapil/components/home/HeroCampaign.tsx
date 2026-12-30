@@ -90,12 +90,12 @@ export function HeroCampaign({ hero }: { hero: HeroCampaignData }) {
                       </p>
                     ) : null}
                     {slide.text ? (
-                      <p className={cx("text-[15px] text-sapil-ink-2 mb-[22px]", on &&"animate-sapil-rise")} style={{ animationDelay:".16s" }}>
+                      <p className={cx("text-[15px] text-sapil-ink-2 mb-[22px]", on && "animate-sapil-rise")} style={{ animationDelay:".16s" }}>
                         {slide.text}
                       </p>
                     ) : null}
                     {slide.primary || slide.secondary ? (
-                      <div className={cx("flex gap-[10px] flex-wrap", on &&"animate-sapil-rise")} style={{ animationDelay:".24s" }}>
+                      <div className={cx("flex gap-[10px] flex-wrap", on && "animate-sapil-rise")} style={{ animationDelay: ".24s" }}>
                         {slide.primary ? (
                           <Button href={slide.primary.href} LinkComponent={SapilLink}>
                             {slide.primary.label}

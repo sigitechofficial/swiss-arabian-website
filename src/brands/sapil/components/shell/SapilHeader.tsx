@@ -49,7 +49,7 @@ function MegaTile({ option, index }: { option: MenuLink; index: number }) {
           className="h-[84px] w-auto object-contain [filter:drop-shadow(0_10px_10px_rgba(22,20,15,.16))]"
         />
       ) : null}
-      <b className={cx("text-[14px] font-[500] leading-[1.2]", option.image &&"mt-[10px]")}>{option.label}</b>
+      <b className={cx("text-[14px] font-[500] leading-[1.2]", option.image && "mt-[10px]")}>{option.label}</b>
     </SapilLink>
   );
 }

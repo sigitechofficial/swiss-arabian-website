@@ -288,7 +288,7 @@ export function GiftCardBox({
             ) : null}
             <button
               type="button"
-              className={cx(buttonClass("link"),"!text-[13px]")}
+              className={cx(buttonClass("link"), "!text-[13px]")}
               onClick={() => void onRemove(card.usageId)}
               disabled={busy}
             >
@@ -326,13 +326,13 @@ export function GiftCardBox({
           {apply.isPending ? t("checkout.promoApplying") : t("checkout.promoApply")}
         </Button>
       </form>
-      <button type="button" className={cx(buttonClass("link"),"!text-[13px] mt-[6px]")} onClick={() => void onCheck()} disabled={busy}>
+      <button type="button" className={cx(buttonClass("link"), "!text-[13px] mt-[6px]")} onClick={() => void onCheck()} disabled={busy}>
         {balance.isPending ? t("checkout.giftCardChecking") : t("checkout.giftCardCheck")}
       </button>
       <p
         id="co-giftcard-msg"
         aria-live="polite"
-        className={cx("text-[13px] mt-[6px] empty:hidden", error ?"text-sapil-sale" : "text-sapil-ink-2")}
+        className={cx("text-[13px] mt-[6px] empty:hidden", error ? "text-sapil-sale" : "text-sapil-ink-2")}
       >
         {error ?? note}
       </p>

@@ -65,7 +65,7 @@ export function SapilWriteReview({
                 ★
               </button>
             ))}
-            <span className="ms-[8px] text-[14px] text-sapil-ink-2">{t.ratings[rating] ??""}</span>
+            <span className="ms-[8px] text-[14px] text-sapil-ink-2">{t.ratings[rating] ?? ""}</span>
           </div>
           {errors.rating ? <em className="block not-italic text-[13px] text-sapil-sale mt-[6px]">{errors.rating.message}</em> : null}
         </fieldset>

@@ -50,7 +50,7 @@ function Terms() {
   );
 }
 
-const linkButton = cx(buttonClass("link"),"!text-[14px] self-center");
+const linkButton = cx(buttonClass("link"), "!text-[14px] self-center");
 
 /** Sapil's Email / Phone switch: a paper track, the chosen option a card chip. */
 const METHOD_TABS_LOOK: AuthMethodTabsLook = {
@@ -163,7 +163,7 @@ export function SapilLoginForm() {
                 {t("account.loginResendIn", { seconds: String(flow.resendSeconds).padStart(2, "0") })}
               </span>
             ) : (
-              <button type="button" className={cx(buttonClass("link"),"!text-[14px]")} onClick={() => void flow.onResend()}>
+              <button type="button" className={cx(buttonClass("link"), "!text-[14px]")} onClick={() => void flow.onResend()}>
                 {t("account.loginResend")}
               </button>
             )}
@@ -189,7 +189,7 @@ export function SapilLoginForm() {
       footer={
         <>
           {t("account.loginNew")}{" "}
-          <SapilLink href={registerHref} className={cx(buttonClass("link"),"!text-[14px]")}>
+          <SapilLink href={registerHref} className={cx(buttonClass("link"), "!text-[14px]")}>
             {t("account.loginCreate")}
           </SapilLink>
         </>
@@ -242,7 +242,7 @@ export function SapilLoginForm() {
           <Checkbox className="!mt-0" {...flow.form.register("remember")}>
             {t("account.loginRemember")}
           </Checkbox>
-          <SapilLink href={forgotHref} className={cx(buttonClass("link"),"!text-[14px]")}>
+          <SapilLink href={forgotHref} className={cx(buttonClass("link"), "!text-[14px]")}>
             {t("account.loginForgot")}
           </SapilLink>
         </div>
@@ -349,7 +349,7 @@ export function SapilRegisterForm() {
               ) : null}
               {hasPhone && !pending.phoneConfirmed ? (
                 <>
-                  <button type="button" className={linkButton} onClick={() => void register.resend("PHONE","WHATSAPP")}>
+                  <button type="button" className={linkButton} onClick={() => void register.resend("PHONE", "WHATSAPP")}>
                     {t("account.registerResendWhatsApp")}
                   </button>
                 </>
@@ -370,7 +370,7 @@ export function SapilRegisterForm() {
       footer={
         <>
           {t("account.registerHave")}{" "}
-          <SapilLink href={loginHref} className={cx(buttonClass("link"),"!text-[14px]")}>
+          <SapilLink href={loginHref} className={cx(buttonClass("link"), "!text-[14px]")}>
             {t("account.registerSignIn")}
           </SapilLink>
         </>
@@ -464,7 +464,7 @@ export function SapilVerifyForm() {
   const messages = useAuthMessages();
   const verify = useVerifyForm(messages.feedback);
   const back = (
-    <SapilLink href={loginHref} className={cx(buttonClass("link"),"!text-[14px]")}>
+    <SapilLink href={loginHref} className={cx(buttonClass("link"), "!text-[14px]")}>
       {t("account.backToSignIn")}
     </SapilLink>
   );
@@ -518,7 +518,7 @@ export function SapilForgotPasswordForm() {
       accent={t("account.forgotAccent")}
       lede={t("account.forgotLede")}
       footer={
-        <SapilLink href={loginHref} className={cx(buttonClass("link"),"!text-[14px]")}>
+        <SapilLink href={loginHref} className={cx(buttonClass("link"), "!text-[14px]")}>
           {t("account.backToSignIn")}
         </SapilLink>
       }
@@ -555,7 +555,7 @@ export function SapilResetPasswordForm() {
       accent={t("account.resetAccent")}
       lede={t("account.resetLede")}
       footer={
-        <SapilLink href={loginHref} className={cx(buttonClass("link"),"!text-[14px]")}>
+        <SapilLink href={loginHref} className={cx(buttonClass("link"), "!text-[14px]")}>
           {t("account.backToSignIn")}
         </SapilLink>
       }

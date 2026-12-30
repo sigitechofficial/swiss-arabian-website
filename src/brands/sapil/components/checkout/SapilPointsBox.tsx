@@ -122,7 +122,7 @@ export function SapilPointsBox({ quoteOverride }: { quoteOverride?: unknown }) {
           <button
             type="button"
             disabled={busy}
-            className={cx(buttonClass("link"),"!text-[13px]")}
+            className={cx(buttonClass("link"), "!text-[13px]")}
             onClick={() => {
               setEditing(true);
               setPoints(String(quote.appliedPoints));
@@ -131,7 +131,7 @@ export function SapilPointsBox({ quoteOverride }: { quoteOverride?: unknown }) {
           >
             {t("checkout.pointsChange")}
           </button>
-          <button type="button" disabled={busy} className={cx(buttonClass("link"),"!text-[13px]")} onClick={() => void onRemove()}>
+          <button type="button" disabled={busy} className={cx(buttonClass("link"), "!text-[13px]")} onClick={() => void onRemove()}>
             {remove.isPending ? t("checkout.promoRemoving") : t("checkout.promoRemove")}
           </button>
         </div>
@@ -176,7 +176,7 @@ export function SapilPointsBox({ quoteOverride }: { quoteOverride?: unknown }) {
             <button
               type="button"
               disabled={busy || !ready}
-              className={cx(buttonClass("link"),"!text-[13px] mt-[8px]")}
+              className={cx(buttonClass("link"), "!text-[13px] mt-[8px]")}
               onClick={() => {
                 setPoints(String(max));
                 setError(null);

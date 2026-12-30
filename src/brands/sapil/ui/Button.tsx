@@ -49,6 +49,6 @@ export function Button(props: ButtonProps) {
     const { variant = "dark", done: _done, className, LinkComponent = DefaultLink, ...rest } = props;
     return <LinkComponent {...rest} className={cx(buttonClass(variant), className)} />;
   }
-  const { variant = "dark", done: _done, className, type ="button", ...rest } = props;
+  const { variant = "dark", done: _done, className, type = "button", ...rest } = props;
   return <button type={type} {...rest} className={cx(buttonClass(variant), className)} />;
 }

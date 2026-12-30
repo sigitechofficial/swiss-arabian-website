@@ -80,7 +80,7 @@ function TotalRow({ row }: { row: OrderTotalRow }) {
   return (
     <div className={cx("flex justify-between gap-[16px] py-[5px] text-[14px]", row.tone ==="save" ? "text-sapil-ok" : "text-sapil-ink-2")}>
       <dt>{row.label}</dt>
-      <dd className={cx("font-[500] tabular-nums whitespace-nowrap", row.tone ==="save" ? "text-sapil-ok" : "text-sapil-ink")}>
+      <dd className={cx("font-[500] tabular-nums whitespace-nowrap", row.tone === "save" ? "text-sapil-ok" : "text-sapil-ink")}>
         {row.value}
       </dd>
     </div>

@@ -36,7 +36,7 @@ export function Chip({ children, pressed, count, dot, className, style, type = "
       {dot && <i aria-hidden="true" className="w-[10px] h-[10px] rounded-full bg-[var(--c)]" />}
       {children}
       {count !== undefined && (
-        <small className={cx("text-[12px]", pressed ?"text-sapil-on-dark" : "text-sapil-muted")}>{count}</small>
+        <small className={cx("text-[12px]", pressed ? "text-sapil-on-dark" : "text-sapil-muted")}>{count}</small>
       )}
     </button>
   );

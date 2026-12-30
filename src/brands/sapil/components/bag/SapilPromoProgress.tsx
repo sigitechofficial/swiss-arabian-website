@@ -125,7 +125,7 @@ function Steps({ marks, rewards }: { marks: ProgressMark[]; rewards: boolean }) 
               >
                 {done ? <Tick /> : <RewardGlyph type={mark.rewardType} fallback={String(index + 1)} />}
               </span>
-              <b className={cx("block mt-[6px] text-[12px] leading-[1.2] truncate", done || current ?"text-sapil-ink" : "text-sapil-muted")}>{mark.label}</b>
+              <b className={cx("block mt-[6px] text-[12px] leading-[1.2] truncate", done || current ? "text-sapil-ink" : "text-sapil-muted")}>{mark.label}</b>
               {spendOf(mark) ? <small className="block text-[11px] text-sapil-ink-2 truncate">{spendOf(mark)}</small> : null}
             </li>
           );

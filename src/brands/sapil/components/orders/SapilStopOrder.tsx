@@ -65,7 +65,7 @@ export function SapilStopOrder({
             type="button"
             disabled={stop.asking}
             onClick={() => setConfirming(false)}
-            className={cx(buttonClass("link"),"!text-[14px]")}
+            className={cx(buttonClass("link"), "!text-[14px]")}
           >
             {t("orders.cancel.keep")}
           </button>

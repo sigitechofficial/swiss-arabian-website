@@ -26,7 +26,7 @@ export const PasswordField = forwardRef<
         onClick={() => setVisible((v) => !v)}
         aria-controls={id}
         aria-pressed={visible}
-        className={cx(buttonClass("link"),"absolute top-0 end-0 !text-[13px] !pb-0")}
+        className={cx(buttonClass("link"), "absolute top-0 end-0 !text-[13px] !pb-0")}
       >
         {visible ? t("account.hidePassword") : t("account.showPassword")}
       </button>

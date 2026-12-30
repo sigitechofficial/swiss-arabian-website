@@ -229,7 +229,7 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
               dot={m.color}
               pressed={i === current}
               onClick={() => pick(i)}
-              className={i === current ? undefined :"!bg-[rgba(255,253,250,.7)] !border-transparent"}
+              className={i === current ? undefined : "!bg-[rgba(255,253,250,.7)] !border-transparent"}
             >
               <ContentText>{m.name}</ContentText>
             </Chip>

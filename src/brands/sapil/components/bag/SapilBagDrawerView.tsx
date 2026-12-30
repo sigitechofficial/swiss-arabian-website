@@ -188,7 +188,7 @@ export function SapilBagDrawerView({
       <button
         type="button"
         onClick={onClose}
-        className={cx(buttonClass("link"),"table mx-auto mt-[8px] !text-[13px] leading-[1.3]")}
+        className={cx(buttonClass("link"), "table mx-auto mt-[8px] !text-[13px] leading-[1.3]")}
       >
         {t("bag.continueShopping")}
       </button>

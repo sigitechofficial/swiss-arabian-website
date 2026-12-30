@@ -65,7 +65,7 @@ export function HomeSection({
       id={id}
       aria-label={label}
       aria-labelledby={labelledBy}
-      className={cx(HOME_SECTION_PAD,"scroll-mt-[88px]", band &&"bg-sapil-white", className)}
+      className={cx(HOME_SECTION_PAD, "scroll-mt-[88px]", band && "bg-sapil-white", className)}
     >
       {children}
     </section>

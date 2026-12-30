@@ -124,7 +124,7 @@ export function HeroVideo({ heading: _heading, title, subtitle }: { heading: str
                       className="w-full h-full object-cover block"
                     />
                     {slide.slug ? (
-                      <SapilLink href={`/products/${slide.slug}`} className={cx(SHOP_PILL,"!left-[10px] !right-[10px] !bottom-[10px] !text-[12px]")}>
+                      <SapilLink href={`/products/${slide.slug}`} className={cx(SHOP_PILL, "!left-[10px] !right-[10px] !bottom-[10px] !text-[12px]")}>
                         <span>
                           {slide.name}
                           {/* This shopper's price (the one rule, D56). */}

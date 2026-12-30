@@ -36,7 +36,7 @@ export function TierTabs({
         >
           {tier.label}
           {tier.count != null ? (
-            <small className={cx("text-[12px] font-[500]", tier.current ?"text-sapil-on-dark" : "text-sapil-muted")}>
+            <small className={cx("text-[12px] font-[500]", tier.current ? "text-sapil-on-dark" : "text-sapil-muted")}>
               {tier.count}
             </small>
           ) : null}

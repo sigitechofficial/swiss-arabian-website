@@ -38,7 +38,7 @@ function Block({ className }: { className: string }) {
 }
 
 function Line({ className }: { className?: string }) {
-  return <SkeletonLine className={cx(SAND, "!rounded-[6px]", className ??"w-full")} />;
+  return <SkeletonLine className={cx(SAND, "!rounded-[6px]", className ?? "w-full")} />;
 }
 
 /** One bag line, sized like Sapil's BagLine (72px tile, serif name, stepper, price). */
@@ -136,7 +136,7 @@ export function SapilPageLoading({
       role="status"
       aria-live="polite"
       aria-busy="true"
-      className={cx("w-full px-sapil-gut pt-[32px] pb-[64px] text-sapil-ink", fill ?"min-h-[70vh] flex-1" : "min-h-[50vh]")}
+      className={cx("w-full px-sapil-gut pt-[32px] pb-[64px] text-sapil-ink", fill ? "min-h-[70vh] flex-1" : "min-h-[50vh]")}
     >
       <span className="sr-only">{text}</span>
       <div className="mx-auto w-full max-w-[1280px]">

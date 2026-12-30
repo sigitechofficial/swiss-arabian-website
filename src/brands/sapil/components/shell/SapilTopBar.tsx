@@ -41,7 +41,7 @@ export function SapilTopBar({ items, intervalMs, lang, pending = false, tools }:
       )}
     >
       <span aria-hidden="true" className="max-760:hidden" />
-      <div className={cx("min-w-0", !hasMessage && !pending &&"max-760:hidden")} data-sapil-topbar-message="">
+      <div className={cx("min-w-0", !hasMessage && !pending && "max-760:hidden")} data-sapil-topbar-message="">
         <OnsiteAnnouncementSlot phoneMaxWidth={760}>
           {pending ? (
             <div aria-hidden="true" data-sapil-reserve="announce" className="h-[41px]" />

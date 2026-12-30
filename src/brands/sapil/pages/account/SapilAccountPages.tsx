@@ -81,7 +81,7 @@ import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
-const linkBtn = cx(buttonClass("link"),"!text-[14px]");
+const linkBtn = cx(buttonClass("link"), "!text-[14px]");
 
 function Loading() {
   return (

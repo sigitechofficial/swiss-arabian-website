@@ -36,7 +36,7 @@ export function SapilGiftChoiceDialog({ award, celebrate, onClose }: GiftChoiceM
   useFailureToast(dialog.error ? errorText(t, dialog.error) : null, { inline: true });
   return (
     <Dialog open onClose={onClose} size={giftWindowSize(dialog.gifts.length)} label={t("bag.giftKicker")} closeLabel={t("bag.giftLater")}>
-      <div className={cx("p-[32px] max-600:p-[20px]", celebrate &&"motion-safe:animate-sapil-pop")}>
+      <div className={cx("p-[32px] max-600:p-[20px]", celebrate && "motion-safe:animate-sapil-pop")}>
         <h2 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[10px] mb-[10px]">
           {t("bag.giftTitle")} <Serif>{t("bag.giftAccent")}</Serif>
         </h2>

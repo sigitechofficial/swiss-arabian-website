@@ -74,7 +74,7 @@ export type PriceProps = {
 };
 
 /** v9 `.price` with optional `<s>` was-price. */
-export function Price({ value, was, wasLabel = "was", variant ="plain", className }: PriceProps) {
+export function Price({ value, was, wasLabel = "was", variant = "plain", className }: PriceProps) {
   return (
     <span
       className={cx(
@@ -90,7 +90,7 @@ export function Price({ value, was, wasLabel = "was", variant ="plain", classNam
       {was && (
         <>
           {" "}
-          <s className={cx("text-sapil-muted font-[400] ms-[6px]", variant ==="card" ? "text-[14px] max-749:text-[13px]" : "text-[.875em]")}>
+          <s className={cx("text-sapil-muted font-[400] ms-[6px]", variant === "card" ? "text-[14px] max-749:text-[13px]" : "text-[.875em]")}>
             <span className="sr-only">{wasLabel} </span>
             {was}
           </s>

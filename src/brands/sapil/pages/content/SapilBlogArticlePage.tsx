@@ -133,7 +133,7 @@ export function SapilBlogArticlePage({
                   <dl key={key} className="border-t border-sapil-line">
                     {block.rows.map((row) => (
                       <div key={row.label} className="grid grid-cols-[110px_minmax(0,1fr)] gap-[12px] py-[12px] border-b border-sapil-line text-[14px]">
-                        <dt className={cx(EYEBROW,"pt-[3px]")}>{row.label}</dt>
+                        <dt className={cx(EYEBROW, "pt-[3px]")}>{row.label}</dt>
                         <dd className="text-sapil-ink">{row.notes}</dd>
                       </div>
                     ))}
@@ -192,7 +192,7 @@ export function SapilBlogArticlePage({
                 </span>
               ) : null}
               <div className="min-w-0">
-                <p className={cx(EYEBROW,"!mt-0")}>{t("content.aboutAuthor")}</p>
+                <p className={cx(EYEBROW, "!mt-0")}>{t("content.aboutAuthor")}</p>
                 <p className="!mt-[4px] font-[500] text-sapil-ink">{article.author.name}</p>
                 {article.author.role ? <p className="!mt-0 !text-[14px] text-sapil-muted">{article.author.role}</p> : null}
                 {article.author.bio ? <p className="!mt-[8px] !text-[14px] text-sapil-ink-2">{article.author.bio}</p> : null}

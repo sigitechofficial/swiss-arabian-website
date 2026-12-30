@@ -28,7 +28,7 @@ export function SapilUnsubscribePage() {
       actions={
         <>
           {status === "idle" || status === "working" ? (
-            <Button onClick={() => void confirm()} disabled={status === "working"} className={cx(status ==="working" && "opacity-60 cursor-wait")}>
+            <Button onClick={() => void confirm()} disabled={status === "working"} className={cx(status === "working" && "opacity-60 cursor-wait")}>
               {copy("unsubscribeAction")}
             </Button>
           ) : null}
@@ -83,7 +83,7 @@ export function SapilNewsletterLinkPage({ kind }: { kind: NewsletterLinkKind }) 
       actions={
         <>
           {words.showAction ? (
-            <Button onClick={() => void act()} disabled={status === "working"} className={cx(status ==="working" && "opacity-60 cursor-wait")}>
+            <Button onClick={() => void act()} disabled={status === "working"} className={cx(status === "working" && "opacity-60 cursor-wait")}>
               {copy(words.action)}
             </Button>
           ) : null}

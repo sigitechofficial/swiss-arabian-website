@@ -452,7 +452,7 @@ function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
                       {option.sameItem && distinctVariantName(option.productName ?? name, option.variantName) ? (
                         <small className="block text-[12px] text-sapil-muted">{distinctVariantName(option.productName ?? name, option.variantName)}</small>
                       ) : null}
-                      <small className={cx("block text-[13px] mt-[2px]", option.inStock ?"text-sapil-ink-2" : "text-sapil-sale")}>
+                      <small className={cx("block text-[13px] mt-[2px]", option.inStock ? "text-sapil-ink-2" : "text-sapil-sale")}>
                         {option.inStock ? price(option) : t("afterSales.flow.replacement.outOfStock")}
                       </small>
                     </span>

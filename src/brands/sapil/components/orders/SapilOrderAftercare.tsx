@@ -95,7 +95,7 @@ function SapilCancelItems({
         <Button aria-busy={Boolean(pending) || undefined} onClick={() => onConfirm(pick.items)} disabled={pending || !pick.canConfirm} className={cx(SMALL, (pending || !pick.canConfirm) && "opacity-50")}>
           <BusyLabel busy={Boolean(pending)} status={t("orders.cancel.cancelling")}>{t("orders.cancel.confirmItems")}</BusyLabel>
         </Button>
-        <button type="button" disabled={pending} onClick={onBack} className={cx(buttonClass("link"),"!text-[14px]")}>
+        <button type="button" disabled={pending} onClick={onBack} className={cx(buttonClass("link"), "!text-[14px]")}>
           {t("orders.cancel.back")}
         </button>
       </div>
@@ -183,7 +183,7 @@ export function SapilCancelPanel({
               <Button onClick={onConfirm} disabled={pending} className={SMALL}>
                 {pending ? t("account.odCancelling") : t("account.odCancelYes")}
               </Button>
-              <button type="button" disabled={pending} onClick={() => setConfirming(false)} className={cx(buttonClass("link"),"!text-[14px]")}>
+              <button type="button" disabled={pending} onClick={() => setConfirming(false)} className={cx(buttonClass("link"), "!text-[14px]")}>
                 {t("account.odCancelKeep")}
               </button>
             </div>
