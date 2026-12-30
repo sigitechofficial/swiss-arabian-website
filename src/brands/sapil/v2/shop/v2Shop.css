@@ -362,3 +362,35 @@
   .sv2{--sh:min(15vh,17vw)}
   .sv2 .shelf{width:84%}
 }
+
+/* ——— tablets (owner 2026-12-30: "reduce some spacing among sections") ———
+   Landscape touch tablets: sections as tall as their content (no full-screen holds there), a 72px rhythm. */
+@media(min-width:861px) and (max-width:1280px) and (hover:none){
+  .sv2 #story,.sv2 #faces,.sv2 #notes,.sv2 #trend{min-height:0}
+  .sv2 .band{padding-block:72px}
+  .sv2 #story{padding-block:88px 56px}
+  .sv2 #trend{padding-block:72px}
+  .sv2 #faces .fgrid{margin-top:34px}
+  .sv2 .nSc{padding-top:44px}
+}
+/* Collection pages up to 1100px: each fragrance about three-quarters of a screen, not a full one; the closing
+   screen as tall as its words. */
+@media(max-width:1100px){
+  .ssoc .cIntro{min-height:88svh}
+  .ssoc .cCh{min-height:72svh;padding-top:88px;padding-bottom:44px}
+  .ssoc .cEnd{min-height:0;padding:72px 18px 64px}
+}
+/* Collection pages: the bottles of the opening row and the closing row larger (owner 2026-12-30: "bottles too
+   small"); the photos carry space around each bottle, so the row grows with the screen. */
+.ssoc .cRow{height:min(40vh,400px)}
+.ssoc .cEnd .eight{height:min(32vh,300px)}
+/* Narrow screens: the row is bound by width, so the gaps shrink and each photo is drawn larger from its base
+   (the photos' own margin around the bottle stays in the gaps). */
+@media(max-width:1100px){
+  /* each photo a little wider than its share of the row; their empty edges overlap, so the bottles grow */
+  .ssoc .cRow,.ssoc .cEnd .eight{height:auto;gap:0}
+  .ssoc .cRow img,.ssoc .cEnd .eight img{max-width:none;height:auto;width:calc((100vw - 24px) / var(--n,8) * 1.45);margin-inline:calc((100vw - 24px) / var(--n,8) * -0.225)}
+}
+@media(max-width:1100px) and (orientation:portrait){
+  .ssoc .cRow img,.ssoc .cEnd .eight img{max-height:34svh;object-fit:contain}
+}

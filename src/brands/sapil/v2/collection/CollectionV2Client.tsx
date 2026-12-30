@@ -149,7 +149,7 @@ export function CollectionV2Client({
         </div>
         <div className="cRow" aria-hidden="true" style={{ "--n": Math.max(story.length, 3) } as CSSProperties}>
           {story.map((p, i) => (
-            <MediaImage key={p.id} src={p.imageUrl!} alt="" width={300} height={450} sizes="(max-width: 760px) 22vw, 140px" priority={i < 4} />
+            <MediaImage key={p.id} src={p.imageUrl!} alt="" width={300} height={450} sizes="(max-width: 760px) 34vw, (max-width: 1100px) 26vw, 280px" priority={i < 4} />
           ))}
         </div>
         <div className="cHint">
