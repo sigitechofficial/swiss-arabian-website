@@ -1,4 +1,6 @@
 {
+  "kindEdp": "EDP",
+  "kindExtrait": "Extrait",
   "share": "Partager",
   "shareOn": "Partager sur {network} (s’ouvre dans un nouvel onglet)",
   "shareNative": "Partager",
