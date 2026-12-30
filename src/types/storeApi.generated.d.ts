@@ -8793,11 +8793,18 @@ export interface components {
             bottleColor?: string | null;
             brandCode: string | null;
             brandName: string | null;
+            /**
+             * @description The kind of perfume; null when the product has none
+             * @enum {string|null}
+             */
+            concentration?: "extrait" | "edp" | null;
             /** @description Same map as pdpMetafields */
             customMetafields?: {
                 [key: string]: string;
             };
             description: string | null;
+            /** @example EDP 100ml */
+            formatLabel?: string | null;
             fragranceFamilyCodes: string[];
             /** @description Kept out of search and the sitemap (noindex,follow) */
             hiddenFromSearch?: boolean;
@@ -8822,6 +8829,8 @@ export interface components {
             shortDescription: string | null;
             slug: string | null;
             tags: string[];
+            /** @enum {string|null} */
+            targetGender?: "MEN" | "WOMEN" | "UNISEX" | null;
             /** @enum {string|null} */
             tileColor?: "pink" | "peach" | "butter" | "mint" | "sky" | "lilac" | "sand" | "sage" | "lime" | null;
             /** @enum {string|null} */

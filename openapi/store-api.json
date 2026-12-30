@@ -9283,6 +9283,15 @@
             "nullable": true,
             "type": "string"
           },
+          "concentration": {
+            "description": "The kind of perfume; null when the product has none",
+            "enum": [
+              "extrait",
+              "edp"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "customMetafields": {
             "additionalProperties": {
               "type": "string"
@@ -9291,6 +9300,11 @@
             "type": "object"
           },
           "description": {
+            "nullable": true,
+            "type": "string"
+          },
+          "formatLabel": {
+            "example": "EDP 100ml",
             "nullable": true,
             "type": "string"
           },
@@ -9376,6 +9390,15 @@
               "type": "string"
             },
             "type": "array"
+          },
+          "targetGender": {
+            "enum": [
+              "MEN",
+              "WOMEN",
+              "UNISEX"
+            ],
+            "nullable": true,
+            "type": "string"
           },
           "tileColor": {
             "enum": [
