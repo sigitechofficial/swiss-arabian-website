@@ -2,7 +2,7 @@
 
 import { useOrderConfirmation } from "@/features/checkout/hooks/useOrderConfirmation";
 import { orderDeliveryLabel } from "@/features/checkout/utils/methodLabels";
-import { customerOrderStatus, customerOrderStatusDisplay } from "@/features/orders/utils/orderStatus";
+import { customerOrderStatus, customerOrderStatusDisplay, orderArrivalDate } from "@/features/orders/utils/orderStatus";
 import { orderPaymentText } from "@/features/orders/utils/paidWithText";
 import { orderPaymentStage } from "@/features/orders/utils/orderPaymentStage";
 import { intlLocale } from "@/lib/i18n/locales";
@@ -70,6 +70,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
         ? "failed"
         : "pending";
   const totals = orderTotals(t, money, order.totals, currency, order.taxDisplay, locale);
+  const arrival = state === "success" ? orderArrivalDate(order) : null;
   const deliveryLabel = orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale);
   const paymentLabel = orderPaymentText(order, shop, locale);
   const tenders = orderTenders(t, money, order.totals, currency, paymentLabel);
@@ -179,6 +180,11 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
           <OrderSideCard title={t("account.odDeliveryCard")}>
             {details.shippingAddress ? <AddressLines address={details.shippingAddress} locale={intlLocale(locale)} /> : null}
             <p className="mt-[10px] text-sapil-ink-2 text-[14px]">{deliveryLabel}</p>
+            {arrival ? (
+              <p className="mt-[4px] text-[14px] font-[700]">
+                {shop("track.arrivingBy", { date: date(arrival, { weekday: "short", day: "numeric", month: "short" }) })}
+              </p>
+            ) : null}
           </OrderSideCard>
           <OrderSideCard title={t("account.odPaymentCard")}>
             <p>

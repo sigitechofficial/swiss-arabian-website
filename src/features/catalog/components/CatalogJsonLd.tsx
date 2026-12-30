@@ -1,6 +1,6 @@
 import { serverLocaleConfig } from "@/lib/i18n/serverLocaleConfig";
 import { answerText } from "@/features/seo-faq/seoFaqText";
-import { returnPromise } from "@/features/afterSales/utils/returnPromise";
+import { NOT_RETURNABLE, returnPromise } from "@/features/afterSales/utils/returnPromise";
 import { getTranslator } from "@/lib/i18n/messages";
 import { type ShopLocale, withLocalePrefix } from "@/lib/i18n/localePath";
 import type { OpeningHoursSpecification } from "@/lib/seo/openingHours";
@@ -87,6 +87,8 @@ export function productJsonLd(input: {
   } | null;
   /** The market's returns policy today (Settings → After-sales); left out when unknown. */
   returnPolicy?: MarketReturnTerms | null;
+  /** The market takes no returns of this product. */
+  notReturnable?: boolean;
   /** Shown facts such as fragrance notes and size (schema.org PropertyValue). */
   properties?: Array<{ name: string; value: string | null | undefined }>;
   /** Approved customer reviews shown on the page (newest first). */
@@ -142,7 +144,7 @@ export function productJsonLd(input: {
             ? { seller: { "@type": "Organization", "@id": ORGANIZATION_ID, name: input.seller.trim() } }
             : {}),
           shippingDetails: offerShippingDetails(input.shipping, input.price!, input.currency!),
-          hasMerchantReturnPolicy: merchantReturnPolicy(input.returnPolicy, input.shipping?.country),
+          hasMerchantReturnPolicy: merchantReturnPolicy(input.returnPolicy, input.shipping?.country, input.notReturnable),
         }
       : undefined,
     aggregateRating:
@@ -223,18 +225,19 @@ export type MarketReturnTerms = {
 export function merchantReturnPolicy(
   policy: MarketReturnTerms | null | undefined,
   countryCode: string | null | undefined,
+  notReturnable = false,
 ) {
   const country = countryCode?.trim().toUpperCase();
   if (!policy || !country) return undefined;
-  if (!policy.returnsEnabled) {
+  // The same promise the product page shows (D128): one rule for the page and its structured data.
+  const promise = returnPromise(policy, notReturnable);
+  if (!policy.returnsEnabled || promise === NOT_RETURNABLE) {
     return {
       "@type": "MerchantReturnPolicy",
       applicableCountry: country,
       returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted",
     };
   }
-  // The same promise the product page shows (D128): one rule for the page and its structured data.
-  const promise = returnPromise(policy);
   if (!promise) return undefined;
   const days = promise.days;
   const item = (key: string) => policy.items.find((i) => i.key === key);

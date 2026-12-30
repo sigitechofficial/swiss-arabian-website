@@ -490,7 +490,7 @@
   "orders.refund.manualPayout": "Our team will send this refund to you. You don't need to do anything; we'll email you once it has been sent.",
   "orders.refund.manualPayoutCod": "Our team will contact you to arrange this refund by bank transfer or cash. You don't need to do anything until then.",
   "orders.refund.failed": "This refund could not be completed.",
-  "orders.refund.completed": "We've sent this refund. Card refunds can take 5–10 business days to show on your statement.",
+  "orders.refund.completed": "We've sent this refund. Card refunds can take {days} to show on your statement.",
   "orders.refund.completedNoCard": "We've sent this refund.",
   "orders.refund.completedCod": "We've sent this refund by bank transfer or cash, as arranged with our team.",
   "orders.refund.processing": "We're sending this refund now. It isn't in your account yet.",
@@ -523,8 +523,8 @@
   "orders.cancel.refundReview": "Your order has been cancelled. We're checking your refund before sending it. You don't need to do anything; we'll email you once it has been sent.",
   "orders.cancel.refundManual": "Your order has been cancelled. Our team will send your refund. You don't need to do anything; we'll email you once it has been sent.",
   "orders.cancel.refundProcessing": "Your order has been cancelled. We're sending your refund now; it isn't in your account yet.",
-  "orders.cancel.refundDone": "Your order has been cancelled and we've sent your refund. Card refunds can take 5–10 business days to show on your statement.",
-  "orders.cancel.refundDoneAmount": "Your order has been cancelled and we've sent your refund of {amount}. Card refunds can take 5–10 business days to show on your statement.",
+  "orders.cancel.refundDone": "Your order has been cancelled and we've sent your refund. Card refunds can take {days} to show on your statement.",
+  "orders.cancel.refundDoneAmount": "Your order has been cancelled and we've sent your refund of {amount}. Card refunds can take {days} to show on your statement.",
   "orders.cancel.refundDoneNoCard": "Your order has been cancelled and we've sent your refund.",
   "orders.cancel.refundDoneAmountNoCard": "Your order has been cancelled and we've sent your refund of {amount}.",
   "orders.cancel.closed": "This order can no longer be cancelled.",
@@ -573,7 +573,7 @@
   "orders.cancel.itemsNoRefund": "The selected items have been cancelled. There's nothing to refund because the items you keep no longer qualify for their offer.",
   "orders.cancel.itemsCod": "The selected items have been cancelled. You'll pay the new order total on delivery.",
   "orders.cancel.itemsRefundProcessing": "The selected items have been cancelled. We're sending your refund of {amount} now; it isn't in your account yet.",
-  "orders.cancel.itemsRefundDone": "The selected items have been cancelled and we've sent your refund of {amount}. Card refunds can take 5–10 business days to show on your statement.",
+  "orders.cancel.itemsRefundDone": "The selected items have been cancelled and we've sent your refund of {amount}. Card refunds can take {days} to show on your statement.",
   "orders.cancel.itemsRefundDoneNoCard": "The selected items have been cancelled and we've sent your refund of {amount}.",
   "orders.cancel.itemsRefundReview": "The selected items have been cancelled. We're checking your refund of {amount} before sending it. You don't need to do anything; we'll email you once it has been sent.",
   "orders.cancel.itemsRefundManual": "The selected items have been cancelled. Our team will send your refund of {amount}. You don't need to do anything; we'll email you once it has been sent.",
@@ -1248,6 +1248,10 @@
   "returnsPolicy.REFUND_DESTINATION.STORED_VALUE_FIRST": "Refunds go back to how you paid: gift card first, then loyalty points, then your card or wallet.",
   "returnsPolicy.REFUND_DESTINATION.CARD_FIRST": "Refunds go back to how you paid: your card or wallet first, then gift card, then loyalty points.",
   "returnsPolicy.REFUND_DESTINATION.PROPORTIONAL": "Refunds go back to how you paid, split across your payment methods in proportion to what each paid.",
+  "returnsPolicy.REFUND_DAYS.BANK": {
+    "one": "Once we send your refund, your bank can take {range} working day to show it.",
+    "other": "Once we send your refund, your bank can take {range} working days to show it."
+  },
   "returnsPolicy.EARNED_POINTS.NEGATIVE_BALANCE": "Points you earned on returned items are taken back. If you've already spent them, your points balance can go below zero.",
   "returnsPolicy.EARNED_POINTS.DEDUCT_FROM_REFUND": "Points you earned on returned items are taken back. If you've already spent them, their value is deducted from your refund.",
   "returnsPolicy.REDEEMED_POINTS.ORIGINAL_EXPIRY": "Points you paid with go back to your account with their original expiry date.",
@@ -2780,6 +2784,18 @@
   "checkout.delivery.etaRange": "Arrives in {min}–{max} working days",
   "checkout.delivery.leavesOn": "Orders leave on {day}",
   "format.dayRange": "{min}–{max}",
+  "format.workingDays": {
+    "one": "{range} working day",
+    "other": "{range} working days"
+  },
+  "format.minutes": {
+    "one": "{count} minute",
+    "other": "{count} minutes"
+  },
+  "format.hours": {
+    "one": "{count} hour",
+    "other": "{count} hours"
+  },
   "checkout.delivery.etaDays": {
     "one": "Arrives in {count} working day",
     "other": "Arrives in {count} working days"
@@ -3408,6 +3424,7 @@
   "pdp.shipping.codFee": "Cash on delivery fee",
   "pdp.returns.free": "Free returns within {days} days.",
   "pdp.returns.window": "Returns within {days} days.",
+  "pdp.returns.notReturnable": "This item can't be returned.",
   "promotions.qualify.paymentPending": "Select an eligible payment method at checkout to use this offer.",
   "promotions.qualify.shippingPending": "Select an eligible delivery method at checkout to use this offer.",
   "promotions.qualify.spendToUnlock": "Spend {amount} to unlock {offer}.",

@@ -17,12 +17,12 @@ export type CancelFeedback = {
 };
 
 /**
- * What the shopper paid with, as far as the page knows. BUG-008: the card statement wait
- * ("Card refunds can take 5–10 business days") is only said for an order paid online; a cash on
- * delivery order, or one the page can't tell (guest tracking), gets the plain "we've sent it".
+ * BUG-008: the card statement wait ("Card refunds can take 5–10 working days") is only said for an
+ * order paid online; a cash on delivery order gets the plain "we've sent it". `cardDays` is that
+ * wait in words, from the order's own refund time (after-sales policy, ST-56); null: not said.
  */
 export type CancelPaymentContext = {
-  paidOnline?: boolean;
+  cardDays?: string | null;
 };
 
 function asRecord(value: unknown): Record<string, unknown> | null {
@@ -38,21 +38,6 @@ function text(value: unknown): string | null {
 
 function upper(value: unknown): string {
   return text(value)?.toUpperCase() ?? "";
-}
-
-export function refundCustomerStatus(refund: OrderRefundView, t: Translator = englishTranslator): string {
-  if (upper(refund.status) === "MANUAL_PAYOUT") return t("orders.refund.manualPayout");
-  if (refund.requiresManualReview) return t("orders.refund.review");
-  if (refund.blocked) return t("orders.refund.failed");
-  const state = `${refund.resultState ?? ""} ${refund.status ?? ""}`.toUpperCase();
-  if (/(COMPLETED|SUCCEEDED|SUCCESS|SETTLED)/.test(state)) {
-    return t("orders.refund.completed");
-  }
-  if (/REJECTED/.test(state)) return t("orders.refund.notApproved");
-  if (/(FAILED|BLOCKED)/.test(state)) return t("orders.refund.failed");
-  if (/CANCELLED/.test(state)) return t("orders.refund.cancelled");
-  if (refund.status || refund.resultState) return t("orders.refund.processing");
-  return t("orders.refund.recorded");
 }
 
 export function readOrderRefund(raw: unknown): OrderRefundView | null {
@@ -126,8 +111,8 @@ export function cancelItemsOutcome(
   if (refundMoneyBack(refund)) {
     return {
       tone: "success",
-      text: payment.paidOnline
-        ? t("orders.cancel.itemsRefundDone", { amount })
+      text: payment.cardDays
+        ? t("orders.cancel.itemsRefundDone", { amount, days: payment.cardDays })
         : t("orders.cancel.itemsRefundDoneNoCard", { amount }),
     };
   }
@@ -160,14 +145,14 @@ export function cancelOutcome(
     if (!refund.amount) {
       return {
         tone: "success",
-        text: payment.paidOnline ? t("orders.cancel.refundDone") : t("orders.cancel.refundDoneNoCard"),
+        text: payment.cardDays ? t("orders.cancel.refundDone", { days: payment.cardDays }) : t("orders.cancel.refundDoneNoCard"),
       };
     }
     const amount = `${refund.amount}${refund.currency ? ` ${refund.currency}` : ""}`;
     return {
       tone: "success",
-      text: payment.paidOnline
-        ? t("orders.cancel.refundDoneAmount", { amount })
+      text: payment.cardDays
+        ? t("orders.cancel.refundDoneAmount", { amount, days: payment.cardDays })
         : t("orders.cancel.refundDoneAmountNoCard", { amount }),
     };
   }

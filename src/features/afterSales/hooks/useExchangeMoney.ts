@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { formatMoney } from "@/lib/format/money";
 import { useHydrated } from "@/hooks/useHydrated";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { afterSalesKeys } from "../api/afterSales.keys";
 import {
@@ -59,6 +60,7 @@ export function useExchangeMoney({
 }) {
   const queryClient = useQueryClient();
   const t = useShopCopy();
+  const locale = useShopLocale();
   const hydrated = useHydrated();
   const [fresh, setFresh] = useState<ExchangeMoneyView | null>(null);
   const [phase, setPhase] = useState<ExchangeMoneyPhase>({ kind: "idle" });
@@ -150,7 +152,7 @@ export function useExchangeMoney({
     }
   }
 
-  const copy = view ? exchangeMoneyCopy(view, t) : null;
+  const copy = view ? exchangeMoneyCopy(view, t, locale) : null;
   if (!view || !copy) return null;
   const offerAdjustment = Number(view.offerAdjustmentAmount ?? 0);
   const offerMoney = offerAdjustment !== 0 ? formatMoney(Math.abs(offerAdjustment), view.currencyCode) : null;

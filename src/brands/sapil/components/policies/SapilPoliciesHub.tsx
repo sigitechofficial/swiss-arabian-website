@@ -5,7 +5,7 @@ import { sapilTranslator } from "../../i18n/server";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { PolicyBottle, PolicyHelpBand, PolicyLink, TwoVoice, type PolicyTone } from "./PolicyParts";
 import { policyCare } from "./policyCare";
-import { figureOf, freeFrom, policyHref, windowText } from "./SapilPolicyV2";
+import { figureOf, policyHref, windowText } from "./SapilPolicyV2";
 
 /**
  * Sapil's policies hub, /policies (design "Sapil policy pages redesign", owner 2026-12-24): the four
@@ -19,7 +19,9 @@ export async function SapilPoliciesHub() {
     serverContentTokenValues(locale, zoneCode),
     policyCare(zoneCode, locale, t),
   ]);
-  const amount = freeFrom(tokens);
+  // No amount set: nothing is said about free delivery.
+  const amount = tokens.freeDeliveryThreshold;
+  const free = figureOf(amount);
   const returns = policyHref(paths, "returns");
   const privacy = policyHref(paths, "privacy");
   const cards: Array<{
@@ -33,9 +35,9 @@ export async function SapilPoliciesHub() {
     {
       href: policyHref(paths, "shipping"),
       tone: "sky",
-      mark: { kind: "number", value: figureOf(amount) ?? "100" },
+      mark: free ? { kind: "number", value: free } : { kind: "section" },
       title: "policies.hubShippingTitle",
-      text: t("policies.hubShippingText", { amount }),
+      text: amount ? t("policies.hubShippingText", { amount }) : t("policies.hubShippingTextNoAmount"),
       go: "policies.hubShippingGo",
     },
     {

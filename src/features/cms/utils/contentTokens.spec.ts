@@ -158,6 +158,32 @@ describe("return window tokens", () => {
     expect(fillContentMessage("Easy {returnWindowDays}-day returns", old)).toBeNull();
   });
 
+  it("{refundDays} and {cancelWindow} from the same policy; left out when the market has none (ST-56)", async () => {
+    const policy = async (locale: "en" | "ar" | "fr", cancelWindowMinutes: number | null) =>
+      contentTokenValues(delivery(2, 5), locale, await getTranslator(locale), {
+        returnWindowDays: 14,
+        exchangeWindowDays: 7,
+        refundDays: { min: 5, max: 12 },
+        cancelWindowMinutes,
+      });
+    const text = "Your bank shows it in {refundDays} working days. You can cancel within {cancelWindow}.";
+    expect(fillContentText(text, await policy("en", 30))).toBe(
+      "Your bank shows it in 5–12 working days. You can cancel within 30 minutes.",
+    );
+    expect(fillContentText(text, await policy("en", 1440))).toContain("within 24 hours.");
+    expect(fillContentText(text, await policy("en", null))).toBe("Your bank shows it in 5–12 working days.");
+    expect((await policy("ar", 30)).cancelWindow).toContain("دقيقة");
+    expect((await policy("fr", 60)).cancelWindow).toContain("heure");
+  });
+
+  it("{deliveryDays} counts the days on which no order leaves, like the product page (ST-56)", async () => {
+    const market = { ...delivery(2, 5), closedDays: { weekdays: [7], dates: [], timeZone: "Asia/Dubai" } };
+    const days = async (now: string) =>
+      contentTokenValues(market as never, "en", await getTranslator("en"), null, new Date(now)).deliveryDays;
+    expect(await days("2026-12-05T06:00:00Z")).toBe("2–5"); // Saturday
+    expect(await days("2026-12-06T06:00:00Z")).toBe("3–6"); // Sunday, closed
+  });
+
   it("{exchangeWindowDays} from its own window; article bodies are filled too", async () => {
     const v = await values(14, 7);
     expect(

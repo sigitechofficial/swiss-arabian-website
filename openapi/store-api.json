@@ -1392,6 +1392,13 @@
             },
             "type": "array"
           },
+          "nonReturnableSkus": {
+            "description": "The SKUs of this product the market takes no returns or exchanges of. Their page says so and promises no returns.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "priceSummary": {
             "allOf": [
               {
@@ -1468,6 +1475,7 @@
           "warnings",
           "shippingPromise",
           "codAllowed",
+          "nonReturnableSkus",
           "reviews",
           "earlyAccess"
         ],
@@ -2738,6 +2746,23 @@
         },
         "required": [
           "refreshToken"
+        ],
+        "type": "object"
+      },
+      "RefundDaysDto": {
+        "properties": {
+          "max": {
+            "example": 10,
+            "type": "number"
+          },
+          "min": {
+            "example": 5,
+            "type": "number"
+          }
+        },
+        "required": [
+          "min",
+          "max"
         ],
         "type": "object"
       },
@@ -5104,6 +5129,16 @@
           "order": {
             "$ref": "#/components/schemas/StorefrontCustomerOrderDto"
           },
+          "refundDays": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundDaysDto"
+              }
+            ],
+            "description": "Working days until the bank shows a refund, from when we send it: the order's own rule.",
+            "nullable": true,
+            "type": "object"
+          },
           "refunds": {
             "description": "The order's refunds, newest first.",
             "items": {
@@ -5130,7 +5165,8 @@
           "subscription",
           "cancellationWindow",
           "stopRequest",
-          "refunds"
+          "refunds",
+          "refundDays"
         ],
         "type": "object"
       },
@@ -5196,6 +5232,12 @@
           },
           "displayNumber": {
             "description": "The number to show: the Shopify order name for imported orders, else orderNumber.",
+            "nullable": true,
+            "type": "string"
+          },
+          "estimatedDeliveryAt": {
+            "description": "The last on-time day (midday on the market clock), from the days promised at checkout; null when none were promised, or the order is not placed or was cancelled.",
+            "format": "date-time",
             "nullable": true,
             "type": "string"
           },
@@ -5309,6 +5351,7 @@
           "currency",
           "selectedPaymentMethod",
           "selectedDeliveryMethod",
+          "estimatedDeliveryAt",
           "timeline",
           "created",
           "createdAt",
@@ -5477,6 +5520,16 @@
             },
             "type": "array"
           },
+          "refundDays": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundDaysDto"
+              }
+            ],
+            "description": "Working days until the bank shows a refund, from when we send it: the order's own rule.",
+            "nullable": true,
+            "type": "object"
+          },
           "refundId": {
             "type": "string"
           },
@@ -5511,7 +5564,8 @@
           "requestedAt",
           "completedAt",
           "parts",
-          "items"
+          "items",
+          "refundDays"
         ],
         "type": "object"
       },
@@ -7521,11 +7575,27 @@
       },
       "StorefrontMarketReturnWindowsDto": {
         "properties": {
+          "cancelWindowMinutes": {
+            "description": "Minutes in which customers can cancel an order themselves ({cancelWindow}). Null when they cannot: a sentence naming it is left out.",
+            "example": 30,
+            "nullable": true,
+            "type": "number"
+          },
           "exchangeWindowDays": {
             "description": "Days to exchange an item. Null when the market takes no exchanges: a sentence naming {exchangeWindowDays} is left out.",
             "example": 14,
             "nullable": true,
             "type": "number"
+          },
+          "refundDays": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/RefundDaysDto"
+              }
+            ],
+            "description": "Working days until a refund shows on the customer's side, from when we send it ({refundDays}).",
+            "nullable": true,
+            "type": "object"
           },
           "returnWindowDays": {
             "description": "Days to return an item, from the market's after-sales policy (Admin → After-sales). Null when the market takes no returns: a sentence naming {returnWindowDays} is left out.",
@@ -7536,7 +7606,9 @@
         },
         "required": [
           "returnWindowDays",
-          "exchangeWindowDays"
+          "exchangeWindowDays",
+          "refundDays",
+          "cancelWindowMinutes"
         ],
         "type": "object"
       },
@@ -9566,6 +9638,13 @@
             },
             "type": "array"
           },
+          "nonReturnableSkus": {
+            "description": "The SKUs of this product the market takes no returns or exchanges of. Their page says so and promises no returns.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "priceSummary": {
             "allOf": [
               {
@@ -9642,6 +9721,7 @@
           "warnings",
           "shippingPromise",
           "codAllowed",
+          "nonReturnableSkus",
           "reviews"
         ],
         "type": "object"

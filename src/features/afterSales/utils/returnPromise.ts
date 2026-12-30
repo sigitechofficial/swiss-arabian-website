@@ -11,15 +11,25 @@ export type ReturnPolicyFacts = {
   items: ReadonlyArray<{ key: string; variant: string; values: Record<string, string | number> }>;
 };
 
-export type ReturnPromise = {
-  /** The return window in days, as the policy states it. */
-  days: number;
-  /** The shopper pays nothing to send it back (the policy's return shipping is FREE). */
-  free: boolean;
-};
+/** The market takes no returns of this product (the policy's own products and categories). */
+export const NOT_RETURNABLE = "not-returnable";
+
+export type ReturnPromise =
+  | typeof NOT_RETURNABLE
+  | {
+      /** The return window in days, as the policy states it. */
+      days: number;
+      /** The shopper pays nothing to send it back (the policy's return shipping is FREE). */
+      free: boolean;
+    };
 
 /** Null when the market takes no returns, or the policy is unknown or has no window (nothing is guessed). */
-export function returnPromise(policy: ReturnPolicyFacts | null | undefined): ReturnPromise | null {
+export function returnPromise(
+  policy: ReturnPolicyFacts | null | undefined,
+  /** `product.notReturnable`: the page then says so instead of promising returns. */
+  notReturnable = false,
+): ReturnPromise | null {
+  if (notReturnable) return NOT_RETURNABLE;
   if (!policy || !policy.returnsEnabled) return null;
   const days = Number(policy.returnWindowDays);
   if (!Number.isFinite(days) || days <= 0) return null;

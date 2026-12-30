@@ -6349,6 +6349,8 @@ export interface components {
             isSellable: boolean;
             isVisible: boolean;
             media: components["schemas"]["StorefrontProductMediaDto"][];
+            /** @description The SKUs of this product the market takes no returns or exchanges of. Their page says so and promises no returns. */
+            nonReturnableSkus: string[];
             priceSummary: components["schemas"]["StorefrontPriceSummaryDto"] | null;
             product: components["schemas"]["StorefrontProductDetailPayloadDto"];
             rangeCollection: components["schemas"]["StorefrontRangeCollectionDto"] | null;
@@ -6810,6 +6812,12 @@ export interface components {
         RefreshTokenDto: {
             /** @description Opaque refresh token issued at login/refresh */
             refreshToken: string;
+        };
+        RefundDaysDto: {
+            /** @example 10 */
+            max: number;
+            /** @example 5 */
+            min: number;
         };
         RegisterAddressDto: {
             address1: string;
@@ -7567,6 +7575,8 @@ export interface components {
         StorefrontCustomerOrderDetailDto: {
             cancellationWindow: components["schemas"]["StorefrontCancellationWindowDto"] | null;
             order: components["schemas"]["StorefrontCustomerOrderDto"];
+            /** @description Working days until the bank shows a refund, from when we send it: the order's own rule. */
+            refundDays: components["schemas"]["RefundDaysDto"] | null;
             /** @description The order's refunds, newest first. */
             refunds: components["schemas"]["StorefrontCustomerRefundDto"][];
             stopRequest: components["schemas"]["StorefrontStopRequestDto"];
@@ -7595,6 +7605,11 @@ export interface components {
             deliveredAt: string | null;
             /** @description The number to show: the Shopify order name for imported orders, else orderNumber. */
             displayNumber: string | null;
+            /**
+             * Format: date-time
+             * @description The last on-time day (midday on the market clock), from the days promised at checkout; null when none were promised, or the order is not placed or was cancelled.
+             */
+            estimatedDeliveryAt: string | null;
             guestTracking?: components["schemas"]["StorefrontOrderGuestTrackingDto"] | null;
             lines: components["schemas"]["StorefrontOrderLineDto"][];
             metadata?: {
@@ -7661,6 +7676,8 @@ export interface components {
             /** @description The items refunded; empty when the refund is an amount. */
             items: components["schemas"]["StorefrontCustomerRefundItemDto"][];
             parts: components["schemas"]["StorefrontCustomerRefundPartDto"][];
+            /** @description Working days until the bank shows a refund, from when we send it: the order's own rule. */
+            refundDays: components["schemas"]["RefundDaysDto"] | null;
             refundId: string;
             refundNumber: string;
             refundedAmount: string;
@@ -8335,10 +8352,17 @@ export interface components {
         };
         StorefrontMarketReturnWindowsDto: {
             /**
+             * @description Minutes in which customers can cancel an order themselves ({cancelWindow}). Null when they cannot: a sentence naming it is left out.
+             * @example 30
+             */
+            cancelWindowMinutes: number | null;
+            /**
              * @description Days to exchange an item. Null when the market takes no exchanges: a sentence naming {exchangeWindowDays} is left out.
              * @example 14
              */
             exchangeWindowDays: number | null;
+            /** @description Working days until a refund shows on the customer's side, from when we send it ({refundDays}). */
+            refundDays: components["schemas"]["RefundDaysDto"] | null;
             /**
              * @description Days to return an item, from the market's after-sales policy (Admin → After-sales). Null when the market takes no returns: a sentence naming {returnWindowDays} is left out.
              * @example 14
@@ -8858,6 +8882,8 @@ export interface components {
             isSellable: boolean;
             isVisible: boolean;
             media: components["schemas"]["StorefrontProductMediaDto"][];
+            /** @description The SKUs of this product the market takes no returns or exchanges of. Their page says so and promises no returns. */
+            nonReturnableSkus: string[];
             priceSummary: components["schemas"]["StorefrontPriceSummaryDto"] | null;
             product: components["schemas"]["StorefrontProductDetailPayloadDto"];
             rangeCollection: components["schemas"]["StorefrontRangeCollectionDto"] | null;

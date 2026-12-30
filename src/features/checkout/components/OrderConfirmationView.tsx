@@ -66,6 +66,7 @@ import {
   orderProgressStepStates,
   stoppedOrderMessage,
   type OrderProgressStepName,
+  orderArrivalDate,
 } from "@/features/orders/utils/orderStatus";
 import type { OrderAddressSummary } from "../types/checkout";
 import { useOrderConfirmation, type EndedOrderKind, type OrderPaymentState } from "../hooks/useOrderConfirmation";
@@ -240,6 +241,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
     orderHref,
   } = details!;
   const endedDisplay = ended ? customerOrderStatusDisplay(order.customerState, t) : null;
+  const arrival = state === "success" ? orderArrivalDate(order) : null;
   const currency = order.currency;
   const totals = order.totals;
   const stage = orderPaymentStage(order, paymentStatus);
@@ -530,6 +532,12 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 <dt>{t("orders.delivery")}</dt>
                 <dd>{orderDeliveryLabel(order.selectedDeliveryMethod, t, locale)}</dd>
               </div>
+              {arrival ? (
+                <div>
+                  <dt>{t("track.estimated")}</dt>
+                  <dd>{t("track.byDate", { date: formatOrderDate(arrival, { timeZone, locale }) })}</dd>
+                </div>
+              ) : null}
               <div>
                 <dt>{t("orders.payment")}</dt>
                 <dd>{orderPaymentText(order, t, locale)}</dd>

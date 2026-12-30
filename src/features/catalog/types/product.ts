@@ -89,6 +89,8 @@ export type ProductDetail = ProductSummary & {
   shippingPromise?: StorefrontShippingPromise | null;
   /** False: this product has no cash on delivery here, whatever the market offers (product page only). */
   codAllowed?: boolean;
+  /** True: the market takes no returns of this product (product page only). */
+  notReturnable?: boolean;
   reviews?: StorefrontPdpReviews | null;
   /** A pre-packed set: what each set variant contains in the market and what it is worth. */
   sets?: ProductSet[];

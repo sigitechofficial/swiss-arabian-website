@@ -78,6 +78,18 @@ describe.each(["Swiss Arabian", "Sapil"] as const)("%s: the confirmation page of
     expect(await show(brand, order(null, "PAID"))).toMatch(/thank you, test/i);
     expect(screen.queryByRole("link", { name: /view full order/i })).toBeNull();
   });
+
+  it("says the day it should arrive by, kept with the order; nothing when none was promised or it ended (ST-56)", async () => {
+    const promised = { estimatedDeliveryAt: "2026-12-29T08:00:00.000Z" };
+    await show(brand, { ...order(null, "PAID"), ...promised });
+    expect(document.body.textContent).toMatch(/by [^.]*29 Dec/i);
+    document.body.innerHTML = "";
+    await show(brand, { ...order("REFUND_PENDING", "PAID"), ...promised });
+    expect(document.body.textContent).not.toMatch(/29 Dec/);
+    document.body.innerHTML = "";
+    await show(brand, order(null, "PAID"));
+    expect(document.body.textContent).not.toMatch(/arriving by|estimated delivery/i);
+  });
 });
 
 describe("the confirmation page says what is true of the payment (UAE-G1484)", () => {
