@@ -503,6 +503,7 @@
   "registerConfirming": "جارٍ التأكيد…",
   "registerResendEmail": "إعادة إرسال رمز البريد الإلكتروني",
   "registerResendWhatsApp": "إرسال رمز الهاتف عبر واتساب",
+  "registerStartAgain": "ابدأ من جديد",
   "registerStartOver": "تعديل بياناتي",
   "authErrEmailOrPhone": "أدخل بريدًا إلكترونيًا أو رقم هاتف محمول صالحًا"
 }

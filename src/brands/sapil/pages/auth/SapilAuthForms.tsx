@@ -331,6 +331,17 @@ export function SapilRegisterForm() {
               email: pending.email ?? "",
             })
           : t("account.registerCodesLedePhone", { digits: pending.phoneHint ?? "" });
+    // Over: no code of this sign-up works any more, so only a new one is offered.
+    if (register.expired) {
+      return (
+        <FormCard eyebrow={t("account.registerEyebrow")} title={t("account.registerTitle")} accent={t("account.registerAccent")}>
+          {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
+          <Button type="button" autoFocus className="w-full mt-[6px]" onClick={register.startOver}>
+            {t("account.registerStartAgain")}
+          </Button>
+        </FormCard>
+      );
+    }
     return (
       <FormCard
         eyebrow={t("account.registerEyebrow")}

@@ -9,6 +9,7 @@ import { maskEmail, phoneEnding, useAuthHref, useLoginFlow } from "../hooks/useA
 import { usePendingCouponCode } from "@/features/promotions/hooks/usePendingCouponCode";
 import { AuthMethodTabs } from "./AuthMethodTabs";
 import { OtherContactLink } from "./OtherContactLink";
+import { AuthRefusal, useAuthRefusal } from "./AuthRefusal";
 import { AuthShell } from "./AuthShell";
 import { AuthTermsNotice } from "./AuthTermsNotice";
 import { AUTH_CHECKBOX_BOX_CLASS } from "./AuthCheckbox";
@@ -25,7 +26,8 @@ const linkButtonClass =
   "mt-4 cursor-pointer text-center text-caption font-normal text-sa-primary underline underline-offset-2 hover:text-terra";
 
 export function LoginPageView() {
-  const flow = useLoginFlow();
+  const { refusal, feedback } = useAuthRefusal();
+  const flow = useLoginFlow(feedback);
   const {
     step,
     method,
@@ -152,7 +154,8 @@ export function LoginPageView() {
               {t("auth.forgotLink")}
             </LocaleLink>
           </div>
-          <div className="pt-5">
+          <div className="flex flex-col gap-4 pt-5">
+            <AuthRefusal message={refusal} />
             <AuthSubmitButton aria-busy={Boolean(form.formState.isSubmitting) || undefined} disabled={form.formState.isSubmitting}>
               <BusyLabel busy={Boolean(form.formState.isSubmitting)} status={t("auth.signingIn")}>{t("auth.signIn")}</BusyLabel>
             </AuthSubmitButton>
@@ -209,7 +212,8 @@ export function LoginPageView() {
               />
             )}
           </div>
-          <div className="pt-5">
+          <div className="flex flex-col gap-4 pt-5">
+            <AuthRefusal message={refusal} />
             <AuthSubmitButton aria-busy={Boolean(codeRequestForm.formState.isSubmitting) || undefined} disabled={codeRequestForm.formState.isSubmitting}>
               <BusyLabel busy={Boolean(codeRequestForm.formState.isSubmitting)} status={t("auth.sending")}>{t("auth.login.emailCode")}</BusyLabel>
             </AuthSubmitButton>
@@ -242,6 +246,7 @@ export function LoginPageView() {
             onChange={setCode}
             error={formErrorText(t, codeForm.formState.errors.code?.message)}
           />
+          <AuthRefusal message={refusal} />
           <AuthSubmitButton aria-busy={Boolean(codeForm.formState.isSubmitting) || undefined} disabled={codeForm.formState.isSubmitting}>
             <BusyLabel busy={Boolean(codeForm.formState.isSubmitting)} status={t("auth.signingIn")}>{t("auth.signIn")}</BusyLabel>
           </AuthSubmitButton>

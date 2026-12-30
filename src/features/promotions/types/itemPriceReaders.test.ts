@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMoney } from "@/lib/format/money";
-import { itemPrice } from "../utils/itemPrice";
+import { pricedItem } from "../utils/itemPrice";
 import { readOutOfStock } from "./outOfStock";
 import { readApplicablePromotions } from "./promotions";
 
@@ -24,12 +23,12 @@ describe("readers keep the amount the cards draw", () => {
     });
     const product = read.recommendations?.products[0];
     expect(product?.amount).toBe("160.00");
-    expect(itemPrice(product!, "AED")).toBe(formatMoney(160, "AED"));
+    expect(pricedItem(product!, "AED")).toEqual({ id: "p1", price: 160, currency: "AED" });
   });
 
   it("out-of-stock alternatives", () => {
     const read = readOutOfStock({ outOfStock: true, heading: "بدائل", products: [arabicProduct] });
     expect(read.products[0]?.amount).toBe("160.00");
-    expect(itemPrice(read.products[0]!, "AED")).toBe(formatMoney(160, "AED"));
+    expect(pricedItem(read.products[0]!, "AED")).toEqual({ id: "p1", price: 160, currency: "AED" });
   });
 });
