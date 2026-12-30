@@ -11,7 +11,7 @@ files/<family>-<weight>-<letters>.woff2 are the files Google Fonts served on 202
 Not kept, because no shop language uses them: Vietnamese, Cyrillic and Devanagari.
 
 Sapil's files are its own font kit ("Sapil Fonts", owner 2026-12-29), not Google's:
-  sapil-poppins-<weight>[-italic]-<letters>.woff2  Poppins 300-900, roman and italic, cut from the kit's TTFs
+  sapil-poppins-<weight>[-italic]-<letters>.woff2  Poppins 200-900, roman and italic, cut from the kit's TTFs
                                                    into the same latin / latin-ext ranges (fontTools, woff2)
   sapil-almarai-<weight>-arabic.woff2              Almarai 300/400/700/800, Arabic-script letters only
 The older Sapil files (gloock, fraunces, ibm-plex-sans-arabic, poppins-*) are no longer loaded by Sapil.

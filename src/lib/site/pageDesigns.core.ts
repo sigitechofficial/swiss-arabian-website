@@ -23,6 +23,7 @@ export const PAGE_KEYS = [
   "join-our-team",
   "sales-partner",
   "product-catalogue",
+  "home",
 ] as const;
 
 export type PageKey = (typeof PAGE_KEYS)[number];
@@ -50,6 +51,8 @@ const BRAND_PAGE_DESIGNS: Readonly<Record<string, Partial<Record<PageKey, readon
   },
   // Sapil's policy pages in its v2 design (owner 2026-12-24): Design 1 stays the default.
   sapil: {
+    // Sapil v2 landing page (owner 2026-12-30): Design 1 (today's home) stays the default.
+    home: [2],
     "policy.exchange-return": [2],
     "policy.refund": [2],
     "policy.shipping": [2],

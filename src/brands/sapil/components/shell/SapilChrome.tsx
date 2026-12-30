@@ -143,7 +143,8 @@ export function SapilChrome({
           {phoneMenu}
         </>
       ) : (
-        <>
+        // `data-sapil-chrome`: the shop chrome a page with its own (the v2 landing page) can hide.
+        <div data-sapil-chrome="" className="contents">
           <SapilTopBar
             items={announcementPending ? [] : announcement.items}
             intervalMs={announcement.rotationIntervalMs}
@@ -165,12 +166,13 @@ export function SapilChrome({
             />
           )}
           {phoneMenu}
-        </>
+        </div>
       )}
       <main id="main" className="flex flex-1 flex-col">
         {children}
       </main>
       {beforeFooter}
+      <div data-sapil-chrome="" className="contents">
       <SapilFooterView
         logo={logo}
         columns={columns}
@@ -182,6 +184,9 @@ export function SapilChrome({
         legalEnd={<SapilLocaleSwitcher />}
         socialLinks={socialLinks}
       />
+      </div>
+      {/* The v2 landing page draws its own footer here, after the market's SEO text. */}
+      <div id="sapil-v2-footer-slot" className="contents" />
       {/* Search opens from the store header, on checkout's desktop header too. */}
       <SapilSearchDialog quickLinks={[...chips, ...(sale ? [sale] : [])]} />
       <SapilToastHost />
