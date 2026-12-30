@@ -41,7 +41,7 @@ export { SapilShopUnavailableView as ShopUnavailableView } from "./components/st
 // --- home + content (HomePageView, Blog*, FaqPageView, SitePageView, …) ---
 export { SapilHomePage as HomePageView } from "./pages/home/SapilHomePage";
 // The home route: Design 1 (the CMS homepage) or Design 2 (the v2 landing page), per market.
-export { SapilHomeRoute as HomeRouteView } from "./pages/home/SapilHomeRoute";
+export { SapilHomeRoute as HomeRouteView, SapilDesignPreviewHome as DesignPreviewHome } from "./pages/home/SapilHomeRoute";
 export { SapilCmsPreviewHome as CmsPreviewHomeView } from "./pages/home/SapilCmsPreviewHome";
 export { SapilBlogPage as BlogPageView } from "./pages/content/SapilBlogPage";
 export { SapilBlogArticlePage as BlogArticlePageView } from "./pages/content/SapilBlogArticlePage";
@@ -69,6 +69,7 @@ export {
 export {
   SapilProductsListing as ProductsListing,
   SapilCollectionListing as CollectionListing,
+  SapilDesignPreviewCollection as DesignPreviewCollection,
   SapilCategoryListing as CategoryListing,
   SapilProductRoute as ProductDetailPageView,
   SapilSearchRoute as SearchPageView,
