@@ -47,13 +47,13 @@ export const SITE_ADDRESSES = [
   "/checkout/payment/stripe", "/checkout/payment/success", "/collections", "/contact", "/faq", "/forgot-password",
   "/join-our-team", "/login", "/newsletter/confirm", "/newsletter/unsubscribe", "/our-story",
   "/payments/amwal/return", "/payments/tabby/return", "/payments/tamara/return", "/payments/telr/return", "/policies",
-  "/preview/home", "/products", "/r", "/register", "/reset-password", "/return-terms", "/reviews", "/search",
+  "/preview/design-2", "/preview/home", "/products", "/r", "/register", "/reset-password", "/return-terms", "/reviews", "/search",
   "/shop-unavailable", "/stock-alerts/stop", "/store-locator", "/subscriptions", "/track", "/track-with-courier",
   "/unsubscribe", "/verify",
 ] as const;
 export const SITE_ADDRESSES_WITH_MORE = [
   "/account/activate", "/account/orders", "/account/recover", "/account/reset", "/account/subscription", "/blog/author", "/blog/p", "/blog/tag", "/blog/topic", "/early-access",
-  "/lp", "/offers", "/order-confirmation", "/products/p", "/review", "/store-locator", "/subscriptions", "/track",
+  "/lp", "/offers", "/order-confirmation", "/preview/design-2/collections", "/products/p", "/review", "/store-locator", "/subscriptions", "/track",
 ] as const;
 
 export const SITE_CAPABILITIES_REPORT_INTERVAL_MS = 6 * 60 * 60 * 1000;

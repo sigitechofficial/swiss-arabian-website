@@ -286,13 +286,16 @@
   /* Fit to the screen (owner 2026-12-30: "sections automatically come into complete view"). The shell
      measures the page top (--sapil-top-h) and the sticky header (--sapil-sticky-h) onto <html>; the
      fallbacks are the desktop heights, used until the first measure. */
-  /* The screen under the sticky header: a section no taller than this is seen whole. */
-  --sapil-fit-h: calc(100svh - var(--sapil-sticky-h, 77px));
+  /* The screen between the sticky header and a bar pinned to the bottom on this page (the product page's
+     Add to bag bar: --sapil-pinned-h, set by the bar for as long as the page has it, shown or not, so
+     nothing resizes when it slides in): a section no taller than this is seen whole. */
+  --sapil-fit-h: calc(100svh - var(--sapil-sticky-h, 77px) - var(--sapil-pinned-h, 0px));
   /* The hero fills the screen under the page top, never shorter than its content needs. */
   --sapil-hero-h: clamp(400px, calc(100svh - var(--sapil-top-h, 172px)), 880px);
   /* A product card's picture: its tall shape where the screen allows, never taller than leaves the whole
-     card (name, price) and its section's heading on screen under the sticky header. */
-  --sapil-card-img-max: max(260px, calc(100svh - var(--sapil-sticky-h, 77px) - 184px));
+     card (name, facts, price) and its section's heading on screen with some space above and below
+     (owner 2026-12-30), between the sticky header and any pinned bottom bar. */
+  --sapil-card-img-max: max(240px, calc(var(--sapil-fit-h) - 216px));
 }
 @media (max-width: 900px) {
   [data-brand="sapil"] {

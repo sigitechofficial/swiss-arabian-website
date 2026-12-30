@@ -174,13 +174,13 @@ export function SapilFooterView({
         </div>
         {designPreviewAllowed(appEnv()) ? (
           // The team's links to the v2 pages (Design 2) before a market switches them on: this computer and
-          // the dev site only; `?design=2` is ignored everywhere else (lib/site/pageDesigns.ts).
+          // the dev site only; those preview pages are not found everywhere else.
           <nav aria-label={t("shell.designPreviews")} className="flex flex-wrap gap-x-[16px] gap-y-[6px] mt-[12px] text-[13px] text-sapil-muted">
             <span>{t("shell.designPreviews")}:</span>
-            <SapilLink href="/?design=2" className="underline underline-offset-2 hover:text-sapil-accent">
+            <SapilLink href="/preview/design-2" className="underline underline-offset-2 hover:text-sapil-accent">
               {t("shell.previewHome")}
             </SapilLink>
-            <SapilLink href={`/collections/${SOCIETY_COLLECTION_SLUG}?design=2`} className="underline underline-offset-2 hover:text-sapil-accent">
+            <SapilLink href={`/preview/design-2/collections/${SOCIETY_COLLECTION_SLUG}`} className="underline underline-offset-2 hover:text-sapil-accent">
               {t("shell.previewScentSociety")}
             </SapilLink>
           </nav>
