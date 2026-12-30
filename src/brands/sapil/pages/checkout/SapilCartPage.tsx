@@ -302,6 +302,7 @@ export function SapilCartPage() {
                         <button type="button" className={cx(buttonClass("link"), "!text-[13px]")} onClick={() => void coupon.onRemove()}>
                           {coupon.removing ? t("checkout.promoRemoving") : t("checkout.promoRemove")}
                         </button>
+                        {coupon.cutNote ? <span className="mt-[2px] block opacity-80">{coupon.cutNote}</span> : null}
                       </>
                     ),
                   }

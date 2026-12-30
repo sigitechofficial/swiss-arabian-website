@@ -1,3 +1,4 @@
+import { currencyDigits } from "@/lib/format/money";
 import {
   appliedCoupon,
   visibleApplied,
@@ -51,7 +52,8 @@ export function endedOffers(
   snapshot: PromotionSnapshotV1 | null | undefined,
 ): QuotedOffer[] {
   if (before?.bag !== now.bag || before.price == null || now.price == null) return [];
-  if (now.price - before.price < 0.005) return [];
+  // Half a minor unit of the bag's own currency: a fils in Kuwait is a higher price, a rounding error is not.
+  if (now.price - before.price < 0.5 / 10 ** currencyDigits(snapshot?.context?.currencyCode)) return [];
   const refused = (code: string | null) => (snapshot?.rejected ?? []).some((row) => sameCode(row.code, code));
   return before.offers.filter(
     (offer) =>

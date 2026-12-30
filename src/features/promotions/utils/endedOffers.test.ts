@@ -29,6 +29,13 @@ describe("endedOffers: why the same bag costs more", () => {
     const before = answer([offer("LADDER")], [], { amountPayable: "180", shippingDiscount: "15" });
     expect(ended(before, answer([], [], { amountPayable: "180" }))).toEqual([]);
   });
+  it("counts in the bag's own currency: a few fils more are a higher price in Kuwait", () => {
+    const kuwait = { context: { currencyCode: "KWD" } };
+    const before = { ...answer([offer("SUMMER", "AUTOMATIC", "0.004")], [], { amountPayable: "9.996" }), ...kuwait };
+    const after = (amountPayable: string) => ({ ...answer([], [], { amountPayable }), ...kuwait }) as PromotionSnapshotV1;
+    expect(ended(before as PromotionSnapshotV1, after("10.000"))).toEqual(["SUMMER"]);
+    expect(ended(before as PromotionSnapshotV1, after("9.996"))).toEqual([]);
+  });
   it("does not take a payment with points for a lower price", () => {
     const before = answer([offer("SUMMER")], [], { amountPayable: "180" });
     expect(ended(before, answer([], [], { amountPayable: "150", loyaltyApplied: "50" }))).toEqual(["SUMMER"]);

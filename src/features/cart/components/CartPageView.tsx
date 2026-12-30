@@ -421,9 +421,9 @@ export function CartPageView() {
                   <MoneySummary
                     offersListed={offersCoverDiscount(listedOfferSaving(promotions) + listedCouponSaving(promotions), discount ?? 0)}
                     deliveryOffersListed={offersCoverDiscount(
-          listedDeliveryOfferSaving(promotions) + listedCouponSaving(promotions, "delivery"),
-          shipDiscount ?? 0,
-        )}
+                      listedDeliveryOfferSaving(promotions) + listedCouponSaving(promotions, "delivery"),
+                      shipDiscount ?? 0,
+                    )}
                     className={cartTotals}
                     currency={currency}
                     subtotal={subtotal}
