@@ -48,7 +48,7 @@ export { SapilBlogArticlePage as BlogArticlePageView } from "./pages/content/Sap
 export { SapilFaqPage as FaqPageView } from "./pages/content/SapilFaqPage";
 export { SapilSitePage as SitePageView } from "./pages/content/SapilSitePage";
 export { SapilSitePageRoute as SitePageRoute } from "./pages/content/SapilSitePageRoute";
-export { SapilCollectionsPage as CollectionsPageView } from "./pages/content/SapilCollectionsPage";
+export { SapilCollectionsRoute as CollectionsPageView } from "./pages/content/SapilCollectionsRoute";
 export { SapilReviewRequestPage as ReviewRequestPageView } from "./pages/content/SapilReviewRequestPage";
 export { SapilOfferPage as OfferPageView } from "./pages/content/SapilOfferPage";
 export { SapilReturnTermsPage as ReturnTermsPageView } from "./pages/content/SapilReturnTermsPage";
@@ -76,8 +76,10 @@ export {
 } from "./pages/catalog/SapilListings";
 
 // --- bag, checkout, orders, tracking ---
-export { SapilCartPage as CartPageView } from "./pages/checkout/SapilCartPage";
-export { SapilCheckoutPage as CheckoutPageView } from "./pages/checkout/SapilCheckoutPage";
+// Bag and checkout: Design 1, or Design 2 (the v2 look) per market under Website → Page designs.
+export { SapilCartRoute as CartPageView, SapilCheckoutRoute as CheckoutPageView } from "./pages/checkout/SapilBagRoutes";
+// The team's /preview/design-2 shop pages (local and dev only).
+export { SapilDesignPreviewPage as DesignPreviewPage } from "./v2/shop/SapilDesignPreviewPage";
 export {
   SapilAmwalReturn as AmwalReturnView,
   SapilCheckoutSpinner as CheckoutSpinnerState,

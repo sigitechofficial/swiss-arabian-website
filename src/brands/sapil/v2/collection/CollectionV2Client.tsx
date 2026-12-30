@@ -17,6 +17,7 @@ import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { V2Price } from "../shared/V2Price";
 import { SocietyHeader } from "./SocietyHeader";
+import { V2CollectionPager } from "../shop/V2CollectionPager";
 import { SOCIETY_BASE } from "./societyData";
 
 /** The story shows the first eight; a longer collection continues in its full listing below. */
@@ -226,6 +227,7 @@ export function CollectionV2Client({
               </SapilLink>
             </div>
           ) : null}
+          {collection?.slug ? <V2CollectionPager slug={collection.slug} className="dark" /> : null}
         </section>
       </div>
 

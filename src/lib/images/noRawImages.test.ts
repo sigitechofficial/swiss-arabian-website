@@ -22,6 +22,8 @@ const STATIC_IMAGE_FILES: Record<string, string> = {
   "src/brands/sapil/v2/collection/SocietyV2Client.tsx": "brand logo and the design's bottle pictures from /public",
   "src/brands/sapil/v2/collection/SocietyHeader.tsx": "brand logo from /public",
   "src/brands/sapil/v2/collection/CollectionV2Client.tsx": "brand logo from /public (product photos use MediaImage)",
+  "src/brands/sapil/v2/shared/V2Footer.tsx": "brand logo (SVG) from /public",
+  "src/brands/sapil/v2/shop/V2ShopFrame.tsx": "brand logo (SVG) from /public (product photos use MediaImage)",
 };
 
 /** `<picture>` banners: phone and desktop files, each with its own sized srcSet (stripImages / bannerSource). */

@@ -25,6 +25,12 @@ export const PAGE_KEYS = [
   "product-catalogue",
   "home",
   "collection",
+  "collections",
+  "products",
+  "product",
+  "side-cart",
+  "bag",
+  "checkout",
 ] as const;
 
 export type PageKey = (typeof PAGE_KEYS)[number];
@@ -56,6 +62,14 @@ const BRAND_PAGE_DESIGNS: Readonly<Record<string, Partial<Record<PageKey, readon
     home: [2],
     // Sapil v2 collection pages (owner 2026-12-30): The Scent Society exact, the others in its style.
     collection: [2],
+    // Sapil v2 shop pages (owner 2026-12-30): the collections list, all products, the product page, the side
+    // cart, the bag page and checkout in the v2 design, over the same catalogue, bag and checkout logic.
+    collections: [2],
+    products: [2],
+    product: [2],
+    "side-cart": [2],
+    bag: [2],
+    checkout: [2],
     "policy.exchange-return": [2],
     "policy.refund": [2],
     "policy.shipping": [2],

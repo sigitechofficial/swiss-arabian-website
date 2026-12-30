@@ -11,6 +11,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { SOCIETY_BASE } from "./societyData";
+import { V2CollectionsNav } from "../shop/V2CollectionsNav";
 
 /** The v2 collection pages' header (the Scent Society design's own), with our search, account and bag. */
 export function SocietyHeader({ tag }: { tag: string }) {
@@ -43,6 +44,9 @@ export function SocietyHeader({ tag }: { tag: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="logo" src={`${SOCIETY_BASE}/logo-white.svg`} alt={brandName} />
       </SapilLink>
+      <nav className="snav" aria-label={t("shopV2.navLabel")}>
+        <V2CollectionsNav tone="dark" />
+      </nav>
       <div className="right">
         <span className="htag">{tag}</span>
         <div className="tools">

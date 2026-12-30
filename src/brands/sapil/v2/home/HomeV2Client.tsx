@@ -6,6 +6,9 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import type { Markdown } from "@/features/catalog/utils/priceSummary";
 import { V2Deal, V2Price, useV2FromPrice } from "../shared/V2Price";
+import { V2Footer, useV2MarketName } from "../shared/V2Footer";
+import { V2CollectionsNav } from "../shop/V2CollectionsNav";
+import { V2PhoneMenu } from "../shop/V2PhoneMenu";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
@@ -104,8 +107,7 @@ export function HomeV2Client({ products }: Props) {
   );
 
   // A market's name without the brand ("Sapil UAE" → "UAE"), as the design's pills write it.
-  const marketName = (m: { name?: string | null; countryCode?: string | null }) =>
-    (m.name ?? "").replace(brandName, "").trim() || m.countryCode || "";
+  const marketName = useV2MarketName();
   const current = markets.find((m) => m.zoneCode === marketId) ?? null;
   const marketPill = current ? tk("marketPill", { market: marketName(current), currency: settings.currencyCode ?? "" }) : null;
   // The market's own promises (Markets → delivery; After-sales → return window), never typed.
@@ -120,6 +122,7 @@ export function HomeV2Client({ products }: Props) {
   const [nCur, setNCur] = useState(0);
   const [mCur, setMCur] = useState(0);
   const [hint, setHint] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const prev = useRef({ l: -1, s: [-1, -1] as [number, number], m: -1, n: -1 });
 
@@ -585,46 +588,7 @@ export function HomeV2Client({ products }: Props) {
   // The shop chrome's footer slot (SapilChrome): found once the page runs in the browser.
   const footSlot = hydrated ? document.getElementById("sapil-v2-footer-slot") : null;
 
-  const footer = (
-    <footer className="sv2-foot">
-      <div className="fg">
-        <div>
-          <h4>{tk("footBrand")}</h4>
-          <p>{tk("footText")}</p>
-          <div className="regions">
-            {markets.map((m) => (
-              <span key={m.zoneCode}>{marketName(m)}</span>
-            ))}
-          </div>
-        </div>
-        <div>
-          <h4>{tk("footShop")}</h4>
-          <SapilLink href="/products">{tk("footPerfumes")}</SapilLink>
-          <SapilLink href="/search?q=deodorant">{tk("footDeodorants")}</SapilLink>
-          <SapilLink href="/collections/gift-sets">{tk("footGiftsets")}</SapilLink>
-        </div>
-        <div>
-          <h4>{tk("footCare")}</h4>
-          <SapilLink href="/contact">{tk("footContact")}</SapilLink>
-          <SapilLink href="/track">{tk("footTrack")}</SapilLink>
-          <SapilLink href="/policies/shipping-policy">{tk("footShipping")}</SapilLink>
-          <SapilLink href="/pages/product-catalogue">{tk("footCatalogue")}</SapilLink>
-        </div>
-        <div>
-          <h4>{tk("footPolicies")}</h4>
-          <SapilLink href="/policies/privacy-policy">{tk("footPrivacy")}</SapilLink>
-          <SapilLink href="/policies/terms-of-service">{tk("footTerms")}</SapilLink>
-          <SapilLink href="/policies/refund-policy">{tk("footReturns")}</SapilLink>
-        </div>
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="bigLogo" id="bigLogo" src={LOGO} alt={brandName} />
-      <div className="fb">
-        <span>{tk("footCopyright", { year: new Date().getFullYear() })}</span>
-        <span>{tk("footTagline")}</span>
-      </div>
-    </footer>
-  );
+  const footer = <V2Footer logoId="bigLogo" />;
 
   return (
     <div ref={root} className="sv2 sv2-page">
@@ -641,6 +605,7 @@ export function HomeV2Client({ products }: Props) {
       {announcement ? <div className="ann">{announcement}</div> : null}
       <header id="hdr">
         <nav aria-label={tk("navMain")}>
+          <V2CollectionsNav />
           <a href="#launch" data-go="launch">{tk("navLaunch")}</a>
           <a href="#society" data-go="society">{tk("navSociety")}</a>
           <a href="#worlds" data-go="worlds">{tk("navWorlds")}</a>
@@ -653,6 +618,10 @@ export function HomeV2Client({ products }: Props) {
           <img className="logo" src={LOGO} alt={brandName} />
         </a>
         <div className="hr">
+          {/* Phones and tablets: the v2 menu (Shop all, the market's collections), as on the v2 shop pages. */}
+          <button type="button" className="v2-menu ico" aria-label={t("shopV2.menu")} aria-expanded={menu} onClick={() => setMenu(true)}>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M4 8h16M4 16h16" /></svg>
+          </button>
           <button type="button" className="ico" aria-label={tk("search")} onClick={() => setSearchOpen(true)}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
           </button>
@@ -667,6 +636,15 @@ export function HomeV2Client({ products }: Props) {
           <SapilLink className="pill cp" href="/products">{tk("shopNow")}</SapilLink>
         </div>
       </header>
+      <V2PhoneMenu
+        open={menu}
+        logo={
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className="logo" src={LOGO} alt={brandName} />
+        }
+        marketPill={marketPill}
+        onClose={() => setMenu(false)}
+      />
       <div id="dots" aria-label={tk("sections")}>
         {sections.map((s) => (
           <button key={s.id} type="button" data-go={s.id} aria-label={tk(s.key)}>

@@ -13,8 +13,9 @@ import { useHydrated } from "@/hooks/useHydrated";
 import { localizeHref } from "@/lib/i18n/localePath";
 import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import type { V2Product } from "../home/HomeV2Client";
-import { SOCIETY_BASE, SOCIETY_PRODUCTS, SOCIETY_SET_SLUG } from "./societyData";
+import { SOCIETY_BASE, SOCIETY_COLLECTION_SLUG, SOCIETY_PRODUCTS, SOCIETY_SET_SLUG } from "./societyData";
 import { SocietyHeader } from "./SocietyHeader";
+import { V2CollectionPager } from "../shop/V2CollectionPager";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -259,6 +260,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
               <span>{tk("joinHome")}</span>
             </SapilLink>
           </div>
+          <V2CollectionPager slug={SOCIETY_COLLECTION_SLUG} className="dark" />
         </section>
       </div>
       <button id="toTop" type="button" aria-label={tk("backToTop")} onClick={() => (window as unknown as { goTop?: () => void }).goTop?.()}>
