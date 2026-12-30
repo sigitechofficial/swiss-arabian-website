@@ -1,7 +1,7 @@
 "use client";
 
 import { titleWords } from "@/lib/i18n/wordCase";
-import { itemPrice } from "../utils/itemPrice";
+import { RecommendedPrice } from "./RecommendedPrice";
 
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
 import type { ReactNode } from "react";
@@ -213,11 +213,7 @@ export function ProductCompanions({
                           <span className={cardName}>
                             {titleWords(product.title)}
                           </span>
-                          {itemPrice(product, currency) ? (
-                            <span className={cardPrice}>
-                              {itemPrice(product, currency)}
-                            </span>
-                          ) : null}
+                          <RecommendedPrice item={product} currency={currency} className={cardPrice} />
                         </span>
                       </label>
                       {current ? (

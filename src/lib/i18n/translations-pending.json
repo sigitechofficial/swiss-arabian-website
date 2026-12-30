@@ -1104,6 +1104,7 @@
       "registerResendEmail",
       "registerResendWhatsApp",
       "registerStartOver",
+      "registerStartAgain",
       "authErrEmailOrPhone",
       "loginCodeLedePhone",
       "loginCodeSendPhone",

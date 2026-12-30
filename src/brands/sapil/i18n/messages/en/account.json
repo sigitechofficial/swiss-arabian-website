@@ -491,6 +491,7 @@
   "registerConfirming": "Confirming…",
   "registerResendEmail": "Send the email code again",
   "registerResendWhatsApp": "Send the mobile code by WhatsApp",
+  "registerStartAgain": "Start again",
   "registerStartOver": "Change my details",
   "authErrEmailOrPhone": "Enter a valid email or mobile number"
 }

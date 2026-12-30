@@ -2,7 +2,7 @@
 
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
-import { itemPrice } from "../utils/itemPrice";
+import { RecommendedPrice } from "./RecommendedPrice";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -70,9 +70,7 @@ export function EmptyBagRecovery({
                   ) : (
                     <p className={emptyBagName}>{titleWords(product.title)}</p>
                   )}
-                  {itemPrice(product, currency) ? (
-                    <p className={cartRecPrice}>{itemPrice(product, currency)}</p>
-                  ) : null}
+                  <RecommendedPrice item={product} currency={currency} as="p" className={cartRecPrice} />
                 </div>
                 <button
                   type="button"
