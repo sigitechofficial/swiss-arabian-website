@@ -6,7 +6,6 @@ import { NOT_RETURNABLE, type ReturnPromise } from "@/features/afterSales/utils/
 export type DeliveryPerk =
   | { kind: "free"; threshold: number }
   | { kind: "days"; min: number; max: number }
-  | { kind: "cod" }
   /** The market's return promise (`returnPromise`, D133): the same rule on both brands. */
   | { kind: "returns"; days: number; free: boolean }
   /** The market takes no returns of this product. */
@@ -19,15 +18,13 @@ function amount(value: string | null | undefined): number | null {
 
 /**
  * The product page's delivery notes, from data only: the product's delivery
- * promise (this market's default method), else the market's delivery settings;
- * "pay on delivery" only when the market offers cash on delivery.
+ * promise (this market's default method), else the market's delivery settings.
+ * No "pay on delivery" note (owner 2026-12-30): how to pay is chosen at checkout.
  */
 export function deliveryPerks(
   promise: StorefrontShippingPromise | null | undefined,
   market: MarketDelivery | null | undefined,
   returns: ReturnPromise | null = null,
-  /** False: this product has no cash on delivery, whatever the market offers. */
-  codAllowed = true,
 ): DeliveryPerk[] {
   const perks: DeliveryPerk[] = [];
   // The standard method's own threshold (D87), as the bag and checkout apply it.
@@ -41,7 +38,6 @@ export function deliveryPerks(
   const min = usual ? plus(usual.estimatedMinDays) : (promise?.estimatedMinDays ?? null);
   const max = usual ? plus(usual.estimatedMaxDays) : (promise?.estimatedMaxDays ?? null);
   if (min != null || max != null) perks.push({ kind: "days", min: min ?? (max as number), max: max ?? (min as number) });
-  if (codAllowed && market?.cashOnDelivery.available) perks.push({ kind: "cod" });
   if (returns === NOT_RETURNABLE) perks.push({ kind: "noReturns" });
   else if (returns) perks.push({ kind: "returns", days: returns.days, free: returns.free });
   return perks;

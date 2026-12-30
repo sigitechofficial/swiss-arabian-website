@@ -1,12 +1,11 @@
 "use client";
 
 import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { SapilBagDrawer } from "@/brands/sapil/components/bag/SapilBagDrawer";
 import { useAnnouncementBar, useCmsGlobalRegion, useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
-import { useStorefrontMarkets } from "@/features/markets/hooks/useStorefrontMarkets";
 import { useNavigation } from "@/features/navigation";
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
@@ -26,9 +25,10 @@ import { SapilLocaleSwitcher } from "./SapilLocaleSwitcher";
 import { SapilMarketMenu } from "./SapilMarketMenu";
 import { SapilPhoneMenu } from "./SapilPhoneMenu";
 import { SapilSearchDialog } from "./SapilSearchDialog";
-import { SapilShopBy, priceEditChip } from "./SapilShopBy";
+import { priceEditChip } from "./SapilShopBy";
 import { SapilToastHost } from "./SapilToastHost";
 import { SapilTopBar } from "./SapilTopBar";
+import { useChromeHeights } from "./useChromeHeights";
 import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData";
 import { useSapilPrice } from "../shared/useSapilPrice";
 
@@ -68,11 +68,11 @@ export function SapilChrome({
   // (CLS); a market without them collapses the space once the answer is in.
   const announcementRegion = useCmsGlobalRegion("announcement-bar");
   const announcementPending = !announcementRegion.data && !announcementRegion.isError;
-  const markets = useStorefrontMarkets();
-  const shopByPending = (!markets.data && !markets.isError) || isLoading;
   const footer = useFooterContent();
   const socialLinks = useBrandSocialLinks();
   const hydrated = useHydrated();
+  const mainRef = useRef<HTMLElement>(null);
+  useChromeHeights(mainRef);
   const persistedCount = useCartStore((s) => s.itemCount());
   // The persisted bag lives in the browser: show its count after hydration.
   const bagCount = hydrated ? persistedCount : 0;
@@ -143,7 +143,8 @@ export function SapilChrome({
           {phoneMenu}
         </>
       ) : (
-        <>
+        // `data-sapil-chrome`: the shop chrome a page with its own (the v2 landing page) can hide.
+        <div data-sapil-chrome="" className="contents">
           <SapilTopBar
             items={announcementPending ? [] : announcement.items}
             intervalMs={announcement.rotationIntervalMs}
@@ -152,25 +153,16 @@ export function SapilChrome({
             tools={<SapilMarketMenu compact />}
           />
           {storeHeader}
-          {shopByPending ? (
-            <div aria-hidden="true" data-sapil-reserve="shop-by" className="bg-sapil-white border-b border-sapil-line h-[55px] max-760:h-[53px]" />
-          ) : (
-            <SapilShopBy
-              chips={chips}
-              pathname={pathname}
-              currency={settings.currencyCode}
-              priceEditTiers={settings.priceEditTiers}
-              freeDeliveryThreshold={settings.freeDeliveryThreshold}
-              cashOnDelivery={settings.cashOnDelivery}
-            />
-          )}
+          {/* No "Shop by" row under the header (owner 2026-12-30): its links stay in the phone menu and
+              the search panel. */}
           {phoneMenu}
-        </>
+        </div>
       )}
-      <main id="main" className="flex flex-1 flex-col">
+      <main ref={mainRef} id="main" className="flex flex-1 flex-col">
         {children}
       </main>
       {beforeFooter}
+      <div data-sapil-chrome="" className="contents">
       <SapilFooterView
         logo={logo}
         columns={columns}
@@ -182,8 +174,11 @@ export function SapilChrome({
         legalEnd={<SapilLocaleSwitcher />}
         socialLinks={socialLinks}
       />
+      </div>
+      {/* The v2 landing page draws its own footer here, after the market's SEO text. */}
+      <div id="sapil-v2-footer-slot" className="contents" />
       {/* Search opens from the store header, on checkout's desktop header too. */}
-      <SapilSearchDialog quickLinks={[...chips, ...(sale ? [sale] : [])]} />
+      <SapilSearchDialog quickLinks={[...chips, ...(sale ? [sale] : [])]} menu={menu} />
       <SapilToastHost />
       <SapilBagDrawer />
       <GiftChoiceHost Modal={SapilGiftChoiceDialog} />

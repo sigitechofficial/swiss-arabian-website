@@ -17,8 +17,6 @@ import { GridMessage } from "../../components/catalog/ProductGrid";
 import { productTile } from "../../components/product/productCardModel";
 import { formatSapilPrice } from "../../components/shared/money";
 import { SapilLocaleLink } from "../../components/product/SapilLocaleLink";
-import { noteRows } from "../../components/product-page/notes";
-import { NotesJourney } from "../../components/product-page/NotesJourney";
 import { PdpBuyBox } from "../../components/product-page/PdpBuyBox";
 import { PdpGallery } from "../../components/product-page/PdpGallery";
 import { PdpCompanions } from "../../components/product-page/PdpCompanions";
@@ -29,7 +27,8 @@ import { StickyBuyBar } from "../../components/product-page/StickyBuyBar";
 import { PdpPrVideo } from "../../components/product-page/PdpPrVideo";
 
 /**
- * `/products/[handle]` (v9 product): gallery and buy box, notes journey,
+ * `/products/[handle]` (v9 product): gallery and buy box (with the notes; no separate notes section,
+ * owner 2026-12-30),
  * reviews, "More to fall for" and the sticky add-to-bag bar. Everything but
  * the look comes from the shared `useProductDetailPage`; the route keeps the
  * product JSON-LD, Open Graph tags and metadata.
@@ -99,7 +98,6 @@ export function SapilProductPage({
   }
 
   const tile = productTile(product);
-  const rows = noteRows(page.metafields);
   const collection = page.moreFromCollection;
   const buyable = canBuyNow({ ...product, currency });
 
@@ -131,7 +129,6 @@ export function SapilProductPage({
             reviewSummary={page.reviewSummary}
             showReviewRating={page.showReviewRating}
             shippingPromise={page.shippingPromise}
-            codAllowed={page.detail?.codAllowed}
             marketDelivery={delivery}
             cartLine={page.cartLine}
             money={money}
@@ -144,7 +141,6 @@ export function SapilProductPage({
           />
         </div>
       </Wrap>
-      <NotesJourney rows={rows} photos={page.galleryImages.slice(2)} t={t} />
       <PdpReviews key={detail?.id ?? product.id} productId={detail?.id ?? product.id} productTitle={product.title} reviews={page.pdpReviews} />
       {detail?.id ? (
         // Companion offers; "also" is left out because "More to fall for" already has those bottles.

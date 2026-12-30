@@ -76,17 +76,15 @@ export function DeliveryPerksList({
           key={perk.kind}
           className="flex items-center gap-[10px] bg-sapil-white rounded-[16px] p-[14px] text-[14px] leading-[1.3] text-sapil-ink-2 [&_svg]:w-[22px] [&_svg]:h-[22px] [&_svg]:flex-none [&_svg]:text-sapil-ok"
         >
-          {perk.kind === "free" ? <TruckIcon /> : perk.kind === "days" ? <ClockIcon /> : perk.kind === "returns" || perk.kind === "noReturns" ? <ReturnIcon /> : <BagIcon />}
+          {perk.kind === "free" ? <TruckIcon /> : perk.kind === "days" ? <ClockIcon /> : <ReturnIcon />}
           <span>
             {perk.kind === "free"
               ? t("product.perkFreeDeliveryFrom", { price: money(perk.threshold) })
               : perk.kind === "days"
                 ? t("product.perkDeliveryDays", { days: deliveryDaysText({ min: perk.min, max: perk.max }, locale, shared) ?? "" })
-                : perk.kind === "returns"
-                  ? t(perk.free ? "product.perkReturnsFree" : "product.perkReturnsWithin", { days: perk.days })
-                  : perk.kind === "noReturns"
-                    ? shared("pdp.returns.notReturnable")
-                    : t("product.perkCod")}
+                : perk.kind === "noReturns"
+                  ? shared("pdp.returns.notReturnable")
+                  : t(perk.free ? "product.perkReturnsFree" : "product.perkReturnsWithin", { days: perk.days })}
           </span>
         </li>
       ))}

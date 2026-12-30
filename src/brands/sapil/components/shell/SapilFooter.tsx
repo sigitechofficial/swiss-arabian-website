@@ -14,6 +14,9 @@ import type { SapilLogo } from "./SapilHeader";
 import type { FooterColumn } from "./shellData";
 import { BusyLabel } from "@/components/ui/BusyContent";
 import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
+import { appEnv } from "@/lib/config/runtime";
+import { designPreviewAllowed } from "@/lib/site/pageDesigns.core";
+import { SOCIETY_COLLECTION_SLUG } from "../../v2/collection/societyData";
 
 export type SapilFooterViewProps = {
   logo: SapilLogo;
@@ -70,16 +73,16 @@ export function SapilFooterView({
           style={{ gridTemplateColumns: `minmax(0,5fr) repeat(${Math.max(cols.length, 3)},minmax(0,2fr))` }}
         >
           <div className="max-900:col-span-full">
-            <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[30px] w-auto" />
+            <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[56px] w-auto" />
             {/* On every page, so not a heading tag (SEO audit p12); still one for screen readers. */}
-            <p role="heading" aria-level={2} className="sapil-h text-[30px] mt-[20px] mb-[10px]">
+            <p role="heading" aria-level={2} className="sapil-h text-[24px] mt-[20px] mb-[10px]">
               {newsletterHeading || (
                 <>
                   {t("shell.newsTitle")} <Serif>{t("shell.newsAccent")}</Serif>
                 </>
               )}
             </p>
-            <p className="text-sapil-ink-2 text-[15px] mb-[20px]">{t("shell.newsText")}</p>
+            <p className="text-sapil-ink-2 text-[14px] mb-[20px]">{t("shell.newsText")}</p>
             <NewsletterResult
               key={result?.round ?? 0}
               outcome={result?.outcome ?? null}
@@ -106,7 +109,7 @@ export function SapilFooterView({
                 aria-invalid={newsletter.invalid || undefined}
                 aria-describedby={newsletterError ? `${id}-err` : `${id}-consent`}
                 placeholder={newsletterPlaceholder || t("shell.emailPlaceholder")}
-                className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[15px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
+                className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[14px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
               />
               <Button aria-busy={Boolean(newsletter.busy) || undefined} type="submit" disabled={newsletter.busy}>
                 <BusyLabel busy={Boolean(newsletter.busy)} status={shop("newsletter.sending")}>{newsletterButtonLabel || t("shell.signUp")}</BusyLabel>
@@ -122,7 +125,7 @@ export function SapilFooterView({
             </p>
             {social.length ? (
               <div className="mt-[28px]">
-                <p id={`${id}-follow`} className="text-[13px] font-[600] tracking-[.12em] uppercase text-sapil-muted mb-[12px]">
+                <p id={`${id}-follow`} className="text-[13px] font-[500] tracking-[.12em] uppercase text-sapil-muted mb-[12px]">
                   {t("shell.followUs")}
                 </p>
                 <ul aria-labelledby={`${id}-follow`} className="list-none flex flex-wrap gap-[10px]">
@@ -146,11 +149,11 @@ export function SapilFooterView({
           {cols.map((col) => (
             <div key={col.id}>
               {col.heading ? (
-                <h4 className="text-[13px] font-[600] tracking-[.12em] uppercase text-sapil-muted mb-[16px]">{col.heading}</h4>
+                <h4 className="text-[13px] font-[500] tracking-[.12em] uppercase text-sapil-muted mb-[16px]">{col.heading}</h4>
               ) : (
-                <h4 className="text-[13px] font-[600] tracking-[.12em] uppercase text-sapil-muted mb-[16px]">{t("shell.moreLinks")}</h4>
+                <h4 className="text-[13px] font-[500] tracking-[.12em] uppercase text-sapil-muted mb-[16px]">{t("shell.moreLinks")}</h4>
               )}
-              <ul className="list-none flex flex-col gap-[10px] text-[15px]">
+              <ul className="list-none flex flex-col gap-[10px] text-[14px]">
                 {col.links.map((l) => (
                   <li key={`${l.href}-${l.label}`}>
                     <SapilLink href={l.href} className="hover:text-sapil-accent">
@@ -169,6 +172,19 @@ export function SapilFooterView({
           </span>
           {legalEnd}
         </div>
+        {designPreviewAllowed(appEnv()) ? (
+          // The team's links to the v2 pages (Design 2) before a market switches them on: this computer and
+          // the dev site only; those preview pages are not found everywhere else.
+          <nav aria-label={t("shell.designPreviews")} className="flex flex-wrap gap-x-[16px] gap-y-[6px] mt-[12px] text-[13px] text-sapil-muted">
+            <span>{t("shell.designPreviews")}:</span>
+            <SapilLink href="/preview/design-2" className="underline underline-offset-2 hover:text-sapil-accent">
+              {t("shell.previewHome")}
+            </SapilLink>
+            <SapilLink href={`/preview/design-2/collections/${SOCIETY_COLLECTION_SLUG}`} className="underline underline-offset-2 hover:text-sapil-accent">
+              {t("shell.previewScentSociety")}
+            </SapilLink>
+          </nav>
+        ) : null}
       </Wrap>
       <FloatingButtonSpace />
     </footer>

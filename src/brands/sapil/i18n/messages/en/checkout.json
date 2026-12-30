@@ -63,7 +63,7 @@
     "other": "{count} working days"
   },
   "continue": "Continue to payment",
-  "keepShopping": "← Keep shopping",
+  "keepShopping": "Keep shopping",
   "fixErrors": "Check the highlighted fields.",
   "reviewContact": "Contact",
   "reviewDeliverTo": "Deliver to",
@@ -93,7 +93,7 @@
   "placeOrderPlain": "Place order",
   "continueToPay": "Continue to payment · {amount}",
   "placing": "Placing your order…",
-  "backToDelivery": "← Back to delivery",
+  "backToDelivery": "Back to delivery",
   "legal": "By placing this order you agree to our {terms} and {privacy}.",
   "terms": "Terms",
   "privacy": "Privacy Policy",

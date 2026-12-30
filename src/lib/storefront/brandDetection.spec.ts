@@ -48,7 +48,7 @@ describe("isSapilStorefront / storefrontLogo per brand", () => {
   it("Sapil deployment (by brand code)", () => {
     setEnv({ storefrontBrandCode: "SAPIL", storefrontHost: "sapil-website.vercel.app" });
     expect(isSapilStorefront()).toBe(true);
-    expect(storefrontLogo().src).toBe("/assets/sapil-online-perfume-store.png");
+    expect(storefrontLogo().src).toBe("/assets/sapil-online-perfume-store.svg");
     expect(storefrontLogo().alt).toBe("Sapil Online Perfume Store");
     expect(getBrandConfig().code).toBe("SAPIL");
   });

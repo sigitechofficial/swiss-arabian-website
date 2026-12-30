@@ -436,7 +436,10 @@ function CollectionLikeView({
   slug,
   crumbs,
   moreDetails = [],
+  bare = false,
 }: ListingProps & {
+  /** Sapil v2 (Design 2): the page's own story shows the name, words and photos; only the rest is drawn. */
+  bare?: boolean;
   /** Website-visible fields without a layout of their own, under the hero ("More details"). */
   moreDetails?: readonly StorefrontMetafield[];
   kind: "collection" | "category";
@@ -484,8 +487,8 @@ function CollectionLikeView({
   return (
     <CatalogRoot>
       <Wrap>
-        <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLocaleLink} />
-        <CollectionHero
+        {bare ? null : <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLocaleLink} />}
+        {bare ? null : <CollectionHero
           // What the page is, not its name again: the title under it is the name (QA-96: "The {name}
           // collection" doubled "The" on "The Scent Society" and "Collection" on "Unisex Collection").
           eyebrow={t(kind === "category" ? "catalog.heroEyebrowCategory" : "catalog.heroEyebrowCollection")}
@@ -527,7 +530,7 @@ function CollectionLikeView({
               </>
             ) : null
           }
-        />
+        />}
         <CollectionMoreDetails fields={moreDetails} />
         <CollectionNotes label={t("catalog.signatureNotes")} notes={notes} LinkComponent={SapilLocaleLink} />
         <ListingBody listing={listing} collection />
@@ -550,8 +553,9 @@ function CollectionLikeView({
 export function SapilCollectionView({
   slug,
   collection: serverCollection,
+  bare,
   ...props
-}: ListingProps & { slug: string; collection: CatalogCollection | null }) {
+}: ListingProps & { slug: string; collection: CatalogCollection | null; bare?: boolean }) {
   const t = useSapilCopy();
   // Prerendered for the default market: another market shows its own collection text.
   const { data: collection } = useMarketDocument({
@@ -575,6 +579,7 @@ export function SapilCollectionView({
   return (
     <CollectionLikeView
       {...props}
+      bare={bare}
       moreDetails={moreDetails}
       kind="collection"
       slug={slug}
@@ -593,7 +598,7 @@ export function SapilCollectionViewFromUrl({
   serverPage,
   initialListing,
   ...props
-}: Omit<ListingProps, "listingQuery"> & { serverPage: number; slug: string; collection: CatalogCollection | null }) {
+}: Omit<ListingProps, "listingQuery"> & { serverPage: number; slug: string; collection: CatalogCollection | null; bare?: boolean }) {
   const { listingQuery, useServerListing } = useUrlListingQuery(serverPage, COLLECTION_DEFAULT_SORT);
   return <SapilCollectionView {...props} listingQuery={listingQuery} initialListing={useServerListing ? initialListing : null} />;
 }
@@ -656,7 +661,7 @@ function SapilOfferUnavailable({ unavailable }: { unavailable: OfferUnavailable 
       />
       {!view.redirecting && view.running.length > 0 ? (
         <section className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-[var(--chrome-edge,1rem)] pb-16">
-          <h2 className="m-0 text-[22px] font-[600]">{view.runningTitle}</h2>
+          <h2 className="m-0 text-[20px] font-[500]">{view.runningTitle}</h2>
           <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[750px]:grid-cols-2 min-[1100px]:grid-cols-3">
             {view.running.map((offer) => (
               <li key={offer.campaignCode} className="min-w-0">

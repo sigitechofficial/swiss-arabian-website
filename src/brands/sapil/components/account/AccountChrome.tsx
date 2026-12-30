@@ -129,7 +129,7 @@ export function StatusPill({ status, label, tone }: { status?: string; label: st
   return (
     <span
       className={cx(
-        "inline-flex items-center py-[3px] px-[10px] rounded-full text-[12px] font-[600]",
+        "inline-flex items-center py-[3px] px-[10px] rounded-full text-[12px] font-[500]",
         tone ? SHARED_TONE[tone] : (TONE[(status ?? "").toUpperCase()] ?? "bg-sapil-accent-soft text-sapil-accent"),
       )}
     >
@@ -190,10 +190,10 @@ export function AccountPage({
         />
         <header className="flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[16px] pt-[16px] pb-[28px]">
           <div className="min-w-0">
-            <p className="mb-[10px] text-[11px] font-[600] uppercase tracking-[.18em] text-sapil-accent">
+            <p className="mb-[10px] text-[11px] font-[500] uppercase tracking-[.18em] text-sapil-accent">
               {t("account.dashEyebrow")}
             </p>
-            <h1 className="font-sapil-display text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] tracking-[-0.015em]">
+            <h1 className="font-sapil-display text-[clamp(1.16rem,1.76vw,1.48rem)] leading-[1.08]">
               {title}
               {accent ? <> {accent}</> : null}
             </h1>
@@ -251,7 +251,7 @@ function AccountTabs() {
                 className={cx(
                   "inline-flex h-[36px] shrink-0 items-center gap-[6px] rounded-full px-[11px] text-[12px] whitespace-nowrap [transition:background-color_.2s,color_.2s]",
                   current
-                    ? "bg-sapil-accent px-[14px] font-[600] text-sapil-white shadow-[0_4px_12px_rgba(0,0,0,.22)]"
+                    ? "bg-sapil-accent px-[14px] font-[500] text-sapil-white shadow-[0_4px_12px_rgba(0,0,0,.22)]"
                     : "text-sapil-ink-2 hover:bg-[rgba(0,0,0,.06)] hover:text-sapil-ink [&_svg]:text-sapil-accent",
                 )}
               >
@@ -289,7 +289,7 @@ export function AccountPanel({
       )}
     >
       <header className="flex items-center justify-between gap-[16px] border-b border-sapil-line px-[24px] py-[16px] max-600:px-[20px]">
-        <h2 id={id} className="font-sapil-sans text-[12px] font-[600] uppercase leading-[normal] tracking-[.1em] text-sapil-ink">
+        <h2 id={id} className="font-sapil-sans text-[12px] font-[500] uppercase leading-[normal] tracking-[.1em] text-sapil-ink">
           {title}
         </h2>
         {link ? (
@@ -330,7 +330,7 @@ export function EmptyStatePanel({
       <span className="grid size-[64px] place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
         <Icon size={28} strokeWidth={1.6} />
       </span>
-      <Heading className="mt-[16px] font-sapil-display text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] tracking-[-0.015em]">{title}</Heading>
+      <Heading className="mt-[16px] font-sapil-display text-[clamp(1.16rem,1.76vw,1.48rem)] leading-[1.08]">{title}</Heading>
       <p className="mt-[10px] max-w-[42ch] text-[14px] leading-[1.6] text-sapil-ink-2">{body}</p>
       <div className="mt-[20px]">{action}</div>
     </section>
@@ -377,7 +377,7 @@ export function SignOutButton({ onClick, children }: { onClick: () => void; chil
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-[40px] items-center justify-center gap-[8px] rounded-full border border-[rgba(30,27,24,.22)] bg-transparent px-[20px] text-[12.5px] font-[600] text-sapil-ink [transition:border-color_.2s] hover:border-sapil-ink"
+      className="inline-flex h-[40px] items-center justify-center gap-[8px] rounded-full border border-[rgba(30,27,24,.22)] bg-transparent px-[20px] text-[12.5px] font-[500] text-sapil-ink [transition:border-color_.2s] hover:border-sapil-ink"
     >
       <LogOut size={15} strokeWidth={1.8} aria-hidden="true" className="rtl:rotate-180" />
       {children}
@@ -406,8 +406,8 @@ export function Card({
           id={id}
           className={
             H === "h2"
-              ? "font-sapil-sans font-[700] text-[20px] leading-[normal] tracking-[-.02em] mb-[6px]"
-              : "font-sapil-sans font-[600] text-[13px] leading-[normal] tracking-[.1em] uppercase text-sapil-muted mb-[10px]"
+              ? "font-sapil-sans font-[500] text-[18px] leading-[normal] mb-[6px]"
+              : "font-sapil-sans font-[500] text-[13px] leading-[normal] tracking-[.1em] uppercase text-sapil-muted mb-[10px]"
           }
         >
           {title}
@@ -425,7 +425,7 @@ export function LoadError({ onRetry, message }: { onRetry?: () => void; message?
     <div className="bg-sapil-white rounded-[24px] py-[48px] px-[24px] text-center" role="alert">
       <p className="text-sapil-ink-2">{message ?? t("account.loadFailed")}</p>
       {onRetry ? (
-        <button type="button" onClick={onRetry} className="mt-[12px] font-[600] text-[15px] border-b border-current pb-[2px] hover:text-sapil-accent">
+        <button type="button" onClick={onRetry} className="mt-[12px] font-[500] text-[14px] border-b border-current pb-[2px] hover:text-sapil-accent">
           {t("account.tryAgain")}
         </button>
       ) : null}

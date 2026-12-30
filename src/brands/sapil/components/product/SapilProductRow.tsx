@@ -6,7 +6,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, PRODUCT_CARD_ZOOM, Price } from "../../ui";
+import { Button, Price } from "../../ui";
 import { cx, tintValue, type SapilTint } from "../../ui/shared";
 import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { toSapilCardModel } from "./productCardModel";
@@ -41,12 +41,13 @@ export function SapilProductRow({ product, tile, className }: { product: Product
             sizes="72px"
             loading="lazy"
             onError={() => setImageFailed(true)}
-            className={PRODUCT_CARD_ZOOM[model.shape]}
+            // The whole bottle in the small box: contained, with a little room, never zoomed.
+            className="!object-contain p-[8%]"
           />
         ) : null}
       </SapilLocaleLink>
       <div className="min-w-0 flex-1">
-        <SapilLocaleLink href={model.href} className="block font-sapil-sans text-[15px] leading-[1.25] text-sapil-ink truncate">
+        <SapilLocaleLink href={model.href} className="block font-sapil-sans text-[14px] leading-[1.25] text-sapil-ink truncate">
           {model.name}
         </SapilLocaleLink>
         <div className="mt-[4px]">

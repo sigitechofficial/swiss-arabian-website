@@ -28,6 +28,8 @@ const ALLOWED: Record<string, string> = {
   "components/layout/SearchOverlay.tsx":
     "the search dock's own animated design on ModalDialog (focus straight into the field)",
   "components/layout/navbar/NavbarSearchDropdown.tsx": "a non-modal suggestions popover under the search field",
+  "brands/sapil/components/shell/SapilSearchDialog.tsx":
+    "Sapil's search panel (under the header on laptops, full screen on phones) on ModalDialog, as SearchOverlay: focus straight into the field",
   "features/onsite/design/OnsiteDesignView.tsx":
     "file shared with the admin; the storefront passes ModalDialog in (modal prop), the admin keeps the native fallback",
   "features/onsite/components/OnsiteMessageView.tsx": "passes ModalDialog to the shared campaign drawing",

@@ -55,6 +55,20 @@ export function StickyBuyBar({
     setPinnedBottomBarHeight(on ? (bar.current?.offsetHeight ?? 72) : 0);
     return () => setPinnedBottomBarHeight(0);
   }, [on]);
+  // Sections and cards on this page fit the screen above the bar (--sapil-fit-h, theme.css): its height
+  // counts for as long as the page has the bar, shown or not, so nothing resizes when it slides in.
+  useEffect(() => {
+    const root = document.documentElement;
+    const node = bar.current;
+    const write = () => root.style.setProperty("--sapil-pinned-h", `${Math.ceil(node?.offsetHeight ?? 72)}px`);
+    write();
+    const observer = typeof ResizeObserver === "undefined" || !node ? null : new ResizeObserver(write);
+    if (node) observer?.observe(node);
+    return () => {
+      observer?.disconnect();
+      root.style.removeProperty("--sapil-pinned-h");
+    };
+  }, []);
 
   return (
     <div
@@ -77,7 +91,7 @@ export function StickyBuyBar({
           </span>
         ) : null}
         <span className="me-auto text-[14px] min-w-0">
-          <b className="block font-[600] truncate">{name}</b>
+          <b className="block font-[500] truncate">{name}</b>
           <span className="tabular-nums">{price}</span>
         </span>
         {/* The bag already holds the most one order can have: off, and says so (owner, 2026-12-21). */}

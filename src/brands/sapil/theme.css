@@ -70,8 +70,122 @@
   }
 }
 
+/* Short wide screens (laptops at 125-150% zoom show 465-730px of page): `short` below 720px high,
+   `low` below 560px, both only wider than 900px (phones keep their own layout). */
+@custom-variant short {
+  @media (max-height: 720px) and (min-width: 901px) {
+    &:is([data-brand="sapil"] *) {
+      @slot;
+    }
+  }
+}
+@custom-variant low {
+  @media (max-height: 560px) and (min-width: 901px) {
+    &:is([data-brand="sapil"] *) {
+      @slot;
+    }
+  }
+}
+
+/* No italics anywhere on Sapil (owner 2026-12-30), the emphasis in admin-written text included:
+   <em>/<i> keep the text's own style. Bold still marks emphasis where the text uses it. */
+[data-brand="sapil"] :is(em, i, cite, dfn, var, address) {
+  font-style: normal;
+}
+
 /* 1 · raw tokens, scoped */
 [data-brand="sapil"] {
+  /* Sapil v2 (Design 2) pages: the designs' own palette (landing and The Scent Society, owner 2026-12-30). */
+  --sapil-v2-white: #ffffff;
+  --sapil-v2-ink: #111111;
+  --sapil-v2-ink-2: #2b2b2b;
+  --sapil-v2-mist: #f3f3f1;
+  --sapil-v2-mute: #707070;
+  --sapil-v2-hover: #333333;
+  --sapil-v2-hero-top: #f6f6f4;
+  --sapil-v2-hero-bottom: #e5e5e2;
+  --sapil-v2-plank: #ececea;
+  --sapil-v2-launch-bg: #f6dcdc;
+  --sapil-v2-society-bg: #f3dede;
+  --sapil-v2-society-end: #f7f2ec;
+  --sapil-v2-footer: #0f0f0f;
+  --sapil-v2-footer-text: #d9d9d6;
+  --sapil-v2-footer-mute: #9d9d98;
+  --sapil-v2-footer-fine: #777777;
+  --sapil-v2-room: #120c0d;
+  --sapil-v2-room-accent: #f3c6c8;
+  --sapil-v2-room-text: #f7f3ee;
+  --sapil-v2-room-loader: #0d0a0a;
+  --sapil-v2-black: #000000;
+  --sapil-v2-room-fallback: #1a1012;
+  /* STORY_CHIPS (page data, by name) */
+  --sapil-v2-story-chips-p0-tint: #f6dcdc;
+  --sapil-v2-story-chips-p2-tint: #c9d6ee;
+  --sapil-v2-story-chips-p11-tint: #f3e2d0;
+  /* LAUNCHES (page data, by name) */
+  --sapil-v2-launches-p0-bg: #f6dcdc;
+  --sapil-v2-launches-p1-bg: #f1c49b;
+  --sapil-v2-launches-p2-bg: #c9d6ee;
+  --sapil-v2-launches-p3-bg: #f2dcc0;
+  --sapil-v2-launches-p4-bg: #cfe0d3;
+  --sapil-v2-launches-p5-bg: #f5cadb;
+  /* SOCIETY (page data, by name) */
+  --sapil-v2-society-musk-bg: #f3dede;
+  --sapil-v2-society-amber-bg: #f0cfb0;
+  --sapil-v2-society-bleu-bg: #cfd9ec;
+  --sapil-v2-society-vanilla-bg: #f1dfc6;
+  /* WORLDS (page data, by name) */
+  --sapil-v2-worlds-zeyn-bg: #efe3c9;
+  --sapil-v2-worlds-alchemy-bg: #e2dded;
+  --sapil-v2-worlds-sarab-bg: #f5e0d9;
+  --sapil-v2-worlds-royale-bg: #ece2d2;
+  --sapil-v2-worlds-ombre-bg: #dde9e6;
+  --sapil-v2-worlds-elixir-bg: #f4dccb;
+  --sapil-v2-worlds-oudelicious-bg: #f4e3e7;
+  --sapil-v2-worlds-intense-bg: #dbe4ef;
+  --sapil-v2-worlds-solid-bg: #e3e7ec;
+  --sapil-v2-worlds-rave-bound-bg: #e4eeec;
+  /* NOTES (page data, by name) */
+  --sapil-v2-notes-floral-bg: #f6eef3;
+  --sapil-v2-notes-fruity-bg: #fbefee;
+  --sapil-v2-notes-gourmand-bg: #f8f1e6;
+  --sapil-v2-notes-woody-bg: #f1efe9;
+  --sapil-v2-notes-oriental-bg: #f5ece4;
+  --sapil-v2-notes-spicy-bg: #f8ede4;
+  --sapil-v2-notes-fresh-bg: #eef3f6;
+  --sapil-v2-notes-aromatic-bg: #f1f2ec;
+  /* MOODS (page data, by name) */
+  --sapil-v2-moods-confident-color: #d6dc4a;
+  --sapil-v2-moods-playful-color: #f7a35c;
+  --sapil-v2-moods-romantic-color: #e56be8;
+  --sapil-v2-moods-bold-color: #f0625f;
+  --sapil-v2-moods-fresh-color: #3fd7e8;
+  --sapil-v2-moods-calm-color: #6fa8f0;
+  /* SOCIETY_PRODUCTS (page data, by name) */
+  --sapil-v2-society-products-musk-bg: #2a191b;
+  --sapil-v2-society-products-musk-ac: #f4c9cb;
+  --sapil-v2-society-products-musk-c2: #d9c3a3;
+  --sapil-v2-society-products-amber-bg: #1f0d06;
+  --sapil-v2-society-products-amber-ac: #ec9a4c;
+  --sapil-v2-society-products-amber-c2: #8a3510;
+  --sapil-v2-society-products-bleu-bg: #070d1d;
+  --sapil-v2-society-products-bleu-ac: #86aef0;
+  --sapil-v2-society-products-bleu-c2: #1d3f80;
+  --sapil-v2-society-products-vanilla-bg: #221409;
+  --sapil-v2-society-products-vanilla-ac: #ecc08f;
+  --sapil-v2-society-products-vanilla-c2: #6a4aa3;
+  --sapil-v2-society-products-berry-bg: #160a28;
+  --sapil-v2-society-products-berry-ac: #4fd6e6;
+  --sapil-v2-society-products-berry-c2: #9440dc;
+  --sapil-v2-society-products-cherry-bg: #1e0716;
+  --sapil-v2-society-products-cherry-ac: #ff4f8b;
+  --sapil-v2-society-products-cherry-c2: #2c3fe0;
+  --sapil-v2-society-products-pina-bg: #231506;
+  --sapil-v2-society-products-pina-ac: #f7cc52;
+  --sapil-v2-society-products-pina-c2: #ff5d70;
+  --sapil-v2-society-products-straw-bg: #200709;
+  --sapil-v2-society-products-straw-ac: #ff5a4e;
+  --sapil-v2-society-products-straw-c2: #2f9a4a;
   /* neutrals */
   --sapil-paper: #f7f3ee;
   --sapil-sand: #efe8de;
@@ -169,6 +283,19 @@
   --sapil-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sapil-wrap: 1440px;
   --sapil-gut: 24px;
+  /* Fit to the screen (owner 2026-12-30: "sections automatically come into complete view"). The shell
+     measures the page top (--sapil-top-h) and the sticky header (--sapil-sticky-h) onto <html>; the
+     fallbacks are the desktop heights, used until the first measure. */
+  /* The screen between the sticky header and a bar pinned to the bottom on this page (the product page's
+     Add to bag bar: --sapil-pinned-h, set by the bar for as long as the page has it, shown or not, so
+     nothing resizes when it slides in): a section no taller than this is seen whole. */
+  --sapil-fit-h: calc(100svh - var(--sapil-sticky-h, 77px) - var(--sapil-pinned-h, 0px));
+  /* The hero fills the screen under the page top, never shorter than its content needs. */
+  --sapil-hero-h: clamp(400px, calc(100svh - var(--sapil-top-h, 118px)), 880px);
+  /* A product card's picture: its tall shape where the screen allows, never taller than leaves the whole
+     card (name, facts, price) and its section's heading on screen with some space above and below
+     (owner 2026-12-30), between the sticky header and any pinned bottom bar. */
+  --sapil-card-img-max: max(240px, calc(var(--sapil-fit-h) - 216px));
 }
 @media (max-width: 900px) {
   [data-brand="sapil"] {
@@ -314,7 +441,9 @@
   [data-brand="sapil"] {
     background: var(--sapil-paper);
     color: var(--sapil-ink);
-    font: 400 16px/1.6 var(--sapil-sans);
+    /* 15px base, Poppins as uae.sapil.com sets it: Regular and Medium only, normal spacing (owner
+       2026-12-30: "reduce font sizes", "feeling our font isn't Poppins"). */
+    font: 400 15px/1.6 var(--sapil-sans);
     letter-spacing: normal;
     -webkit-font-smoothing: antialiased;
   }
@@ -323,7 +452,7 @@
   [data-brand="sapil"] :is(h1, h2, h3, .sapil-h) {
     font-family: var(--sapil-serif);
     font-weight: 400;
-    letter-spacing: -0.02em;
+    letter-spacing: normal;
     line-height: 1.08;
     text-wrap: balance;
   }
@@ -359,4 +488,12 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Headings in Poppins SemiBold, a step above the text's Regular and Medium so they stand out (owner
+   2026-12-30). Outside the layers on purpose: it wins over a heading's own weight class. Product names on
+   cards are not headings and keep their weight. `.sapil-title`: a title drawn as text (no heading tag for
+   SEO), such as the home hero's. */
+[data-brand="sapil"] :is(h1, h2, h3, [role="heading"], .sapil-title) {
+  font-weight: 600;
 }

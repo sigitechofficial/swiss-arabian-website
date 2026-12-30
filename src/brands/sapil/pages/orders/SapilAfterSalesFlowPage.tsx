@@ -119,7 +119,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="font-sapil-display font-[400] text-[clamp(34px,4vw,52px)] leading-[1.05] mt-[10px] mb-[12px] outline-none"
+            className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1.05] mt-[10px] mb-[12px] outline-none"
           >
             {afterSalesSentCopy(flow.result.kind, flow.result.status, t).title}
           </h1>
@@ -159,7 +159,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
         <Eyebrow className="!normal-case !tracking-normal">
           <span dir="ltr">{reference ? t("afterSales.flow.eyebrow", { number: reference }) : " "}</span>
         </Eyebrow>
-        <h1 className="font-sapil-display font-[400] text-[clamp(34px,4vw,52px)] leading-[1.05] mt-[10px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1.05] mt-[10px]">
           {t("afterSales.flow.title")}
         </h1>
       </header>
@@ -175,7 +175,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
             id="flow-step-title"
             ref={headingRef}
             tabIndex={-1}
-            className="font-sapil-sans font-[600] text-[22px] leading-[1.25] mb-[18px] outline-none"
+            className="font-sapil-sans font-[500] text-[20px] leading-[1.25] mb-[18px] outline-none"
           >
             {stepTitle(flow, t)}
           </h2>
@@ -297,7 +297,7 @@ function ItemsStep({ flow }: { flow: AfterSalesFlow }) {
   return (
     <fieldset className="border-0 p-0 m-0">
       <legend className="sr-only">{t("afterSales.flow.items.legend")}</legend>
-      <p className="text-sapil-ink-2 text-[15px] mb-[16px]">{t("afterSales.flow.items.intro")}</p>
+      <p className="text-sapil-ink-2 text-[14px] mb-[16px]">{t("afterSales.flow.items.intro")}</p>
       <ul className="flex flex-col gap-[12px]">
         {flow.lines.map((line) => {
           const name = line.productName ?? line.sku;
@@ -325,7 +325,7 @@ function ItemsStep({ flow }: { flow: AfterSalesFlow }) {
               />
               <ItemImage src={line.imageUrl} alt="" />
               <div className="min-w-0">
-                <label htmlFor={id} className="block font-[600] text-[15px] leading-[1.3] cursor-pointer">
+                <label htmlFor={id} className="block font-[500] text-[14px] leading-[1.3] cursor-pointer">
                   {name}
                 </label>
                 <small className="block text-[13px] text-sapil-muted mt-[2px]">
@@ -412,7 +412,7 @@ function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
         const name = line.productName ?? line.sku;
         return (
           <fieldset key={line.orderLineId} className="border-0 p-0 m-0">
-            <legend className="flex items-center gap-[12px] mb-[12px] font-[600] text-[15px]">
+            <legend className="flex items-center gap-[12px] mb-[12px] font-[500] text-[14px]">
               <ItemImage src={line.imageUrl} alt="" />
               <span>
                 {name}
@@ -448,7 +448,7 @@ function ReplacementStep({ flow }: { flow: AfterSalesFlow }) {
                     />
                     <ItemImage src={option.imageUrl ?? line.imageUrl} alt="" />
                     <span className="min-w-0">
-                      <b className="block font-[600] text-[14px] leading-[1.3]">{label}</b>
+                      <b className="block font-[500] text-[14px] leading-[1.3]">{label}</b>
                       {option.sameItem && distinctVariantName(option.productName ?? name, option.variantName) ? (
                         <small className="block text-[12px] text-sapil-muted">{distinctVariantName(option.productName ?? name, option.variantName)}</small>
                       ) : null}
@@ -472,7 +472,7 @@ function ReviewStep({ flow }: { flow: AfterSalesFlow }) {
   const kind = flow.draft.kind ?? "return";
   return (
     <>
-      <dl className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)_auto] gap-x-[16px] gap-y-[12px] text-[15px] max-600:grid-cols-[minmax(0,1fr)_auto]">
+      <dl className="grid grid-cols-[minmax(0,140px)_minmax(0,1fr)_auto] gap-x-[16px] gap-y-[12px] text-[14px] max-600:grid-cols-[minmax(0,1fr)_auto]">
         <ReviewRow label={t("afterSales.flow.review.items")} onEdit={() => flow.goTo("items")}>
           <ul className="flex flex-col gap-[4px]">
             {flow.picked.map(({ line, quantity }) => (
@@ -501,7 +501,7 @@ function ReviewStep({ flow }: { flow: AfterSalesFlow }) {
       </dl>
       {flow.giftRequired ? (
         <div role="alert" className="mt-[20px] rounded-[18px] bg-sapil-p-sky py-[14px] px-[18px] text-[14px]">
-          <b className="block font-[600]">{t("returnEstimate.giftRequiredTitle")}</b>
+          <b className="block font-[500]">{t("returnEstimate.giftRequiredTitle")}</b>
           <p className="mt-[4px] text-sapil-ink-2">{t("afterSales.err.giftRequired")}</p>
           <Button variant="line" onClick={flow.addRequiredGifts} className="mt-[10px] !h-[40px] !px-[16px] !text-[14px]">
             {t("returnEstimate.addGift")}
@@ -537,7 +537,7 @@ function ReviewRow({ label, onEdit, children }: { label: string; onEdit: () => v
   const t = useShopCopy();
   return (
     <>
-      <dt className="text-sapil-muted text-[13px] font-[600] pt-[2px] max-600:col-span-full">{label}</dt>
+      <dt className="text-sapil-muted text-[13px] font-[500] pt-[2px] max-600:col-span-full">{label}</dt>
       <dd className="min-w-0">{children}</dd>
       <dd>
         <button type="button" onClick={onEdit} className="text-[14px] underline" aria-label={t("afterSales.flow.review.editLabel", { section: label })}>
@@ -556,11 +556,11 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
   const kind = flow.draft.kind;
   return (
     <div className="bg-sapil-white rounded-[24px] py-[24px] px-[26px] max-900:p-[20px]" aria-live="polite">
-      <h2 className="font-sapil-sans font-[600] text-[13px] text-sapil-muted mb-[12px]">
+      <h2 className="font-sapil-sans font-[500] text-[13px] text-sapil-muted mb-[12px]">
         {t("afterSales.flow.summary.title")}
       </h2>
       {kind ? (
-        <p className="font-[600] mb-[10px]">{kind === "return" ? t("afterSales.flow.choose.return") : t("afterSales.flow.choose.exchange")}</p>
+        <p className="font-[500] mb-[10px]">{kind === "return" ? t("afterSales.flow.choose.return") : t("afterSales.flow.choose.exchange")}</p>
       ) : null}
       {flow.picked.length ? (
         <ul className="flex flex-col gap-[6px] text-[14px] mb-[12px]">
@@ -583,7 +583,7 @@ function FlowSummary({ flow }: { flow: AfterSalesFlow }) {
       {flow.estimateError ? (
         <div role="alert" className="mt-[8px]">
           <p className="text-[13px] text-sapil-sale">{flow.estimateError}</p>
-          <button type="button" onClick={flow.retryEstimate} className="mt-[4px] cursor-pointer text-[13px] font-semibold text-sapil-ink underline underline-offset-4">
+          <button type="button" onClick={flow.retryEstimate} className="mt-[4px] cursor-pointer text-[13px] font-[500] text-sapil-ink underline underline-offset-4">
             {t("tryAgain")}
           </button>
         </div>

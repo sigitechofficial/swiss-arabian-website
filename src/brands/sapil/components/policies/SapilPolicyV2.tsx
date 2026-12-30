@@ -206,17 +206,11 @@ function ReturnsV2({ t, tokens, care }: { t: SapilTranslator; tokens: ContentTok
           <h1>
             <TwoVoice title={t("policies.retTitle")} accent={t("policies.retAccent")} broken />
           </h1>
-          <p className="sp2-hero__lead sp2-tone-text">
+          {/* No buttons in the hero (owner 2026-12-30): "how to start a return" and "cancelling an order"
+              are sections further down this page. */}
+          <p className="sp2-hero__lead sp2-hero__lead--last sp2-tone-text">
             {returnWindow ? t("policies.retLead", { returnWindow }) : t("policies.retLeadNoWindow")}
           </p>
-          <div className="sp2-actions">
-            <a href="#start" className="sp2-btn sp2-btn--blue">
-              {t("policies.retStart")}
-            </a>
-            <a href="#cancel" className="sp2-btn sp2-btn--white">
-              {t("policies.retCancel")}
-            </a>
-          </div>
         </div>
         <PolicyBottle
           tone="pink"

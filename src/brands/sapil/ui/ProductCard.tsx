@@ -63,6 +63,8 @@ export type ProductCardProps = {
   actions?: ReactNode;
   /** under the price (e.g. "Notify me" when out of stock) */
   footer?: ReactNode;
+  /** Under the name: the bottle's facts ("EDP · Women · 100ML") and its stars. */
+  meta?: ReactNode;
   /** the product's offer as a filled pill beside the price (QA-103) */
   offer?: ReactNode;
   headingLevel?: ElementType;
@@ -70,11 +72,15 @@ export type ProductCardProps = {
   className?: string;
 };
 
-/** Image zoom per shape; pages that pass their own image element apply it themselves. */
+/**
+ * Image zoom per shape; pages that pass their own image element apply it themselves. None: every
+ * product photo shows as supplied, contained in its box, at every size (owner 2026-12-30: images "too
+ * enlarged on some places"; v9 zoomed bottles 1.62).
+ */
 export const PRODUCT_CARD_ZOOM = {
-  bottle: "[transform:scale(1.62)] group-hover:[transform:scale(1.72)]",
-  gift: "[transform:scale(1)] group-hover:[transform:scale(1.06)]",
-  deo: "[transform:scale(1.15)] group-hover:[transform:scale(1.22)]",
+  bottle: "",
+  gift: "",
+  deo: "",
 } as const;
 
 /** v9 `.card`: tinted 1:1.5 media tile, −% badge, hover "Shop Now", tags, name, price. */
@@ -104,6 +110,7 @@ export function ProductCard({
   badge,
   actions,
   footer,
+  meta,
   offer,
   // Product names are not headings (SEO audit p10, p12); a page may still ask for one.
   headingLevel: H = "p",
@@ -111,22 +118,24 @@ export function ProductCard({
   className,
 }: ProductCardProps) {
   return (
-    <article className={cx("group relative flex flex-col font-[300]", className)}>
+    <article className={cx("group relative flex flex-col font-[400]", className)}>
       <div
         style={tintStyle("--sapil-tile", tile)}
         // clip, not hidden: the zoomed image overflows, and a hidden-overflow box can be scrolled
         // (focusing the add button scrolled the bottle out of place). A clip box never scrolls.
-        className="relative aspect-[1/1.5] rounded-[18px] bg-sapil-tile overflow-clip w-full max-749:rounded-[16px]"
+        // Tall where the screen allows; on a short screen no taller than keeps the whole card in view
+        // (--sapil-card-img-max, theme.css): the picture is contained, so the bottle is never cut.
+        className="relative aspect-[1/1.5] max-h-[var(--sapil-card-img-max)] rounded-[18px] bg-sapil-tile overflow-clip w-full max-749:rounded-[16px]"
       >
         {badge || discountPercent ? (
-          <span className="absolute top-[12px] start-[12px] z-[3] bg-sapil-white text-sapil-sale rounded-full py-[5px] px-[10px] text-[12px] font-[700] pointer-events-none">
+          <span className="absolute top-[12px] start-[12px] z-[3] bg-sapil-white text-sapil-sale rounded-full py-[5px] px-[10px] text-[12px] font-[500] pointer-events-none">
             {badge ?? `−${discountPercent}%`}
           </span>
         ) : null}
         <LinkComponent
           href={href}
           aria-label={viewLabel}
-          className="absolute inset-0 w-full h-full block [&>img]:w-full [&>img]:h-full [&>img]:object-contain [&>img]:[transition:transform_.45s]"
+          className="absolute inset-0 w-full h-full block [&>img]:w-full [&>img]:h-full [&>img]:object-contain"
         >
           {typeof image === "string" ? (
             image.trim() ? (
@@ -147,7 +156,7 @@ export function ProductCard({
           href={href}
           tabIndex={-1}
           aria-hidden="true"
-          className="absolute start-[18px] end-[18px] bottom-[16px] z-[4] min-h-[48px] inline-flex items-center justify-center isolate overflow-hidden bg-sapil-white text-sapil-accent border border-sapil-white rounded-[80px] text-[15px] font-[700] opacity-0 [transform:translateY(18px)] [transition:color_.35s,transform_.35s,opacity_.35s] group-hover:opacity-100 group-hover:[transform:none] group-hover:text-sapil-white before:content-[''] before:absolute before:inset-[-24%] before:bg-sapil-accent before:[transform:translateY(118%)_rotate(-4deg)] before:[transition:transform_.6s_cubic-bezier(.22,.61,.36,1)] before:z-[-1] group-hover:before:[transform:translateY(0)_rotate(-4deg)] max-749:hidden"
+          className="absolute start-[18px] end-[18px] bottom-[16px] z-[4] min-h-[48px] inline-flex items-center justify-center isolate overflow-hidden bg-sapil-white text-sapil-accent border border-sapil-white rounded-[80px] text-[14px] font-[500] opacity-0 [transform:translateY(18px)] [transition:color_.35s,transform_.35s,opacity_.35s] group-hover:opacity-100 group-hover:[transform:none] group-hover:text-sapil-white before:content-[''] before:absolute before:inset-[-24%] before:bg-sapil-accent before:[transform:translateY(118%)_rotate(-4deg)] before:[transition:transform_.6s_cubic-bezier(.22,.61,.36,1)] before:z-[-1] group-hover:before:[transform:translateY(0)_rotate(-4deg)] max-749:hidden"
         >
           {quickLabel}
         </LinkComponent>
@@ -160,13 +169,13 @@ export function ProductCard({
             className={
               addText
                 ? cx(
-                    "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[600] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
+                    "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[500] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
                     fullText
                       ? "cursor-not-allowed border border-sapil-line-2 !bg-sapil-white !text-sapil-ink-2 !shadow-none active:[transform:none]"
                       : "border border-sapil-accent bg-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
                   )
                 : cx(
-                    "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
+                    "absolute end-[12px] bottom-[12px] z-[4] w-[40px] h-[40px] rounded-full hidden max-749:grid place-items-center [transition:background_.2s,color_.2s,transform_.18s] [&_svg]:w-[18px] [&_svg]:h-[18px] active:[transform:scale(.95)] disabled:opacity-40 disabled:cursor-not-allowed",
                     "bg-sapil-accent text-sapil-white border border-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
                   )
             }
@@ -192,11 +201,12 @@ export function ProductCard({
           </div>
         )}
         {/* The name at 18px (16px on phones), was 16/14px: too small under the card (owner 2026-12-18). */}
-        <H className="sapil-h m-0 mb-[6px] font-sapil-sans font-[500] text-[18px] leading-[1] tracking-[-.4px] text-sapil-ink max-749:text-[16px]">
+        <H className="sapil-h m-0 mb-[6px] font-sapil-sans font-[500] text-[16px] leading-[1] text-sapil-ink max-749:text-[15px]">
           <LinkComponent href={href} className="leading-[1.3] hover:text-sapil-accent">
             {name}
           </LinkComponent>
         </H>
+        {meta}
         {showFamily && family && (
           <p className="text-[11px] tracking-[.12em] uppercase text-sapil-muted mt-[2px] mb-[6px]">{family}</p>
         )}

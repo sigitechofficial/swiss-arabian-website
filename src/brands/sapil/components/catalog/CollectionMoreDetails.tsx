@@ -22,7 +22,7 @@ export function CollectionMoreDetails({ fields }: { fields: readonly StorefrontM
         heading={
           <h2
             id="collection-more-details"
-            className="m-0 text-[12px] font-[700] tracking-[.08em] uppercase text-sapil-ink-2"
+            className="m-0 text-[12px] font-[500] tracking-[.08em] uppercase text-sapil-ink-2"
           >
             {t("product.moreDetails")}
           </h2>

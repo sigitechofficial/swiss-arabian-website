@@ -50,7 +50,7 @@ export function InfiniteMore({
             event.preventDefault();
             onLoadMore();
           }}
-          className="font-[600] text-[15px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
+          className="font-[500] text-[14px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
         >
           {t("catalog.moreProducts")}
         </a>

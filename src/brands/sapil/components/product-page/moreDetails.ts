@@ -34,8 +34,8 @@ export function useSapilMoreDetailsWords(): MoreDetailsWords {
 export const SAPIL_MORE_DETAILS_CLASSES: MoreDetailsClasses = {
   list: "my-[20px] bg-sapil-white rounded-[24px] px-[20px] py-[4px] shadow-[0_1px_2px_rgba(60,45,30,.05)]",
   row: "grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-[16px] py-[16px] border-b border-sapil-line last:border-b-0 max-900:grid-cols-2",
-  term: "text-sapil-ink-2 text-[16px]",
-  value: "font-[600] text-[16px] min-w-0 whitespace-pre-line [overflow-wrap:anywhere]",
+  term: "text-sapil-ink-2 text-[15px]",
+  value: "font-[500] text-[15px] min-w-0 whitespace-pre-line [overflow-wrap:anywhere]",
   link: "underline underline-offset-[3px] hover:text-sapil-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sapil-accent",
   images: "m-0 p-0 list-none flex flex-wrap gap-[10px]",
   image: "block h-auto max-w-[140px] rounded-[16px] bg-sapil-white object-contain shadow-[0_1px_2px_rgba(60,45,30,.05)]",

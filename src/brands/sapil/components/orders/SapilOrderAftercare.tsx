@@ -44,7 +44,7 @@ function SapilCancelItems({
   return (
     <div className="grid gap-[12px] w-full" data-sapil="cancel-items">
       <div>
-        <b className="block text-[15px] font-[600]">{t("orders.cancel.chooseItems")}</b>
+        <b className="block text-[14px] font-[500]">{t("orders.cancel.chooseItems")}</b>
         <span className="text-[13px] text-sapil-ink-2">{t("orders.cancel.chooseHint")}</span>
       </div>
       <ul className="list-none p-0 m-0 grid gap-[8px]">
@@ -53,7 +53,7 @@ function SapilCancelItems({
           return (
             <li key={line.orderLineId} className="flex flex-wrap items-center justify-between gap-[12px] rounded-[16px] bg-sapil-white py-[10px] px-[14px]">
               <div className="min-w-0 flex-1">
-                <b className="block text-[15px] font-[600] break-words">{line.name}</b>
+                <b className="block text-[14px] font-[500] break-words">{line.name}</b>
                 <small className="text-[13px] text-sapil-muted">
                   {money(line.unitPrice, currency)} · {t("orders.qty", { count: line.quantity })}
                 </small>
@@ -81,7 +81,7 @@ function SapilCancelItems({
             <p>{t("orders.cancel.preview.loading")}</p>
           ) : pick.preview ? (
             cancelPreviewLines(pick.preview, (value) => money(Number(value), currency), t).map((row) => (
-              <p key={row.key} className={cx(row.tone === "strong" && "font-[600]", row.tone === "small" && "text-[13px] text-sapil-ink-2")}>
+              <p key={row.key} className={cx(row.tone === "strong" && "font-[500]", row.tone === "small" && "text-[13px] text-sapil-ink-2")}>
                 {row.text}
               </p>
             ))
@@ -151,7 +151,7 @@ export function SapilCancelPanel({
   const canPick = cw.canCancelItems === true && cancellableUnits(cancellableLines) > 1;
   const countdown = richText(t("account.odCancelWindow"), {
     time: (
-      <span className="font-[600] tabular-nums" aria-live="off">
+      <span className="font-[500] tabular-nums" aria-live="off">
         {mmss}
       </span>
     ),
@@ -175,7 +175,7 @@ export function SapilCancelPanel({
       ) : (
         <>
           <div>
-            <b className="block text-[15px] font-[600]">{t("account.odCancelTitle")}</b>
+            <b className="block text-[14px] font-[500]">{t("account.odCancelTitle")}</b>
             <span className="text-[13px] text-sapil-ink-2">{countdown}</span>
           </div>
           {confirming ? (
@@ -233,7 +233,7 @@ export function SapilRefunds({ refunds, currency }: { refunds: CustomerRefund[];
           <li key={refund.refundId ?? index} className="grid gap-[8px] pb-[14px] border-b border-sapil-line last:border-b-0 last:pb-0 text-[14px]">
             <div className="flex flex-wrap items-center justify-between gap-[8px]">
               {amount ? (
-                <b className="font-[700] tabular-nums" dir="ltr">
+                <b className="font-[500] tabular-nums" dir="ltr">
                   {money(Number(amount), refundCurrency)}
                 </b>
               ) : null}
@@ -250,12 +250,12 @@ export function SapilRefunds({ refunds, currency }: { refunds: CustomerRefund[];
             ) : null}
             {refund.parts.length ? (
               <div>
-                <p className="text-[12px] font-[600] text-sapil-muted">{t("orders.refund.goesTo")}</p>
+                <p className="text-[12px] font-[500] text-sapil-muted">{t("orders.refund.goesTo")}</p>
                 <ul className="list-none p-0 m-0 mt-[4px] grid gap-[4px]">
                   {refund.parts.map((part, partIndex) => (
                     <li key={`${part.type}-${partIndex}`} className="flex items-start justify-between gap-[10px]">
                       <span className="min-w-0 break-words">{refundPartText(part, refundCurrency, t)}</span>
-                      <span className={cx("shrink-0 text-[13px]", part.state === "done" ? "font-[600] text-sapil-ok" : "text-sapil-muted")}>
+                      <span className={cx("shrink-0 text-[13px]", part.state === "done" ? "font-[500] text-sapil-ok" : "text-sapil-muted")}>
                         {part.state === "done" ? t("orders.refund.part.done") : t("orders.refund.part.pending")}
                       </span>
                     </li>

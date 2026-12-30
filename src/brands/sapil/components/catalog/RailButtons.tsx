@@ -57,7 +57,8 @@ export function RailButtons({
   };
 
   return (
-    <div className="flex gap-[8px]">
+    // Phones swipe the rail: no arrows there (owner 2026-12-30).
+    <div className="flex gap-[8px] max-749:hidden">
       <IconButton variant="outlined" label={previousLabel} disabled={disableAtEnds && atStart} onClick={() => scroll(false)} className="rtl:-scale-x-100">
         <ChevronIcon dir="left" />
       </IconButton>

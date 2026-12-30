@@ -40,10 +40,10 @@ export function SapilOrderAddOnOffer({
       aria-labelledby="sapil-add-on"
       data-testid="order-add-on"
     >
-      <h2 id="sapil-add-on" className="font-sapil-sans font-[700] text-[20px] leading-[normal] tracking-[-.02em] mb-[4px]">
+      <h2 id="sapil-add-on" className="font-sapil-sans font-[500] text-[18px] leading-[normal] mb-[4px]">
         {t("account.addOnTitle")}
       </h2>
-      <p className="text-sapil-ink-2 text-[15px]">{t("account.addOnIntro")}</p>
+      <p className="text-sapil-ink-2 text-[14px]">{t("account.addOnIntro")}</p>
       <p className="text-sapil-muted text-[13px] mt-[4px]">
         {t("account.addOnPaidWith", { method: paymentText })}
         {offer.minutesLeft != null ? <> · {t("account.addOnMinutesLeft", { count: offer.minutesLeft })}</> : null}
@@ -106,8 +106,8 @@ function OfferTile({
         {image ? <SizedImage width={72} src={image} alt="" /> : null}
       </span>
       <span className="min-w-0 flex flex-col gap-[2px]">
-        <b className="text-[15px] font-[600] leading-[1.3]">{product.title}</b>
-        <SapilShopperPrice product={product} className="text-[15px] font-[600] tabular-nums" />
+        <b className="text-[14px] font-[500] leading-[1.3]">{product.title}</b>
+        <SapilShopperPrice product={product} className="text-[14px] font-[500] tabular-nums" />
       </span>
       <span className="col-span-2 flex flex-wrap gap-[8px] justify-end items-center">
         {confirming ? (
