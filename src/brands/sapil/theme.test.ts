@@ -60,7 +60,7 @@ describe("Sapil theme tokens", () => {
 
   it("fits the hero and the product pictures to the screen under the measured header", () => {
     expect(css).toContain("--sapil-fit-h: calc(100svh - var(--sapil-sticky-h, 77px) - var(--sapil-pinned-h, 0px));");
-    expect(css).toContain("--sapil-hero-h: clamp(400px, calc(100svh - var(--sapil-top-h, 172px)), 880px);");
+    expect(css).toContain("--sapil-hero-h: clamp(400px, calc(100svh - var(--sapil-top-h, 118px)), 880px);");
     expect(css).toContain("--sapil-card-img-max: max(240px, calc(var(--sapil-fit-h) - 216px));");
   });
 

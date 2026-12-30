@@ -20,7 +20,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import { QuantityStepper, Stars } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx, tintStyle } from "../../ui/shared";
-import { productGender } from "../product/productCardModel";
+import { useCardFactWords } from "../product/SapilProductCard";
 import { SapilWishlistButton } from "../product/SapilWishlistButton";
 import { deliveryPerks } from "./deliveryPerks";
 import { BagIcon, DeliveryPerksList } from "./DeliveryPerksList";
@@ -37,7 +37,7 @@ import { SapilStockAlert } from "./SapilStockAlert";
 import { canBuyNow } from "@/features/catalog/utils/productPrice";
 
 /**
- * v9 `.p-info`: kicker, name, rating, price, description, quantity + Add to
+ * v9 `.p-info`: name and its facts line, rating, price, description, quantity + Add to
  * bag, pay in 4, notes pyramid, details and delivery notes. Buying runs on
  * the shared `useProductPurchase` (the bag line is edited once it's in the bag).
  */
@@ -92,19 +92,18 @@ export function PdpBuyBox({
   const [status, setStatus] = useState("");
   useResetOnChange(product.slug, () => setStatus(""));
 
-  const gender = productGender(product);
-  const forWho = gender === "her" ? t("product.forHer") : gender === "him" ? t("product.forHim") : gender ? t("product.forEveryone") : null;
-  // Only the API's own value (the shared CatalogProduct may hold a guess from the title).
-  const kind =
-    concentration === "edp"
-      ? t("product.kindEdpLong")
-      : concentration === "extrait"
-        ? t("product.kindExtraitLong")
-        : null;
-  const kicker = [forWho, kind].filter(Boolean).join(" · ");
   const rows = noteRows(metafields);
   const family = metafields?.fragrance_family_text?.trim();
   const size = metafields?.size?.trim();
+  // Under the name, as the cards say it (owner 2026-12-30): "EDP · MEN · 100ML · WOODY". The card's own
+  // words when the API sends them (format line and who it is for); else the type and size of the page.
+  const cardWords = useCardFactWords(product);
+  const facts = [
+    ...(cardWords.length
+      ? cardWords
+      : [concentration === "edp" ? "EDP" : concentration === "extrait" ? "Extrait" : null, size ?? null]),
+    family ?? null,
+  ].filter((word): word is string => Boolean(word));
   // A product that can't be bought now promises no delivery time (UAE-G846).
   const buyable = canBuyNow(product);
   const perks = deliveryPerks(shippingPromise, marketDelivery, returnPromise).filter((perk) => buyable || perk.kind !== "days");
@@ -129,13 +128,17 @@ export function PdpBuyBox({
 
   return (
     <div>
-      {kicker ? <p className="text-[14px] text-sapil-ink-2">{kicker}</p> : null}
       <h1
         id="product-name"
-        className="font-sapil-sans font-[500] text-[24px] !leading-[1.15] mt-[8px] mb-[12px] max-749:text-[22px]"
+        className="font-sapil-sans font-[500] text-[24px] !leading-[1.15] mb-[6px] max-749:text-[22px]"
       >
         {product.title}
       </h1>
+      {facts.length ? (
+        <p className="m-0 mb-[12px] text-[13px] text-sapil-muted uppercase tracking-[.06em]">{facts.join(" · ")}</p>
+      ) : (
+        <div className="mb-[6px]" />
+      )}
       {showReviewRating && reviewSummary ? (
         <div className="flex items-center gap-[10px] text-[14px]">
           <Stars rating={reviewSummary.averageRating} label={reviewsCopy.rated(reviewSummary.averageRating)} size={18} />
@@ -273,23 +276,10 @@ export function PdpBuyBox({
         </>
       ) : null}
 
-      {/* No "Collection" row (owner 2026-12-30): the breadcrumb already names it. */}
-      {size || family || moreDetails.length ? (
+      {/* No "Collection" row (owner 2026-12-30): the breadcrumb already names it. Size and fragrance family
+          are in the facts line under the name; this box keeps only the fields the admin adds. */}
+      {moreDetails.length ? (
         <dl className="my-[20px] bg-sapil-white rounded-[24px] px-[20px] py-[4px] shadow-[0_1px_2px_rgba(60,45,30,.05)]">
-          {[
-            size ? { k: t("product.specSize"), v: size } : null,
-            family ? { k: t("product.specFamily"), v: family } : null,
-          ]
-            .filter((r): r is NonNullable<typeof r> => Boolean(r))
-            .map((r) => (
-              <div
-                key={String(r.k)}
-                className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-[16px] py-[16px] border-b border-sapil-line last:border-b-0 max-900:grid-cols-2"
-              >
-                <dt className="text-sapil-ink-2 text-[15px]">{r.k}</dt>
-                <dd className="font-[500] text-[15px]">{r.v}</dd>
-              </div>
-            ))}
           {/* Fields the admin adds (Settings → Metafields, website can read it), in the same rows. */}
           <MoreDetailsRows fields={moreDetails} words={moreDetailsWords} classes={SAPIL_MORE_DETAILS_CLASSES} />
         </dl>
