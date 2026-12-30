@@ -135,7 +135,7 @@ function CardPaymentLayout({
             <span className="grid place-items-center w-[32px] h-[32px] rounded-full bg-sapil-accent-soft text-sapil-accent">
               <LockIcon />
             </span>
-            <h2 id="card-payment-heading" className="!font-sapil-sans !font-[700] !text-[18px] !tracking-[-.01em]">
+            <h2 id="card-payment-heading" className="!font-sapil-sans !font-[500] !text-[16px]">
               {t("checkout.cardDetails")}
             </h2>
             {brands ? (
@@ -150,7 +150,7 @@ function CardPaymentLayout({
         </section>
         <p className="mt-[16px] text-[14px] text-sapil-ink-2">
           {t("checkout.cardChangedMind")}{" "}
-          <SapilLink href={CANCEL_HREF} className="underline font-[600]">
+          <SapilLink href={CANCEL_HREF} className="underline font-[500]">
             {t("checkout.cardCancel")}
           </SapilLink>
         </p>
@@ -165,7 +165,7 @@ function Confirming() {
   return (
     <div className="text-center py-[24px]" aria-live="polite" aria-busy="true">
       <span aria-hidden="true" className="block mx-auto mb-[14px] w-[32px] h-[32px] rounded-full border-[3px] border-sapil-line border-t-sapil-accent motion-safe:animate-spin" />
-      <p className="font-[600]">{t("checkout.paymentConfirming")}</p>
+      <p className="font-[500]">{t("checkout.paymentConfirming")}</p>
       <p className="text-[14px] text-sapil-ink-2">{t("checkout.paymentConfirmingBody")}</p>
     </div>
   );
@@ -179,7 +179,7 @@ function ExpiredSession() {
       <h1 className="!font-[400] !leading-[1.05] mt-[12px]">
         {t("checkout.cardExpiredTitle")} <Serif>{t("checkout.cardExpiredAccent")}</Serif>
       </h1>
-      <p className="mt-[14px] text-[16px] text-sapil-ink-2">{t("checkout.cardExpiredBody")}</p>
+      <p className="mt-[14px] text-[15px] text-sapil-ink-2">{t("checkout.cardExpiredBody")}</p>
       <div className="mt-[26px] flex flex-wrap justify-center gap-[12px]">
         <Button href={retryNowHref()} LinkComponent={SapilLink}>
           {t("checkout.payRetry")}
@@ -218,7 +218,7 @@ function SapilStripeForm({ orderId, order }: { orderId: string; order: OrderResp
       {pay.sessionError ? (
         <ErrorNote>
           {stripeErrorText(t, pay.sessionError)}{" "}
-          <SapilLink href={CANCEL_HREF} className="underline font-[600]">
+          <SapilLink href={CANCEL_HREF} className="underline font-[500]">
             {t("checkout.payOtherMethod")}
           </SapilLink>
         </ErrorNote>
@@ -235,7 +235,7 @@ function SapilStripeForm({ orderId, order }: { orderId: string; order: OrderResp
           {pay.loadFailed && !pay.sessionError ? (
             <ErrorNote>
               {t("checkout.cardFormFailed")}{" "}
-              <SapilLink href={CANCEL_HREF} className="underline font-[600]">
+              <SapilLink href={CANCEL_HREF} className="underline font-[500]">
                 {t("checkout.payOtherMethod")}
               </SapilLink>
             </ErrorNote>
@@ -335,7 +335,7 @@ export function SapilPaymobPaymentForm() {
               {card.sdkFailed ? (
                 <ErrorNote>
                   {t("checkout.cardFormFailed")}{" "}
-                  <SapilLink href={CANCEL_HREF} className="underline font-[600]">
+                  <SapilLink href={CANCEL_HREF} className="underline font-[500]">
                     {t("checkout.payOtherMethod")}
                   </SapilLink>
                 </ErrorNote>
@@ -347,7 +347,7 @@ export function SapilPaymobPaymentForm() {
                   {card.needsRetry ? (
                     <>
                       {" "}
-                      <SapilLink href={CANCEL_HREF} className="underline font-[600]">
+                      <SapilLink href={CANCEL_HREF} className="underline font-[500]">
                         {t("checkout.cardStartNew")}
                       </SapilLink>
                     </>

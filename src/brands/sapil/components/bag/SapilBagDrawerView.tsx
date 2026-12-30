@@ -209,7 +209,7 @@ export function SapilBagDrawerView({
       {notice}
       {empty ? (
         <div className="text-center py-[64px] text-sapil-ink-2">
-          <b className="block font-sapil-serif font-[400] text-[26px] text-sapil-ink mb-[8px]">{t("bag.emptyTitle")}</b>
+          <b className="block font-sapil-serif font-[400] text-[22px] text-sapil-ink mb-[8px]">{t("bag.emptyTitle")}</b>
           {t("bag.emptyBody")}
           <Button href={shopHref} LinkComponent={Link} onClick={onClose} className="!flex w-fit mx-auto mt-[24px]">
             {t("bag.emptyCta")}

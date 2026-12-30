@@ -106,7 +106,7 @@ export function NotesRail({
                       </span>
                     ) : null}
                     <span className="relative z-[2] flex items-end justify-between gap-[12px]">
-                      <span className="block font-sapil-sans font-[500] text-[20px] leading-[1.15] text-sapil-ink max-749:text-[18px]">{tile.name}</span>
+                      <span className="block font-sapil-sans font-[500] text-[18px] leading-[1.15] text-sapil-ink max-749:text-[16px]">{tile.name}</span>
                       <span
                         aria-hidden="true"
                         className="w-[56px] h-[56px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center flex-none [transition:transform_.35s_var(--sapil-ease)] group-hover/n:[transform:translateX(4px)] rtl:group-hover/n:[transform:translateX(-4px)] [&_svg]:w-[22px] [&_svg]:h-[22px] rtl:[&_svg]:[transform:scaleX(-1)] max-900:w-[40px] max-900:h-[40px] max-900:[&_svg]:w-[18px] max-900:[&_svg]:h-[18px]"
@@ -136,7 +136,7 @@ export function NotesRail({
                         />
                       ) : null}
                     </span>
-                    <span className="block font-sapil-sans font-[600] text-[17px] leading-[1.2] tracking-[-.01em] text-sapil-ink max-900:text-[15px]">{tile.name}</span>
+                    <span className="block font-sapil-sans font-[500] text-[15px] leading-[1.2] text-sapil-ink max-900:text-[14px]">{tile.name}</span>
                   </SapilLink>
                 );
               })}

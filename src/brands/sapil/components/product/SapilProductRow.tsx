@@ -47,7 +47,7 @@ export function SapilProductRow({ product, tile, className }: { product: Product
         ) : null}
       </SapilLocaleLink>
       <div className="min-w-0 flex-1">
-        <SapilLocaleLink href={model.href} className="block font-sapil-sans text-[15px] leading-[1.25] text-sapil-ink truncate">
+        <SapilLocaleLink href={model.href} className="block font-sapil-sans text-[14px] leading-[1.25] text-sapil-ink truncate">
           {model.name}
         </SapilLocaleLink>
         <div className="mt-[4px]">

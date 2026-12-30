@@ -51,7 +51,7 @@ export function SapilBlogPage(props: BlogListPage) {
           </span>
         ) : null}
         <p className={EYEBROW}>{ownWords ? t("content.blogEyebrow") : heading.eyebrow}</p>
-        <h1 className="font-sapil-display !font-[400] text-[clamp(40px,6vw,84px)] !leading-[1] mt-[14px] mb-[12px]">
+        <h1 className="font-sapil-display !font-[400] text-[clamp(32px,4.8vw,67px)] !leading-[1] mt-[14px] mb-[12px]">
           {ownWords ? (
             <>
               {t("content.blogTitle")} <Serif>{t("content.blogAccent")}</Serif>
@@ -61,11 +61,11 @@ export function SapilBlogPage(props: BlogListPage) {
           )}
         </h1>
         {ownWords ? (
-          <p className="text-sapil-ink-2 text-[17px]">{t("content.blogLead")}</p>
+          <p className="text-sapil-ink-2 text-[15px]">{t("content.blogLead")}</p>
         ) : heading.subtitle ? (
-          <p className="text-sapil-ink-2 text-[17px]">{heading.subtitle}</p>
+          <p className="text-sapil-ink-2 text-[15px]">{heading.subtitle}</p>
         ) : null}
-        {kind === "author" && author?.bio ? <p className="mt-[12px] text-sapil-ink-2 text-[15px]">{author.bio}</p> : null}
+        {kind === "author" && author?.bio ? <p className="mt-[12px] text-sapil-ink-2 text-[14px]">{author.bio}</p> : null}
         {sections.length > 1 && (kind === "journal" || kind === "section") ? (
           <nav className="flex justify-center flex-wrap gap-[8px] mt-[24px]" aria-label={t("content.sections")}>
             <SectionChip href="/blog" label={t("content.blogAll")} current={!activeSection} />
@@ -88,7 +88,7 @@ export function SapilBlogPage(props: BlogListPage) {
         </>
       ) : (
         <div className="border border-dashed border-sapil-line-2 rounded-sapil p-[48px] text-center text-sapil-ink-2">
-          <b className="block font-sapil-serif font-[400] text-[24px] text-sapil-ink mb-[6px]">{t("content.blogEmptyTitle")}</b>
+          <b className="block font-sapil-serif font-[400] text-[20px] text-sapil-ink mb-[6px]">{t("content.blogEmptyTitle")}</b>
           {t("content.blogEmptyText")}
         </div>
       )}

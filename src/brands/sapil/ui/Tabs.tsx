@@ -13,7 +13,7 @@ export type TabItem = {
 };
 
 const TAB =
-  "inline-flex items-center gap-[8px] h-[42px] px-[18px] rounded-full border font-[600] text-[15px] [transition:border-color_.18s,background_.18s]";
+  "inline-flex items-center gap-[8px] h-[42px] px-[18px] rounded-full border font-[500] text-[14px] [transition:border-color_.18s,background_.18s]";
 const tabClass = (on: boolean) =>
   cx(TAB, on ? "bg-sapil-accent border-sapil-accent text-sapil-white" : "bg-sapil-card border-sapil-line-2 hover:border-sapil-ink");
 

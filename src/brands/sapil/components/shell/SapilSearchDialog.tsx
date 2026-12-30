@@ -39,7 +39,7 @@ export type SapilSearchDialogProps = {
   menu?: readonly MenuItem[];
 };
 
-const KICKER = "m-0 mb-[12px] text-[12px] font-[600] tracking-[.08em] uppercase text-sapil-ink-2";
+const KICKER = "m-0 mb-[12px] text-[12px] font-[500] tracking-[.08em] uppercase text-sapil-ink-2";
 
 /**
  * Sapil's search, as capable as Swiss Arabian's overlay and in Sapil's own look (owner 2026-12-30:
@@ -205,7 +205,7 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
               // Nothing is picked until the arrows pick it.
               aria-activedescendant={activeIndex >= 0 && hits[activeIndex] ? `sapil-search-hit-${hits[activeIndex].id}` : undefined}
               enterKeyHint="search"
-              className="h-[44px] flex-1 min-w-0 border-0 bg-transparent text-[22px] font-[400] text-sapil-ink outline-none placeholder:text-sapil-muted max-900:text-[18px] max-600:text-[16px] [&::-webkit-search-cancel-button]:appearance-none"
+              className="h-[44px] flex-1 min-w-0 border-0 bg-transparent text-[20px] font-[400] text-sapil-ink outline-none placeholder:text-sapil-muted max-900:text-[16px] max-600:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query ? (
               <button
@@ -469,10 +469,10 @@ function SearchHit({ product, active, onHover, onOpen }: { product: ProductSumma
               <CardRating rating={product.rating} />
             </span>
           ) : null}
-          <span className="block truncate text-[15px] font-[500] leading-[1.3]">{model.name}</span>
+          <span className="block truncate text-[14px] font-[500] leading-[1.3]">{model.name}</span>
           <span className="mt-[4px] flex flex-wrap items-center gap-x-[10px] gap-y-[4px]">
             <Price
-              className="text-[15px]"
+              className="text-[14px]"
               value={model.pricePending ? <PendingPrice text={model.price} /> : model.price}
               was={model.was}
               wasLabel={t("product.was")}
@@ -519,9 +519,9 @@ function NewInTile({ product }: { product: ProductSummary }) {
               ))}
             </span>
           ) : null}
-          <span className="block truncate text-[15px] font-[500] leading-[1.3] group-hover:underline group-hover:underline-offset-[3px]">{model.name}</span>
+          <span className="block truncate text-[14px] font-[500] leading-[1.3] group-hover:underline group-hover:underline-offset-[3px]">{model.name}</span>
           <Price
-            className="mt-[2px] block text-[15px]"
+            className="mt-[2px] block text-[14px]"
             value={model.pricePending ? <PendingPrice text={model.price} /> : model.price}
             was={model.was}
             wasLabel={t("product.was")}

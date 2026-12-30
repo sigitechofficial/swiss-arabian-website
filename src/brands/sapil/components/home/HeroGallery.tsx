@@ -67,7 +67,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
           {/* Not a heading: the page's one H1 is the SEO title (see app/[site]/[locale]/(shop)/page.tsx). */}
           <p
             className={cx(
-              "font-sapil-serif [text-wrap:balance] text-[clamp(1.7rem,3.2vw,2.85rem)] !leading-[1.12] !font-[400] !tracking-normal max-900:text-[clamp(1.55rem,7vw,2.1rem)] mb-[16px]",
+              "font-sapil-serif [text-wrap:balance] text-[clamp(1.36rem,2.56vw,2.28rem)] !leading-[1.12] !font-[400] !tracking-normal max-900:text-[clamp(1.24rem,5.6vw,1.68rem)] mb-[16px]",
               RISE,
             )}
             style={{ animationDelay: ".08s" }}
@@ -75,7 +75,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
             <ContentText><PartsText parts={hero.heading} /></ContentText>
           </p>
           {hero.lead ? (
-            <p className={cx("text-[16px] text-sapil-ink-2 max-w-[380px]", RISE)} style={{ animationDelay:".16s" }}>
+            <p className={cx("text-[15px] text-sapil-ink-2 max-w-[380px]", RISE)} style={{ animationDelay:".16s" }}>
               <ContentText>{hero.lead}</ContentText>
             </p>
           ) : null}
@@ -153,8 +153,8 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                     on ? "opacity-0 pointer-events-none" : "hover:bg-[rgba(255,255,255,.25)]",
                   )}
                 >
-                  <span className="font-sapil-serif text-[20px] leading-[1] max-900:text-[18px] max-900:w-[28px]"><ContentText>{room.number}</ContentText></span>
-                  <span className="[writing-mode:vertical-rl] [transform:rotate(180deg)] text-[11px] font-[600] tracking-[.2em] uppercase whitespace-nowrap bg-[var(--wc)] py-[14px] px-[4px] max-900:[writing-mode:horizontal-tb] max-900:[transform:none] max-900:p-0 max-900:bg-transparent">
+                  <span className="font-sapil-serif text-[18px] leading-[1] max-900:text-[16px] max-900:w-[28px]"><ContentText>{room.number}</ContentText></span>
+                  <span className="[writing-mode:vertical-rl] [transform:rotate(180deg)] text-[11px] font-[500] tracking-[.2em] uppercase whitespace-nowrap bg-[var(--wc)] py-[14px] px-[4px] max-900:[writing-mode:horizontal-tb] max-900:[transform:none] max-900:p-0 max-900:bg-transparent">
                     {room.collection.name}
                   </span>
                 </button>
@@ -177,7 +177,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   )}
                 >
                   <div>
-                    <p role="heading" aria-level={2} className="sapil-h text-[20px] leading-[1.15] !font-[500] max-749:text-[18px] whitespace-nowrap max-900:whitespace-normal">
+                    <p role="heading" aria-level={2} className="sapil-h text-[18px] leading-[1.15] !font-[500] max-749:text-[16px] whitespace-nowrap max-900:whitespace-normal">
                       <ContentText><PartsText parts={room.title} /></ContentText>
                     </p>
                   </div>
@@ -189,13 +189,13 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                         <SapilLink
                           href={productHref}
                           tabIndex={on ? 0 : -1}
-                          className="block font-sapil-serif font-[400] text-[18px] leading-[1.1] whitespace-nowrap overflow-hidden text-ellipsis hover:underline hover:underline-offset-[3px]"
+                          className="block font-sapil-serif font-[400] text-[16px] leading-[1.1] whitespace-nowrap overflow-hidden text-ellipsis hover:underline hover:underline-offset-[3px]"
                         >
                           {p.title}
                         </SapilLink>
                       </div>
                       {/* This shopper's price (the one rule, D56). */}
-                      <SapilShopperPrice product={p} className="tabular-nums font-[600] text-[17px] whitespace-nowrap" />
+                      <SapilShopperPrice product={p} className="tabular-nums font-[500] text-[15px] whitespace-nowrap" />
                       {canBuyNow(p) ? (
                         <button
                           type="button"

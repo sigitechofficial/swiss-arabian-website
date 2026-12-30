@@ -163,9 +163,10 @@ export function SapilProductCard({
   const offerTitle = offerLabel ?? ownOffer?.title ?? ownOffer?.badge ?? undefined;
   const meta =
     factWords.length || (product.rating && product.rating.count > 0) ? (
-      <div className="flex items-center justify-between gap-[8px] mb-[6px] text-[12px] text-sapil-muted">
+      <div className="flex flex-wrap items-center justify-between gap-x-[8px] gap-y-[2px] mb-[6px] text-[12px] text-sapil-muted">
+        {/* The facts are never cut: on a narrow card the stars move to the next line. */}
         {factWords.length ? (
-          <p className="m-0 min-w-0 truncate uppercase tracking-[.06em]">
+          <p className="m-0 min-w-0 uppercase tracking-[.06em]">
             {factWords.map((word, i) => (
               <span key={word}>
                 {i ? " · " : null}
@@ -263,7 +264,7 @@ export function SapilProductCard({
           offerText && !model.outOfStock ? (
             <span
               title={offerTitle}
-              className="inline-block max-w-full truncate rounded-full bg-sapil-accent px-[10px] py-[3px] text-[12px] font-[600] leading-[1.3] text-sapil-white"
+              className="inline-block max-w-full truncate rounded-full bg-sapil-accent px-[10px] py-[3px] text-[12px] font-[500] leading-[1.3] text-sapil-white"
             >
               <bdi>{offerText}</bdi>
             </span>
@@ -275,7 +276,7 @@ export function SapilProductCard({
             <SapilStockAlert
               compact
               product={product}
-              className="mt-[6px] text-[13px] font-[600] text-sapil-accent underline underline-offset-[3px] hover:text-sapil-ink"
+              className="mt-[6px] text-[13px] font-[500] text-sapil-accent underline underline-offset-[3px] hover:text-sapil-ink"
             />
           ) : undefined
         }

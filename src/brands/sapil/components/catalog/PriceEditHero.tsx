@@ -28,7 +28,7 @@ export function TierTabs({
           href={tier.href}
           aria-current={tier.current ? "page" : undefined}
           className={cx(
-            "inline-flex items-center gap-[8px] h-[42px] px-[18px] rounded-full border font-[600] text-[15px] [transition:border-color_.18s,background_.18s]",
+            "inline-flex items-center gap-[8px] h-[42px] px-[18px] rounded-full border font-[500] text-[14px] [transition:border-color_.18s,background_.18s]",
             tier.current
               ? "bg-sapil-accent border-sapil-accent text-sapil-white"
               : "bg-sapil-card border-sapil-line-2 hover:border-sapil-ink",
@@ -96,20 +96,20 @@ export function PriceEditHero({
       {sticker ? (
         <span
           aria-hidden="true"
-          className="absolute top-[16px] end-[16px] z-[3] w-[72px] h-[72px] rounded-full bg-sapil-p-butter text-sapil-ink grid place-content-center text-center font-[700] text-[12px] leading-[1.15] [transform:rotate(12deg)] shadow-[0_10px_24px_-12px_rgba(120,90,20,.3)] max-900:hidden"
+          className="absolute top-[16px] end-[16px] z-[3] w-[72px] h-[72px] rounded-full bg-sapil-p-butter text-sapil-ink grid place-content-center text-center font-[500] text-[12px] leading-[1.15] [transform:rotate(12deg)] shadow-[0_10px_24px_-12px_rgba(120,90,20,.3)] max-900:hidden"
         >
           <span>
-            <b className="block font-sapil-display font-[400] text-[28px] leading-[1]">{sticker.top}</b>
+            <b className="block font-sapil-display font-[400] text-[24px] leading-[1]">{sticker.top}</b>
             {sticker.bottom}
           </span>
         </span>
       ) : null}
       <div>
         <p className={cx(EYEBROW, "!text-sapil-rose")}>{kicker}</p>
-        <h1 className="font-sapil-display font-[400] text-[clamp(30px,3.2vw,48px)] leading-[1.05] mt-[6px] mb-[8px] tracking-[-.01em] max-900:text-[30px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,38px)] leading-[1.05] mt-[6px] mb-[8px] max-900:text-[26px]">
           {titleLead} <Serif className="font-sapil-serif">{titleAccent}</Serif>
         </h1>
-        {lead ? <p className="text-[15px] text-sapil-ink-2 max-w-[60ch] mb-[14px]">{lead}</p> : null}
+        {lead ? <p className="text-[14px] text-sapil-ink-2 max-w-[60ch] mb-[14px]">{lead}</p> : null}
         {chips.length ? (
           <div role="group" aria-label={chipsLabel} className="flex flex-wrap gap-[8px] mb-[14px]">
             {chips.map((chip) => (
@@ -138,7 +138,7 @@ export function PriceEditHero({
       <div className="relative h-[240px] short:hidden flex items-end justify-center px-[4%] pb-[24px] after:content-[''] after:absolute after:inset-x-0 after:bottom-[8px] after:h-[44px] after:rounded-full after:bg-[rgba(255,255,255,.7)] after:shadow-[0_18px_30px_-18px_rgba(150,80,60,.35)] max-900:h-[160px] max-900:pb-[18px]">
         <span
           aria-hidden="true"
-          className="absolute left-1/2 top-[-6px] [transform:translateX(-50%)] font-sapil-display text-[clamp(140px,14vw,220px)] leading-[.8] text-[rgba(255,255,255,.75)] pointer-events-none select-none max-900:text-[200px]"
+          className="absolute left-1/2 top-[-6px] [transform:translateX(-50%)] font-sapil-display text-[clamp(112px,11.2vw,176px)] leading-[.8] text-[rgba(255,255,255,.75)] pointer-events-none select-none max-900:text-[200px]"
         >
           {ghost}
         </span>
@@ -167,9 +167,9 @@ export function PriceEditHero({
               className="absolute right-[2%] bottom-[24%] z-[2] grid place-items-center min-w-[64px] pt-[8px] pr-[10px] pb-[8px] pl-[20px] bg-sapil-white text-sapil-ink [clip-path:polygon(12px_0,100%_0,100%_100%,12px_100%,0_50%)] [transform:rotate(-10deg)] origin-[0_50%] shadow-[0_8px_18px_-10px_rgba(0,0,0,.3)] text-center leading-[1] before:content-[''] before:absolute before:left-[8px] before:top-1/2 before:w-[6px] before:h-[6px] before:-mt-[3px] before:rounded-full before:bg-sapil-p-pink group-hover/sb:animate-sapil-swing max-900:min-w-[52px] max-900:pt-[6px] max-900:pr-[8px] max-900:pb-[6px] max-900:pl-[16px]"
             >
               {currencySign(currencyLabel) ? null : (
-                <small className="text-[9px] font-[700] tracking-[.14em]">{currencyLabel}</small>
+                <small className="text-[9px] font-[500] tracking-[.14em]">{currencyLabel}</small>
               )}
-              <b className="font-sapil-display font-[400] text-[24px] mt-[2px] max-900:text-[19px]">
+              <b className="font-sapil-display font-[400] text-[20px] mt-[2px] max-900:text-[17px]">
                 {/* The currency's sign at the price's size, before it (UAE-G900). */}
                 <bdi dir="ltr">
                   {currencySignPrefix(currencyLabel)}

@@ -3,7 +3,7 @@ import { cx, DefaultLink, type SapilLinkComponent } from "./shared";
 
 /** v9 `.eyebrow`: 12px uppercase kicker. */
 export const EYEBROW =
-  "font-sapil-sans font-[600] text-[12px] leading-[1.2] tracking-[.14em] uppercase text-sapil-muted";
+  "font-sapil-sans font-[500] text-[12px] leading-[1.2] tracking-[.14em] uppercase text-sapil-muted";
 
 export function Eyebrow({ className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
   return <p {...rest} className={cx(EYEBROW, className)} />;
@@ -44,7 +44,7 @@ export function SectionHead({ eyebrow, title, accent, description, actions, as: 
           // As plain text (SEO audit p5, p12) it stays a heading for screen readers.
           {...(H === "p" ? { role: "heading", "aria-level": 2 } : {})}
           // Swiss Arabian's section title size: 20px, 18px on phones, medium (owner 2026-12-29).
-          className={cx("text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em]", H ==="p" && "sapil-h")}
+          className={cx("text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em]", H ==="p" && "sapil-h")}
         >
           {title}
           {accent && (
@@ -81,8 +81,8 @@ export function Price({ value, was, wasLabel = "was", variant ="plain", classNam
         "tabular-nums",
         variant === "card"
           ? // The price paid reads first, bigger than the struck one (owner 2026-12-18; was 16px/500 over 14px).
-            "block text-[20px] leading-[1.2] font-[600] text-sapil-ink max-749:text-[17px]"
-          : "font-[600]",
+            "block text-[18px] leading-[1.2] font-[500] text-sapil-ink max-749:text-[15px]"
+          : "font-[500]",
         className,
       )}
     >

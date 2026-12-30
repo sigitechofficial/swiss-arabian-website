@@ -84,12 +84,12 @@ export function SapilQuickView({
         </div>
         <div className="flex flex-col py-[44px] px-[40px] overflow-y-auto max-900:py-[28px] max-900:px-[24px]">
           {model.tags.length ? <Eyebrow>{model.tags.join(" · ")}</Eyebrow> : null}
-          <h2 className="text-[40px] mt-[10px] mb-[6px] max-900:text-[32px]">{model.name}</h2>
+          <h2 className="text-[34px] mt-[10px] mb-[6px] max-900:text-[28px]">{model.name}</h2>
           {tagline ? (
-            <p className="font-sapil-serif text-[19px] text-sapil-ink-2 mb-[18px]">{tagline}</p>
+            <p className="font-sapil-serif text-[17px] text-sapil-ink-2 mb-[18px]">{tagline}</p>
           ) : null}
           <div className="flex items-center gap-[16px] flex-wrap mt-[18px]">
-            <Price value={(model.pricePending ? <PendingPrice text={model.price} /> : model.price)} was={model.was} wasLabel={t("product.was")} className="text-[24px]" />
+            <Price value={(model.pricePending ? <PendingPrice text={model.price} /> : model.price)} was={model.was} wasLabel={t("product.was")} className="text-[20px]" />
             {onAdd ? (
               <Button
                 variant="bag"
@@ -102,7 +102,7 @@ export function SapilQuickView({
               </Button>
             ) : (
               <>
-                <span className="text-[14px] font-[600] text-sapil-sale">
+                <span className="text-[14px] font-[500] text-sapil-sale">
                   {model.unavailable ? t("product.unavailable") : t("product.outOfStock")}
                 </span>
                 {model.unavailable ? null : <SapilStockAlert product={product} className={buttonClass("dark")} />}

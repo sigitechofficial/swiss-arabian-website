@@ -49,7 +49,7 @@ function PicksRail({
   const priceOf = usePickPrice();
   return (
     <div ref={rootRef} className={cx("mt-[18px]", className)} data-sapil="bag-picks">
-      <p className="text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{heading}</p>
+      <p className="text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{heading}</p>
       <ul className="list-none p-0 m-0 flex gap-[10px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-[2px]">
         {picks.map((pick) => (
           // Outlined like checkout's "Don't miss this" cards (owner 2026-12-14): white on the white bag panel needs an edge.
@@ -65,7 +65,7 @@ function PicksRail({
               ) : (
                 <span className="block text-[14px] leading-[1.25] font-[500] line-clamp-2">{pick.title}</span>
               )}
-              {priceOf(pick) ? <span className="block text-[13px] font-[600] text-sapil-accent tabular-nums">{priceOf(pick)}</span> : null}
+              {priceOf(pick) ? <span className="block text-[13px] font-[500] text-sapil-accent tabular-nums">{priceOf(pick)}</span> : null}
             </span>
             <button
               type="button"
@@ -162,7 +162,7 @@ function PicksPanel({
                 ) : (
                   <span className="block text-[14px] leading-[1.25] font-[500] line-clamp-2">{pick.title}</span>
                 )}
-                {priceOf(pick) ? <span className="mt-[2px] block text-[13px] font-[600] text-sapil-accent tabular-nums">{priceOf(pick)}</span> : null}
+                {priceOf(pick) ? <span className="mt-[2px] block text-[13px] font-[500] text-sapil-accent tabular-nums">{priceOf(pick)}</span> : null}
               </span>
               <button
                 type="button"

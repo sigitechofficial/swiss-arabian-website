@@ -55,8 +55,8 @@ function TrackFrame({
           LinkComponent={SapilLink}
         />
         <header className="pt-[16px] pb-[28px]">
-          <p className="mb-[10px] text-[11px] font-[600] uppercase tracking-[.18em] text-sapil-accent">{t("account.trackEyebrow")}</p>
-          <h1 className="font-sapil-display text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] tracking-[-0.015em]">
+          <p className="mb-[10px] text-[11px] font-[500] uppercase tracking-[.18em] text-sapil-accent">{t("account.trackEyebrow")}</p>
+          <h1 className="font-sapil-display text-[clamp(1.16rem,1.76vw,1.48rem)] leading-[1.08]">
             {t("account.trackTitle")} {t("account.trackAccent")}
           </h1>
           <p className="mt-[12px] max-w-[54ch] text-[13px] leading-[1.6] text-sapil-ink-2">{lede}</p>
@@ -83,7 +83,7 @@ export function SapilTrackLookupPage() {
     <TrackFrame lede={t("account.trackLedeContact")} signedIn={isAuthenticated} signInHref="/login?returnTo=%2Faccount%2Forders">
       {recent.orders.length ? (
         <nav aria-label={t("account.trackRecentTitle")} className="mb-[18px]">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.08em]">{t("account.trackRecentTitle")}</p>
+          <p className="text-[13px] font-[500] uppercase tracking-[0.08em]">{t("account.trackRecentTitle")}</p>
           <ul className="mt-[6px] flex flex-col" role="list">
             {recent.orders.map((order) => (
               <li key={order.orderId} className="border-b border-sapil-line last:border-b-0">

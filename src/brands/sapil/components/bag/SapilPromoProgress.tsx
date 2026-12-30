@@ -35,7 +35,7 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
           <span>
             {view.headline.split(/(\d+\s*%)/).map((part, index) =>
               /^\d+\s*%$/.test(part) ? (
-                <b key={index} className="font-[700] text-[16px]">
+                <b key={index} className="font-[500] text-[15px]">
                   {part}
                 </b>
               ) : (
@@ -51,7 +51,7 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
   return (
     <div aria-live="polite" data-sapil="promo-progress" className={cx("rounded-[14px] bg-[linear-gradient(120deg,var(--sapil-p-pink),var(--sapil-p-peach))] px-[14px] pt-[12px] pb-[14px]", className)}>
       {view.headline ? (
-        <p className="text-[14px] font-[600] leading-[1.35] text-sapil-ink">
+        <p className="text-[14px] font-[500] leading-[1.35] text-sapil-ink">
           {view.headline}
           <GoalBasisNote line={goalPrimary(progress, { giftToChoose })} />
         </p>
@@ -76,7 +76,7 @@ export function SapilPromoProgress({ surface, className }: { surface: "drawer" |
       {view.note ? <p className="text-[12px] text-sapil-ink-2 mt-[8px]">{view.note}</p> : null}
       {view.quantityGoal && view.quantityGoal.message !== view.headline ? (
         // Its own line, under a divider: a bare note under a bundle's steps read as the bundle's.
-        <p className="mt-[10px] border-t border-[rgba(255,255,255,.8)] pt-[8px] text-[13px] font-[600] leading-[1.35] text-sapil-ink" data-quantity-goal="">
+        <p className="mt-[10px] border-t border-[rgba(255,255,255,.8)] pt-[8px] text-[13px] font-[500] leading-[1.35] text-sapil-ink" data-quantity-goal="">
           {view.quantityGoal.message}
         </p>
       ) : null}
@@ -119,7 +119,7 @@ function Steps({ marks, rewards }: { marks: ProgressMark[]; rewards: boolean }) 
             <li key={`${mark.tierId ?? mark.label}-${mark.detail}-${index}`} className="min-w-0 flex-1 text-center" aria-label={`${mark.label} ${spendOf(mark) ?? ""}`.trim()}>
               <span
                 className={cx(
-                  "relative z-[1] mx-auto w-[26px] h-[26px] rounded-full grid place-items-center text-[12px] font-[700]",
+                  "relative z-[1] mx-auto w-[26px] h-[26px] rounded-full grid place-items-center text-[12px] font-[500]",
                   done ? "bg-sapil-accent text-sapil-white" : current ? "bg-sapil-white text-sapil-accent ring-2 ring-sapil-accent" : "bg-sapil-white text-sapil-muted",
                 )}
               >

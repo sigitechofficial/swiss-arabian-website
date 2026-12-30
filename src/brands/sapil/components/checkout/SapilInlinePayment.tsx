@@ -88,7 +88,7 @@ function SapilStripeInlineCard({
         <span className="mb-[12px] flex justify-center">
           <PaymentLoadingSpinner palette={SAPIL_PAYMENT_LOADING} size="large" />
         </span>
-        <p className="font-[600]">{t("checkout.paymentConfirming")}</p>
+        <p className="font-[500]">{t("checkout.paymentConfirming")}</p>
         <p className="text-[14px] text-sapil-ink-2">{t("checkout.paymentConfirmingBody")}</p>
       </div>
     );
@@ -99,7 +99,7 @@ function SapilStripeInlineCard({
       {pay.sessionError ? (
         <ErrorNote>
           {t("checkout.inlineSessionFailed")}{" "}
-          <SapilLink href={CANCEL_HREF} className="underline font-[600]">
+          <SapilLink href={CANCEL_HREF} className="underline font-[500]">
             {t("checkout.inlineOtherMethod")}
           </SapilLink>
         </ErrorNote>
@@ -320,7 +320,7 @@ export function SapilTabbyCard({
     <div ref={wrapRef} className="min-w-0 max-480:-mx-[10px]" dir={textDirection(lang)}>
       {fallback != null ? (
         <p className="flex items-center gap-[10px] text-[14px] text-sapil-ink-2 max-480:px-[10px]">
-          <span aria-hidden="true" className="shrink-0 rounded-[6px] bg-sapil-p-mint px-[8px] py-[2px] text-[13px] font-[700] tracking-[-.02em] text-sapil-ink">
+          <span aria-hidden="true" className="shrink-0 rounded-[6px] bg-sapil-p-mint px-[8px] py-[2px] text-[13px] font-[500] text-sapil-ink">
             tabby
           </span>
           <span>{fallback}</span>

@@ -88,11 +88,11 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
             >
-              <p className="text-[12px] font-[600] uppercase tracking-[0.16em] text-[rgba(255,255,255,.8)]">{t(key("Kicker"))}</p>
-              <h2 className="text-[clamp(1.875rem,2.6vw,2.25rem)] font-[500] leading-[1.07] tracking-[-0.02em]">
+              <p className="text-[12px] font-[500] uppercase tracking-[0.16em] text-[rgba(255,255,255,.8)]">{t(key("Kicker"))}</p>
+              <h2 className="text-[clamp(1.5rem,2.08vw,1.8rem)] font-[500] leading-[1.07]">
                 {t(key("Heading"))}
               </h2>
-              <p className="text-[17px] leading-[1.625] text-[rgba(255,255,255,.88)] max-1280:text-[16px]">{t(key("Body"))}</p>
+              <p className="text-[15px] leading-[1.625] text-[rgba(255,255,255,.88)] max-1280:text-[15px]">{t(key("Body"))}</p>
               <ul className="mt-1 flex flex-wrap gap-2">
                 {BADGES.map((badge) => (
                   <li key={badge} className="rounded-full border border-[rgba(255,255,255,.28)] bg-[rgba(255,255,255,.14)] px-3 py-2 text-[12px] text-sapil-white">

@@ -61,7 +61,7 @@ export function SubnavChip({ color, current, sale, className, style, LinkCompone
       {...rest}
       style={tintStyle("--c", color, style)}
       className={cx(
-        "inline-flex items-center h-[36px] px-[14px] rounded-[14px] bg-[var(--c)] text-[14px] font-[600] whitespace-nowrap flex-none [transition:filter_.18s] hover:brightness-[.95]",
+        "inline-flex items-center h-[36px] px-[14px] rounded-[14px] bg-[var(--c)] text-[14px] font-[500] whitespace-nowrap flex-none [transition:filter_.18s] hover:brightness-[.95]",
         current && "shadow-[inset_0_0_0_1.5px_var(--sapil-ink)]",
         sale && "text-sapil-sale",
         className,

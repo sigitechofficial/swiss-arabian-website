@@ -92,7 +92,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t("catalog.searchPlaceholder")}
             aria-label={t("catalog.search")}
-            className="flex-1 min-w-0 border-0 bg-transparent text-[18px] text-sapil-ink outline-none max-600:text-[16px] [&::-webkit-search-cancel-button]:appearance-none"
+            className="flex-1 min-w-0 border-0 bg-transparent text-[16px] text-sapil-ink outline-none max-600:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
           />
           {hasQuery ? (
             <Button variant="link" href="/search" LinkComponent={SapilLocaleLink} className="text-[14px]">

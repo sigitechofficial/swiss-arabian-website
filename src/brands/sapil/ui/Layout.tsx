@@ -28,7 +28,7 @@ export type AnnouncementBarProps = {
 export function AnnouncementBar({ children, href, LinkComponent = DefaultLink, className }: AnnouncementBarProps) {
   const cls = cx(
     // One line on every screen (a long message ends in "…" instead of growing the header at 375).
-    "block bg-sapil-ink text-sapil-white text-[13px] font-[500] text-center py-[10px] px-[16px] whitespace-nowrap overflow-hidden text-ellipsis [&_b]:font-[700]",
+    "block bg-sapil-ink text-sapil-white text-[13px] font-[500] text-center py-[10px] px-[16px] whitespace-nowrap overflow-hidden text-ellipsis [&_b]:font-[500]",
     href && "hover:underline hover:underline-offset-[3px]",
     className,
   );
@@ -64,7 +64,7 @@ export function Subnav({ label, items, info, LinkComponent, className }: SubnavP
   return (
     <nav aria-label={label} className={cx("bg-sapil-white border-b border-sapil-line", className)}>
       <Wrap className="flex items-center gap-[8px] h-[54px] overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden max-760:h-[52px]">
-        <span className="text-[12px] font-[700] tracking-[.08em] uppercase text-sapil-ink-2 me-[8px] flex-none">
+        <span className="text-[12px] font-[500] tracking-[.08em] uppercase text-sapil-ink-2 me-[8px] flex-none">
           {label}
         </span>
         {items.map((it) => (

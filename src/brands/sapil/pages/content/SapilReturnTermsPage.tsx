@@ -25,8 +25,8 @@ export function SapilReturnTermsPage() {
         <SapilContentCrumbs current={title} />
       </Wrap>
       <article className="max-w-[760px] mx-auto px-sapil-gut">
-        <h1 className="font-sapil-display !font-[400] text-[clamp(40px,5vw,72px)] !leading-[1.02] mt-[24px] mb-[16px]">{title}</h1>
-        <p className="text-[16px] leading-[1.6] text-sapil-ink-2 mb-[28px]">{t("returnsPolicy.termsPage.intro", { market })}</p>
+        <h1 className="font-sapil-display !font-[400] text-[clamp(32px,4.0vw,58px)] !leading-[1.02] mt-[24px] mb-[16px]">{title}</h1>
+        <p className="text-[15px] leading-[1.6] text-sapil-ink-2 mb-[28px]">{t("returnsPolicy.termsPage.intro", { market })}</p>
         <section
           aria-busy={policy.isLoading}
           data-sapil="return-terms"
@@ -35,14 +35,14 @@ export function SapilReturnTermsPage() {
           {policy.data ? (
             <ul className="list-none m-0 p-0 grid gap-[14px]">
               {policy.data.items.map((item) => (
-                <li key={`${item.key}.${item.variant}`} className="flex gap-[12px] text-[15px] leading-[1.55] text-sapil-ink">
+                <li key={`${item.key}.${item.variant}`} className="flex gap-[12px] text-[14px] leading-[1.55] text-sapil-ink">
                   <i aria-hidden="true" className="mt-[9px] w-[6px] h-[6px] shrink-0 rounded-full bg-sapil-accent" />
                   <span>{afterSalesCopyText(item, t, locale)}</span>
                 </li>
               ))}
             </ul>
           ) : policy.isError ? (
-            <p role="alert" className="m-0 text-[15px] text-sapil-ink-2">
+            <p role="alert" className="m-0 text-[14px] text-sapil-ink-2">
               {t("returnsPolicy.termsPage.loadFailed")}
             </p>
           ) : (

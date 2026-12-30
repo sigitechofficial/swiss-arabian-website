@@ -86,7 +86,7 @@ export function CheckoutHeader({
   return (
     <Wrap as="section" hidden={hidden} className="pt-[40px] max-900:pt-[24px]" data-co-head="">
       <div className="flex items-end justify-between gap-y-[16px] gap-x-[24px] flex-wrap mb-[20px] max-900:mb-[14px]">
-        <h1 className="font-sapil-display font-[400] text-[clamp(36px,4vw,52px)] leading-[1] tracking-[-.01em] max-900:text-[34px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(29px,3.2vw,42px)] leading-[1] max-900:text-[28px]">
           {t("checkout.title")}
         </h1>
         <span className="flex items-center gap-[8px] text-[14px] font-[500] text-sapil-ink-2 max-900:text-[13px]">
@@ -113,7 +113,7 @@ export function SummaryToggle({ open, onToggle, total }: { open: boolean; onTogg
       aria-expanded={open}
       aria-controls="checkout-summary"
       onClick={onToggle}
-      className="hidden max-900:flex justify-between items-center h-[54px] px-[18px] bg-sapil-white rounded-[16px] font-[600] text-[15px] text-sapil-accent order-[-2]"
+      className="hidden max-900:flex justify-between items-center h-[54px] px-[18px] bg-sapil-white rounded-[16px] font-[500] text-[14px] text-sapil-accent order-[-2]"
     >
       <span className="flex items-center gap-[6px] [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:[transition:transform_.2s]">
         {open ? t("checkout.hideSummary") : t("checkout.showSummary")}
@@ -121,7 +121,7 @@ export function SummaryToggle({ open, onToggle, total }: { open: boolean; onTogg
           <ChevronIcon />
         </span>
       </span>
-      <b className="text-sapil-ink text-[17px] tabular-nums">{total}</b>
+      <b className="text-sapil-ink text-[15px] tabular-nums">{total}</b>
     </button>
   );
 }
@@ -308,7 +308,7 @@ export const NextButton = forwardRef<
       type={type}
       disabled={disabled}
       onClick={onClick}
-      className={cx(buttonClass("dark"),"!h-[58px] !rounded-[18px] !text-[17px] [&_svg]:w-[20px] [&_svg]:h-[20px]")}
+      className={cx(buttonClass("dark"),"!h-[58px] !rounded-[18px] !text-[15px] [&_svg]:w-[20px] [&_svg]:h-[20px]")}
     >
       {children}
       {arrow ? (
@@ -329,7 +329,7 @@ export function ReviewBlock({ rows }: { rows: Array<{ label: string; value: Reac
       {rows.map((row) => (
         <div
           key={row.label}
-          className="grid grid-cols-[110px_minmax(0,1fr)_auto] gap-[16px] items-baseline py-[16px] border-b border-sapil-line last:border-b-0 text-[15px] max-900:grid-cols-[minmax(0,1fr)_auto] max-900:gap-y-[4px] max-900:gap-x-[12px]"
+          className="grid grid-cols-[110px_minmax(0,1fr)_auto] gap-[16px] items-baseline py-[16px] border-b border-sapil-line last:border-b-0 text-[14px] max-900:grid-cols-[minmax(0,1fr)_auto] max-900:gap-y-[4px] max-900:gap-x-[12px]"
         >
           <dt className="text-sapil-muted text-[14px] max-900:col-span-full">{row.label}</dt>
           <dd className="min-w-0 break-words">{row.value}</dd>
@@ -444,7 +444,7 @@ export function OrderSummary({
         open ? "max-900:block" : "max-900:hidden",
       )}
     >
-      <h2 className="font-sapil-sans font-[700] text-[20px] leading-[normal] tracking-[-.02em] mb-[12px] max-900:hidden">{title ?? t("checkout.summary")}</h2>
+      <h2 className="font-sapil-sans font-[500] text-[18px] leading-[normal] mb-[12px] max-900:hidden">{title ?? t("checkout.summary")}</h2>
       {lines.length ? (
         // Only the items scroll (fade + "more" button while some are below), never shorter than
         // two lines; phones show the whole list (the page scrolls).
@@ -473,7 +473,7 @@ export function OrderSummary({
                 </b>
               </span>
               <span className="min-w-0">
-                <LinkComponent href={line.href} className="block font-[600] text-[15px] leading-[1.3]">
+                <LinkComponent href={line.href} className="block font-[500] text-[14px] leading-[1.3]">
                   {line.name}
                 </LinkComponent>
                 {line.meta ? <small className="block text-[13px] text-sapil-muted">{line.meta}</small> : null}
@@ -493,7 +493,7 @@ export function OrderSummary({
                   />
                 ) : null}
               </span>
-              <span className="text-[15px] tabular-nums font-[600] text-end">
+              <span className="text-[14px] tabular-nums font-[500] text-end">
                 {line.price}
                 {line.was ? (
                   <s className="block text-[13px] font-[400] text-sapil-muted">
@@ -519,7 +519,7 @@ export function OrderSummary({
           <div
             key={row.key}
             className={cx(
-              "flex justify-between gap-[16px] py-[5px] text-[15px]",
+              "flex justify-between gap-[16px] py-[5px] text-[14px]",
               row.tone === "save" ? "text-sapil-ok" : "text-sapil-ink-2",
             )}
           >
@@ -540,9 +540,9 @@ export function OrderSummary({
         ))}
         {/* The label on the figure's baseline; the big figure's line box no taller than it (owner
             2026-12-14: no empty band between Total and Checkout). */}
-        <div className="flex items-baseline justify-between gap-[16px] border-t border-sapil-line mt-[8px] pt-[14px] pb-[4px] text-[18px] text-sapil-ink font-[600]">
+        <div className="flex items-baseline justify-between gap-[16px] border-t border-sapil-line mt-[8px] pt-[14px] pb-[4px] text-[16px] text-sapil-ink font-[500]">
           <dt>{grand.label}</dt>
-          <dd className="relative overflow-hidden text-[26px] leading-[1.15] font-[700] tracking-[-.02em] tabular-nums whitespace-nowrap">
+          <dd className="relative overflow-hidden text-[22px] leading-[1.15] font-[500] tabular-nums whitespace-nowrap">
             {grand.busy ? <BusySweep /> : null}
             {grand.busy && !grand.amount ? (
               <span className="inline-block h-[0.8em] w-[4.5em] rounded-[4px] bg-sapil-sand align-middle" aria-hidden="true" />
@@ -567,7 +567,7 @@ export function OrderSummary({
       {trust.length ? (
         <ul className="list-none flex flex-wrap gap-[8px] mt-[18px]">
           {trust.map((item) => (
-            <li key={item} className="text-[12px] font-[600] bg-sapil-paper rounded-full py-[6px] px-[12px] text-sapil-ink-2">
+            <li key={item} className="text-[12px] font-[500] bg-sapil-paper rounded-full py-[6px] px-[12px] text-sapil-ink-2">
               {item}
             </li>
           ))}
@@ -599,7 +599,7 @@ function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, mes
           value={value}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
-          className="h-[46px] rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[15px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
+          className="h-[46px] rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[14px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
         />
         <Button type="submit" variant="line" disabled={disabled || busy || !value.trim()} className="!h-[46px] !px-[18px] shrink-0">
           {submitLabel}
@@ -623,9 +623,9 @@ function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, mes
   // something is said about it, so nothing is ever hidden.
   return (
     <details className="group/fold mt-[18px] border-t border-sapil-line pt-[4px]" open={Boolean(message) || undefined}>
-      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[14px] font-[600] text-sapil-ink [&::-webkit-details-marker]:hidden">
+      <summary className="flex min-h-[44px] cursor-pointer list-none items-center justify-between text-[14px] font-[500] text-sapil-ink [&::-webkit-details-marker]:hidden">
         {t("checkout.promoLabel")}
-        <span aria-hidden="true" className="text-[20px] leading-none [transition:transform_.2s] group-open/fold:rotate-45 motion-reduce:transition-none">
+        <span aria-hidden="true" className="text-[18px] leading-none [transition:transform_.2s] group-open/fold:rotate-45 motion-reduce:transition-none">
           +
         </span>
       </summary>
@@ -647,7 +647,7 @@ export function CheckoutEmptyCard({
 }) {
   return (
     <div className="bg-sapil-white rounded-[28px] py-[56px] px-[40px] text-center max-900:py-[40px] max-900:px-[20px]">
-      <h1 className="text-[40px] mb-[10px]">{title}</h1>
+      <h1 className="text-[34px] mb-[10px]">{title}</h1>
       <p className="text-sapil-ink-2 mb-[24px]">{body}</p>
       <div className="flex gap-[10px] justify-center flex-wrap">{actions}</div>
     </div>

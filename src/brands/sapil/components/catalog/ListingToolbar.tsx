@@ -51,9 +51,9 @@ function Tick() {
 const SORT_KEY = "__sort";
 
 const FDD =
-  "inline-flex items-center gap-[8px] h-[44px] ps-[18px] pe-[14px] rounded-full bg-sapil-card border border-sapil-line-2 text-[15px] font-[500] whitespace-nowrap [transition:border-color_.18s,background_.18s,color_.18s] hover:border-sapil-accent aria-expanded:border-sapil-accent [&_svg]:w-[16px] [&_svg]:h-[16px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)] max-900:flex-none max-900:h-[40px] max-900:text-[14px]";
+  "inline-flex items-center gap-[8px] h-[44px] ps-[18px] pe-[14px] rounded-full bg-sapil-card border border-sapil-line-2 text-[14px] font-[500] whitespace-nowrap [transition:border-color_.18s,background_.18s,color_.18s] hover:border-sapil-accent aria-expanded:border-sapil-accent [&_svg]:w-[16px] [&_svg]:h-[16px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)] max-900:flex-none max-900:h-[40px] max-900:text-[14px]";
 const OPT =
-  "flex items-center gap-[12px] py-[11px] px-[12px] rounded-[12px] text-[15px] text-start [transition:background_.15s] hover:bg-sapil-paper [&>i]:w-[20px] [&>i]:h-[20px] [&>i]:border-[1.5px] [&>i]:border-sapil-line-2 [&>i]:grid [&>i]:place-items-center [&>i]:flex-none [&>i]:[transition:all_.15s] [&>i_svg]:w-[13px] [&>i_svg]:h-[13px] [&>i_svg]:text-sapil-white [&>i_svg]:opacity-0 aria-pressed:[&>i]:bg-sapil-accent aria-pressed:[&>i]:border-sapil-accent aria-pressed:[&>i_svg]:opacity-100";
+  "flex items-center gap-[12px] py-[11px] px-[12px] rounded-[12px] text-[14px] text-start [transition:background_.15s] hover:bg-sapil-paper [&>i]:w-[20px] [&>i]:h-[20px] [&>i]:border-[1.5px] [&>i]:border-sapil-line-2 [&>i]:grid [&>i]:place-items-center [&>i]:flex-none [&>i]:[transition:all_.15s] [&>i_svg]:w-[13px] [&>i_svg]:h-[13px] [&>i_svg]:text-sapil-white [&>i_svg]:opacity-0 aria-pressed:[&>i]:bg-sapil-accent aria-pressed:[&>i]:border-sapil-accent aria-pressed:[&>i_svg]:opacity-100";
 
 /**
  * v9 filter bar (`.toolbar`, `filterUI()`): one dropdown per facet plus sort,
@@ -213,7 +213,7 @@ export function ListingToolbar({
               className="inline-flex items-center gap-[8px] h-[34px] ps-[14px] pe-[12px] rounded-full bg-sapil-accent-soft text-sapil-accent text-[14px] font-[500] hover:bg-sapil-accent hover:text-sapil-white"
             >
               {a.label}
-              <span aria-hidden="true" className="text-[16px] opacity-70">
+              <span aria-hidden="true" className="text-[15px] opacity-70">
                 ×
               </span>
             </button>
@@ -221,7 +221,7 @@ export function ListingToolbar({
           <button
             type="button"
             onClick={onClearAll}
-            className="font-[600] text-[14px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
+            className="font-[500] text-[14px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
           >
             {t("catalog.clearAll")}
           </button>
@@ -277,7 +277,7 @@ export function ListingToolbar({
                 <button
                   type="button"
                   onClick={() => onClearFacet(openFacet.key)}
-                  className="block mt-[6px] mx-[12px] mb-[8px] font-[600] text-[14px] border-b border-current pb-[2px] hover:text-sapil-accent"
+                  className="block mt-[6px] mx-[12px] mb-[8px] font-[500] text-[14px] border-b border-current pb-[2px] hover:text-sapil-accent"
                 >
                   {t("catalog.clearFacet", { facet: openFacet.title.toLowerCase() })}
                 </button>

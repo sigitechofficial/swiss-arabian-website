@@ -53,15 +53,15 @@ export function CollectionHero({
     >
       <div>
         <p className={EYEBROW}>{eyebrow}</p>
-        <h1 className="font-sapil-display font-[400] text-[clamp(30px,3.2vw,48px)] leading-[1.05] tracking-[-.01em] mt-[6px] mb-[6px] max-900:text-[30px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,38px)] leading-[1.05] mt-[6px] mb-[6px] max-900:text-[26px]">
           {title}
         </h1>
         {tagline ? (
-          <p className="font-sapil-serif text-[17px] text-sapil-ink-2 mb-[8px] max-900:text-[16px]">{tagline}</p>
+          <p className="font-sapil-serif text-[15px] text-sapil-ink-2 mb-[8px] max-900:text-[15px]">{tagline}</p>
         ) : null}
-        {story ? <div className="text-[15px] text-sapil-ink-2 max-w-[70ch]">{story}</div> : null}
+        {story ? <div className="text-[14px] text-sapil-ink-2 max-w-[70ch]">{story}</div> : null}
         {meta.length ? (
-          <ul className="list-none flex flex-wrap gap-[8px] mt-[12px] mb-[14px] p-0 [&_b]:font-[600]">
+          <ul className="list-none flex flex-wrap gap-[8px] mt-[12px] mb-[14px] p-0 [&_b]:font-[500]">
             {meta.map((m, i) => (
               <li key={i} className="bg-[rgba(255,255,255,.75)] rounded-full py-[5px] px-[12px] text-[13px]">
                 {m}
@@ -137,7 +137,7 @@ export function CollectionNotes({
   if (!notes.length) return null;
   return (
     <div className="flex flex-wrap items-center gap-[8px] mb-[8px] max-900:flex-nowrap max-900:overflow-x-auto max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:px-sapil-gut max-900:mb-[4px]">
-      <span className="text-[12px] font-[700] tracking-[.08em] uppercase text-sapil-ink-2 me-[8px] flex-none">{label}</span>
+      <span className="text-[12px] font-[500] tracking-[.08em] uppercase text-sapil-ink-2 me-[8px] flex-none">{label}</span>
       {notes.map((n) => (
         <LinkComponent
           key={n.href}

@@ -66,11 +66,11 @@ export function CheckoutTop() {
       <header className="pt-[28px] mb-[24px] max-900:pt-[20px] max-900:mb-[16px]">
         <h1
           id="checkout-heading"
-          className="font-sapil-display font-[400] text-[clamp(36px,4vw,52px)] leading-[1] tracking-[-.01em] max-900:text-[34px]"
+          className="font-sapil-display font-[400] text-[clamp(29px,3.2vw,42px)] leading-[1] max-900:text-[28px]"
         >
           {t("checkout.title")}
         </h1>
-        <ol className="list-none flex flex-wrap items-center gap-[10px] mt-[14px] text-[13px] font-[600] tracking-[.04em] uppercase text-sapil-ink-2">
+        <ol className="list-none flex flex-wrap items-center gap-[10px] mt-[14px] text-[13px] font-[500] tracking-[.04em] uppercase text-sapil-ink-2">
           <li>
             <SapilLink href="/cart" className="hover:text-sapil-accent">
               {t("checkout.crumbBag")}
@@ -109,7 +109,7 @@ export function CheckoutBox({
       <header className="mb-[18px] pb-[14px] border-b border-sapil-line">
         <h2
           id={headingId}
-          className="font-sapil-sans font-[700] text-[20px] leading-[1.2] tracking-[-.02em]"
+          className="font-sapil-sans font-[500] text-[18px] leading-[1.2]"
         >
           {title}
         </h2>
@@ -806,7 +806,7 @@ export function PaymentSection({
     >
       {before}
       {covered ? (
-        <p className="text-[15px] text-sapil-ok">
+        <p className="text-[14px] text-sapil-ok">
           {t("checkout.paymentCovered")}
         </p>
       ) : rows.length ? (
@@ -903,7 +903,7 @@ export function CheckoutCta({
       aria-describedby={describedBy}
       className={cx(
         buttonClass("dark"),
-        "w-full !h-[58px] !rounded-[18px] !text-[17px]",
+        "w-full !h-[58px] !rounded-[18px] !text-[15px]",
         busy && "inline-flex items-center justify-center gap-2.5",
       )}
     >

@@ -48,7 +48,7 @@ function canHover() {
 }
 
 const SHOP_PILL =
-  "absolute left-[12px] right-[12px] bottom-[14px] z-[4] flex items-center justify-center gap-[8px] bg-[rgba(255,255,255,.95)] rounded-full py-[10px] px-[16px] text-[13px] font-[600] shadow-[0_8px_20px_-10px_rgba(0,0,0,.35)] [transition:background_.2s] hover:bg-sapil-white";
+  "absolute left-[12px] right-[12px] bottom-[14px] z-[4] flex items-center justify-center gap-[8px] bg-[rgba(255,255,255,.95)] rounded-full py-[10px] px-[16px] text-[13px] font-[500] shadow-[0_8px_20px_-10px_rgba(0,0,0,.35)] [transition:background_.2s] hover:bg-sapil-white";
 
 function videoOf(slide: ShopableVideoSlide) {
   return slide.video?.url ?? null;
@@ -85,7 +85,7 @@ export function HeroVideo({ heading: _heading, title, subtitle }: { heading: str
           className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-[48px] items-center bg-[linear-gradient(135deg,var(--sapil-p-lilac)_0%,var(--sapil-p-pink)_60%,var(--sapil-p-peach)_100%)] rounded-[32px] py-[48px] pe-[48px] ps-[56px] min-h-[min(680px,calc(100svh-190px))] overflow-hidden max-900:grid-cols-1 max-900:pt-[28px] max-900:px-[20px] max-900:pb-[24px] max-900:gap-[24px] max-900:rounded-[24px] max-900:min-h-0"
         >
           <div>
-            <p className="font-sapil-display text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px] [text-wrap:balance]">
+            <p className="font-sapil-display text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px] [text-wrap:balance]">
               {title?.length ? (
                 <TitleParts parts={title} />
               ) : (
@@ -94,7 +94,7 @@ export function HeroVideo({ heading: _heading, title, subtitle }: { heading: str
                 </>
               )}
             </p>
-            <p className="text-[17px] text-sapil-ink-2 max-w-[40ch] mb-[28px]">{subtitle ? <ContentText>{subtitle}</ContentText> : t("home.heroVideoText")}</p>
+            <p className="text-[15px] text-sapil-ink-2 max-w-[40ch] mb-[28px]">{subtitle ? <ContentText>{subtitle}</ContentText> : t("home.heroVideoText")}</p>
             <div className="flex gap-[10px] flex-wrap">
               <Button href="/products" LinkComponent={SapilLink}>
                 {t("home.heroVideoCta")}
@@ -318,13 +318,13 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
                   onEnded={() => on && focus(k + 1)}
                   className="w-full h-full object-cover block bg-sapil-sand"
                 />
-                <div className="absolute top-[60px] left-[14px] right-[14px] flex items-center gap-[8px] z-[4] text-sapil-white text-[13px] font-[600] [text-shadow:0_1px_6px_rgba(0,0,0,.35)]">
+                <div className="absolute top-[60px] left-[14px] right-[14px] flex items-center gap-[8px] z-[4] text-sapil-white text-[13px] font-[500] [text-shadow:0_1px_6px_rgba(0,0,0,.35)]">
                   <span className="w-[30px] h-[30px] rounded-full bg-sapil-white grid place-items-center shadow-[0_0_0_2px_var(--sapil-rose-2)] flex-none">
                     {/* eslint-disable-next-line @next/next/no-img-element -- tiny brand mark */}
                     <img src={brand.logo.src} alt="" className="w-[22px] h-auto" />
                   </span>
                   {t("home.reelsBrand")}
-                  <small className="ms-auto text-[11px] font-[600] tracking-[.06em] bg-[rgba(255,255,255,.25)] backdrop-blur-[6px] rounded-full py-[3px] px-[9px]">
+                  <small className="ms-auto text-[11px] font-[500] tracking-[.06em] bg-[rgba(255,255,255,.25)] backdrop-blur-[6px] rounded-full py-[3px] px-[9px]">
                     {t("home.reelTag")}
                   </small>
                 </div>

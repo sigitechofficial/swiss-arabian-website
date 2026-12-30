@@ -45,9 +45,9 @@ export function SapilWriteReview({
       }
     >
       <form id="sapil-write-review" noValidate onSubmit={submit} className="flex flex-col gap-[16px] py-[14px]">
-        <p className="m-0 text-[15px] font-[600]">{productTitle}</p>
+        <p className="m-0 text-[14px] font-[500]">{productTitle}</p>
         <fieldset className="m-0 p-0 border-0">
-          <legend className="text-[14px] font-[600] mb-[8px]">{t.yourRating}</legend>
+          <legend className="text-[14px] font-[500] mb-[8px]">{t.yourRating}</legend>
           <div role="radiogroup" aria-label={t.yourRating} className="flex items-center gap-[4px]">
             {[1, 2, 3, 4, 5].map((value) => (
               <button
@@ -58,7 +58,7 @@ export function SapilWriteReview({
                 aria-label={t.starsOf(value, t.ratings[value])}
                 onClick={() => setRating(value)}
                 className={cx(
-                  "text-[28px] leading-none px-[2px] cursor-pointer bg-transparent border-0",
+                  "text-[24px] leading-none px-[2px] cursor-pointer bg-transparent border-0",
                   rating >= value ? "text-sapil-ok-2" : "text-sapil-line-2",
                 )}
               >

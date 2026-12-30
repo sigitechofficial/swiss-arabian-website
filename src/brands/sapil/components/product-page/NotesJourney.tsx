@@ -20,7 +20,7 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
     >
       <Wrap>
         <div className="text-center mb-[36px]">
-          <h2 id="journey-heading" className="text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em]">
+          <h2 id="journey-heading" className="text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em]">
             {t("product.journeyTitle")}
           </h2>
           <p className="text-sapil-ink-2 uppercase tracking-[.18em] text-[12px] mt-[10px]">{t("product.journeySub")}</p>
@@ -35,13 +35,13 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
                   {photo ? (
                     <MediaImage src={photo} alt={row.notes.join(",")} fill sizes="(max-width: 900px) 100vw, 460px" className="object-cover" />
                   ) : (
-                    <span aria-hidden="true" className="font-sapil-serif text-[24px] text-sapil-accent">
+                    <span aria-hidden="true" className="font-sapil-serif text-[20px] text-sapil-accent">
                       {row.notes[0]}
                     </span>
                   )}
                 </div>
                 <div className="pt-[20px] px-[22px] pb-[24px]">
-                  <h3 className="text-[15px] tracking-[.16em]">{title[row.layer]}</h3>
+                  <h3 className="text-[14px] tracking-[.16em]">{title[row.layer]}</h3>
                   <small className="block text-[12px] text-sapil-muted uppercase tracking-[.12em] mt-[4px] mb-[14px] pb-[12px] border-b border-sapil-line">
                     {sub[row.layer]}
                   </small>
@@ -49,7 +49,7 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
                     {row.notes.map((note) => {
                       const nt = noteTone(note);
                       return (
-                        <li key={note} className="flex items-center gap-[12px] text-[15px]">
+                        <li key={note} className="flex items-center gap-[12px] text-[14px]">
                           <i
                             aria-hidden="true"
                             style={tintStyle("--nc", nt.color)}

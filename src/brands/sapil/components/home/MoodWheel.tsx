@@ -117,7 +117,7 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
             the notes above it (owner 2026-12-30). Wider screens show the wheel beside the mood's name. */}
         <p
           aria-hidden="true"
-          className="hidden max-900:block text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] text-sapil-ink mb-[24px]"
+          className="hidden max-900:block text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] text-sapil-ink mb-[24px]"
         >
           {heading ? <ContentText>{heading}</ContentText> : t("home.moodLabel")}
         </p>
@@ -169,7 +169,7 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
                         textAnchor="middle"
                         dominantBaseline="middle"
                         transform={`rotate(${flip} ${tx} ${ty})`}
-                        className="font-sapil-sans text-[12px] font-[600] tracking-[.06em] uppercase fill-sapil-ink pointer-events-none"
+                        className="font-sapil-sans text-[12px] font-[500] tracking-[.06em] uppercase fill-sapil-ink pointer-events-none"
                         // SVG text takes no HTML span: its own language and direction attributes (B18-1).
                         {...("lang" in content ? { lang: content.lang, direction: content.dir } : {})}
                       >
@@ -188,19 +188,19 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
               className="absolute left-1/2 top-1/2 w-[30%] aspect-square [transform:translate(-50%,-50%)] rounded-full bg-sapil-white text-sapil-accent z-[2] grid place-content-center gap-[2px] shadow-[0_0_0_8px_var(--sapil-card),var(--sapil-sh-lg)] [transition:transform_.2s_var(--sapil-ease)] hover:[transform:translate(-50%,-50%)_scale(1.05)] active:[transform:translate(-50%,-50%)_scale(.96)] disabled:cursor-wait"
             >
               <small className="text-[11px] tracking-[.14em] uppercase text-sapil-muted">{t("home.moodSpinSmall")}</small>
-              <b className="font-sapil-serif font-[400] text-[20px] leading-[1]">{t("home.moodSpinBig")}</b>
+              <b className="font-sapil-serif font-[400] text-[18px] leading-[1]">{t("home.moodSpinBig")}</b>
             </button>
           </div>
           <div ref={result} className="scroll-mt-[72px]">
           <div key={current} aria-live="polite" className="max-900:text-center">
-            <p role="heading" aria-level={2} className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[8px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]"><ContentText>{mood.name}</ContentText></p>
-            <p className="font-sapil-serif text-[22px] text-sapil-ink-2 mb-[28px] short:mb-[16px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">
+            <p role="heading" aria-level={2} className="sapil-h text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[8px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]"><ContentText>{mood.name}</ContentText></p>
+            <p className="font-sapil-serif text-[20px] text-sapil-ink-2 mb-[28px] short:mb-[16px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">
               <ContentText>{mood.line}</ContentText>
               {mood.notes.length ? ` ${t("home.moodNotes", { notes: mood.notes.join(", ").toLowerCase() })}` : null}
             </p>
             <div className="grid grid-cols-3 gap-[16px] mb-[28px] short:mb-[16px] [--sapil-card-img-max:max(150px,calc(var(--sapil-fit-h)-338px))] text-start max-900:grid-cols-none max-900:grid-flow-col max-900:auto-cols-[58%] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:mb-[24px] max-900:px-sapil-gut max-749:hidden">
               {mood.products.slice(0, 3).map(({ product }) => (
-                <div key={product.id} className="max-900:snap-start [&_.sapil-h]:!text-[15px] [&_.tabular-nums]:!text-[15px]">
+                <div key={product.id} className="max-900:snap-start [&_.sapil-h]:!text-[14px] [&_.tabular-nums]:!text-[14px]">
                   {/* white tiles: the cards sit on the mood's coloured band */}
                   <SapilProductCard product={product} tile="var(--sapil-card)" quickView={false} imageSizes="(max-width: 900px) 58vw, 16vw" />
                 </div>

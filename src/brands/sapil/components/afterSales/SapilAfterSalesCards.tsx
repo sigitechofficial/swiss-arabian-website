@@ -20,7 +20,7 @@ import { requestUnitCount } from "@/features/afterSales/utils/requestUnits";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
 const CARD = "rounded-[20px] bg-sapil-white p-[20px] max-600:p-[16px]";
-const LINK = "font-[600] text-sapil-accent underline underline-offset-[3px]";
+const LINK = "font-[500] text-sapil-accent underline underline-offset-[3px]";
 
 /** The exchange's money: pay the price difference, or the status of a difference refund (shared useExchangeMoney). */
 function SapilExchangeMoney({
@@ -38,7 +38,7 @@ function SapilExchangeMoney({
   if (!view) return null;
   return (
     <div data-sapil="exchange-money" data-action={view.action} className="mt-[14px] rounded-[16px] bg-sapil-paper p-[14px] text-[14px]">
-      <p className="font-[600]">
+      <p className="font-[500]">
         {view.title}
         {view.amount ? <span dir="ltr">{` ${view.amount}`}</span> : null}
       </p>
@@ -78,7 +78,7 @@ function CardHead({
   return (
     <div className="flex flex-wrap items-start justify-between gap-[12px]">
       <div className="min-w-0">
-        <b className="block font-[700] text-[16px]" dir="ltr">
+        <b className="block font-[500] text-[15px]" dir="ltr">
           {number}
         </b>
         <p className="text-[14px] text-sapil-ink-2 mt-[2px]">{meta}</p>
@@ -120,7 +120,7 @@ function SapilProgress({ request }: { request: StorefrontReturnSummaryView | Sto
           <span
             className={cx(
               "mt-[6px] block text-[12px] leading-[1.3]",
-              step.state === "current" ? "font-[600] text-sapil-ink max-600:absolute max-600:inset-x-0 max-600:bottom-0" : "text-sapil-ink-2 max-600:sr-only",
+              step.state === "current" ? "font-[500] text-sapil-ink max-600:absolute max-600:inset-x-0 max-600:bottom-0" : "text-sapil-ink-2 max-600:sr-only",
             )}
           >
             {t(step.label)}
@@ -150,7 +150,7 @@ function SapilCancelRequest({
       ) : null}
       {!cancel.offered ? null : cancel.asking ? (
         <div role="group" aria-label={t("afterSales.cancel.confirm")} className="mt-[4px] flex flex-wrap items-center gap-x-[20px]">
-          <b className="font-[600] text-sapil-ink">{t("afterSales.cancel.confirm")}</b>
+          <b className="font-[500] text-sapil-ink">{t("afterSales.cancel.confirm")}</b>
           <button type="button" className={link} onClick={cancel.confirm} disabled={cancel.cancelling}>
             {cancel.cancelling ? t("orders.cancel.cancelling") : t("afterSales.cancel.yes")}
           </button>
@@ -192,7 +192,7 @@ function RequestBody({
           {facts.map((fact) => (
             <div key={fact.key} className="flex flex-wrap gap-x-[8px]">
               <dt className="text-sapil-ink-2">{fact.label}</dt>
-              <dd dir={fact.code ? "ltr" : undefined} className="m-0 min-w-0 font-[600] [overflow-wrap:anywhere]">
+              <dd dir={fact.code ? "ltr" : undefined} className="m-0 min-w-0 font-[500] [overflow-wrap:anywhere]">
                 {fact.value}
               </dd>
             </div>
@@ -205,7 +205,7 @@ function RequestBody({
           <ul className="list-none p-0 m-0 mb-[8px] flex flex-col gap-[8px]">
             {items.map((line) => (
               <li key={line.key}>
-                <b className="block font-[600] text-sapil-ink">{line.name}</b>
+                <b className="block font-[500] text-sapil-ink">{line.name}</b>
                 {line.detail}
               </li>
             ))}

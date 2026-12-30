@@ -77,7 +77,7 @@ export function StickyBuyBar({
           </span>
         ) : null}
         <span className="me-auto text-[14px] min-w-0">
-          <b className="block font-[600] truncate">{name}</b>
+          <b className="block font-[500] truncate">{name}</b>
           <span className="tabular-nums">{price}</span>
         </span>
         {/* The bag already holds the most one order can have: off, and says so (owner, 2026-12-21). */}

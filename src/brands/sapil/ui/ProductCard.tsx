@@ -118,7 +118,7 @@ export function ProductCard({
   className,
 }: ProductCardProps) {
   return (
-    <article className={cx("group relative flex flex-col font-[300]", className)}>
+    <article className={cx("group relative flex flex-col font-[400]", className)}>
       <div
         style={tintStyle("--sapil-tile", tile)}
         // clip, not hidden: the zoomed image overflows, and a hidden-overflow box can be scrolled
@@ -128,7 +128,7 @@ export function ProductCard({
         className="relative aspect-[1/1.5] max-h-[var(--sapil-card-img-max)] rounded-[18px] bg-sapil-tile overflow-clip w-full max-749:rounded-[16px]"
       >
         {badge || discountPercent ? (
-          <span className="absolute top-[12px] start-[12px] z-[3] bg-sapil-white text-sapil-sale rounded-full py-[5px] px-[10px] text-[12px] font-[700] pointer-events-none">
+          <span className="absolute top-[12px] start-[12px] z-[3] bg-sapil-white text-sapil-sale rounded-full py-[5px] px-[10px] text-[12px] font-[500] pointer-events-none">
             {badge ?? `−${discountPercent}%`}
           </span>
         ) : null}
@@ -156,7 +156,7 @@ export function ProductCard({
           href={href}
           tabIndex={-1}
           aria-hidden="true"
-          className="absolute start-[18px] end-[18px] bottom-[16px] z-[4] min-h-[48px] inline-flex items-center justify-center isolate overflow-hidden bg-sapil-white text-sapil-accent border border-sapil-white rounded-[80px] text-[15px] font-[700] opacity-0 [transform:translateY(18px)] [transition:color_.35s,transform_.35s,opacity_.35s] group-hover:opacity-100 group-hover:[transform:none] group-hover:text-sapil-white before:content-[''] before:absolute before:inset-[-24%] before:bg-sapil-accent before:[transform:translateY(118%)_rotate(-4deg)] before:[transition:transform_.6s_cubic-bezier(.22,.61,.36,1)] before:z-[-1] group-hover:before:[transform:translateY(0)_rotate(-4deg)] max-749:hidden"
+          className="absolute start-[18px] end-[18px] bottom-[16px] z-[4] min-h-[48px] inline-flex items-center justify-center isolate overflow-hidden bg-sapil-white text-sapil-accent border border-sapil-white rounded-[80px] text-[14px] font-[500] opacity-0 [transform:translateY(18px)] [transition:color_.35s,transform_.35s,opacity_.35s] group-hover:opacity-100 group-hover:[transform:none] group-hover:text-sapil-white before:content-[''] before:absolute before:inset-[-24%] before:bg-sapil-accent before:[transform:translateY(118%)_rotate(-4deg)] before:[transition:transform_.6s_cubic-bezier(.22,.61,.36,1)] before:z-[-1] group-hover:before:[transform:translateY(0)_rotate(-4deg)] max-749:hidden"
         >
           {quickLabel}
         </LinkComponent>
@@ -169,7 +169,7 @@ export function ProductCard({
             className={
               addText
                 ? cx(
-                    "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[600] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
+                    "absolute end-[12px] bottom-[12px] z-[4] h-[36px] min-w-[64px] px-[16px] rounded-full hidden max-749:inline-flex items-center justify-center text-[13px] font-[500] text-sapil-white shadow-[0_6px_14px_-8px_rgba(20,40,80,.55)] [transition:background_.2s,transform_.18s] active:[transform:scale(.95)]",
                     fullText
                       ? "cursor-not-allowed border border-sapil-line-2 !bg-sapil-white !text-sapil-ink-2 !shadow-none active:[transform:none]"
                       : "border border-sapil-accent bg-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
@@ -201,7 +201,7 @@ export function ProductCard({
           </div>
         )}
         {/* The name at 18px (16px on phones), was 16/14px: too small under the card (owner 2026-12-18). */}
-        <H className="sapil-h m-0 mb-[6px] font-sapil-sans font-[500] text-[18px] leading-[1] tracking-[-.4px] text-sapil-ink max-749:text-[16px]">
+        <H className="sapil-h m-0 mb-[6px] font-sapil-sans font-[500] text-[16px] leading-[1] text-sapil-ink max-749:text-[15px]">
           <LinkComponent href={href} className="leading-[1.3] hover:text-sapil-accent">
             {name}
           </LinkComponent>

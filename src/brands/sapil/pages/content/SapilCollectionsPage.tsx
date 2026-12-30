@@ -30,7 +30,7 @@ export function SapilCollectionsPage({
       <SapilContentCrumbs current={title ?? t("content.collections")} />
       <header className="mt-[24px] mb-[36px]">
         <p className={EYEBROW}>{t("content.collectionsEyebrow")}</p>
-        <h1 className="font-sapil-display !font-[400] text-[clamp(48px,6vw,84px)] !leading-[1] mt-[14px]">
+        <h1 className="font-sapil-display !font-[400] text-[clamp(38px,4.8vw,67px)] !leading-[1] mt-[14px]">
           {title ?? (
             <>
               {t("content.collectionsTitle")} <Serif>{t("content.collectionsAccent")}</Serif>
@@ -54,7 +54,7 @@ export function SapilCollectionsPage({
         />
       ) : !collections?.length ? (
         <div className="border border-dashed border-sapil-line-2 rounded-sapil p-[48px] text-center text-sapil-ink-2">
-          <b className="block font-sapil-serif font-[400] text-[24px] text-sapil-ink mb-[6px]">{t("content.collectionsEmptyTitle")}</b>
+          <b className="block font-sapil-serif font-[400] text-[20px] text-sapil-ink mb-[6px]">{t("content.collectionsEmptyTitle")}</b>
           {t("content.collectionsEmptyText")}
         </div>
       ) : (
@@ -78,12 +78,12 @@ export function SapilCollectionsPage({
                   {c.productCount != null ? t("content.collectionCount", { count: c.productCount }) : null}
                 </span>
                 <span className="relative">
-                  <span className="block font-sapil-display text-[clamp(30px,2.6vw,40px)] leading-[1] tracking-[-.01em]">{c.heading || c.name}</span>
-                  {text ? <span className="block text-sapil-ink-2 text-[15px] mt-[8px] pe-[56px] line-clamp-2">{text}</span> : null}
+                  <span className="block font-sapil-display text-[clamp(24px,2.08vw,32px)] leading-[1]">{c.heading || c.name}</span>
+                  {text ? <span className="block text-sapil-ink-2 text-[14px] mt-[8px] pe-[56px] line-clamp-2">{text}</span> : null}
                 </span>
                 <span
                   aria-hidden="true"
-                  className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[18px] [transition:transform_.4s_var(--sapil-ease)] group-hover/col:[transform:rotate(-45deg)] rtl:[transform:scaleX(-1)]"
+                  className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[16px] [transition:transform_.4s_var(--sapil-ease)] group-hover/col:[transform:rotate(-45deg)] rtl:[transform:scaleX(-1)]"
                 >
                   →
                 </span>

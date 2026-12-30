@@ -36,8 +36,8 @@ export function ShopHero({
     >
       <div>
         <p className={EYEBROW}>{kind}</p>
-        <h1 className="font-sapil-display font-[400] text-[clamp(28px,2.8vw,42px)] !leading-[1.05] mt-[6px] mb-[6px] max-900:text-[28px]">{title}</h1>
-        {sub ? <p className="text-[15px] text-sapil-ink-2 max-w-[60ch]">{sub}</p> : null}
+        <h1 className="font-sapil-display font-[400] text-[clamp(22px,2.24vw,34px)] !leading-[1.05] mt-[6px] mb-[6px] max-900:text-[24px]">{title}</h1>
+        {sub ? <p className="text-[14px] text-sapil-ink-2 max-w-[60ch]">{sub}</p> : null}
         {meta ? <p className="mt-[8px] font-[500] text-[13px]">{meta}</p> : null}
       </div>
       <BottleTrio images={images} eager sizes="(max-width: 900px) 40vw, 240px" className="relative h-[140px] w-[280px] max-900:hidden" />

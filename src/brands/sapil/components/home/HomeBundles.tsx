@@ -93,7 +93,7 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
               >
                 <span className="relative z-[2] flex justify-between items-center text-[13px] text-sapil-muted">
                   {b.eyebrow ? (
-                    <span className="bg-sapil-white text-sapil-rose font-[700] text-[12px] tracking-[.04em] rounded-full py-[6px] px-[12px]"><ContentText>{b.eyebrow}</ContentText></span>
+                    <span className="bg-sapil-white text-sapil-rose font-[500] text-[12px] tracking-[.04em] rounded-full py-[6px] px-[12px]"><ContentText>{b.eyebrow}</ContentText></span>
                   ) : (
                     <span />
                   )}
@@ -116,10 +116,10 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
                   })}
                 </span>
                 <div className="relative z-[2]">
-                  <span className="block font-sapil-display text-[20px] leading-[1.15] !font-[500] max-749:text-[18px]">{b.heading ? <ContentText>{b.heading}</ContentText> : names}</span>
+                  <span className="block font-sapil-display text-[18px] leading-[1.15] !font-[500] max-749:text-[16px]">{b.heading ? <ContentText>{b.heading}</ContentText> : names}</span>
                   <span className="block text-[13px] text-sapil-ink-2 mt-[8px] mb-[16px]">{names}</span>
                   <div className="flex items-center justify-between gap-[12px]">
-                    <span className="tabular-nums font-[600] text-[20px]">
+                    <span className="tabular-nums font-[500] text-[18px]">
                       <BundleTotal products={b.products} />
                     </span>
                     {canAdd ? (
@@ -174,10 +174,10 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
         >
           <article className="relative bg-sapil-p-pink rounded-[32px] py-[48px] pe-[48px] ps-[56px] overflow-hidden flex flex-col max-900:pt-[28px] max-900:px-[20px] max-900:pb-[300px] max-900:rounded-[24px]">
             <div className="relative z-[2] max-w-[52%] max-900:max-w-none">
-              <p className="font-sapil-display text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px] [text-wrap:balance]">
+              <p className="font-sapil-display text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px] [text-wrap:balance]">
                 {bundle.heading ? <ContentText>{bundle.heading}</ContentText> : names}
               </p>
-              {bundle.description ? <p className="text-[17px] text-sapil-ink-2 mb-[26px]">{bundle.description}</p> : null}
+              {bundle.description ? <p className="text-[15px] text-sapil-ink-2 mb-[26px]">{bundle.description}</p> : null}
               <div className="flex gap-[10px] flex-wrap">
                 {sellableAll(bundle.products) ? (
                   <Button variant="bag" onClick={() => add(bundle.id, bundle.products)}>
@@ -219,7 +219,7 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
                   className="group/tile relative flex items-center justify-between gap-[16px] bg-[var(--c)] rounded-[28px] p-[32px] overflow-hidden [transition:transform_.4s_var(--sapil-ease)] hover:[transform:translateY(-4px)] max-900:pt-[22px] max-900:px-[20px] max-900:pb-[80px] max-900:rounded-[22px] max-900:min-h-[190px]"
                 >
                   <span>
-                    <b className="block font-sapil-display font-[400] text-[20px] leading-[1.15] !font-[500] max-749:text-[18px] mb-[8px] whitespace-nowrap"><ContentText>{tile.title}</ContentText></b>
+                    <b className="block font-sapil-display font-[400] text-[18px] leading-[1.15] !font-[500] max-749:text-[16px] mb-[8px] whitespace-nowrap"><ContentText>{tile.title}</ContentText></b>
                   </span>
                   {tile.image ? (
                     <span className="relative h-[88%] max-h-[240px] aspect-square [filter:drop-shadow(0_16px_16px_rgba(22,20,15,.18))] [transition:transform_.5s_var(--sapil-ease)] group-hover/tile:[transform:translateY(-6px)_rotate(-3deg)] max-900:h-[150px]">

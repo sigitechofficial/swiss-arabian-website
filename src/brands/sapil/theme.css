@@ -347,7 +347,9 @@
   [data-brand="sapil"] {
     background: var(--sapil-paper);
     color: var(--sapil-ink);
-    font: 400 16px/1.6 var(--sapil-sans);
+    /* 15px base, Poppins as uae.sapil.com sets it: Regular and Medium only, normal spacing (owner
+       2026-12-30: "reduce font sizes", "feeling our font isn't Poppins"). */
+    font: 400 15px/1.6 var(--sapil-sans);
     letter-spacing: normal;
     -webkit-font-smoothing: antialiased;
   }
@@ -356,7 +358,7 @@
   [data-brand="sapil"] :is(h1, h2, h3, .sapil-h) {
     font-family: var(--sapil-serif);
     font-weight: 400;
-    letter-spacing: -0.02em;
+    letter-spacing: normal;
     line-height: 1.08;
     text-wrap: balance;
   }

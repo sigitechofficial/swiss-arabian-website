@@ -37,14 +37,14 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
         />
       )}
       <span className="relative flex h-full flex-col justify-end gap-[8px] p-[22px] text-sapil-white max-749:p-[18px]">
-        {offer.publicTitle ? <span className="line-clamp-2 text-[13px] font-[600] opacity-90">{offer.publicTitle}</span> : null}
-        <strong className="font-sapil-display font-[400] text-[clamp(34px,4vw,48px)] leading-[1]">
+        {offer.publicTitle ? <span className="line-clamp-2 text-[13px] font-[500] opacity-90">{offer.publicTitle}</span> : null}
+        <strong className="font-sapil-display font-[400] text-[clamp(27px,3.2vw,38px)] leading-[1]">
           <bdi>{benefit}</bdi>
         </strong>
-        {rule ? <span className="line-clamp-2 text-[15px] leading-[1.4]">{rule}</span> : null}
+        {rule ? <span className="line-clamp-2 text-[14px] leading-[1.4]">{rule}</span> : null}
         {automatic ? <span className="text-[13px] opacity-85">{t("promotions.tile.applied")}</span> : null}
         {href ? (
-          <span className="mt-[6px] inline-flex h-[44px] w-fit items-center rounded-full bg-sapil-white px-[20px] text-[14px] font-[600] text-sapil-accent">
+          <span className="mt-[6px] inline-flex h-[44px] w-fit items-center rounded-full bg-sapil-white px-[20px] text-[14px] font-[500] text-sapil-accent">
             {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </span>
         ) : null}

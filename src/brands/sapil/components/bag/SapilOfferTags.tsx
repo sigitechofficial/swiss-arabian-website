@@ -59,7 +59,7 @@ export function SapilBundlePill({ pill }: { pill: BundleLinePillFact | null | un
   return (
     <BundleLinePill
       pill={pill}
-      className="mb-[4px] font-sapil-sans [&>span]:!rounded-full [&>span]:!text-[12px] [&>span]:!font-[600] [&>span]:!tracking-normal [&>span.bg-copper]:!bg-sapil-accent [&>span.bg-copper]:!text-sapil-white [&>span:not(.bg-copper)]:!bg-sapil-accent-soft [&>span:not(.bg-copper)]:!text-sapil-accent"
+      className="mb-[4px] font-sapil-sans [&>span]:!rounded-full [&>span]:!text-[12px] [&>span]:!font-[500] [&>span]:!tracking-normal [&>span.bg-copper]:!bg-sapil-accent [&>span.bg-copper]:!text-sapil-white [&>span:not(.bg-copper)]:!bg-sapil-accent-soft [&>span:not(.bg-copper)]:!text-sapil-accent"
     />
   );
 }

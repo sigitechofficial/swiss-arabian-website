@@ -78,7 +78,7 @@ function HeroMark({ tone }: { tone: OrderTone }) {
 
 function TotalRow({ row }: { row: OrderTotalRow }) {
   return (
-    <div className={cx("flex justify-between gap-[16px] py-[5px] text-[15px]", row.tone ==="save" ? "text-sapil-ok" : "text-sapil-ink-2")}>
+    <div className={cx("flex justify-between gap-[16px] py-[5px] text-[14px]", row.tone ==="save" ? "text-sapil-ok" : "text-sapil-ink-2")}>
       <dt>{row.label}</dt>
       <dd className={cx("font-[500] tabular-nums whitespace-nowrap", row.tone ==="save" ? "text-sapil-ok" : "text-sapil-ink")}>
         {row.value}
@@ -153,15 +153,15 @@ export function SapilOrderView({
           <Eyebrow className="!leading-[1.7] max-900:flex max-900:flex-col max-900:items-center max-900:gap-[10px]">{eyebrow}</Eyebrow>
           {/* `.order-ref`: an order number is a code, not a word. On small screens it takes its
               own line at a smaller size and may break anywhere, instead of wrapping mid-code. */}
-          <h1 className="font-sapil-display font-[400] text-[clamp(36px,4vw,56px)] leading-[1.02] mt-[10px] mb-[12px] [&_.serif]:font-sapil-serif [&_.order-ref]:[overflow-wrap:anywhere] max-600:[&_.order-ref]:block max-600:[&_.order-ref]:text-[0.62em] max-600:[&_.order-ref]:leading-[1.1] max-600:[&_.order-ref]:mt-[4px]">
+          <h1 className="font-sapil-display font-[400] text-[clamp(29px,3.2vw,45px)] leading-[1.02] mt-[10px] mb-[12px] [&_.serif]:font-sapil-serif [&_.order-ref]:[overflow-wrap:anywhere] max-600:[&_.order-ref]:block max-600:[&_.order-ref]:text-[0.62em] max-600:[&_.order-ref]:leading-[1.1] max-600:[&_.order-ref]:mt-[4px]">
             {headline}
           </h1>
           {intro ? <p className="text-sapil-ink-2 max-w-[62ch] max-900:mx-auto">{intro}</p> : null}
         </div>
         {highlight ? (
           <div className="bg-sapil-white rounded-[22px] py-[20px] px-[24px] text-center min-w-[190px] max-900:min-w-0 max-900:w-full">
-            <small className="block text-[12px] font-[600] tracking-[.1em] uppercase text-sapil-muted">{highlight.label}</small>
-            <b className="block font-sapil-sans font-[700] text-[26px] leading-[1.2] tracking-[-.02em] mt-[6px] mb-[2px] tabular-nums">
+            <small className="block text-[12px] font-[500] tracking-[.1em] uppercase text-sapil-muted">{highlight.label}</small>
+            <b className="block font-sapil-sans font-[500] text-[22px] leading-[1.2] mt-[6px] mb-[2px] tabular-nums">
               {highlight.value}
             </b>
             {highlight.detail ? <span className="text-[13px] text-sapil-ink-2">{highlight.detail}</span> : null}
@@ -206,7 +206,7 @@ export function SapilOrderView({
                   <span className="w-[11px] h-[11px] rounded-full bg-sapil-ok-2" />
                 ) : null}
               </i>
-              <b className="text-[15px] font-[600]">{step.label}</b>
+              <b className="text-[14px] font-[500]">{step.label}</b>
               {step.detail ? <small className="text-[13px] text-sapil-muted">{step.detail}</small> : null}
             </li>
           ))}
@@ -222,7 +222,7 @@ export function SapilOrderView({
       {lines ? (
         <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[20px] items-start max-900:grid-cols-[minmax(0,1fr)]">
           <section className="bg-sapil-white rounded-[24px] py-[24px] px-[26px] max-900:p-[20px]" aria-labelledby="od-items">
-            <h2 id="od-items" className="font-sapil-sans font-[700] text-[20px] leading-[normal] tracking-[-.02em] mb-[6px]">
+            <h2 id="od-items" className="font-sapil-sans font-[500] text-[18px] leading-[normal] mb-[6px]">
               {itemsTitle}
             </h2>
             <ul className="list-none">
@@ -248,16 +248,16 @@ export function SapilOrderView({
                     )}
                     <div className="min-w-0">
                       {line.href ? (
-                        <SapilLink href={line.href} className="block font-[600] text-[16px]">
+                        <SapilLink href={line.href} className="block font-[500] text-[15px]">
                           {line.name}
                         </SapilLink>
                       ) : (
-                        <span className="block font-[600] text-[16px]">{line.name}</span>
+                        <span className="block font-[500] text-[15px]">{line.name}</span>
                       )}
                       <small className="block text-[13px] text-sapil-muted mt-[2px] mb-[6px]">{line.meta}</small>
                       {line.extra}
                     </div>
-                    <span className="font-[600] tabular-nums text-end">{line.price}</span>
+                    <span className="font-[500] tabular-nums text-end">{line.price}</span>
                   </li>
                 );
               })}
@@ -268,9 +268,9 @@ export function SapilOrderView({
                   <TotalRow key={row.key} row={row} />
                 ))}
                 {grandTotal ? (
-                  <div className="flex justify-between gap-[16px] border-t border-sapil-line mt-[8px] pt-[14px] pb-[5px] text-[18px] text-sapil-ink font-[600]">
+                  <div className="flex justify-between gap-[16px] border-t border-sapil-line mt-[8px] pt-[14px] pb-[5px] text-[16px] text-sapil-ink font-[500]">
                     <dt>{grandTotal.label}</dt>
-                    <dd className="text-[26px] font-[700] tracking-[-.02em] tabular-nums whitespace-nowrap">{grandTotal.value}</dd>
+                    <dd className="text-[22px] font-[500] tabular-nums whitespace-nowrap">{grandTotal.value}</dd>
                   </div>
                 ) : null}
               </dl>
@@ -298,8 +298,8 @@ export function SapilOrderView({
 /** Side card (v9 `.od-card` with an uppercase `h3`). */
 export function OrderSideCard({ title, children, help }: { title: ReactNode; children: ReactNode; help?: boolean }) {
   return (
-    <div className={cx("rounded-[24px] py-[24px] px-[26px] max-900:p-[20px] text-[15px] leading-[1.55]", help ?"bg-sapil-p-sky" : "bg-sapil-white")}>
-      <h3 className="font-sapil-sans font-[600] text-[13px] leading-[normal] tracking-[.1em] uppercase text-sapil-muted mb-[10px]">{title}</h3>
+    <div className={cx("rounded-[24px] py-[24px] px-[26px] max-900:p-[20px] text-[14px] leading-[1.55]", help ?"bg-sapil-p-sky" : "bg-sapil-white")}>
+      <h3 className="font-sapil-sans font-[500] text-[13px] leading-[normal] tracking-[.1em] uppercase text-sapil-muted mb-[10px]">{title}</h3>
       {children}
     </div>
   );
@@ -313,7 +313,7 @@ export function OrderStateCard({ title, body, actions, busy }: { title: ReactNod
         {busy ? (
           <span aria-hidden="true" className="block mx-auto mb-[18px] w-[36px] h-[36px] rounded-full border-[3px] border-sapil-line border-t-sapil-accent motion-safe:animate-spin" />
         ) : null}
-        <h1 className="text-[clamp(30px,3.4vw,40px)] mb-[10px]" role={busy ? "status" : undefined}>
+        <h1 className="text-[clamp(24px,2.72vw,32px)] mb-[10px]" role={busy ? "status" : undefined}>
           {title}
         </h1>
         {body ? <p className="text-sapil-ink-2 mb-[24px]">{body}</p> : null}

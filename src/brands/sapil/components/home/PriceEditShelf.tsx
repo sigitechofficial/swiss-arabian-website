@@ -93,16 +93,16 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
           {settings.freeDeliveryThreshold != null ? (
             <span
               aria-hidden="true"
-              className="absolute top-[28px] end-[28px] z-[3] w-[96px] h-[96px] rounded-full bg-sapil-p-butter text-sapil-ink grid place-content-center text-center font-[700] text-[12px] leading-[1.15] [transform:rotate(12deg)] shadow-[0_10px_24px_-12px_rgba(120,90,20,.3)] max-900:hidden"
+              className="absolute top-[28px] end-[28px] z-[3] w-[96px] h-[96px] rounded-full bg-sapil-p-butter text-sapil-ink grid place-content-center text-center font-[500] text-[12px] leading-[1.15] [transform:rotate(12deg)] shadow-[0_10px_24px_-12px_rgba(120,90,20,.3)] max-900:hidden"
             >
-              <b className="block font-sapil-display font-[500] text-[20px] leading-[1]">{/* Written as money is written, never raw or rounded (AUD-07). */}
+              <b className="block font-sapil-display font-[500] text-[18px] leading-[1]">{/* Written as money is written, never raw or rounded (AUD-07). */}
                 {parts(Number(settings.freeDeliveryThreshold), currency).amount}+
               </b>
               {t("home.shipsFree")}
             </span>
           ) : null}
           <div>
-            <p role="heading" aria-level={2} className="sapil-h font-sapil-display text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
+            <p role="heading" aria-level={2} className="sapil-h font-sapil-display text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
               {copy?.title.length ? (
                 <TitleParts parts={copy.title} />
               ) : (
@@ -111,7 +111,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
                 </>
               )}
             </p>
-            <p className="text-[17px] text-sapil-ink-2 max-w-[34ch] mb-[26px]">
+            <p className="text-[15px] text-sapil-ink-2 max-w-[34ch] mb-[26px]">
               {t("home.priceLine", { count: total, from: price(from, currency), ceiling })}
             </p>
             {bands.length ? (
@@ -120,7 +120,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
                   <SapilLink
                     key={b.key}
                     href={`/products?${b.min ? `minPrice=${b.min}&` : ""}maxPrice=${b.max}`}
-                    className="group/pc inline-flex items-center gap-[8px] h-[44px] px-[18px] rounded-full bg-sapil-white font-[600] text-[15px] shadow-[0_6px_16px_-10px_rgba(150,60,90,.35)] [transition:background_.2s,color_.2s,transform_.2s_var(--sapil-ease)] hover:bg-sapil-accent hover:text-sapil-white hover:[transform:translateY(-2px)]"
+                    className="group/pc inline-flex items-center gap-[8px] h-[44px] px-[18px] rounded-full bg-sapil-white font-[500] text-[14px] shadow-[0_6px_16px_-10px_rgba(150,60,90,.35)] [transition:background_.2s,color_.2s,transform_.2s_var(--sapil-ease)] hover:bg-sapil-accent hover:text-sapil-white hover:[transform:translateY(-2px)]"
                   >
                     {b.min ? t("home.priceBand", { min: price(b.min, currency), max: price(b.max, currency) }) : t("home.underPrice", { amount: price(b.max + 1, currency) })}
                     <small className="text-[12px] font-[500] text-sapil-muted group-hover/pc:text-sapil-on-dark">{b.count}</small>
@@ -145,7 +145,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
                 {others.map((x, i) => (
                   <span key={x}>
                     {i > 0 ? " · " : null}
-                    <SapilLink href={`/products?under=${x}`} className="font-[600] text-sapil-ink underline underline-offset-[3px]">
+                    <SapilLink href={`/products?under=${x}`} className="font-[500] text-sapil-ink underline underline-offset-[3px]">
                       {t("home.underPrice", { amount: price(x, currency) })}
                     </SapilLink>
                   </span>
@@ -156,7 +156,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
           <div className="relative h-[clamp(320px,calc(var(--sapil-fit-h)-144px),460px)] flex items-end justify-center px-[4%] pb-[40px] after:content-[''] after:absolute after:left-0 after:right-0 after:bottom-[8px] after:h-[44px] after:rounded-full after:bg-[rgba(255,255,255,.7)] after:shadow-[0_18px_30px_-18px_rgba(150,80,60,.35)] max-900:h-[280px] max-900:pb-[26px]">
             <span
               aria-hidden="true"
-              className="absolute left-1/2 top-[-6px] [transform:translateX(-50%)] font-sapil-display text-[clamp(220px,24vw,360px)] leading-[.8] text-[rgba(255,255,255,.75)] pointer-events-none select-none max-900:text-[200px]"
+              className="absolute left-1/2 top-[-6px] [transform:translateX(-50%)] font-sapil-display text-[clamp(176px,19.2vw,288px)] leading-[.8] text-[rgba(255,255,255,.75)] pointer-events-none select-none max-900:text-[200px]"
             >
               {tier}
             </span>
@@ -199,10 +199,10 @@ function ShelfBottle({ product: p, index: i }: { product: ProductSummary; index:
       >
         {currencySign(shown.currency) ? null : (
           <>
-            <small className="text-[9px] font-[700] tracking-[.14em]">{shown.currency}</small>{" "}
+            <small className="text-[9px] font-[500] tracking-[.14em]">{shown.currency}</small>{" "}
           </>
         )}
-        <b className="font-sapil-display font-[500] text-[18px] mt-[2px] max-900:text-[16px]">
+        <b className="font-sapil-display font-[500] text-[16px] mt-[2px] max-900:text-[15px]">
           {/* The currency's sign at the price's size, before it (UAE-G900). */}
           <bdi dir="ltr">
             {currencySignPrefix(shown.currency)}

@@ -77,7 +77,7 @@ export function PdpCompanions({
                       {/* The whole card selects (owner, Azure dev 2026-12-18); the product page is the link under the price. */}
                       <label className={cx("flex flex-1 flex-col", product.inStock ?"cursor-pointer" : "cursor-not-allowed")}>
                         <span className="flex items-center justify-between gap-[8px] px-[4px] pb-[8px]">
-                          <span className={cx("text-[11px] font-[700] tracking-[.12em] uppercase", on ?"text-sapil-accent" : "text-sapil-muted")}>{label}</span>
+                          <span className={cx("text-[11px] font-[500] tracking-[.12em] uppercase", on ?"text-sapil-accent" : "text-sapil-muted")}>{label}</span>
                           <input
                             type="checkbox"
                             checked={on}
@@ -92,10 +92,10 @@ export function PdpCompanions({
                             <MediaImage src={product.image} alt={t("product.imageAlt", { name: product.title })} fill sizes="200px" className="object-contain p-[10px]" />
                           ) : null}
                         </span>
-                        <span className="mt-[10px] flex-1 px-[4px] text-[15px] leading-[1.25] font-[500]">{product.title}</span>
+                        <span className="mt-[10px] flex-1 px-[4px] text-[14px] leading-[1.25] font-[500]">{product.title}</span>
                         {/* Sapil's money style ("⃃105", never "⃃105.00"), from the amount; the server's text if none. */}
                         {product.amount != null || product.price ? (
-                          <span className="px-[4px] text-[14px] font-[600] text-sapil-accent tabular-nums">
+                          <span className="px-[4px] text-[14px] font-[500] text-sapil-accent tabular-nums">
                             {product.amount != null && Number.isFinite(Number(product.amount)) ? money(Number(product.amount)) : product.price}
                           </span>
                         ) : null}
@@ -110,7 +110,7 @@ export function PdpCompanions({
                 })}
               </ul>
               <aside className="bg-sapil-paper rounded-[24px] p-[22px]">
-                <p className="text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{t("product.companionsSummary")}</p>
+                <p className="text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{t("product.companionsSummary")}</p>
                 {c.subtotal != null && c.total != null && c.discount != null ? (
                   <>
                     <SummaryRow label={copy.before} value={money(c.subtotal)} />
@@ -167,7 +167,7 @@ function CompanionRail({
           actions={
             <div className="flex items-center gap-[16px]">
               {seeAllPath ? (
-                <SapilLocaleLink href={seeAllPath} className="text-[15px] font-[600] text-sapil-accent hover:underline">
+                <SapilLocaleLink href={seeAllPath} className="text-[14px] font-[500] text-sapil-accent hover:underline">
                   {seeAll}
                 </SapilLocaleLink>
               ) : null}

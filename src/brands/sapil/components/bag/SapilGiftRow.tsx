@@ -28,7 +28,7 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
       // Wraps instead of squeezing: on a narrow summary the button drops under the line, its text on one
       // line (2026-12-20, Sapil checkout at 375: "Choose your free gift" broke out of the 36px button).
       <div className="flex flex-wrap items-center justify-between gap-[12px] my-[12px] py-[12px] px-[14px] rounded-[14px] bg-sapil-p-mint">
-        <b className="min-w-0 text-[14px] font-[600]">{t("bag.giftWaiting")}</b>
+        <b className="min-w-0 text-[14px] font-[500]">{t("bag.giftWaiting")}</b>
         <button type="button" onClick={gift.onChoose} className={cx(buttonClass("add"),"!h-[36px] shrink-0 whitespace-nowrap")}>
           {t("bag.giftChoose")}
         </button>
@@ -56,7 +56,7 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
             <b
               className={cx(
                 "block leading-[1.2] [overflow-wrap:anywhere]",
-                size === "bag" ? "font-sapil-serif font-[400] text-[18px]" : "font-[600] text-[15px] leading-[1.3]",
+                size === "bag" ? "font-sapil-serif font-[400] text-[16px]" : "font-[500] text-[14px] leading-[1.3]",
               )}
             >
               {/* The gift's own product page, like any bag line (tester 2026-12-12). */}
@@ -69,11 +69,11 @@ export function SapilGiftRow({ gift, size = "bag" }: { gift: SapilBagGiftData; s
               )}
             </b>
             <small className="text-[13px] text-sapil-muted">
-              <span className="me-[6px] py-[1px] px-[8px] rounded-full bg-sapil-ok-soft text-sapil-ok font-[600]">{t("bag.giftTag")}</span>
+              <span className="me-[6px] py-[1px] px-[8px] rounded-full bg-sapil-ok-soft text-sapil-ok font-[500]">{t("bag.giftTag")}</span>
               {t("bag.giftQty", { count: item.quantity })}
             </small>
           </span>
-          <span className="text-end font-[600] tabular-nums">
+          <span className="text-end font-[500] tabular-nums">
             {t("bag.giftFree")}
             {item.listPrice ? (
               <s className="block text-[13px] font-[400] text-sapil-muted">

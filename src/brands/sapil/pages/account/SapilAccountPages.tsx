@@ -115,7 +115,7 @@ const HELP_LINKS: HelpLink[] = [
 ];
 
 const outlineCta =
-  "inline-flex h-[40px] shrink-0 items-center justify-center rounded-full border border-[rgba(30,27,24,.22)] px-[20px] text-[12.5px] font-[600] text-sapil-ink [transition:border-color_.2s] hover:border-sapil-ink";
+  "inline-flex h-[40px] shrink-0 items-center justify-center rounded-full border border-[rgba(30,27,24,.22)] px-[20px] text-[12.5px] font-[500] text-sapil-ink [transition:border-color_.2s] hover:border-sapil-ink";
 
 /**
  * `/account`: laid out like Swiss Arabian's account dashboard. Main column: the latest order
@@ -164,7 +164,7 @@ export function SapilAccountPage() {
                   <Package size={22} strokeWidth={1.6} />
                 </span>
                 <div className="min-w-0 flex-1 basis-[240px]">
-                  <p className="text-[14.5px] font-[600] leading-[1.35]">
+                  <p className="text-[14.5px] font-[500] leading-[1.35]">
                     <span dir="ltr">{orderDisplayNumber(recentOrder) ?? recentOrder.orderId.slice(0, 8).toUpperCase()}</span>
                   </p>
                   <p className="mt-[4px] flex flex-wrap items-center gap-x-[8px] gap-y-[4px] text-[12px] text-sapil-ink-2">
@@ -222,7 +222,7 @@ export function SapilAccountPage() {
                         {Icon ? <Icon size={18} strokeWidth={1.6} /> : null}
                       </span>
                       <span className="block min-w-0 pe-[16px] max-480:pe-0">
-                        <span className="block text-[14px] font-[600]">{t(item.label)}</span>
+                        <span className="block text-[14px] font-[500]">{t(item.label)}</span>
                         <span className="mt-[4px] block text-[12px] leading-[1.55] text-sapil-ink-2">{t(item.tile)}</span>
                       </span>
                       <ChevronRight
@@ -247,7 +247,7 @@ export function SapilAccountPage() {
             <div className="px-[24px] py-[20px] max-600:px-[20px]">
               {primary ? (
                 <>
-                  {primaryName ? <p className="text-[14px] font-[600]">{primaryName}</p> : null}
+                  {primaryName ? <p className="text-[14px] font-[500]">{primaryName}</p> : null}
                   <p className="mt-[6px] text-[13px] leading-[1.6] text-sapil-ink-2">
                     {primaryLines.map((line) => (
                       <span className="block" key={line}>
@@ -278,7 +278,7 @@ function SapilStoreCreditPanel() {
     <AccountPanel id="acc-store-credit" title={shop("storeCredit.title")}>
       {accounts.map((account) => (
         <div key={account.key} className="border-b border-sapil-line px-[24px] py-[20px] last:border-b-0 max-600:px-[20px]">
-          <p className="text-[20px] font-[600] tabular-nums">
+          <p className="text-[18px] font-[500] tabular-nums">
             <bdi>{account.balance}</bdi>
           </p>
           {account.scope ? <p className="mt-[4px] text-[13px] text-sapil-ink-2">{account.scope}</p> : null}
@@ -295,7 +295,7 @@ function SapilStoreCreditPanel() {
                     <span className="block">{row.text}</span>
                     <span className="block text-[12px] text-sapil-ink-2">{row.date}</span>
                   </span>
-                  <span dir="ltr" className="shrink-0 font-[600] tabular-nums">
+                  <span dir="ltr" className="shrink-0 font-[500] tabular-nums">
                     {row.amount}
                   </span>
                 </li>
@@ -374,7 +374,7 @@ function SapilDateOfBirthCard() {
     <Card title={t("account.profileDateOfBirth")} headingLevel="h3" id={DATE_OF_BIRTH_ID}>
       {onFile ? (
         <>
-          <p className="text-[16px]">{formatDateOfBirth(onFile, intlLocale(locale))}</p>
+          <p className="text-[15px]">{formatDateOfBirth(onFile, intlLocale(locale))}</p>
           <p className="mt-[6px] text-[14px] text-sapil-ink-2">{t("account.profileDateOfBirthLocked")}</p>
         </>
       ) : !editing ? (
@@ -449,7 +449,7 @@ export function SapilAccountProfilePage() {
             <NameForm onDone={() => setEditingName(false)} />
           ) : (
             <div className="flex justify-between items-center gap-[12px]">
-              <p className="text-[16px]">{name}</p>
+              <p className="text-[15px]">{name}</p>
               <button type="button" className={linkBtn} onClick={() => setEditingName(true)}>
                 {t("account.edit")}
               </button>
@@ -457,7 +457,7 @@ export function SapilAccountProfilePage() {
           )}
         </Card>
         <Card title={t("account.profileEmail")} headingLevel="h3">
-          <p className="text-[16px]" dir="ltr">
+          <p className="text-[15px]" dir="ltr">
             {user?.email}
           </p>
         </Card>
@@ -472,7 +472,7 @@ export function SapilAccountProfilePage() {
               {(phones.list.data ?? []).length === 0 ? <li className="text-sapil-ink-2">{t("account.profilePhoneNone")}</li> : null}
               {(phones.list.data ?? []).map((phone) => (
                 <li key={phone.id} className="flex items-center justify-between gap-[12px] flex-wrap py-[10px] border-b border-sapil-line last:border-b-0">
-                  <span dir="ltr" className="font-[600]">
+                  <span dir="ltr" className="font-[500]">
                     {formatPhoneNumber(phone.phoneE164)}
                   </span>
                   <span className="flex items-center gap-[12px]">
@@ -563,11 +563,11 @@ function SapilStockAlertsCard() {
           {items.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-[12px] py-[10px] border-b border-sapil-line last:border-b-0">
               {item.slug ? (
-                <SapilLink href={`/products/${item.slug}`} className="font-[600] hover:underline">
+                <SapilLink href={`/products/${item.slug}`} className="font-[500] hover:underline">
                   {item.productName}
                 </SapilLink>
               ) : (
-                <span className="font-[600]">{item.productName}</span>
+                <span className="font-[500]">{item.productName}</span>
               )}
               <button type="button" className={linkBtn} disabled={cancel.isPending} onClick={() => cancel.mutate(item.id)}>
                 {shop("stockAlertsStop")}
@@ -765,7 +765,7 @@ export function SapilAccountAddressesPage() {
             ) : (
               <Card key={address.id}>
                 <div className="flex justify-between gap-[12px]">
-                  <p className="text-[15px] leading-[1.55]">
+                  <p className="text-[14px] leading-[1.55]">
                     <b>{address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" ")}</b>
                     <br />
                     {[address.address1, address.address2].filter(Boolean).join(", ")}
@@ -1039,11 +1039,11 @@ export function SapilAccountReviewsPage() {
                 <div className="flex justify-between gap-[12px] flex-wrap">
                   <div>
                     {review.product?.slug ? (
-                      <SapilLink href={`/products/${review.product.slug}`} className="font-[600] hover:underline">
+                      <SapilLink href={`/products/${review.product.slug}`} className="font-[500] hover:underline">
                         {review.product.name}
                       </SapilLink>
                     ) : (
-                      <b className="font-[600]">{review.product?.name}</b>
+                      <b className="font-[500]">{review.product?.name}</b>
                     )}
                     <div className="flex items-center gap-[10px] mt-[4px]">
                       <Stars rating={review.rating} label={reviewsCopy.rated(review.rating)} size={16} />
@@ -1052,7 +1052,7 @@ export function SapilAccountReviewsPage() {
                   </div>
                   <StatusPill status={review.status === "APPROVED" ? "DELIVERED" : review.status} label={reviewStatusLabel(t, review.status)} />
                 </div>
-                {review.title ? <p className="font-[600] mt-[10px]">{review.title}</p> : null}
+                {review.title ? <p className="font-[500] mt-[10px]">{review.title}</p> : null}
                 {review.body ? <p className="text-sapil-ink-2 mt-[4px]">{review.body}</p> : null}
                 <button
                   type="button"
@@ -1179,12 +1179,12 @@ export function SapilPaymentsPage() {
             const payLabel = t(payKey) === payKey ? statusText(t, payStatus) : t(payKey);
             const kind = paymentFilterOf(payStatus);
             return (
-              <li key={order.orderId} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] gap-[16px] items-center py-[14px] border-b border-sapil-line last:border-b-0 text-[15px] max-900:grid-cols-[minmax(0,1fr)_auto]">
-                <SapilLink href={`/account/orders/${encodeURIComponent(order.orderId)}`} className="font-[700] hover:underline" dir="ltr">
+              <li key={order.orderId} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto_auto] gap-[16px] items-center py-[14px] border-b border-sapil-line last:border-b-0 text-[14px] max-900:grid-cols-[minmax(0,1fr)_auto]">
+                <SapilLink href={`/account/orders/${encodeURIComponent(order.orderId)}`} className="font-[500] hover:underline" dir="ltr">
                   {orderDisplayNumber(order) ?? order.orderId.slice(0, 8).toUpperCase()}
                 </SapilLink>
                 <span className="text-sapil-ink-2">{date(order.createdAt)}</span>
-                <span className={cx("font-[600] tabular-nums", kind ==="refunded" && "text-sapil-sale")}>
+                <span className={cx("font-[500] tabular-nums", kind ==="refunded" && "text-sapil-sale")}>
                   {money(Number(order.total), order.currency)}
                 </span>
                 <span className="flex items-center gap-[12px] justify-end">

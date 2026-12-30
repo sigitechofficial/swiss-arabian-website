@@ -31,7 +31,7 @@ export type SapilHeaderProps = {
 };
 
 const NAV_ITEM =
-  "inline-flex items-center gap-[4px] h-[44px] px-[11px] rounded-[10px] text-[14px] font-[600] text-sapil-ink whitespace-nowrap [transition:background_.18s] hover:bg-sapil-paper aria-[current=page]:bg-sapil-paper";
+  "inline-flex items-center gap-[4px] h-[44px] px-[11px] rounded-[10px] text-[14px] font-[500] text-sapil-ink whitespace-nowrap [transition:background_.18s] hover:bg-sapil-paper aria-[current=page]:bg-sapil-paper";
 
 function MegaTile({ option, index }: { option: MenuLink; index: number }) {
   return (
@@ -49,7 +49,7 @@ function MegaTile({ option, index }: { option: MenuLink; index: number }) {
           className="h-[84px] w-auto object-contain [filter:drop-shadow(0_10px_10px_rgba(22,20,15,.16))]"
         />
       ) : null}
-      <b className={cx("text-[14px] font-[600] leading-[1.2]", option.image &&"mt-[10px]")}>{option.label}</b>
+      <b className={cx("text-[14px] font-[500] leading-[1.2]", option.image &&"mt-[10px]")}>{option.label}</b>
     </SapilLink>
   );
 }
@@ -79,7 +79,7 @@ function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNav
           ) : null}
           {item.columns.map((col) => (
             <div key={col.id}>
-              <p className="text-[12px] font-[700] tracking-[.1em] uppercase text-sapil-muted mt-0 mb-[10px] ms-[4px]">{col.heading}</p>
+              <p className="text-[12px] font-[500] tracking-[.1em] uppercase text-sapil-muted mt-0 mb-[10px] ms-[4px]">{col.heading}</p>
               <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-[10px]">
                 {col.links.map((o, i) => (
                   <MegaTile key={o.id} option={o} index={i + 3} />
@@ -98,7 +98,7 @@ function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNav
       {item.href ? (
         <SapilLink
           href={item.href}
-          className="font-[600] text-[14px] ms-[4px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
+          className="font-[500] text-[14px] ms-[4px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
         >
           {t("shell.menuSeeAll", { label: item.label })}
         </SapilLink>
@@ -289,7 +289,7 @@ export function SapilHeader({
               key={bumps}
               aria-hidden="true"
               className={cx(
-                "absolute top-[4px] end-[2px] min-w-[18px] h-[18px] px-[5px] rounded-[9px] bg-sapil-accent text-sapil-white text-[11px] font-[700] grid place-items-center tabular-nums",
+                "absolute top-[4px] end-[2px] min-w-[18px] h-[18px] px-[5px] rounded-[9px] bg-sapil-accent text-sapil-white text-[11px] font-[500] grid place-items-center tabular-nums",
                 bumps > 0 && "animate-sapil-bump",
               )}
             >

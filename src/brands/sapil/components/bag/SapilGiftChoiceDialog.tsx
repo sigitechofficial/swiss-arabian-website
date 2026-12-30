@@ -38,10 +38,10 @@ export function SapilGiftChoiceDialog({ award, celebrate, onClose }: GiftChoiceM
     <Dialog open onClose={onClose} size={giftWindowSize(dialog.gifts.length)} label={t("bag.giftKicker")} closeLabel={t("bag.giftLater")}>
       <div className={cx("p-[32px] max-600:p-[20px]", celebrate &&"motion-safe:animate-sapil-pop")}>
         <p className={EYEBROW}>{t("bag.giftKicker")}</p>
-        <h2 className="font-sapil-display !font-[400] text-[clamp(32px,4vw,48px)] !leading-[1] mt-[10px] mb-[10px]">
+        <h2 className="font-sapil-display !font-[400] text-[clamp(26px,3.2vw,38px)] !leading-[1] mt-[10px] mb-[10px]">
           {t("bag.giftTitle")} <Serif>{t("bag.giftAccent")}</Serif>
         </h2>
-        <p className="text-[15px] text-sapil-ink-2 mb-[20px]">{t("bag.giftLede")}</p>
+        <p className="text-[14px] text-sapil-ink-2 mb-[20px]">{t("bag.giftLede")}</p>
         <ul aria-label={t("bag.giftChoices")} className={cx("list-none grid gap-[16px]", giftGridColumns(dialog.gifts.length))}>
           {dialog.gifts.map((gift) => (
             <li key={gift.sku} className="flex flex-col items-center text-center gap-[8px]">
@@ -52,7 +52,7 @@ export function SapilGiftChoiceDialog({ award, celebrate, onClose }: GiftChoiceM
                   <Gift aria-hidden="true" strokeWidth={1.25} className="size-[48px] text-sapil-ink-2 opacity-50" />
                 )}
               </span>
-              <span className="text-[14px] font-[600] leading-[1.3]">{gift.title}</span>
+              <span className="text-[14px] font-[500] leading-[1.3]">{gift.title}</span>
               <Button variant="add" disabled={dialog.pending} onClick={() => void dialog.select(gift.sku)}>
                 <span className="sr-only">{gift.title}: </span>
                 {t("bag.giftSelect")}

@@ -30,7 +30,7 @@ export function Fieldset({
         className,
       )}
     >
-      <legend className="float-start w-full font-sapil-sans font-[700] text-[20px] leading-[1.2] tracking-[-.02em] mb-[18px]">
+      <legend className="float-start w-full font-sapil-sans font-[500] text-[18px] leading-[1.2] mb-[18px]">
         {legend}
       </legend>
       {children}
@@ -49,7 +49,7 @@ export function FieldGrid({ className, ...rest }: HTMLAttributes<HTMLDivElement>
 }
 
 const CONTROL =
-  "h-[50px] border bg-sapil-card px-[16px] font-sapil-sans font-[400] text-[15px] leading-[normal] text-sapil-ink placeholder:text-[#757575] w-full [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
+  "h-[50px] border bg-sapil-card px-[16px] font-sapil-sans font-[400] text-[14px] leading-[normal] text-sapil-ink placeholder:text-[#757575] w-full [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
 
 type FieldShell = {
   label: ReactNode;
@@ -155,7 +155,7 @@ export function Field({ label, optional, error, help, wide, className, prefix, i
     <Shell id={fid} errorId={errorId} label={label} optional={optional} error={error} help={help} wide={wide} className={className}>
       {prefix ? (
         <span className="flex items-stretch">
-          <b className="grid place-items-center px-[12px] border border-sapil-line-2 border-e-0 rounded-s-[14px] bg-sapil-paper text-[15px] font-[600]">
+          <b className="grid place-items-center px-[12px] border border-sapil-line-2 border-e-0 rounded-s-[14px] bg-sapil-paper text-[14px] font-[500]">
             {prefix}
           </b>
           {control}
@@ -358,7 +358,7 @@ function RadioCardItem({
           className="w-[20px] h-[20px] accent-sapil-accent flex-none"
         />
         <span className="flex-1 min-w-0">
-          <b id={titleId} className="block text-[15px] font-[600]">{o.title}</b>
+          <b id={titleId} className="block text-[14px] font-[500]">{o.title}</b>
           {o.description && (
             <small id={`${uid}-desc`} className="block text-[13px] text-sapil-ink-2 mt-[2px]">
               {o.description}
@@ -366,7 +366,7 @@ function RadioCardItem({
           )}
         </span>
         {o.fee !== undefined && (
-          <span id={`${uid}-fee`} className="font-[600] tabular-nums">
+          <span id={`${uid}-fee`} className="font-[500] tabular-nums">
             {o.fee}
           </span>
         )}
@@ -393,11 +393,11 @@ export function CardLogo({ kind }: { kind: "visa" | "mastercard" | "tabby" }) {
   const base =
     "grid place-items-center h-[26px] min-w-[40px] px-[6px] rounded-[6px] border not-italic text-[11px]";
   if (kind === "visa")
-    return <i className={cx(base, "bg-sapil-white border-sapil-line font-[800] text-sapil-accent tracking-[.04em]")}>VISA</i>;
+    return <i className={cx(base, "bg-sapil-white border-sapil-line font-[500] text-sapil-accent tracking-[.04em]")}>VISA</i>;
   // Tabby's official logo file, never redrawn (Tabby QA, Nov 2026).
   if (kind === "tabby") return <TabbyLogo className="h-[26px] w-auto" />;
   return (
-    <i className={cx(base, "relative bg-sapil-white border-sapil-line font-[800]")}>
+    <i className={cx(base, "relative bg-sapil-white border-sapil-line font-[500]")}>
       <s className="absolute w-[14px] h-[14px] rounded-full top-[5px] left-[9px] bg-sapil-sale opacity-[.85]" />
       <s className="absolute w-[14px] h-[14px] rounded-full top-[5px] left-[17px] bg-sapil-star opacity-[.85]" />
     </i>

@@ -79,7 +79,7 @@ export function SapilCartPage() {
       <div className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
         <Wrap className="w-full pt-[20px] pb-[64px] max-900:pb-[48px]">
           <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLink} />
-          <p className="pt-[16px] pb-[20px] text-[11px] font-[600] uppercase tracking-[.18em] text-sapil-accent">{t("bag.pageCrumbBag")}</p>
+          <p className="pt-[16px] pb-[20px] text-[11px] font-[500] uppercase tracking-[.18em] text-sapil-accent">{t("bag.pageCrumbBag")}</p>
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
               <EmptyStatePanel
@@ -181,8 +181,8 @@ export function SapilCartPage() {
     <Wrap className="w-full pt-[32px] pb-[88px] max-900:pt-[20px] max-900:pb-[56px] min-h-[70vh]">
       <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLink} />
       <header className="flex items-end gap-[14px] mt-[18px] mb-[24px]">
-        <h1 className="font-sapil-display font-[400] text-[clamp(36px,4vw,52px)] leading-[1]">{t("bag.title")}</h1>
-        <span className="text-[15px] text-sapil-muted pb-[4px]">{t("bag.items", { count: bag.itemCount })}</span>
+        <h1 className="font-sapil-display font-[400] text-[clamp(29px,3.2vw,42px)] leading-[1]">{t("bag.title")}</h1>
+        <span className="text-[14px] text-sapil-muted pb-[4px]">{t("bag.items", { count: bag.itemCount })}</span>
       </header>
       {/* Only while a payment for this bag is being confirmed (as on Swiss Arabian). */}
       <SapilPaymentConfirming className="mb-[20px]" />
@@ -343,7 +343,7 @@ export function SapilCartPage() {
                   onClick={() => void bag.goToCheckout()}
                   disabled={bag.checkoutDisabled}
                   {...busyButtonProps(checkoutBusy)}
-                  className="relative w-full overflow-hidden !h-[52px] !rounded-[16px] !text-[16px] aria-busy:!opacity-100 aria-busy:cursor-progress"
+                  className="relative w-full overflow-hidden !h-[52px] !rounded-[16px] !text-[15px] aria-busy:!opacity-100 aria-busy:cursor-progress"
                 >
                   <BusyLabel fill busy={checkoutBusy} status={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}>
                     {t("bag.pageCheckout")}

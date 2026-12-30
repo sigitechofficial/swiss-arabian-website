@@ -96,7 +96,7 @@ export function SapilOfferPage({ code }: { code: string }) {
       <Wrap as="section" className="w-full pt-[40px] pb-[88px]">
         <OfferDetailsView
           offer={shop.offer}
-          headingClassName="font-sapil-display !font-[400] text-[clamp(40px,5vw,72px)] !leading-[1] !tracking-[-.01em]"
+          headingClassName="font-sapil-display !font-[400] text-[clamp(32px,4.0vw,58px)] !leading-[1]"
           buttonClassName={buttonClass("dark")}
         />
       </Wrap>
@@ -132,7 +132,7 @@ export function SapilOfferPage({ code }: { code: string }) {
     <Wrap as="section" className="w-full pt-[40px] pb-[88px] max-900:pt-[24px]">
       <header className="max-w-[760px]">
         <p className={EYEBROW}>{shop.offer.badge || t("offers.eyebrow")}</p>
-        <h1 className="font-sapil-display !font-[400] text-[clamp(40px,5vw,72px)] !leading-[1] !tracking-[-.01em] mt-[14px] mb-[16px]">
+        <h1 className="font-sapil-display !font-[400] text-[clamp(32px,4.0vw,58px)] !leading-[1] mt-[14px] mb-[16px]">
           {shop.offer.publicTitle ? (
             shop.offer.publicTitle
           ) : (
@@ -141,7 +141,7 @@ export function SapilOfferPage({ code }: { code: string }) {
             </>
           )}
         </h1>
-        <p className="text-[17px] text-sapil-ink-2 max-w-[52ch]">{offerLine || shop.offer.shortMessage || t("offers.lead")}</p>
+        <p className="text-[15px] text-sapil-ink-2 max-w-[52ch]">{offerLine || shop.offer.shortMessage || t("offers.lead")}</p>
       </header>
 
       <div className="mt-[28px]">
@@ -167,7 +167,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                         <span className="relative grid size-[104px] place-items-center overflow-hidden rounded-[16px] border-2 border-sapil-white bg-sapil-white max-[559px]:size-[92px]">
                           {bagImage ? <MediaImage src={bagImage} alt="" fill sizes="104px" className="object-contain p-[8px]" /> : null}
                         </span>
-                        <span className="absolute inset-x-[6px] bottom-[6px] rounded-full bg-sapil-accent px-[6px] py-[2px] text-center text-[11px] leading-[1.3] font-[600] text-sapil-white">
+                        <span className="absolute inset-x-[6px] bottom-[6px] rounded-full bg-sapil-accent px-[6px] py-[2px] text-center text-[11px] leading-[1.3] font-[500] text-sapil-white">
                           {shared("bundle.inYourBag")}
                         </span>
                       </button>
@@ -218,7 +218,7 @@ export function SapilOfferPage({ code }: { code: string }) {
             {goneFromBag.map((line) => (
               <p key={line.sku} className="mt-[10px] text-[13px] text-sapil-ink" role="status">
                 {shared("bundle.bagPieceGone", { name: line.name ?? line.sku })}{" "}
-                <button type="button" className="font-[600] underline underline-offset-2" onClick={offer.openBag}>
+                <button type="button" className="font-[500] underline underline-offset-2" onClick={offer.openBag}>
                   {shared("bundle.changeInBag")}
                 </button>
               </p>
@@ -291,7 +291,7 @@ export function SapilOfferPage({ code }: { code: string }) {
               <p className={EYEBROW}>{full ? t("offers.full") : t("offers.step", { number: index + 1 })}</p>
               <h2
                 id={`offer-group-${group.id}-title`}
-                className="font-sapil-sans font-[700] text-[28px] leading-[1.15] tracking-[-.02em] mt-[8px] mb-[20px]"
+                className="font-sapil-sans font-[500] text-[24px] leading-[1.15] mt-[8px] mb-[20px]"
               >
                 {group.name}
               </h2>
@@ -330,7 +330,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                           {selected ? (
                             <button
                               type="button"
-                              className="grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft"
+                              className="grid size-[44px] shrink-0 place-items-center rounded-full text-[16px] leading-none hover:bg-sapil-accent-soft"
                               aria-label={shared("bundle.removeOne", { name: product.title })}
                               onClick={() => offer.removeSelection(group.id, product.sku)}
                             >
@@ -338,7 +338,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                             </button>
                           ) : null}
                           {selected ? (
-                            <span className="min-w-0 truncate text-[13px] font-[600]" aria-live="polite">
+                            <span className="min-w-0 truncate text-[13px] font-[500]" aria-live="polite">
                               {shared("bundle.inBundle", { count })}
                             </span>
                           ) : null}
@@ -346,7 +346,7 @@ export function SapilOfferPage({ code }: { code: string }) {
                             type="button"
                             className={cx(
                               selected
-                                ? "grid size-[44px] shrink-0 place-items-center rounded-full text-[18px] leading-none hover:bg-sapil-accent-soft aria-disabled:cursor-not-allowed aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"
+                                ? "grid size-[44px] shrink-0 place-items-center rounded-full text-[16px] leading-none hover:bg-sapil-accent-soft aria-disabled:cursor-not-allowed aria-disabled:opacity-35 aria-disabled:hover:bg-transparent"
                                 : cx(buttonClass("add"),"w-full disabled:opacity-50 disabled:cursor-not-allowed"),
                             )}
                             aria-label={selected ? shared("bundle.addOne", { name: product.title }) : undefined}
@@ -393,11 +393,11 @@ export function SapilOfferPage({ code }: { code: string }) {
         >
           <p className="flex shrink-0 flex-col leading-tight">
             {/* Re-mounted on each pick, so the count pulses once (no pulse with reduced motion). */}
-            <span key={picked} className="text-[12px] font-[700] text-sapil-accent motion-safe:animate-sapil-bump">
+            <span key={picked} className="text-[12px] font-[500] text-sapil-accent motion-safe:animate-sapil-bump">
               {shared("bundle.picked", { picked, required })}
             </span>
             {offer.total != null && currency ? (
-              <span className="text-[16px] font-[700] tabular-nums">{amount(offer.total)}</span>
+              <span className="text-[15px] font-[500] tabular-nums">{amount(offer.total)}</span>
             ) : null}
           </p>
           <Button

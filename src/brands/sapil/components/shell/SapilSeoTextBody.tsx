@@ -14,7 +14,7 @@ export function SapilSeoTextBody({ html }: { html: string }) {
       <div
         id={id}
         ref={ref}
-        className="relative overflow-hidden text-start text-[15px] leading-[1.7] text-sapil-ink-2 [transition:max-height_.3s_var(--sapil-ease)] [&_p]:mb-[12px] [&_a]:underline [&_a]:underline-offset-[3px] [&_h2]:text-[18px] [&_h2]:font-[700] [&_h2]:text-sapil-ink [&_h2]:mt-[18px] [&_h2]:mb-[8px] [&_h3]:text-[18px] [&_h3]:mt-[18px] [&_h3]:mb-[8px] [&_ul]:list-disc [&_ul]:ps-[20px] [&_ol]:list-decimal [&_ol]:ps-[20px]"
+        className="relative overflow-hidden text-start text-[14px] leading-[1.7] text-sapil-ink-2 [transition:max-height_.3s_var(--sapil-ease)] [&_p]:mb-[12px] [&_a]:underline [&_a]:underline-offset-[3px] [&_h2]:text-[16px] [&_h2]:font-[500] [&_h2]:text-sapil-ink [&_h2]:mt-[18px] [&_h2]:mb-[8px] [&_h3]:text-[16px] [&_h3]:mt-[18px] [&_h3]:mb-[8px] [&_ul]:list-disc [&_ul]:ps-[20px] [&_ol]:list-decimal [&_ol]:ps-[20px]"
         style={{ maxHeight }}
       >
         <div dangerouslySetInnerHTML={{ __html: html }} />

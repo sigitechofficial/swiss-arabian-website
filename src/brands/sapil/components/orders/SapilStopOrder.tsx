@@ -30,7 +30,7 @@ export function SapilStopOrder({
       >
         {stop.askedOn ? (
           <>
-            <b className="block font-[600]">{t("orders.stop.asked", { date: stop.askedOn })}</b>
+            <b className="block font-[500]">{t("orders.stop.asked", { date: stop.askedOn })}</b>
             {t("orders.stop.askedBody")}
           </>
         ) : (
@@ -45,7 +45,7 @@ export function SapilStopOrder({
       className="flex items-center justify-between gap-[12px] flex-wrap bg-sapil-p-butter rounded-[20px] py-[16px] px-[20px] mb-[20px]"
     >
       <div>
-        <b className="block text-[15px] font-[600]">{t("orders.stop.title")}</b>
+        <b className="block text-[14px] font-[500]">{t("orders.stop.title")}</b>
         <span className="text-[13px] text-sapil-ink-2">{t("orders.stop.body")}</span>
         {stop.error ? (
           <span role="alert" className="block text-[13px] text-sapil-sale">

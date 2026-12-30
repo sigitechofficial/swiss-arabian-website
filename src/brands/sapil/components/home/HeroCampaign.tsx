@@ -81,7 +81,7 @@ export function HeroCampaign({ hero }: { hero: HeroCampaignData }) {
                     {slide.heading ? (
                       <p
                         className={cx(
-                          "font-sapil-display text-[clamp(1.7rem,3.2vw,2.85rem)] !leading-[1.12] !font-[400] !tracking-normal max-900:text-[clamp(1.55rem,7vw,2.1rem)] my-[12px] [text-wrap:balance]",
+                          "font-sapil-display text-[clamp(1.36rem,2.56vw,2.28rem)] !leading-[1.12] !font-[400] !tracking-normal max-900:text-[clamp(1.24rem,5.6vw,1.68rem)] my-[12px] [text-wrap:balance]",
                           on && "animate-sapil-rise",
                         )}
                         style={{ animationDelay: ".08s" }}
@@ -90,7 +90,7 @@ export function HeroCampaign({ hero }: { hero: HeroCampaignData }) {
                       </p>
                     ) : null}
                     {slide.text ? (
-                      <p className={cx("text-[16px] text-sapil-ink-2 mb-[22px]", on &&"animate-sapil-rise")} style={{ animationDelay:".16s" }}>
+                      <p className={cx("text-[15px] text-sapil-ink-2 mb-[22px]", on &&"animate-sapil-rise")} style={{ animationDelay:".16s" }}>
                         {slide.text}
                       </p>
                     ) : null}
