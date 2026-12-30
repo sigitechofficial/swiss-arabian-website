@@ -21,7 +21,10 @@
   /* surfaces: white with a thin line, no shadows; tinted panels become mist */
   .sv2k [class*="shadow"]{box-shadow:none!important}
   .sv2k [class*="bg-sapil-white"],.sv2k [class*="bg-sapil-card"]{background-color:var(--sapil-v2-white)!important}
-  .sv2k section[class*="bg-sapil-white"],.sv2k aside[class*="bg-sapil-white"],.sv2k div[class*="bg-sapil-white"][class*="rounded"]{box-shadow:inset 0 0 0 1px rgba(17,17,17,.12)!important}
+  /* cards: white on the mist page, no outline (owner 2026-12-30: "why hard borders"); lines only inside a card */
+  .sv2k section[class*="bg-sapil-white"],.sv2k aside[class*="bg-sapil-white"],.sv2k div[class*="bg-sapil-white"][class*="rounded"]{box-shadow:none!important;border-color:transparent!important}
+  .sv2k.sv2k-page{background:var(--sapil-v2-mist)!important}
+  .sv2k-account h1{font-size:clamp(22px,2.2vw,30px)!important;font-weight:300!important}
   .sv2k [class*="bg-sapil-paper"],.sv2k [class*="bg-sapil-stone"],.sv2k [class*="bg-sapil-sand"],.sv2k [class*="bg-[var(--sapil-stone"]{background-color:var(--sapil-v2-mist)!important}
   .sv2k [class*="border-sapil-line"]{border-color:rgba(17,17,17,.12)!important}
 
