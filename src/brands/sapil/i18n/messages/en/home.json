@@ -39,10 +39,6 @@
   "priceEyebrow": "Shop under {amount}",
   "priceTitle": "Best value",
   "priceAccent": "",
-  "priceLine": {
-    "one": "{count} fragrance from {from}, every one under {ceiling}. Pick a price and find your next bottle.",
-    "other": "{count} fragrances from {from}, every one under {ceiling}. Pick a price and find your next bottle."
-  },
   "priceChipsLabel": "Shop by price",
   "priceBand": "{min}–{max}",
   "priceCta": "Shop the edit",
@@ -55,10 +51,6 @@
   "collectionsAccent": "",
   "collectionsPrev": "Previous collections",
   "collectionsNext": "Next collections",
-  "collectionCount": {
-    "one": "{count} fragrance",
-    "other": "{count} fragrances"
-  },
   "bestEyebrow": "Top sellers",
   "bestTitle": "Best sellers",
   "bestAccent": "",

@@ -57,7 +57,6 @@ export function CollectionV2Client({
   const root = useRef<HTMLDivElement>(null);
   const products = (listing?.products ?? []).filter((p) => p.imageUrl);
   const story = products.slice(0, STORY_MAX);
-  const total = listing?.pagination?.total ?? products.length;
   const name = collection?.heading || collection?.name || "";
   const first = roomColours(story[0]?.bottleColor);
 
@@ -145,7 +144,6 @@ export function CollectionV2Client({
           <div className="eb">{tk("colSeries")}</div>
           <h1>{name}</h1>
           {collection?.description ? <p className="st">{stripHtml(collection.description)}</p> : null}
-          <div className="eb meta">{t("collectionV2.colCount" as SapilCopyKey, { count: total })}</div>
         </div>
         <div className="cRow" aria-hidden="true" style={{ "--n": Math.max(story.length, 3) } as CSSProperties}>
           {story.map((p, i) => (
@@ -239,7 +237,6 @@ export function CollectionV2Client({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${SOCIETY_BASE}/logo-white.svg`} alt={brandName} />
                 <span>{name}</span>
-                <span>{t("collectionV2.colCount" as SapilCopyKey, { count: total })}</span>
               </footer>
             </div>,
             footSlot,

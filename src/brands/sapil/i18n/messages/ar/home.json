@@ -14,10 +14,9 @@
   "carousel": "عرض دوّار",
   "underPrice": "أقل من {amount}",
   "fromPrice": "ابتداءً من {price}",
-
   "heroGalleryLabel": "مجموعات مختارة",
   "heroRoomsLabel": "الغرف",
-  "heroRoom":"الغرفة {number} · {name}",
+  "heroRoom": "الغرفة {number} · {name}",
   "heroEnterRoom": "ادخل الغرفة {number}",
   "heroVideoLabel": "أفلام مختارة",
   "heroVideoEyebrow": "يُعرض الآن",
@@ -34,15 +33,12 @@
   "promoAdd": "أضف المجموعة",
   "promoAddPriced": "أضف المجموعة · {price}",
   "promoPriceEyebrow": "تسوّق حسب السعر",
-
   "newEyebrow": "وصل حديثًا",
   "newTitle": "وصل للتو،",
   "newAccent": "وما زال يتألق.",
-
   "priceEyebrow": "تسوّق بأقل من {amount}",
   "priceTitle": "عطر كبير،",
   "priceAccent": "بسعر صغير.",
-  "priceLine": { "zero": "لا عطور تحت {ceiling} حاليًا.", "one": "عطر واحد ابتداءً من {from}، تحت {ceiling}. اختر السعر وجد زجاجتك التالية.", "two": "عطران ابتداءً من {from}، كلاهما تحت {ceiling}. اختر السعر وجد زجاجتك التالية.", "few": "{count} عطور ابتداءً من {from}، كلها تحت {ceiling}. اختر السعر وجد زجاجتك التالية.", "many": "{count} عطرًا ابتداءً من {from}، كلها تحت {ceiling}. اختر السعر وجد زجاجتك التالية.", "other": "{count} عطر ابتداءً من {from}، كلها تحت {ceiling}. اختر السعر وجد زجاجتك التالية." },
   "priceChipsLabel": "تسوّق حسب السعر",
   "priceBand": "{min}–{max}",
   "priceCta": "تسوّق المختارات",
@@ -50,19 +46,15 @@
   "shipsFree": "توصيل مجاني",
   "morePriceEdits": "مختارات أسعار أخرى:",
   "shelfItem": "{name}، {price}",
-
   "collectionsEyebrow": "المجموعات",
   "collectionsTitle": "",
   "collectionsAccent": "المجموعات.",
   "collectionsPrev": "المجموعات السابقة",
   "collectionsNext": "المجموعات التالية",
-  "collectionCount": { "zero": "لا عطور", "one": "عطر واحد", "two": "عطران", "few": "{count} عطور", "many": "{count} عطرًا", "other": "{count} عطر" },
-
   "bestEyebrow": "الأكثر مبيعًا",
   "bestTitle": "العطور التي",
   "bestAccent": "تنفد باستمرار.",
   "bestShopAll": "تسوّق كل الأكثر مبيعًا",
-
   "moodLabel": "تسوّق حسب المزاج",
   "moodWheel": "عجلة المزاج",
   "moodEyebrow": "تسوّق حسب المزاج · مزاجك اليوم",
@@ -70,8 +62,11 @@
   "moodSpinSmall": "أدِر العجلة",
   "moodSpinBig": "لمزاجك",
   "moodChoose": "اختر مزاجًا",
-  "moodAddAll": { "one": "أضفه · {price}", "two": "أضف الاثنين · {price}", "other": "أضف الكل ({count}) · {price}" },
-
+  "moodAddAll": {
+    "one": "أضفه · {price}",
+    "two": "أضف الاثنين · {price}",
+    "other": "أضف الكل ({count}) · {price}"
+  },
   "notesEyebrow": "تسوّق حسب النوتة",
   "viewAll": "عرض الكل",
   "notesTitle": "ابدأ بنوتة",
@@ -79,14 +74,18 @@
   "notesLabel": "نوتات العطور",
   "notesPrev": "النوتات السابقة",
   "notesNext": "النوتات التالية",
-
   "bundlesEyebrow": "تسوّق المجموعات",
   "bundlesTitle": "معًا أجمل،",
   "bundlesAccent": "وأسهل.",
   "bundlesText": "مجموعات مختارة بعناية، تُضاف بلمسة واحدة.",
-  "bundleBottles": { "one": "زجاجة واحدة", "two": "زجاجتان", "few": "{count} زجاجات", "many": "{count} زجاجة", "other": "{count} زجاجة" },
+  "bundleBottles": {
+    "one": "زجاجة واحدة",
+    "two": "زجاجتان",
+    "few": "{count} زجاجات",
+    "many": "{count} زجاجة",
+    "other": "{count} زجاجة"
+  },
   "bundleAdd": "أضف مجموعة {name} إلى الحقيبة",
-
   "reelsEyebrow": "سابيل على إنستغرام",
   "reelsTitle": "شاهد",
   "reelsAccent": "المقاطع.",
@@ -103,13 +102,11 @@
   "reelPlay": "تشغيل المقطع",
   "reelPause": "إيقاف المقطع",
   "reelShop": "تسوّق {name}",
-
   "newsletterEmail": "البريد الإلكتروني",
   "newsletterPlaceholder": "you@email.com",
   "newsletterButton": "اشترك",
   "newsletterInvalid": "يرجى إدخال بريد إلكتروني صحيح.",
   "newsletterThanks": "شكرًا لاشتراكك.",
-
   "errorEyebrow": "الرئيسية",
   "errorTitle": "تعذّر تحميل",
   "errorAccent": "الصفحة الرئيسية.",

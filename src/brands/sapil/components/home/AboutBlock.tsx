@@ -33,16 +33,7 @@ export function AboutBlock({ story }: { story: BrandStory }) {
               <ContentText>{p}</ContentText>
             </p>
           ))}
-          {story.stats.length ? (
-            <div className="grid grid-cols-3 gap-[24px] my-[36px] pt-[28px] border-t border-sapil-line">
-              {story.stats.map((s) => (
-                <div key={s.id}>
-                  <b className="block font-sapil-serif font-[400] text-[20px] leading-[1] mb-[6px] max-749:text-[18px]">{s.value}</b>
-                  <span className="text-[14px] text-sapil-muted"><ContentText>{s.label}</ContentText></span>
-                </div>
-              ))}
-            </div>
-          ) : null}
+          {/* No figures (57 fragrances, 7 rooms, 30+ years): owner 2026-12-30, no stats on any page. */}
           {story.cta ? (
             <Button href={story.cta.href} LinkComponent={SapilLink}>
               <ContentText>{story.cta.label}</ContentText>
