@@ -21,5 +21,8 @@ export const fieldInput =
 /** The phone field's country button (a button, so `!` beats `.landing button`'s colour and font). */
 export const fieldPhoneCountry = "flex cursor-pointer items-center gap-2 field-box field-text! px-3!";
 
-/** The phone field's number box. */
-export const fieldPhoneNumber = "min-w-0 flex-1 field-box field-text";
+/**
+ * The phone field's number box. `w-full` beside `flex-1`: without a width of its own a form's grid
+ * reserves the input's natural 20 letters and grows wider than a phone (799).
+ */
+export const fieldPhoneNumber = "w-full min-w-0 flex-1 field-box field-text";
