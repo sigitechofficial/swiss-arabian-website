@@ -4,6 +4,9 @@ import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { deliverableAddresses } from "@/features/checkout/utils/deliverableAddresses";
 import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
 import { SavedAddressSummary } from "@/features/checkout/components/SavedAddressSummary";
+import { FieldErrorsProvider } from "@/features/checkout/components/checkout/FieldErrors";
+import { deliveryFieldMessages, fieldControl } from "@/features/checkout/utils/fieldErrors";
+import { savedAddressIncomplete } from "@/features/checkout/utils/savedAddressComplete";
 import { NEW_ADDRESS_CHOICE, savedAccountAddressFields, touchedFieldFor } from "@/features/checkout/utils/checkoutPrefill";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
@@ -12,10 +15,10 @@ import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-
 import { getStripe } from "@/lib/stripe/getStripe";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { toastFailure } from "@/components/ui/Toaster";
 
-import { listCustomerAddresses, createCustomerAddress } from "@/features/account/api/customerAccount.service";
+import { listCustomerAddresses, createCustomerAddress, updateCustomerAddress } from "@/features/account/api/customerAccount.service";
 import type { StorefrontCustomerAddressView } from "@/features/account/types/customerAccount";
 import { matchCountryRegion, regionSetFor } from "@/features/account/utils/addressRegions";
 import { useRegionSet } from "@/features/account/hooks/useRegionSet";
@@ -347,9 +350,15 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const [typedAddress, setTypedAddress] = useState(false);
   const typeAddress = (update: Partial<AddressFields>) => {
     setTypedAddress(true);
-    setSelectedAddressId("");
+    // A saved address that is being completed stays the chosen one.
+    if (!toCorrect) setSelectedAddressId("");
     setShipping((prev) => ({ ...prev, ...update }));
   };
+  const hasOwnText = useShopHasOwnText();
+  const formRef = useRef<HTMLFormElement | null>(null);
+  /** What to correct in the delivery fields, by form name. */
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const hasFieldErrors = Object.keys(fieldErrors).length > 0;
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(null);
@@ -511,14 +520,13 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
       }
       if (!id) {
         let addressId = selectedAddressId;
-        if (!addressId) {
+        if (!addressId || toCorrect) {
           if (!shipping.address1 || !shipping.fullName) {
             setFailure({ error: null, fallback: t("subs.checkout.chooseAddress") });
             return;
           }
-          const [firstName, ...rest] = shipping.fullName.trim().split(/\s+/);
-          const createdAddress = await createCustomerAddress({
-            type: "SHIPPING",
+          const [firstName = "", ...rest] = shipping.fullName.trim().split(/\s+/);
+          const typed = {
             firstName,
             lastName: rest.join(" ") || firstName,
             address1: shipping.address1,
@@ -528,9 +536,19 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
             postalCode: shipping.postalCode,
             countryCode,
             phone: shipping.phone,
-            ...(checkoutZoneId ? { zoneId: checkoutZoneId } : {}),
-          });
-          addressId = createdAddress.id;
+          };
+          if (toCorrect) {
+            // The chosen address itself is completed (point 785), never a second one beside it.
+            await updateCustomerAddress(toCorrect, typed);
+            void addresses.refetch();
+          } else {
+            const createdAddress = await createCustomerAddress({
+              type: "SHIPPING",
+              ...typed,
+              ...(checkoutZoneId ? { zoneId: checkoutZoneId } : {}),
+            });
+            addressId = createdAddress.id;
+          }
         }
         const draft = draftFor(planCode);
         const variantIds = draft.mode === "SURPRISE" ? [] : draft.selected;
@@ -630,8 +648,11 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   }, [agreementId, zoneCode, authed, createdAgreementId, savedAgreement.isFetched, savedAgreement.data?.status]);
 
   /** A saved address as the delivery fields: the rule every checkout shares (D146). */
-  const addressFields = (address: StorefrontCustomerAddressView): AddressFields =>
-    savedAccountAddressFields(address, regionSet);
+  const addressFields = (address: StorefrontCustomerAddressView): AddressFields => {
+    const fields = savedAccountAddressFields(address, regionSet);
+    // The account's name or phone only where the address has none, as in the bag's checkout.
+    return { ...fields, fullName: fields.fullName || user?.fullName || "", phone: fields.phone || user?.phoneE164 || "" };
+  };
 
   function applyPlace(parsed: ParsedStreetAddress) {
     const set = regionSetFor(regionSet, parsed.countryCode || countryCode);
@@ -651,6 +672,10 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const addressChoices = deliverableAddresses(savedRows, [countryCode]);
   // A chosen saved address is shown as it is; the fields are for a new address.
   const selectedSaved = selectedAddressId ? addressChoices.find((address) => address.id === selectedAddressId) ?? null : null;
+  // One the form would not take as it is opens its fields, with what to correct (point 785).
+  const toCorrect =
+    selectedSaved && savedAddressIncomplete(addressFields(selectedSaved), regionSet) ? selectedSaved.id : null;
+  const shownSaved = toCorrect ? null : selectedSaved;
   const lockedAddress = savedRows.find((address) => address.id === addressLock.addressId);
   const profileEmail = user?.email.includes("@") ? user.email : "";
   if (lockedAddress && filledLock !== lockedAddress.id) {
@@ -681,6 +706,16 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
       phone: prev.phone || user?.phoneE164 || "",
     }));
   }
+
+  // What to correct is said under each field as soon as such an address opens, and goes once it is right.
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || (!toCorrect && !hasFieldErrors)) return;
+    const said = deliveryFieldMessages(form, t, hasOwnText);
+    setFieldErrors((prev) =>
+      Object.fromEntries(said.filter(({ name }) => toCorrect || prev[name]).map(({ name, text }) => [name, text])),
+    );
+  }, [toCorrect, hasFieldErrors, shipping, regionSet, t, hasOwnText]);
 
   async function afterStripe() {
     if (!agreementId) return;
@@ -764,6 +799,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
             </button>
             <GooglePlacesProvider>
               <form
+                ref={formRef}
                 className={checkoutForm}
                 noValidate
                 onFocus={(event) => {
@@ -771,11 +807,18 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                 }}
                 onSubmit={(event) => {
                   event.preventDefault();
+                  const said = deliveryFieldMessages(event.currentTarget, t, hasOwnText);
+                  setFieldErrors(Object.fromEntries(said.map(({ name, text }) => [name, text])));
+                  if (said[0]) {
+                    fieldControl(event.currentTarget, said[0].name)?.focus();
+                    return;
+                  }
                   if (!event.currentTarget.reportValidity()) return;
                   void registerAndPay();
                 }}
               >
                 <CheckoutContact email={email} onEmail={setEmail} />
+                <FieldErrorsProvider errors={fieldErrors}>
                 <CheckoutDelivery
                   shipping={shipping}
                   bind={(field) => ({
@@ -784,12 +827,12 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   })}
                   onRegion={(emirate) => typeAddress({ emirate })}
                   // Not a sign of typing: the phone field also corrects the account's number by itself.
-                  onPhone={(phone) => { setSelectedAddressId(""); setShipping((prev) => ({ ...prev, phone })); }}
+                  onPhone={(phone) => { if (!toCorrect) setSelectedAddressId(""); setShipping((prev) => ({ ...prev, phone })); }}
                   onAddress1={(address1) => typeAddress({ address1 })}
                   onPlace={applyPlace}
                   countryCode={countryCode}
                   regionSet={regionSet}
-                  savedAddress={selectedSaved ? <SavedAddressSummary address={addressFields(selectedSaved)} countryCode={countryCode} /> : undefined}
+                  savedAddress={shownSaved ? <SavedAddressSummary address={addressFields(shownSaved)} countryCode={countryCode} /> : undefined}
                   addressPicker={!addressLock.locked ? (
                     <SavedAddressPicker
                       choices={addressChoices}
@@ -797,6 +840,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                       onChoose={(id) => {
                         const chosen = id === NEW_ADDRESS_CHOICE ? "" : id;
                         setSelectedAddressId(chosen);
+                        setFieldErrors({});
                         const address = addressChoices.find((item) => item.id === chosen);
                         setShipping(address ? addressFields(address) : EMPTY_ADDRESS);
                       }}
@@ -806,6 +850,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                     />
                   ) : null}
                 />
+                </FieldErrorsProvider>
                 {deliveryQuery.isError ? (
                   <SubscriptionErrorNotice
                     error={deliveryQuery.error}

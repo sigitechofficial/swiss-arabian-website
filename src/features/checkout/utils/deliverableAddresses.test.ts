@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { deliverableAddresses } from "./deliverableAddresses";
 
-const one = (id: string, countryCode: string | null, isDefaultShipping = false) => ({ id, countryCode, isDefaultShipping });
+const one = (id: string, countryCode: string | null, isDefaultShipping = false, address1 = "Street 1") => ({ id, countryCode, address1, isDefaultShipping });
 const ids = (list: { id: string }[]) => list.map((a) => a.id);
 
 describe("the saved addresses a checkout offers (point 780)", () => {
@@ -17,6 +17,10 @@ describe("the saved addresses a checkout offers (point 780)", () => {
 
   it("a market that delivers to several countries offers all of those", () => {
     expect(ids(deliverableAddresses(book, ["GB", "OM"]))).toEqual(["om", "gb"]);
+  });
+
+  it("never one without a street, also when it is the default (786)", () => {
+    expect(ids(deliverableAddresses([one("country-only", "AE", true, " "), one("ae", "AE")], ["AE"]))).toEqual(["ae"]);
   });
 
   it("none when nothing fits, the market is not known yet or there is no address", () => {

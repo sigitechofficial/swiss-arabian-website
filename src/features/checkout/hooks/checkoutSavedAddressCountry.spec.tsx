@@ -267,3 +267,56 @@ describe("name, phone and address go together", () => {
     expect(await sent(result)).toMatchObject({ fullName: "Account Name", phone: account.phoneE164, address1: "", address2: "", city: "" });
   });
 });
+
+/** Point 785: a saved address the form would not take opens its fields, with what to correct. */
+describe("a saved address that is not complete", () => {
+  const signedIn = { id: "u1", email: "a@example.com", fullName: "Account Name", phoneE164: "+971500000001" };
+  const page = () => {
+    document.body.innerHTML = '<form id="checkout-form"><input name="delCity" required><input name="billCity" required></form>';
+    return document.querySelector<HTMLInputElement>('[name="delCity"]')!;
+  };
+
+  it.each([
+    ["city", { city: "" }],
+    ["phone", { phoneE164: "+97150" }],
+    ["name", { fullName: "", firstName: null }],
+  ])("without a %s: the fields are open, filled with the rest, and it stays the chosen one", async (what, lacks) => {
+    useAuthStore.setState({ user: what === "name" ? { ...signedIn, fullName: "" } : signedIn, isAuthenticated: true } as never);
+    state.addresses = [saved("whole", "AE", true), { ...saved("part", "AE"), ...lacks }];
+    const { result } = open();
+    await waitFor(() => expect(result.current.activeAddressId).toBe("whole"));
+    expect(result.current.addressToCorrect).toBeNull();
+    expect(result.current.activeSavedAddress).not.toBeNull();
+    act(() => result.current.chooseSavedAddress("part"));
+    expect(result.current).toMatchObject({ activeAddressId: "part", addressToCorrect: "part", activeSavedAddress: null });
+    expect(result.current.shipping.address1).toBe("Street part");
+    act(() => result.current.chooseSavedAddress("whole"));
+    expect(result.current.addressToCorrect).toBeNull();
+  });
+
+  it("filled in by itself: says what is missing in the delivery only, stays chosen while it is corrected, and the message goes", async () => {
+    useAuthStore.setState({ user: signedIn, isAuthenticated: true } as never);
+    state.addresses = [{ ...saved("part", "AE", true), city: "" }];
+    const city = page();
+    const { result } = open();
+    await waitFor(() => expect(Object.keys(result.current.fieldErrors)).toEqual(["delCity"]));
+    act(() => city.focus());
+    city.value = "Ajman";
+    act(() => result.current.bindShipping("city").onChange({ target: { value: "Ajman" } } as never));
+    expect(result.current.fieldErrors).toEqual({});
+    expect(result.current).toMatchObject({ activeAddressId: "part", activeSavedAddress: null });
+    expect(result.current.shipping).toMatchObject({ address1: "Street part", city: "Ajman" });
+    document.body.innerHTML = "";
+  });
+
+  it("the messages of one address do not stay for a new one", async () => {
+    useAuthStore.setState({ user: signedIn, isAuthenticated: true } as never);
+    state.addresses = [{ ...saved("part", "AE", true), city: "" }];
+    page();
+    const { result } = open();
+    await waitFor(() => expect(result.current.fieldErrors).toHaveProperty("delCity"));
+    act(() => result.current.chooseSavedAddress("new"));
+    expect(result.current.fieldErrors).toEqual({});
+    document.body.innerHTML = "";
+  });
+});

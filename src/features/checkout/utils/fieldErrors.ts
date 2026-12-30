@@ -44,6 +44,13 @@ const UNNAMED: Partial<Record<MessageKey, true>> = {
 /** The market's checkout questions: a whole sentence as label, so it can't be put inside a message. */
 const isQuestion = (name: string) => name.startsWith("question-");
 
+/** A street that is too short: the browser says so only of one that was typed, not of one filled in. */
+function shortStreet(control: Control): boolean {
+  if (!(control instanceof HTMLInputElement) || (control.name !== "delAddr1" && control.name !== "billAddr1")) return false;
+  const length = control.value.trim().length;
+  return length > 0 && length < control.minLength;
+}
+
 /** What is wrong with a control, in the page's language (not the browser's, UAE-G883). */
 export function problemKey(control: Control): MessageKey {
   const { validity, name } = control;
@@ -56,7 +63,7 @@ export function problemKey(control: Control): MessageKey {
     return MISSING[name] ?? "formError.requiredNamed";
   }
   if (validity.typeMismatch && control.type === "email") return "formError.emailInvalidAddress";
-  if (validity.tooShort && (name === "delAddr1" || name === "billAddr1")) return "formError.addressTooShort";
+  if ((validity.tooShort || shortStreet(control)) && (name === "delAddr1" || name === "billAddr1")) return "formError.addressTooShort";
   return "formError.invalidNamed";
 }
 
@@ -96,13 +103,24 @@ export function formFieldProblems(form: HTMLFormElement): FieldProblem[] {
   const seen = new Set<string>();
   for (const element of Array.from(form.elements)) {
     if (!isControl(element) || !element.name || !element.willValidate) continue;
-    if (element.validity.valid || seen.has(element.name)) continue;
+    if ((element.validity.valid && !shortStreet(element)) || seen.has(element.name)) continue;
     seen.add(element.name);
     // A message the field wrote itself says it best (e.g. the phone number's country and example).
     const own = element.validity.customError ? element.validationMessage : "";
     out.push({ name: element.name, key: problemKey(element), ...(own ? { text: own } : {}) });
   }
   return out;
+}
+
+/** The delivery fields' problems in words, by form name: for a saved address that opens to be corrected. */
+export function deliveryFieldMessages(
+  form: HTMLFormElement,
+  t: Translator,
+  hasOwn: (key: MessageKey) => boolean,
+): Array<{ name: string } & FieldProblemText> {
+  return formFieldProblems(form)
+    .filter(({ name }) => name.startsWith("del"))
+    .map((problem) => ({ name: problem.name, ...problemText(form, problem, t, hasOwn) }));
 }
 
 /**

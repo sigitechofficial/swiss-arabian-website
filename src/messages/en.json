@@ -2250,6 +2250,8 @@
   "checkout.issue.CHECKOUT_COMPANY_REQUIRED": "Please enter the company name for the delivery address.",
   "checkout.issue.CHECKOUT_ADDRESS_LINE2_REQUIRED": "Please enter the apartment, suite or floor for the delivery address.",
   "checkout.issue.CHECKOUT_POSTAL_CODE_REQUIRED": "Please enter the postal code for the delivery address.",
+  "checkout.issue.CHECKOUT_ADDRESS_STREET_REQUIRED": "Please enter the street of the delivery address.",
+  "checkout.issue.CHECKOUT_ADDRESS_CITY_REQUIRED": "Please enter the city of the delivery address.",
   "checkout.issue.CHECKOUT_PAYMENT_METHOD_NEEDS_EMAIL": "This payment method needs your email address. Please add it, or choose another method.",
   "checkout.issue.CHECKOUT_ORDER_TOO_SMALL": "Your order is below the lowest amount we take. Please add something to your bag.",
   "checkout.issue.CHECKOUT_ORDER_TOO_LARGE": "Your order is above the highest amount we take. Please take something out of your bag.",

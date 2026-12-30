@@ -24,6 +24,7 @@ async function section(fields: CheckoutFields | null, more: Partial<React.Compon
         errors={{}}
         rules={rules}
         emailRequired={rules.emailRequired}
+        cityNeeded
         savedAddressLacks={[]}
         marketingBoxes={[]}
         marketing={[]}

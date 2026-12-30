@@ -34,6 +34,7 @@ vi.mock("@/features/account/api/customerAccount.service", () => ({
     { id: "addr-1", address1: "1 Rose Street", city: "Dubai", firstName: "A", lastName: "B", fullName: "A B", phoneE164: "+971500000000", province: "Dubai", postalCode: "", countryCode: "AE" },
   ]),
   createCustomerAddress: vi.fn(),
+  updateCustomerAddress: vi.fn(),
 }));
 // The market country's address regions, as the backend serves them (admin Settings → Address regions).
 const regionsOff = vi.hoisted(() => ({ on: false }));
@@ -271,6 +272,34 @@ describe("subscription checkout", () => {
     expect(screen.queryByText(/isn’t available on this site/)).not.toBeInTheDocument();
     expect(screen.queryByTestId("stripe-elements")).not.toBeInTheDocument();
     expect(getStripe).not.toHaveBeenCalled();
+  });
+
+  it("a saved address without a city: its fields open with the message, and that address is completed, not a second one (785)", async () => {
+    const account = await import("@/features/account/api/customerAccount.service");
+    const home = (await account.listCustomerAddresses())[0]!;
+    vi.mocked(account.listCustomerAddresses).mockResolvedValueOnce([{ ...home, city: "" }]);
+    sessionStorage.setItem("sa-sub-draft:MONTHLY_65", JSON.stringify({ mode: "SURPRISE", selected: [], audience: "MEN" }));
+    api.registerSubscription.mockResolvedValue({ ...pending, id: "sub-c" });
+    api.getMySubscription.mockResolvedValue({ ...pending, id: "sub-c" });
+    api.readSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-c" });
+    api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-c", clientSecret: "pi_c" });
+    const { container } = renderPage();
+    expect(await screen.findByText("City is required")).toBeInTheDocument();
+    expect(container.querySelector("[data-saved-address]")).toBeNull();
+    expect(screen.getByRole("combobox", { name: "Saved address" })).toHaveTextContent("1 Rose Street");
+    for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+    const submit = screen.getByRole("button", { name: /Continue/ });
+    await waitFor(() => expect(submit).toBeEnabled());
+    fireEvent.click(submit);
+    expect(api.registerSubscription).not.toHaveBeenCalled();
+
+    fireEvent.change(container.querySelector('input[name="delCity"]')!, { target: { value: "Dubai Marina" } });
+    await waitFor(() => expect(screen.queryByText("City is required")).not.toBeInTheDocument());
+    fireEvent.click(submit);
+    await waitFor(() => expect(api.registerSubscription).toHaveBeenCalled());
+    expect(account.updateCustomerAddress).toHaveBeenCalledWith("addr-1", expect.objectContaining({ city: "Dubai Marina", address1: "1 Rose Street" }));
+    expect(account.createCustomerAddress).not.toHaveBeenCalled();
+    expect(api.registerSubscription.mock.calls[0]![0]).toMatchObject({ customerAddressId: "addr-1" });
   });
 
   it("continues the existing unpaid sign-up when register answers SUB_PENDING_SIGNUP_EXISTS", async () => {
