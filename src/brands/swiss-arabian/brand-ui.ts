@@ -53,6 +53,8 @@ export { FaqPageView } from "@/features/faq/components/FaqPageView";
 export { HomePageView } from "@/features/home/components/HomePageView";
 // The home route: the same homepage (Swiss Arabian has one home design).
 export { HomePageView as HomeRouteView } from "@/features/home/components/HomePageView";
+// No Design 2 home or collection pages on Swiss Arabian: its /preview/design-2 pages are not found.
+export { NoDesignPreviewHome as DesignPreviewHome, NoDesignPreviewCollection as DesignPreviewCollection } from "@/lib/site/noDesignPreview";
 export { AccountOrderDetailPageView } from "@/features/orders/components/AccountOrderDetailPageView";
 export { PurchaseHistoryPageView } from "@/features/orders/components/PurchaseHistoryPageView";
 export { PaymentsPageView } from "@/features/payments/components/PaymentsPageView";

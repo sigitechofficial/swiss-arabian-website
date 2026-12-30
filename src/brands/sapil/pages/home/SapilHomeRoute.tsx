@@ -12,3 +12,8 @@ export async function SapilHomeRoute({ initial }: { initial?: CmsHomeInitial | n
   if ((await pageDesign("home")) === 2) return <SapilHomeV2 />;
   return <SapilHomePage initial={initial} />;
 }
+
+/** /preview/design-2 (local and dev only): the v2 landing page whatever the market has chosen. */
+export function SapilDesignPreviewHome() {
+  return <SapilHomeV2 />;
+}

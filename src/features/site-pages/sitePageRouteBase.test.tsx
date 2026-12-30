@@ -9,8 +9,6 @@ const api = vi.hoisted(() => ({
 }));
 vi.mock("@/features/cms/utils/serverContentTokens", () => ({ serverContentTokenValues: async () => ({}) }));
 
-vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
-
 vi.mock("@/lib/seo/requestMarket", () => ({
   resolveRequestCatalogMarket: async () => ({ locale: "en", zoneCode: "UAE" }),
 }));

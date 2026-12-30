@@ -45,6 +45,15 @@ export async function SapilCollectionListing({ slug, page }: { slug: string; pag
   );
 }
 
+/** /preview/design-2/collections/[slug] (local and dev only): the v2 collection page whatever the market has chosen. */
+export async function SapilDesignPreviewCollection({ slug }: { slug: string }) {
+  return (
+    <CatalogCopy>
+      <CollectionListing slug={slug} page={1} view={await collectionView(slug, 1, 2)} />
+    </CatalogCopy>
+  );
+}
+
 const DESIGN1_COLLECTION = {
   View: SapilCollectionView,
   FromUrl: SapilCollectionViewFromUrl,
@@ -58,8 +67,8 @@ const DESIGN1_COLLECTION = {
  * its style); later pages (/p/2…) and Design 1 keep the listing. Everything else the route does (data,
  * redirects, 404, structured data, FAQ, SEO text) is the same for both.
  */
-async function collectionView(slug: string, page: number) {
-  if (page !== 1 || (await pageDesign("collection")) !== 2) return DESIGN1_COLLECTION;
+async function collectionView(slug: string, page: number, design?: number) {
+  if (page !== 1 || (design ?? (await pageDesign("collection"))) !== 2) return DESIGN1_COLLECTION;
   // The v2 page's fixed layers sit under what follows the story (FAQ, SEO text): those keep their own look.
   const after = { SeoText: V2SeoText, SeoFaq: V2SeoFaq };
   if (slug !== SOCIETY_COLLECTION_SLUG) return { View: CollectionV2View, FromUrl: CollectionV2ViewFromUrl, ...after };

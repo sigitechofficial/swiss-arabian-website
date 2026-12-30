@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { PAGE_DESIGN_PREVIEW_HEADER } from "@/lib/site/pageDesigns.core";
 import type { NextRequest } from "next/server";
 import { isLocaleSwitchablePath, localePrefixOf } from "@/lib/i18n/localePath";
 import { DEFAULT_LOCALE, localeConfigFromMarket, type LocaleConfig } from "@/lib/i18n/locales";
@@ -564,11 +563,6 @@ function routeLocaleOf(routePath: string): string {
 function withLocale(request: NextRequest, routePath: string, config?: LocaleConfig): Headers {
   const headers = new Headers(request.headers);
   headers.set(SHOP_LOCALE_HEADER, routeLocaleOf(routePath));
-  // `?design=2`: the team's preview of a page design the market has not switched on (local and dev only,
-  // see lib/site/pageDesigns.ts). Only the address bar sets it, never a header sent by the caller.
-  const preview = request.nextUrl.searchParams.get("design");
-  if (preview && /^\d{1,2}$/.test(preview)) headers.set(PAGE_DESIGN_PREVIEW_HEADER, preview);
-  else headers.delete(PAGE_DESIGN_PREVIEW_HEADER);
   if (config) headers.set(SHOP_LOCALES_HEADER, config.locales.join(","));
   else headers.delete(SHOP_LOCALES_HEADER);
   return headers;
