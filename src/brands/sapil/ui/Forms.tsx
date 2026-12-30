@@ -155,7 +155,7 @@ export function Field({ label, optional, error, help, wide, className, prefix, i
     <Shell id={fid} errorId={errorId} label={label} optional={optional} error={error} help={help} wide={wide} className={className}>
       {prefix ? (
         <span className="flex items-stretch">
-          <b className="grid place-items-center px-[12px] border border-sapil-line-2 border-e-0 rounded-s-[14px] bg-sapil-paper text-[14px] font-[500]">
+          <b className="grid place-items-center px-[12px] border border-sapil-line-2 border-e-0 rounded-s-[14px] bg-sapil-sand text-[14px] font-[500]">
             {prefix}
           </b>
           {control}

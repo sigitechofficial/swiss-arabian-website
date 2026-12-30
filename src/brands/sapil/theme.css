@@ -436,7 +436,7 @@
     scroll-padding-top: 88px;
   }
   body:has([data-brand="sapil"]) {
-    background: var(--sapil-paper, #f7f3ee);
+    background: var(--sapil-paper, #fff);
     overflow-x: hidden;
   }
   /* Sign-in pages: the form half is white, so the page behind it is white too. Otherwise
