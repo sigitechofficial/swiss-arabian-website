@@ -101,7 +101,7 @@ export function PdpBuyBox({
   const facts = [
     ...(cardWords.length
       ? cardWords
-      : [concentration === "edp" ? "EDP" : concentration === "extrait" ? "Extrait" : null, size ?? null]),
+      : [concentration === "edp" ? "EDP" : concentration === "extrait" ? t("product.kindExtrait") : null, size ?? null]),
     family ?? null,
   ].filter((word): word is string => Boolean(word));
   // A product that can't be bought now promises no delivery time (UAE-G846).
