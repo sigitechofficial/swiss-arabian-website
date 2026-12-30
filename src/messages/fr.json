@@ -3426,6 +3426,7 @@
   "assistant.placeholder": "Posez votre question dans votre langue",
   "assistant.inputLabel": "Votre message",
   "assistant.send": "Envoyer",
+  "assistant.retry": "Renvoyer",
   "assistant.error": "Désolé, une erreur s’est produite. Veuillez réessayer.",
   "assistant.tooMany": "Vous envoyez des messages très rapidement. Veuillez patienter un instant.",
   "assistant.typing": "En train d’écrire…",

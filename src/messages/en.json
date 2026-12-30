@@ -3493,6 +3493,7 @@
   "assistant.placeholder": "Ask in your own language",
   "assistant.inputLabel": "Your message",
   "assistant.send": "Send",
+  "assistant.retry": "Send again",
   "assistant.error": "Sorry, something went wrong. Please try again.",
   "assistant.tooMany": "You are sending messages very quickly. Please wait a moment.",
   "assistant.typing": "Typing…",
