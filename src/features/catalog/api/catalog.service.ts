@@ -500,6 +500,9 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     rangeCollection,
     tileColor: tileColorKey(product.tileColor),
     fragranceFamilyCodes: readFragranceFamilyCodes(product.fragranceFamilyCodes),
+    // The cards' facts ("EDP · MEN · 100ML"): the product page names them the same way.
+    targetGender: (product as { targetGender?: ProductSummary["targetGender"] }).targetGender ?? null,
+    formatLabel: (product as { formatLabel?: string | null }).formatLabel?.trim() || null,
     // Variants may not carry the markdown; the product-level summary does.
     ...markdownFields(
       readMarkdown(priceSummary) ? priceSummary : raw.priceSummary,
