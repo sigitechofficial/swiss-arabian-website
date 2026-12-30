@@ -828,6 +828,7 @@
   "account.consent.savedOff": "Saved. We won’t send you offers this way.",
   "account.consent.loadFailed": "Your preferences couldn’t be loaded.",
   "account.consent.retry": "Try again",
+  "account.consent.phoneFirst": "Add and confirm your mobile number",
   "account.toast.profileUpdated": "Profile updated",
   "account.toast.addressSaved": "Address saved",
   "account.toast.addressUpdated": "Address updated",

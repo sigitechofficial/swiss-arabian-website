@@ -14,6 +14,25 @@ describe("marketing boxes (ST-07)", () => {
     expect(onChange).toHaveBeenCalledWith("EMAIL", true);
   });
 
+  it("WhatsApp has its own box, unticked, with the backend's sentence as it came (ST-53)", () => {
+    const onChange = vi.fn();
+    const text = "News on WhatsApp, to \u2066+971500000001\u2069.";
+    render(
+      <CheckoutMarketingBoxes
+        boxes={[
+          { channel: "EMAIL", text: "Email me news" },
+          { channel: "WHATSAPP", text },
+        ]}
+        ticked={["EMAIL"]}
+        onChange={onChange}
+      />,
+    );
+    const box = screen.getByRole("checkbox", { name: text });
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    expect(onChange).toHaveBeenCalledWith("WHATSAPP", true);
+  });
+
   it("shows nothing when the market has no box", () => {
     const { container } = render(<CheckoutMarketingBoxes boxes={[]} ticked={[]} onChange={vi.fn()} />);
     expect(container).toBeEmptyDOMElement();

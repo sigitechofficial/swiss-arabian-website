@@ -112,7 +112,19 @@ export type MarketingChannel = "EMAIL" | "SMS" | "WHATSAPP" | "PUSH";
  * marketing on today. `subscribed` is exactly what the sender decides.
  */
 export type CommunicationPreferences = {
-  channels: Array<{ channel: MarketingChannel; subscribed: boolean }>;
+  channels: ChannelPreference[];
+};
+
+export type ChannelPreference = {
+  channel: MarketingChannel;
+  subscribed: boolean;
+  /**
+   * WhatsApp (ST-53): the whole sentence a yes agrees to, naming the shopper's number, in the page's
+   * language. It is shown as it came and sent back with a yes.
+   */
+  text?: string | null;
+  /** WhatsApp: there is no confirmed mobile number yet, so a yes is not possible. */
+  needsPhone?: boolean;
 };
 
 export type MutationAck = {

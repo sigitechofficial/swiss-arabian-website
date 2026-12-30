@@ -10,6 +10,8 @@ import { toast, toastFailure } from "@/components/ui/Toaster";
 import { toastApiError } from "@/lib/api/toastApiError";
 import { refreshCustomerScopedCaches } from "@/lib/auth/sessionCache";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { isValidMobile } from "@/components/ui/phone/usePhoneNumberField";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
@@ -354,6 +356,19 @@ export type SignupStep = { kind: "details" } | { kind: "codes"; pending: SignupP
 const SIX_DIGITS = /^\d{6}$/;
 
 /**
+ * The WhatsApp marketing sentence for the number being signed up (ST-53), worded by the backend; null:
+ * the market does not ask, or there is no whole number to name yet.
+ */
+function useWhatsAppSentence(method: AuthMethod, phone: string): string | null {
+  const question = useSiteIntegrations().whatsappMarketing;
+  const locale = useShopLocale();
+  // The backend words a language it does not have in English; so does this.
+  const text = question?.texts[locale] ?? question?.texts.en;
+  if (!text || method !== "phone" || !isValidMobile(phone)) return null;
+  return text.replace("{phone}", phone);
+}
+
+/**
  * Create an account in the selected market, with the email OR the mobile (the
  * Email / Phone tabs). Only that contact is sent, and nothing exists until its
  * code is entered (the backend enforces it). When the email belongs to a record
@@ -380,9 +395,15 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
       password: "",
       marketingConsent: false,
       smsConsent: false,
+      whatsappConsentText: "",
     },
   });
   const method = useWatch({ control: form.control, name: "method" });
+  const phone = useWatch({ control: form.control, name: "phone" });
+  const whatsAppTicked = useWatch({ control: form.control, name: "whatsappConsentText" });
+  const whatsAppSentence = useWhatsAppSentence(method, phone);
+  // A tick counts for the sentence it was given to: another number is a new question, unticked.
+  const whatsAppAgreed = whatsAppSentence !== null && whatsAppTicked === whatsAppSentence;
   const codesForm = useForm<SignupCodesFormValues>({
     defaultValues: { emailCode: "", phoneCode: "" },
   });
@@ -417,6 +438,7 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
         marketingConsent: values.marketingConsent,
         ...(values.marketingConsent || values.smsConsent ? { marketingConsentText: offersConsentText } : {}),
         smsConsent: values.smsConsent,
+        ...(whatsAppAgreed ? { whatsappConsent: true, whatsappConsentText: whatsAppSentence } : {}),
       });
       codesForm.reset({ emailCode: "", phoneCode: "" });
       setResendSeconds(RESEND_SECONDS);
@@ -484,6 +506,14 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
     submit: form.handleSubmit(onSubmit),
     methods: access.methods,
     passwordNeeded: access.passwordAtSignUp(method),
+    /** The WhatsApp marketing box (ST-53): its own consent, never ticked beforehand. Null: not shown. */
+    whatsApp: whatsAppSentence
+      ? {
+          text: whatsAppSentence,
+          ticked: whatsAppAgreed,
+          setTicked: (ticked: boolean) => form.setValue("whatsappConsentText", ticked ? whatsAppSentence : ""),
+        }
+      : null,
     /** Sign up with the email or the mobile (the Email / Phone tabs): one code, to that one (D139). */
     method,
     setMethod: (next: "email" | "phone") => {

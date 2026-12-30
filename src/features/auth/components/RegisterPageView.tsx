@@ -191,6 +191,14 @@ export function RegisterPageView() {
               form.setValue("smsConsent", event.target.checked);
             }}
           />
+          {register.whatsApp ? (
+            <AuthCheckbox
+              id="whatsappConsent"
+              label={register.whatsApp.text}
+              checked={register.whatsApp.ticked}
+              onChange={(event) => register.whatsApp?.setTicked(event.target.checked)}
+            />
+          ) : null}
         </div>
         <div className="pt-5">
           <AuthSubmitButton aria-busy={Boolean(form.formState.isSubmitting) || undefined} disabled={form.formState.isSubmitting}>

@@ -2133,7 +2133,10 @@ export interface paths {
         };
         /** Marketing choices per channel (what the sender will decide) */
         get: operations["StorefrontCustomerAccountController_getCommunicationPreferences"];
-        /** Turn marketing on one channel on or off (every market) */
+        /**
+         * Turn marketing on one channel on or off (every market)
+         * @description WhatsApp: a yes needs `shownText`, the words the list gave. Refused with CHANNEL_NOT_OFFERED (the market does not ask), WHATSAPP_PHONE_REQUIRED (no confirmed mobile number) or WHATSAPP_WORDS_CHANGED (load the list again). A no is always taken.
+         */
         put: operations["StorefrontCustomerAccountController_setCommunicationPreference"];
         post?: never;
         delete?: never;
@@ -6215,6 +6218,19 @@ export interface components {
             /** @example URD1 */
             zoneCode: string;
         };
+        CommunicationPreferenceDto: {
+            /** @enum {string} */
+            channel: "EMAIL" | "SMS" | "WHATSAPP" | "PUSH";
+            /** @description WHATSAPP only: it can be switched on once the customer has a confirmed mobile number. */
+            needsPhone?: boolean;
+            /** @description True: marketing is sent on this channel. */
+            subscribed: boolean;
+            /** @description WHATSAPP only: the whole sentence to show next to the switch, with the number. Null: it can only be switched off. */
+            text?: string | null;
+        };
+        CommunicationPreferencesDto: {
+            channels: components["schemas"]["CommunicationPreferenceDto"][];
+        };
         CompanionPreviewDto: Record<string, never>;
         ConfirmEmailLoginCodeDto: {
             /** @description OTP code delivered to the email */
@@ -6865,6 +6881,10 @@ export interface components {
             verifyEmailFirst?: boolean;
             /** @description Random behavior visitor UUIDv4. */
             visitorId?: string;
+            /** @description The WhatsApp marketing box was ticked (shown only when `whatsappMarketing` of GET /storefront/site/integrations is there, never ticked beforehand). Needs `phone` and `whatsappConsentText`; without them the sign-up goes on and nothing is kept. */
+            whatsappConsent?: boolean;
+            /** @description The words next to the WhatsApp box as the shopper read them, with their number in international form (+971…). Kept as proof. */
+            whatsappConsentText?: string;
             /** @description Zone/market code, e.g. UAE */
             zoneCode: string;
         };
@@ -7019,7 +7039,7 @@ export interface components {
         };
         SetCheckoutMarketingDto: {
             /** @description The channels whose box the shopper ticked ([] when none). The server keeps the words of each box itself. */
-            channels: ("EMAIL" | "SMS")[];
+            channels: ("EMAIL" | "SMS" | "WHATSAPP")[];
         };
         SetCheckoutMarketingResponseDto: {
             /** @description The channels kept: those with a box on this checkout. */
@@ -7031,6 +7051,8 @@ export interface components {
              * @enum {string}
              */
             channel: "EMAIL" | "SMS" | "WHATSAPP" | "PUSH";
+            /** @description Needed for a yes to WHATSAPP: the text of the list, as the shopper read it. Kept as proof. */
+            shownText?: string;
             /** @description True to receive marketing on this channel. */
             subscribed: boolean;
         };
@@ -7153,6 +7175,13 @@ export interface components {
         SiteTiktokPixelDto: {
             /** @example CM2ABC3C77U9K1234567 */
             pixelId: string;
+        };
+        SiteWhatsAppMarketingDto: {
+            /** @description The sentence per language (a language that is not there: English). Put the number in international form (+971…) in place of `{phone}`, and send the whole sentence as `whatsappConsentText`. */
+            texts: {
+                [key: string]: string;
+            };
+            wordingVersion: string;
         };
         SkipSubscriptionMonthDto: {
             /**
@@ -9374,6 +9403,8 @@ export interface components {
             signInWays: components["schemas"]["SiteSignInWaysDto"];
             snapchatPixel?: components["schemas"]["SiteSnapchatPixelDto"] | null;
             tiktokPixel?: components["schemas"]["SiteTiktokPixelDto"] | null;
+            /** @description The WhatsApp marketing box of the sign-up page (admin Settings → Checkout). Null: no box. Never tick it beforehand; show it only while a mobile number is being signed up. */
+            whatsappMarketing: components["schemas"]["SiteWhatsAppMarketingDto"] | null;
         };
         StorefrontSiteMarketDto: {
             /** @example SA */
@@ -13588,9 +13619,10 @@ export interface operations {
                         marketing?: {
                             boxes: {
                                 /** @enum {string} */
-                                channel: "EMAIL" | "SMS";
+                                channel: "EMAIL" | "SMS" | "WHATSAPP";
                                 /** @description A tick from an earlier try to order is kept. Never tick the box from it. */
                                 kept: boolean;
+                                /** @description Show it exactly as it is: it is kept as proof. WhatsApp names the number. */
                                 text: string;
                             }[];
                             language: string;
@@ -14154,9 +14186,10 @@ export interface operations {
                         marketing?: {
                             boxes: {
                                 /** @enum {string} */
-                                channel: "EMAIL" | "SMS";
+                                channel: "EMAIL" | "SMS" | "WHATSAPP";
                                 /** @description A tick from an earlier try to order is kept. Never tick the box from it. */
                                 kept: boolean;
+                                /** @description Show it exactly as it is: it is kept as proof. WhatsApp names the number. */
                                 text: string;
                             }[];
                             language: string;
@@ -14417,9 +14450,10 @@ export interface operations {
                         marketing?: {
                             boxes: {
                                 /** @enum {string} */
-                                channel: "EMAIL" | "SMS";
+                                channel: "EMAIL" | "SMS" | "WHATSAPP";
                                 /** @description A tick from an earlier try to order is kept. Never tick the box from it. */
                                 kept: boolean;
+                                /** @description Show it exactly as it is: it is kept as proof. WhatsApp names the number. */
                                 text: string;
                             }[];
                             language: string;
@@ -14516,9 +14550,10 @@ export interface operations {
                         marketing?: {
                             boxes: {
                                 /** @enum {string} */
-                                channel: "EMAIL" | "SMS";
+                                channel: "EMAIL" | "SMS" | "WHATSAPP";
                                 /** @description A tick from an earlier try to order is kept. Never tick the box from it. */
                                 kept: boolean;
+                                /** @description Show it exactly as it is: it is kept as proof. WhatsApp names the number. */
                                 text: string;
                             }[];
                             language: string;
@@ -14966,7 +15001,16 @@ export interface operations {
     };
     StorefrontCustomerAccountController_getCommunicationPreferences: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Page language tag */
+                locale?: string;
+                /** @description Alias of locale */
+                languageCode?: string;
+                /** @description Market of the page (not used for scoping) */
+                zoneCode?: string;
+                /** @description Sales channel of the page (not used for scoping) */
+                salesChannelCode?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -14977,13 +15021,24 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CommunicationPreferencesDto"];
+                };
             };
         };
     };
     StorefrontCustomerAccountController_setCommunicationPreference: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Page language tag */
+                locale?: string;
+                /** @description Alias of locale */
+                languageCode?: string;
+                /** @description Market of the page (not used for scoping) */
+                zoneCode?: string;
+                /** @description Sales channel of the page (not used for scoping) */
+                salesChannelCode?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -14998,7 +15053,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["CommunicationPreferencesDto"];
+                };
             };
         };
     };

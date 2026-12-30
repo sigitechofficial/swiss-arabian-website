@@ -894,6 +894,7 @@
   "account.consent.savedOff": "تم الحفظ. لن نرسل لك عروضًا بهذه الطريقة.",
   "account.consent.loadFailed": "تعذّر تحميل تفضيلاتك.",
   "account.consent.retry": "حاول مرة أخرى",
+  "account.consent.phoneFirst": "أضف رقم جوالك وأكّده",
   "account.toast.profileUpdated": "تم تحديث الملف الشخصي",
   "account.toast.addressSaved": "تم حفظ العنوان",
   "account.toast.addressUpdated": "تم تحديث العنوان",

@@ -78,6 +78,8 @@ const registerFields = z.object({
   /** Sent with the sign-up (stored as the customer's email / SMS consent). */
   marketingConsent: z.boolean(),
   smsConsent: z.boolean(),
+  /** The WhatsApp marketing sentence the shopper ticked; empty: not ticked. */
+  whatsappConsentText: z.string(),
 });
 
 /** `needsPassword`: whether an account with this contact signs in with a password on this website. */

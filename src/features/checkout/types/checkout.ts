@@ -142,7 +142,7 @@ export interface CheckoutFields {
   postalCode: "AUTOMATIC" | "OPTIONAL" | "REQUIRED";
 }
 
-export type CheckoutMarketingChannel = "EMAIL" | "SMS";
+export type CheckoutMarketingChannel = "EMAIL" | "SMS" | "WHATSAPP";
 
 export interface CheckoutMarketingBox {
   channel: CheckoutMarketingChannel;

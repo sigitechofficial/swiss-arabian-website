@@ -103,6 +103,13 @@ const responseSchema = z.object({
     z.string().regex(/^[a-z0-9][a-z0-9-]{0,99}$/),
     z.record(z.string().regex(/^[a-z]{2,3}$/), z.string().trim().min(1).max(200)),
   ),
+  whatsappMarketing: z
+    .object({
+      wordingVersion: z.string().min(1).max(40),
+      // A sentence that cannot name the number is no question we may ask.
+      texts: z.record(z.string().regex(/^[a-z]{2,3}$/), z.string().trim().max(1000).includes("{phone}")),
+    })
+    .nullable(),
 });
 
 /**
@@ -156,6 +163,8 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
     // Missing or malformed (older backend): every page shows Design 1.
     pageDesigns: pick(shape.pageDesigns, data.pageDesigns, {}),
     fragranceFamilies: pick(shape.fragranceFamilies, data.fragranceFamilies, {}),
+    // Fail-closed: missing (older backend) or malformed = not asked.
+    whatsappMarketing: pick(shape.whatsappMarketing, data.whatsappMarketing, null),
   };
 }
 
@@ -195,9 +204,9 @@ export async function loadSiteIntegrations(
   try {
     return await unstable_cache(
       () => fetchSiteIntegrations(host, market),
-      // "v8": the answer gained cookieBanner ("v7": fragranceFamilies ("v6": tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns
-      // ("v3": paymentBadgeNames, UAE-G1230; "v2": paymentBadges)))); a kept answer without it is never read as the new shape.
-      ["site-integrations", "v8", host, market ?? ""],
+      // "v9": the answer gained whatsappMarketing ("v8": cookieBanner ("v7": fragranceFamilies ("v6": tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns
+      // ("v3": paymentBadgeNames, UAE-G1230; "v2": paymentBadges))))); a kept answer without it is never read as the new shape.
+      ["site-integrations", "v9", host, market ?? ""],
       {
         revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
         tags: [siteIntegrationsTag(host)],

@@ -14,75 +14,23 @@ import {
   accountBtnGhost,
   accountBtnPrimary,
 } from "../constants/accountForm";
-import { useCustomerPhones } from "../hooks/useCustomerPhones";
+import { ACCOUNT_PHONES_ID, useCustomerPhones } from "../hooks/useCustomerPhones";
+import { usePhoneVerification } from "../hooks/usePhoneVerification";
 import {
   phoneBookSchema,
   type PhoneBookFormValues,
 } from "../schemas/phoneBook.schema";
 import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
 import { AuthOtpField } from "@/features/auth/components/AuthOtpField";
-import {
-  confirmPhoneVerification,
-  requestPhoneVerification,
-} from "@/features/auth/api/auth.service";
-import type { PhoneCodeChannel } from "@/features/auth/types/auth";
 import { tapArea } from "@/styles/tapArea";
 import { BusyLabel } from "@/components/ui/BusyContent";
-
-type VerifyState = {
-  phoneId: string;
-  phoneE164: string;
-  code: string;
-  busy: boolean;
-  error: string | null;
-};
-
-/**
- * A number is yours (sign-in, reset, staff benefits) only after you enter the
- * code we send to it. The code is checked for your account only.
- */
-function usePhoneVerification(onVerified: () => void) {
-  const [state, setState] = useState<VerifyState | null>(null);
-
-  async function send(phone: { id: string; phoneE164: string }, channel?: PhoneCodeChannel) {
-    setState({ phoneId: phone.id, phoneE164: phone.phoneE164, code: "", busy: true, error: null });
-    try {
-      await requestPhoneVerification(phone.phoneE164, channel);
-      setState((current) => (current ? { ...current, busy: false } : current));
-    } catch (error) {
-      setState((current) =>
-        current ? { ...current, busy: false, error: getUserFacingErrorMessage(error) } : current,
-      );
-    }
-  }
-
-  async function confirm() {
-    if (!state || !/^\d{6}$/.test(state.code)) return;
-    setState({ ...state, busy: true, error: null });
-    try {
-      await confirmPhoneVerification(state.phoneE164, state.code);
-      setState(null);
-      onVerified();
-    } catch (error) {
-      setState({ ...state, busy: false, error: getUserFacingErrorMessage(error) });
-    }
-  }
-
-  return {
-    state,
-    send,
-    confirm,
-    setCode: (code: string) => setState((current) => (current ? { ...current, code } : current)),
-    cancel: () => setState(null),
-  };
-}
 
 export function AccountPhonesSection() {
   const t = useShopCopy();
   const user = useCurrentUser();
-  const { list, create, remove, setPrimary } = useCustomerPhones();
+  const { list, create, remove, setPrimary, refresh } = useCustomerPhones();
   const [adding, setAdding] = useState(false);
-  const verification = usePhoneVerification(() => void list.refetch());
+  const verification = usePhoneVerification(() => void refresh());
 
   const {
     register,
@@ -99,7 +47,7 @@ export function AccountPhonesSection() {
   const busy = create.isPending || remove.isPending || setPrimary.isPending;
 
   return (
-    <div className="mt-8">
+    <div id={ACCOUNT_PHONES_ID} className="mt-8 scroll-mt-32">
       <h2 className="text-body font-semibold text-sa-primary">{t("account.phones")}</h2>
       <p className="mt-1 text-caption text-sa-secondary">
         {user?.phoneE164 ? t("account.phonesNoteNumber", { phone: formatPhoneNumber(user.phoneE164) }) : t("account.phonesNote")}

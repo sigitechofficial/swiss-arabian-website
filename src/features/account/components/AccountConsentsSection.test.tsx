@@ -40,9 +40,50 @@ describe("AccountConsentsSection (communication preferences)", () => {
     api.setCommunicationPreference.mockResolvedValue({ channels: [{ channel: "EMAIL", subscribed: true }] });
     render(wrap(<AccountConsentsSection />));
     fireEvent.click(await screen.findByRole("switch", { name: "account.consent.email" }));
-    await waitFor(() => expect(api.setCommunicationPreference).toHaveBeenCalledWith("EMAIL", true));
+    await waitFor(() => expect(api.setCommunicationPreference).toHaveBeenCalledWith("EMAIL", true, undefined));
     await waitFor(() => expect(screen.getByRole("switch", { name: "account.consent.email" })).toBeChecked());
     expect(toast).toHaveBeenCalledWith("account.consent.savedOn", "success");
+  });
+
+  const TEXT = "News on WhatsApp, to \u2066+971500000001\u2069.";
+  const whatsApp = (more: object) => ({
+    channels: [{ channel: "WHATSAPP", subscribed: false, text: TEXT, needsPhone: false, ...more }],
+  });
+
+  it("WhatsApp shows the backend's sentence, and a yes sends that sentence back (ST-53)", async () => {
+    api.getCommunicationPreferences.mockResolvedValue(whatsApp({}));
+    api.setCommunicationPreference.mockResolvedValue(whatsApp({ subscribed: true }));
+    render(wrap(<AccountConsentsSection />));
+    const box = await screen.findByRole("switch", { name: TEXT });
+    expect(box).not.toBeChecked();
+    fireEvent.click(box);
+    await waitFor(() => expect(api.setCommunicationPreference).toHaveBeenCalledWith("WHATSAPP", true, TEXT));
+    await waitFor(() => expect(screen.getByRole("switch", { name: TEXT })).toBeChecked());
+    api.setCommunicationPreference.mockResolvedValue(whatsApp({}));
+    fireEvent.click(screen.getByRole("switch", { name: TEXT }));
+    await waitFor(() => expect(api.setCommunicationPreference).toHaveBeenLastCalledWith("WHATSAPP", false, undefined));
+  });
+
+  it("without a confirmed number there is no WhatsApp switch, but the way to add one", async () => {
+    api.getCommunicationPreferences.mockResolvedValue(whatsApp({ text: null, needsPhone: true }));
+    render(wrap(<AccountConsentsSection />));
+    expect(await screen.findByRole("link", { name: "account.consent.phoneFirst" })).toHaveAttribute("href", "#account-phones");
+    expect(screen.queryByRole("switch")).toBeNull();
+  });
+
+  it("a yes given before can be taken back when the market no longer asks", async () => {
+    api.getCommunicationPreferences.mockResolvedValue(whatsApp({ subscribed: true, text: null }));
+    render(wrap(<AccountConsentsSection />));
+    expect(await screen.findByRole("switch", { name: "account.consent.whatsapp" })).toBeChecked();
+  });
+
+  it("a refused yes says why and loads what holds now", async () => {
+    api.getCommunicationPreferences.mockResolvedValueOnce(whatsApp({})).mockResolvedValue(whatsApp({ text: "New words" }));
+    api.setCommunicationPreference.mockRejectedValue(new Error("refused"));
+    render(wrap(<AccountConsentsSection />));
+    fireEvent.click(await screen.findByRole("switch", { name: TEXT }));
+    expect(await screen.findByRole("switch", { name: "New words" })).not.toBeChecked();
+    expect(toast).toHaveBeenCalledWith(expect.any(String), "error");
   });
 
   it("says so, with a retry, when the preferences can't be loaded", async () => {
