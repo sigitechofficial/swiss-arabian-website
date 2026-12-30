@@ -57,16 +57,13 @@ export function PdpReviews({
       <Wrap>
         <div className="flex justify-between items-end gap-[16px] mb-[28px] flex-wrap">
           <div>
-            <span className="inline-flex items-center gap-[8px] bg-sapil-white border border-sapil-line rounded-full py-[6px] px-[14px] text-[14px] font-[500]">
-              <i aria-hidden="true" className="w-[9px] h-[9px] rounded-full bg-sapil-ok-2" />
-              {t("product.reviewsPill")}
-            </span>
+            {/* One heading, no "What shoppers say" chip above it (owner 2026-12-30). */}
             {/* Product pages: headings only for the product's own content (SEO audit p12). */}
             <p
               id="reviews-heading"
               role="heading"
               aria-level={2}
-              className="sapil-h font-sapil-sans text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mt-[8px]"
+              className="sapil-h font-sapil-sans text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em]"
             >
               {t("product.reviewsTitle")}
             </p>
