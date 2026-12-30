@@ -369,7 +369,8 @@ export function HomeV2Client({ products }: Props) {
             if (!tr.isActive) return;
             dotB.forEach((b) => b.classList.toggle("on", b.dataset.go === s.id));
             navA.forEach((a) => a.classList.toggle("on", a.dataset.go === s.id));
-            const h = s.dataset.hint;
+            // Touch screens have no pointer to move over the shelf: their own words where a section has them.
+            const h = (TOUCH && s.dataset.hintTouch) || s.dataset.hint;
             window.clearTimeout(hintTimer);
             if (h) {
               setHint(h);
@@ -601,7 +602,7 @@ export function HomeV2Client({ products }: Props) {
         <span>{hint}</span>
       </div>
 
-      <section id="hero" data-name={tk("heroName")} data-hint={tk("heroHint")}>
+      <section id="hero" data-name={tk("heroName")} data-hint={tk("heroHint")} data-hint-touch={tk("heroHintTouch")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="wallLogo" src={LOGO} alt="" />
         <div className="hSide l">

@@ -208,7 +208,8 @@
       "footReturns",
       "footCopyright",
       "footTagline",
-      "uspPaymentsFallback"
+      "uspPaymentsFallback",
+      "heroHintTouch"
     ],
     "sapil:collectionV2": [
       "headerTag",
@@ -2400,7 +2401,8 @@
       "footReturns",
       "footCopyright",
       "footTagline",
-      "uspPaymentsFallback"
+      "uspPaymentsFallback",
+      "heroHintTouch"
     ],
     "sapil:collectionV2": [
       "headerTag",

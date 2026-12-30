@@ -348,3 +348,17 @@
   .sv2s .v2-cl{gap:28px}
   .sv2s .v2-cl-head{padding-block:28px 24px}
 }
+
+/* ——— the landing hero on tablets (owner 2026-12-30) ———
+   The design sized the shelves by screen height and put its two side texts beside them: on tablets (tall and
+   narrow, or landscape 1024px) the bottles ran over the texts. Up to 1280px the side texts step aside (their
+   sections are one tap away in the dots and the menu) and the bottles follow the width too. */
+@media(max-width:1280px){.sv2 #hero .hSide{display:none}}
+@media(min-width:761px) and (max-width:1280px){
+  .sv2{--sh:min(17vh,13.5vw)}
+  .sv2 .unit{width:min(980px,90vw)}
+}
+@media(min-width:761px) and (max-width:1100px) and (orientation:portrait){
+  .sv2{--sh:min(15vh,17vw)}
+  .sv2 .shelf{width:84%}
+}
