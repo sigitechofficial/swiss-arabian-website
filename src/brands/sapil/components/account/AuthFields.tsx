@@ -47,7 +47,7 @@ export const CodeField = forwardRef<HTMLInputElement, InputProps & { id: string;
         autoComplete="one-time-code"
         maxLength={6}
         dir="ltr"
-        inputClassName="tracking-[.3em] text-center !text-[18px]"
+        inputClassName="tracking-[.3em] text-center !text-[16px]"
         error={error}
       />
     );

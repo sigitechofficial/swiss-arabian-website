@@ -40,9 +40,9 @@ export const swissArabian = defineBrand({
   // The header and the page are the brand's cream (src/brands/swiss-arabian/theme.css --cream).
   appColors: { theme: "#faf6ee", background: "#faf6ee" },
   icons: {
-    // TODO(brand): no dedicated favicon files yet; layout uses the backend favicon, else the logo.
-    favicon: "/assets/swiss-arabian-online-perfume-store.png",
-    appleTouchIcon: "/assets/swiss-arabian-online-perfume-store.png",
+    // The favicon of uae.swissarabian.com (Logo_1.png, owner 2026-12-30); a favicon set in the admin wins.
+    favicon: "/assets/swiss-arabian-favicon.png",
+    appleTouchIcon: "/assets/swiss-arabian-favicon.png",
     appIcons: [],
   },
   seo: {

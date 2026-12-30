@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { EYEBROW, Serif } from "../../ui";
-import { buttonClass } from "../../ui/Button";
+import { Serif } from "../../ui";
+
 import { cx, type SapilLinkComponent } from "../../ui/shared";
 import { currencySign, currencySignPrefix } from "@/lib/format/money";
 
@@ -28,7 +28,7 @@ export function TierTabs({
           href={tier.href}
           aria-current={tier.current ? "page" : undefined}
           className={cx(
-            "inline-flex items-center gap-[8px] h-[42px] px-[18px] rounded-full border font-[600] text-[15px] [transition:border-color_.18s,background_.18s]",
+            "inline-flex items-center gap-[8px] h-[42px] px-[18px] rounded-full border font-[500] text-[14px] [transition:border-color_.18s,background_.18s]",
             tier.current
               ? "bg-sapil-accent border-sapil-accent text-sapil-white"
               : "bg-sapil-card border-sapil-line-2 hover:border-sapil-ink",
@@ -55,7 +55,7 @@ export type ShelfBottle = { name: string; href: string; image: string; price: st
  * and five bottles on a shelf with swinging price tags.
  */
 export function PriceEditHero({
-  kicker,
+  kicker: _kicker,
   titleLead,
   titleAccent,
   ghost,
@@ -63,9 +63,9 @@ export function PriceEditHero({
   chips,
   onChip,
   chipsLabel,
-  ctaLabel,
-  ctaHref,
-  note,
+  ctaLabel: _ctaLabel,
+  ctaHref: _ctaHref,
+  note: _note,
   sticker,
   shelf,
   currencyLabel,
@@ -92,32 +92,31 @@ export function PriceEditHero({
   LinkComponent: SapilLinkComponent;
 }) {
   return (
-    <header className="relative grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-[40px] items-center rounded-[32px] pt-[56px] px-[56px] pb-[48px] mt-[16px] mb-[28px] overflow-hidden bg-[linear-gradient(120deg,var(--sapil-p-pink)_0%,var(--sapil-p-peach)_55%,var(--sapil-p-butter)_100%)] max-900:grid-cols-1 max-900:pt-[32px] max-900:px-[20px] max-900:pb-[24px] max-900:gap-[8px] max-900:rounded-[24px]">
+    <header className="relative grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] short:grid-cols-1 gap-[40px] items-center rounded-[24px] pt-[24px] ps-[32px] pe-[24px] pb-[24px] mt-[16px] mb-[12px] overflow-hidden bg-[linear-gradient(120deg,var(--sapil-p-pink)_0%,var(--sapil-p-peach)_55%,var(--sapil-p-butter)_100%)] max-900:grid-cols-1 max-900:pt-[32px] max-900:px-[20px] max-900:pb-[24px] max-900:gap-[8px] max-900:rounded-[24px]">
       {sticker ? (
         <span
           aria-hidden="true"
-          className="absolute top-[28px] end-[28px] z-[3] w-[96px] h-[96px] rounded-full bg-sapil-p-butter text-sapil-ink grid place-content-center text-center font-[700] text-[12px] leading-[1.15] [transform:rotate(12deg)] shadow-[0_10px_24px_-12px_rgba(120,90,20,.3)] max-900:hidden"
+          className="absolute top-[16px] end-[16px] z-[3] w-[72px] h-[72px] rounded-full bg-sapil-p-butter text-sapil-ink grid place-content-center text-center font-[500] text-[12px] leading-[1.15] [transform:rotate(12deg)] shadow-[0_10px_24px_-12px_rgba(120,90,20,.3)] max-900:hidden"
         >
           <span>
-            <b className="block font-sapil-display font-[400] text-[28px] leading-[1]">{sticker.top}</b>
+            <b className="block font-sapil-display font-[400] text-[24px] leading-[1]">{sticker.top}</b>
             {sticker.bottom}
           </span>
         </span>
       ) : null}
       <div>
-        <p className={cx(EYEBROW, "!text-sapil-rose")}>{kicker}</p>
-        <h1 className="font-sapil-display font-[400] text-[clamp(52px,5.6vw,88px)] leading-[.95] mt-[16px] mb-[18px] tracking-[-.01em] max-900:text-[46px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,36px)] leading-[1.05] mt-[6px] mb-[8px] max-900:text-[24px]">
           {titleLead} <Serif className="font-sapil-serif">{titleAccent}</Serif>
         </h1>
-        {lead ? <p className="text-[17px] text-sapil-ink-2 max-w-[34ch] mb-[26px]">{lead}</p> : null}
+        {lead ? <p className="text-[14px] text-sapil-ink-2 max-w-[60ch] mb-[14px]">{lead}</p> : null}
         {chips.length ? (
-          <div role="group" aria-label={chipsLabel} className="flex flex-wrap gap-[10px] mb-[26px]">
+          <div role="group" aria-label={chipsLabel} className="flex flex-wrap gap-[8px] mb-[14px]">
             {chips.map((chip) => (
               <button
                 key={chip.value}
                 type="button"
                 onClick={() => onChip(chip.value)}
-                className="group/chip inline-flex items-center gap-[8px] h-[44px] px-[18px] rounded-full bg-sapil-white font-[600] text-[15px] shadow-[0_6px_16px_-10px_rgba(150,60,90,.35)] [transition:background_.2s,color_.2s,transform_.2s_var(--sapil-ease)] hover:bg-sapil-accent hover:text-sapil-white hover:[transform:translateY(-2px)]"
+                className="group/chip inline-flex items-center gap-[8px] h-[38px] px-[16px] rounded-full bg-sapil-white font-[500] text-[14px] shadow-[0_6px_16px_-10px_rgba(150,60,90,.35)] [transition:background_.2s,color_.2s,transform_.2s_var(--sapil-ease)] hover:bg-sapil-accent hover:text-sapil-white hover:[transform:translateY(-2px)]"
               >
                 {chip.label}
                 {chip.count != null ? (
@@ -127,27 +126,12 @@ export function PriceEditHero({
             ))}
           </div>
         ) : null}
-        <div className="flex items-center gap-[18px] flex-wrap">
-          <LinkComponent href={ctaHref} className={cx(buttonClass("dark"), "group/cta [&_svg]:w-[18px] [&_svg]:h-[18px]")}>
-            {ctaLabel}
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.8"
-              aria-hidden="true"
-              className="[transition:transform_.25s_var(--sapil-ease)] group-hover/cta:[transform:translateX(4px)] rtl:-scale-x-100"
-            >
-              <path d="M5 12h14m-5-5 5 5-5 5" />
-            </svg>
-          </LinkComponent>
-          {note ? <span className="text-[14px] text-sapil-ink-2 [&_b]:text-sapil-ink">{note}</span> : null}
-        </div>
+        {/* No "Shop all" button or note (owner 2026-12-30, Sapil team): the price chips are the way in. */}
       </div>
-      <div className="relative h-[460px] flex items-end justify-center px-[4%] pb-[40px] after:content-[''] after:absolute after:inset-x-0 after:bottom-[8px] after:h-[44px] after:rounded-full after:bg-[rgba(255,255,255,.7)] after:shadow-[0_18px_30px_-18px_rgba(150,80,60,.35)] max-900:h-[280px] max-900:pb-[26px]">
+      <div className="relative h-[240px] short:hidden flex items-end justify-center px-[4%] pb-[24px] after:content-[''] after:absolute after:inset-x-0 after:bottom-[8px] after:h-[44px] after:rounded-full after:bg-[rgba(255,255,255,.7)] after:shadow-[0_18px_30px_-18px_rgba(150,80,60,.35)] max-900:h-[160px] max-900:pb-[18px]">
         <span
           aria-hidden="true"
-          className="absolute left-1/2 top-[-6px] [transform:translateX(-50%)] font-sapil-display text-[clamp(220px,24vw,360px)] leading-[.8] text-[rgba(255,255,255,.75)] pointer-events-none select-none max-900:text-[200px]"
+          className="absolute left-1/2 top-[-6px] [transform:translateX(-50%)] font-sapil-display text-[clamp(112px,11.2vw,176px)] leading-[.8] text-[rgba(255,255,255,.75)] pointer-events-none select-none max-900:text-[200px]"
         >
           {ghost}
         </span>
@@ -176,9 +160,9 @@ export function PriceEditHero({
               className="absolute right-[2%] bottom-[24%] z-[2] grid place-items-center min-w-[64px] pt-[8px] pr-[10px] pb-[8px] pl-[20px] bg-sapil-white text-sapil-ink [clip-path:polygon(12px_0,100%_0,100%_100%,12px_100%,0_50%)] [transform:rotate(-10deg)] origin-[0_50%] shadow-[0_8px_18px_-10px_rgba(0,0,0,.3)] text-center leading-[1] before:content-[''] before:absolute before:left-[8px] before:top-1/2 before:w-[6px] before:h-[6px] before:-mt-[3px] before:rounded-full before:bg-sapil-p-pink group-hover/sb:animate-sapil-swing max-900:min-w-[52px] max-900:pt-[6px] max-900:pr-[8px] max-900:pb-[6px] max-900:pl-[16px]"
             >
               {currencySign(currencyLabel) ? null : (
-                <small className="text-[9px] font-[700] tracking-[.14em]">{currencyLabel}</small>
+                <small className="text-[9px] font-[500] tracking-[.14em]">{currencyLabel}</small>
               )}
-              <b className="font-sapil-display font-[400] text-[24px] mt-[2px] max-900:text-[19px]">
+              <b className="font-sapil-display font-[400] text-[20px] mt-[2px] max-900:text-[17px]">
                 {/* The currency's sign at the price's size, before it (UAE-G900). */}
                 <bdi dir="ltr">
                   {currencySignPrefix(currencyLabel)}

@@ -38,7 +38,7 @@ export function GridMessage({
       role={role}
       className="col-span-full border border-dashed border-sapil-line-2 rounded-sapil p-[48px] text-center text-sapil-ink-2 max-600:p-[32px]"
     >
-      <b className="block font-sapil-serif font-[400] text-[24px] text-sapil-ink mb-[6px]">{title}</b>
+      <b className="block font-sapil-serif font-[400] text-[20px] text-sapil-ink mb-[6px]">{title}</b>
       {children}
       {action ? <div className="mt-[18px] flex justify-center">{action}</div> : null}
     </div>

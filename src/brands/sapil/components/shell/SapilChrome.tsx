@@ -1,7 +1,7 @@
 "use client";
 
 import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import { SapilBagDrawer } from "@/brands/sapil/components/bag/SapilBagDrawer";
 import { useAnnouncementBar, useCmsGlobalRegion, useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
@@ -29,6 +29,7 @@ import { SapilSearchDialog } from "./SapilSearchDialog";
 import { SapilShopBy, priceEditChip } from "./SapilShopBy";
 import { SapilToastHost } from "./SapilToastHost";
 import { SapilTopBar } from "./SapilTopBar";
+import { useChromeHeights } from "./useChromeHeights";
 import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData";
 import { useSapilPrice } from "../shared/useSapilPrice";
 
@@ -70,9 +71,12 @@ export function SapilChrome({
   const announcementPending = !announcementRegion.data && !announcementRegion.isError;
   const markets = useStorefrontMarkets();
   const shopByPending = (!markets.data && !markets.isError) || isLoading;
+  const onSearchPage = pathname === "/search" || pathname.startsWith("/search/");
   const footer = useFooterContent();
   const socialLinks = useBrandSocialLinks();
   const hydrated = useHydrated();
+  const mainRef = useRef<HTMLElement>(null);
+  useChromeHeights(mainRef);
   const persistedCount = useCartStore((s) => s.itemCount());
   // The persisted bag lives in the browser: show its count after hydration.
   const bagCount = hydrated ? persistedCount : 0;
@@ -152,7 +156,9 @@ export function SapilChrome({
             tools={<SapilMarketMenu compact />}
           />
           {storeHeader}
-          {shopByPending ? (
+          {/* The search page has its own starting points (recent and popular searches): no Shop-by row
+              repeating them above it (owner 2026-12-30). */}
+          {onSearchPage ? null : shopByPending ? (
             <div aria-hidden="true" data-sapil-reserve="shop-by" className="bg-sapil-white border-b border-sapil-line h-[55px] max-760:h-[53px]" />
           ) : (
             <SapilShopBy
@@ -167,7 +173,7 @@ export function SapilChrome({
           {phoneMenu}
         </>
       )}
-      <main id="main" className="flex flex-1 flex-col">
+      <main ref={mainRef} id="main" className="flex flex-1 flex-col">
         {children}
       </main>
       {beforeFooter}
@@ -183,7 +189,7 @@ export function SapilChrome({
         socialLinks={socialLinks}
       />
       {/* Search opens from the store header, on checkout's desktop header too. */}
-      <SapilSearchDialog quickLinks={[...chips, ...(sale ? [sale] : [])]} />
+      <SapilSearchDialog quickLinks={[...chips, ...(sale ? [sale] : [])]} menu={menu} />
       <SapilToastHost />
       <SapilBagDrawer />
       <GiftChoiceHost Modal={SapilGiftChoiceDialog} />

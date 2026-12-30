@@ -59,7 +59,7 @@ export function PdpShare({ url, title, image }: { url: string; title: string; im
 
   return (
     <div className="mt-[22px] flex flex-wrap items-center gap-[10px]" data-sapil="share">
-      <span id="pdp-share-label" className="text-[13px] font-[600] tracking-[.14em] uppercase text-sapil-muted me-[4px]">
+      <span id="pdp-share-label" className="text-[13px] font-[500] tracking-[.14em] uppercase text-sapil-muted me-[4px]">
         {t("product.share")}
       </span>
       <ul role="list" aria-labelledby="pdp-share-label" className="flex flex-wrap gap-[8px] list-none p-0 m-0">

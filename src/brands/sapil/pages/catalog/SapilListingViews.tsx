@@ -656,7 +656,7 @@ function SapilOfferUnavailable({ unavailable }: { unavailable: OfferUnavailable 
       />
       {!view.redirecting && view.running.length > 0 ? (
         <section className="mx-auto flex w-full max-w-[1200px] flex-col gap-4 px-[var(--chrome-edge,1rem)] pb-16">
-          <h2 className="m-0 text-[22px] font-[600]">{view.runningTitle}</h2>
+          <h2 className="m-0 text-[20px] font-[500]">{view.runningTitle}</h2>
           <ul className="m-0 grid list-none grid-cols-1 gap-4 p-0 min-[750px]:grid-cols-2 min-[1100px]:grid-cols-3">
             {view.running.map((offer) => (
               <li key={offer.campaignCode} className="min-w-0">

@@ -70,6 +70,29 @@
   }
 }
 
+/* Short wide screens (laptops at 125-150% zoom show 465-730px of page): `short` below 720px high,
+   `low` below 560px, both only wider than 900px (phones keep their own layout). */
+@custom-variant short {
+  @media (max-height: 720px) and (min-width: 901px) {
+    &:is([data-brand="sapil"] *) {
+      @slot;
+    }
+  }
+}
+@custom-variant low {
+  @media (max-height: 560px) and (min-width: 901px) {
+    &:is([data-brand="sapil"] *) {
+      @slot;
+    }
+  }
+}
+
+/* No italics anywhere on Sapil (owner 2026-12-30), the emphasis in admin-written text included:
+   <em>/<i> keep the text's own style. Bold still marks emphasis where the text uses it. */
+[data-brand="sapil"] :is(em, i, cite, dfn, var, address) {
+  font-style: normal;
+}
+
 /* 1 · raw tokens, scoped */
 [data-brand="sapil"] {
   /* neutrals */
@@ -169,6 +192,16 @@
   --sapil-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sapil-wrap: 1440px;
   --sapil-gut: 24px;
+  /* Fit to the screen (owner 2026-12-30: "sections automatically come into complete view"). The shell
+     measures the page top (--sapil-top-h) and the sticky header (--sapil-sticky-h) onto <html>; the
+     fallbacks are the desktop heights, used until the first measure. */
+  /* The screen under the sticky header: a section no taller than this is seen whole. */
+  --sapil-fit-h: calc(100svh - var(--sapil-sticky-h, 77px));
+  /* The hero fills the screen under the page top, never shorter than its content needs. */
+  --sapil-hero-h: clamp(400px, calc(100svh - var(--sapil-top-h, 172px)), 880px);
+  /* A product card's picture: its tall shape where the screen allows, never taller than leaves the whole
+     card (name, price) and its section's heading on screen under the sticky header. */
+  --sapil-card-img-max: max(260px, calc(100svh - var(--sapil-sticky-h, 77px) - 184px));
 }
 @media (max-width: 900px) {
   [data-brand="sapil"] {
@@ -314,7 +347,9 @@
   [data-brand="sapil"] {
     background: var(--sapil-paper);
     color: var(--sapil-ink);
-    font: 400 16px/1.6 var(--sapil-sans);
+    /* 15px base, Poppins as uae.sapil.com sets it: Regular and Medium only, normal spacing (owner
+       2026-12-30: "reduce font sizes", "feeling our font isn't Poppins"). */
+    font: 400 15px/1.6 var(--sapil-sans);
     letter-spacing: normal;
     -webkit-font-smoothing: antialiased;
   }
@@ -323,7 +358,7 @@
   [data-brand="sapil"] :is(h1, h2, h3, .sapil-h) {
     font-family: var(--sapil-serif);
     font-weight: 400;
-    letter-spacing: -0.02em;
+    letter-spacing: normal;
     line-height: 1.08;
     text-wrap: balance;
   }
@@ -359,4 +394,12 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* Headings in Poppins SemiBold, a step above the text's Regular and Medium so they stand out (owner
+   2026-12-30). Outside the layers on purpose: it wins over a heading's own weight class. Product names on
+   cards are not headings and keep their weight. `.sapil-title`: a title drawn as text (no heading tag for
+   SEO), such as the home hero's. */
+[data-brand="sapil"] :is(h1, h2, h3, [role="heading"], .sapil-title) {
+  font-weight: 600;
 }

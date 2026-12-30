@@ -49,7 +49,19 @@ describe("Sapil theme tokens", () => {
 
   it("scopes the breakpoint variants to a Sapil subtree (beats the host's re-emitted base utilities)", () => {
     const scoped = css.match(/&:is\(\[data-brand="sapil"\] \*\) \{\s*@slot;/g) ?? [];
-    expect(scoped).toHaveLength(7);
+    // 7 width breakpoints + the 2 screen-height ones (short, low).
+    expect(scoped).toHaveLength(9);
+  });
+
+  it("has the short-screen variants, wide screens only (phones keep their own layout)", () => {
+    expect(css).toMatch(/@custom-variant short \{\s*@media \(max-height: 720px\) and \(min-width: 901px\)/);
+    expect(css).toMatch(/@custom-variant low \{\s*@media \(max-height: 560px\) and \(min-width: 901px\)/);
+  });
+
+  it("fits the hero and the product pictures to the screen under the measured header", () => {
+    expect(css).toContain("--sapil-fit-h: calc(100svh - var(--sapil-sticky-h, 77px));");
+    expect(css).toContain("--sapil-hero-h: clamp(400px, calc(100svh - var(--sapil-top-h, 172px)), 880px);");
+    expect(css).toContain("--sapil-card-img-max: max(260px, calc(100svh - var(--sapil-sticky-h, 77px) - 184px));");
   });
 
   it("defines the eight keyframes, prefixed", () => {

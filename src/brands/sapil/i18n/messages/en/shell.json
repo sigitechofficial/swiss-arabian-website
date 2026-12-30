@@ -61,5 +61,13 @@
   "searchRecent": "Recent searches",
   "searchPopular": "Popular right now",
   "searchNewIn": "New in",
-  "searchSeeAll": "See all"
+  "searchSeeAll": "See all",
+  "searchClear": "Clear",
+  "searchProducts": "Products",
+  "searchCollections": "Collections",
+  "searchNoMatch": "Nothing found for “{query}”. Try another word, or start from here.",
+  "searchSeeAllCount": {
+    "one": "See {count} result",
+    "other": "See all {count} results"
+  }
 }

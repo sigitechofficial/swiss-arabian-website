@@ -3,22 +3,26 @@ import { cx, DefaultLink, type SapilLinkComponent } from "./shared";
 
 /** v9 `.eyebrow`: 12px uppercase kicker. */
 export const EYEBROW =
-  "font-sapil-sans font-[600] text-[12px] leading-[1.2] tracking-[.14em] uppercase text-sapil-muted";
+  "font-sapil-sans font-[500] text-[12px] leading-[1.2] tracking-[.14em] uppercase text-sapil-muted";
 
 export function Eyebrow({ className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
   return <p {...rest} className={cx(EYEBROW, className)} />;
 }
 
-/** v9 `.serif`: the italic accent inside headings (Poppins Italic, from the Sapil font kit). */
-export function Serif({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
-  return <span {...rest} className={cx("font-sapil-serif italic font-[400]", className)} />;
+/**
+ * The heading's emphasised words (v9 `.serif`). Owner 2026-12-30: one style per heading or line, so it
+ * takes the heading's own font, weight and style (no italic, no lighter weight). Kept as a span so the
+ * admin's emphasis still has a hook; a caller's typography classes are not applied.
+ */
+export function Serif({ className: _typography, ...rest }: HTMLAttributes<HTMLSpanElement>) {
+  return <span {...rest} />;
 }
 
 export type SectionHeadProps = {
   eyebrow?: ReactNode;
   /** heading text before the accent, e.g. "Just landed," */
   title: ReactNode;
-  /** italic serif ending, e.g. "still fizzing." */
+  /** accent ending, e.g. "still fizzing." */
   accent?: ReactNode;
   description?: ReactNode;
   /** right-hand side: links, rail arrows */
@@ -28,19 +32,19 @@ export type SectionHeadProps = {
   className?: string;
 };
 
-/** v9 `.sec-head`: eyebrow + serif h2 with an italic accent, optional lead and actions. */
-export function SectionHead({ eyebrow, title, accent, description, actions, as: H = "h2", id, className }: SectionHeadProps) {
+/** v9 `.sec-head`: eyebrow + serif h2 with an accent, optional lead and actions. */
+export function SectionHead({ eyebrow: _eyebrow, title, accent, description, actions, as: H = "h2", id, className }: SectionHeadProps) {
   return (
     <div className={cx("flex items-end justify-between gap-[24px] mb-[16px] flex-wrap", className)}>
       <div>
         {/* v9 `.sec-head p` gives the eyebrow ink-2; its 12px top margin is dropped (extra gap above every section) */}
-        {eyebrow && <Eyebrow className="mb-[14px] !text-sapil-ink-2 max-w-[46ch]">{eyebrow}</Eyebrow>}
+        {/* No eyebrow above section titles (owner 2026-12-30: "remove eyebrows"); the prop stays for callers. */}
         <H
           id={id}
           // As plain text (SEO audit p5, p12) it stays a heading for screen readers.
           {...(H === "p" ? { role: "heading", "aria-level": 2 } : {})}
           // Swiss Arabian's section title size: 20px, 18px on phones, medium (owner 2026-12-29).
-          className={cx("text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em]", H === "p" && "sapil-h")}
+          className={cx("text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em]", H ==="p" && "sapil-h")}
         >
           {title}
           {accent && (
@@ -77,8 +81,8 @@ export function Price({ value, was, wasLabel = "was", variant = "plain", classNa
         "tabular-nums",
         variant === "card"
           ? // The price paid reads first, bigger than the struck one (owner 2026-12-18; was 16px/500 over 14px).
-            "block text-[20px] leading-[1.2] font-[600] text-sapil-ink max-749:text-[17px]"
-          : "font-[600]",
+            "block text-[18px] leading-[1.2] font-[500] text-sapil-ink max-749:text-[15px]"
+          : "font-[500]",
         className,
       )}
     >

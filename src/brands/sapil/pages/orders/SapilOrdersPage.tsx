@@ -17,16 +17,16 @@ function OrderList({ title, orders }: { title: string; orders: OrderSummaryApi[]
   const date = useSapilDate();
   return (
     <section className="mt-[28px] first:mt-0" aria-label={title}>
-      <h2 className="font-sapil-sans font-[700] text-[24px] leading-[normal] tracking-[-.02em] mb-[14px]">{title}</h2>
+      <h2 className="font-sapil-sans font-[500] text-[20px] leading-[normal] mb-[14px]">{title}</h2>
       <ul className="list-none bg-sapil-white rounded-[24px] py-[6px] px-[20px]">
         {orders.map((order) => {
           const number = orderDisplayNumber(order) ?? order.orderId.slice(0, 8).toUpperCase();
           return (
             <li key={order.orderId} className="border-b border-sapil-line last:border-b-0">
-              <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-[16px] items-center py-[14px] text-[15px] max-900:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-900:gap-y-[6px] max-900:gap-x-[12px]">
+              <div className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_auto] gap-[16px] items-center py-[14px] text-[14px] max-900:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] max-900:gap-y-[6px] max-900:gap-x-[12px]">
                 <SapilLink
                   href={`/account/orders/${encodeURIComponent(order.orderId)}`}
-                  className="font-[700] hover:underline"
+                  className="font-[500] hover:underline"
                   aria-label={t("account.ordersOpen", { number })}
                 >
                   <span dir="ltr">{number}</span>
@@ -36,7 +36,7 @@ function OrderList({ title, orders }: { title: string; orders: OrderSummaryApi[]
                   <span className="text-sapil-ink-2">{t("account.ordersItems", { count: order.itemCount })}</span>
                   <OrderStatusPills state={order.customerState} />
                 </span>
-                <span className="text-end font-[600] tabular-nums">
+                <span className="text-end font-[500] tabular-nums">
                   {money(Number(order.total), order.currency)}
                   {order.customerState.payable ? (
                     <SapilLink

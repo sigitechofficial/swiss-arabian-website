@@ -85,12 +85,12 @@ export function PdpOffers({
       >
         <OfferStamp stamp={stamp} count={offers.length} />
         <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-[700] tracking-[.14em] uppercase text-sapil-accent">
+          <span className="block text-[11px] font-[500] tracking-[.14em] uppercase text-sapil-accent">
             {t("product.offersEyebrow")} ·{" "}
             {t("product.offersCount", { count: offers.length })}
           </span>
           {/* Whole names: wrapped to two lines at most and isolated (QA-78, QA-92, QA-97). */}
-          <span className="block font-[600] text-[16px] leading-[1.25] mt-[2px] line-clamp-2 [overflow-wrap:anywhere]">
+          <span className="block font-[500] text-[15px] leading-[1.25] mt-[2px] line-clamp-2 [overflow-wrap:anywhere]">
             <bdi>{headline}</bdi>
           </span>
           {subline ? (
@@ -100,7 +100,7 @@ export function PdpOffers({
             />
           ) : null}
         </span>
-        <span className="shrink-0 text-[13px] font-[700] text-sapil-accent whitespace-nowrap">
+        <span className="shrink-0 text-[13px] font-[500] text-sapil-accent whitespace-nowrap">
           {t("product.offersSeeAll")}
         </span>
       </button>
@@ -165,13 +165,13 @@ function OffersDialog({
       <div className="flex items-center gap-[16px] px-[28px] pt-[28px] pb-[22px] pe-[72px] max-600:px-[22px] max-600:pt-[24px] max-600:pe-[68px] bg-[linear-gradient(120deg,var(--sapil-p-pink),var(--sapil-p-peach)_55%,var(--sapil-p-butter))] rtl:bg-[linear-gradient(240deg,var(--sapil-p-pink),var(--sapil-p-peach)_55%,var(--sapil-p-butter))]">
         <OfferStamp stamp={stamp} count={offers.length} />
         <div className="min-w-0">
-          <p className="text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-accent">
+          <p className="text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-accent">
             {t("product.offersEyebrow")}
           </p>
           <p
             role="heading"
             aria-level={2}
-            className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mt-[4px]"
+            className="sapil-h text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mt-[4px]"
           >
             {t("product.offersTitle")}
           </p>
@@ -219,7 +219,7 @@ function OfferRow({
     ? Math.round((progress.value / progress.max) * 100)
     : 0;
   const action =
-    "mt-[10px] inline-flex items-center min-h-[38px] px-[16px] rounded-full border border-sapil-accent/40 text-sapil-accent text-[13px] font-[700] hover:bg-sapil-accent hover:text-sapil-white [transition:background_.2s,color_.2s]";
+    "mt-[10px] inline-flex items-center min-h-[38px] px-[16px] rounded-full border border-sapil-accent/40 text-sapil-accent text-[13px] font-[500] hover:bg-sapil-accent hover:text-sapil-white [transition:background_.2s,color_.2s]";
   return (
     <li
       // The rows rise in one after another (the site's offer-row keyframes; off under reduced motion).
@@ -244,17 +244,17 @@ function OfferRow({
         <OfferGlyph icon={offer.icon} />
       </span>
       <div className="min-w-0 flex-1">
-        <p className="text-[11px] font-[700] tracking-[.12em] uppercase text-sapil-accent">
+        <p className="text-[11px] font-[500] tracking-[.12em] uppercase text-sapil-accent">
           {offer.tag}
         </p>
-        <p className="font-[600] text-[16px] leading-[1.3] mt-[2px]">{title}</p>
+        <p className="font-[500] text-[15px] leading-[1.3] mt-[2px]">{title}</p>
         {text ? (
           <p className="text-[14px] leading-[1.5] text-sapil-ink-2 mt-[4px]">
             {text}
           </p>
         ) : null}
         {offer.ends ? (
-          <p className="text-[13px] font-[600] text-sapil-accent mt-[4px]">
+          <p className="text-[13px] font-[500] text-sapil-accent mt-[4px]">
             {offer.ends}
           </p>
         ) : null}
@@ -332,14 +332,14 @@ function OfferStamp({
     <span className="shrink-0 w-[64px] h-[64px] rounded-[16px] bg-sapil-accent text-sapil-white grid place-items-center text-center leading-[1]">
       <span>
         {stamp?.upTo ? (
-          <small className="block text-[9px] font-[700] tracking-[.12em] uppercase mb-[2px]">
+          <small className="block text-[9px] font-[500] tracking-[.12em] uppercase mb-[2px]">
             {shop("promo.upTo")}
           </small>
         ) : null}
-        <b className="block font-sapil-display font-[500] text-[20px]">
+        <b className="block font-sapil-display font-[500] text-[18px]">
           {stamp ? `${stamp.percent}%` : count}
         </b>
-        <small className="block text-[10px] font-[700] tracking-[.12em] uppercase mt-[3px]">
+        <small className="block text-[10px] font-[500] tracking-[.12em] uppercase mt-[3px]">
           {stamp
             ? t("product.offersOff")
             : t("product.offersWord", { count: count })}

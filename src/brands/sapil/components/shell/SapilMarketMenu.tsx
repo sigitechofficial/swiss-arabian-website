@@ -25,7 +25,7 @@ function Flag({ flag, countryCode, inTopBar = false }: Flagged & { inTopBar?: bo
     );
   }
   return flag ? (
-    <span aria-hidden="true" className="text-[16px] leading-none">
+    <span aria-hidden="true" className="text-[15px] leading-none">
       {flag}
     </span>
   ) : null;
@@ -35,9 +35,9 @@ export type PickerOption = Flagged & { id: string; label: string; lang?: string 
 
 const TRIGGER_BASE =
   "inline-flex items-center rounded-full border text-sapil-ink whitespace-nowrap [transition:border-color_.18s,background_.18s] hover:border-sapil-ink aria-expanded:border-sapil-ink [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)]";
-const TRIGGER = `${TRIGGER_BASE} gap-[8px] h-[40px] ps-[12px] pe-[10px] border-sapil-line-2 bg-sapil-card text-[14px] font-[600] [&_svg]:w-[16px] [&_svg]:h-[16px]`;
-/** For the mint top bar: shorter, smaller type, a light white wash that reads on mint. */
-const TRIGGER_COMPACT = `${TRIGGER_BASE} gap-[6px] h-[30px] ps-[10px] pe-[8px] border-transparent bg-sapil-white/55 hover:bg-sapil-white/80 aria-expanded:bg-sapil-white text-[13px] font-[600] [&_svg]:w-[14px] [&_svg]:h-[14px]`;
+const TRIGGER = `${TRIGGER_BASE} gap-[8px] h-[40px] ps-[12px] pe-[10px] border-sapil-line-2 bg-sapil-card text-[14px] font-[500] [&_svg]:w-[16px] [&_svg]:h-[16px]`;
+/** For the black top bar: shorter, smaller type, white on a faint white wash; open, the chip turns white. */
+const TRIGGER_COMPACT = `${TRIGGER_BASE} gap-[6px] h-[30px] ps-[10px] pe-[8px] border-sapil-white/25 bg-sapil-white/10 !text-sapil-white hover:!border-sapil-white hover:bg-sapil-white/20 aria-expanded:bg-sapil-white aria-expanded:!text-sapil-ink text-[13px] font-[500] [&_svg]:w-[14px] [&_svg]:h-[14px]`;
 
 /**
  * One header dropdown in Sapil's chip look (Swiss Arabian's top-bar "Ship to" and language menus), on
@@ -90,7 +90,7 @@ export function SapilHeaderPicker({
  * The two dropdowns, as in Swiss Arabian's top bar: the market ("Ship to", with
  * flags; choosing one switches it in place; shown with a single market too) and
  * the language (the page reloads in it). Each shows whenever the market provider
- * has an option for it. `compact`: the chips for the mint top bar.
+ * has an option for it. `compact`: the chips for the black top bar.
  */
 export function SapilMarketMenu({ compact = false }: { compact?: boolean }) {
   const t = useSapilCopy();

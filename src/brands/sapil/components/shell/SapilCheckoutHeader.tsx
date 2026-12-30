@@ -34,7 +34,7 @@ export function SapilCheckoutHeader({ logo }: { logo: SapilLogo }) {
             width={logo.width}
             height={logo.height}
             preload
-            className="h-[30px] w-auto max-900:h-[26px]"
+            className="h-[42px] w-auto max-900:h-[36px]"
           />
         </SapilLink>
         <span aria-hidden="true" />
