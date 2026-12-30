@@ -216,7 +216,7 @@ export function SapilAccountPage() {
                   <li key={item.href} className="flex">
                     <SapilLink
                       href={item.href}
-                      className="group/tile relative flex w-full flex-col gap-[12px] bg-sapil-white p-[24px] text-start [transition:background-color_.2s] hover:bg-sapil-paper max-600:p-[20px] max-480:flex-row max-480:items-center max-480:gap-[16px] max-480:py-[16px] max-480:pe-[48px]"
+                      className="group/tile relative flex w-full flex-col gap-[12px] bg-sapil-white p-[24px] text-start [transition:background-color_.2s] hover:bg-sapil-sand max-600:p-[20px] max-480:flex-row max-480:items-center max-480:gap-[16px] max-480:py-[16px] max-480:pe-[48px]"
                     >
                       <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
                         {Icon ? <Icon size={18} strokeWidth={1.6} /> : null}

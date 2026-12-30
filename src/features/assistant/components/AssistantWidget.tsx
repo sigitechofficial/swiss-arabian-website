@@ -201,7 +201,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
  * not shown.
  */
 const OWN_PAGE =
-  /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|offers\/[a-z0-9][a-z0-9_%-]*|subscriptions(?:\/[a-z0-9][a-z0-9_-]*)?|track|store-locator(?:\/[a-z0-9-]+)?|cart|checkout|forgot-password|account(?:\/(?:profile|orders|addresses|security))?)$/i;
+  /^\/(?:(?:policies|pages)\/[a-z0-9][a-z0-9-]*|offers\/[a-z0-9][a-z0-9_%-]*|subscriptions(?:\/[a-z0-9][a-z0-9_-]*)?|track|store-locator(?:\/[a-z0-9-]+)?|cart|checkout|login|blog|forgot-password|account(?:\/(?:profile|orders|addresses|security|wishlist|reviews|payments))?)$/i;
 const isOwnPagePath = (path: string) => OWN_PAGE.test(path);
 
 type HandoffValues = { name: string; email: string; phone: string; note: string };
@@ -647,6 +647,8 @@ export function AssistantWidget({
   const [chatLang, setChatLang] = useState<string | null>(null);
   const pageLocale = toLocale(locale);
   const copy = useChatTranslator(chatLang, pageLocale);
+  /** The page's own language, whatever language the chat is held in: a new chat starts in it. */
+  const pageCopy = useChatTranslator(null, pageLocale);
   const firstName = useAuthStore((state) => state.user?.firstName?.trim() || null);
   const addCatalogProduct = useAddCatalogProduct();
   const addToBag = async (product: Parameters<NonNullable<Props["addToBag"]>>[0]): Promise<CartAddOutcome> => {
@@ -764,14 +766,14 @@ export function AssistantWidget({
   const pageProductSlug = productSlugFrom(usePathname());
 
   /** A greeting and three ways to start; on a product page, three questions about that product. */
-  const welcomeBubble = (): AssistantBubble => ({
+  const welcomeBubble = (words = copy): AssistantBubble => ({
     id: nextId(),
     role: "assistant",
-    text: firstName ? copy("assistant.welcomeNamed", { name: firstName }) : copy("assistant.welcome"),
+    text: firstName ? words("assistant.welcomeNamed", { name: firstName }) : words("assistant.welcome"),
     welcome: true,
     quickReplies: pageProductSlug
-      ? [copy("assistant.quick.thisNotes"), copy("assistant.quick.thisSimilar"), copy("assistant.quick.suggest")]
-      : [copy("assistant.quick.suggest"), copy("assistant.quick.bestsellers"), copy("assistant.quick.track")],
+      ? [words("assistant.quick.thisNotes"), words("assistant.quick.thisSimilar"), words("assistant.quick.suggest")]
+      : [words("assistant.quick.suggest"), words("assistant.quick.bestsellers"), words("assistant.quick.track")],
   });
 
   // Whether a signed-in customer let the chat remember their taste. Asked once, after a product answer.
@@ -878,10 +880,12 @@ export function AssistantWidget({
       // A guest's cleared chat is not theirs to come back to: the next message starts a new chat key
       // (UAE-G248).
       if (!signedIn) forgetGuestId();
+      // A new chat starts in the page's own language, not the one the cleared chat was held in.
+      setChatLang(null);
       setBubbles(
         forget
-          ? [welcomeBubble(), { id: nextId(), role: "assistant", text: copy("assistant.memory.forgotten") }]
-          : [welcomeBubble()],
+          ? [welcomeBubble(pageCopy), { id: nextId(), role: "assistant", text: pageCopy("assistant.memory.forgotten") }]
+          : [welcomeBubble(pageCopy)],
       );
     } catch {
       setBubbles((current) => [
@@ -950,7 +954,9 @@ export function AssistantWidget({
     const sent = sentId.current;
     const row = sent ? list.querySelector<HTMLElement>(`[data-bubble-id="${sent}"]`) : null;
     if (!row) {
-      list.scrollTo({ top: list.scrollHeight, behavior });
+      // An earlier chat opens at its end; a greeting alone at its start, so it is read from the top.
+      const chatted = bubbles.some((b) => b.role === "user");
+      list.scrollTo({ top: chatted ? list.scrollHeight : 0, behavior });
       return;
     }
     const tail = tailRef.current;
@@ -966,6 +972,14 @@ export function AssistantWidget({
     }
     setShowJump(hiddenContentBelow(list, contentEndIn(list)) > 120);
   }, [bubbles, busy, flow]);
+
+  // Closed and opened again: the window is drawn anew, so it goes back to the latest message, not the oldest.
+  useEffect(() => {
+    const list = listRef.current;
+    if (!open || !list || typeof list.scrollTo !== "function" || !bubbles.some((b) => b.role === "user")) return;
+    list.scrollTo({ top: Math.max(0, contentEndIn(list) - list.clientHeight), behavior: "auto" });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- when the window opens only
+  }, [open]);
 
   useEffect(() => () => revealWatch.current?.disconnect(), []);
 
@@ -1175,6 +1189,7 @@ export function AssistantWidget({
       if (!text || busy || sending.current) return;
       sending.current = true;
       setDraft("");
+      if (inputRef.current) inputRef.current.style.height = "";
       recall.current = null;
       nearBottom.current = true;
       setUnseenReply(false);
@@ -1185,8 +1200,8 @@ export function AssistantWidget({
         // old "Yes, add to bag" would add a product the conversation has moved on from, so it goes too.
         ...current.map((b) => {
           const actions = b.actions?.filter((a) => a.type !== "ADD_TO_BAG");
-          return b.quickReplies || actions?.length !== b.actions?.length
-            ? { ...b, quickReplies: undefined, actions }
+          return b.quickReplies || b.retry || actions?.length !== b.actions?.length
+            ? { ...b, quickReplies: undefined, retry: undefined, actions }
             : b;
         }),
         { id: userId, role: "user", text },
@@ -1308,8 +1323,11 @@ export function AssistantWidget({
             role: "assistant",
             text: copy(tooMany ? "assistant.tooMany" : "assistant.error"),
             isError: true,
+            // The message is not lost: one tap sends it again.
+            retry: { text, tapped },
           },
         ]);
+        setAnnouncement(copy(tooMany ? "assistant.tooMany" : "assistant.error"));
       } finally {
         if (inFlight.current.controller === controller) inFlight.current.controller = null;
         if (mine === requestNo.current) {
@@ -1402,7 +1420,7 @@ export function AssistantWidget({
             <span className={`absolute inset-x-0 top-0 h-[3px] ${accent}`} aria-hidden="true" />
             <AssistantAvatar size={38} accent={accent} online />
             <div className="min-w-0 flex-1">
-              <h2 id={titleId} className="m-0 truncate text-label font-semibold leading-tight">{title}</h2>
+              <h2 id={titleId} className="m-0 line-clamp-2 text-label font-semibold leading-tight">{title}</h2>
               <p className="m-0 mt-0.5 truncate text-caption leading-tight text-brand-ink/55">{copy("assistant.status")}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1">
@@ -1717,6 +1735,17 @@ export function AssistantWidget({
                       )
                     ) : null}
                     </>
+                  ) : null}
+                  {bubble.retry ? (
+                    <button
+                      type="button"
+                      disabled={busy}
+                      onClick={() => bubble.retry && void submit(bubble.retry.text, bubble.retry.tapped)}
+                      data-assistant-retry
+                      className="cursor-pointer rounded-full border border-black/15 bg-white px-4 py-2 text-caption font-semibold text-brand-ink transition hover:border-black/35 disabled:opacity-50"
+                    >
+                      {copy("assistant.retry")}
+                    </button>
                   ) : null}
                   {bubble.bagLinks ? <ChatBagNext accent={accent} /> : null}
                   {bubble.bagLinks ? (

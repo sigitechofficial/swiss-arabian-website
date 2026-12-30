@@ -99,11 +99,7 @@ export function sectionCopy(data: Rec, keys = { heading: "heading", title: "titl
 }
 
 /** The "Under AED 99" price-edit shelf's head, from the first new-arrivals rail. */
-export type PriceEditCopy = { eyebrow: string | null; title: TextPart[] };
 
-export function priceEditCopy(data: Rec): PriceEditCopy {
-  return { eyebrow: str(data.priceEditEyebrow), title: textParts(str(data.priceEditTitle), str(data.priceEditTitleEmphasis)) };
-}
 
 /**
  * A button's label as Sapil shows it: no arrow drawn in the text ("Enter the gallery →"). Owner
@@ -267,7 +263,6 @@ export type ProductRailSection = SectionCopy & {
   products: HomeProduct[];
   viewAll: Cta | null;
   viewAllHref: string | null;
-  priceEdit: PriceEditCopy;
 };
 
 export function parseProductRail(data: Rec, ctx?: CmsLinkContext): ProductRailSection | null {
@@ -279,7 +274,6 @@ export function parseProductRail(data: Rec, ctx?: CmsLinkContext): ProductRailSe
     products,
     viewAll: href && str(data.viewAllLabel) ? { label: str(data.viewAllLabel)!, href } : null,
     viewAllHref: href,
-    priceEdit: priceEditCopy(data),
   };
 }
 
@@ -389,27 +383,7 @@ export function parseBrandStory(data: Rec, ctx?: CmsLinkContext): BrandStory | n
   };
 }
 
-export type Newsletter = {
-  eyebrow: string | null;
-  heading: string;
-  description: string | null;
-  placeholder: string | null;
-  buttonLabel: string | null;
-  successMessage: string | null;
-};
 
-export function parseNewsletter(data: Rec): Newsletter | null {
-  const heading = str(data.heading);
-  if (!heading) return null;
-  return {
-    eyebrow: str(data.eyebrow),
-    heading,
-    description: str(data.description),
-    placeholder: str(data.placeholder),
-    buttonLabel: str(data.buttonLabel),
-    successMessage: str(data.successMessage),
-  };
-}
 
 /* ——— the page plan ——— */
 
@@ -423,7 +397,6 @@ export type HomeBlock =
   | { kind: "heroCampaign"; id: string; hero: HeroCampaign }
   | { kind: "heroPromo"; id: string; bundle: Bundle }
   | { kind: "newArrivals"; id: string; rail: ProductRailSection }
-  | { kind: "priceEdit"; id: string; copy: PriceEditCopy }
   | { kind: "collections"; id: string; showcase: NonNullable<ReturnType<typeof parseCollectionShowcase>> }
   | { kind: "topSellers"; id: string; rail: ProductRailSection }
   | { kind: "mood"; id: string; picker: NonNullable<ReturnType<typeof parseMoodPicker>> }
@@ -431,7 +404,6 @@ export type HomeBlock =
   | { kind: "bundles"; id: string; bundles: Bundle[] }
   | ({ kind: "reels"; id: string } & SectionCopy)
   | { kind: "about"; id: string; story: BrandStory }
-  | { kind: "newsletter"; id: string; newsletter: Newsletter };
 
 /**
  * The homepage, in CMS order. The first section is the hero when its type has a
@@ -442,7 +414,6 @@ export type HomeBlock =
 export function planHome(sections: CmsSection[], ctx?: CmsLinkContext): HomeBlock[] {
   const ordered = [...sections].sort((a, b) => a.position - b.position);
   const blocks: HomeBlock[] = [];
-  let priceEditPlaced = false;
   ordered.forEach((section, index) => {
     const data = rec(section.data) ?? {};
     const id = section.id;
@@ -479,11 +450,8 @@ export function planHome(sections: CmsSection[], ctx?: CmsLinkContext): HomeBloc
         case "FEATURED_COLLECTION": {
           const rail = parseProductRail(data, ctx);
           if (!rail) return;
+          // No price-edit shelf after the first rail (owner 2026-12-30: "this section I don't want").
           blocks.push({ kind: "newArrivals", id, rail });
-          if (!priceEditPlaced) {
-            priceEditPlaced = true;
-            blocks.push({ kind: "priceEdit", id: `${id}-price-edit`, copy: rail.priceEdit });
-          }
           return;
         }
         case "TRENDING_PRODUCTS": {
@@ -509,11 +477,10 @@ export function planHome(sections: CmsSection[], ctx?: CmsLinkContext): HomeBloc
           if (story) blocks.push({ kind: "about", id, story });
           return;
         }
-        case "NEWSLETTER_SIGNUP": {
-          const newsletter = parseNewsletter(data);
-          if (newsletter) blocks.push({ kind: "newsletter", id, newsletter });
+        // The newsletter is the band above the footer on every page (owner 2026-12-30), so the home page
+        // draws no second one.
+        case "NEWSLETTER_SIGNUP":
           return;
-        }
         default:
           return;
       }

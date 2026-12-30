@@ -1,17 +1,19 @@
 import type { ShopLocale } from "@/lib/i18n/locales";
 import type { ProductSummary } from "@/features/catalog/types/product";
-import { SAPIL_PASTELS, type SapilPastel } from "../../ui/shared";
+import type { SapilTint } from "../../ui/shared";
 import { productDisplayPrice, type DisplayPrice } from "@/features/catalog/utils/displayPrice";
 import { formatSapilPrice } from "../shared/money";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
 
-/** Tile when the API has no colour for a product (v9's neutral "beige" tile). */
-export const DEFAULT_TILE: SapilPastel = "sand";
+/** The warm stone behind every product picture (owner 2026-12-30: one neutral, no pastels). */
+export const DEFAULT_TILE: SapilTint = "var(--sapil-stone)";
 
-/** The product's pastel: the API's `tileColor` when it is one of the nine, else the neutral tile. */
-export function productTile(product: Pick<ProductSummary, "tileColor">): SapilPastel {
-  const key = product.tileColor?.trim().toLowerCase();
-  return key && (SAPIL_PASTELS as readonly string[]).includes(key) ? (key as SapilPastel) : DEFAULT_TILE;
+/**
+ * The product's tile: the same stone for every product (owner 2026-12-30: the pastels looked like a baby
+ * brand), whatever pastel the product carries from before.
+ */
+export function productTile(_product: Pick<ProductSummary, "tileColor">): SapilTint {
+  return DEFAULT_TILE;
 }
 
 /** The "−30%" badge: the server's markdown percentage (UAE-G450); null: not marked down. */
@@ -78,7 +80,7 @@ export type SapilCardModel = {
   name: string;
   href: string;
   image: string | null;
-  tile: SapilPastel;
+  tile: SapilTint;
   price: string;
   /** The shopper's price is not known yet (`DisplayPrice.pending`): the card shows a placeholder the size of `price`. */
   pricePending?: boolean;

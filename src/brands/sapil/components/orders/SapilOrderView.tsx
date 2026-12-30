@@ -229,7 +229,7 @@ export function SapilOrderView({
               {lines.map((line) => {
                 const thumb = (
                   <span
-                    style={{ "--sapil-tile": `var(--sapil-p-${DEFAULT_TILE})` } as CSSProperties}
+                    style={{ "--sapil-tile": DEFAULT_TILE } as CSSProperties}
                     className="aspect-square rounded-[16px] bg-sapil-tile grid place-items-center"
                   >
                     {line.imageSrc ? (

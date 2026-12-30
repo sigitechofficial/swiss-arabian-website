@@ -37,11 +37,6 @@
   "collectionsErrorTitle": "Impossible de charger les collections",
   "collectionsEmptyTitle": "Aucune collection pour l’instant.",
   "collectionsEmptyText": "Tous les parfums sont toujours dans la boutique.",
-  "collectionCount": {
-    "one": "{count} parfum",
-    "many": "{count} de parfums",
-    "other": "{count} parfums"
-  },
   "previewVersion": "Aperçu de la version {number} : « {label} »",
   "previewScheduled": "programmée le {date}",
   "previewLive": "en ligne",

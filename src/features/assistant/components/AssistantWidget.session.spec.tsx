@@ -228,3 +228,25 @@ describe("the chat for screen readers and keyboards (UAE-G249)", () => {
     }
   });
 });
+
+describe("a message that could not be answered", () => {
+  it("is not lost: one tap sends it again, and a screen reader hears that it failed", async () => {
+    let fail = true;
+    const { user } = setup({
+      send: async () => {
+        if (fail) throw new Error("down");
+        return answer("Here you are.");
+      },
+    });
+    await openChat(user);
+    await user.type(await screen.findByLabelText("Your message"), "oud please{enter}");
+    const again = await screen.findByRole("button", { name: "Send again" });
+    await waitFor(() =>
+      expect(document.querySelector("[data-assistant-live]")?.textContent).toMatch(/something went wrong/i),
+    );
+    fail = false;
+    await user.click(again);
+    expect(await chatList().findByText("Here you are.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Send again" })).toBeNull();
+  });
+});

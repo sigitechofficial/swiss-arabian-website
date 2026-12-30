@@ -63,6 +63,11 @@ export const PlusIcon = (p: P) => (
     <path d="M12 5v14M5 12h14" />
   </svg>
 );
+export const MinusIcon = (p: P) => (
+  <svg {...base} strokeWidth="1.8" {...p}>
+    <path d="M5 12h14" />
+  </svg>
+);
 export const HeartIcon = ({ filled, ...p }: P & { filled?: boolean }) => (
   <svg {...base} strokeWidth="1.8" fill={filled ? "currentColor" : "none"} {...p}>
     <path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z" />

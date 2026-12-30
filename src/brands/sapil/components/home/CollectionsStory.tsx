@@ -5,7 +5,7 @@ import { useId, type CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { SectionHead, Wrap, cx, tintValue } from "../../ui";
+import { SectionHead, Wrap, cx } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import type { CollectionCard, TextPart } from "./cmsSections";
@@ -68,11 +68,12 @@ export function CollectionsStory({
             <SapilLink
               key={c.id}
               href={c.href}
-              style={{ "--c": tintValue(c.color) } as CSSProperties}
+              // Brand beige for every collection (guidelines 2026-12-30), not a pastel each.
+              style={{ "--c": "var(--sapil-beige)" } as CSSProperties}
               className="group/cc flex-[0_0_clamp(270px,28vw,400px)] h-[clamp(380px,60vh,540px)] rounded-[32px] bg-[var(--c)] relative overflow-hidden p-[26px] flex flex-col justify-between text-start snap-start [transition:transform_.5s_var(--sapil-ease)] hover:[transform:translateY(-8px)] max-900:flex-[0_0_80vw] max-900:h-[440px] max-900:rounded-[24px] max-900:p-[22px]"
             >
               <span className="flex justify-between text-[13px] text-sapil-muted">
-                <span>{c.count != null ? t("home.collectionCount", { count: c.count }) : null}</span>
+                {/* No "N fragrances" (owner 2026-12-30: no stats); the from-price stays. */}
                 <span>{c.fromPrice != null && c.currency ? t("home.fromPrice", { price: price(c.fromPrice, c.currency) }) : null}</span>
               </span>
               <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-[16%] bottom-[30%]">

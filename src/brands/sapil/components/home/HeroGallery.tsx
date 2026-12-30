@@ -7,11 +7,12 @@ import { useAddToCart } from "@/features/cart";
 import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { ContentText } from "@/lib/i18n/ContentLanguage";
-import { Button, cx, tintValue } from "../../ui";
+import { Button, cx } from "../../ui";
 import { CheckIcon, PlusIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import type { HeroGallery as HeroGalleryData } from "./cmsSections";
 import { PartsText } from "./HomeParts";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 function useReducedMotion() {
   const [reduce, setReduce] = useState(false);
@@ -42,6 +43,10 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
   const baseId = useId();
   const [open, setOpen] = useState(hero.initialRoom);
   const [added, setAdded] = useState<string | null>(null);
+  // Phones (owner 2026-12-30): every room is open, stacked; each sticks under the header while the next
+  // slides over it on scroll (CSS below), and nothing turns on a timer. Read here for focus order only:
+  // the layout itself is CSS, so the first paint is already right.
+  const phone = useMediaQuery("(max-width: 900px)");
 
   useEffect(() => {
     if (!added) return;
@@ -56,9 +61,12 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
   return (
     <section
       aria-label={t("home.heroGalleryLabel")}
-      className="bg-sapil-paper overflow-hidden border-b border-sapil-line"
+      // clip, not hidden: a hidden overflow would stop the phone's rooms from sticking.
+      className="bg-sapil-paper overflow-clip border-b border-sapil-line"
     >
-      <div className="grid grid-cols-[minmax(320px,31%)_minmax(0,1fr)] h-[var(--sapil-hero-h)] max-1100:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] max-900:grid-cols-1 max-900:h-auto">
+      {/* The bottle's box leaves the same space (24px) under the room's title (28px padding, 21px line) and
+          above its card (26px padding, 146px card), so the bottle sits evenly between them (owner 2026-12-30). */}
+      <div className="[--bottle-top:73px] [--bottle-bottom:196px] grid grid-cols-[minmax(320px,31%)_minmax(0,1fr)] h-[var(--sapil-hero-h)] max-1100:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] max-900:grid-cols-1 max-900:h-auto">
         <div
           data-hero-intro=""
           style={{ "--intro-ps": INTRO_START } as CSSProperties}
@@ -101,6 +109,8 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
         >
           {hero.rooms.map((room, i) => {
             const on = i === open;
+            // What a shopper can see and reach: the open room, or every room on a phone.
+            const shown = on || phone;
             const bodyId = `${baseId}-door-${i}`;
             const p = room.piece.product;
             const roomHref = room.collection.slug ? `/collections/${room.collection.slug}` : "/collections";
@@ -108,12 +118,13 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
             return (
               <article
                 key={room.id}
-                style={{ "--wc": tintValue(room.wall) } as CSSProperties}
+                // Brand colours only (guidelines 2026-12-30): the open room in beige, the doors white.
+                style={{ "--wc": on ? "var(--sapil-beige)" : "var(--sapil-white)" } as CSSProperties}
                 className={cx(
-                  "relative min-w-0 overflow-hidden bg-[var(--wc)] border-s border-[rgba(30,27,24,.1)] [transition:flex-grow_.9s_var(--sapil-ease)] [flex:1_1_0]",
+                  "relative min-w-0 overflow-hidden bg-[var(--wc)] [transition:background-color_.6s] border-s border-[rgba(30,27,24,.1)] [transition:flex-grow_.9s_var(--sapil-ease)] [flex:1_1_0]",
                   on && "!grow-[5.6]",
-                  "max-900:!flex-none max-900:h-[62px] max-900:border-s-0 max-900:border-t max-900:[transition:height_.8s_var(--sapil-ease)]",
-                  on && "max-900:h-[clamp(470px,128vw,560px)]",
+                  // Phones: a stack of open rooms, each sticking under the header as the next slides over it.
+                  "max-900:!flex-none max-900:h-[clamp(470px,128vw,560px)] max-900:sticky max-900:top-[var(--sapil-sticky-h,64px)] max-900:border-s-0 max-900:rounded-t-[28px] max-900:shadow-[0_-12px_28px_-16px_rgba(30,27,24,.35)] max-900:![background-color:var(--sapil-stone-2)]",
                 )}
               >
                 <span
@@ -127,15 +138,17 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   <span
                     aria-hidden="true"
                     className={cx(
-                      "absolute left-1/2 top-[14%] w-[420px] h-[62%] [transition:transform_1s_var(--sapil-ease),opacity_.4s] [filter:drop-shadow(0_26px_24px_rgba(30,27,24,.22))] max-900:w-[min(340px,86vw)] max-900:top-[15%] max-900:h-[52%]",
-                      on ? "[transform:translateX(-50%)]" : "[transform:translateX(-50%)_scale(1.06)] max-900:opacity-0",
+                      "absolute left-1/2 top-[var(--bottle-top)] bottom-[var(--bottle-bottom)] [transition:transform_1s_var(--sapil-ease),opacity_.4s,width_.9s_var(--sapil-ease)] [filter:drop-shadow(0_26px_24px_rgba(30,27,24,.22))] max-900:w-[min(340px,86vw)] max-900:top-[15%] max-900:bottom-auto max-900:h-[52%] max-900:![transform:translateX(-50%)]",
+                      // Open: as wide as the room allows (the pictures carry wide clear margins), so the bottle fills
+                      // the space between title and card; closed doors keep the 420px crop.
+                      on ? "w-[min(640px,calc(100%_-_48px))] [transform:translateX(-50%)]" : "w-[420px] [transform:translateX(-50%)_scale(1.06)]",
                     )}
                   >
                     <MediaImage
                       src={p.imageUrl}
                       alt={t("product.imageAlt", { name: p.title })}
                       fill
-                      sizes="(max-width: 900px) 86vw, 420px"
+                      sizes="(max-width: 900px) 86vw, 640px"
                       preload={i === hero.initialRoom}
                       loading={i === hero.initialRoom ? "eager" : "lazy"}
                       className="!object-contain"
@@ -149,7 +162,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   onClick={() => setOpen(i)}
                   onMouseOver={() => openOnHover(i)}
                   className={cx(
-                    "absolute inset-0 z-[2] flex flex-col items-center justify-between py-[26px] text-center [transition:opacity_.4s] max-900:flex-row max-900:justify-start max-900:gap-[16px] max-900:px-sapil-gut max-900:py-0",
+                    "absolute inset-0 z-[2] flex flex-col items-center justify-between py-[26px] text-center [transition:opacity_.4s] max-900:hidden",
                     on ? "opacity-0 pointer-events-none" : "hover:bg-[rgba(255,255,255,.25)]",
                   )}
                 >
@@ -163,8 +176,8 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   tabIndex={-1}
                   aria-label={t("home.viewProduct", { name: p.title })}
                   className={cx(
-                    "absolute left-[18%] right-[18%] top-[14%] h-[62%] z-[2] max-900:top-[15%] max-900:h-[52%]",
-                    !on && "pointer-events-none",
+                    "absolute left-[18%] right-[18%] top-[var(--bottle-top)] bottom-[var(--bottle-bottom)] z-[2] max-900:top-[15%] max-900:bottom-auto max-900:h-[52%]",
+                    !shown && "pointer-events-none",
                   )}
                 />
                 <div
@@ -173,7 +186,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                     "absolute inset-0 z-[3] flex flex-col justify-between pt-[28px] px-[clamp(22px,2.4vw,36px)] pb-[26px] pointer-events-none [&>*]:pointer-events-auto max-900:py-[22px] max-900:px-sapil-gut",
                     on
                       ? "opacity-100 visible [transition:opacity_.6s_.35s,visibility_0s]"
-                      : "opacity-0 invisible [transition:opacity_.5s,visibility_0s_.5s]",
+                      : "opacity-0 invisible [transition:opacity_.5s,visibility_0s_.5s] max-900:!opacity-100 max-900:!visible",
                   )}
                 >
                   <div>
@@ -188,7 +201,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                             product too); the name is the product's link. */}
                         <SapilLink
                           href={productHref}
-                          tabIndex={on ? 0 : -1}
+                          tabIndex={shown ? 0 : -1}
                           className="block font-sapil-serif font-[400] text-[16px] leading-[1.1] whitespace-nowrap overflow-hidden text-ellipsis hover:underline hover:underline-offset-[3px]"
                         >
                           {p.title}
@@ -199,7 +212,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                       {canBuyNow(p) ? (
                         <button
                           type="button"
-                          tabIndex={on ? 0 : -1}
+                          tabIndex={shown ? 0 : -1}
                           aria-label={t("home.addToBag", { name: p.title })}
                           onClick={() => {
                             setAdded(room.id);
@@ -223,13 +236,13 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                       ) : null}
                     </div>
                     <div className="flex items-center justify-between gap-[12px] mt-[14px] pt-[12px] border-t border-sapil-line">
-                      <Button href={roomHref} LinkComponent={SapilLink} tabIndex={on ? 0 : -1} className="!h-[40px] !px-[18px] !text-[14px]">
+                      <Button href={roomHref} LinkComponent={SapilLink} tabIndex={shown ? 0 : -1} className="!h-[40px] !px-[18px] !text-[14px]">
                         {room.ctaLabel ? <ContentText>{room.ctaLabel}</ContentText> : t("home.heroEnterRoom", { number: room.number })}
                       </Button>
                     </div>
                   </div>
                 </div>
-                <span aria-hidden="true" className="absolute left-0 right-0 bottom-0 h-[2px] z-[4] overflow-hidden">
+                <span aria-hidden="true" className="absolute left-0 right-0 bottom-0 h-[2px] z-[4] overflow-hidden max-900:hidden">
                   {on ? (
                     <b
                       key={open}

@@ -568,7 +568,7 @@ export function OrderSummary({
       {trust.length ? (
         <ul className="list-none flex flex-wrap gap-[8px] mt-[18px]">
           {trust.map((item) => (
-            <li key={item} className="text-[12px] font-[500] bg-sapil-paper rounded-full py-[6px] px-[12px] text-sapil-ink-2">
+            <li key={item} className="text-[12px] font-[500] bg-sapil-sand rounded-full py-[6px] px-[12px] text-sapil-ink-2">
               {item}
             </li>
           ))}

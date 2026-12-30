@@ -3,24 +3,27 @@
   "shop": "Shop",
   "collections": "Collections",
   "search": "Search",
-
   "shopKind": "Shop",
   "shopTitle": "All fragrances",
   "shopSub": "Every Sapil perfume and gift set in one place. Use the filters to narrow it down.",
-  "bottles": { "one": "{count} bottle", "other": "{count} bottles" },
+  "bottles": {
+    "one": "{count} bottle",
+    "other": "{count} bottles"
+  },
   "fromPrice": "from {price}",
   "metaLine": "{bottles} · {from}",
-
   "heroEyebrowCollection": "Collection",
   "heroEyebrowCategory": "Category",
-  "fragrancesWord": { "one": "fragrance", "other": "fragrances" },
+  "fragrancesWord": {
+    "one": "fragrance",
+    "other": "fragrances"
+  },
   "fromWord": "From",
   "shopAll": "Shop all {count}",
   "addHero": "Add {name} · {price}",
   "addHeroPlain": "Add {name}",
   "signatureNotes": "Signature notes",
   "collectionCampaignAlt": "{name} campaign photograph",
-
   "filterFor": "For",
   "filterCollection": "Collection",
   "filterFamily": "Fragrance family",
@@ -43,7 +46,6 @@
   "priceUnder": "Under {price}",
   "priceBetween": "{from}–{to}",
   "priceOver": "Over {price}",
-
   "productsLabel": "Products",
   "emptyTitle": "Nothing matches these filters.",
   "emptyBody": "Remove a filter, or",
@@ -56,7 +58,6 @@
   "loading": "Loading bottles…",
   "loadingMore": "Loading more bottles…",
   "moreProducts": "More products",
-
   "keepExploring": "Keep exploring",
   "theCollections": "The",
   "theCollectionsAccent": "collections.",
@@ -64,26 +65,22 @@
   "otherCollectionsAccent": "collections.",
   "previousCollections": "Previous collections",
   "nextCollections": "Next collections",
-  "collectionCount": { "one": "{count} fragrance", "other": "{count} fragrances" },
   "promoUnder": "Under {price}",
   "promoUnderSub": "Real perfume for less",
   "promoNew": "New arrivals",
   "promoNewSub": "The newest bottles, just landed",
   "promoAll": "Every bottle",
   "promoAllSub": "The whole Sapil shelf in one place",
-
   "tiersLabel": "Shop by price",
   "tierTab": "Under {price}",
   "tierKicker": "Shop under {price}",
   "tierTitle": "Under",
-  "tierCount": "{count} real perfumes from {price}. Pick a price and find your next bottle.",
   "tierShopAll": "Shop all {count}",
   "shopAllPlain": "Shop all",
   "tierDeliveryNoteFrom": "Delivery is free from {price}",
   "tierStickerTop": "{price}+",
   "tierStickerBottom": "ships free",
   "tierShelfItem": "{name}, {price}",
-
   "searchKind": "Search",
   "searchTitle": "Find a fragrance",
   "searchSub": "Search by name, note or collection.",
@@ -98,7 +95,10 @@
   "searchFailedTitle": "Search didn’t load.",
   "searchNewIn": "New in",
   "searching": "Searching…",
-  "searchCount": { "one": "{count} result", "other": "{count} results" },
+  "searchCount": {
+    "one": "{count} result",
+    "other": "{count} results"
+  },
   "browseAll": "Browse every bottle",
   "clearSearch": "Clear"
 }

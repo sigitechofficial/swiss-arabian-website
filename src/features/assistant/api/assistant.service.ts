@@ -52,15 +52,15 @@ export type AssistantHandoffInput = {
 
 /**
  * Whether the assistant is switched on for this brand and market (admin: Settings → Shopping
- * assistant). Any failure means "no".
+ * assistant). `null` when it could not be asked (the server is busy or away): not a "no", ask again.
  */
-export async function fetchAssistantEnabled(zoneCode: string): Promise<boolean> {
+export async function fetchAssistantEnabled(zoneCode: string): Promise<boolean | null> {
   try {
     const params = new URLSearchParams({ zoneCode });
     const data = await apiGet<{ enabled?: boolean }>(`/storefront/assistant/status?${params}`);
     return data.enabled === true;
   } catch {
-    return false;
+    return null;
   }
 }
 

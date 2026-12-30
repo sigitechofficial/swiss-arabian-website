@@ -101,8 +101,8 @@ export function PdpReviews({
                           applyFilters({ rating: on ? null : n });
                         }}
                         className={cx(
-                          "w-full grid grid-cols-[84px_minmax(0,1fr)_34px] whitespace-nowrap items-center gap-[12px] text-[14px] rounded-[10px] py-[3px] px-[6px] -mx-[6px] text-start [transition:background_.2s] enabled:hover:bg-sapil-paper disabled:cursor-default",
-                          on && "bg-sapil-paper font-[500]",
+                          "w-full grid grid-cols-[84px_minmax(0,1fr)_34px] whitespace-nowrap items-center gap-[12px] text-[14px] rounded-[10px] py-[3px] px-[6px] -mx-[6px] text-start [transition:background_.2s] enabled:hover:bg-sapil-sand disabled:cursor-default",
+                          on && "bg-sapil-sand font-[500]",
                         )}
                       >
                         <span>{t("product.starsRow", { count: n })}</span>

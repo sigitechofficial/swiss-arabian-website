@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import type { CmsSection } from "@/features/cms/types/cmsHome.types";
 import { buildLinkContextFromSections } from "@/features/cms/utils/buildLinkContext";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { AboutBlock, HomeNewsletter } from "./AboutBlock";
+import { AboutBlock } from "./AboutBlock";
 import { planHome, type HomeBlock } from "./cmsSections";
 import { CollectionsStory } from "./CollectionsStory";
 import { HeroCampaign } from "./HeroCampaign";
@@ -14,7 +14,6 @@ import { sectionTitleProps } from "./HomeParts";
 import { HeroVideo, HomeReels } from "./HomeVideo";
 import { MoodWheel } from "./MoodWheel";
 import { NotesRail } from "./NotesRail";
-import { PriceEditShelf } from "./PriceEditShelf";
 import { ProductRail } from "./ProductRail";
 
 /** Page anchor of a block: the first of its kind keeps the base (#new), later ones get -2, -3… so ids stay unique. */
@@ -44,8 +43,6 @@ function Block({ block, occurrence }: { block: HomeBlock; occurrence: number }) 
           viewAll={block.rail.viewAll}
         />
       );
-    case "priceEdit":
-      return <PriceEditShelf copy={block.copy} />;
     case "collections":
       return <CollectionsStory {...block.showcase} />;
     case "topSellers":
@@ -71,8 +68,6 @@ function Block({ block, occurrence }: { block: HomeBlock; occurrence: number }) 
       return <HomeReels heading={block.heading} title={block.title} subtitle={block.subtitle} />;
     case "about":
       return <AboutBlock story={block.story} />;
-    case "newsletter":
-      return <HomeNewsletter newsletter={block.newsletter} />;
     default:
       return null;
   }

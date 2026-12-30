@@ -3825,6 +3825,7 @@
   "assistant.placeholder": "اسأل بلغتك",
   "assistant.inputLabel": "رسالتك",
   "assistant.send": "إرسال",
+  "assistant.retry": "إعادة الإرسال",
   "assistant.error": "عذراً، حدث خطأ. يُرجى المحاولة مرة أخرى.",
   "assistant.tooMany": "ترسل الرسائل بسرعة كبيرة. يُرجى الانتظار قليلاً.",
   "assistant.typing": "جارٍ الكتابة…",

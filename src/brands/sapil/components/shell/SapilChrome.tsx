@@ -1,9 +1,9 @@
 "use client";
 
+import { CartSideSheet } from "@/features/cart/components/CartSideSheet";
 import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { SapilBagDrawer } from "@/brands/sapil/components/bag/SapilBagDrawer";
 import { useAnnouncementBar, useCmsGlobalRegion, useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useNavigation } from "@/features/navigation";
@@ -33,8 +33,8 @@ import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData
 import { useSapilPrice } from "../shared/useSapilPrice";
 
 function useSapilLogo(): SapilLogo {
-  const { src, alt, width, height } = useStorefrontLogo();
-  return { src, alt, width, height };
+  const { src, alt, width, height, footerSrc } = useStorefrontLogo();
+  return { src, alt, width, height, footerSrc };
 }
 
 /**
@@ -165,11 +165,11 @@ export function SapilChrome({
       <div data-sapil-chrome="" className="contents">
       <SapilFooterView
         logo={logo}
-        columns={columns}
-        columnsLoading={isLoading}
         newsletterHeading={footer.newsletterHeading}
         newsletterPlaceholder={footer.newsletterPlaceholder}
         newsletterButtonLabel={footer.newsletterButtonLabel}
+        columns={columns}
+        columnsLoading={isLoading}
         copyright={footer.copyrightText || t("shell.copyright", { year: new Date().getFullYear(), brand })}
         legalEnd={<SapilLocaleSwitcher />}
         socialLinks={socialLinks}
@@ -180,7 +180,7 @@ export function SapilChrome({
       {/* Search opens from the store header, on checkout's desktop header too. */}
       <SapilSearchDialog quickLinks={[...chips, ...(sale ? [sale] : [])]} menu={menu} />
       <SapilToastHost />
-      <SapilBagDrawer />
+      <CartSideSheet />
       <GiftChoiceHost Modal={SapilGiftChoiceDialog} />
     </div>
   );

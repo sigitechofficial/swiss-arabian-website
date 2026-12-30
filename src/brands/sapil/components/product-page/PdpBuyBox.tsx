@@ -19,7 +19,7 @@ import { useReviewsCopy } from "@/features/catalog/i18n/reviewsCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { QuantityStepper, Stars } from "../../ui";
 import { buttonClass } from "../../ui/Button";
-import { cx, tintStyle } from "../../ui/shared";
+import { cx } from "../../ui/shared";
 import { useCardFactWords } from "../product/SapilProductCard";
 import { SapilWishlistButton } from "../product/SapilWishlistButton";
 import { deliveryPerks } from "./deliveryPerks";
@@ -29,7 +29,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { leavesOnText } from "@/lib/format/closedDays";
 import { cutoffParts, useMinutesToCutoff } from "@/features/catalog/hooks/useOrderCutoff";
 import { SAPIL_MORE_DETAILS_CLASSES, useSapilMoreDetailsWords } from "./moreDetails";
-import { noteRows, noteTone } from "./notes";
+import { noteRows } from "./notes";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOffers } from "./PdpOffers";
 import { PdpShare } from "./PdpShare";
@@ -113,7 +113,6 @@ export function PdpBuyBox({
   const leavesLine = buyable ? leavesOnText(shippingPromise?.leavesOn, shared, locale) : null;
   const cutoff = cutoffMinutes == null ? null : cutoffParts(cutoffMinutes);
   const layerLabel = { top: t("product.top"), heart: t("product.heart"), base: t("product.base") };
-  const layerHint = { top: t("product.topHint"), heart: t("product.heartHint"), base: t("product.baseHint") };
 
   const add = () => {
     const result = purchase.add();
@@ -243,33 +242,16 @@ export function PdpBuyBox({
       {rows.length ? (
         <>
           <h2 className="font-sapil-sans font-[500] text-[15px] leading-normal mt-[22px] mb-[10px]">{t("product.fragranceNotes")}</h2>
-          <dl data-sapil="pyramid" className="bg-sapil-white rounded-[24px] px-[20px] py-[6px]">
+          {/* Simply the notes (owner 2026-12-30): each layer's name and its notes as text, no colours, icons or
+              hint lines. */}
+          <dl data-sapil="pyramid" className="bg-sapil-white rounded-[24px] px-[20px] py-[4px]">
             {rows.map((row) => (
               <div
                 key={row.layer}
-                className="grid grid-cols-[120px_minmax(0,1fr)] gap-[16px] items-center py-[14px] border-b border-sapil-line last:border-b-0 max-900:grid-cols-1 max-900:gap-[8px]"
+                className="grid grid-cols-[80px_minmax(0,1fr)] gap-[16px] py-[12px] border-b border-sapil-line last:border-b-0 text-[14px] leading-[1.5]"
               >
-                <dt className="font-[500] text-[14px] leading-[1.2]">
-                  {layerLabel[row.layer]}
-                  <small className="block font-[400] text-[12px] text-sapil-muted mt-[2px]">{layerHint[row.layer]}</small>
-                </dt>
-                <dd className="flex flex-wrap gap-[8px]">
-                  {row.notes.map((note) => {
-                    const tone = noteTone(note);
-                    return (
-                      <span
-                        key={note}
-                        style={tintStyle("--nc", tone.color)}
-                        className="h-[40px] ps-[10px] pe-[16px] rounded-full bg-[var(--nc)] inline-flex items-center gap-[8px] font-[500] text-[14px]"
-                      >
-                        <i aria-hidden="true" className="w-[24px] h-[24px] rounded-full bg-sapil-white grid place-items-center not-italic text-[12px] leading-[1] text-sapil-ink-2">
-                          {tone.glyph}
-                        </i>
-                        {note}
-                      </span>
-                    );
-                  })}
-                </dd>
+                <dt className="font-[500]">{layerLabel[row.layer]}</dt>
+                <dd className="m-0 text-sapil-ink-2">{row.notes.join(", ")}</dd>
               </div>
             ))}
           </dl>
