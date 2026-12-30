@@ -167,6 +167,29 @@ describe("subscription checkout", () => {
     expect(screen.queryByRole("option", { name: /9 Muscat Road/ })).not.toBeInTheDocument();
   });
 
+  it("a saved address that arrives late does not replace what the shopper types (point 782)", async () => {
+    const { listCustomerAddresses } = await import("@/features/account/api/customerAccount.service");
+    const book = await listCustomerAddresses();
+    let arrive = () => {};
+    vi.mocked(listCustomerAddresses).mockImplementationOnce(
+      () => new Promise((done) => { arrive = () => done(book); }),
+    );
+    const { container } = renderPage();
+    const name = await waitFor(() => {
+      const input = container.querySelector<HTMLInputElement>('input[name="delName"]');
+      expect(input).not.toBeNull();
+      return input!;
+    });
+    fireEvent.focus(name);
+    fireEvent.change(name, { target: { value: "Typed Name" } });
+    arrive();
+    // Offered to choose, not filled in.
+    fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
+    expect(screen.getByRole("option", { name: /1 Rose Street/ })).toBeInTheDocument();
+    expect(container.querySelector<HTMLInputElement>('input[name="delName"]')?.value).toBe("Typed Name");
+    expect(container.querySelector("[data-saved-address]")).toBeNull();
+  });
+
   it("before the sign-up exists, shows the market's no-card-form payment from the settings", async () => {
     api.getSubscriptionSettings.mockResolvedValue(
       testSubscriptionSettings({ programName: "Club Kuwait", customerPaymentStep: "NONE" }),

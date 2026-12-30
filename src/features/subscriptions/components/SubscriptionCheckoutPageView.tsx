@@ -4,7 +4,7 @@ import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { deliverableAddresses } from "@/features/checkout/utils/deliverableAddresses";
 import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
 import { SavedAddressSummary } from "@/features/checkout/components/SavedAddressSummary";
-import { NEW_ADDRESS_CHOICE, savedAccountAddressFields } from "@/features/checkout/utils/checkoutPrefill";
+import { NEW_ADDRESS_CHOICE, savedAccountAddressFields, touchedFieldFor } from "@/features/checkout/utils/checkoutPrefill";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
@@ -343,6 +343,13 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const [shipping, setShipping] = useState<AddressFields>(EMPTY_ADDRESS);
   // U76: a customer with saved addresses starts on their default one, not on "Add a new address".
   const [preselectedSaved, setPreselectedSaved] = useState(false);
+  // The shopper is in the delivery fields: a saved address arriving late no longer replaces them.
+  const [typedAddress, setTypedAddress] = useState(false);
+  const typeAddress = (update: Partial<AddressFields>) => {
+    setTypedAddress(true);
+    setSelectedAddressId("");
+    setShipping((prev) => ({ ...prev, ...update }));
+  };
   const [email, setEmail] = useState("");
   const [accepted, setAccepted] = useState(false);
   const [selectedDeliveryId, setSelectedDeliveryId] = useState<string | null>(null);
@@ -652,6 +659,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   }
   if (
     !preselectedSaved &&
+    !typedAddress &&
     !addressLock.locked &&
     addressChoices.length > 0 &&
     selectedAddressId === "" &&
@@ -758,6 +766,9 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
               <form
                 className={checkoutForm}
                 noValidate
+                onFocus={(event) => {
+                  if (touchedFieldFor(event.target.getAttribute("name"))?.startsWith("shipping.")) setTypedAddress(true);
+                }}
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (!event.currentTarget.reportValidity()) return;
@@ -769,14 +780,12 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   shipping={shipping}
                   bind={(field) => ({
                     value: shipping[field] ?? "",
-                    onChange: (event) => {
-                      setSelectedAddressId("");
-                      setShipping((prev) => ({ ...prev, [field]: event.target.value }));
-                    },
+                    onChange: (event) => typeAddress({ [field]: event.target.value }),
                   })}
-                  onRegion={(emirate) => { setSelectedAddressId(""); setShipping((prev) => ({ ...prev, emirate })); }}
+                  onRegion={(emirate) => typeAddress({ emirate })}
+                  // Not a sign of typing: the phone field also corrects the account's number by itself.
                   onPhone={(phone) => { setSelectedAddressId(""); setShipping((prev) => ({ ...prev, phone })); }}
-                  onAddress1={(address1) => { setSelectedAddressId(""); setShipping((prev) => ({ ...prev, address1 })); }}
+                  onAddress1={(address1) => typeAddress({ address1 })}
                   onPlace={applyPlace}
                   countryCode={countryCode}
                   regionSet={regionSet}
