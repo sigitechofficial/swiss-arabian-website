@@ -16,6 +16,9 @@
  * set by BrandHead, which knows the font's built name.
  */
 :root {
+  /* Shared boxes that hold a product picture (the bag panel's lines and suggestions, checkout and order
+     lines) sit on Sapil's warm stone (theme.css --sapil-stone; owner 2026-12-30), not on white. */
+  --tile-product: linear-gradient(#f2eee8, #f2eee8);
   --brand-accent: #000000;
   --brand-ink: #1e1b18;
   --brand-surface: #f7f3ee;
