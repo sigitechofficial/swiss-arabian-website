@@ -12,6 +12,7 @@ import { CheckIcon, PlusIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import type { HeroGallery as HeroGalleryData } from "./cmsSections";
 import { PartsText } from "./HomeParts";
+import { useImageTints } from "./useImageTint";
 
 function useReducedMotion() {
   const [reduce, setReduce] = useState(false);
@@ -42,6 +43,9 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
   const baseId = useId();
   const [open, setOpen] = useState(hero.initialRoom);
   const [added, setAdded] = useState<string | null>(null);
+  // Each room's wall in its bottle's own colour (owner 2026-12-30); the room's set colour until it is read,
+  // and for a bottle with no clear colour.
+  const walls = useImageTints(hero.rooms.map((room) => room.piece.product.imageUrl));
 
   useEffect(() => {
     if (!added) return;
@@ -58,7 +62,9 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
       aria-label={t("home.heroGalleryLabel")}
       className="bg-sapil-paper overflow-hidden border-b border-sapil-line"
     >
-      <div className="grid grid-cols-[minmax(320px,31%)_minmax(0,1fr)] h-[var(--sapil-hero-h)] max-1100:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] max-900:grid-cols-1 max-900:h-auto">
+      {/* The bottle's box leaves the same space (24px) under the room's title (28px padding, 21px line) and
+          above its card (26px padding, 146px card), so the bottle sits evenly between them (owner 2026-12-30). */}
+      <div className="[--bottle-top:73px] [--bottle-bottom:196px] grid grid-cols-[minmax(320px,31%)_minmax(0,1fr)] h-[var(--sapil-hero-h)] max-1100:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] max-900:grid-cols-1 max-900:h-auto">
         <div
           data-hero-intro=""
           style={{ "--intro-ps": INTRO_START } as CSSProperties}
@@ -108,9 +114,9 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
             return (
               <article
                 key={room.id}
-                style={{ "--wc": tintValue(room.wall) } as CSSProperties}
+                style={{ "--wc": walls[i] ?? tintValue(room.wall) } as CSSProperties}
                 className={cx(
-                  "relative min-w-0 overflow-hidden bg-[var(--wc)] border-s border-[rgba(30,27,24,.1)] [transition:flex-grow_.9s_var(--sapil-ease)] [flex:1_1_0]",
+                  "relative min-w-0 overflow-hidden bg-[var(--wc)] [transition:background-color_.6s] border-s border-[rgba(30,27,24,.1)] [transition:flex-grow_.9s_var(--sapil-ease)] [flex:1_1_0]",
                   on && "!grow-[5.6]",
                   "max-900:!flex-none max-900:h-[62px] max-900:border-s-0 max-900:border-t max-900:[transition:height_.8s_var(--sapil-ease)]",
                   on && "max-900:h-[clamp(470px,128vw,560px)]",
@@ -127,7 +133,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   <span
                     aria-hidden="true"
                     className={cx(
-                      "absolute left-1/2 top-[14%] w-[420px] h-[62%] [transition:transform_1s_var(--sapil-ease),opacity_.4s] [filter:drop-shadow(0_26px_24px_rgba(30,27,24,.22))] max-900:w-[min(340px,86vw)] max-900:top-[15%] max-900:h-[52%]",
+                      "absolute left-1/2 top-[var(--bottle-top)] bottom-[var(--bottle-bottom)] w-[420px] [transition:transform_1s_var(--sapil-ease),opacity_.4s] [filter:drop-shadow(0_26px_24px_rgba(30,27,24,.22))] max-900:w-[min(340px,86vw)] max-900:top-[15%] max-900:bottom-auto max-900:h-[52%]",
                       on ? "[transform:translateX(-50%)]" : "[transform:translateX(-50%)_scale(1.06)] max-900:opacity-0",
                     )}
                   >
@@ -163,7 +169,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   tabIndex={-1}
                   aria-label={t("home.viewProduct", { name: p.title })}
                   className={cx(
-                    "absolute left-[18%] right-[18%] top-[14%] h-[62%] z-[2] max-900:top-[15%] max-900:h-[52%]",
+                    "absolute left-[18%] right-[18%] top-[var(--bottle-top)] bottom-[var(--bottle-bottom)] z-[2] max-900:top-[15%] max-900:bottom-auto max-900:h-[52%]",
                     !on && "pointer-events-none",
                   )}
                 />
