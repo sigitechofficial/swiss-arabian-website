@@ -16,7 +16,7 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { V2Price } from "../shared/V2Price";
-import { SocietyHeader } from "./SocietyHeader";
+import { V2ShopHeader } from "../shop/V2ShopFrame";
 import { V2CollectionPager } from "../shop/V2CollectionPager";
 import { SOCIETY_BASE } from "./societyData";
 
@@ -138,7 +138,8 @@ export function CollectionV2Client({
       <div className="cMarq" aria-hidden="true">{`${name} · `.repeat(4)}</div>
       <div className="vig" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
-      <SocietyHeader tag={name} />
+      {/* The one v2 header, always on screen, dark over the room (owner 2026-12-30). */}
+      <V2ShopHeader tone="dark" overlay />
 
       <section className="cIntro">
         <div className="cIn">

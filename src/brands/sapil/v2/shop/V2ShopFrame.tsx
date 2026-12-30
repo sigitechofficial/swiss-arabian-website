@@ -1,7 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { V2PhoneMenu } from "./V2PhoneMenu";
 import { createPortal } from "react-dom";
 import { useSessionView } from "@/features/auth/components/SessionSwitch";
@@ -54,11 +54,15 @@ export const V2Icon = {
 };
 
 /**
- * The v2 shop header (the landing design's header, kept on screen): Collections menu and Shop all, the logo in the
- * middle, search, account, bag and the market. `checkout` keeps only the logo and a back-to-bag link (no menus
- * that lead away from paying, as checkout's Design 1 header).
+ * The one v2 header, on every v2 page and always on screen (owner 2026-12-30): Collections menu and Shop all (a
+ * menu button on phones), the logo in the middle, search, account, bag, the market and Shop now.
+ * - `tone="dark"`: the collection pages' dark rooms (light type, see-through over the room, solid over the full
+ *   listing that follows the story).
+ * - `overlay`: fixed over a full-screen first scene (landing, collection pages) instead of taking room on the page.
+ * - `checkout`: from 1024px the same header; below it the slim checkout header (Back to bag, logo, Secure
+ *   checkout), as checkout's Design 1 (owner 2026-12-11).
  */
-export function V2ShopHeader({ checkout = false }: { checkout?: boolean }) {
+export function V2ShopHeader({ checkout = false, tone = "light", overlay = false }: { checkout?: boolean; tone?: "light" | "dark"; overlay?: boolean }) {
   const t = useSapilCopy();
   const tk = (key: string, values?: Record<string, string | number>) => t(`homeV2.${key}` as SapilCopyKey, values);
   const brandName = useBrandName();
@@ -83,55 +87,77 @@ export function V2ShopHeader({ checkout = false }: { checkout?: boolean }) {
     setPath(pathname);
     setMenu(false);
   }
+  // Dark rooms: the header turns solid once the light part after the story (the full listing) reaches it.
+  const bar = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = bar.current;
+    if (!el || tone !== "dark") return;
+    const check = () => {
+      const after = document.querySelector(".sv2-after");
+      el.classList.toggle("solid", Boolean(after && after.getBoundingClientRect().top <= el.offsetHeight));
+    };
+    check();
+    addEventListener("scroll", check, { passive: true });
+    return () => removeEventListener("scroll", check);
+  }, [tone]);
 
+  const logoSrc = tone === "dark" ? `${V2_ASSETS}/society/logo-white.svg` : `${V2_ASSETS}/logo.svg`;
   const logo = (
     <SapilLink href="/" className="v2-logo" aria-label={tk("home")}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="logo" src={`${V2_ASSETS}/logo.svg`} alt={brandName} />
+      <img className="logo" src={logoSrc} alt={brandName} />
     </SapilLink>
   );
 
-  if (checkout) {
-    return (
-      <div className="sv2 sv2s-top">
-        <header className="v2h co">
-          <SapilLink href="/cart" className="v2-back">{t("shopV2.backToBag")}</SapilLink>
-          {logo}
-          <span className="v2-secure">{t("shopV2.secureCheckout")}</span>
-        </header>
+  const menuLogo = (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img className="logo" src={`${V2_ASSETS}/logo.svg`} alt={brandName} />
+  );
+
+  const full = (
+    <header className="v2h">
+      <nav aria-label={tk("navMain")}>
+        <button type="button" className="v2-menu ico" aria-label={t("shopV2.menu")} aria-expanded={menu} onClick={() => setMenu(true)}>
+          {V2Icon.menu}
+        </button>
+        <span className="v2-links">
+          <V2CollectionsNav tone={tone} />
+        </span>
+      </nav>
+      {logo}
+      <div className="hr">
+        <button type="button" className="ico" aria-label={tk("search")} onClick={() => setSearchOpen(true)}>
+          {V2Icon.search}
+        </button>
+        <SapilLink className="ico" aria-label={tk("account")} {...accountLink}>
+          {V2Icon.account}
+        </SapilLink>
+        <button type="button" className="ico" aria-label={tk("bag", { count: hydrated ? bagCount : 0 })} onClick={() => setCartOpen(true)}>
+          {V2Icon.bag}
+          {hydrated && bagCount > 0 ? <b className="cnt">{bagCount}</b> : null}
+        </button>
+        {marketPill ? <span className="pill rg">{marketPill}</span> : null}
+        <SapilLink className="pill cp" href="/products">{tk("shopNow")}</SapilLink>
       </div>
-    );
-  }
+    </header>
+  );
 
   return (
-    <div className="sv2 sv2s-top">
-      {announcement ? <div className="ann">{announcement}</div> : null}
-      <header className="v2h">
-        <nav aria-label={tk("navMain")}>
-          <button type="button" className="v2-menu ico" aria-label={t("shopV2.menu")} aria-expanded={menu} onClick={() => setMenu(true)}>
-            {V2Icon.menu}
-          </button>
-          <span className="v2-links">
-            <V2CollectionsNav />
-          </span>
-        </nav>
-        {logo}
-        <div className="hr">
-          <button type="button" className="ico" aria-label={tk("search")} onClick={() => setSearchOpen(true)}>
-            {V2Icon.search}
-          </button>
-          <SapilLink className="ico" aria-label={tk("account")} {...accountLink}>
-            {V2Icon.account}
-          </SapilLink>
-          <button type="button" className="ico" aria-label={tk("bag", { count: hydrated ? bagCount : 0 })} onClick={() => setCartOpen(true)}>
-            {V2Icon.bag}
-            {hydrated && bagCount > 0 ? <b className="cnt">{bagCount}</b> : null}
-          </button>
-          {marketPill ? <span className="pill rg">{marketPill}</span> : null}
-          <SapilLink className="pill cp" href="/products">{tk("shopNow")}</SapilLink>
-        </div>
-      </header>
-      <V2PhoneMenu open={menu} logo={logo} marketPill={marketPill} onClose={() => setMenu(false)} />
+    <div ref={bar} className={`sv2 sv2s-top ${tone}${overlay ? " ovl" : ""}${checkout ? " co" : ""}`}>
+      {announcement && !checkout ? <div className="ann">{announcement}</div> : null}
+      {checkout ? (
+        <>
+          <div className="co-wide">{full}</div>
+          <header className="v2h co co-narrow">
+            <SapilLink href="/cart" className="v2-back">{t("shopV2.backToBag")}</SapilLink>
+            {logo}
+            <span className="v2-secure">{t("shopV2.secureCheckout")}</span>
+          </header>
+        </>
+      ) : (
+        full
+      )}
+      <V2PhoneMenu open={menu} logo={menuLogo} marketPill={marketPill} onClose={() => setMenu(false)} />
     </div>
   );
 }

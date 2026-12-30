@@ -14,7 +14,7 @@ import { localizeHref } from "@/lib/i18n/localePath";
 import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import type { V2Product } from "../home/HomeV2Client";
 import { SOCIETY_BASE, SOCIETY_COLLECTION_SLUG, SOCIETY_PRODUCTS, SOCIETY_SET_SLUG } from "./societyData";
-import { SocietyHeader } from "./SocietyHeader";
+import { V2ShopHeader } from "../shop/V2ShopFrame";
 import { V2CollectionPager } from "../shop/V2CollectionPager";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -160,7 +160,8 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
         <div className="lbl">{tk("moveHint").toUpperCase()}</div>
       </div>
 
-      <SocietyHeader tag={tk("headerTag")} />
+      {/* The one v2 header, always on screen, dark over the room (owner 2026-12-30). */}
+      <V2ShopHeader tone="dark" overlay />
 
       <div id="inBack">
         <div id="inCap" />

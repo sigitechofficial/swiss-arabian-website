@@ -250,11 +250,7 @@
 @media(max-width:620px){.sv2s .v2-sticky .sn{display:none}.sv2s .v2-sticky .v2-btn{flex:1}}
 
 /* ——— the collection pages' header menu and their previous / next links ——— */
-.ssoc header .snav{flex:1;display:flex;align-items:center;gap:clamp(14px,1.8vw,28px);padding-inline:clamp(18px,3vw,48px);font-size:11px;font-weight:500;letter-spacing:.26em;text-transform:uppercase;color:var(--fg)}
-.ssoc header .snav>a,.ssoc header .snav .v2cm-btn{padding:13px 0;opacity:.85;transition:opacity .3s}
-.ssoc header .snav>a:hover,.ssoc header .snav .v2cm-btn:hover{opacity:1}
-.ssoc header .v2cm{top:100%;font-weight:300}
-@media(max-width:1000px){.ssoc header .snav{display:none}}
+
 .v2-pager{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:20px;width:100%;max-width:1100px;margin:clamp(50px,9vh,90px) auto 0;padding-top:24px;border-top:1px solid rgba(17,17,17,.12);text-align:start}
 .v2-pager a{color:inherit;text-decoration:none}
 .v2-pager .pl{display:block;font-size:10.5px;letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-bottom:6px}
@@ -272,10 +268,49 @@
 .sv2 .v2-prev{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:16px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--sapil-v2-footer-fine)}
 .sv2 .v2-prev a{color:var(--sapil-v2-footer-mute);text-decoration:underline;text-underline-offset:3px}
 
-/* The landing header with the Collections menu and Shop all in front of its section links: the later section
-   links step aside on narrower screens (every section stays one click away in the side dots). */
-.sv2 #hdr nav{align-items:center}
-@media(max-width:1700px){.sv2 #hdr nav a[data-go="worlds"],.sv2 #hdr nav a[data-go="moods"],.sv2 #hdr nav a[data-go="trend"]{display:none}}
-@media(max-width:1500px){.sv2 #hdr nav a[data-go="notes"]{display:none}}
-.sv2 #hdr .hr .v2-menu{display:none}
-@media(max-width:1240px){.sv2 #hdr .hr .v2-menu{display:grid}}
+
+
+/* ——— the one v2 header in every mode (shop pages, landing, collection rooms, checkout) ———
+   Written against `header.v2h` so it holds inside the collection pages' own stylesheet (.ssoc header). */
+.sv2.sv2s-top header.v2h{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:12px max(3vw,16px);position:relative;top:0;inset-inline:auto;transform:none;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(17,17,17,.12);font-family:var(--sapil-sans);transition:background-color .4s,border-color .4s}
+.sv2.sv2s-top header.v2h .v2-logo{justify-self:center}
+.sv2.sv2s-top header.v2h .hr{justify-self:end}
+.sv2.sv2s-top.ovl{position:fixed;top:0;left:0;right:0;z-index:60}
+/* dark rooms: light type, see-through over the room, solid over the listing after the story */
+.sv2.sv2s-top.dark{color:var(--sapil-v2-room-text)}
+.sv2.sv2s-top.dark .ann{background:rgba(0,0,0,.35);color:var(--sapil-v2-room-text);border-color:rgba(247,243,238,.12)}
+.sv2.sv2s-top.dark header.v2h{background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,0));border-color:transparent;backdrop-filter:none;-webkit-backdrop-filter:none;color:var(--sapil-v2-room-text)}
+.sv2.sv2s-top.dark.solid header.v2h{background:rgba(18,12,13,.94);border-color:rgba(247,243,238,.12)}
+.sv2.sv2s-top.dark header.v2h .logo{filter:none}
+.sv2.sv2s-top.dark header.v2h nav,.sv2.sv2s-top.dark header.v2h nav a,.sv2.sv2s-top.dark .v2-links>a,.sv2.sv2s-top.dark .hr .ico,.sv2.sv2s-top.dark .v2-menu{color:var(--sapil-v2-room-text)}
+.sv2.sv2s-top.dark header nav a::after{background:var(--sapil-v2-room-text)}
+.sv2.sv2s-top.dark .pill{box-shadow:inset 0 0 0 1px rgba(247,243,238,.3)}
+.sv2.sv2s-top.dark .pill.cp,.sv2.sv2s-top.dark .hr .ico .cnt{background:var(--sapil-v2-room-text);color:var(--sapil-v2-ink)}
+/* checkout: the same header from 1024px, the slim one below (as Design 1) */
+.sv2.sv2s-top.co .co-wide{display:contents}
+.sv2.sv2s-top.co header.co-narrow{display:none}
+@media(max-width:1023px){.sv2.sv2s-top.co .co-wide{display:none}.sv2.sv2s-top.co header.co-narrow{display:grid}}
+
+/* ——— Shop by mood on phones (owner 2026-12-30: "confusing"): no pinned scroll; the moods as pills, the chosen
+   person large (swipe for the next), then the mood's words, bottles and button. Desktop keeps the design. ——— */
+.sv2 .mTabs,.sv2 .mFig{display:none}
+@media(max-width:860px){
+  .sv2 #moods{height:auto;min-height:0;overflow:hidden;padding:clamp(44px,7vh,64px) 0 52px;display:flex;flex-direction:column;align-items:center}
+  .sv2 .mHead{position:relative;top:auto;margin-bottom:18px}
+  .sv2 .mLine{display:none}
+  .sv2 .mTabs{position:relative;z-index:2;display:flex;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 16px 6px;scroll-padding-inline:16px}
+  .sv2 .mTabs::-webkit-scrollbar{display:none}
+  .sv2 .mTabs button{flex:none;min-height:40px;padding:0 16px;border-radius:40px;box-shadow:inset 0 0 0 1px var(--line);background:var(--sapil-v2-white);font-size:11px;letter-spacing:.14em;text-transform:uppercase;transition:background .35s,color .35s,box-shadow .35s}
+  .sv2 .mTabs button.on{background:var(--ink);color:var(--sapil-v2-white);box-shadow:none}
+  .sv2 .mFig{position:relative;z-index:2;display:block;width:min(100%,420px);height:min(40svh,360px);margin:14px auto 0;touch-action:pan-y}
+  .sv2 .mFig img{width:100%;height:100%;object-fit:contain;object-position:bottom;animation:sv2-mfade .55s cubic-bezier(.2,.8,.2,1) both}
+  .sv2 .mDots{position:absolute;inset-inline:0;bottom:-16px;display:flex;justify-content:center;gap:6px}
+  .sv2 .mDots i{width:6px;height:6px;border-radius:50%;background:rgba(17,17,17,.2);transition:background .3s,transform .3s}
+  .sv2 .mDots i.on{background:var(--ink);transform:scale(1.3)}
+  .sv2 .mInfo{position:relative;z-index:2;inset:auto;top:auto;transform:none;width:auto;max-width:440px;padding:26px 20px 0;text-align:center}
+  .sv2 .mInfo h3{font-size:clamp(28px,8vw,40px)}
+  .sv2 .mInfo p{margin:8px 0 14px}
+  .sv2 .mInfo .mp{justify-content:center;height:84px;margin-bottom:18px}
+}
+@keyframes sv2-mfade{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.sv2 .mFig img{animation:none}}
