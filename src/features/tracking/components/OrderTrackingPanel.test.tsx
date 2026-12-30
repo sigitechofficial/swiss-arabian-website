@@ -13,7 +13,6 @@ const delivered: OrderTrackingSummary = {
   refunds: [],
   customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW", note: null },
   bankTransfer: null,
-  refunds: [],
   createdAt: "2026-11-13T07:50:00Z",
   currency: "AED",
   total: "114",
