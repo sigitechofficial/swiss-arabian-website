@@ -60,6 +60,21 @@ export type SapilProductCardProps = {
 };
 
 /**
+ * The card's facts line as words ("EDP", "Unisex", "100 ml"), in the page's language: its type, who it
+ * is for and its size, as Swiss Arabian's cards show them. Shared by the card and the search results.
+ */
+export function useCardFactWords(product: ProductSummary): string[] {
+  const locale = useShopLocale();
+  const shop = useShopCopy();
+  const facts = cardFacts(product);
+  return [
+    facts.type,
+    facts.who ? shop(CARD_WHO[facts.who]) : null,
+    facts.size ? sizeInPageLanguage(facts.size, locale) : null,
+  ].filter((word): word is string => Boolean(word));
+}
+
+/**
  * One-tap "add one to the bag" for a product card or row: `add` is undefined when the
  * product can't be bought; `added` stays true for 1.4s after adding (the green state, as v9).
  */
@@ -138,17 +153,11 @@ export function SapilProductCard({
       : t("bag.stockLimit", { count: room.limit ?? 0 });
   const [imageFailed, setImageFailed] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
-  const shop = useShopCopy();
 
   // The card's facts, stars and offer, as on Swiss Arabian's cards (owner 2026-12-30: "not seeing
   // EDP / sex / ml, no ratings, any sale going on"). The offer comes with the price's batched answer;
   // a list may still pass its own; a card already marked down never names a second percentage.
-  const facts = cardFacts(product);
-  const factWords = [
-    facts.type,
-    facts.who ? shop(CARD_WHO[facts.who]) : null,
-    facts.size ? sizeInPageLanguage(facts.size, locale) : null,
-  ].filter((word): word is string => Boolean(word));
+  const factWords = useCardFactWords(product);
   const ownOffer = offerLineForCard(useProductOffer(product.id), product.markdown ?? null);
   const offerText = offerLabel ?? ownOffer?.badge ?? null;
   const offerTitle = offerLabel ?? ownOffer?.title ?? ownOffer?.badge ?? undefined;

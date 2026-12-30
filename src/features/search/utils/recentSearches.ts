@@ -37,3 +37,13 @@ export function rememberSearchQuery(raw: string): string[] {
   }
   return next;
 }
+
+/** Forget every recent search (the shopper's "Clear" in a search panel). */
+export function clearRecentSearches(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Private mode — nothing was stored.
+  }
+}

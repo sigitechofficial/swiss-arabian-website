@@ -1532,7 +1532,12 @@
       "searchRecent",
       "searchPopular",
       "searchNewIn",
-      "searchSeeAll"
+      "searchSeeAll",
+      "searchClear",
+      "searchProducts",
+      "searchCollections",
+      "searchNoMatch",
+      "searchSeeAllCount"
     ],
     "sapil:policies": [
       "helpTitle",

@@ -186,7 +186,7 @@ export function SapilChrome({
         socialLinks={socialLinks}
       />
       {/* Search opens from the store header, on checkout's desktop header too. */}
-      <SapilSearchDialog quickLinks={[...chips, ...(sale ? [sale] : [])]} />
+      <SapilSearchDialog quickLinks={[...chips, ...(sale ? [sale] : [])]} menu={menu} />
       <SapilToastHost />
       <SapilBagDrawer />
       <GiftChoiceHost Modal={SapilGiftChoiceDialog} />
