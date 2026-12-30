@@ -62,7 +62,7 @@ export function CheckoutBilling({
           <span>{t("checkout.form.billingSame")}</span>
         </label>
         {!billingSame ? (
-          <div className={cboxGrid} id="billing-fields">
+          <div className={cboxGrid} id="billing-fields" data-address-fields>
             <label className={fldFull}>
               <span>{t("checkout.form.billingName")}</span>
               <input type="text" name="billName" required autoComplete="billing name" {...bind("fullName")} {...err("billName")} />

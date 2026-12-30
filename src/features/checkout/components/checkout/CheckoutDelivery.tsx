@@ -236,7 +236,7 @@ export function CheckoutDelivery({
       <header className={cboxHead}>
         <h2>{t("orders.delivery")}</h2>
       </header>
-      <div className={cboxGrid}>
+      <div className={cboxGrid} data-address-fields>
         {beforeFields}
         {destinations && destinations.length > 0 ? (
           <Select

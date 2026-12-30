@@ -717,7 +717,7 @@ function AddressForm({
   return (
     <Card title={initial ? t("account.addressesEditTitle") : t("account.addressesNew")} headingLevel="h3">
       <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
-        <FieldGrid>
+        <FieldGrid data-address-fields>
           <Field id="ad-first" autoComplete="given-name" label={t("account.profileFirstName")} {...form.register("firstName")} />
           <Field id="ad-last" autoComplete="family-name" label={t("account.profileLastName")} {...form.register("lastName")} />
           <SelectField

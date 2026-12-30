@@ -334,7 +334,7 @@ export function DeliverySection({
         </p>
       ) : null}
       {before}
-      <FieldGrid>
+      <FieldGrid data-address-fields>
         <Field
           id="co-email"
           name="email"
@@ -669,7 +669,7 @@ export function BillingSection({
         {t("checkout.billingSameShort")}
       </Checkbox>
       {!same ? (
-        <FieldGrid id="billing-fields" className="mt-[18px]">
+        <FieldGrid id="billing-fields" className="mt-[18px]" data-address-fields>
           <Field
             id="bill-name"
             name="billName"
