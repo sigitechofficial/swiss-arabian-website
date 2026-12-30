@@ -1036,7 +1036,7 @@ export interface paths {
         put?: never;
         /**
          * Apply a coupon code to the cart
-         * @description Validates and reserves one coupon per cart. Returns the re-quoted cart including promotions snapshot (coupon + automatic campaigns). Failed apply does not reserve or change the previous quote.
+         * @description Validates the code and adds it to the codes on the bag (at most 5). A code that may not combine with it and saves less leaves the bag; when the new code is the one that saves less, it is refused. Returns the re-quoted cart including promotions snapshot (coupon + automatic campaigns). Failed apply does not reserve or change the previous quote.
          */
         post: operations["StorefrontCartController_applyCoupon"];
         delete?: never;
@@ -1055,7 +1055,7 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /** Remove the applied coupon from the cart */
+        /** Remove one code from the cart; the others stay */
         delete: operations["StorefrontCartController_removeCoupon"];
         options?: never;
         head?: never;
@@ -12312,7 +12312,7 @@ export interface operations {
                 /** @description Active cart id */
                 cartId: string;
                 /** @description Coupon code to remove */
-                code: unknown;
+                code: string;
             };
             cookie?: never;
         };

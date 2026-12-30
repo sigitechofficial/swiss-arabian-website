@@ -18778,7 +18778,7 @@
     },
     "/storefront/cart/{cartId}/coupons": {
       "post": {
-        "description": "Validates and reserves one coupon per cart. Returns the re-quoted cart including promotions snapshot (coupon + automatic campaigns). Failed apply does not reserve or change the previous quote.",
+        "description": "Validates the code and adds it to the codes on the bag (at most 5). A code that may not combine with it and saves less leaves the bag; when the new code is the one that saves less, it is refused. Returns the re-quoted cart including promotions snapshot (coupon + automatic campaigns). Failed apply does not reserve or change the previous quote.",
         "operationId": "StorefrontCartController_applyCoupon",
         "parameters": [
           {
@@ -18951,6 +18951,15 @@
             }
           },
           {
+            "description": "Coupon code to remove",
+            "in": "path",
+            "name": "code",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
             "in": "query",
             "name": "zoneId",
             "required": false,
@@ -19031,13 +19040,6 @@
             "schema": {
               "type": "string"
             }
-          },
-          {
-            "description": "Coupon code to remove",
-            "in": "path",
-            "name": "code",
-            "required": true,
-            "schema": {}
           }
         ],
         "responses": {
@@ -19050,7 +19052,7 @@
             "customer-bearer": []
           }
         ],
-        "summary": "Remove the applied coupon from the cart",
+        "summary": "Remove one code from the cart; the others stay",
         "tags": [
           "Storefront — Cart"
         ]
