@@ -125,7 +125,7 @@ html.lenis,html.lenis body{height:auto}
 .ssoc #rail a.on b{width:44px;background:var(--ac)}
 .ssoc #rail:hover{pointer-events:auto}
 @media (max-width:760px){.ssoc #rail{display:none}.ssoc .cap{top:auto;bottom:clamp(24px,5vh,48px);transform:none;width:auto;right:18px;left:18px}.ssoc #cB .st,.ssoc #cB .meta{display:none}.ssoc #cB h2{margin:12px 0 8px}.ssoc #cB .tg{margin-bottom:0}.ssoc #cB .ct{margin-top:16px}.ssoc #cN h2{margin:10px 0 12px}.ssoc .pyr div{padding:9px 0;font-size:13px;grid-template-columns:70px 1fr}}
-.ssoc main{position:relative;z-index:10}
+.ssoc .sStory{position:relative;z-index:10}
 .ssoc section{position:relative}
 .ssoc .pin{position:sticky;top:0;height:100vh;overflow:hidden}
 .ssoc #scene{height:5800vh}

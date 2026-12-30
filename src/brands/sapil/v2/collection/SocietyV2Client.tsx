@@ -237,7 +237,8 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
         </div>
       </div>
 
-      <main>
+      {/* Inside the shop frame's <main>: one main area per page. */}
+      <div className="sStory">
         <section id="introScroll" aria-hidden="true" />
         <section id="scene" aria-label={tk("sceneLabel")} />
         <section id="join">
@@ -259,7 +260,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
             </SapilLink>
           </div>
         </section>
-      </main>
+      </div>
       <button id="toTop" type="button" aria-label={tk("backToTop")} onClick={() => (window as unknown as { goTop?: () => void }).goTop?.()}>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" strokeWidth="1.4" /></svg>
         <span>{tk("top")}</span>

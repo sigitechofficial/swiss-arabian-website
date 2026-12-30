@@ -1,5 +1,6 @@
 "use client";
 
+import { SkeletonBlock } from "@/components/ui/Skeleton";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { getBrand } from "@/lib/brand";
 import { ModalDialog } from "@/components/ui/ModalDialog";
@@ -538,11 +539,11 @@ function HitSkeleton({ className }: { className: string }) {
     <div aria-hidden="true" className={cx("grid gap-x-[16px] gap-y-[8px]", className)}>
       {[0, 1, 2, 3, 4, 5].map((row) => (
         <div key={row} className="flex items-center gap-[14px] p-[8px] max-900:px-0">
-          <span className="block w-[80px] h-[96px] shrink-0 rounded-[14px] bg-sapil-sand motion-safe:animate-pulse short:w-[64px] short:h-[76px] max-900:w-[68px] max-900:h-[84px]" />
+          <SkeletonBlock className="w-[80px] h-[96px] shrink-0 !rounded-[14px] short:w-[64px] short:h-[76px] max-900:w-[68px] max-900:h-[84px]" />
           <span className="grid flex-1 gap-[8px]">
-            <span className="block h-[12px] w-1/3 rounded bg-sapil-sand motion-safe:animate-pulse" />
-            <span className="block h-[14px] w-2/3 rounded bg-sapil-sand motion-safe:animate-pulse" />
-            <span className="block h-[14px] w-1/4 rounded bg-sapil-sand motion-safe:animate-pulse" />
+            <SkeletonBlock className="h-[12px] w-1/3 !rounded-[4px]" />
+            <SkeletonBlock className="h-[14px] w-2/3 !rounded-[4px]" />
+            <SkeletonBlock className="h-[14px] w-1/4 !rounded-[4px]" />
           </span>
         </div>
       ))}

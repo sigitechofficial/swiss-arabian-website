@@ -1,7 +1,7 @@
 "use client";
 
 import { RecommendationSection } from "@/components/shared/RecommendationSection";
-import { useRef } from "react";
+import { useRef, type CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { companionCard, companionRef, useProductCompanions } from "@/features/promotions/hooks/useProductCompanions";
 import type { RecommendedProduct } from "@/lib/analytics/siteEvents";
@@ -66,7 +66,12 @@ export function PdpCompanions({
               {/* Cards on wider screens; on phones compact rows, as the mood list (owner 2026-12-30): the photo
                   small at the start, name, price and the product link beside it, the tick at the end. The whole
                   card or row selects; the product page is the link under the price. */}
-              <ul className="list-none p-0 m-0 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-[16px] max-749:grid-cols-1 max-749:gap-[10px]">
+              {/* One even row of up to five cards on laptops (a sixth starts a new row of the same width); between
+                  phone and laptop as many 150px cards as fit. */}
+              <ul
+                style={{ "--sapil-pieces": Math.min(Math.max(c.pieces.length, 1), 5) } as CSSProperties}
+                className="list-none p-0 m-0 grid grid-cols-[repeat(var(--sapil-pieces),minmax(0,1fr))] gap-[16px] max-900:grid-cols-[repeat(auto-fill,minmax(150px,1fr))] max-749:grid-cols-1 max-749:gap-[10px]"
+              >
                 {c.pieces.map((product) => {
                   const current = product.sku === data.current?.sku;
                   const on = c.selected.includes(product.sku);
@@ -120,8 +125,13 @@ export function PdpCompanions({
                 <p className="text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{t("product.companionsSummary")}</p>
                 {c.subtotal != null && c.total != null && c.discount != null ? (
                   <>
-                    <SummaryRow label={copy.before} value={money(c.subtotal)} />
-                    {c.discount > 0 ? <SummaryRow variant="save" label={copy.saving} value={`−${money(c.discount)}`} /> : null}
+                    {/* "Before savings" only when there is a saving: otherwise it repeats the total. */}
+                    {c.discount > 0 ? (
+                      <>
+                        <SummaryRow label={copy.before} value={money(c.subtotal)} />
+                        <SummaryRow variant="save" label={copy.saving} value={`−${money(c.discount)}`} />
+                      </>
+                    ) : null}
                     <SummaryRow variant="total" label={copy.total} value={money(c.total)} />
                   </>
                 ) : null}

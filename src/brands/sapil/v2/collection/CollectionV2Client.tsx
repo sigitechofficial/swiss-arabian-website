@@ -169,7 +169,8 @@ export function CollectionV2Client({
         </nav>
       ) : null}
 
-      <main className="cStory">
+      {/* Inside the shop frame's <main>: one main area per page. */}
+      <div className="cStory">
         {story.map((p, i) => {
           const room = roomColours(p.bottleColor);
           const fams = familyNames(p);
@@ -228,7 +229,7 @@ export function CollectionV2Client({
             </div>
           ) : null}
         </section>
-      </main>
+      </div>
 
 
       {footSlot
