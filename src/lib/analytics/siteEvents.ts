@@ -297,12 +297,16 @@ export function trackRecommendationImpression(
   if (sent) shownRecommendations.add(once);
 }
 
-// The offer on the thank-you page, once per order in this tab. The order itself is never sent.
+// The offer on the thank-you page, once per order in this tab.
 const shownOrderOffers = new Set<string>();
 const orderOfferKey = (orderId: string) => `add_on_offer_seen:${orderId}`;
 
-/** The shopper saw the offer of the order just placed (it came into view): once per order, also after a reload. */
-export function trackOrderAddOnOfferViewed(orderId: string, productCount: number): void {
+/**
+ * The shopper saw the offer of the order just placed (it came into view): once per order, also after a reload. The
+ * order and the products are what the server counts by (once per order, on every device); it keeps them beside the
+ * order and takes them out of the visit's event.
+ */
+export function trackOrderAddOnOfferViewed(orderId: string, productIds: readonly string[]): void {
   if (shownOrderOffers.has(orderId)) return;
   // Without a yes to analytics nothing is stored, so a reload counts as seen again.
   const remembers = trackingMode() === "IDENTIFIED";
@@ -311,7 +315,7 @@ export function trackOrderAddOnOfferViewed(orderId: string, productCount: number
   } catch {
     // Storage is closed in this browser: once per page load then.
   }
-  if (!track("order_add_on_offer_viewed", { resultCount: productCount }, { dedupeKey: orderId })) return;
+  if (!track("order_add_on_offer_viewed", { orderId, productIds: productIds.join(","), resultCount: productIds.length }, { dedupeKey: orderId })) return;
   shownOrderOffers.add(orderId);
   try {
     if (remembers) sessionStorage.setItem(orderOfferKey(orderId), "1");
