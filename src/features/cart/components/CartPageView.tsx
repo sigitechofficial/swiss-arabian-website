@@ -3,6 +3,7 @@
 import { LineRemoveButton } from "@/features/cart/components/LineRemoveButton";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { useSavingsTotal } from "@/features/promotions/hooks/useGiftAwards";
+import { EndedOffersNote } from "@/features/promotions/components/EndedOffersNote";
 import { deliverySaving, offersCoverDiscount } from "@/features/promotions/utils/moneySummaryRows";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { BusyRows } from "@/components/ui/BusyContent";
@@ -89,7 +90,7 @@ import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNot
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
 import { CartUnavailableItems } from "./CartUnavailableItems";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
-import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { listedCouponSaving, listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
 import { SizedImage } from "@/components/ui/SizedImage";
 
@@ -415,10 +416,14 @@ export function CartPageView() {
                 ) : (
                   <>
                   {/* No end dates in the summary rows (owner): the totals read cleaner. */}
+                  <EndedOffersNote className={cartHint} />
                   <AppliedCampaigns compact />
                   <MoneySummary
-                    offersListed={Math.abs(listedOfferSaving(promotions) - (discount ?? 0)) < 0.005}
-                    deliveryOffersListed={offersCoverDiscount(listedDeliveryOfferSaving(promotions), shipDiscount ?? 0)}
+                    offersListed={offersCoverDiscount(listedOfferSaving(promotions) + listedCouponSaving(promotions), discount ?? 0)}
+                    deliveryOffersListed={offersCoverDiscount(
+          listedDeliveryOfferSaving(promotions) + listedCouponSaving(promotions, "delivery"),
+          shipDiscount ?? 0,
+        )}
                     className={cartTotals}
                     currency={currency}
                     subtotal={subtotal}

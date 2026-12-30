@@ -92,6 +92,7 @@ import {
   drawerViewLink,
 } from "@/styles/cartChrome";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { EndedOffersNote } from "@/features/promotions/components/EndedOffersNote";
 import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
 import { LineOfferTags } from "@/features/promotions/components/LineOfferTags";
 import { SizedImage } from "@/components/ui/SizedImage";
@@ -464,6 +465,7 @@ export function CartSideSheet() {
         {lines.length > 0 ? (
           <footer className={drawerFoot}>
             <OnSaleNote />
+            <EndedOffersNote className="mb-2 text-body-sm text-[var(--ink-2)]" />
             <DrawerOffers currency={currency} />
             {/* The total lives in the Checkout button (QA-65); only a bag with nothing left to buy
                 says so here instead. */}

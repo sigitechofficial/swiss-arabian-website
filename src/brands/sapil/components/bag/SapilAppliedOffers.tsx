@@ -65,6 +65,7 @@ function AppliedList({
             <span className="min-w-0">
               <bdi className="block [overflow-wrap:anywhere]">{row.label}</bdi>
               {endsOf(row.code) ? <span className="block text-[12px] opacity-80">{endsOf(row.code)}</span> : null}
+              {row.note ? <span className="block text-[12px] opacity-80">{row.note}</span> : null}
             </span>
           </span>
           <span className="max-w-[55%] shrink-0 text-end font-[600] text-sapil-ok tabular-nums">

@@ -119,6 +119,7 @@ function AppliedList({
             <span className="min-w-0 [overflow-wrap:anywhere]">
               <bdi>{row.label}</bdi>
               {ends ? <span className="text-caption text-[var(--ink-2)]"> · {ends}</span> : null}
+              {row.note ? <span className="block text-caption text-[var(--ink-2)]">{row.note}</span> : null}
             </span>
             <span className={`shrink-0 tabular-nums ${busy ? "relative overflow-hidden" : ""}`} dir="ltr" data-busy-figure={busy || undefined}>
               {row.gift ? (
@@ -145,6 +146,7 @@ function AppliedList({
             <span className="min-w-0 [overflow-wrap:anywhere]">
               <bdi>{row.label}</bdi>
               {ends ? <span className="block text-caption opacity-75">{ends}</span> : null}
+              {row.note ? <span className="block text-caption text-[var(--ink-2)]">{row.note}</span> : null}
             </span>
             {row.kind === "applied" ? (
               <span dir="ltr">{t("promotions.applied.amount", { amount: formatMoney(row.amount, currency) })}</span>

@@ -18,6 +18,7 @@ import { SapilLineOfferTags, useSapilSavings } from "./SapilOfferTags";
 import { toBagGiftData, toBagLineData, toFreeDelivery } from "./bagData";
 import { deliveryAfterDiscount } from "@/features/promotions/utils/moneySummaryRows";
 import { shippingDiscountAmount } from "@/features/promotions/types/promotions";
+import { EndedOffersNote } from "@/features/promotions/components/EndedOffersNote";
 import { SapilBagDrawerView } from "./SapilBagDrawerView";
 import { SapilPromoProgress } from "./SapilPromoProgress";
 import { SapilAppliedOffers } from "./SapilAppliedOffers";
@@ -126,7 +127,12 @@ export function SapilBagDrawer() {
       // suggestions in an empty bag.
       afterLines={<SapilQuickAdd surface="drawer" holdPosition />}
       // No "· Ends <date>" in the drawer either (owner, 2026-12-11): dates stay where an offer is advertised.
-      applied={<SapilAppliedOffers />}
+      applied={
+        <>
+          <EndedOffersNote className="mb-[8px] text-[13px] text-sapil-ink-2" />
+          <SapilAppliedOffers />
+        </>
+      }
       emptyExtra={<SapilEmptyBagPicks surface="empty-drawer" active={open} />}
       pointsNote={pointsNote}
       notice={<SapilPaymentConfirming className="mt-[14px]" />}

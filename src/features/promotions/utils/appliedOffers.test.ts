@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
 import { createTranslator } from "@/lib/i18n/messages";
 import type { PromotionApplied, PromotionSnapshotV1 } from "../types/promotions";
-import { appliedOfferRows, listedDeliveryOfferSaving, listedOfferSaving } from "./appliedOffers";
+import { appliedOfferRows, jointMaximumNote, listedCouponSaving, listedDeliveryOfferSaving, listedOfferSaving } from "./appliedOffers";
 
 const applied = (over: Partial<PromotionApplied>): PromotionApplied => ({
   kind: "AUTOMATIC",
@@ -93,3 +93,30 @@ describe("listedOfferSaving (D109)", () => {
   });
 });
 
+
+describe("each saving once in the summary", () => {
+  it("counts the code's own line, on the goods or on delivery", () => {
+    const code = applied({ kind: "COUPON", code: "WELCOME10", amount: "10.00" });
+    const data = snapshot([applied({ code: "AUTO", amount: "20.00" }), code]);
+    // Offer row 20 + code line 10 = the bag's discount of 30: no third "Discount" row.
+    expect(listedOfferSaving(data) + listedCouponSaving(data)).toBe(30);
+    expect(listedCouponSaving(data, "delivery")).toBe(0);
+    const delivery = snapshot([{ ...code, level: "SHIPPING", discountType: "FREE_SHIPPING", amount: "15.00" }]);
+    expect(listedCouponSaving(delivery)).toBe(0);
+    expect(listedCouponSaving(delivery, "delivery")).toBe(15);
+  });
+});
+
+describe("jointMaximumNote", () => {
+  it("is on the offer the joint maximum made smaller, and on no other", () => {
+    const data = {
+      ...snapshot([applied({ code: "CUT", amount: "36.00" }), applied({ code: "FULL", amount: "24.00" })]),
+      rejected: [
+        { code: "cut", reason: "COMBINED_DISCOUNT_CAP", message: "The combined discount limit reduced this offer." },
+        { code: "FULL", reason: "PROMOTION_CONFLICT", message: "Other" },
+      ],
+    } as PromotionSnapshotV1;
+    expect(appliedOfferRows(data).map((row) => row.note)).toEqual(["The combined discount limit reduced this offer.", null]);
+    expect(jointMaximumNote(data, null)).toBeNull();
+  });
+});
