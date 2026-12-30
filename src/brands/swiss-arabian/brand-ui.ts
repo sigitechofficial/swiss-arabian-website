@@ -54,6 +54,8 @@ export { HomePageView } from "@/features/home/components/HomePageView";
 // The home route: the same homepage (Swiss Arabian has one home design).
 export { HomePageView as HomeRouteView } from "@/features/home/components/HomePageView";
 // No Design 2 home or collection pages on Swiss Arabian: its /preview/design-2 pages are not found.
+export { ContactRoute as ContactRouteView } from "@/features/support/components/ContactRoute";
+export { PlainAccountFrame as AccountDesignFrame } from "@/lib/site/noAccountDesign";
 export {
   NoDesignPreviewHome as DesignPreviewHome,
   NoDesignPreviewCollection as DesignPreviewCollection,

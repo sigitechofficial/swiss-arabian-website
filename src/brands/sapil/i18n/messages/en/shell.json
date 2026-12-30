@@ -77,5 +77,8 @@
   "previewProducts": "v2 all products",
   "previewProduct": "v2 product page",
   "previewBag": "v2 bag",
-  "previewCheckout": "v2 checkout"
+  "previewCheckout": "v2 checkout",
+  "previewContact": "v2 contact",
+  "previewAccount": "v2 account",
+  "previewPolicy": "v2 policy"
 }

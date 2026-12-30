@@ -21,6 +21,9 @@ export function V2PreviewLinks({ className, linkClassName }: { className?: strin
     { href: `/preview/design-2/products/${SOCIETY_PRODUCTS[0].slug}`, label: t("shell.previewProduct") },
     { href: "/preview/design-2/cart", label: t("shell.previewBag") },
     { href: "/preview/design-2/checkout", label: t("shell.previewCheckout") },
+    { href: "/preview/design-2/contact", label: t("shell.previewContact") },
+    { href: "/preview/design-2/account", label: t("shell.previewAccount") },
+    { href: "/preview/design-2/policies/refund-policy", label: t("shell.previewPolicy") },
   ];
   return (
     <nav aria-label={t("shell.designPreviews")} className={className}>

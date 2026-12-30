@@ -49,6 +49,8 @@ export { SapilFaqPage as FaqPageView } from "./pages/content/SapilFaqPage";
 export { SapilSitePage as SitePageView } from "./pages/content/SapilSitePage";
 export { SapilSitePageRoute as SitePageRoute } from "./pages/content/SapilSitePageRoute";
 export { SapilCollectionsRoute as CollectionsPageView } from "./pages/content/SapilCollectionsRoute";
+export { SapilContactRoute as ContactRouteView } from "./pages/content/SapilContactRoute";
+export { SapilAccountDesignFrame as AccountDesignFrame } from "./pages/account/SapilAccountDesignFrame";
 export { SapilReviewRequestPage as ReviewRequestPageView } from "./pages/content/SapilReviewRequestPage";
 export { SapilOfferPage as OfferPageView } from "./pages/content/SapilOfferPage";
 export { SapilReturnTermsPage as ReturnTermsPageView } from "./pages/content/SapilReturnTermsPage";

@@ -31,6 +31,7 @@ export const PAGE_KEYS = [
   "side-cart",
   "bag",
   "checkout",
+  "account",
 ] as const;
 
 export type PageKey = (typeof PAGE_KEYS)[number];
@@ -70,6 +71,9 @@ const BRAND_PAGE_DESIGNS: Readonly<Record<string, Partial<Record<PageKey, readon
     "side-cart": [2],
     bag: [2],
     checkout: [2],
+    // Contact us and the account pages in the v2 pattern (owner 2026-12-30).
+    contact: [2],
+    account: [2],
     "policy.exchange-return": [2],
     "policy.refund": [2],
     "policy.shipping": [2],

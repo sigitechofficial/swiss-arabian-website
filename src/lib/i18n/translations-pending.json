@@ -16,7 +16,10 @@
       "previewProducts",
       "previewProduct",
       "previewBag",
-      "previewCheckout"
+      "previewCheckout",
+      "previewContact",
+      "previewAccount",
+      "previewPolicy"
     ],
     "sapil:home": [],
     "sapil:homeV2": [
@@ -2035,7 +2038,10 @@
       "previewProducts",
       "previewProduct",
       "previewBag",
-      "previewCheckout"
+      "previewCheckout",
+      "previewContact",
+      "previewAccount",
+      "previewPolicy"
     ],
     "sapil:policies": [
       "helpTitle",

@@ -394,3 +394,26 @@
 @media(max-width:1100px) and (orientation:portrait){
   .ssoc .cRow img,.ssoc .cEnd .eight img{max-height:34svh;object-fit:contain}
 }
+
+/* ——— Contact us (v2) ——— */
+.sv2s .v2-ct-intro{max-width:520px;margin-inline:auto;text-transform:none;letter-spacing:.02em;font-size:14px;color:var(--ink2)}
+.sv2s .v2-ct{max-width:1080px;padding-bottom:clamp(64px,10vh,110px)}
+.sv2s .v2-ct-lab{margin:0 0 16px}
+.sv2s .v2-ct-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border-top:1px solid var(--line);border-inline-start:1px solid var(--line)}
+.sv2s .v2-ct-grid li{border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line)}
+.sv2s .v2-ct-card{display:flex;flex-direction:column;gap:10px;height:100%;padding:28px 24px;color:inherit;text-decoration:none;transition:background .4s}
+.sv2s a.v2-ct-card:hover{background:var(--mist)}
+.sv2s .v2-ct-card .ic svg{width:26px;height:26px}
+.sv2s .v2-ct-card .tt{font-size:10.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase}
+.sv2s .v2-ct-card .vv{font-size:15px;color:var(--ink2);overflow-wrap:anywhere}
+.sv2s .v2-ct-card .vv.addr{white-space:pre-line;font-size:14px}
+.sv2s .v2-ct-hours{margin:18px 0 0;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.sv2s .v2-ct-none{font-size:14px;color:var(--ink2);margin:0}
+.sv2s .v2-ct-more{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}
+.sv2s .v2-ct-body{margin-top:clamp(40px,7vh,64px);padding-top:clamp(28px,5vh,44px);border-top:1px solid var(--line);font-size:15px;line-height:1.75;color:var(--ink2);max-width:72ch}
+.sv2s .v2-ct-body h2,.sv2s .v2-ct-body h3{font-size:11.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--ink);margin:28px 0 10px}
+.sv2s .v2-ct-body a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.sv2s .v2-ct-body p{margin:0 0 12px}
+@media(max-width:620px){.sv2s .v2-ct-card{padding:22px 18px}.sv2s .v2-ct-more .v2-btn{flex:1 1 100%}}
+/* pictures in the market's contact text (imported pages carry large icons) stay small */
+.sv2s .v2-ct-body img{max-width:min(140px,40%);height:auto;margin:8px 0}

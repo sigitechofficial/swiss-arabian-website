@@ -1,5 +1,5 @@
 import { AuthGuard } from "@/components/guards/AuthGuard";
-import { PageLoading, StorefrontShell } from "@brand-ui";
+import { AccountDesignFrame, PageLoading, StorefrontShell } from "@brand-ui";
 
 export default function AccountLayout({
   children,
@@ -14,7 +14,8 @@ export default function AccountLayout({
         checking={<PageLoading labelKey="session" fill />}
         redirecting={<PageLoading labelKey="redirecting" fill />}
       >
-        {children}
+        {/* Website → Page designs → Account: the brand's frame for the chosen design. */}
+        <AccountDesignFrame>{children}</AccountDesignFrame>
       </AuthGuard>
     </StorefrontShell>
   );
