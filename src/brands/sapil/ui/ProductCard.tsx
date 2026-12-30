@@ -63,6 +63,8 @@ export type ProductCardProps = {
   actions?: ReactNode;
   /** under the price (e.g. "Notify me" when out of stock) */
   footer?: ReactNode;
+  /** Under the name: the bottle's facts ("EDP · Women · 100ML") and its stars. */
+  meta?: ReactNode;
   /** the product's offer as a filled pill beside the price (QA-103) */
   offer?: ReactNode;
   headingLevel?: ElementType;
@@ -70,13 +72,15 @@ export type ProductCardProps = {
   className?: string;
 };
 
-/** Image zoom per shape; pages that pass their own image element apply it themselves. */
+/**
+ * Image zoom per shape; pages that pass their own image element apply it themselves. None: every
+ * product photo shows as supplied, contained in its box, at every size (owner 2026-12-30: images "too
+ * enlarged on some places"; v9 zoomed bottles 1.62).
+ */
 export const PRODUCT_CARD_ZOOM = {
-  // Owner 2026-12-30: bottles well inside the tile (v9 zoomed 1.62 and tall bottles touched its top and
-  // bottom once the tile is short), with room around them; no zoom on hover (the second photo instead).
-  bottle: "[transform:scale(1.15)]",
-  gift: "[transform:scale(1)]",
-  deo: "[transform:scale(1)]",
+  bottle: "",
+  gift: "",
+  deo: "",
 } as const;
 
 /** v9 `.card`: tinted 1:1.5 media tile, −% badge, hover "Shop Now", tags, name, price. */
@@ -106,6 +110,7 @@ export function ProductCard({
   badge,
   actions,
   footer,
+  meta,
   offer,
   // Product names are not headings (SEO audit p10, p12); a page may still ask for one.
   headingLevel: H = "p",
@@ -170,7 +175,7 @@ export function ProductCard({
                       : "border border-sapil-accent bg-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
                   )
                 : cx(
-                    "absolute end-[14px] bottom-[14px] z-[4] w-[48px] h-[48px] rounded-full hidden max-749:grid place-items-center [transition:background_.2s,color_.2s] [&_svg]:w-[20px] [&_svg]:h-[20px]",
+                    "absolute end-[12px] bottom-[12px] z-[4] w-[40px] h-[40px] rounded-full hidden max-749:grid place-items-center [transition:background_.2s,color_.2s,transform_.18s] [&_svg]:w-[18px] [&_svg]:h-[18px] active:[transform:scale(.95)] disabled:opacity-40 disabled:cursor-not-allowed",
                     "bg-sapil-accent text-sapil-white border border-sapil-accent hover:bg-sapil-white hover:text-sapil-accent",
                   )
             }
@@ -201,6 +206,7 @@ export function ProductCard({
             {name}
           </LinkComponent>
         </H>
+        {meta}
         {showFamily && family && (
           <p className="text-[11px] tracking-[.12em] uppercase text-sapil-muted mt-[2px] mb-[6px]">{family}</p>
         )}

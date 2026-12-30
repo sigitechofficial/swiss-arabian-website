@@ -54,7 +54,6 @@
   "collectionsEyebrow": "المجموعات",
   "collectionsTitle": "",
   "collectionsAccent": "المجموعات.",
-  "collectionsText": "لكل مجموعة شخصيتها، من الكبسولات الفاكهية إلى العود الملكي.",
   "collectionsPrev": "المجموعات السابقة",
   "collectionsNext": "المجموعات التالية",
   "collectionCount": { "zero": "لا عطور", "one": "عطر واحد", "two": "عطران", "few": "{count} عطور", "many": "{count} عطرًا", "other": "{count} عطر" },
@@ -74,6 +73,7 @@
   "moodAddAll": { "one": "أضفه · {price}", "two": "أضف الاثنين · {price}", "other": "أضف الكل ({count}) · {price}" },
 
   "notesEyebrow": "تسوّق حسب النوتة",
+  "viewAll": "عرض الكل",
   "notesTitle": "ابدأ بنوتة",
   "notesAccent": "تحبها.",
   "notesLabel": "نوتات العطور",

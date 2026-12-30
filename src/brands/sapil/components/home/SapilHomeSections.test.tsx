@@ -169,7 +169,8 @@ describe("SapilHomeSections", () => {
     );
     expect(screen.getByRole("heading", { name: "Our worlds of scent" })).toBeInTheDocument();
     expectPlainEmphasis(screen.getByText("worlds"));
-    expect(screen.getByText("Six moods, one shelf.")).toBeInTheDocument();
+    // The collections row shows no subtitle, the admin's included (owner 2026-12-30).
+    expect(screen.queryByText("Six moods, one shelf.")).not.toBeInTheDocument();
     // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
     expect(screen.queryByText("By note")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Find your note" })).toBeInTheDocument();

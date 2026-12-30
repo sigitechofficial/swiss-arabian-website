@@ -7,7 +7,7 @@ import { SapilProductCard } from "../product";
 import { SapilLink } from "../shared/SapilLink";
 import type { HomeProduct } from "./cmsSections";
 import { HomeSection } from "./HomeParts";
-import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter, useRail } from "./useRail";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls, useRail } from "./useRail";
 
 export type ProductRailProps = {
   sectionId: string;
@@ -30,9 +30,13 @@ export function ProductRail({ sectionId, band, eyebrow, title, accent, descripti
   const headingId = useId();
   const { railRef, ...rail } = useRail<HTMLDivElement>(24);
   const controls = <RailControls atStart={rail.atStart} atEnd={rail.atEnd} prev={rail.prev} next={rail.next} />;
+  // Beside the title on every screen (owner 2026-12-30: above the rail, "View all" on phones).
   const shopAll = viewAll ? (
-    <Button variant="link" href={viewAll.href} LinkComponent={SapilLink}>
-      {viewAll.label}
+    <Button variant="link" href={viewAll.href} LinkComponent={SapilLink} aria-label={viewAll.label}>
+      <span className="max-749:hidden">{viewAll.label}</span>
+      <span aria-hidden="true" className="hidden max-749:inline">
+        {t("home.viewAll")}
+      </span>
     </Button>
   ) : null;
   return (
@@ -46,9 +50,10 @@ export function ProductRail({ sectionId, band, eyebrow, title, accent, descripti
           accent={accent}
           description={description}
           actions={
-            <div className={`flex gap-[24px] items-center ${RAIL_HEAD_DESKTOP_ONLY}`}>
+            <div className="flex gap-[24px] items-center">
               {shopAll}
-              {controls}
+              {/* No arrows on phones: the rail is swiped (owner 2026-12-30). */}
+              <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
             </div>
           }
         />
@@ -64,7 +69,6 @@ export function ProductRail({ sectionId, band, eyebrow, title, accent, descripti
             </div>
           ))}
         </div>
-        <RailFooter start={shopAll} controls={controls} />
       </Wrap>
     </HomeSection>
   );

@@ -202,6 +202,16 @@ export function useProductPromoPrice(productId: string | null | undefined): numb
   return useQuery(promoQuery(client, context, productId)).data?.price ?? null;
 }
 
+/**
+ * The product's offer line for this shopper ("Buy 3, 15% off"), or null: from the same batched answer
+ * as its price, so a card asks nothing more.
+ */
+export function useProductOffer(productId: string | null | undefined): ProductPromo["offer"] {
+  const client = useQueryClient();
+  const context = useShopperContext();
+  return useQuery(promoQuery(client, context, productId)).data?.offer ?? null;
+}
+
 /** The price a product shows: list, markdown and automatic discount joined by the one rule. */
 export function useProductDisplayPrice(
   product: (DisplayPriceInput & { id?: string | null }) | null | undefined,

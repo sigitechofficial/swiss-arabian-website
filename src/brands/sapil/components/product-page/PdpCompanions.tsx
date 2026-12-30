@@ -61,7 +61,7 @@ export function PdpCompanions({
               description={c.message ?? undefined}
             />
             <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-[24px] items-start max-900:grid-cols-1">
-              <ul className="list-none p-0 m-0 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-[16px]">
+              <ul className="list-none p-0 m-0 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-[16px] max-749:grid-cols-2 max-749:gap-[10px]">
                 {c.pieces.map((product) => {
                   const current = product.sku === data.current?.sku;
                   const on = c.selected.includes(product.sku);

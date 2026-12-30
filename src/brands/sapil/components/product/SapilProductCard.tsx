@@ -12,7 +12,11 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { PRODUCT_CARD_ZOOM, ProductCard } from "../../ui";
 import { cx, type SapilTint } from "../../ui/shared";
-import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
+import { useProductDisplayPrice, useProductOffer } from "@/features/promotions/hooks/useProductDisplayPrice";
+import { offerLineForCard } from "@/features/promotions/types/discovery";
+import { CardRating } from "@/features/catalog/components/CardRating";
+import { cardFacts, sizeInPageLanguage } from "@/features/catalog/utils/cardFacts";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { toSapilCardModel, type SapilCardModel } from "./productCardModel";
 import { SapilLocaleLink } from "./SapilLocaleLink";
 import { SapilQuickView } from "./SapilQuickView";
@@ -20,6 +24,9 @@ import { SapilWishlistButton } from "./SapilWishlistButton";
 import { SapilStockAlert } from "../product-page/SapilStockAlert";
 
 export type CardImagePriority = "high" | "eager" | "lazy";
+
+/** Who a bottle is for, in the shop's words (as Swiss Arabian's facts line). */
+const CARD_WHO = { MEN: "card.for.men", WOMEN: "card.for.women", UNISEX: "card.for.unisex" } as const;
 
 /** Grid columns: 4 → 3 (≤1100px) → 2 (≤900px), inside a 1440px wrap. */
 export const SAPIL_CARD_SIZES = "(max-width: 900px) 50vw, (max-width: 1100px) 33vw, 340px";
@@ -131,6 +138,38 @@ export function SapilProductCard({
       : t("bag.stockLimit", { count: room.limit ?? 0 });
   const [imageFailed, setImageFailed] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
+  const shop = useShopCopy();
+
+  // The card's facts, stars and offer, as on Swiss Arabian's cards (owner 2026-12-30: "not seeing
+  // EDP / sex / ml, no ratings, any sale going on"). The offer comes with the price's batched answer;
+  // a list may still pass its own; a card already marked down never names a second percentage.
+  const facts = cardFacts(product);
+  const factWords = [
+    facts.type,
+    facts.who ? shop(CARD_WHO[facts.who]) : null,
+    facts.size ? sizeInPageLanguage(facts.size, locale) : null,
+  ].filter((word): word is string => Boolean(word));
+  const ownOffer = offerLineForCard(useProductOffer(product.id), product.markdown ?? null);
+  const offerText = offerLabel ?? ownOffer?.badge ?? null;
+  const offerTitle = offerLabel ?? ownOffer?.title ?? ownOffer?.badge ?? undefined;
+  const meta =
+    factWords.length || (product.rating && product.rating.count > 0) ? (
+      <div className="flex items-center justify-between gap-[8px] mb-[6px] text-[12px] text-sapil-muted">
+        {factWords.length ? (
+          <p className="m-0 min-w-0 truncate uppercase tracking-[.06em]">
+            {factWords.map((word, i) => (
+              <span key={word}>
+                {i ? " · " : null}
+                <bdi>{word}</bdi>
+              </span>
+            ))}
+          </p>
+        ) : (
+          <span />
+        )}
+        <CardRating rating={product.rating} />
+      </div>
+    ) : undefined;
 
   // The product's second photo on hover, as on Swiss Arabian's cards (owner 2026-12-30, in place of the
   // zoom): only on screens that hover, and only once it has really loaded (many catalog URLs 404).
@@ -198,28 +237,30 @@ export function SapilProductCard({
         wasLabel={t("product.was")}
         discountPercent={model.discountPercent != null && model.discountPercent >= 1 ? model.discountPercent : undefined}
         badge={model.outOfStock ? t("product.outOfStock") : undefined}
-        tags={highlightTags?.length ? highlightTags.slice(0, 2) : model.tags}
+        // The facts line under the name says the type and who it is for: no pills repeating it.
+        tags={highlightTags?.length ? highlightTags.slice(0, 2) : undefined}
         tagsHighlighted={Boolean(highlightTags?.length)}
         shape={model.shape}
         onAdd={add}
         added={added}
         quickLabel={t("product.shopNow")}
         viewLabel={t("product.viewProduct", { name: model.name })}
-        addLabel={t("product.addToBagNamed", { name: model.name })}
-        addText={t("product.add")}
-        addedText={t("product.added")}
+        // Phones: a + in a circle, not the word "Add" (owner 2026-12-30); its label says what it adds,
+        // and when the bag already holds the most one order can have it is off and says why.
+        addLabel={room.full && room.limit != null ? fullLineText : t("product.addToBagNamed", { name: model.name })}
         fullText={room.full && room.limit != null ? fullLineText : undefined}
         actions={actions}
         offer={
-          offerLabel && !model.outOfStock ? (
+          offerText && !model.outOfStock ? (
             <span
-              title={offerLabel}
+              title={offerTitle}
               className="inline-block max-w-full truncate rounded-full bg-sapil-accent px-[10px] py-[3px] text-[12px] font-[600] leading-[1.3] text-sapil-white"
             >
-              <bdi>{offerLabel}</bdi>
+              <bdi>{offerText}</bdi>
             </span>
           ) : undefined
         }
+        meta={meta}
         footer={
           model.outOfStock && !model.unavailable ? (
             <SapilStockAlert

@@ -15,7 +15,7 @@ import { ChatIcon, HeartIcon, InstagramIcon, MutedIcon, PlayIcon, SendIcon, Soun
 import { SapilLink } from "../shared/SapilLink";
 import type { TextPart } from "./cmsSections";
 import { HOME_SECTION_PAD, TitleParts, sectionTitleProps } from "./HomeParts";
-import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter } from "./useRail";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls } from "./useRail";
 
 function prefersReducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -259,9 +259,10 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
           {...sectionTitleProps(title, t("home.reelsTitle"), t("home.reelsAccent"))}
           description={subtitle ?? undefined}
           actions={
-            <div className={`flex gap-[16px] items-center flex-wrap ${RAIL_HEAD_DESKTOP_ONLY}`}>
+            <div className="flex gap-[16px] items-center flex-wrap">
               {follow}
-              {controls}
+              {/* No arrows on phones: the reels are swiped (owner 2026-12-30). */}
+              <div className={RAIL_HEAD_DESKTOP_ONLY}>{controls}</div>
             </div>
           }
         />
@@ -383,9 +384,6 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
           );
         })}
       </div>
-      <Wrap>
-        <RailFooter start={follow} controls={controls} flush />
-      </Wrap>
     </section>
   );
 }

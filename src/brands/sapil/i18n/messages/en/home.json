@@ -54,7 +54,6 @@
   "collectionsEyebrow": "Collections",
   "collectionsTitle": "The",
   "collectionsAccent": "collections.",
-  "collectionsText": "Each collection has its own character, from juicy capsules to royal ouds.",
   "collectionsPrev": "Previous collections",
   "collectionsNext": "Next collections",
   "collectionCount": { "one": "{count} fragrance", "other": "{count} fragrances" },
@@ -74,6 +73,7 @@
   "moodAddAll": { "one": "Add it · {price}", "two": "Add both · {price}", "other": "Add all {count} · {price}" },
 
   "notesEyebrow": "Shop by note",
+  "viewAll": "View all",
   "notesTitle": "Start with a note",
   "notesAccent": "you love.",
   "notesLabel": "Fragrance notes",

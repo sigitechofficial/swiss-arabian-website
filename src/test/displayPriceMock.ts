@@ -25,6 +25,13 @@ export function useProductDisplayPrices(products: Input[]): Array<DisplayPrice |
   return products.map((product) => productDisplayPrice(product, promoOf(product)));
 }
 
+/** Offer lines per product id for tests that show them (empty: no offer). */
+export const testProductOffers: Record<string, { badge: string; title: string | null; percent: number | null }> = {};
+
+export function useProductOffer(productId: string | null | undefined) {
+  return productId ? (testProductOffers[productId] ?? null) : null;
+}
+
 export function primeProductPromoPrices() {}
 
 export function loadProductPromoPrice() {

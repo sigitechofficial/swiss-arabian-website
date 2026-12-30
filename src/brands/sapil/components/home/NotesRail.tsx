@@ -12,7 +12,7 @@ import { ArrowIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import type { TextPart } from "./cmsSections";
 import { HomeSection, sectionTitleProps } from "./HomeParts";
-import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter, useRail } from "./useRail";
+import { RAIL_HEAD_DESKTOP_ONLY, RailControls, useRail } from "./useRail";
 
 /** Note tile colours, in v9's order: the card background, or the circle behind a round image while it loads. */
 const NOTE_TINTS: SapilPastel[] = ["pink", "sky", "lime", "butter", "lilac", "peach", "mint", "pink", "sky", "lime", "butter", "lilac"];
@@ -141,7 +141,6 @@ export function NotesRail({
                 );
               })}
         </div>
-        <RailFooter controls={controls} />
       </Wrap>
     </HomeSection>
   );

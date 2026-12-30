@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { IconButton, cx } from "../../ui";
+import { IconButton } from "../../ui";
 import { NextIcon, PrevIcon } from "../shared/icons";
 
 /**
@@ -86,19 +86,5 @@ export function RailControls({
   );
 }
 
-/** Phone header slot: the rail's arrows (and links) sit under the rail instead (see RailFooter). */
+/** Rail arrows: wider screens only, beside the title; phones swipe (owner 2026-12-30: no arrows on phones). */
 export const RAIL_HEAD_DESKTOP_ONLY = "max-749:hidden";
-
-/**
- * Phones only: the row under a rail. Links/buttons at the start, arrows at the end, so the
- * section title stands alone above the cards. Wider screens keep them beside the title.
- */
-export function RailFooter({ start, controls, flush }: { start?: ReactNode; controls: ReactNode; /** rail already ends in padding */ flush?: boolean }) {
-  if (!start && !controls) return null;
-  return (
-    <div className={cx("hidden max-749:flex items-center justify-between gap-[16px]", !flush &&"mt-[24px]")}>
-      {start ?? <span />}
-      {controls}
-    </div>
-  );
-}

@@ -110,9 +110,17 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
       id="mood"
       aria-label={heading ?? t("home.moodLabel")}
       style={{ "--sapil-mood": tintValue(mood.color) } as CSSProperties}
-      className={`${HOME_SECTION_PAD} bg-sapil-mood [transition:background_.7s_var(--sapil-ease)] overflow-hidden scroll-mt-[88px]`}
+      className={`${HOME_SECTION_PAD} max-900:pt-[32px] bg-sapil-mood [transition:background_.7s_var(--sapil-ease)] overflow-hidden scroll-mt-[88px]`}
     >
       <Wrap>
+        {/* Phones: the section's own title, as every section has, so the wheel does not read as part of
+            the notes above it (owner 2026-12-30). Wider screens show the wheel beside the mood's name. */}
+        <p
+          aria-hidden="true"
+          className="hidden max-900:block text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] text-sapil-ink mb-[24px]"
+        >
+          {heading ? <ContentText>{heading}</ContentText> : t("home.moodLabel")}
+        </p>
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-[72px] items-center max-900:grid-cols-1 max-900:gap-[40px]">
           <div className="relative w-[min(480px,100%,calc(var(--sapil-fit-h)-100px))] aspect-square justify-self-center">
             <svg
