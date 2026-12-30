@@ -21,3 +21,15 @@
 @import "./v2/home/homeV2.css";
 @import "./v2/collection/societyV2.css";
 @import "./v2/collection/collectionV2.css";
+
+/*
+ * No italic anywhere on Sapil (owner 2026-12-30): every Sapil page is drawn upright, its own parts and the shared
+ * ones (account, blog, checkout, search…), including drawers and dialogs drawn outside SapilRoot, and nothing
+ * is slanted by the browser either (no italic face is loaded, see fonts.ts).
+ */
+html:has([data-brand="sapil"]) *,
+html:has([data-brand="sapil"]) *::before,
+html:has([data-brand="sapil"]) *::after {
+  font-style: normal !important;
+  font-synthesis-style: none;
+}

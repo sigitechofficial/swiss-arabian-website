@@ -71,7 +71,7 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
           {t("shell.menu")}
         </div>
         <div className="flex justify-between items-center mb-[8px]">
-          <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[40px] w-auto" />
+          <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[44px] w-auto" />
           <IconButton ref={closeRef} label={t("shell.closeMenu")} onClick={onClose}>
             <CloseIcon />
           </IconButton>
