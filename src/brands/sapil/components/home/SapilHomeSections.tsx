@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import type { CmsSection } from "@/features/cms/types/cmsHome.types";
 import { buildLinkContextFromSections } from "@/features/cms/utils/buildLinkContext";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { AboutBlock, HomeNewsletter } from "./AboutBlock";
+import { AboutBlock } from "./AboutBlock";
 import { planHome, type HomeBlock } from "./cmsSections";
 import { CollectionsStory } from "./CollectionsStory";
 import { HeroCampaign } from "./HeroCampaign";
@@ -68,8 +68,6 @@ function Block({ block, occurrence }: { block: HomeBlock; occurrence: number }) 
       return <HomeReels heading={block.heading} title={block.title} subtitle={block.subtitle} />;
     case "about":
       return <AboutBlock story={block.story} />;
-    case "newsletter":
-      return <HomeNewsletter newsletter={block.newsletter} />;
     default:
       return null;
   }

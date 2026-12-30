@@ -383,27 +383,7 @@ export function parseBrandStory(data: Rec, ctx?: CmsLinkContext): BrandStory | n
   };
 }
 
-export type Newsletter = {
-  eyebrow: string | null;
-  heading: string;
-  description: string | null;
-  placeholder: string | null;
-  buttonLabel: string | null;
-  successMessage: string | null;
-};
 
-export function parseNewsletter(data: Rec): Newsletter | null {
-  const heading = str(data.heading);
-  if (!heading) return null;
-  return {
-    eyebrow: str(data.eyebrow),
-    heading,
-    description: str(data.description),
-    placeholder: str(data.placeholder),
-    buttonLabel: str(data.buttonLabel),
-    successMessage: str(data.successMessage),
-  };
-}
 
 /* ——— the page plan ——— */
 
@@ -424,7 +404,6 @@ export type HomeBlock =
   | { kind: "bundles"; id: string; bundles: Bundle[] }
   | ({ kind: "reels"; id: string } & SectionCopy)
   | { kind: "about"; id: string; story: BrandStory }
-  | { kind: "newsletter"; id: string; newsletter: Newsletter };
 
 /**
  * The homepage, in CMS order. The first section is the hero when its type has a
@@ -498,11 +477,10 @@ export function planHome(sections: CmsSection[], ctx?: CmsLinkContext): HomeBloc
           if (story) blocks.push({ kind: "about", id, story });
           return;
         }
-        case "NEWSLETTER_SIGNUP": {
-          const newsletter = parseNewsletter(data);
-          if (newsletter) blocks.push({ kind: "newsletter", id, newsletter });
+        // The newsletter is the band above the footer on every page (owner 2026-12-30), so the home page
+        // draws no second one.
+        case "NEWSLETTER_SIGNUP":
           return;
-        }
         default:
           return;
       }

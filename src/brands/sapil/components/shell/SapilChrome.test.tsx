@@ -44,6 +44,11 @@ vi.mock("@/features/cms/hooks/useCmsGlobalRegion", () => ({
   useFooterContent: () => ({ newsletterHeading: null, newsletterPlaceholder: null, newsletterButtonLabel: null, copyrightText: null, showPaymentBadges: true }),
 }));
 vi.mock("@/lib/social/brandSocialLinks", () => ({ useBrandSocialLinks: () => [] }));
+vi.mock("@/features/support/hooks/useSupportContact", () => ({ useSupportContact: () => null }));
+vi.mock("@/lib/site/SiteIntegrationsProvider", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useSiteIntegrations: () => ({ paymentBadges: [], paymentBadgeNames: {} }),
+}));
 vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunchesPreview: () => [] }));
 vi.mock("@/hooks/useLanguageSwitch", () => ({ useLanguageSwitch: () => ({ languageId: "en", setLanguageId: vi.fn() }) }));
 import { useAuthStore } from "@/stores/useAuthStore";
