@@ -171,11 +171,11 @@ export function PromotionProgressRail({
     const note = view.note;
     const primaryGoal = goalPrimary(progress, { giftToChoose });
     const rewardMarks = progress.marks.some((mark) => mark.rewardType);
-    // The other money goals, each its own way to save (the quantity nudge is the note; conflicts stay out).
+    // The other goals, each its own way to save (the quantity goal has its own line; conflicts stay out).
     const offerOf = (code: string) => offerByCode.get(code.toUpperCase());
     const moreGoals = progress.secondary.filter(
       (line) =>
-        line.campaignCode && line.mechanic !== "CONFLICT" && line.mechanic !== "QUANTITY" && !(choose && line.mechanic === "GWP"),
+        line.campaignCode && line.mechanic !== "CONFLICT" && line !== view.quantityGoal && !(choose && line.mechanic === "GWP"),
     );
     return (
       <>
