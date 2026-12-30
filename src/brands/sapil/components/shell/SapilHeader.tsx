@@ -32,7 +32,7 @@ export type SapilHeaderProps = {
 };
 
 const NAV_ITEM =
-  "inline-flex items-center gap-[4px] h-[44px] px-[11px] rounded-[10px] text-[14px] font-[500] text-sapil-ink whitespace-nowrap [transition:background_.18s] hover:bg-sapil-paper aria-[current=page]:bg-sapil-paper";
+  "inline-flex items-center gap-[4px] h-[44px] px-[11px] rounded-[10px] text-[14px] font-[500] text-sapil-ink whitespace-nowrap [transition:background_.18s] hover:bg-sapil-sand aria-[current=page]:bg-sapil-sand";
 
 function MegaTile({ option, index }: { option: MenuLink; index: number }) {
   return (
@@ -252,7 +252,7 @@ export function SapilHeader({
                       onClick={() => setOpen(isOpen ? null : item.id)}
                       className={cx(
                         NAV_ITEM,
-                        "aria-expanded:bg-sapil-paper [&_svg]:w-[16px] [&_svg]:h-[16px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)]",
+                        "aria-expanded:bg-sapil-sand [&_svg]:w-[16px] [&_svg]:h-[16px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)]",
                       )}
                     >
                       {item.label}

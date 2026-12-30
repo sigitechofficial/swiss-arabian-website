@@ -244,6 +244,8 @@ export type AssistantBubble = {
   isError?: boolean;
   /** Something was just added to the bag: show "View bag" and "Checkout" under this bubble. */
   bagLinks?: boolean;
+  /** A message that could not be sent or answered: one tap sends it again. */
+  retry?: { text: string; tapped: boolean };
   /** This product cannot be ordered now: the bubble holds the "email me when it's available" form. */
   stockAlertFor?: AssistantCard;
   /** The answer is still on its way: its text is being written (the products are held back until it is). */

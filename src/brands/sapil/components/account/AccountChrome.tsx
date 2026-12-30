@@ -78,7 +78,7 @@ const SHARED_TONE: Record<AccountStatusTone, string> = {
   warning: "bg-sapil-p-butter text-sapil-ink",
   danger: "bg-sapil-p-peach text-sapil-sale",
   accent: "bg-sapil-accent-soft text-sapil-accent",
-  muted: "bg-sapil-paper text-sapil-ink-2",
+  muted: "bg-sapil-sand text-sapil-ink-2",
 };
 
 /** Sapil's words for each order status; which status and tone is the shared rule (`customerOrderStatus`). */
@@ -346,7 +346,7 @@ export function HelpLinksPanel({ id, links, note = true }: { id: string; links: 
           <li key={`${href}-${label}`}>
             <SapilLink
               href={href}
-              className="flex items-center gap-[12px] px-[24px] py-[14px] text-[13px] font-[500] [transition:background-color_.2s] hover:bg-sapil-paper max-600:px-[20px]"
+              className="flex items-center gap-[12px] px-[24px] py-[14px] text-[13px] font-[500] [transition:background-color_.2s] hover:bg-sapil-sand max-600:px-[20px]"
             >
               <Icon size={17} strokeWidth={1.6} aria-hidden="true" className="shrink-0 text-sapil-accent" />
               {t(label)}
@@ -356,7 +356,7 @@ export function HelpLinksPanel({ id, links, note = true }: { id: string; links: 
         ))}
       </ul>
       {note ? (
-        <p className="border-t border-sapil-line bg-sapil-paper px-[24px] py-[16px] text-[12px] leading-[1.6] text-sapil-ink-2 max-600:px-[20px]">
+        <p className="border-t border-sapil-line bg-sapil-sand px-[24px] py-[16px] text-[12px] leading-[1.6] text-sapil-ink-2 max-600:px-[20px]">
           {t("account.dashHelpBody")}
         </p>
       ) : null}

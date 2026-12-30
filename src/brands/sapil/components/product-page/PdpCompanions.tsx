@@ -8,10 +8,12 @@ import type { RecommendedProduct } from "@/lib/analytics/siteEvents";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { companionCopy } from "@/features/promotions/types/companions";
+import { pricedItem } from "@/features/promotions/utils/itemPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SECTION_PAD, SectionHead, SummaryRow, Wrap, buttonClass, cx } from "../../ui";
 import { RailButtons } from "../catalog/RailButtons";
 import { SapilProductCard } from "../product";
+import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
 
 const RAIL_SIZES = "(max-width: 900px) 50vw, (max-width: 1100px) 33vw, 340px";
@@ -73,12 +75,13 @@ export function PdpCompanions({
                 {c.pieces.map((product) => {
                   const current = product.sku === data.current?.sku;
                   const on = c.selected.includes(product.sku);
+                  const priced = pricedItem(product, c.currency);
                   const label = current ? copy.thisProduct : on ? t("product.companionsAdded") : t("product.companionsAdd");
                   return (
                     <li
                       key={product.sku}
                       className={cx(
-                        "relative flex flex-col rounded-[22px] bg-sapil-paper p-[12px] max-749:flex-row max-749:items-center max-749:gap-[12px] max-749:rounded-[18px] max-749:p-[10px] max-749:pe-[14px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
+                        "relative flex flex-col rounded-[22px] bg-sapil-sand p-[12px] max-749:flex-row max-749:items-center max-749:gap-[12px] max-749:rounded-[18px] max-749:p-[10px] max-749:pe-[14px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
                         !product.inStock ? "opacity-50 border-transparent" : on ? "border-sapil-accent" : "border-transparent hover:border-sapil-line-2",
                       )}
                     >
@@ -91,12 +94,8 @@ export function PdpCompanions({
                         <span className="flex min-w-0 flex-1 flex-col gap-[2px] px-[4px] max-749:px-0">
                           <span className={cx("text-[11px] font-[500] tracking-[.12em] uppercase", on ? "text-sapil-accent" : "text-sapil-muted")}>{label}</span>
                           <span className="text-[14px] leading-[1.25] font-[500] max-749:truncate">{product.title}</span>
-                          {/* Sapil's money style ("⃃105", never "⃃105.00"), from the amount; the server's text if none. */}
-                          {product.amount != null || product.price ? (
-                            <span className="text-[14px] font-[500] text-sapil-accent tabular-nums">
-                              {product.amount != null && Number.isFinite(Number(product.amount)) ? money(Number(product.amount)) : product.price}
-                            </span>
-                          ) : null}
+                          {/* What this shopper pays for it, as its own page says and the box's sum counts. */}
+                          {priced ? <SapilShopperPrice product={priced} className="text-[14px] font-[500] text-sapil-accent tabular-nums" /> : null}
                         </span>
                         <input
                           type="checkbox"
@@ -119,7 +118,7 @@ export function PdpCompanions({
                   );
                 })}
               </ul>
-              <aside className="bg-sapil-paper rounded-[24px] p-[22px]">
+              <aside className="bg-sapil-sand rounded-[24px] p-[22px]">
                 <p className="text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{t("product.companionsSummary")}</p>
                 {c.subtotal != null && c.total != null && c.discount != null ? (
                   <div>

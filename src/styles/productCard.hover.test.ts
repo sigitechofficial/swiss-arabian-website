@@ -49,12 +49,12 @@ describe("the design's gradient behind product photos", () => {
     expect(withHoverPicture(productCard, true)).toContain("before:bg-blend-multiply");
   });
 
-  it("the gradients are Swiss Arabian's only; Sapil's tile is its flat warm stone (owner 2026-12-30)", () => {
+  it("the gradients are Swiss Arabian's only; Sapil's tile is its flat brand beige (guidelines 2026-12-30)", () => {
     const tokens = (brand: string) =>
       readFileSync(path.join(__dirname, "..", "brands", brand, "root-tokens.css"), "utf8");
     expect(tokens("swiss-arabian")).toMatch(/--tile-product: linear-gradient/);
     const sapil = tokens("sapil");
-    expect(sapil).toContain("--tile-product: linear-gradient(#f2eee8, #f2eee8);");
+    expect(sapil).toContain("--tile-product: linear-gradient(#fff6ef, #fff6ef);");
     expect(sapil).not.toContain("--tile-blend");
   });
 

@@ -37,7 +37,7 @@ function SapilExchangeMoney({
   useFailureToast(view?.error, { inline: true });
   if (!view) return null;
   return (
-    <div data-sapil="exchange-money" data-action={view.action} className="mt-[14px] rounded-[16px] bg-sapil-paper p-[14px] text-[14px]">
+    <div data-sapil="exchange-money" data-action={view.action} className="mt-[14px] rounded-[16px] bg-sapil-sand p-[14px] text-[14px]">
       <p className="font-[500]">
         {view.title}
         {view.amount ? <span dir="ltr">{` ${view.amount}`}</span> : null}

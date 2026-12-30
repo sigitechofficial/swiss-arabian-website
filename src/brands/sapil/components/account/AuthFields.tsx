@@ -85,6 +85,8 @@ export function useAuthMessages() {
     message,
     clear: () => setMessage(null),
     feedback: {
+      ownSignInLine: true,
+      onTry: () => setMessage(null),
       onNotice: (notice: AuthNotice) =>
         setMessage(
           notice === "chooseCountry"

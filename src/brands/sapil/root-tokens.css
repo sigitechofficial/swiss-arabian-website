@@ -17,11 +17,11 @@
  */
 :root {
   /* Shared boxes that hold a product picture (the bag panel's lines and suggestions, checkout and order
-     lines) sit on Sapil's warm stone (theme.css --sapil-stone; owner 2026-12-30), not on white. */
-  --tile-product: linear-gradient(#f2eee8, #f2eee8);
+     lines) sit on Sapil's brand beige (theme.css --sapil-beige; brand guidelines 2026-12-30), not on white. */
+  --tile-product: linear-gradient(#fff6ef, #fff6ef);
   --brand-accent: #000000;
   --brand-ink: #1e1b18;
-  --brand-surface: #f7f3ee;
+  --brand-surface: #ffffff;
   --brand-spark: #ffffff;
   --brand-strong: #000000;
   --brand-on-accent: #ffffff;

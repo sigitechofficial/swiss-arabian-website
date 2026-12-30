@@ -7,7 +7,7 @@ import { useProductDisplayPrices } from "@/features/promotions/hooks/useProductD
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, Chip, Wrap, cx, tintValue } from "../../ui";
+import { Button, Chip, Wrap, cx } from "../../ui";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import type { Mood } from "./cmsSections";
 import { SapilProductCard, SapilProductRow } from "../product";
@@ -108,7 +108,8 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
     <section
       id="mood"
       aria-label={heading ?? t("home.moodLabel")}
-      style={{ "--sapil-mood": tintValue(mood.color) } as CSSProperties}
+      // Brand beige (guidelines 2026-12-30); the moods differ by their slices and bottles, not by colour.
+      style={{ "--sapil-mood": "var(--sapil-beige)" } as CSSProperties}
       // Its own room above and below (owner 2026-12-30): a smaller wheel inside more padding.
       className={`py-[44px] short:py-[28px] max-900:py-[32px] bg-sapil-mood [transition:background_.7s_var(--sapil-ease)] overflow-hidden scroll-mt-[88px]`}
     >
@@ -157,7 +158,7 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
                     <g key={m.id} className="cursor-pointer group/seg" onClick={() => pick(i)} aria-hidden="true">
                       <path
                         d={`M${C},${C} L${x0},${y0} A${R},${R} 0 0 1 ${x1},${y1} Z`}
-                        style={{ fill: tintValue(m.color) }}
+                        style={{ fill: i % 2 ? "var(--sapil-beige)" : "var(--sapil-white)" }}
                         stroke="var(--sapil-card)"
                         strokeWidth="3"
                         className="[transition:filter_.2s] group-hover/seg:brightness-[.97]"

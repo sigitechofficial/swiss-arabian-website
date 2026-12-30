@@ -29,14 +29,17 @@ export type SapilFooterViewProps = {
   legalEnd?: ReactNode;
   /** The brand's social profiles (SEO Management → Brand identity, UAE-G456). */
   socialLinks?: BrandSocialLink[];
+  /** The admin's footer newsletter copy (Website → Footer); empty: the built-in wording. */
+  newsletterHeading?: string | null;
+  newsletterPlaceholder?: string | null;
+  newsletterButtonLabel?: string | null;
 };
 
 /**
- * The newsletter as its own band just above the footer, on every page (owner 2026-12-30: "I like the email
- * subscription section separately above the footer, just less text"): a short title, the field and the one
- * consent line the law asks for.
+ * The footer's newsletter, in its top row beside the logo as on Swiss Arabian (owner 2026-12-30): a short
+ * title, the field and the one consent line the law asks for.
  */
-export function SapilNewsletterBand({
+function FooterNewsletter({
   heading,
   placeholder,
   buttonLabel,
@@ -65,19 +68,18 @@ export function SapilNewsletterBand({
       ? shop(NEWSLETTER_FAILURE_COPY[newsletter.failure])
       : null;
   return (
-    <section aria-labelledby={`${id}-h`} data-sapil-newsletter="" className="border-t border-sapil-line py-[44px] max-749:py-[32px]">
-      <Wrap className="text-center max-w-[560px]">
-        {/* On every page, so not a heading tag (SEO audit p12); still one for screen readers. */}
-        <p id={`${id}-h`} role="heading" aria-level={2} className="sapil-h text-[20px] max-749:text-[18px] font-[500] !leading-[1.15] mb-[16px]">
-          {heading || `${t("shell.newsTitle")} ${t("shell.newsAccent")}`}
-        </p>
+    // No visible title (owner 2026-12-30): the field and its consent line, centred; the section keeps its name
+    // for screen readers.
+    <section aria-label={heading || `${t("shell.newsTitle")} ${t("shell.newsAccent")}`} data-sapil-newsletter="" className="w-full max-w-[460px] mx-auto text-center">
+      <div>
         <NewsletterResult
+          // Result popup: a fixed overlay, so it takes no place in the row.
           key={result?.round ?? 0}
           outcome={result?.outcome ?? null}
           email={result?.email ?? ""}
           failureText={newsletter.failure ? shop(NEWSLETTER_FAILURE_COPY[newsletter.failure]) : null}
         />
-        <form noValidate onSubmit={newsletter.onSubmit} aria-busy={newsletter.busy || undefined} className="flex gap-[8px] max-w-[420px] mx-auto">
+        <form noValidate onSubmit={newsletter.onSubmit} aria-busy={newsletter.busy || undefined} className="flex gap-[8px] w-full max-w-[460px] mx-auto">
           <label className="sr-only" htmlFor={`${id}-email`}>
             {t("shell.email")}
           </label>
@@ -92,9 +94,9 @@ export function SapilNewsletterBand({
             aria-invalid={newsletter.invalid || undefined}
             aria-describedby={error ? `${id}-err` : `${id}-consent`}
             placeholder={placeholder || t("shell.emailPlaceholder")}
-            className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[14px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
+            className="flex-1 min-w-0 h-[44px] rounded-full border border-sapil-line-2 bg-sapil-card px-[18px] text-[14px] focus:outline-none focus:border-sapil-ink placeholder:text-sapil-muted"
           />
-          <Button aria-busy={Boolean(newsletter.busy) || undefined} type="submit" disabled={newsletter.busy}>
+          <Button aria-busy={Boolean(newsletter.busy) || undefined} type="submit" disabled={newsletter.busy} className="!h-[44px]">
             <BusyLabel busy={Boolean(newsletter.busy)} status={shop("newsletter.sending")}>{buttonLabel || t("shell.signUp")}</BusyLabel>
           </Button>
         </form>
@@ -103,21 +105,31 @@ export function SapilNewsletterBand({
             {error}
           </p>
         ) : null}
-        <p id={`${id}-consent`} className="text-[12px] text-sapil-muted mt-[10px] max-w-[420px] mx-auto">
+        <p id={`${id}-consent`} className="text-[12px] text-sapil-muted mt-[8px]">
           {consent}
         </p>
-      </Wrap>
+      </div>
     </section>
   );
 }
 
 /**
- * The footer, laid out as Swiss Arabian's (owner 2026-12-30), in Sapil's black: the logo and the brand's
- * social profiles, the market's footer menu as columns with a "Help & contact" column from the support
+ * The footer, laid out as Swiss Arabian's (owner 2026-12-30), in Sapil's black: the logo, the newsletter and
+ * the brand's social profiles, the market's footer menu as columns with a "Help & contact" column from the support
  * contact (as Swiss Arabian), then one line with the copyright, cookie settings, the language and the payment
- * methods this market's checkout accepts. The newsletter is its own band above (SapilNewsletterBand).
+ * methods this market's checkout accepts.
  */
-export function SapilFooterView({ logo, columns, columnsLoading, copyright, legalEnd, socialLinks = [] }: SapilFooterViewProps) {
+export function SapilFooterView({
+  logo,
+  columns,
+  columnsLoading,
+  copyright,
+  legalEnd,
+  socialLinks = [],
+  newsletterHeading,
+  newsletterPlaceholder,
+  newsletterButtonLabel,
+}: SapilFooterViewProps) {
   const t = useSapilCopy();
   const shop = useShopCopy();
   const id = useId();
@@ -125,17 +137,19 @@ export function SapilFooterView({ logo, columns, columnsLoading, copyright, lega
   const { paymentBadges, paymentBadgeNames } = useSiteIntegrations();
   const support = useSupportContact();
   const cols = columnsLoading && !columns.length ? [] : columns;
-  const colTitle = "text-[14px] font-[600] text-sapil-ink mb-[12px]";
-  const colLinks = "list-none flex flex-col gap-[8px] text-[14px] text-sapil-ink-2 [&_a:hover]:text-sapil-ink [&_a:hover]:underline";
+  const colTitle = "text-[14px] font-[600] text-sapil-ink mb-[8px]";
+  const colLinks = "list-none flex flex-col gap-[4px] text-[14px] leading-[1.5] text-sapil-ink-2 [&_a:hover]:text-sapil-ink [&_a:hover]:underline";
   return (
     // Black, as on uae.sapil.com (owner 2026-12-30): theme.css turns Sapil's colours light inside
     // [data-sapil-footer], so every part of it (links, lines) follows without its own colours.
-    <footer data-sapil-footer="" className="bg-black text-sapil-ink pt-[56px] pb-[28px]">
+    <footer data-sapil-footer="" className="bg-black text-sapil-ink pt-[36px] pb-[20px]">
       <Wrap>
-        <div className="flex items-center justify-between gap-[24px] flex-wrap mb-[40px]">
-          <MediaImage src={logo.footerSrc ?? logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[56px] w-auto" />
+        {/* Top row as Swiss Arabian's: the logo, the newsletter in the middle, the social profiles. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,460px)_minmax(0,1fr)] items-center gap-[28px] mb-[32px] max-900:grid-cols-1 max-900:justify-items-center max-900:gap-[24px]">
+          <MediaImage src={logo.footerSrc ?? logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[84px] w-auto max-749:h-[72px]" />
+          <FooterNewsletter heading={newsletterHeading} placeholder={newsletterPlaceholder} buttonLabel={newsletterButtonLabel} />
           {socialLinks.length ? (
-            <ul aria-label={shop("followUs")} className="list-none flex flex-wrap gap-[10px]">
+            <ul aria-label={shop("followUs")} className="list-none flex flex-wrap gap-[10px] justify-self-end max-900:justify-self-center">
               {socialLinks.map((link) => (
                 <li key={link.network}>
                   <a
@@ -150,9 +164,11 @@ export function SapilFooterView({ logo, columns, columnsLoading, copyright, lega
                 </li>
               ))}
             </ul>
-          ) : null}
+          ) : (
+            <span aria-hidden="true" className="max-900:hidden" />
+          )}
         </div>
-        <div className="grid grid-cols-4 gap-[32px] max-900:grid-cols-2 max-749:gap-x-[20px] max-749:gap-y-[28px]">
+        <div className="grid grid-cols-4 gap-[24px] max-900:grid-cols-2 max-749:gap-x-[20px] max-749:gap-y-[24px]">
           {cols.map((col) => (
             <section key={col.id} aria-labelledby={`${id}-${col.id}`}>
               <p id={`${id}-${col.id}`} role="heading" aria-level={2} className={colTitle}>
@@ -197,7 +213,7 @@ export function SapilFooterView({ logo, columns, columnsLoading, copyright, lega
             </ul>
           </section>
         </div>
-        <div className="flex items-center justify-center gap-x-[20px] gap-y-[12px] flex-wrap mt-[44px] pt-[20px] border-t border-sapil-line text-[13px] text-sapil-muted">
+        <div className="flex items-center justify-center gap-x-[20px] gap-y-[10px] flex-wrap mt-[28px] pt-[16px] border-t border-sapil-line text-[13px] text-sapil-muted">
           <span>
             {copyright}
             <CookieSettingsLink className="ms-2 hover:text-sapil-ink before:me-2 before:inline-block before:content-['·']" />
