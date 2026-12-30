@@ -56,7 +56,7 @@ export function CollectionHero({
           {title}
         </h1>
         {tagline ? (
-          <p className="font-sapil-serif italic text-[24px] text-sapil-ink-2 mb-[16px] max-900:text-[20px]">{tagline}</p>
+          <p className="font-sapil-serif text-[24px] text-sapil-ink-2 mb-[16px] max-900:text-[20px]">{tagline}</p>
         ) : null}
         {story ? <div className="text-[17px] text-sapil-ink-2 max-w-[48ch]">{story}</div> : null}
         {meta.length ? (

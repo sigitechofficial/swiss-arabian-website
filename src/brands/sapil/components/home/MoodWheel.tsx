@@ -186,7 +186,7 @@ export function MoodWheel({ eyebrow: _eyebrow, heading, spinLabel, moods }: { ey
           <div ref={result} className="scroll-mt-[72px]">
           <div key={current} aria-live="polite" className="max-900:text-center">
             <p role="heading" aria-level={2} className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[8px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]"><ContentText>{mood.name}</ContentText></p>
-            <p className="font-sapil-serif italic text-[22px] text-sapil-ink-2 mb-[28px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">
+            <p className="font-sapil-serif text-[22px] text-sapil-ink-2 mb-[28px] animate-[sapil-rise_.55s_var(--sapil-ease)_both]">
               <ContentText>{mood.line}</ContentText>
               {mood.notes.length ? ` ${t("home.moodNotes", { notes: mood.notes.join(", ").toLowerCase() })}` : null}
             </p>

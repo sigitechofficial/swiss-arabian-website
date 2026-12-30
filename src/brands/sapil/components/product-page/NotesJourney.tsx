@@ -35,7 +35,7 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
                   {photo ? (
                     <MediaImage src={photo} alt={row.notes.join(", ")} fill sizes="(max-width: 900px) 100vw, 460px" className="object-cover" />
                   ) : (
-                    <span aria-hidden="true" className="font-sapil-serif italic text-[24px] text-sapil-accent">
+                    <span aria-hidden="true" className="font-sapil-serif text-[24px] text-sapil-accent">
                       {row.notes[0]}
                     </span>
                   )}

@@ -14,7 +14,7 @@ export const SAPIL_PROSE = [
   "[&_ul]:list-disc [&_ul]:ps-[1.4em] [&_ol]:list-decimal [&_ol]:ps-[1.4em] [&_li+li]:mt-[.35em]",
   "[&_img]:max-w-full [&_img]:h-auto [&_img]:rounded-[16px]",
   "[&_iframe]:w-full [&_iframe]:aspect-video [&_iframe]:h-auto [&_iframe]:rounded-[16px]",
-  "[&_blockquote]:border-s-[3px] [&_blockquote]:border-sapil-accent [&_blockquote]:ps-[1em] [&_blockquote]:font-sapil-serif [&_blockquote]:italic [&_blockquote]:text-[20px] [&_blockquote]:text-sapil-ink",
+  "[&_blockquote]:border-s-[3px] [&_blockquote]:border-sapil-accent [&_blockquote]:ps-[1em] [&_blockquote]:font-sapil-serif [&_blockquote]:text-[20px] [&_blockquote]:text-sapil-ink",
   "[&_table]:w-full [&_table]:border-collapse [&_table]:block [&_table]:overflow-x-auto",
   "[&_th]:bg-sapil-p-sand [&_th]:text-start [&_th]:p-[.6em_.8em] [&_th]:border [&_th]:border-sapil-line [&_td]:p-[.6em_.8em] [&_td]:border [&_td]:border-sapil-line [&_td]:align-top",
   "[&_hr]:border-0 [&_hr]:border-t [&_hr]:border-sapil-line",

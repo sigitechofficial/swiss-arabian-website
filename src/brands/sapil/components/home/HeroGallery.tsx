@@ -199,7 +199,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                     on ? "opacity-0 pointer-events-none" : "hover:bg-[rgba(255,255,255,.25)]",
                   )}
                 >
-                  <span className="font-sapil-serif italic text-[20px] leading-[1] max-900:text-[18px] max-900:w-[28px]"><ContentText>{room.number}</ContentText></span>
+                  <span className="font-sapil-serif text-[20px] leading-[1] max-900:text-[18px] max-900:w-[28px]"><ContentText>{room.number}</ContentText></span>
                   <span className="[writing-mode:vertical-rl] [transform:rotate(180deg)] text-[11px] font-[600] tracking-[.2em] uppercase whitespace-nowrap bg-[var(--wc)] py-[14px] px-[4px] max-900:[writing-mode:horizontal-tb] max-900:[transform:none] max-900:p-0 max-900:bg-transparent">
                     {room.collection.name}
                   </span>

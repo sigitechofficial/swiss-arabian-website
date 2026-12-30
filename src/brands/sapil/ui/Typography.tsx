@@ -9,9 +9,9 @@ export function Eyebrow({ className, ...rest }: HTMLAttributes<HTMLParagraphElem
   return <p {...rest} className={cx(EYEBROW, className)} />;
 }
 
-/** v9 `.serif`: the italic accent inside headings (Poppins Italic, from the Sapil font kit). */
+/** v9 `.serif`: the accent inside headings, upright (no italic on Sapil, owner 2026-12-30). */
 export function Serif({ className, ...rest }: HTMLAttributes<HTMLSpanElement>) {
-  return <span {...rest} className={cx("font-sapil-serif italic font-[400]", className)} />;
+  return <span {...rest} className={cx("font-sapil-serif font-[400]", className)} />;
 }
 
 export type SectionHeadProps = {

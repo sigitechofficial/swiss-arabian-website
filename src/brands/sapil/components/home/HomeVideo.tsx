@@ -92,7 +92,7 @@ export function HeroVideo({ heading: _heading, title, subtitle }: { heading: str
                 <TitleParts parts={title} />
               ) : (
                 <>
-                  {t("home.heroVideoTitle")} <span className="font-sapil-serif italic">{t("home.heroVideoAccent")}</span>
+                  {t("home.heroVideoTitle")} <span className="font-sapil-serif">{t("home.heroVideoAccent")}</span>
                 </>
               )}
             </p>

@@ -131,7 +131,8 @@ describe("SapilHomeSections", () => {
       />,
     );
     const h = screen.getByRole("heading", { name: "Fresh in, still fizzing." });
-    expect(screen.getByText("still fizzing.")).toHaveClass("font-sapil-serif", "italic");
+    expect(screen.getByText("still fizzing.")).toHaveClass("font-sapil-serif");
+    expect(screen.getByText("still fizzing.")).not.toHaveClass("italic");
     expect(h).toContainElement(screen.getByText("still fizzing."));
     expect(screen.getByText("Five new bottles this week.")).toBeInTheDocument();
     // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
@@ -146,7 +147,7 @@ describe("SapilHomeSections", () => {
   it("keeps today's copy when the CMS title is empty", () => {
     render(<SapilHomeSections sections={withData({ new: { title: "  ", titleEmphasis: "x", subtitle: "" } })} />);
     const h = screen.getByRole("heading", { name: "Just landed, still fizzing." });
-    expect(h.innerHTML).toBe('Just landed, <span class="font-sapil-serif italic font-[400]">still fizzing.</span>');
+    expect(h.innerHTML).toBe('Just landed, <span class="font-sapil-serif font-[400]">still fizzing.</span>');
   });
 
   it("takes the collections, notes and bundles row heads from the CMS", () => {

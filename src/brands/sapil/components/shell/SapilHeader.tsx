@@ -215,7 +215,7 @@ export function SapilHeader({
             width={logo.width}
             height={logo.height}
             preload
-            className="h-[34px] w-auto max-900:h-[28px]"
+            className="h-[54px] w-auto max-900:h-[46px]"
           />
         </SapilLink>
         <nav ref={navRef} aria-label={t("shell.mainMenu")} className="flex items-center mx-auto max-1280:hidden">

@@ -86,7 +86,7 @@ export function SapilQuickView({
           {model.tags.length ? <Eyebrow>{model.tags.join(" · ")}</Eyebrow> : null}
           <h2 className="text-[40px] mt-[10px] mb-[6px] max-900:text-[32px]">{model.name}</h2>
           {tagline ? (
-            <p className="font-sapil-serif italic text-[19px] text-sapil-ink-2 mb-[18px]">{tagline}</p>
+            <p className="font-sapil-serif text-[19px] text-sapil-ink-2 mb-[18px]">{tagline}</p>
           ) : null}
           <div className="flex items-center gap-[16px] flex-wrap mt-[18px]">
             <Price value={(model.pricePending ? <PendingPrice text={model.price} /> : model.price)} was={model.was} wasLabel={t("product.was")} className="text-[24px]" />
