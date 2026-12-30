@@ -242,17 +242,24 @@ export const notesShop = `${homeTone} ${homeSectionSpace}`;
 
 export const notesHead = `${headSpace} max-w-none`;
 
+/**
+ * Scent family cards (the owner's approved display, 2026-12-30): each family's picture is a photo
+ * card on the page's background, the eight side by side on a desktop, scrolling on smaller screens.
+ * The pictures the admin uploads share one crop and carry no words: the white card is 57% of the
+ * picture, near its centre; the page prints the family's name in the card's bottom margin (centre
+ * 85.4% down), in the shopper's language, so Arabic reads Arabic.
+ */
 export const notesStrip =
-  "m-0 flex list-none items-start gap-[clamp(0.625rem,1vw,0.75rem)] overflow-x-auto p-0 [scroll-padding-inline:0] [scroll-snap-type:x_mandatory] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_li]:w-[clamp(96px,14vw,128px)] [&_li]:shrink-0 [&_li]:[scroll-snap-align:start]";
+  "m-0 flex list-none items-start gap-0 overflow-x-auto p-0 [scroll-padding-inline:0] [scroll-snap-type:x_mandatory] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [&_li]:w-[clamp(150px,30vw,210px)] [&_li]:shrink-0 [&_li]:[scroll-snap-align:start] min-[1024px]:[&_li]:w-[12.5%]";
 
 export const notesItem =
-  "flex w-full flex-col items-center gap-[0.7rem] text-[var(--ink,#241f1b)] no-underline";
+  "relative block w-full [container-type:inline-size] text-[var(--ink,#241f1b)] no-underline";
 
 export const notesArt =
-  "block aspect-square w-full overflow-hidden rounded-full bg-[#f4ece0] [&_img]:block [&_img]:size-full [&_img]:object-cover [&_img]:transition-transform [&_img]:duration-500 group-hover/note:[&_img]:scale-[1.06]";
+  "block aspect-square w-full [&_img]:block [&_img]:size-full [&_img]:object-contain [&_img]:transition-transform [&_img]:duration-500 group-hover/note:[&_img]:-translate-y-1 motion-reduce:group-hover/note:[&_img]:translate-none";
 
 export const notesLabel =
-  "text-center text-body-sm leading-[1.3] font-medium tracking-[0.02em] text-[var(--ink,#241f1b)] capitalize";
+  "absolute inset-x-0 top-[85.4%] mx-auto w-[52cqw] -translate-y-1/2 text-center text-[max(10px,4.4cqw)] leading-[1.1] font-medium tracking-[0.08em] text-[var(--copper)] uppercase transition-transform duration-500 group-hover/note:-translate-y-[calc(50%+0.25rem)] motion-reduce:group-hover/note:-translate-y-1/2";
 
 /**
  * The rail's arrows, from 768px up. Phones swipe the row (the next card peeks in) and show none
