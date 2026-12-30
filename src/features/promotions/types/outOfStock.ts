@@ -1,4 +1,6 @@
 export type OutOfStockProduct = {
+  /** Asks for this shopper's price; null when the server names none. */
+  productId?: string | null;
   sku: string;
   title: string;
   price: string | null;
@@ -29,10 +31,11 @@ function product(value: unknown): OutOfStockProduct | null {
   const title = text(row.title);
   if (!sku || !title) return null;
   return {
+    productId: text(row.productId) || null,
     sku,
     title,
     price: text(row.price) || null,
-    // QA-111: the card draws its price from the amount (itemPrice).
+    // QA-111: the card draws its price from the amount (pricedItem).
     amount: text(row.amount) || null,
     image: text(row.image) || null,
     slug: text(row.slug) || null,

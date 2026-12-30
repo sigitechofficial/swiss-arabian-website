@@ -8,10 +8,12 @@ import type { RecommendedProduct } from "@/lib/analytics/siteEvents";
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { companionCopy } from "@/features/promotions/types/companions";
+import { pricedItem } from "@/features/promotions/utils/itemPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SECTION_PAD, SectionHead, SummaryRow, Wrap, buttonClass, cx } from "../../ui";
 import { RailButtons } from "../catalog/RailButtons";
 import { SapilProductCard } from "../product";
+import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { SapilLocaleLink } from "../product/SapilLocaleLink";
 
 const RAIL_SIZES = "(max-width: 900px) 50vw, (max-width: 1100px) 33vw, 340px";
@@ -75,6 +77,7 @@ export function PdpCompanions({
                 {c.pieces.map((product) => {
                   const current = product.sku === data.current?.sku;
                   const on = c.selected.includes(product.sku);
+                  const priced = pricedItem(product, c.currency);
                   const label = current ? copy.thisProduct : on ? t("product.companionsAdded") : t("product.companionsAdd");
                   return (
                     <li
@@ -93,12 +96,8 @@ export function PdpCompanions({
                         <span className="flex min-w-0 flex-1 flex-col gap-[2px] px-[4px] max-749:px-0">
                           <span className={cx("text-[11px] font-[500] tracking-[.12em] uppercase", on ? "text-sapil-accent" : "text-sapil-muted")}>{label}</span>
                           <span className="text-[14px] leading-[1.25] font-[500] max-749:truncate">{product.title}</span>
-                          {/* Sapil's money style ("⃃105", never "⃃105.00"), from the amount; the server's text if none. */}
-                          {product.amount != null || product.price ? (
-                            <span className="text-[14px] font-[500] text-sapil-accent tabular-nums">
-                              {product.amount != null && Number.isFinite(Number(product.amount)) ? money(Number(product.amount)) : product.price}
-                            </span>
-                          ) : null}
+                          {/* What this shopper pays for it, as its own page says and the box's sum counts. */}
+                          {priced ? <SapilShopperPrice product={priced} className="text-[14px] font-[500] text-sapil-accent tabular-nums" /> : null}
                         </span>
                         <input
                           type="checkbox"
