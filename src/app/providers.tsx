@@ -16,14 +16,12 @@ import { StorefrontHostProvider } from "@/lib/storefront/StorefrontHostProvider"
 import { MarketTimeZoneProvider } from "@/lib/storefront/MarketTimeZoneProvider";
 import { ShopLocaleProvider } from "@/lib/i18n/ShopLocaleProvider";
 import { brandDisplayName } from "@/lib/brand";
+import { loadMotionFeatures } from "@/lib/motion/motionReady";
 import type { LocaleConfig, ShopLocale } from "@/lib/i18n/locales";
 import type { MessageDictionary } from "@/lib/i18n/messages";
 import { SiteIntegrationsProvider } from "@/lib/site/SiteIntegrationsProvider";
 import type { SiteIntegrations } from "@/lib/site/siteIntegrations.types";
 import { ensureBrowserRuntimeConfig, type BrowserRuntimeConfig } from "@/lib/config/runtime";
-
-/** The animation features the site uses (DOM animations, exit, gestures, in view), loaded on demand. */
-const loadMotionFeatures = () => import("@/lib/motion/features").then((mod) => mod.default);
 
 export function AppProviders({
   children,

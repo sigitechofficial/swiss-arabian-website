@@ -1,6 +1,7 @@
 "use client";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useMotionReady } from "@/lib/motion/motionReady";
 import { useEffect, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 
@@ -42,6 +43,8 @@ export function AuthVisualPanel() {
   }, [reduceMotion]);
 
   const slide = SLIDES[index];
+  // Hidden first only when the animation features are there to show it (798).
+  const motionReady = useMotionReady();
 
   return (
     <aside className="relative hidden w-1/2 shrink-0 lg:block">
@@ -53,7 +56,7 @@ export function AuthVisualPanel() {
               src={slide.image}
               alt=""
               className="absolute inset-0 h-full w-full object-cover object-center"
-              initial={{ opacity: 0, scale: 1.015 }}
+              initial={motionReady ? { opacity: 0, scale: 1.015 } : false}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 1.2, ease: [0.22, 0.61, 0.36, 1] }}
@@ -80,7 +83,7 @@ export function AuthVisualPanel() {
             <m.div
               key={slide.copy}
               className="flex max-w-lg flex-col gap-3.5 text-white"
-              initial={{ opacity: 0, y: 10 }}
+              initial={motionReady ? { opacity: 0, y: 10 } : false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
