@@ -52,16 +52,16 @@ function CollectionCard({ item, LinkComponent }: { item: CollectionCardItem; Lin
         />
       ) : null}
       <span>
-        <span className="block font-sapil-display font-[400] text-[clamp(34px,3vw,46px)] leading-[1] tracking-[-.01em] relative z-[2]">
+        <span className="block font-sapil-display font-[400] text-[clamp(24px,2.4vw,36px)] leading-[1] relative z-[2]">
           {item.name}
         </span>
         {item.line ? (
-          <span className="block text-sapil-muted text-[15px] mt-[8px] relative z-[2] pe-[56px]">{item.line}</span>
+          <span className="block text-sapil-muted text-[14px] mt-[8px] relative z-[2] pe-[56px]">{item.line}</span>
         ) : null}
       </span>
       <span
         aria-hidden="true"
-        className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[18px] z-[2] [transition:transform_.4s_var(--sapil-ease)] group-hover:[transform:rotate(-45deg)] rtl:-scale-x-100"
+        className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[16px] z-[2] [transition:transform_.4s_var(--sapil-ease)] group-hover:[transform:rotate(-45deg)] rtl:-scale-x-100"
       >
         →
       </span>
@@ -78,8 +78,8 @@ function PromoTile({ item, LinkComponent }: { item: PromoTileItem; LinkComponent
       className="group relative flex items-center justify-between gap-[16px] min-h-[200px] bg-[var(--pc)] rounded-[28px] pt-[28px] px-[28px] pb-[84px] overflow-hidden [transition:transform_.4s_var(--sapil-ease)] hover:[transform:translateY(-4px)] max-900:min-h-[160px] max-900:rounded-[22px] max-900:pt-[22px] max-900:px-[22px] max-900:pb-[76px]"
     >
       <span>
-        <b className="block font-sapil-display font-[400] text-[34px] leading-[1]">{item.title}</b>
-        <small className="block text-[15px] text-sapil-ink-2 mt-[8px]">{item.sub}</small>
+        <b className="block font-sapil-display font-[400] text-[24px] leading-[1]">{item.title}</b>
+        <small className="block text-[14px] text-sapil-ink-2 mt-[8px]">{item.sub}</small>
       </span>
       {item.image ? (
         <MediaImage

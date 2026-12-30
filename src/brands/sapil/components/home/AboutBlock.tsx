@@ -25,11 +25,11 @@ export function AboutBlock({ story }: { story: BrandStory }) {
           </div>
         ) : null}
         <div className={story.image ? undefined : "col-span-full max-w-[720px]"}>
-          <p id={headingId} role="heading" aria-level={2} className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[16px]">
+          <p id={headingId} role="heading" aria-level={2} className="sapil-h text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mb-[16px]">
             <ContentText>{story.heading}</ContentText>
           </p>
           {story.paragraphs.map((p, i) => (
-            <p key={i} className="text-sapil-ink-2 text-[17px] mb-[16px] max-w-[52ch]">
+            <p key={i} className="text-sapil-ink-2 text-[15px] mb-[16px] max-w-[52ch]">
               <ContentText>{p}</ContentText>
             </p>
           ))}
@@ -37,7 +37,7 @@ export function AboutBlock({ story }: { story: BrandStory }) {
             <div className="grid grid-cols-3 gap-[24px] my-[36px] pt-[28px] border-t border-sapil-line">
               {story.stats.map((s) => (
                 <div key={s.id}>
-                  <b className="block font-sapil-serif font-[400] text-[24px] leading-[1] mb-[6px] max-749:text-[20px]">{s.value}</b>
+                  <b className="block font-sapil-serif font-[400] text-[20px] leading-[1] mb-[6px] max-749:text-[18px]">{s.value}</b>
                   <span className="text-[14px] text-sapil-muted"><ContentText>{s.label}</ContentText></span>
                 </div>
               ))}
@@ -78,10 +78,10 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
   return (
     <HomeSection labelledBy={`${id}-h`}>
       <Wrap className="text-center max-w-[640px]">
-        <p id={`${id}-h`} role="heading" aria-level={2} className="sapil-h text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
+        <p id={`${id}-h`} role="heading" aria-level={2} className="sapil-h text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
           <ContentText>{newsletter.heading}</ContentText>
         </p>
-        {newsletter.description ? <p className="text-sapil-ink-2 text-[17px] mb-[24px]">{newsletter.description}</p> : null}
+        {newsletter.description ? <p className="text-sapil-ink-2 text-[15px] mb-[24px]">{newsletter.description}</p> : null}
         <NewsletterResult
           key={result?.round ?? 0}
           outcome={result?.outcome ?? null}
@@ -102,7 +102,7 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
             aria-invalid={signup.invalid || undefined}
             aria-describedby={error ? `${id}-err` : `${id}-consent`}
             placeholder={newsletter.placeholder ?? t("home.newsletterPlaceholder")}
-            className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[15px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
+            className="flex-1 min-w-0 h-[48px] rounded-full border border-sapil-line-2 bg-sapil-card px-[20px] text-[14px] focus:outline-none focus:border-sapil-ink placeholder:text-[#757575]"
           />
           <Button aria-busy={Boolean(signup.busy) || undefined} type="submit" disabled={signup.busy}>
             <BusyLabel busy={Boolean(signup.busy)} status={shop("newsletter.sending")}>{newsletter.buttonLabel ? <ContentText>{newsletter.buttonLabel}</ContentText> : t("home.newsletterButton")}</BusyLabel>

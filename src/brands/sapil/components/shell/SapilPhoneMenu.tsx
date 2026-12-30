@@ -71,7 +71,7 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
           {t("shell.menu")}
         </div>
         <div className="flex justify-between items-center mb-[8px]">
-          <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[28px] w-auto" />
+          <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[44px] w-auto" />
           <IconButton ref={closeRef} label={t("shell.closeMenu")} onClick={onClose}>
             <CloseIcon />
           </IconButton>
@@ -84,7 +84,7 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
                 <SapilLink
                   key={item.id}
                   href={item.href}
-                  className="text-[17px] font-[600] py-[14px] px-[4px] border-b border-sapil-line"
+                  className="text-[15px] font-[500] py-[14px] px-[4px] border-b border-sapil-line"
                 >
                   {item.label}
                 </SapilLink>
@@ -92,18 +92,18 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
             }
             return (
               <details key={item.id} className="group border-b border-sapil-line">
-                <summary className="flex justify-between items-center text-[17px] font-[600] py-[14px] px-[4px] cursor-pointer list-none [&::-webkit-details-marker]:hidden [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] group-open:[&_svg]:[transform:rotate(180deg)]">
+                <summary className="flex justify-between items-center text-[15px] font-[500] py-[14px] px-[4px] cursor-pointer list-none [&::-webkit-details-marker]:hidden [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] group-open:[&_svg]:[transform:rotate(180deg)]">
                   {item.label}
                   <ChevronDownIcon />
                 </summary>
                 <div className="flex flex-col pt-0 pe-[4px] pb-[12px] ps-[12px]">
                   {options.map((o) => (
-                    <SapilLink key={o.id} href={o.href} className="text-[15px] font-[500] py-[9px] text-sapil-ink-2">
+                    <SapilLink key={o.id} href={o.href} className="text-[14px] font-[500] py-[9px] text-sapil-ink-2">
                       {o.label}
                     </SapilLink>
                   ))}
                   {item.href ? (
-                    <SapilLink href={item.href} className="text-[15px] font-[500] py-[9px] text-sapil-ink-2">
+                    <SapilLink href={item.href} className="text-[14px] font-[500] py-[9px] text-sapil-ink-2">
                       {t("shell.menuSeeAll", { label: item.label })}
                     </SapilLink>
                   ) : null}
@@ -114,7 +114,7 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
         </div>
         {quickLinks.length ? (
           <>
-            <p className="text-[12px] font-[700] tracking-[.08em] uppercase text-sapil-ink-2 me-[8px] mb-[12px]">
+            <p className="text-[12px] font-[500] tracking-[.08em] uppercase text-sapil-ink-2 me-[8px] mb-[12px]">
               {t("shell.quickLinks")}
             </p>
             <div className="flex flex-wrap gap-[8px] mb-[8px]">
@@ -123,7 +123,7 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
                   key={q.id}
                   href={q.href}
                   className={cx(
-                    "text-[14px] font-[600] border border-sapil-line-2 rounded-full py-[8px] px-[14px]",
+                    "text-[14px] font-[500] border border-sapil-line-2 rounded-full py-[8px] px-[14px]",
                     q.sale && "text-sapil-sale",
                   )}
                 >
@@ -133,7 +133,7 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
             </div>
           </>
         ) : null}
-        <div className="flex gap-[20px] mt-[24px] text-[15px] font-[600] [&>*]:underline [&>*]:underline-offset-[3px]">
+        <div className="flex gap-[20px] mt-[24px] text-[14px] font-[500] [&>*]:underline [&>*]:underline-offset-[3px]">
           <SessionSwitch
             view={session}
             signedIn={<SapilLink href="/account">{t("shell.accountLinkSignedIn")}</SapilLink>}

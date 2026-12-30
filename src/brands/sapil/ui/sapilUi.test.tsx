@@ -125,10 +125,10 @@ describe("Sapil UI kit", () => {
     expect(screen.getByText("Blogs")).toHaveAttribute("aria-current", "page");
   });
 
-  it("SectionHead renders eyebrow, heading with accent and actions", () => {
+  it("SectionHead renders the heading with accent and actions, and no eyebrow (owner 2026-12-30)", () => {
     render(<SectionHead eyebrow="New arrivals" title="Just landed," accent="still fizzing." actions={<a href="#x">All</a>} />);
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Just landed, still fizzing.");
-    expect(screen.getByText("New arrivals")).toBeInTheDocument();
+    expect(screen.queryByText("New arrivals")).not.toBeInTheDocument();
   });
 
   it("Field labels its input, shows errors accessibly, supports a prefix", () => {

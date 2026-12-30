@@ -51,9 +51,9 @@ function Tick() {
 const SORT_KEY = "__sort";
 
 const FDD =
-  "inline-flex items-center gap-[8px] h-[44px] ps-[18px] pe-[14px] rounded-full bg-sapil-card border border-sapil-line-2 text-[15px] font-[500] whitespace-nowrap [transition:border-color_.18s,background_.18s,color_.18s] hover:border-sapil-accent aria-expanded:border-sapil-accent [&_svg]:w-[16px] [&_svg]:h-[16px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)] max-900:flex-none max-900:h-[40px] max-900:text-[14px]";
+  "inline-flex items-center gap-[8px] h-[44px] ps-[18px] pe-[14px] rounded-full bg-sapil-card border border-sapil-line-2 text-[14px] font-[500] whitespace-nowrap [transition:border-color_.18s,background_.18s,color_.18s] hover:border-sapil-accent aria-expanded:border-sapil-accent [&_svg]:w-[16px] [&_svg]:h-[16px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)] max-900:flex-none max-900:h-[40px] max-900:text-[14px]";
 const OPT =
-  "flex items-center gap-[12px] py-[11px] px-[12px] rounded-[12px] text-[15px] text-start [transition:background_.15s] hover:bg-sapil-paper [&>i]:w-[20px] [&>i]:h-[20px] [&>i]:border-[1.5px] [&>i]:border-sapil-line-2 [&>i]:grid [&>i]:place-items-center [&>i]:flex-none [&>i]:[transition:all_.15s] [&>i_svg]:w-[13px] [&>i_svg]:h-[13px] [&>i_svg]:text-sapil-white [&>i_svg]:opacity-0 aria-pressed:[&>i]:bg-sapil-accent aria-pressed:[&>i]:border-sapil-accent aria-pressed:[&>i_svg]:opacity-100";
+  "flex items-center gap-[12px] py-[11px] px-[12px] rounded-[12px] text-[14px] text-start [transition:background_.15s] hover:bg-sapil-paper [&>i]:w-[20px] [&>i]:h-[20px] [&>i]:border-[1.5px] [&>i]:border-sapil-line-2 [&>i]:grid [&>i]:place-items-center [&>i]:flex-none [&>i]:[transition:all_.15s] [&>i_svg]:w-[13px] [&>i_svg]:h-[13px] [&>i_svg]:text-sapil-white [&>i_svg]:opacity-0 aria-pressed:[&>i]:bg-sapil-accent aria-pressed:[&>i]:border-sapil-accent aria-pressed:[&>i_svg]:opacity-100";
 
 /**
  * v9 filter bar (`.toolbar`, `filterUI()`): one dropdown per facet plus sort,
@@ -140,7 +140,9 @@ export function ListingToolbar({
       ref={toolbarRef}
       data-sapil-toolbar=""
       className={cx(
-        "sticky top-[76px] z-[20] bg-[rgba(247,243,238,.95)] backdrop-blur-[8px] flex items-center gap-[12px] flex-wrap py-[16px] border-b border-sapil-line mb-[40px] max-900:top-[64px]",
+        // No divider line and a small gap to the grid (owner 2026-12-30: "too much unnecessary spacing and
+        // hard lines"); the bar's own paper colour separates it from the cards when it sticks.
+        "sticky top-[76px] z-[20] bg-[rgba(247,243,238,.95)] backdrop-blur-[8px] flex items-center gap-[12px] flex-wrap py-[12px] mb-[16px] max-900:top-[64px]",
         className,
       )}
     >
@@ -148,7 +150,13 @@ export function ListingToolbar({
         ref={barRef}
         role="group"
         aria-label={t("catalog.filtersLabel")}
-        className="flex gap-[8px] flex-wrap max-900:flex-nowrap max-900:overflow-x-auto max-900:[scrollbar-width:none] max-900:[&::-webkit-scrollbar]:hidden max-900:-mx-sapil-gut max-900:px-sapil-gut max-900:w-[calc(100%+var(--sapil-gut)*2)]"
+        // Phones: a full-width row that scrolls sideways when there are filter chips; with the sort alone
+        // (search) it keeps its own width, so the count sits beside it, not on a line of its own.
+        className={cx(
+          "flex gap-[8px] flex-wrap",
+          shown.length > 0 &&
+            "max-900:flex-nowrap max-900:overflow-x-auto max-900:[scrollbar-width:none] max-900:[&::-webkit-scrollbar]:hidden max-900:-mx-sapil-gut max-900:px-sapil-gut max-900:w-[calc(100%+var(--sapil-gut)*2)]",
+        )}
       >
         {shown.map((f) => (
           <button
@@ -186,7 +194,11 @@ export function ListingToolbar({
         ) : null}
       </div>
       {countLabel ? (
-        <span aria-live="polite" className="ms-auto text-[14px] text-sapil-muted tabular-nums max-900:ms-0 max-900:w-full max-900:order-3">
+        <span
+          aria-live="polite"
+          // Phones: under the filter chips when there are filters; beside the sort otherwise (search).
+          className={cx("ms-auto text-[14px] text-sapil-muted tabular-nums", shown.length > 0 && "max-900:ms-0 max-900:w-full max-900:order-3")}
+        >
           {countLabel}
         </span>
       ) : null}
@@ -201,7 +213,7 @@ export function ListingToolbar({
               className="inline-flex items-center gap-[8px] h-[34px] ps-[14px] pe-[12px] rounded-full bg-sapil-accent-soft text-sapil-accent text-[14px] font-[500] hover:bg-sapil-accent hover:text-sapil-white"
             >
               {a.label}
-              <span aria-hidden="true" className="text-[16px] opacity-70">
+              <span aria-hidden="true" className="text-[15px] opacity-70">
                 ×
               </span>
             </button>
@@ -209,7 +221,7 @@ export function ListingToolbar({
           <button
             type="button"
             onClick={onClearAll}
-            className="font-[600] text-[14px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
+            className="font-[500] text-[14px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
           >
             {t("catalog.clearAll")}
           </button>
@@ -265,7 +277,7 @@ export function ListingToolbar({
                 <button
                   type="button"
                   onClick={() => onClearFacet(openFacet.key)}
-                  className="block mt-[6px] mx-[12px] mb-[8px] font-[600] text-[14px] border-b border-current pb-[2px] hover:text-sapil-accent"
+                  className="block mt-[6px] mx-[12px] mb-[8px] font-[500] text-[14px] border-b border-current pb-[2px] hover:text-sapil-accent"
                 >
                   {t("catalog.clearFacet", { facet: openFacet.title.toLowerCase() })}
                 </button>

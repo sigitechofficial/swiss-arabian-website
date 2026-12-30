@@ -19,13 +19,24 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
       className={`bg-[linear-gradient(180deg,var(--sapil-accent-soft),var(--sapil-white))] ${SECTION_PAD}`}
     >
       <Wrap>
-        <div className="text-center mb-[36px]">
-          <h2 id="journey-heading" className="text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em]">
-            {t("product.journeyTitle")}
-          </h2>
-          <p className="text-sapil-ink-2 uppercase tracking-[.18em] text-[12px] mt-[10px]">{t("product.journeySub")}</p>
-        </div>
-        <div className="grid grid-cols-3 gap-[20px] max-900:grid-cols-1">
+        {/* Collapsible, closed at first (owner 2026-12-30): the title row opens the three layers. A native
+            <details>, so it works before the page's scripts load and with the keyboard. */}
+        <details className="group/notes">
+          <summary className="list-none cursor-pointer flex items-center justify-between gap-[16px] py-[8px] [&::-webkit-details-marker]:hidden">
+            <span>
+              <h2 id="journey-heading" className="text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em]">
+                {t("product.journeyTitle")}
+              </h2>
+              <span className="block text-sapil-ink-2 uppercase tracking-[.18em] text-[12px] mt-[6px]">{t("product.journeySub")}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="grid place-items-center w-[40px] h-[40px] flex-none rounded-full bg-sapil-white text-[22px] leading-none text-sapil-ink [transition:transform_.2s] group-open/notes:rotate-45"
+            >
+              +
+            </span>
+          </summary>
+        <div className="grid grid-cols-3 gap-[20px] mt-[20px] max-900:grid-cols-1">
           {rows.map((row, i) => {
             const tone = noteTone(row.notes[0]);
             const photo = photos[i];
@@ -35,13 +46,13 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
                   {photo ? (
                     <MediaImage src={photo} alt={row.notes.join(", ")} fill sizes="(max-width: 900px) 100vw, 460px" className="object-cover" />
                   ) : (
-                    <span aria-hidden="true" className="font-sapil-serif italic text-[24px] text-sapil-accent">
+                    <span aria-hidden="true" className="font-sapil-serif text-[20px] text-sapil-accent">
                       {row.notes[0]}
                     </span>
                   )}
                 </div>
                 <div className="pt-[20px] px-[22px] pb-[24px]">
-                  <h3 className="text-[15px] tracking-[.16em]">{title[row.layer]}</h3>
+                  <h3 className="text-[14px] tracking-[.16em]">{title[row.layer]}</h3>
                   <small className="block text-[12px] text-sapil-muted uppercase tracking-[.12em] mt-[4px] mb-[14px] pb-[12px] border-b border-sapil-line">
                     {sub[row.layer]}
                   </small>
@@ -49,7 +60,7 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
                     {row.notes.map((note) => {
                       const nt = noteTone(note);
                       return (
-                        <li key={note} className="flex items-center gap-[12px] text-[15px]">
+                        <li key={note} className="flex items-center gap-[12px] text-[14px]">
                           <i
                             aria-hidden="true"
                             style={tintStyle("--nc", nt.color)}
@@ -67,6 +78,7 @@ export function NotesJourney({ rows, photos, t }: { rows: NoteRow[]; photos: str
             );
           })}
         </div>
+        </details>
       </Wrap>
     </section>
   );

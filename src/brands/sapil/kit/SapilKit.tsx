@@ -95,7 +95,7 @@ export function SapilKit({ only }: { only?: string }) {
       <Wrap className={only ? "!max-w-none !px-0" : undefined}>
         {!only && (
           <h1 data-kit-chrome className="font-sapil-display text-[56px] mt-[40px]">
-            Sapil kit <span className="font-sapil-serif italic">v9</span>
+            Sapil kit <span className="font-sapil-serif">v9</span>
           </h1>
         )}
 

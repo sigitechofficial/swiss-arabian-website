@@ -17,7 +17,7 @@ const ratingLabel = (t: SapilTranslator, value: number) =>
 
 /** Same look as the v9 checkout inputs (`.fld`), for the multi-line review text. */
 const TEXTAREA =
-  "min-h-[120px] w-full rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] py-[12px] font-sapil-sans text-[15px] font-[400] leading-[1.6] text-sapil-ink placeholder:text-[#757575] [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
+  "min-h-[120px] w-full rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] py-[12px] font-sapil-sans text-[14px] font-[400] leading-[1.6] text-sapil-ink placeholder:text-[#757575] [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
 
 /**
  * Sapil's `ReviewRequestPageView` (/review/[token], the link in the review
@@ -74,11 +74,11 @@ export function SapilReviewRequestPage({ token }: { token: string }) {
             <p className={EYEBROW}>
               <span dir="ltr">{t("review.eyebrow", { number: data.orderNumber })}</span>
             </p>
-            <h1 className="font-sapil-display !font-[400] text-[clamp(40px,5vw,64px)] !leading-[1] !tracking-[-.01em] mt-[14px] mb-[16px]">
+            <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[14px] mb-[16px]">
               {data.firstName ? t("review.thanksName", { name: data.firstName }) : t("review.thanksOrder")}{" "}
               <Serif>{t("review.accent")}</Serif>
             </h1>
-            <p className="text-[17px] text-sapil-ink-2 max-w-[52ch] mb-[32px]">
+            <p className="text-[15px] text-sapil-ink-2 max-w-[52ch] mb-[32px]">
               {data.expired ? t("review.expired") : t("review.intro")}
             </p>
             <ul className="list-none grid gap-[16px]">
@@ -161,11 +161,11 @@ function ReviewCard({
         </span>
         <div className="min-w-0">
           {product.slug ? (
-            <SapilLink href={`/products/${product.slug}`} className="font-[600] text-[16px] hover:underline">
+            <SapilLink href={`/products/${product.slug}`} className="font-[500] text-[15px] hover:underline">
               {product.name}
             </SapilLink>
           ) : (
-            <span className="font-[600] text-[16px]">{product.name}</span>
+            <span className="font-[500] text-[15px]">{product.name}</span>
           )}
           {form.done ? <p className="mt-[4px] text-[13px] font-[500] text-sapil-ok">{doneText}</p> : null}
         </div>
@@ -185,7 +185,7 @@ function ReviewCard({
                 aria-checked={form.rating === v}
                 aria-label={t("review.starsOf", { count: v, label: ratingLabel(t, v) })}
                 className={cx(
-                  "grid size-[40px] place-items-center rounded-full text-[26px] leading-none [transition:transform_.18s_var(--sapil-ease),color_.18s] hover:[transform:scale(1.1)]",
+                  "grid size-[40px] place-items-center rounded-full text-[22px] leading-none [transition:transform_.18s_var(--sapil-ease),color_.18s] hover:[transform:scale(1.1)]",
                   form.rating >= v ? "text-sapil-star" : "text-sapil-line-2",
                 )}
                 onClick={() => form.setRating(v)}

@@ -349,15 +349,30 @@ export function promoPriceForProduct(
 }
 
 /** A product's automatic-discount price with the percentage its offer names (null: no plain percentage). */
-export type ProductPromo = { price: number; percent: number | null };
+/**
+ * One product's automatic-discount answer: its promo price (null when the offer has a condition, such
+ * as "Buy 3") and its offer line, so a card that asks for its price learns its offer from the same
+ * batched request (Sapil cards, owner 2026-12-30: "any sale going on").
+ */
+export type ProductPromo = {
+  price: number | null;
+  percent: number | null;
+  offer: { badge: string; title: string | null; percent: number | null } | null;
+};
 
 export function promoForProduct(
   discovery: PromotionDiscovery | null | undefined,
   productId: string | null | undefined,
 ): ProductPromo | null {
   const price = promoPriceForProduct(discovery, productId);
-  if (price == null) return null;
-  return { price, percent: discovery?.productBadges.find((item) => item.productId === productId)?.percent ?? null };
+  const row = productId ? discovery?.productBadges.find((item) => item.productId === productId) : undefined;
+  const badge = row?.badge?.trim() ? row.badge : null;
+  if (price == null && !badge) return null;
+  return {
+    price,
+    percent: row?.percent ?? null,
+    offer: badge ? { badge, title: row?.publicTitle || null, percent: row?.percent ?? null } : null,
+  };
 }
 
 /**

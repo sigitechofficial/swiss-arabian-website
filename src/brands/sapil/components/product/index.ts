@@ -13,6 +13,7 @@ export {
   type SapilProductCardProps,
   type CardImagePriority,
   useSapilCardAdd,
+  useCardFactWords,
 } from "./SapilProductCard";
 export { SapilProductRow } from "./SapilProductRow";
 export { SapilWishlistButton } from "./SapilWishlistButton";

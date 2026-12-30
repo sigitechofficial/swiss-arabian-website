@@ -187,6 +187,8 @@ type ApiCatalogProduct = {
   description?: string | null;
   image?: string | null;
   images?: ApiProductImage[] | null;
+  /** The bottle's colour as set in the admin (a "#rrggbb" hex); null when not set. */
+  bottleColor?: string | null;
   priceSummary?: ApiPriceSummary | null;
   inventorySummary?: ApiInventorySummary | null;
   isVisible?: boolean;
@@ -365,6 +367,7 @@ function mapProduct(
     merchBadge: productBadgeFromApi(raw.merchBadge),
     rating: raw.rating ?? null,
     tileColor: tileColorKey(raw.tileColor),
+    bottleColor: /^#[0-9a-f]{6}$/i.test(raw.bottleColor ?? "") ? raw.bottleColor! : null,
     targetGender: raw.targetGender ?? null,
     formatLabel: raw.formatLabel?.trim() || null,
     scentGroupCode: raw.scentGroupCode?.trim() || null,

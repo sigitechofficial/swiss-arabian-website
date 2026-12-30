@@ -1,7 +1,9 @@
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useUiStore } from "@/stores/useUiStore";
+import { productDisplayPrice } from "@/features/catalog/utils/displayPrice";
 import { SapilSearchDialog } from "./SapilSearchDialog";
+import type { MenuItem } from "./shellData";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ usePathname: () => "/~UAE", useRouter: () => ({ push }) }));
@@ -12,27 +14,75 @@ vi.mock("@/lib/brand", async (orig) => {
 });
 const newest = vi.hoisted(() => ({ list: [] as unknown[] }));
 vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunchesPreview: () => newest.list }));
-vi.mock("@/features/search/hooks/useCatalogSearch", () => ({
-  useCatalogSearch: () => ({ items: [], total: 0, isLoading: false, isFetching: false, isError: false, tooShort: false }),
+
+/** What the shared catalog search answers (the hook the Swiss Arabian overlay and the search page use too). */
+const answer = vi.hoisted(() => ({
+  state: {} as Record<string, unknown>,
 }));
-vi.mock("../product", () => ({
-  SapilProductCard: ({ product }: { product: { title: string } }) => <article>{product.title}</article>,
+vi.mock("@/features/search/hooks/useCatalogSearch", () => ({ useCatalogSearch: () => answer.state }));
+// Prices without the shopper's discount query (no query client here): the list price, as a card shows it.
+vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => ({
+  useProductDisplayPrice: (product: { price: number; currency: string }) => productDisplayPrice(product, null),
+  useProductOffer: () => null,
 }));
+
+function settled(products: unknown[], total = products.length) {
+  return {
+    products,
+    total,
+    totalPages: 1,
+    tooShort: false,
+    isPreview: false,
+    isLoading: false,
+    isFetching: false,
+    isSearching: false,
+    isSettled: true,
+    isFetchingNextPage: false,
+    hasNextPage: false,
+    fetchNextPage: () => {},
+    isError: false,
+    refetch: () => {},
+  };
+}
+
+const oud = [
+  { id: "p1", slug: "royale-oud", title: "Royale Oud", price: 53, currency: "AED", formatLabel: "EDP - 100ML", targetGender: "UNISEX" },
+  { id: "p2", slug: "oud-al-lail", title: "Oud Al Lail", price: 28, currency: "AED" },
+];
 
 const chips = [
   { id: "a", label: "The Scent Society", href: "/collections/the-scent-society", color: "peach" as const },
   { id: "b", label: "Zeyn", href: "/collections/zeyn", color: "sky" as const },
   { id: "s", label: "Under ⃃99", href: "/products?under=99", color: "sand" as const, sale: true },
 ];
+const menu: MenuItem[] = [
+  {
+    id: "m1",
+    label: "Collections",
+    href: "/collections",
+    options: [
+      { id: "o1", label: "Oudelicious", href: "/collections/oudelicious" },
+      { id: "o2", label: "Royale Oud", href: "/collections/royale" },
+      { id: "o3", label: "Cloud Nine", href: "/collections/cloud-nine" },
+    ],
+    columns: [],
+  },
+];
+
+function typeQuery(value: string) {
+  fireEvent.change(screen.getByRole("combobox", { name: "Search" }), { target: { value } });
+}
 
 beforeEach(() => {
   window.localStorage.clear();
   newest.list = [];
+  push.mockClear();
+  answer.state = settled([]);
   useUiStore.getState().setSearchOpen(true);
 });
 afterEach(() => {
   cleanup();
-  useUiStore.getState().setSearchOpen(false);
+  act(() => useUiStore.getState().setSearchOpen(false));
 });
 
 describe("Sapil search: an empty field is a place to start (owner 2026-12-13)", () => {
@@ -44,13 +94,35 @@ describe("Sapil search: an empty field is a place to start (owner 2026-12-13)", 
     expect(within(popular).getByRole("link", { name: "Under ⃃99" }).getAttribute("style")).toBeNull();
   });
 
-  it("lists recent searches, and one opens its results", () => {
+  it("adds the menu's collections to the quick links, each place once", () => {
+    render(<SapilSearchDialog quickLinks={chips} menu={menu} />);
+    const popular = screen.getByRole("region", { name: "Popular right now" });
+    expect(within(popular).getAllByRole("link").map((a) => a.textContent)).toEqual([
+      "The Scent Society",
+      "Zeyn",
+      "Under ⃃99",
+      "Collections",
+      "Oudelicious",
+      "Royale Oud",
+      "Cloud Nine",
+    ]);
+  });
+
+  it("lists recent searches, one opens its results, and Clear forgets them", () => {
     window.localStorage.setItem("sa-recent-searches", JSON.stringify(["oud", "vanilla"]));
     render(<SapilSearchDialog quickLinks={chips} />);
     const recent = screen.getByRole("region", { name: "Recent searches" });
-    expect(within(recent).getAllByRole("button")).toHaveLength(2);
+    expect(within(recent).getAllByRole("button", { name: /oud|vanilla/ })).toHaveLength(2);
     fireEvent.click(within(recent).getByRole("button", { name: /vanilla/ }));
     expect(push).toHaveBeenCalledWith(expect.stringContaining("q=vanilla"));
+  });
+
+  it("Clear empties the recent searches", () => {
+    window.localStorage.setItem("sa-recent-searches", JSON.stringify(["oud"]));
+    render(<SapilSearchDialog />);
+    fireEvent.click(within(screen.getByRole("region", { name: "Recent searches" })).getByRole("button", { name: "Clear" }));
+    expect(screen.queryByRole("region", { name: "Recent searches" })).toBeNull();
+    expect(window.localStorage.getItem("sa-recent-searches")).toBeNull();
   });
 
   it("shows the brand's own New in collection, with See all to it (never another brand's slug)", () => {
@@ -69,5 +141,92 @@ describe("Sapil search: an empty field is a place to start (owner 2026-12-13)", 
     expect(screen.queryByRole("region", { name: "Popular right now" })).toBeNull();
     expect(screen.queryByRole("region", { name: "New in" })).toBeNull();
     expect(screen.getByText(/Type a name, a note or a collection/)).toBeInTheDocument();
+  });
+});
+
+describe("Sapil search: typing (owner 2026-12-30, as capable as Swiss Arabian's)", () => {
+  it("shows live results with their facts and price, and See all opens every result", () => {
+    answer.state = settled(oud, 9);
+    render(<SapilSearchDialog />);
+    typeQuery("oud");
+    const list = screen.getByRole("listbox", { name: "Products" });
+    const options = within(list).getAllByRole("option");
+    expect(options).toHaveLength(2);
+    expect(options[0]).toHaveTextContent("Royale Oud");
+    expect(options[0]).toHaveTextContent(/EDP.*Unisex.*100/i);
+    expect(options[0]).toHaveAttribute("href", expect.stringContaining("/products/royale-oud"));
+    expect(screen.getByRole("status")).toHaveTextContent("9 results");
+    fireEvent.click(screen.getByRole("button", { name: "See all 9 results" }));
+    expect(push).toHaveBeenCalledWith(expect.stringContaining("/search?q=oud"));
+    expect(JSON.parse(window.localStorage.getItem("sa-recent-searches") ?? "[]")).toEqual(["oud"]);
+  });
+
+  it("arrows pick a result (combobox), Enter opens it and remembers the search", () => {
+    answer.state = settled(oud);
+    render(<SapilSearchDialog />);
+    typeQuery("oud");
+    const input = screen.getByRole("combobox", { name: "Search" });
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    expect(input).not.toHaveAttribute("aria-activedescendant");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(input).toHaveAttribute("aria-activedescendant", "sapil-search-hit-p2");
+    expect(screen.getByRole("option", { name: /Oud Al Lail/ })).toHaveAttribute("aria-selected", "true");
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+    expect(input).toHaveAttribute("aria-activedescendant", "sapil-search-hit-p1");
+    fireEvent.submit(input.closest("form")!);
+    expect(push).toHaveBeenCalledWith(expect.stringContaining("/products/royale-oud"));
+    expect(JSON.parse(window.localStorage.getItem("sa-recent-searches") ?? "[]")).toEqual(["oud"]);
+  });
+
+  it("a click on a result goes through the search (remembered), not past it", () => {
+    answer.state = settled(oud);
+    render(<SapilSearchDialog />);
+    typeQuery("oud");
+    fireEvent.click(screen.getByRole("option", { name: /Oud Al Lail/ }));
+    expect(push).toHaveBeenCalledWith(expect.stringContaining("/products/oud-al-lail"));
+    expect(JSON.parse(window.localStorage.getItem("sa-recent-searches") ?? "[]")).toEqual(["oud"]);
+    expect(useUiStore.getState().searchOpen).toBe(false);
+  });
+
+  it("while the answer for what is typed is on its way it says so, never 'nothing found' (UAE-G830)", () => {
+    answer.state = { ...settled([]), isSearching: true, isSettled: false, isFetching: true };
+    render(<SapilSearchDialog />);
+    typeQuery("vanila");
+    expect(screen.getByRole("status")).toHaveTextContent("Searching…");
+    expect(screen.queryByText(/Nothing found/)).toBeNull();
+  });
+
+  it("nothing found: says so and keeps the places to start from", () => {
+    answer.state = settled([]);
+    render(<SapilSearchDialog quickLinks={chips} />);
+    typeQuery("zzqx");
+    expect(screen.getByRole("status")).toHaveTextContent("Nothing found for “zzqx”");
+    expect(screen.getByRole("region", { name: "Popular right now" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /See all/ })).toBeNull();
+  });
+
+  it("the search could not be done: says so, not 'nothing found'", () => {
+    answer.state = { ...settled([]), isSettled: false, isError: true };
+    render(<SapilSearchDialog />);
+    typeQuery("oud");
+    expect(screen.getByRole("status")).toHaveTextContent("We couldn’t search right now");
+  });
+
+  it("names the shop's collections that match the words typed", () => {
+    answer.state = settled(oud);
+    render(<SapilSearchDialog quickLinks={chips} menu={menu} />);
+    typeQuery("oud");
+    const places = screen.getByRole("region", { name: "Collections" });
+    expect(within(places).getAllByRole("link").map((a) => a.textContent)).toEqual(["Oudelicious", "Royale Oud"]);
+  });
+
+  it("Clear empties the field and keeps the focus in it", () => {
+    answer.state = settled(oud);
+    render(<SapilSearchDialog />);
+    typeQuery("oud");
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.getByRole("combobox", { name: "Search" })).toHaveValue("");
+    expect(screen.queryByRole("option")).toBeNull();
   });
 });

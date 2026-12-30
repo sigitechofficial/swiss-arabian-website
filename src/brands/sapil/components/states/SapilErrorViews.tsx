@@ -22,7 +22,7 @@ export function SapilCrashFallback({ onRetry }: { onRetry: () => void }) {
           <Button onClick={onRetry}>{t("common.tryAgain")}</Button>
           {/* Deliberate full document load: after a crash the client state may be corrupt. */}
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a href="/" className="font-[600] text-[15px] border-b border-current pb-[2px] hover:text-sapil-accent">
+          <a href="/" className="font-[500] text-[14px] border-b border-current pb-[2px] hover:text-sapil-accent">
             {t("shell.backHome")}
           </a>
         </>

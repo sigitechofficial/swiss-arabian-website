@@ -98,7 +98,7 @@ function MissThisRail({ products, title, canAdd, onAdd }: MissThisProps) {
   return (
     <section ref={ref} onClickCapture={onClickCapture} aria-labelledby={headingId} className="bg-sapil-white rounded-[24px] p-[20px] max-900:rounded-[20px] max-900:p-[16px]">
       <div className="flex items-center justify-between gap-[12px] mb-[12px]">
-        <h2 id={headingId} className="font-sapil-sans font-[700] text-[17px] tracking-[-.01em]">
+        <h2 id={headingId} className="font-sapil-sans font-[500] text-[15px]">
           {title ? <bdi>{title}</bdi> : t("checkout.missThis")}
         </h2>
         {/* Phones swipe the row: no arrows there (owner 2026-12-14); tablets and desktops keep them. */}
@@ -126,7 +126,7 @@ function MissThisRail({ products, title, canAdd, onAdd }: MissThisProps) {
                 ) : null}
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-[14px] font-[600] leading-[1.3] line-clamp-2">{product.title}</span>
+                <span className="block text-[14px] font-[500] leading-[1.3] line-clamp-2">{product.title}</span>
                 <MissThisPrice product={product} money={money} was={t("product.was")} />
               </span>
               <button
@@ -135,7 +135,7 @@ function MissThisRail({ products, title, canAdd, onAdd }: MissThisProps) {
                 onClick={() => onAdd(product)}
                 title={addable ? undefined : t("checkout.missUnavailable", { name: product.title })}
                 aria-label={addable ? t("checkout.missAdd", { name: product.title }) : t("checkout.missUnavailable", { name: product.title })}
-                className="w-[36px] h-[36px] shrink-0 rounded-full border border-sapil-line-2 grid place-items-center text-[20px] leading-none hover:border-sapil-accent hover:text-sapil-accent disabled:opacity-40 disabled:cursor-not-allowed"
+                className="w-[36px] h-[36px] shrink-0 rounded-full border border-sapil-line-2 grid place-items-center text-[18px] leading-none hover:border-sapil-accent hover:text-sapil-accent disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 +
               </button>
@@ -161,7 +161,7 @@ export function StoreCreditBox(props: StoreCreditOptionProps) {
         aria-busy={option.busy || undefined}
         onChange={(event) => option.toggle(event.target.checked)}
       >
-        <b className="flex justify-between gap-[12px] font-[600] text-sapil-ink">
+        <b className="flex justify-between gap-[12px] font-[500] text-sapil-ink">
           <span>{option.label}</span>
           <bdi className="shrink-0 tabular-nums">{option.balance}</bdi>
         </b>
@@ -269,7 +269,7 @@ export function GiftCardBox({
 
   return (
     <div className="mt-[18px]">
-      <p className="text-[14px] font-[600] mb-[8px]">{t("checkout.giftCardTitle")}</p>
+      <p className="text-[14px] font-[500] mb-[8px]">{t("checkout.giftCardTitle")}</p>
       {cards.map((card, index) => {
         const amount = Number(card.amount);
         return (
@@ -278,13 +278,13 @@ export function GiftCardBox({
             className="flex items-center gap-[12px] py-[8px] px-[12px] mb-[8px] rounded-[12px] bg-sapil-ok-soft text-[14px]"
           >
             <span className="flex-1 min-w-0">
-              <b className="block font-[600]" dir="ltr">
+              <b className="block font-[500]" dir="ltr">
                 {card.maskedCode || t("checkout.giftCardTitle")}
               </b>
               <small className="block text-[12px] text-sapil-ink-2">{t("checkout.giftCardApplied")}</small>
             </span>
             {amount > 0 ? (
-              <span className="font-[600] text-sapil-ok tabular-nums">−{money(amount, card.currencyCode || currency)}</span>
+              <span className="font-[500] text-sapil-ok tabular-nums">−{money(amount, card.currencyCode || currency)}</span>
             ) : null}
             <button
               type="button"
@@ -320,7 +320,7 @@ export function GiftCardBox({
             if (error) setError(null);
             if (note) setNote(null);
           }}
-          className="h-[46px] rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[15px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] text-start [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
+          className="h-[46px] rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[14px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] text-start [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
         />
         <Button type="submit" variant="line" disabled={busy || !ready || !code.trim()} className="!h-[46px] !px-[18px] shrink-0">
           {apply.isPending ? t("checkout.promoApplying") : t("checkout.promoApply")}

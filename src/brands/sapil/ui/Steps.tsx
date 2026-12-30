@@ -29,16 +29,16 @@ export function Steps({ steps, label, className }: { steps: Step[]; /** accessib
           <>
             <i
               className={cx(
-                "flex-none w-[36px] h-[36px] rounded-full grid place-items-center not-italic text-[14px] font-[600] border-[1.5px] [transition:background_.3s_var(--sapil-ease),border-color_.3s_var(--sapil-ease),color_.3s_var(--sapil-ease)] max-900:w-[30px] max-900:h-[30px] max-900:text-[13px] [&_svg]:w-[16px] [&_svg]:h-[16px]",
+                "flex-none w-[36px] h-[36px] rounded-full grid place-items-center not-italic text-[14px] font-[500] border-[1.5px] [transition:background_.3s_var(--sapil-ease),border-color_.3s_var(--sapil-ease),color_.3s_var(--sapil-ease)] max-900:w-[30px] max-900:h-[30px] max-900:text-[13px] [&_svg]:w-[16px] [&_svg]:h-[16px]",
                 s.state === "done" && "bg-sapil-accent border-sapil-accent text-sapil-white",
                 s.state === "current" && "bg-sapil-white border-sapil-accent text-sapil-accent shadow-[0_0_0_4px_var(--sapil-accent-soft)]",
                 s.state === "upcoming" && "bg-sapil-white border-sapil-line-2",
               )}
             >
-              {s.state === "done" ? <CheckIcon /> : <b className="font-[700]">{i + 1}</b>}
+              {s.state === "done" ? <CheckIcon /> : <b className="font-[500]">{i + 1}</b>}
             </i>
             <span className={cx("flex flex-col gap-[2px] whitespace-nowrap", s.state !== "current" && "max-900:hidden")}>
-              <b className="text-[15px] font-[600]">{s.label}</b>
+              <b className="text-[14px] font-[500]">{s.label}</b>
               {s.hint && <small className="text-[13px] text-sapil-muted max-900:hidden">{s.hint}</small>}
             </span>
           </>

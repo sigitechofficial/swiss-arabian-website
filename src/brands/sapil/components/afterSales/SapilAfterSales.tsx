@@ -10,7 +10,7 @@ import { Button, cx } from "../../ui";
 import { useSapilDate } from "../commerce/shared";
 import { SapilLink } from "../shared/SapilLink";
 import { SapilExchangeCard, SapilReturnCard } from "./SapilAfterSalesCards";
-const GROUP = "text-[12px] font-[700] tracking-[.14em] uppercase text-sapil-muted";
+const GROUP = "text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-muted";
 
 /**
  * The order's return terms (for an order: the rules frozen when it was placed),
@@ -30,7 +30,7 @@ function SapilReturnTerms({ source }: { source: ReturnsPolicySource }) {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((value) => !value)}
-        className="inline-flex min-h-[44px] items-center text-[14px] font-[600] text-sapil-accent underline underline-offset-[3px]"
+        className="inline-flex min-h-[44px] items-center text-[14px] font-[500] text-sapil-accent underline underline-offset-[3px]"
       >
         {open ? t("returnsPolicy.hide") : t("returnsPolicy.show")}
       </button>
@@ -61,7 +61,7 @@ function Section({ children, action }: { children: ReactNode; action?: ReactNode
   return (
     <section aria-labelledby={headingId} data-sapil="after-sales" className="bg-sapil-white rounded-[24px] p-[24px] max-900:p-[20px] flex flex-col gap-[16px]">
       <div className="flex flex-wrap items-center justify-between gap-[10px]">
-        <h2 id={headingId} className="font-sapil-sans font-[700] text-[20px] leading-[1.2] tracking-[-.02em]">
+        <h2 id={headingId} className="font-sapil-sans font-[500] text-[18px] leading-[1.2]">
           {t("afterSales.title")}
         </h2>
         {action}
@@ -94,8 +94,8 @@ export function SapilAfterSalesStart({ state }: { state: OrderAfterSalesState })
   if (!state.canStart) return null;
   return (
     <div className="flex flex-wrap items-center justify-between gap-[14px] bg-sapil-white rounded-[20px] py-[16px] px-[20px] mb-[20px]">
-      <p className="text-[15px] leading-[1.45]">
-        <b className="font-[600]">{t("afterSales.flow.entry.title")}</b>
+      <p className="text-[14px] leading-[1.45]">
+        <b className="font-[500]">{t("afterSales.flow.entry.title")}</b>
         {state.eligibleUntil ? (
           <span className="block text-[14px] text-sapil-ink-2">{t("afterSales.flow.entry.until", { date: date(state.eligibleUntil) })}</span>
         ) : null}
@@ -120,7 +120,7 @@ export function SapilAfterSalesRequests({ state, source }: { state: OrderAfterSa
     <Section
       action={
         source.mode === "customer" ? (
-          <SapilLink href="/account/returns" className="inline-flex min-h-[44px] items-center text-[14px] font-[600] text-sapil-accent underline underline-offset-[3px]">
+          <SapilLink href="/account/returns" className="inline-flex min-h-[44px] items-center text-[14px] font-[500] text-sapil-accent underline underline-offset-[3px]">
             {t("afterSales.viewAll")}
           </SapilLink>
         ) : null

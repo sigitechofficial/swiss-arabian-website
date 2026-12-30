@@ -42,12 +42,12 @@ export function SapilStockAlert({
       {open ? (
         <Dialog open onClose={() => setOpen(false)} label={t("stockAlert.title")} closeLabel={t("stockAlert.close")} className="!w-[min(480px,calc(100%-32px))]">
           <div className="p-[32px] max-600:p-[22px]">
-            <p role="heading" aria-level={2} className="sapil-h text-[28px]">
+            <p role="heading" aria-level={2} className="sapil-h text-[24px]">
               {t("stockAlert.title")}
             </p>
-            <p className="text-[15px] text-sapil-ink-2 mt-[6px]">{product.title}</p>
+            <p className="text-[14px] text-sapil-ink-2 mt-[6px]">{product.title}</p>
             {alert.done ? (
-              <p role="status" className="mt-[20px] text-[15px] leading-[1.55] text-sapil-ok font-[600]">
+              <p role="status" className="mt-[20px] text-[14px] leading-[1.55] text-sapil-ok font-[500]">
                 {t("stockAlert.done", { email: alert.email.trim() })}
               </p>
             ) : (

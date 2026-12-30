@@ -37,7 +37,7 @@ export function SapilTopBar({ items, intervalMs, lang, pending = false, tools }:
       className={cx(
         // The switchers keep their own width and the message gives way (tester B13-1: at 768 the
         // switchers ran under the centred message). The message stays centred while there is room.
-        "relative z-[50] bg-sapil-p-mint text-sapil-ink min-h-[41px] grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center max-760:grid-cols-1",
+        "relative z-[50] bg-sapil-ink text-sapil-white min-h-[41px] grid grid-cols-[minmax(0,1fr)_minmax(0,auto)_minmax(max-content,1fr)] items-center max-760:grid-cols-1",
       )}
     >
       <span aria-hidden="true" className="max-760:hidden" />

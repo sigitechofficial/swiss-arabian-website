@@ -17,7 +17,7 @@ import {
 import { loadFooterSeoText } from "@/features/seo-footer/footerSeoText.service";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
 import type { Translator } from "@/lib/i18n/messages";
-import { CatalogJsonLd, HomePageView, SeoFaqSection } from "@brand-ui";
+import { CatalogJsonLd, HomeRouteView, SeoFaqSection } from "@brand-ui";
 
 /** Prerendered per language and revalidated (ISR); the browser keeps sections fresh. */
 export const revalidate = 300;
@@ -114,7 +114,7 @@ export default async function HomePage() {
       {footerText?.heading ? null : (
         <h1 className="sr-only">{seo?.title || homeTitle(t, brand.name)}</h1>
       )}
-      <HomePageView initial={initialHome} />
+      <HomeRouteView initial={initialHome} />
       {faq ? (
         <>
           <CatalogJsonLd data={faqPageJsonLd(faq.entries)} />

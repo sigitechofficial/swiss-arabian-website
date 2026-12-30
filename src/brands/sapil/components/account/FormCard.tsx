@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { Eyebrow, Serif } from "../../ui";
+import { Serif } from "../../ui";
 import { cx } from "../../ui/shared";
 
 const OpenLayoutContext = createContext(false);
@@ -40,7 +40,7 @@ function OpenFormCard({ title, accent, lede, children, footer, className }: Form
   return (
     <div className={cx("w-full", className)}>
       <header className="flex flex-col items-center gap-2 text-center">
-        <h1 className="text-[clamp(1.25rem,2.6vw,1.5rem)] font-[400] leading-[1.15] tracking-[-0.01em] text-sapil-ink">
+        <h1 className="text-[clamp(1.0rem,2.08vw,1.2rem)] font-[400] leading-[1.15] text-sapil-ink">
           {title}
           {accent ? <> {accent}</> : null}
         </h1>
@@ -53,7 +53,7 @@ function OpenFormCard({ title, accent, lede, children, footer, className }: Form
 }
 
 function CardFormCard({
-  eyebrow,
+  eyebrow: _eyebrow,
   title,
   accent,
   lede,
@@ -66,8 +66,7 @@ function CardFormCard({
     <div className={cx("mx-auto w-full py-[48px] max-900:py-[28px]", wide ? "max-w-[640px]" : "max-w-[480px]", className)}>
       <div className="bg-sapil-white rounded-[28px] py-[40px] px-[36px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)] max-600:py-[28px] max-600:px-[20px] max-600:rounded-[22px]">
         <header className="text-center mb-[24px]">
-          {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-          <h1 className="font-sapil-display text-[clamp(32px,3.6vw,44px)] leading-[1.05] mt-[10px]">
+          <h1 className="font-sapil-display text-[clamp(24px,2.6vw,35px)] leading-[1.05] mt-[10px]">
             {title}
             {accent ? (
               <>
@@ -76,7 +75,7 @@ function CardFormCard({
               </>
             ) : null}
           </h1>
-          {lede ? <p className="mt-[10px] text-[15px] text-sapil-ink-2">{lede}</p> : null}
+          {lede ? <p className="mt-[10px] text-[14px] text-sapil-ink-2">{lede}</p> : null}
         </header>
         {children}
       </div>

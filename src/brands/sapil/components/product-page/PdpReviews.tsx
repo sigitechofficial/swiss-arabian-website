@@ -20,7 +20,7 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 const AVATARS = ["pink", "sky", "lilac", "butter"] as const;
 const SORTS: ReviewSort[] = ["useful", "newest", "rating_high", "rating_low"];
 const CHIP =
-  "inline-flex items-center h-[36px] px-[14px] rounded-full border text-[14px] font-[600] [transition:background_.2s,color_.2s,border-color_.2s]";
+  "inline-flex items-center h-[36px] px-[14px] rounded-full border text-[14px] font-[500] [transition:background_.2s,color_.2s,border-color_.2s]";
 const CHIP_ON = "bg-sapil-ink text-sapil-white border-sapil-ink";
 const CHIP_OFF = "bg-sapil-white border-sapil-line hover:border-sapil-ink";
 
@@ -57,7 +57,7 @@ export function PdpReviews({
       <Wrap>
         <div className="flex justify-between items-end gap-[16px] mb-[28px] flex-wrap">
           <div>
-            <span className="inline-flex items-center gap-[8px] bg-sapil-white border border-sapil-line rounded-full py-[6px] px-[14px] text-[14px] font-[600]">
+            <span className="inline-flex items-center gap-[8px] bg-sapil-white border border-sapil-line rounded-full py-[6px] px-[14px] text-[14px] font-[500]">
               <i aria-hidden="true" className="w-[9px] h-[9px] rounded-full bg-sapil-ok-2" />
               {t("product.reviewsPill")}
             </span>
@@ -66,7 +66,7 @@ export function PdpReviews({
               id="reviews-heading"
               role="heading"
               aria-level={2}
-              className="sapil-h font-sapil-sans text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mt-[8px]"
+              className="sapil-h font-sapil-sans text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mt-[8px]"
             >
               {t("product.reviewsTitle")}
             </p>
@@ -82,11 +82,11 @@ export function PdpReviews({
           <div className="grid grid-cols-[minmax(0,4fr)_minmax(0,8fr)] gap-[56px] items-start max-900:grid-cols-1 max-900:gap-[20px]">
             <div className="bg-sapil-white rounded-[28px] p-[30px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)]">
               <p className="flex items-baseline gap-[10px]">
-                <b className="font-[700] text-[44px] leading-[1] tracking-[-.03em] max-900:text-[36px]">{summary.averageRating.toFixed(1)}</b>
-                <span className="text-[17px] text-sapil-ink-2">{t("product.outOf5")}</span>
+                <b className="font-[500] text-[24px] leading-[1] max-900:text-[24px]">{summary.averageRating.toFixed(1)}</b>
+                <span className="text-[15px] text-sapil-ink-2">{t("product.outOf5")}</span>
               </p>
               <Stars rating={summary.averageRating} label={rc.rated(summary.averageRating)} size={22} className="my-[12px]" />
-              <p className="text-sapil-ink-2 text-[15px]">{t("product.basedOn", { count })}</p>
+              <p className="text-sapil-ink-2 text-[14px]">{t("product.basedOn", { count })}</p>
               {/* A star row filters the reviews to that rating (as on Swiss Arabian). */}
               <ul className="list-none grid gap-[6px] mt-[18px] p-0" aria-label={rc.filter}>
                 {([5, 4, 3, 2, 1] as const).map((n) => {
@@ -105,7 +105,7 @@ export function PdpReviews({
                         }}
                         className={cx(
                           "w-full grid grid-cols-[84px_minmax(0,1fr)_34px] whitespace-nowrap items-center gap-[12px] text-[14px] rounded-[10px] py-[3px] px-[6px] -mx-[6px] text-start [transition:background_.2s] enabled:hover:bg-sapil-paper disabled:cursor-default",
-                          on && "bg-sapil-paper font-[700]",
+                          on && "bg-sapil-paper font-[500]",
                         )}
                       >
                         <span>{t("product.starsRow", { count: n })}</span>
@@ -161,7 +161,7 @@ export function PdpReviews({
                   options={SORTS.map((value) => ({ value, label: rc.sorts[value] }))}
                   onChange={(next) => applyFilters({ sort: next })}
                   className="inline-flex items-center gap-[8px] text-[14px] text-sapil-ink-2"
-                  triggerClassName="inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full border border-sapil-line bg-sapil-white px-[12px] text-[14px] font-[600] text-sapil-ink focus-visible:outline-none aria-expanded:border-sapil-ink"
+                  triggerClassName="inline-flex h-[36px] cursor-pointer items-center gap-2 rounded-full border border-sapil-line bg-sapil-white px-[12px] text-[14px] font-[500] text-sapil-ink focus-visible:outline-none aria-expanded:border-sapil-ink"
                 />
               </div>
               <div className="grid grid-cols-2 gap-[20px] max-900:grid-cols-1 max-900:gap-[14px]" aria-busy={list.loading}>
@@ -172,13 +172,13 @@ export function PdpReviews({
                       <div className="flex items-center gap-[12px]">
                         <span
                           aria-hidden="true"
-                          className="w-[40px] h-[40px] rounded-full grid place-items-center font-[700] text-[14px]"
+                          className="w-[40px] h-[40px] rounded-full grid place-items-center font-[500] text-[14px]"
                           style={{ background: `var(--sapil-p-${AVATARS[i % AVATARS.length] ?? SAPIL_PASTELS[0]})` }}
                         >
                           {name.slice(0, 1).toUpperCase()}
                         </span>
                         <div>
-                          <b className="block text-[16px] font-[600] leading-[1.2]"><bdi>{name}</bdi></b>
+                          <b className="block text-[15px] font-[500] leading-[1.2]"><bdi>{name}</bdi></b>
                           {review.variant?.variantName ? <small className="text-[14px] text-sapil-muted">{review.variant.variantName}</small> : null}
                         </div>
                       </div>
@@ -189,7 +189,7 @@ export function PdpReviews({
                       ) : null}
                       <div className="flex justify-between items-center mt-[18px] text-[13px] text-sapil-muted">
                         {display.showVerifiedBadge && review.verifiedPurchase ? (
-                          <span className="flex items-center gap-[6px] text-sapil-ok font-[600] [&_svg]:w-[15px] [&_svg]:h-[15px]">
+                          <span className="flex items-center gap-[6px] text-sapil-ok font-[500] [&_svg]:w-[15px] [&_svg]:h-[15px]">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" aria-hidden="true">
                               <path d="m5 12.5 4.5 4.5L19 7.5" />
                             </svg>
@@ -206,7 +206,7 @@ export function PdpReviews({
                 })}
               </div>
               {!list.visible.length && !list.loading ? (
-                <p className="text-[15px] text-sapil-ink-2">{rc.noMatch}</p>
+                <p className="text-[14px] text-sapil-ink-2">{rc.noMatch}</p>
               ) : null}
               {failed ? <p role="alert" className="mt-[16px] text-[14px] text-sapil-sale">{t("product.reviewsFailed")}</p> : null}
               {list.hasMore ? (
@@ -240,12 +240,12 @@ function SapilReviewWords({ review }: { review: StorefrontPublicReview }) {
   return (
     <>
       {text.title ? (
-        <p {...text.attrs} className="sapil-h font-sapil-sans font-[700] text-[18px] leading-[1.3] tracking-[-.01em] mb-[8px]">
+        <p {...text.attrs} className="sapil-h font-sapil-sans font-[500] text-[16px] leading-[1.3] mb-[8px]">
           {text.title}
         </p>
       ) : null}
       {text.body ? (
-        <p {...text.attrs} className="text-[15px] leading-[1.55] text-sapil-ink-2 flex-1">
+        <p {...text.attrs} className="text-[14px] leading-[1.55] text-sapil-ink-2 flex-1">
           {text.body}
         </p>
       ) : null}
@@ -275,7 +275,7 @@ function SapilReviewActions({ review }: { review: StorefrontPublicReview }) {
         aria-pressed={actions.marked}
         disabled={actions.busy}
         onClick={() => void actions.toggleHelpful()}
-        className={cx(link, actions.marked && "font-[700] text-sapil-ink")}
+        className={cx(link, actions.marked && "font-[500] text-sapil-ink")}
       >
         {rc.helpful}
         {actions.count > 0 ? ` (${actions.count})` : ""}
@@ -285,7 +285,7 @@ function SapilReviewActions({ review }: { review: StorefrontPublicReview }) {
       ) : actions.confirming ? (
         <span className="inline-flex items-center gap-[10px]">
           {rc.reportAsk}
-          <button type="button" disabled={actions.busy} onClick={() => void actions.sendReport()} className={cx(link, "font-[700] text-sapil-ink")}>
+          <button type="button" disabled={actions.busy} onClick={() => void actions.sendReport()} className={cx(link, "font-[500] text-sapil-ink")}>
             {rc.yes}
           </button>
           <button type="button" onClick={() => actions.setConfirming(false)} className={link}>
