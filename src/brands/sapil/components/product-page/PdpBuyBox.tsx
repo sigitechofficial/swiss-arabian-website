@@ -15,14 +15,12 @@ import type { StorefrontShippingPromise } from "@/features/catalog/types/pdpShip
 import type { MarketDelivery } from "@/features/markets/utils/marketMerchSettings";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import type { CartLine } from "@/stores/useCartStore";
-import { useUiStore } from "@/stores/useUiStore";
 import { useReviewsCopy } from "@/features/catalog/i18n/reviewsCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { QuantityStepper, Stars } from "../../ui";
 import { buttonClass } from "../../ui/Button";
 import { cx, tintStyle } from "../../ui/shared";
 import { productGender } from "../product/productCardModel";
-import { SapilLocaleLink } from "../product/SapilLocaleLink";
 import { SapilWishlistButton } from "../product/SapilWishlistButton";
 import { deliveryPerks } from "./deliveryPerks";
 import { BagIcon, DeliveryPerksList } from "./DeliveryPerksList";
@@ -44,7 +42,7 @@ export function PdpBuyBox({
   product,
   description,
   metafields,
-  collection,
+  collection: _collection,
   reviewSummary,
   showReviewRating,
   shippingPromise,
@@ -88,7 +86,6 @@ export function PdpBuyBox({
   const moreDetailsWords = useSapilMoreDetailsWords();
   const reviewsCopy = useReviewsCopy();
   const purchase = useProductPurchase(product, cartLine);
-  const setCartOpen = useUiStore((s) => s.setCartOpen);
   const [status, setStatus] = useState("");
   useResetOnChange(product.slug, () => setStatus(""));
 
@@ -174,35 +171,10 @@ export function PdpBuyBox({
         <PdpInstalments price={displayPrice.now} currency={displayPrice.currency} money={money} />
       ) : null}
 
-      {!purchase.needsAlert ? (
-        // The picker is how many Add to bag adds (owner, 2026-12-11), so it says so; the bag's own
-        // count sits beside it with a way to the bag (2.6, 2026-12-18).
-        <div
-          className={cx(
-            "flex flex-wrap items-baseline justify-between gap-x-[16px] gap-y-[4px] text-[14px] text-sapil-ink-2",
-            description ? "mt-[24px] mb-[8px]" : "mb-[8px]",
-          )}
-        >
-          <span className="font-[500] text-sapil-ink">
-            {t("product.quantityToAdd")}
-          </span>
-          {purchase.inBag > 0 ? (
-            <span data-in-bag>
-              {t("product.inBagCount", { count: purchase.inBag })}
-              <span aria-hidden="true">{" · "}</span>
-              <button
-                type="button"
-                onClick={() => setCartOpen(true)}
-                className="cursor-pointer border-0 bg-transparent p-0 text-[14px] text-sapil-ink underline underline-offset-[3px] hover:text-sapil-accent"
-              >
-                {t("product.viewBag")}
-              </button>
-            </span>
-          ) : null}
-        </div>
-      ) : null}
+      {/* No "Quantity to add" label and no in-bag note above the buttons (owner 2026-12-30): the stepper
+          and Add to bag say it; the bag's own count is in the header. */}
       {/* The button keeps its label on one line: below ~200px of room it moves to its own row (SE-7). */}
-      <div ref={addRowRef} data-sapil="buy-row" className={cx("flex flex-wrap gap-[12px] items-center", description && purchase.needsAlert &&"mt-[24px]")}>
+      <div ref={addRowRef} data-sapil="buy-row" className={cx("flex flex-wrap gap-[12px] items-center", description && "mt-[24px]")}>
         {purchase.needsAlert && purchase.unavailable ? (
           <button type="button" disabled className={cx(buttonClass("dark"),"flex-[1_1_200px] whitespace-nowrap !h-[58px] !text-[15px] !rounded-[18px] max-900:!text-[14px]")}>
             {t("product.unavailable")}
@@ -296,20 +268,11 @@ export function PdpBuyBox({
         </>
       ) : null}
 
-      {size || collection || family || moreDetails.length ? (
+      {/* No "Collection" row (owner 2026-12-30): the breadcrumb already names it. */}
+      {size || family || moreDetails.length ? (
         <dl className="my-[20px] bg-sapil-white rounded-[24px] px-[20px] py-[4px] shadow-[0_1px_2px_rgba(60,45,30,.05)]">
           {[
             size ? { k: t("product.specSize"), v: size } : null,
-            collection
-              ? {
-                  k: t("product.specCollection"),
-                  v: (
-                    <SapilLocaleLink href={`/collections/${collection.slug}`} className="hover:text-sapil-accent">
-                      {collection.name}
-                    </SapilLocaleLink>
-                  ),
-                }
-              : null,
             family ? { k: t("product.specFamily"), v: family } : null,
           ]
             .filter((r): r is NonNullable<typeof r> => Boolean(r))

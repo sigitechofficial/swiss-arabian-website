@@ -77,7 +77,6 @@ export function SapilBlogArticlePage({
       </Wrap>
       <article lang={lang}>
         <header className="max-w-[820px] mx-auto px-sapil-gut text-center mt-[24px] mb-[32px]">
-          {article.heroEyebrow ? <p className={EYEBROW}>{article.heroEyebrow}</p> : null}
           <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1.04] mt-[14px] mb-[12px]">{title}</h1>
           {article.heroSubtitle ? <p className="font-sapil-serif text-[18px] text-sapil-ink-2">{article.heroSubtitle}</p> : null}
           <p className="mt-[16px] flex flex-wrap items-center justify-center gap-x-[8px] gap-y-[4px] text-[14px] text-sapil-muted" lang={locale}>

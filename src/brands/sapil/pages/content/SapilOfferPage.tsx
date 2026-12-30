@@ -131,7 +131,6 @@ export function SapilOfferPage({ code }: { code: string }) {
   return (
     <Wrap as="section" className="w-full pt-[40px] pb-[88px] max-900:pt-[24px]">
       <header className="max-w-[760px]">
-        <p className={EYEBROW}>{shop.offer.badge || t("offers.eyebrow")}</p>
         <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[14px] mb-[16px]">
           {shop.offer.publicTitle ? (
             shop.offer.publicTitle

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
-import { Eyebrow, Serif } from "../../ui";
+import { Serif } from "../../ui";
 import { cx } from "../../ui/shared";
 
 const OpenLayoutContext = createContext(false);
@@ -53,7 +53,7 @@ function OpenFormCard({ title, accent, lede, children, footer, className }: Form
 }
 
 function CardFormCard({
-  eyebrow,
+  eyebrow: _eyebrow,
   title,
   accent,
   lede,
@@ -66,7 +66,6 @@ function CardFormCard({
     <div className={cx("mx-auto w-full py-[48px] max-900:py-[28px]", wide ?"max-w-[640px]" : "max-w-[480px]", className)}>
       <div className="bg-sapil-white rounded-[28px] py-[40px] px-[36px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)] max-600:py-[28px] max-600:px-[20px] max-600:rounded-[22px]">
         <header className="text-center mb-[24px]">
-          {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
           <h1 className="font-sapil-display text-[clamp(24px,2.6vw,35px)] leading-[1.05] mt-[10px]">
             {title}
             {accent ? (

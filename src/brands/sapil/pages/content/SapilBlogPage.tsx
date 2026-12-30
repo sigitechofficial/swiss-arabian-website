@@ -3,7 +3,7 @@
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { BlogListPage } from "@/features/blog/data/blogContent";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Breadcrumbs, Button, EYEBROW, Serif, Wrap, cx } from "../../ui";
+import { Breadcrumbs, Button, Serif, Wrap, cx } from "../../ui";
 import { SapilBlogPostCard } from "../../components/content/BlogPostCard";
 import { SapilLink } from "../../components/shared/SapilLink";
 
@@ -50,7 +50,6 @@ export function SapilBlogPage(props: BlogListPage) {
             <MediaImage src={author.avatar} alt={author.avatarAlt} fill sizes="88px" className="object-cover" />
           </span>
         ) : null}
-        <p className={EYEBROW}>{ownWords ? t("content.blogEyebrow") : heading.eyebrow}</p>
         <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[14px] mb-[12px]">
           {ownWords ? (
             <>

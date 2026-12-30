@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import type { CatalogBannerSlide } from "@/features/catalog/api/catalog.service";
 import { BannerSlideshow } from "@/features/catalog/components/catalog/BannerSlideshow";
-import { EYEBROW } from "../../ui";
+
 import { cx, tintStyle, type SapilLinkComponent, type SapilTint } from "../../ui/shared";
 import { BottleTrio } from "./BottleTrio";
 
@@ -12,12 +12,12 @@ import { BottleTrio } from "./BottleTrio";
  * the hero bottle on its tile, or three bottles when there is no photo.
  */
 export function CollectionHero({
-  eyebrow,
+  eyebrow: _eyebrow,
   title,
   tagline,
   story,
-  meta,
-  ctas,
+  meta: _meta,
+  ctas: _ctas,
   color,
   photo,
   photoAlt,
@@ -52,7 +52,6 @@ export function CollectionHero({
       className="grid grid-cols-[minmax(0,7fr)_minmax(0,4fr)] short:grid-cols-1 gap-[32px] items-center bg-[var(--hc)] rounded-[24px] py-[24px] pe-[24px] ps-[32px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:pt-[18px] max-900:px-[18px] max-900:pb-[18px] max-900:gap-[16px] max-900:rounded-[20px]"
     >
       <div>
-        <p className={EYEBROW}>{eyebrow}</p>
         <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,36px)] leading-[1.05] mt-[6px] mb-[6px] max-900:text-[24px]">
           {title}
         </h1>
@@ -60,19 +59,11 @@ export function CollectionHero({
           <p className="font-sapil-serif text-[15px] text-sapil-ink-2 mb-[8px] max-900:text-[15px]">{tagline}</p>
         ) : null}
         {story ? <div className="text-[14px] text-sapil-ink-2 max-w-[70ch]">{story}</div> : null}
-        {meta.length ? (
-          <ul className="list-none flex flex-wrap gap-[8px] mt-[12px] mb-[14px] p-0 [&_b]:font-[500]">
-            {meta.map((m, i) => (
-              <li key={i} className="bg-[rgba(255,255,255,.75)] rounded-full py-[5px] px-[12px] text-[13px]">
-                {m}
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {ctas ? <div className="flex gap-[10px] flex-wrap">{ctas}</div> : null}
+        {/* No counts, from-prices or buttons in the banner (owner 2026-12-30, Sapil team): its title, line
+            and story only. */}
       </div>
       {photoSlides?.length ? (
-        <div className="relative h-full min-h-[220px] max-900:min-h-[180px] short:hidden">
+        <div className="relative h-full min-h-[150px] max-900:min-h-[140px] short:hidden">
           <BannerSlideshow
             slides={photoSlides}
             fallbackAlt={photoAlt ?? ""}
@@ -83,7 +74,7 @@ export function CollectionHero({
           />
         </div>
       ) : photo ? (
-        <div className="relative h-full min-h-[220px] max-900:min-h-[180px] short:hidden">
+        <div className="relative h-full min-h-[150px] max-900:min-h-[140px] short:hidden">
           <MediaImage
             src={photo}
             alt={photoAlt ?? ""}
@@ -117,7 +108,7 @@ export function CollectionHero({
           height="86%"
           shadow="drop-shadow(0 20px 20px rgba(22,20,15,.2))"
           sizes="(max-width: 900px) 50vw, 300px"
-          className={cx("relative h-full min-h-[220px] flex items-end justify-center max-900:min-h-[180px] short:hidden")}
+          className={cx("relative h-full min-h-[150px] flex items-end justify-center max-900:min-h-[140px] short:hidden")}
         />
       )}
     </header>

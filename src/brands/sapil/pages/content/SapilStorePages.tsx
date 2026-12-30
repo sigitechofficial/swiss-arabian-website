@@ -59,7 +59,6 @@ export function SapilStoreLocatorPage({ data }: { data: StoreLocatorData }) {
     <Wrap className="pb-[88px]">
       <Breadcrumbs label={t("stores.breadcrumb")} items={[{ label: t("home"), href: "/" }, { label: t("pages.stores.title") }]} LinkComponent={SapilLink} />
       <header className="max-w-[760px] mt-[24px] mb-[32px]">
-        <p className={EYEBROW}>{t("stores.eyebrow")}</p>
         <h1 className={H1}>{t("stores.title", { brand })}</h1>
         <p className="text-sapil-ink-2 text-[15px]">{t("stores.lead")}</p>
       </header>
@@ -81,7 +80,6 @@ export function SapilStoreAreaPage({ data }: { data: StoreAreaData }) {
         LinkComponent={SapilLink}
       />
       <header className="max-w-[760px] mt-[24px] mb-[32px]">
-        <p className={EYEBROW}>{t("stores.eyebrow")}</p>
         <h1 className={H1}>{t("stores.storesIn", { area: data.area.name })}</h1>
         <p className="text-sapil-ink-2 text-[15px] whitespace-pre-line">{data.area.intro || t("stores.areaLead", { brand, area: data.area.name })}</p>
       </header>

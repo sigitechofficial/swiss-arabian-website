@@ -20,7 +20,7 @@ import { paymentPageTotals } from "@/features/checkout/utils/paymentPageTotals";
 import { payableDiffers } from "@/features/promotions/utils/moneySummaryRows";
 import { retryNowHref } from "@/features/checkout/utils/paymentRetryHref";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { Button, Eyebrow, Serif } from "../../ui";
+import { Button, Serif } from "../../ui";
 import type { SapilLinkProps } from "../../ui/shared";
 import { OrderSummary, type SummaryLine, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
 import { toSapilSummaryRows } from "../../components/checkout/summaryRows";
@@ -123,7 +123,6 @@ function CardPaymentLayout({
   return (
     <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[56px] items-start max-900:grid-cols-[minmax(0,1fr)] max-900:gap-[24px]">
       <div className="min-w-0">
-        <Eyebrow>{t("checkout.payment")}</Eyebrow>
         <h1 className="font-[400] !leading-[1.05] mt-[10px]">
           {t("checkout.cardPayTitle")} <Serif>{t("checkout.cardPayAccent")}</Serif>
         </h1>
@@ -175,7 +174,6 @@ function ExpiredSession() {
   const t = useSapilCopy();
   return (
     <section className="text-center py-[16px] max-w-[620px] mx-auto">
-      <Eyebrow>{t("checkout.payment")}</Eyebrow>
       <h1 className="font-[400] !leading-[1.05] mt-[12px]">
         {t("checkout.cardExpiredTitle")} <Serif>{t("checkout.cardExpiredAccent")}</Serif>
       </h1>

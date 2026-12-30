@@ -6,7 +6,7 @@ import type { CatalogCollection } from "@/features/catalog/api/catalog.service";
 import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { useCollectionsList } from "@/features/collections/hooks/useCollectionsList";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, EYEBROW, Serif, Wrap, tintValue } from "../../ui";
+import { Button, Serif, Wrap, tintValue } from "../../ui";
 import { SapilContentCrumbs } from "../../components/content/SapilContentCrumbs";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { SapilStatePanel } from "../../components/states/SapilStatePanel";
@@ -29,7 +29,6 @@ export function SapilCollectionsPage({
     <Wrap as="div" className="w-full pb-[88px]">
       <SapilContentCrumbs current={title ?? t("content.collections")} />
       <header className="mt-[24px] mb-[36px]">
-        <p className={EYEBROW}>{t("content.collectionsEyebrow")}</p>
         <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[14px]">
           {title ?? (
             <>

@@ -4,7 +4,7 @@ import { useFailureToast } from "@/components/ui/Toaster";
 import type { GiftChoiceModalProps } from "@/features/promotions/components/GiftChoiceModal";
 import { useGiftChoiceDialog, type GiftChoiceError } from "@/features/promotions/hooks/useGiftChoiceDialog";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
-import { Button, Dialog, EYEBROW, Serif, cx } from "../../ui";
+import { Button, Dialog, Serif, cx } from "../../ui";
 import { SizedImage } from "@/components/ui/SizedImage";
 import { giftGridColumns, giftWindowSize } from "@/features/promotions/utils/giftWindow";
 import { Gift } from "lucide-react";
@@ -37,7 +37,6 @@ export function SapilGiftChoiceDialog({ award, celebrate, onClose }: GiftChoiceM
   return (
     <Dialog open onClose={onClose} size={giftWindowSize(dialog.gifts.length)} label={t("bag.giftKicker")} closeLabel={t("bag.giftLater")}>
       <div className={cx("p-[32px] max-600:p-[20px]", celebrate &&"motion-safe:animate-sapil-pop")}>
-        <p className={EYEBROW}>{t("bag.giftKicker")}</p>
         <h2 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[10px] mb-[10px]">
           {t("bag.giftTitle")} <Serif>{t("bag.giftAccent")}</Serif>
         </h2>

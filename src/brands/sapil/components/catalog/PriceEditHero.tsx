@@ -2,8 +2,8 @@
 
 import type { ReactNode } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { EYEBROW, Serif } from "../../ui";
-import { buttonClass } from "../../ui/Button";
+import { Serif } from "../../ui";
+
 import { cx, type SapilLinkComponent } from "../../ui/shared";
 import { currencySign, currencySignPrefix } from "@/lib/format/money";
 
@@ -55,7 +55,7 @@ export type ShelfBottle = { name: string; href: string; image: string; price: st
  * and five bottles on a shelf with swinging price tags.
  */
 export function PriceEditHero({
-  kicker,
+  kicker: _kicker,
   titleLead,
   titleAccent,
   ghost,
@@ -63,9 +63,9 @@ export function PriceEditHero({
   chips,
   onChip,
   chipsLabel,
-  ctaLabel,
-  ctaHref,
-  note,
+  ctaLabel: _ctaLabel,
+  ctaHref: _ctaHref,
+  note: _note,
   sticker,
   shelf,
   currencyLabel,
@@ -105,7 +105,6 @@ export function PriceEditHero({
         </span>
       ) : null}
       <div>
-        <p className={cx(EYEBROW, "!text-sapil-rose")}>{kicker}</p>
         <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,36px)] leading-[1.05] mt-[6px] mb-[8px] max-900:text-[24px]">
           {titleLead} <Serif className="font-sapil-serif">{titleAccent}</Serif>
         </h1>
@@ -127,13 +126,7 @@ export function PriceEditHero({
             ))}
           </div>
         ) : null}
-        <div className="flex items-center gap-[18px] flex-wrap">
-          {/* No arrow on the button (owner 2026-12-30). */}
-          <LinkComponent href={ctaHref} className={buttonClass("dark")}>
-            {ctaLabel}
-          </LinkComponent>
-          {note ? <span className="text-[14px] text-sapil-ink-2 [&_b]:text-sapil-ink">{note}</span> : null}
-        </div>
+        {/* No "Shop all" button or note (owner 2026-12-30, Sapil team): the price chips are the way in. */}
       </div>
       <div className="relative h-[240px] short:hidden flex items-end justify-center px-[4%] pb-[24px] after:content-[''] after:absolute after:inset-x-0 after:bottom-[8px] after:h-[44px] after:rounded-full after:bg-[rgba(255,255,255,.7)] after:shadow-[0_18px_30px_-18px_rgba(150,80,60,.35)] max-900:h-[160px] max-900:pb-[18px]">
         <span

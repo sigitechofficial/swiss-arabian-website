@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { EYEBROW } from "../../ui";
+
 import { cx, tintStyle, type SapilTint } from "../../ui/shared";
 import { BottleTrio } from "./BottleTrio";
 
@@ -8,10 +8,10 @@ import { BottleTrio } from "./BottleTrio";
  * and three bottles. The colour follows what is shown (a collection, all bottles …).
  */
 export function ShopHero({
-  kind,
+  kind: _kind,
   title,
   sub,
-  meta,
+  meta: _meta,
   color,
   images,
   className,
@@ -35,10 +35,9 @@ export function ShopHero({
       )}
     >
       <div>
-        <p className={EYEBROW}>{kind}</p>
         <h1 className="font-sapil-display font-[400] text-[clamp(22px,2.24vw,34px)] !leading-[1.05] mt-[6px] mb-[6px] max-900:text-[24px]">{title}</h1>
         {sub ? <p className="text-[14px] text-sapil-ink-2 max-w-[60ch]">{sub}</p> : null}
-        {meta ? <p className="mt-[8px] font-[500] text-[13px]">{meta}</p> : null}
+        {/* No bottle count or from-price (owner 2026-12-30, Sapil team). */}
       </div>
       <BottleTrio images={images} eager sizes="(max-width: 900px) 40vw, 240px" className="relative h-[140px] w-[280px] max-900:hidden" />
     </header>

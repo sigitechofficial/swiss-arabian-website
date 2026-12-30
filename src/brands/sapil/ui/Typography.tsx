@@ -33,12 +33,12 @@ export type SectionHeadProps = {
 };
 
 /** v9 `.sec-head`: eyebrow + serif h2 with an accent, optional lead and actions. */
-export function SectionHead({ eyebrow, title, accent, description, actions, as: H = "h2", id, className }: SectionHeadProps) {
+export function SectionHead({ eyebrow: _eyebrow, title, accent, description, actions, as: H = "h2", id, className }: SectionHeadProps) {
   return (
     <div className={cx("flex items-end justify-between gap-[24px] mb-[16px] flex-wrap", className)}>
       <div>
         {/* v9 `.sec-head p` gives the eyebrow ink-2; its 12px top margin is dropped (extra gap above every section) */}
-        {eyebrow && <Eyebrow className="mb-[14px] !text-sapil-ink-2 max-w-[46ch]">{eyebrow}</Eyebrow>}
+        {/* No eyebrow above section titles (owner 2026-12-30: "remove eyebrows"); the prop stays for callers. */}
         <H
           id={id}
           // As plain text (SEO audit p5, p12) it stays a heading for screen readers.
