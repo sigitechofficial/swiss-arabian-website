@@ -25,6 +25,7 @@ export function CouponForm({ foldable = false }: { foldable?: boolean } = {}) {
     applied,
     appliedView,
     appliedIsFixedBxgy,
+    cutNote,
     value,
     setCode,
     code,
@@ -46,6 +47,7 @@ export function CouponForm({ foldable = false }: { foldable?: boolean } = {}) {
               {appliedView?.label || applied.code}
             </p>
             <p className={couponAppliedCode}>{applied.code}</p>
+            {cutNote ? <p className="m-0 mt-0.5 text-caption text-[var(--ink-2)]">{cutNote}</p> : null}
           </div>
           {appliedView?.amount != null && appliedView.amount > 0 ? (
             <span className={couponAppliedAmt} dir="ltr">

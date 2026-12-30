@@ -1,5 +1,6 @@
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import {
+  appliedCoupon,
   appliedPromotionView,
   isFixedAmountBxgy,
   isFreeShippingBenefit,
@@ -40,7 +41,22 @@ export type AppliedOfferRow = {
   delivery: boolean;
   /** A free gift: nothing is taken off the total; its value is struck out beside "Free". */
   gift?: boolean;
+  /** Why the offer takes off less than it says: the offers together reached their joint maximum. */
+  note?: string | null;
 };
+
+/** The server's sentence, in the shopper's language, when a joint maximum made this offer smaller. */
+export function jointMaximumNote(
+  data: PromotionSnapshotV1 | null | undefined,
+  code: string | null | undefined,
+): string | null {
+  const want = code?.trim().toUpperCase();
+  if (!want) return null;
+  const row = (data?.rejected ?? []).find(
+    (item) => item.reason === "COMBINED_DISCOUNT_CAP" && item.code?.trim().toUpperCase() === want,
+  );
+  return row?.message?.trim() || null;
+}
 
 /** The applied offers to list (coupons have their own line; checkout lists gifts as lines). */
 export function appliedOfferRows(
@@ -88,8 +104,23 @@ export function appliedOfferRows(
         tierPercent: selectedTierPercent(item),
         status: view.status ?? null,
         delivery: item.level === "SHIPPING",
+        note: jointMaximumNote(data, item.code),
       };
     });
+}
+
+/**
+ * What the code's own line in the summary shows as saved ("WELCOME10 −⃃10"), on the goods or on
+ * delivery. Added to the listed offers, the totals need no "Discount" row with the same money again.
+ */
+export function listedCouponSaving(
+  data: PromotionSnapshotV1 | null | undefined,
+  part: "goods" | "delivery" = "goods",
+): number {
+  const coupon = appliedCoupon(data);
+  if (!coupon) return 0;
+  const delivery = coupon.level === "SHIPPING" || isFreeShippingBenefit(coupon);
+  return delivery === (part === "delivery") ? (appliedPromotionView(coupon, data).amount ?? 0) : 0;
 }
 
 /**

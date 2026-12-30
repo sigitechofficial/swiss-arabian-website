@@ -2,6 +2,7 @@ import { readOfferDestination, type OfferDestination } from "./offerDestination"
 /** Promotion snapshot v1 — render as sent. Do not invent fields or client math. */
 
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
+import { roundMoney } from "@/lib/format/money";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 
 export const KNOWN_PROMOTION_KINDS = ["COUPON", "AUTOMATIC", "FREE_SHIPPING"] as const;
@@ -128,6 +129,9 @@ export type PromotionSnapshotV1 = {
     amountPayable?: string;
     /** amountPayable minus the exact amount left to pay (≤ 0): the market's payable rounding. */
     payableRounding?: string;
+    /** Paid with loyalty points and gift cards: payments, not discounts. */
+    loyaltyApplied?: string;
+    giftCardApplied?: string;
     /** Paid from the shopper's store credit: a payment, not a discount. */
     storeCreditApplied?: string;
   };
@@ -452,6 +456,21 @@ export function shippingDiscountAmount(
   return Number.isFinite(rowAmount) && rowAmount > 0 ? rowAmount : 0;
 }
 
+/**
+ * What a free-delivery offer sent without an amount takes off. The fee is taken off once, however
+ * many offers give free delivery: the first of them shows what the others' own amounts leave.
+ */
+function deliveryTakenOffBy(item: PromotionApplied, snapshot: PromotionSnapshotV1 | null | undefined): number {
+  const rows = snapshot?.applied ?? [];
+  const own = (row: PromotionApplied) => Math.max(Number(row.amount) || 0, 0);
+  const first = rows.find((row) => isFreeShippingBenefit(row) && row.kind !== "COUPON" && !own(row));
+  if (first && first.code !== item.code) return 0;
+  const named = rows
+    .filter((row) => row.level === "SHIPPING" || isFreeShippingBenefit(row))
+    .reduce((sum, row) => sum + own(row), 0);
+  return Math.max(roundMoney(shippingDiscountAmount(snapshot) - named, snapshot?.context?.currencyCode), 0);
+}
+
 export type AppliedPromotionView = {
   label: string;
   code: string | null;
@@ -484,7 +503,6 @@ export function appliedPromotionView(
 
   if (shipping) {
     const rowAmount = Number(item.amount);
-    const quoted = shippingDiscountAmount(snapshot);
     if (item.kind === "COUPON") {
       if (Number.isFinite(rowAmount) && rowAmount > 0) {
         return { label, code, amount: rowAmount, status: null };
@@ -496,6 +514,7 @@ export function appliedPromotionView(
     if (Number.isFinite(rowAmount) && rowAmount > 0) {
       return { label, code, amount: rowAmount, status: null };
     }
+    const quoted = deliveryTakenOffBy(item, snapshot);
     if (quoted > 0) return { label, code, amount: quoted, status: null };
     return { label, code, amount: null, status: t("promotions.applied.freeShipping") };
   }

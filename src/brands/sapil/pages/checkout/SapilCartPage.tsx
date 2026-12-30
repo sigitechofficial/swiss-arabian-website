@@ -20,6 +20,7 @@ import { useFreeShippingBar } from "@/features/promotions/hooks/useFreeShippingB
 import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
 import { SapilPromoProgress } from "../../components/bag/SapilPromoProgress";
 import { SapilAppliedOffers } from "../../components/bag/SapilAppliedOffers";
+import { EndedOffersNote } from "@/features/promotions/components/EndedOffersNote";
 import { SapilEmptyBagPicks, SapilQuickAdd } from "../../components/bag/SapilBagPicks";
 import { SapilPaymentConfirming } from "../../components/bag/SapilPaymentConfirming";
 import { OrderSummary, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
@@ -326,6 +327,7 @@ export function SapilCartPage() {
             <div className="mt-[14px] flex flex-col gap-[10px]">
               {/* Tabby's official snippet for the amount to pay (Tabby QA); only where checkout offers Tabby. */}
               {payable == null || !bag.currency ? null : <TabbyPromoSnippet amount={payable} currency={bag.currency} source="cart" />}
+              <EndedOffersNote className="text-[13px] text-sapil-ink-2" />
               {bag.priceChanged ? (
                 <p className="text-[13px] text-sapil-ink-2" role="status">
                   {t("bag.pagePriceChanged")}

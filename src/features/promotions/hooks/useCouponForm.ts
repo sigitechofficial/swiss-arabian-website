@@ -11,6 +11,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { appliedCoupon, appliedPromotionView, isFixedAmountBxgy } from "../types/promotions";
 import { couponErrorMessage } from "../utils/couponErrors";
 import { betterOfferMessage } from "../utils/conflictNotes";
+import { jointMaximumNote } from "../utils/appliedOffers";
 import { couponLoginHref, peekPendingCoupon, takePendingCoupon } from "../utils/pendingCoupon";
 
 /**
@@ -149,6 +150,8 @@ export function useCouponForm() {
     appliedView,
     /** "Applied · AED 10" rather than "−AED 10" for a fixed-amount buy-X-get-Y. */
     appliedIsFixedBxgy: applied ? isFixedAmountBxgy(applied) : false,
+    /** Why the code takes off less than it says (a joint maximum), or null. */
+    cutNote: jointMaximumNote(promotions, applied?.code),
     /** What the input shows: the shopper's text, or the code being applied after sign-in. */
     value: apply.isPending && !code ? (apply.variables ?? "") : code,
     setCode: (next: string) => {

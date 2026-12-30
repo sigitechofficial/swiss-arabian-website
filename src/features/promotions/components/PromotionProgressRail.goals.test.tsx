@@ -89,6 +89,26 @@ describe("free delivery with no offer in progress (owner 2026-12-17: the look ch
   });
 });
 
+it("a second offer that waits for more pieces is one more way to save, and none is shown twice", () => {
+  const pieces = (campaignCode: string, message: string) => ({ campaignCode, mechanic: "QUANTITY", message, destination: { kind: "page", path: `/offers/${campaignCode}` } });
+  const free = pieces("BUY_2", "Add 2 more items to get 1 free.");
+  const own = pieces("NOORA", "Add 2 more items from this offer to get 10% off.");
+  const spend = { campaignCode: "TIER", mechanic: "TIERED_SPEND", message: "Spend more to unlock 10% off" };
+  const rail = (primary: object, secondary: object[]) =>
+    readApplicablePromotions({
+      offers: [],
+      freeDelivery: null,
+      progress: { primary, primaryProgress: null, unlockedSummary: null, unlocked: [], secondary, marks: [] },
+    });
+  for (const [data, more] of [[rail(free, [own, spend]), "2 more ways to save"], [rail(spend, [free, own]), "1 more way to save"]] as const) {
+    api.data = data;
+    const { container } = show("cart");
+    expect(screen.getByText(more)).toBeInTheDocument();
+    for (const line of [free, own]) expect(container.textContent?.split(line.message)).toHaveLength(2);
+    cleanup();
+  }
+});
+
 describe("the free gift line (owner 2026-12-17: drawn like Delivery; the shopper can choose)", () => {
   const withGift = () =>
     readApplicablePromotions({
