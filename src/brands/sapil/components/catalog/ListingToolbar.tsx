@@ -140,7 +140,9 @@ export function ListingToolbar({
       ref={toolbarRef}
       data-sapil-toolbar=""
       className={cx(
-        "sticky top-[76px] z-[20] bg-[rgba(247,243,238,.95)] backdrop-blur-[8px] flex items-center gap-[12px] flex-wrap py-[16px] border-b border-sapil-line mb-[40px] max-900:top-[64px]",
+        // No divider line and a small gap to the grid (owner 2026-12-30: "too much unnecessary spacing and
+        // hard lines"); the bar's own paper colour separates it from the cards when it sticks.
+        "sticky top-[76px] z-[20] bg-[rgba(247,243,238,.95)] backdrop-blur-[8px] flex items-center gap-[12px] flex-wrap py-[12px] mb-[16px] max-900:top-[64px]",
         className,
       )}
     >
@@ -148,7 +150,13 @@ export function ListingToolbar({
         ref={barRef}
         role="group"
         aria-label={t("catalog.filtersLabel")}
-        className="flex gap-[8px] flex-wrap max-900:flex-nowrap max-900:overflow-x-auto max-900:[scrollbar-width:none] max-900:[&::-webkit-scrollbar]:hidden max-900:-mx-sapil-gut max-900:px-sapil-gut max-900:w-[calc(100%+var(--sapil-gut)*2)]"
+        // Phones: a full-width row that scrolls sideways when there are filter chips; with the sort alone
+        // (search) it keeps its own width, so the count sits beside it, not on a line of its own.
+        className={cx(
+          "flex gap-[8px] flex-wrap",
+          shown.length > 0 &&
+            "max-900:flex-nowrap max-900:overflow-x-auto max-900:[scrollbar-width:none] max-900:[&::-webkit-scrollbar]:hidden max-900:-mx-sapil-gut max-900:px-sapil-gut max-900:w-[calc(100%+var(--sapil-gut)*2)]",
+        )}
       >
         {shown.map((f) => (
           <button
@@ -186,7 +194,11 @@ export function ListingToolbar({
         ) : null}
       </div>
       {countLabel ? (
-        <span aria-live="polite" className="ms-auto text-[14px] text-sapil-muted tabular-nums max-900:ms-0 max-900:w-full max-900:order-3">
+        <span
+          aria-live="polite"
+          // Phones: under the filter chips when there are filters; beside the sort otherwise (search).
+          className={cx("ms-auto text-[14px] text-sapil-muted tabular-nums", shown.length > 0 && "max-900:ms-0 max-900:w-full max-900:order-3")}
+        >
           {countLabel}
         </span>
       ) : null}

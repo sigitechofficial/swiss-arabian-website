@@ -173,7 +173,7 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
               if (activeIndex >= 0 && hits[activeIndex]) goToHit(activeIndex);
               else if (typed) goToResults();
             }}
-            className="flex shrink-0 items-center gap-[12px] border-b border-sapil-line px-[28px] py-[14px] short:py-[10px] max-900:px-[16px] max-900:pt-[max(12px,env(safe-area-inset-top,0px))] max-900:pb-[12px]"
+            className="flex shrink-0 items-center gap-[12px] px-[28px] py-[14px] short:py-[10px] max-900:px-[16px] max-900:pt-[max(12px,env(safe-area-inset-top,0px))] max-900:pb-[12px]"
           >
             <SearchIcon className="w-[22px] h-[22px] flex-none max-600:hidden" />
             <input
@@ -355,7 +355,7 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
           </div>
           {showResults ? (
             // Always in view, however short the screen: what was found and the way to all of it.
-            <div className="flex shrink-0 items-center justify-between gap-[16px] border-t border-sapil-line px-[28px] py-[12px] short:py-[8px] max-900:px-[16px] max-900:pb-[max(12px,env(safe-area-inset-bottom,0px))]">
+            <div className="flex shrink-0 items-center justify-between gap-[16px] px-[28px] py-[12px] short:py-[8px] max-900:px-[16px] max-900:pb-[max(12px,env(safe-area-inset-bottom,0px))]">
               <p className="m-0 min-w-0 text-[14px] text-sapil-muted max-600:hidden" aria-hidden="true">
                 {status}
               </p>
@@ -436,7 +436,7 @@ function SearchHit({ product, active, onHover, onOpen }: { product: ProductSumma
   const t = useSapilCopy();
   const { model, facts, offer } = useHitModel(product);
   return (
-    <li role="presentation" className="max-900:border-b max-900:border-sapil-line max-900:last:border-b-0">
+    <li role="presentation">
       <SapilLink
         id={`sapil-search-hit-${product.id}`}
         href={model.href}
@@ -496,7 +496,7 @@ function NewInTile({ product }: { product: ProductSummary }) {
   const t = useSapilCopy();
   const { model, facts } = useHitModel(product);
   return (
-    <li className="min-w-0 max-900:border-b max-900:border-sapil-line max-900:last:border-b-0">
+    <li className="min-w-0">
       <SapilLink
         href={model.href}
         className="group flex flex-col gap-[10px] text-sapil-ink no-underline max-1100:flex-row max-1100:items-center max-1100:gap-[14px] max-1100:rounded-[18px] max-1100:p-[8px] max-1100:hover:bg-sapil-white max-900:rounded-none max-900:px-0 max-900:py-[12px] max-900:hover:bg-transparent"

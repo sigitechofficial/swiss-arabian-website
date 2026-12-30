@@ -78,7 +78,8 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
         />
         <form
           role="search"
-          className="flex items-center gap-[12px] border-b border-sapil-ink pb-[10px] mt-[28px] max-w-[720px]"
+          // A soft field, no hard underline (owner 2026-12-30).
+          className="flex items-center gap-[12px] h-[52px] ps-[18px] pe-[16px] rounded-full bg-sapil-white shadow-[inset_0_0_0_1px_var(--sapil-line)] focus-within:shadow-[inset_0_0_0_1.5px_var(--sapil-ink)] mt-[16px] max-w-[720px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:text-sapil-muted"
           onSubmit={(event) => {
             event.preventDefault();
             if (draft.trim()) go(draft.trim());
@@ -91,7 +92,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t("catalog.searchPlaceholder")}
             aria-label={t("catalog.search")}
-            className="flex-1 min-w-0 border-0 bg-transparent font-sapil-serif text-[28px] text-sapil-ink outline-none max-600:text-[22px] [&::-webkit-search-cancel-button]:appearance-none"
+            className="flex-1 min-w-0 border-0 bg-transparent text-[18px] text-sapil-ink outline-none max-600:text-[16px] [&::-webkit-search-cancel-button]:appearance-none"
           />
           {hasQuery ? (
             <Button variant="link" href="/search" LinkComponent={SapilLocaleLink} className="text-[14px]">
@@ -102,6 +103,11 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
             {t("catalog.searchSubmit")}
           </button>
         </form>
+        {/* With a search, the results come first (owner 2026-12-30: "the real thing the user wants to see
+            isn't in the first view"): no banner repeating the words the field already shows. */}
+        {hasQuery ? (
+          <div className="h-[8px]" aria-hidden="true" />
+        ) : (
         <ShopHero
           kind={t("catalog.searchKind")}
           title={hasQuery ? `“${trimmed}”` : t("catalog.searchTitle")}
@@ -121,12 +127,20 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
             .filter((src): src is string => Boolean(src))
             .slice(0, 3)}
         />
-        {hasQuery && !tooShort && search.products.length ? (
+        )}
+        {/* Drawn while the results load too, so the grid does not move down when they arrive. */}
+        {hasQuery && !tooShort && (search.isLoading || search.products.length) ? (
           <ListingToolbar
             facets={[]}
             sorts={sorts}
             sort={sort}
-            countLabel={t("catalog.count", { shown: search.products.length, total: search.total })}
+            countLabel={
+              search.isLoading
+                ? undefined
+                : search.products.length < search.total
+                  ? t("catalog.count", { shown: search.products.length, total: search.total })
+                  : t("catalog.searchCount", { count: search.total })
+            }
             onToggle={() => {}}
             onClearFacet={() => {}}
             onClearAll={() => {}}
@@ -167,7 +181,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
                 </GridMessage>
               </div>
               {newest.length ? (
-                <div className="mt-[56px]">
+                <div className="mt-[28px]">
                   <Eyebrow className="mb-[20px]">{t("catalog.searchNewIn")}</Eyebrow>
                   <ProductGrid products={newest} empty={null} aboveFold={false} />
                 </div>

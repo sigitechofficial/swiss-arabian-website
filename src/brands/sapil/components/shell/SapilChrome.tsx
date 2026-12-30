@@ -71,6 +71,7 @@ export function SapilChrome({
   const announcementPending = !announcementRegion.data && !announcementRegion.isError;
   const markets = useStorefrontMarkets();
   const shopByPending = (!markets.data && !markets.isError) || isLoading;
+  const onSearchPage = pathname === "/search" || pathname.startsWith("/search/");
   const footer = useFooterContent();
   const socialLinks = useBrandSocialLinks();
   const hydrated = useHydrated();
@@ -155,7 +156,9 @@ export function SapilChrome({
             tools={<SapilMarketMenu compact />}
           />
           {storeHeader}
-          {shopByPending ? (
+          {/* The search page has its own starting points (recent and popular searches): no Shop-by row
+              repeating them above it (owner 2026-12-30). */}
+          {onSearchPage ? null : shopByPending ? (
             <div aria-hidden="true" data-sapil-reserve="shop-by" className="bg-sapil-white border-b border-sapil-line h-[55px] max-760:h-[53px]" />
           ) : (
             <SapilShopBy
