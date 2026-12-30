@@ -29,17 +29,18 @@ export function ShopHero({
     <header
       style={tintStyle("--hc", color)}
       className={cx(
-        "relative grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-center gap-[32px] bg-[var(--hc)] rounded-[32px] py-[48px] px-[56px] mt-[24px] mb-[28px] min-h-[300px] overflow-hidden max-900:grid-cols-1 max-900:py-[28px] max-900:px-[22px] max-900:rounded-[24px] max-900:gap-[8px]",
+        // Compact (owner 2026-12-30: the products come into the first view; v9 was 300px+ with an 84px title).
+        "relative grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-[32px] bg-[var(--hc)] rounded-[24px] py-[20px] ps-[32px] pe-[24px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:py-[18px] max-900:px-[18px] max-900:rounded-[20px] max-900:gap-[8px]",
         className,
       )}
     >
       <div>
         <p className={EYEBROW}>{kind}</p>
-        <h1 className="font-sapil-display font-[400] text-[clamp(48px,6vw,84px)] !leading-[1] mt-[12px] mb-[14px]">{title}</h1>
-        {sub ? <p className="text-[17px] text-sapil-ink-2 max-w-[40ch]">{sub}</p> : null}
-        {meta ? <p className="mt-[18px] font-[600] text-[14px]">{meta}</p> : null}
+        <h1 className="font-sapil-display font-[400] text-[clamp(28px,2.8vw,42px)] !leading-[1.05] mt-[6px] mb-[6px] max-900:text-[28px]">{title}</h1>
+        {sub ? <p className="text-[15px] text-sapil-ink-2 max-w-[60ch]">{sub}</p> : null}
+        {meta ? <p className="mt-[8px] font-[500] text-[13px]">{meta}</p> : null}
       </div>
-      <BottleTrio images={images} eager sizes="(max-width: 900px) 40vw, 240px" className="relative h-[260px] max-900:h-[180px]" />
+      <BottleTrio images={images} eager sizes="(max-width: 900px) 40vw, 240px" className="relative h-[140px] w-[280px] max-900:hidden" />
     </header>
   );
 }

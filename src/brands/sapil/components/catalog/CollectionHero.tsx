@@ -48,21 +48,22 @@ export function CollectionHero({
   return (
     <header
       style={tintStyle("--hc", color)}
-      className="grid grid-cols-[minmax(0,6fr)_minmax(0,5fr)] gap-[48px] items-center bg-[var(--hc)] rounded-[32px] py-[48px] pe-[48px] ps-[56px] mt-[24px] mb-[20px] min-h-[460px] overflow-hidden max-900:grid-cols-1 max-900:pt-[28px] max-900:px-[22px] max-900:pb-[24px] max-900:gap-[24px] max-900:rounded-[24px] max-900:min-h-0"
+      // Compact, every part kept (owner 2026-12-30: the products come into the first view; v9 was 460px+).
+      className="grid grid-cols-[minmax(0,7fr)_minmax(0,4fr)] short:grid-cols-1 gap-[32px] items-center bg-[var(--hc)] rounded-[24px] py-[24px] pe-[24px] ps-[32px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:pt-[18px] max-900:px-[18px] max-900:pb-[18px] max-900:gap-[16px] max-900:rounded-[20px]"
     >
       <div>
         <p className={EYEBROW}>{eyebrow}</p>
-        <h1 className="font-sapil-display font-[400] text-[clamp(56px,7vw,112px)] leading-[.95] tracking-[-.01em] mt-[14px] mb-[10px] max-900:text-[56px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(30px,3.2vw,48px)] leading-[1.05] tracking-[-.01em] mt-[6px] mb-[6px] max-900:text-[30px]">
           {title}
         </h1>
         {tagline ? (
-          <p className="font-sapil-serif text-[24px] text-sapil-ink-2 mb-[16px] max-900:text-[20px]">{tagline}</p>
+          <p className="font-sapil-serif text-[17px] text-sapil-ink-2 mb-[8px] max-900:text-[16px]">{tagline}</p>
         ) : null}
-        {story ? <div className="text-[17px] text-sapil-ink-2 max-w-[48ch]">{story}</div> : null}
+        {story ? <div className="text-[15px] text-sapil-ink-2 max-w-[70ch]">{story}</div> : null}
         {meta.length ? (
-          <ul className="list-none flex flex-wrap gap-[8px] mt-[22px] mb-[26px] p-0 [&_b]:font-[700]">
+          <ul className="list-none flex flex-wrap gap-[8px] mt-[12px] mb-[14px] p-0 [&_b]:font-[600]">
             {meta.map((m, i) => (
-              <li key={i} className="bg-[rgba(255,255,255,.75)] rounded-full py-[7px] px-[14px] text-[14px]">
+              <li key={i} className="bg-[rgba(255,255,255,.75)] rounded-full py-[5px] px-[12px] text-[13px]">
                 {m}
               </li>
             ))}
@@ -71,7 +72,7 @@ export function CollectionHero({
         {ctas ? <div className="flex gap-[10px] flex-wrap">{ctas}</div> : null}
       </div>
       {photoSlides?.length ? (
-        <div className="relative h-full min-h-[380px] max-900:min-h-[300px]">
+        <div className="relative h-full min-h-[220px] max-900:min-h-[180px] short:hidden">
           <BannerSlideshow
             slides={photoSlides}
             fallbackAlt={photoAlt ?? ""}
@@ -82,7 +83,7 @@ export function CollectionHero({
           />
         </div>
       ) : photo ? (
-        <div className="relative h-full min-h-[380px] max-900:min-h-[300px]">
+        <div className="relative h-full min-h-[220px] max-900:min-h-[180px] short:hidden">
           <MediaImage
             src={photo}
             alt={photoAlt ?? ""}
@@ -116,7 +117,7 @@ export function CollectionHero({
           height="86%"
           shadow="drop-shadow(0 20px 20px rgba(22,20,15,.2))"
           sizes="(max-width: 900px) 50vw, 300px"
-          className={cx("relative h-full min-h-[380px] flex items-end justify-center max-900:min-h-[300px]")}
+          className={cx("relative h-full min-h-[220px] flex items-end justify-center max-900:min-h-[180px] short:hidden")}
         />
       )}
     </header>
