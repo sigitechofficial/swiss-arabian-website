@@ -209,26 +209,26 @@ export function SapilAccountPage() {
           <SapilStoreCreditPanel />
 
           <AccountPanel id="acc-tiles" title={t("account.dashShortcuts")}>
-            <ul className="grid list-none grid-cols-4 gap-px bg-sapil-line max-1280:grid-cols-2 max-480:grid-cols-[minmax(0,1fr)]">
+            <ul className="grid list-none grid-cols-2 gap-px bg-sapil-line max-480:grid-cols-[minmax(0,1fr)]">
               {SAPIL_ACCOUNT_NAV.map((item) => {
                 const Icon = SAPIL_ACCOUNT_ICONS[item.href];
                 return (
                   <li key={item.href} className="flex">
                     <SapilLink
                       href={item.href}
-                      className="group/tile relative flex w-full flex-col gap-[12px] bg-sapil-white p-[24px] text-start [transition:background-color_.2s] hover:bg-sapil-paper max-600:p-[20px] max-480:flex-row max-480:items-center max-480:gap-[16px] max-480:py-[16px] max-480:pe-[48px]"
+                      className="group/tile relative flex w-full flex-row items-center gap-[12px] bg-sapil-white py-[12px] ps-[16px] pe-[40px] text-start [transition:background-color_.2s] hover:bg-sapil-paper"
                     >
-                      <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
-                        {Icon ? <Icon size={18} strokeWidth={1.6} /> : null}
+                      <span className="grid size-[32px] shrink-0 place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
+                        {Icon ? <Icon size={16} strokeWidth={1.6} /> : null}
                       </span>
-                      <span className="block min-w-0 pe-[16px] max-480:pe-0">
+                      <span className="block min-w-0">
                         <span className="block text-[14px] font-[500]">{t(item.label)}</span>
-                        <span className="mt-[4px] block text-[12px] leading-[1.55] text-sapil-ink-2">{t(item.tile)}</span>
+                        <span className="mt-[2px] block text-[12px] leading-[1.4] text-sapil-ink-2">{t(item.tile)}</span>
                       </span>
                       <ChevronRight
                         size={16}
                         aria-hidden="true"
-                        className="absolute end-[20px] top-[24px] text-[rgba(30,27,24,.3)] [transition:color_.2s,translate_.2s] group-hover/tile:translate-x-[2px] group-hover/tile:text-sapil-accent rtl:rotate-180 rtl:group-hover/tile:-translate-x-[2px] max-480:top-1/2 max-480:-translate-y-1/2"
+                        className="absolute end-[14px] top-1/2 -translate-y-1/2 text-[rgba(30,27,24,.3)] [transition:color_.2s,translate_.2s] group-hover/tile:translate-x-[2px] group-hover/tile:text-sapil-accent rtl:rotate-180 rtl:group-hover/tile:-translate-x-[2px]"
                       />
                     </SapilLink>
                   </li>
