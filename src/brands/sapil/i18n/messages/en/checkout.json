@@ -106,8 +106,6 @@
   "promoPlaceholder": "Discount code",
   "promoApply": "Apply",
   "promoApplying": "Applying…",
-  "promoReplace": "Replace",
-  "promoApplied": "{code} applied",
   "promoSignInToUse": "{code} is for signed-in shoppers. Sign in or create an account, and we’ll apply it to your bag.",
   "promoSignInLink": "Sign in to use it",
   "haveAccount": "Have an account?",

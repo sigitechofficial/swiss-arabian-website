@@ -100,8 +100,6 @@
   "promoPlaceholder": "رمز الخصم",
   "promoApply": "تطبيق",
   "promoApplying": "جارٍ التطبيق…",
-  "promoReplace": "استبدال",
-  "promoApplied": "تم تطبيق {code}",
   "promoSignInToUse": "{code} للمتسوقين المسجّلين. سجّل الدخول أو أنشئ حسابًا، وسنطبّقه على حقيبتك.",
   "promoSignInLink": "سجّل الدخول لاستخدامه",
   "haveAccount": "لديك حساب؟",

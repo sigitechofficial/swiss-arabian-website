@@ -37,7 +37,7 @@ import { isAnswerMissing } from "@/features/checkout/utils/checkoutQuestions";
 import { deliveryOptionTitles, paymentStepKinds } from "@/features/checkout/utils/methodLabels";
 import type { PayRow } from "@/features/checkout/utils/paymentOptions";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
-import { appliedCoupon } from "@/features/promotions";
+import { appliedCouponCodes } from "@/features/promotions";
 import { useCouponForm } from "@/features/promotions/hooks/useCouponForm";
 import { useGiftAwards } from "@/features/promotions/hooks/useGiftAwards";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
@@ -50,6 +50,7 @@ import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { linePriceParts, lineHref } from "../../components/bag/bagData";
+import { SapilPromoCodes } from "../../components/checkout/SapilPromoCodes";
 import {
   CheckoutEmptyCard,
   OrderSummary,
@@ -335,7 +336,7 @@ export function SapilCheckoutPage() {
   if (!f.showLayout) return <></>;
 
   /* ——— summary data ——— */
-  const applied = appliedCoupon(f.promoSnapshot);
+  const appliedCodes = appliedCouponCodes(f.promoSnapshot).join(", ");
   const summaryLines: SummaryLine[] = f.summaryLines.map((line) => {
     const prices = linePriceParts(line, f.promoSnapshot, bag.promotions);
     return {
@@ -374,7 +375,7 @@ export function SapilCheckoutPage() {
           moneySummaryRows({
             subtotal: f.subtotal,
             discount: f.discount,
-            couponCode: applied?.code ?? null,
+            couponCode: appliedCodes || null,
             // The offer rows above the totals already say what they take off.
             offersListed: offersCoverDiscount(listedOfferSaving(f.promoSnapshot), f.discount),
             deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(f.promoSnapshot), f.shipDiscount),
@@ -525,21 +526,10 @@ export function SapilCheckoutPage() {
         ),
       }
     : coupon.fieldError
-    ? { tone: "bad" as const, content: coupon.fieldError }
-    : coupon.applied?.code
-      ? {
-          tone: "good" as const,
-          content: (
-            <>
-              {richText(t("checkout.promoApplied"), { code: <b>{coupon.applied.code}</b> })}
-              {coupon.appliedView?.label ? `: ${coupon.appliedView.label}` : ""}.{" "}
-              <button type="button" className={cx(buttonClass("link"), "!text-[13px]")} onClick={() => void coupon.onRemove()} disabled={coupon.busy}>
-                {coupon.removing ? t("checkout.promoRemoving") : t("checkout.promoRemove")}
-              </button>
-            </>
-          ),
-        }
-      : null;
+      ? { tone: "bad" as const, content: coupon.fieldError }
+      : coupon.replacedNote
+        ? { tone: "info" as const, content: coupon.replacedNote }
+        : null;
 
   return (
     // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
@@ -743,11 +733,8 @@ export function SapilCheckoutPage() {
               onSubmit: (event) => void coupon.onApply(event),
               disabled: coupon.busy || !coupon.cartId,
               busy: coupon.busy,
-              submitLabel: coupon.applying
-                ? t("checkout.promoApplying")
-                : coupon.applied?.code
-                  ? t("checkout.promoReplace")
-                  : t("checkout.promoApply"),
+              submitLabel: coupon.applying ? t("checkout.promoApplying") : t("checkout.promoApply"),
+              codes: <SapilPromoCodes coupon={coupon} />,
               message: couponMessage,
             }}
             rewards={
