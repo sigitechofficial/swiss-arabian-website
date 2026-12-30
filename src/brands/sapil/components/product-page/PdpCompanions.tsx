@@ -124,7 +124,7 @@ export function PdpCompanions({
               <aside className="bg-sapil-paper rounded-[24px] p-[22px]">
                 <p className="text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{t("product.companionsSummary")}</p>
                 {c.subtotal != null && c.total != null && c.discount != null ? (
-                  <>
+                  <div>
                     {/* "Before savings" only when there is a saving: otherwise it repeats the total. */}
                     {c.discount > 0 ? (
                       <>
@@ -133,7 +133,7 @@ export function PdpCompanions({
                       </>
                     ) : null}
                     <SummaryRow variant="total" label={copy.total} value={money(c.total)} />
-                  </>
+                  </div>
                 ) : null}
                 <button
                   type="button"

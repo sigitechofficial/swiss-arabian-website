@@ -341,7 +341,8 @@ export function SummaryRow({
         "flex justify-between gap-[12px] text-[14px] leading-[1.4] mb-[3px]",
         variant === "default" && "text-sapil-ink-2",
         variant === "save" && "text-sapil-sale",
-        variant === "total" && "!text-[15px] !leading-[1.3] text-sapil-ink font-[500] mt-[8px] !mb-[10px] pt-[8px] border-t border-sapil-line",
+        // A total with no rows above it draws no divider line (nothing to separate it from).
+        variant === "total" && "!text-[15px] !leading-[1.3] text-sapil-ink font-[500] mt-[8px] !mb-[10px] pt-[8px] border-t border-sapil-line first:mt-0 first:pt-0 first:border-t-0",
       )}
     >
       {/* The label wraps, the amount keeps its line: nothing widens the drawer at 320px. */}
