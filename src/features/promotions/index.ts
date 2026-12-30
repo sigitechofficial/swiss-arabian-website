@@ -7,7 +7,8 @@ export type {
   GiftCardBalance,
 } from "./types/promotions";
 export {
-  appliedCoupon,
+  appliedCouponCodes,
+  appliedCoupons,
   shippingDiscountAmount,
   visibleApplied,
   visibleGiftCards,

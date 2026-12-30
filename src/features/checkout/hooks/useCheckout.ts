@@ -21,7 +21,7 @@ import { useUiStore } from "@/stores/useUiStore";
 import { getActiveCart } from "@/features/cart/api/cart.service";
 import { loyaltyRedemptionSignature } from "@/features/loyalty/types/loyalty";
 import {
-  appliedCoupon,
+  appliedCouponCodes,
   giftCardSignature,
   storeCreditAppliedFrom,
   giftSelectionSignature,
@@ -220,7 +220,7 @@ function commerceSignature(lines: CartLine[]): string {
   const state = useCartStore.getState();
   return promotionCheckoutSignature({
     lines,
-    couponCode: appliedCoupon(state.promotions)?.code ?? "",
+    couponCode: appliedCouponCodes(state.promotions).join(","),
     merchandiseDiscount: state.totals?.discount ?? 0,
     shippingDiscount: shippingDiscountAmount(state.promotions),
     giftCards: giftCardSignature(state.promotions),
@@ -457,9 +457,7 @@ export function useCheckout({
   const marketConfirmed = useUiStore((s) => s.marketResolution === "confirmed");
   const authBootstrapped = useAuthStore((s) => s.bootstrapped);
   const signedIn = useAuthStore((s) => s.user !== null);
-  const couponCode = useCartStore(
-    (s) => appliedCoupon(s.promotions)?.code ?? "",
-  );
+  const couponCode = useCartStore((s) => appliedCouponCodes(s.promotions).join(","));
   const discountTotal = useCartStore((s) => s.totals?.discount ?? 0);
   const shippingDiscount = useCartStore((s) =>
     shippingDiscountAmount(s.promotions),
