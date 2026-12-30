@@ -626,6 +626,7 @@
   "orders.loadingOne": "جارٍ تحميل طلبك…",
   "orders.backToHistory": "العودة إلى سجل المشتريات",
   "orders.placedOn": "تم الطلب في {date}",
+  "orders.replacementFor": "هذا هو الطلب البديل لطلبك {order}.",
   "orders.completePayment": "أكمل الدفع",
   "orders.subBox.chip": "صندوق الاشتراك",
   "orders.subBox.line": "{plan} · صندوق {month}",

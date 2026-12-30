@@ -8,6 +8,7 @@ const delivered: OrderTrackingSummary = {
   orderId: "o-1",
   orderNumber: "SA-1",
   displayNumber: null,
+  replacementFor: null,
   paymentStatus: "PAID",
   stopRequest: { canAsk: false, askedAt: null },
   refunds: [],

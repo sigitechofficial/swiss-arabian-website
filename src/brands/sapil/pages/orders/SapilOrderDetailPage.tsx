@@ -11,6 +11,8 @@ import { cancellableOrderLines } from "@/features/orders/utils/cancelItems";
 import { orderProgressStep } from "@/features/orders/utils/orderStatus";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { linkSlots } from "@/lib/i18n/TextWithLinks";
+import { ReplacementForLine } from "@/features/orders/components/ReplacementForLine";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Button } from "../../ui";
 import { buttonClass } from "../../ui/Button";
@@ -104,7 +106,17 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
           </span>
         </>
       }
-      intro={<OrderStatusPills state={order.customerState} />}
+      intro={
+        <>
+          <OrderStatusPills state={order.customerState} />
+          <ReplacementForLine
+            replacementFor={order.replacementFor}
+            text={t("account.odReplacementFor", linkSlots(["order"]))}
+            linked
+            className="mt-[10px]"
+          />
+        </>
+      }
       highlight={
         delivery
           ? { ...delivery, detail: orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale) }

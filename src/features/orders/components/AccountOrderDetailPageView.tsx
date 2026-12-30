@@ -6,6 +6,8 @@ import { cancelledBoxMessage, subscriptionBoxLine, subscriptionHref } from "../u
 import { useFailureToast, useSuccessToast } from "@/components/ui/Toaster";
 import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { linkSlots } from "@/lib/i18n/TextWithLinks";
+import { ReplacementForLine } from "./ReplacementForLine";
 import type { Translator } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -352,6 +354,12 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                 {t("account.itemCount", { count: itemCount })}
               </span>
             </p>
+            <ReplacementForLine
+              replacementFor={order.replacementFor}
+              text={t("orders.replacementFor", linkSlots(["order"]))}
+              linked
+              className={accountLede}
+            />
           </div>
           {payable ? (
             <LocaleLink

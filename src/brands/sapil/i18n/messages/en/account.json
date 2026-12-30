@@ -307,6 +307,7 @@
   "odFailedAccent": "didn’t go through.",
   "odStatusTitle": "Order {number}",
   "odOrder": "Order",
+  "odReplacementFor": "This is the replacement for your order {order}.",
   "odReceipt": "We’ve emailed your receipt to {email}.",
   "odReceiptNotEmailed": "Keep your order number: it is how you follow this order.",
   "odReceiptNoEmail": "Your confirmation is on its way to your inbox.",

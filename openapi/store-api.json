@@ -1866,6 +1866,16 @@
             },
             "type": "array"
           },
+          "replacementFor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReplacementForDto"
+              }
+            ],
+            "description": "The order this one replaces an item of (an exchange); null for every other order.",
+            "nullable": true,
+            "type": "object"
+          },
           "shipments": {
             "items": {
               "$ref": "#/components/schemas/GuestShipmentSummaryDto"
@@ -1890,6 +1900,7 @@
           "orderId",
           "orderNumber",
           "displayNumber",
+          "replacementFor",
           "paymentStatus",
           "customerState",
           "createdAt",
@@ -5243,6 +5254,16 @@
             },
             "type": "object"
           },
+          "replacementFor": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontReplacementForDto"
+              }
+            ],
+            "description": "The order this one replaces an item of (an exchange); null for every other order.",
+            "nullable": true,
+            "type": "object"
+          },
           "selectedDeliveryMethod": {
             "allOf": [
               {
@@ -5313,6 +5334,7 @@
           "created",
           "createdAt",
           "deliveredAt",
+          "replacementFor",
           "shipments"
         ],
         "type": "object"
@@ -9858,6 +9880,21 @@
           "cancelled"
         ],
         "type": "string"
+      },
+      "StorefrontReplacementForDto": {
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "orderNumber": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "orderNumber"
+        ],
+        "type": "object"
       },
       "StorefrontRequestLineDto": {
         "properties": {
