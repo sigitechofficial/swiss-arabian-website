@@ -6,6 +6,7 @@ import { formErrorText } from "@/lib/i18n/formErrors";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { Controller } from "react-hook-form";
 import { useAuthHref, useRegisterForm } from "../hooks/useAuthForms";
+import { AuthRefusal, useAuthRefusal } from "./AuthRefusal";
 import { AuthShell } from "./AuthShell";
 import { usePendingCouponCode } from "@/features/promotions/hooks/usePendingCouponCode";
 import { AuthTermsNotice } from "./AuthTermsNotice";
@@ -22,7 +23,8 @@ const linkButtonClass = "font-medium text-terra disabled:opacity-60";
 export function RegisterPageView() {
   const loginHref = useAuthHref("/login");
   const t = useShopCopy();
-  const register = useRegisterForm(t("auth.register.offersConsent"));
+  const { refusal, feedback } = useAuthRefusal();
+  const register = useRegisterForm(t("auth.register.offersConsent"), feedback);
   const { form, submit, step } = register;
   const pendingCoupon = usePendingCouponCode();
   const offersWanted = form.watch("marketingConsent") && form.watch("smsConsent");
@@ -51,6 +53,19 @@ export function RegisterPageView() {
             ? t("auth.register.accountFoundSubtitleEmail", { email: pending.email ?? "" })
             : t("auth.login.codeSubtitle", { email: pending.email ?? "" })
           : t("auth.codeSentToMobile", { digits: pending.phoneHint ?? "" });
+    // Over: no code of this sign-up works any more, so only a new one is offered.
+    if (register.expired) {
+      return (
+        <AuthShell heading={t("auth.createAccount")} subtitle={t("auth.register.subtitle")}>
+          <div className="flex w-full flex-col gap-5">
+            <AuthRefusal message={refusal} />
+            <AuthSubmitButton type="button" autoFocus onClick={register.startOver}>
+              {t("auth.register.startAgain")}
+            </AuthSubmitButton>
+          </div>
+        </AuthShell>
+      );
+    }
     return (
       <AuthShell heading={heading} subtitle={subtitle}>
         <form className="flex w-full flex-col gap-5" onSubmit={register.submitCodes} noValidate>
@@ -78,6 +93,7 @@ export function RegisterPageView() {
               error={formErrorText(t, errors.phoneCode?.message)}
             />
           )}
+          <AuthRefusal message={refusal} />
           <AuthSubmitButton aria-busy={Boolean(busy) || undefined} disabled={busy}>
             <BusyLabel busy={Boolean(busy)} status={t("auth.register.confirming")}>{t("auth.register.confirm")}</BusyLabel>
           </AuthSubmitButton>
@@ -192,7 +208,8 @@ export function RegisterPageView() {
             }}
           />
         </div>
-        <div className="pt-5">
+        <div className="flex flex-col gap-4 pt-5">
+          <AuthRefusal message={refusal} />
           <AuthSubmitButton aria-busy={Boolean(form.formState.isSubmitting) || undefined} disabled={form.formState.isSubmitting}>
             <BusyLabel busy={Boolean(form.formState.isSubmitting)} status={t("auth.register.creating")}>{t("auth.register.create")}</BusyLabel>
           </AuthSubmitButton>
