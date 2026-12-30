@@ -18,7 +18,7 @@ import { useMarket } from "@/providers/MarketProvider";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { SapilFooterView, SapilNewsletterBand } from "./SapilFooter";
+import { SapilFooterView } from "./SapilFooter";
 import { SapilCheckoutHeader } from "./SapilCheckoutHeader";
 import { SapilHeader, type SapilLogo } from "./SapilHeader";
 import { SapilLocaleSwitcher } from "./SapilLocaleSwitcher";
@@ -163,14 +163,11 @@ export function SapilChrome({
       </main>
       {beforeFooter}
       <div data-sapil-chrome="" className="contents">
-      {/* The newsletter as its own band right above the footer, on every page (owner 2026-12-30). */}
-      <SapilNewsletterBand
-        heading={footer.newsletterHeading}
-        placeholder={footer.newsletterPlaceholder}
-        buttonLabel={footer.newsletterButtonLabel}
-      />
       <SapilFooterView
         logo={logo}
+        newsletterHeading={footer.newsletterHeading}
+        newsletterPlaceholder={footer.newsletterPlaceholder}
+        newsletterButtonLabel={footer.newsletterButtonLabel}
         columns={columns}
         columnsLoading={isLoading}
         copyright={footer.copyrightText || t("shell.copyright", { year: new Date().getFullYear(), brand })}
