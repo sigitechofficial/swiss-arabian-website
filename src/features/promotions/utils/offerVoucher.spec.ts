@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readPromotionDiscovery } from "../types/discovery";
-import { mapDiscoveryOffers, offersLedByProduct, spendProgressBar } from "./offerVoucher";
+import { mapDiscoveryOffers, offersLedByProduct, ruleUnderName, spendProgressBar } from "./offerVoucher";
 
 const t = ((key: string, values?: Record<string, unknown>) =>
   values?.date ? `${key}:${String(values.date)}` : key) as Parameters<typeof mapDiscoveryOffers>[1];
@@ -218,5 +218,13 @@ describe("what limits an offer (723)", () => {
   it("an offer without a limit reads as before", () => {
     const free = { ...limited, details: { ...limited.details, restrictions: [] } };
     expect(mapDiscoveryOffers([free], t)[0].text).toBe("Add any piece.");
+  });
+});
+
+describe("the offer's rule under a name typed by staff (744)", () => {
+  it("is named when the name does not say it, once", () => {
+    expect(ruleUnderName({ headline: "Weekend", short: "Buy 3, 15% off" })).toBe("Buy 3, 15% off");
+    expect(ruleUnderName({ headline: "Buy 3, 15% off", short: "Buy 3, 15% off" })).toBeNull();
+    expect(ruleUnderName({ title: "Weekend" })).toBeNull();
   });
 });

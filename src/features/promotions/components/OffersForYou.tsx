@@ -17,6 +17,7 @@ import {
   mapDiscoveryOffers,
   offerStamp,
   offersLedByProduct,
+  ruleUnderName,
 } from "../utils/offerVoucher";
 
 export function OffersForYou({
@@ -94,6 +95,7 @@ function OfferVoucher({
   const t = useShopCopy();
   const stamp = offerStamp(offers);
   const only = offers.length === 1;
+  const rule = ruleUnderName(first);
 
   return (
     <button
@@ -125,6 +127,11 @@ function OfferVoucher({
           <span className="text-label leading-snug text-[#5F534A] [overflow-wrap:anywhere]">
             {/* The whole name, wrapped (QA-92 at 375), in its own direction (QA-97). */}
             <bdi>{headline}</bdi>
+          </span>
+        ) : null}
+        {only && rule ? (
+          <span className="text-label leading-snug text-[#211B17] [overflow-wrap:anywhere]">
+            <bdi>{rule}</bdi>
           </span>
         ) : null}
         <span className="inline-flex items-center gap-1 text-label font-medium text-[#8A4332]">
