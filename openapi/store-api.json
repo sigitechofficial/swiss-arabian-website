@@ -11102,7 +11102,7 @@
                 "$ref": "#/components/schemas/SiteSignInWaysDto"
               }
             ],
-            "description": "The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it."
+            "description": "The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it; both mobile ways are false in a market without an SMS or WhatsApp service."
           },
           "snapchatPixel": {
             "allOf": [
