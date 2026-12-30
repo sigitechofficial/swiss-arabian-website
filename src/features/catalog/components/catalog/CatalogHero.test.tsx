@@ -1,6 +1,6 @@
 import { render, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { CatalogHero } from "./CatalogHero";
+import { CatalogAbout, CatalogHero } from "./CatalogHero";
 
 vi.mock("@/lib/i18n/useShopCopy", () => ({ useShopCopy: () => (key: string) => key }));
 vi.mock("@/lib/i18n/LocaleLink", () => ({
@@ -121,5 +121,32 @@ describe("title panel under a wide banner", () => {
       <CatalogHero meta={{ ...meta, wide: false, intro: "Luxurious scented oils." } as never} heroAlt="Perfumes" />,
     );
     expect(container.querySelector("#collection-intro")?.className).toContain("rgba(250,246,238");
+  });
+});
+
+// The owner, Azure dev 2026-12-30: the collection's description goes to the end of the page, above
+// the footer; the title stays under the banner.
+describe("collection description at the end of the page", () => {
+  const withIntro = { ...meta, intro: "The Harmony Collection stands as an ode." };
+
+  it("keeps the title at the top and leaves the description out of it", () => {
+    const { container } = render(<CatalogHero meta={withIntro as never} heroAlt="Harmony" introAtEnd />);
+    expect(container.querySelector("#collection-intro")).toBeNull();
+    const h1 = container.querySelector("h1");
+    expect(h1?.textContent).toBe("Perfumes");
+    expect(h1?.className).not.toContain("sr-only");
+  });
+
+  it("draws only the whole description at the end, no second title", () => {
+    const { container } = render(<CatalogAbout meta={withIntro as never} />);
+    expect(container.querySelector("h1, h2")).toBeNull();
+    const intro = container.querySelector("#collection-intro");
+    expect(intro?.textContent).toContain("ode");
+    expect(intro?.className).not.toContain("line-clamp");
+    expect(container.querySelector("button")).toBeNull();
+  });
+
+  it("draws nothing at the end when there is no description", () => {
+    expect(render(<CatalogAbout meta={meta as never} />).container.innerHTML).toBe("");
   });
 });

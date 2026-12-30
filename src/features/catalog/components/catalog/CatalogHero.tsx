@@ -2,7 +2,7 @@
 
 import { titleWords } from "@/lib/i18n/wordCase";
 import dynamic from "next/dynamic";
-import { useLayoutEffect, useState } from "react";
+import { useLayoutEffect, useState, type ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { pageContainer } from "@/styles/siteChrome";
@@ -50,6 +50,8 @@ import {
   catalogIntroToggleClosed,
   catalogIntroToggleOpen,
   catalogTitlePhone,
+  catalogAbout,
+  catalogAboutInner,
 } from "../../catalogChrome";
 
 // The HTML cleaner is heavy: only a collection whose text is HTML loads it (the server still renders it).
@@ -139,21 +141,30 @@ function CollectionBanner({ meta, alt }: { meta: CatalogHeroMeta; alt: string })
  * and a "Read more" button at the end of the last one (UAE C87); the whole text stays in the page for search engines and
  * screen readers. Wider screens always show all of it.
  */
-function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }) {
+function CollectionIntro({
+  intro,
+  onLight,
+  clamped = true,
+}: {
+  intro: string;
+  onLight: boolean;
+  /** Two lines and "Read more" on phones; at the end of the page the whole text shows. */
+  clamped?: boolean;
+}) {
   const copy = useShopCopy();
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const [open, setOpen] = useState(false);
   const [long, setLong] = useState(false);
   useLayoutEffect(() => {
-    if (!element || open) return;
+    if (!element || open || !clamped) return;
     const measure = () => setLong(element.scrollHeight > element.clientHeight + 1);
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(measure);
     observer.observe(element);
     return () => observer.disconnect();
-  }, [element, intro, open]);
-  const className = `${onLight ? catalogIntroOnLight : collectionIntro} ${catalogIntroPhone} ${open ? "" : catalogIntroClamped}`;
+  }, [element, intro, open, clamped]);
+  const className = `${onLight ? catalogIntroOnLight : collectionIntro} ${catalogIntroPhone} ${open || !clamped ? "" : catalogIntroClamped}`;
   return (
     <div className="relative">
       {HTML_TAG.test(intro) ? (
@@ -179,8 +190,8 @@ function CollectionIntro({ intro, onLight }: { intro: string; onLight: boolean }
   );
 }
 
-export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt: string }) {
-  const copy = useShopCopy();
+/** How the hero lays out: a wide banner over the page, or a title panel (with a photo beside it). */
+function heroLayout(meta: CatalogHeroMeta) {
   // Art taller than it is wide is no banner: at full width it filled two desktop screens before the
   // first product (450 x 650 drawn 1,730px tall). It stands beside the title instead.
   const portrait =
@@ -189,6 +200,39 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
   const wide = Boolean(meta.wide && !portrait);
   // Under a wide banner the title panel is the page's light background, not the dark block.
   const onLight = Boolean(wide && (meta.heroImage || meta.heroSlides?.length));
+  return { wide, onLight };
+}
+
+/**
+ * The collection's description at the end of the page, above the footer (the owner, Azure dev
+ * 2026-12-30: the products come straight under the banner and title). The title stays at the top.
+ */
+export function CatalogAbout({ meta, children }: { meta: CatalogHeroMeta; children?: ReactNode }) {
+  if (!meta.intro && !children) return null;
+  return (
+    <section className={catalogAbout} aria-labelledby="collection-heading">
+      {meta.intro ? (
+        <div className={`${pageContainer} ${catalogAboutInner}`}>
+          <CollectionIntro intro={meta.intro} onLight clamped={false} />
+        </div>
+      ) : null}
+      {children}
+    </section>
+  );
+}
+
+export function CatalogHero({
+  meta,
+  heroAlt,
+  introAtEnd = false,
+}: {
+  meta: CatalogHeroMeta;
+  heroAlt: string;
+  /** The description is drawn at the end of the page (CatalogAbout), not under the title. */
+  introAtEnd?: boolean;
+}) {
+  const copy = useShopCopy();
+  const { wide, onLight } = heroLayout(meta);
   // The photo beside the title. Without one the title panel takes the whole width: a two-column
   // box with an empty white half read as a missing banner (Azure dev, offer lists 2026-12-23).
   const sideImage = Boolean(meta.heroImage && !wide);
@@ -240,7 +284,7 @@ export function CatalogHero({ meta, heroAlt }: { meta: CatalogHeroMeta; heroAlt:
               {titleWords(meta.title)}
               {meta.titleEm ? <em className={`${onLight ? catalogEmOnLight : collectionEm} ${catalogEmPhone}`}> {titleWords(meta.titleEm)}</em> : null}
             </h1>
-            {meta.intro ? <CollectionIntro intro={meta.intro} onLight={onLight} /> : null}
+            {meta.intro && !introAtEnd ? <CollectionIntro intro={meta.intro} onLight={onLight} /> : null}
             {meta.action ? (
               <LocaleLink className={`${onLight ? catalogActionOnLight : catalogAction} ${catalogActionPhone}`} href={meta.action.href}>
                 {meta.action.label}

@@ -216,3 +216,10 @@ export const catalogEyebrowOnLight =
   "m-0 mb-3 text-[length:var(--fs-eyebrow,0.68rem)] font-semibold tracking-[0.02em] text-copper capitalize";
 
 export const catalogEmOnLight = "text-copper";
+
+/** The collection's description at the end of the page, above the footer, close under the last cards. */
+export const catalogAbout = "bg-[var(--cream)] pt-0 pb-[clamp(2rem,4vw,3rem)]";
+/** The product grid's bottom space when the description follows it (the owner: less gap). */
+export const catalogGridBeforeAbout = "pb-[clamp(1.5rem,2.5vw,2rem)]!";
+export const catalogAboutInner =
+  "flex flex-col items-center px-[clamp(1rem,3vw,2rem)] text-center text-[var(--ink)] [&_#collection-intro]:mt-0!";

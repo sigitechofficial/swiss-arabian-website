@@ -105,6 +105,7 @@ export function CollectionDetailPageView({
       slug={slug}
       products={products}
       banner={banner}
+      introAtEnd
       listingQuery={listingQuery}
       defaultSort={COLLECTION_DEFAULT_SORT}
       facets={facets}
