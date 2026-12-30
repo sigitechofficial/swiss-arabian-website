@@ -76,6 +76,14 @@ function deploymentThemeKey(): string {
   return resolveBrand({ brandCode: buildBrandCode() }).themeKey;
 }
 
+/** Request header the proxy sets from `?design=N` (the team's preview links, local and dev only). */
+export const PAGE_DESIGN_PREVIEW_HEADER = "x-page-design-preview";
+
+/** Environments where `?design=N` previews a design the market has not switched on: never a real store. */
+export function designPreviewAllowed(env: string): boolean {
+  return env === "local" || env === "dev";
+}
+
 /**
  * The design to draw: the admin's choice for this address and market when this build carries it,
  * else Design 1 (also when the backend cannot be reached).
@@ -84,7 +92,8 @@ export function chooseDesign(
   pageKey: PageKey,
   chosen: Readonly<Record<string, number>>,
   carried: Readonly<Record<string, readonly number[]>> = buildPageDesigns(),
+  preview?: number | null,
 ): number {
-  const design = chosen[pageKey];
+  const design = preview || chosen[pageKey];
   return design && (carried[pageKey] ?? []).includes(design) ? design : 1;
 }

@@ -8,7 +8,11 @@
     "sapil:checkout": [],
     "sapil:offers": [],
     "sapil:product": [],
-    "sapil:shell": [],
+    "sapil:shell": [
+      "designPreviews",
+      "previewHome",
+      "previewScentSociety"
+    ],
     "sapil:home": [],
     "sapil:homeV2": [
       "announcement",
@@ -2000,7 +2004,10 @@
       "searchProducts",
       "searchCollections",
       "searchNoMatch",
-      "searchSeeAllCount"
+      "searchSeeAllCount",
+      "designPreviews",
+      "previewHome",
+      "previewScentSociety"
     ],
     "sapil:policies": [
       "helpTitle",

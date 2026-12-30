@@ -14,6 +14,9 @@ import type { SapilLogo } from "./SapilHeader";
 import type { FooterColumn } from "./shellData";
 import { BusyLabel } from "@/components/ui/BusyContent";
 import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
+import { appEnv } from "@/lib/config/runtime";
+import { designPreviewAllowed } from "@/lib/site/pageDesigns.core";
+import { SOCIETY_COLLECTION_SLUG } from "../../v2/collection/societyData";
 
 export type SapilFooterViewProps = {
   logo: SapilLogo;
@@ -169,6 +172,19 @@ export function SapilFooterView({
           </span>
           {legalEnd}
         </div>
+        {designPreviewAllowed(appEnv()) ? (
+          // The team's links to the v2 pages (Design 2) before a market switches them on: this computer and
+          // the dev site only; `?design=2` is ignored everywhere else (lib/site/pageDesigns.ts).
+          <nav aria-label={t("shell.designPreviews")} className="flex flex-wrap gap-x-[16px] gap-y-[6px] mt-[12px] text-[13px] text-sapil-muted">
+            <span>{t("shell.designPreviews")}:</span>
+            <SapilLink href="/?design=2" className="underline underline-offset-2 hover:text-sapil-accent">
+              {t("shell.previewHome")}
+            </SapilLink>
+            <SapilLink href={`/collections/${SOCIETY_COLLECTION_SLUG}?design=2`} className="underline underline-offset-2 hover:text-sapil-accent">
+              {t("shell.previewScentSociety")}
+            </SapilLink>
+          </nav>
+        ) : null}
       </Wrap>
       <FloatingButtonSpace />
     </footer>
