@@ -31,7 +31,7 @@ vi.mock("@stripe/react-stripe-js", () => ({
 }));
 vi.mock("@/features/account/api/customerAccount.service", () => ({
   listCustomerAddresses: vi.fn(async () => [
-    { id: "addr-1", address1: "1 Rose Street", city: "Dubai", firstName: "A", lastName: "B", fullName: "A B", phoneE164: "+971500000000", province: "Dubai", postalCode: "" },
+    { id: "addr-1", address1: "1 Rose Street", city: "Dubai", firstName: "A", lastName: "B", fullName: "A B", phoneE164: "+971500000000", province: "Dubai", postalCode: "", countryCode: "AE" },
   ]),
   createCustomerAddress: vi.fn(),
 }));
@@ -152,6 +152,19 @@ describe("subscription checkout", () => {
     expect((await screen.findAllByText("Club Kuwait")).length).toBeGreaterThan(0);
     await waitFor(() => expect(api.listSubscriptionDeliveryMethods).toHaveBeenCalledWith("KWT", "AE"));
     expect(screen.queryByText(/AED/)).not.toBeInTheDocument();
+  });
+
+  it("offers only addresses in the market's country, also when the default one is elsewhere (point 780)", async () => {
+    const { listCustomerAddresses } = await import("@/features/account/api/customerAccount.service");
+    const home = (await listCustomerAddresses())[0]!;
+    vi.mocked(listCustomerAddresses).mockResolvedValueOnce([
+      { ...home, id: "addr-om", address1: "9 Muscat Road", city: "Muscat", countryCode: "OM", isDefaultShipping: true },
+      home,
+    ]);
+    renderPage();
+    expect((await screen.findAllByText(/1 Rose Street/)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/9 Muscat Road/)).not.toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: /9 Muscat Road/ })).not.toBeInTheDocument();
   });
 
   it("before the sign-up exists, shows the market's no-card-form payment from the settings", async () => {

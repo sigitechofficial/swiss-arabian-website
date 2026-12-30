@@ -1,6 +1,7 @@
 "use client";
 
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
+import { deliverableAddresses } from "@/features/checkout/utils/deliverableAddresses";
 import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
 import { SavedAddressSummary } from "@/features/checkout/components/SavedAddressSummary";
 import { NEW_ADDRESS_CHOICE, savedAccountAddressFields } from "@/features/checkout/utils/checkoutPrefill";
@@ -638,8 +639,11 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   }
 
   const savedRows = addresses.data ?? [];
+  // A subscription goes to the market's own country: its delivery methods are asked for that one, a
+  // new address is saved in it and the backend refuses another (point 780).
+  const addressChoices = deliverableAddresses(savedRows, [countryCode]);
   // A chosen saved address is shown as it is; the fields are for a new address.
-  const selectedSaved = selectedAddressId ? savedRows.find((address) => address.id === selectedAddressId) ?? null : null;
+  const selectedSaved = selectedAddressId ? addressChoices.find((address) => address.id === selectedAddressId) ?? null : null;
   const lockedAddress = savedRows.find((address) => address.id === addressLock.addressId);
   const profileEmail = user?.email.includes("@") ? user.email : "";
   if (lockedAddress && filledLock !== lockedAddress.id) {
@@ -649,11 +653,11 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   if (
     !preselectedSaved &&
     !addressLock.locked &&
-    savedRows.length > 0 &&
+    addressChoices.length > 0 &&
     selectedAddressId === "" &&
     !shipping.address1.trim()
   ) {
-    const pick = savedRows.find((address) => address.isDefaultShipping) ?? savedRows[0];
+    const pick = addressChoices[0]!;
     setPreselectedSaved(true);
     setSelectedAddressId(pick.id);
     setShipping(addressFields(pick));
@@ -779,12 +783,12 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   savedAddress={selectedSaved ? <SavedAddressSummary address={addressFields(selectedSaved)} countryCode={countryCode} /> : undefined}
                   addressPicker={!addressLock.locked ? (
                     <SavedAddressPicker
-                      choices={savedRows}
+                      choices={addressChoices}
                       value={selectedAddressId || NEW_ADDRESS_CHOICE}
                       onChoose={(id) => {
                         const chosen = id === NEW_ADDRESS_CHOICE ? "" : id;
                         setSelectedAddressId(chosen);
-                        const address = savedRows.find((item) => item.id === chosen);
+                        const address = addressChoices.find((item) => item.id === chosen);
                         setShipping(address ? addressFields(address) : EMPTY_ADDRESS);
                       }}
                       className={`${fldSelectRoot} col-span-full`}

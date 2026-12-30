@@ -68,6 +68,7 @@ import {
   touchedFieldFor,
   type TouchedField,
 } from "../utils/checkoutPrefill";
+import { deliverableAddresses } from "../utils/deliverableAddresses";
 import { checkoutWarningMessages } from "../utils/checkoutIssues";
 import { isStripePaymentMethod, usesInlineCardForm } from "../utils/methodLabels";
 import type { CheckoutTestData } from "../utils/checkoutTestData";
@@ -130,13 +131,15 @@ export function useCheckoutForm() {
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   // A market that delivers to several countries (Global) asks where the order goes (UAE-G825):
-  // the shopper's choice, else the country of the address last given for this bag, else the
-  // visitor's own country when the market delivers there; none otherwise (the shopper chooses).
-  const { destinations, startCountry } = useDestinationCountries();
+  // the shopper's choice, else the country of the address last given for this bag, else that of the
+  // saved address the form was filled with, else the visitor's own country when the market delivers
+  // there; none otherwise (the shopper chooses).
+  const { destinations, startCountry, deliveryKnown } = useDestinationCountries();
   const [chosenDestination, setChosenDestination] = useState<string | null>(null);
   const [savedDestination, setSavedDestination] = useState<string | null>(null);
+  const [filledDestination, setFilledDestination] = useState<string | null>(null);
   const destination = destinations
-    ? [chosenDestination, savedDestination, startCountry].find(
+    ? [chosenDestination, savedDestination, filledDestination, startCountry].find(
         (code): code is string => Boolean(code) && destinations.includes(code as string),
       ) ?? null
     : null;
@@ -171,7 +174,7 @@ export function useCheckoutForm() {
   );
   // The market country's regions from the backend (admin Settings → Address regions).
   const regionSet = useRegionSet(countryCode);
-  const countryKeyRef = useRef(countryCode);
+  const [formCountry, setFormCountry] = useState(countryCode);
   // Test sites only: one click fills the guest form for a test order. The test addresses load on
   // test sites only (their own chunk), so production pages never carry them.
   const testSite = env.appEnv !== "production" && !isAuthenticated;
@@ -211,25 +214,24 @@ export function useCheckoutForm() {
   }, []);
   const shippingTouched = (field: keyof AddressFields) => touched.has(`shipping.${field}`);
 
-  // Header/market country changed — drop the previous country's city/region:
-  // they belong to that country (the new country's list loads from the backend).
-  useEffect(() => {
-    if (countryKeyRef.current === countryCode) return;
-    countryKeyRef.current = countryCode;
-    const resetLocation = (prev: AddressFields): AddressFields => {
-      return {
-        ...prev,
-        address1: "",
-        address2: "",
-        city: "",
-        emirate: "",
-        postalCode: "",
-      };
-    };
+  /** The form is for this country now: the previous country's city, region and street go. */
+  const enterCountry = useCallback((code: string) => {
+    const resetLocation = (prev: AddressFields): AddressFields => ({
+      ...prev,
+      address1: "",
+      address2: "",
+      city: "",
+      emirate: "",
+      postalCode: "",
+    });
+    setFormCountry(code);
     setShipping(resetLocation);
     setBilling(resetLocation);
     setShippingParts({});
-  }, [countryCode]);
+  }, []);
+  // Header/market country changed (the new country's list loads from the backend). During render, so
+  // an address filled in below for the new country comes after it and stays.
+  if (formCountry !== countryCode) enterCountry(countryCode);
 
   const { data: savedAddresses } = useQuery({
     queryKey: ["checkout", "saved-addresses", user?.id ?? "guest"],
@@ -237,22 +239,25 @@ export function useCheckoutForm() {
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
   });
-  const defaultAddress =
-    savedAddresses?.find((a) => a.isDefaultShipping) ?? savedAddresses?.[0];
-  // The shopper's saved addresses this checkout can deliver to (its country), to choose from (D146).
+  // The saved addresses this checkout can deliver to, the default first (D146, point 780). None while
+  // the market's delivery is not loaded: a foreign address must not be filled in meanwhile.
   const addressChoices = useMemo(
-    () =>
-      (savedAddresses ?? []).filter(
-        (a) => !a.countryCode || !countryCode || normalizeCountryCode(a.countryCode) === countryCode,
-      ),
-    [savedAddresses, countryCode],
+    () => deliverableAddresses(savedAddresses, deliveryKnown ? (destinations ?? [countryCode]) : []),
+    [savedAddresses, deliveryKnown, destinations, countryCode],
   );
   const [chosenAddressId, setChosenAddressId] = useState<string | null>(null);
   // The saved address the form holds (the default prefilled, or the one given for this bag), so
   // the chooser and its summary never show one address while another is in the form.
   const heldAddressId =
-    addressChoices.find((a) => holdsSavedAddress(shipping, savedAccountAddressFields(a, regionSet)))?.id ?? null;
-  const activeAddressId = chosenAddressId ?? heldAddressId;
+    addressChoices.find(
+      (a) =>
+        normalizeCountryCode(a.countryCode) === countryCode &&
+        holdsSavedAddress(shipping, savedAccountAddressFields(a, regionSet)),
+    )?.id ?? null;
+  // A chosen address this market does not deliver to (the market changed) is no longer chosen.
+  const chosenStands =
+    chosenAddressId === NEW_ADDRESS_CHOICE || addressChoices.some((a) => a.id === chosenAddressId);
+  const activeAddressId = chosenStands ? chosenAddressId : heldAddressId;
   /**
    * The shopper picked a saved address (or "a new address"): the delivery fields become it. Their
    * explicit choice wins over anything filled or typed before (D146).
@@ -265,10 +270,23 @@ export function useCheckoutForm() {
         return;
       }
       const address = addressChoices.find((a) => a.id === id);
-      if (address) setShipping(savedAccountAddressFields(address, regionSet));
+      if (!address) return;
+      // An address in another of the market's countries takes the order there.
+      const country = normalizeCountryCode(address.countryCode);
+      const moves = country !== countryCode;
+      if (moves) {
+        setChosenDestination(country);
+        enterCountry(country);
+      }
+      setShipping(savedAccountAddressFields(address, moves ? null : regionSet));
     },
-    [addressChoices, regionSet],
+    [addressChoices, countryCode, enterCountry, regionSet],
   );
+  /** The shopper picked another country: the saved address of the previous one is no longer chosen. */
+  const chooseDestination = useCallback((code: string) => {
+    setChosenAddressId(null);
+    setChosenDestination(code);
+  }, []);
 
   if (
     shipping.emirate &&
@@ -295,10 +313,22 @@ export function useCheckoutForm() {
   // combination — during render rather than in an effect, and never over
   // anything the shopper has already typed or a field they are in (the profile
   // can arrive a few seconds after the form shows).
+  // Where the shopper chose the country, gave one for this bag or is in the address already, only an
+  // address in that country is filled in.
+  const inAddress = (["address1", "address2", "city", "emirate", "postalCode"] as const).some(shippingTouched);
+  const countryStands = Boolean(chosenDestination || savedDestination || inAddress);
+  const defaultAddress = addressChoices.find(
+    (a) => !countryStands || normalizeCountryCode(a.countryCode) === countryCode,
+  );
   const prefillKey = user ? `${user.id}:${defaultAddress?.id ?? "none"}` : null;
   const [prefilledFor, setPrefilledFor] = useState<string | null>(null);
-  if (user && prefillKey && prefillKey !== prefilledFor) {
+  // After the shopper chose a country, the form is theirs to fill.
+  if (user && prefillKey && prefillKey !== prefilledFor && !(chosenDestination && prefilledFor)) {
     setPrefilledFor(prefillKey);
+    const country = defaultAddress ? normalizeCountryCode(defaultAddress.countryCode) : countryCode;
+    const moves = country !== countryCode;
+    if (defaultAddress) setFilledDestination(country);
+    if (moves) enterCountry(country);
     const profileEmail = user.email.includes("@") ? user.email : "";
     const savedName =
       defaultAddress?.fullName ||
@@ -318,7 +348,7 @@ export function useCheckoutForm() {
           address1: defaultAddress?.address1 || "",
           address2: defaultAddress?.address2 || "",
           city: defaultAddress?.city || "",
-          emirate: matchCountryRegion(regionSet, defaultAddress?.province),
+          emirate: matchCountryRegion(moves ? null : regionSet, defaultAddress?.province),
           postalCode: defaultAddress?.postalCode || "",
         },
         shippingTouched,
@@ -332,7 +362,9 @@ export function useCheckoutForm() {
   const savedAddress = checkoutSession?.savedAddress ?? null;
   const savedAddressKey = savedAddress ? checkoutSession?.checkoutSessionId ?? null : null;
   const [savedAddressFor, setSavedAddressFor] = useState<string | null>(null);
-  if (savedAddress && savedAddressKey && savedAddressKey !== savedAddressFor) {
+  // Its country first (above): changing the country empties the street and city.
+  const countryTaken = !lastGivenCountry || lastGivenCountry === savedDestination;
+  if (savedAddress && savedAddressKey && savedAddressKey !== savedAddressFor && countryTaken) {
     setSavedAddressFor(savedAddressKey);
     const savedEmail = savedAddress.shipping.email?.trim() ?? "";
     // The email saved with this bag's checkout, for a guest only: signed in, the account's email
@@ -717,7 +749,7 @@ export function useCheckoutForm() {
     /** The countries a multi-country market delivers to (null: a one-country market, no field). */
     destinations,
     /** Choose the country the order goes to (multi-country markets). */
-    chooseDestination: setChosenDestination,
+    chooseDestination,
     /** Which fields this checkout asks for (admin: Settings → Checkout). */
     fieldRules,
     /** The email must be given: the market asks for it, or the chosen payment method needs it. */
