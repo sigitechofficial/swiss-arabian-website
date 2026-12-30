@@ -2,6 +2,7 @@ import { readOfferDestination, type OfferDestination } from "./offerDestination"
 /** Promotion snapshot v1 — render as sent. Do not invent fields or client math. */
 
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
+import { roundMoney } from "@/lib/format/money";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 
 export const KNOWN_PROMOTION_KINDS = ["COUPON", "AUTOMATIC", "FREE_SHIPPING"] as const;
@@ -467,7 +468,7 @@ function deliveryTakenOffBy(item: PromotionApplied, snapshot: PromotionSnapshotV
   const named = rows
     .filter((row) => row.level === "SHIPPING" || isFreeShippingBenefit(row))
     .reduce((sum, row) => sum + own(row), 0);
-  return Math.max(Math.round((shippingDiscountAmount(snapshot) - named) * 1000) / 1000, 0);
+  return Math.max(roundMoney(shippingDiscountAmount(snapshot) - named, snapshot?.context?.currencyCode), 0);
 }
 
 export type AppliedPromotionView = {
