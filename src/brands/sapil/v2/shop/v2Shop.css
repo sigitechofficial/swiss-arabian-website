@@ -272,7 +272,7 @@
 
 /* ——— the one v2 header in every mode (shop pages, landing, collection rooms, checkout) ———
    Written against `header.v2h` so it holds inside the collection pages' own stylesheet (.ssoc header). */
-.sv2.sv2s-top header.v2h{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:12px max(3vw,16px);position:relative;top:0;inset-inline:auto;transform:none;background:rgba(255,255,255,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid rgba(17,17,17,.12);font-family:var(--sapil-sans);transition:background-color .4s,border-color .4s}
+.sv2.sv2s-top header.v2h{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:16px;padding:12px max(3vw,16px);position:relative;top:0;inset-inline:auto;transform:none;background:rgba(255,255,255,.97);backdrop-filter:none;-webkit-backdrop-filter:none;border-bottom:1px solid rgba(17,17,17,.12);font-family:var(--sapil-sans);transition:background-color .4s,border-color .4s}
 .sv2.sv2s-top header.v2h .v2-logo{justify-self:center}
 .sv2.sv2s-top header.v2h .hr{justify-self:end}
 .sv2.sv2s-top.ovl{position:fixed;top:0;left:0;right:0;z-index:60}
@@ -314,3 +314,37 @@
 }
 @keyframes sv2-mfade{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.sv2 .mFig img{animation:none}}
+
+/* ——— spacing and motion pass (owner 2026-12-30: "unnecessary spacing", "a bit jerky", mobile first) ———
+   The header no longer blurs what scrolls under it (a costly repaint on every frame); it is near-opaque instead. */
+.sv2 .news{padding-block:clamp(56px,9vh,96px)}
+@media(max-width:860px){
+  /* Phones: sections are as tall as their content (no full-screen holds), with one rhythm of 56px. */
+  .sv2 #story,.sv2 #faces,.sv2 #notes,.sv2 #trend{min-height:0}
+  .sv2 .band{padding-block:56px}
+  .sv2 #story{padding-block:64px 48px}
+  .sv2 #trend{padding-block:56px}
+  .sv2 #faces .fgrid{margin-top:26px}
+  .sv2 #trend .mq{margin-top:26px}
+  .sv2 .nTabs{margin-top:20px}
+  .sv2 .nCount{margin:18px 0 0}
+  .sv2 .nSc{padding-top:34px}
+  .sv2 .usp{padding-block:40px;gap:24px 14px}
+  /* the header, the bag and the chat are always at hand: "Top" only covered buttons on phones */
+  .sv2 #toTop{display:none}
+}
+@media(max-width:860px){
+  /* product page: quantity, Add to bag and the heart on one row; no tall gap before the reviews */
+  .sv2s .v2-pdp{padding-bottom:28px;gap:22px}
+  .sv2s .v2-addrow{flex-wrap:nowrap}
+  .sv2s .v2-qty{grid-template-columns:38px 30px 38px}
+  .sv2s .v2-add{flex:1 1 0;min-width:0;padding:0 14px}
+  .sv2s .v2-wish{flex:none;min-width:50px}
+  .sv2s .v2-addrow:has(.v2-oos){flex-wrap:wrap}
+  .sv2s .v2-addrow .v2-btn.wide{flex:1 1 0}
+  .sv2s .v2-rail{padding-block:44px}
+  /* collections list: a collection without a banner is a short name card, not a tall empty frame */
+  .sv2s .v2-cl-card .ci.noimg{aspect-ratio:2/1}
+  .sv2s .v2-cl{gap:28px}
+  .sv2s .v2-cl-head{padding-block:28px 24px}
+}

@@ -66,7 +66,7 @@ export function CollectionV2Client({
     if (!el || !story.length) return;
     gsap.registerPlugin(ScrollTrigger);
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const lenis = RM ? null : new Lenis({ lerp: 0.08, wheelMultiplier: 0.8, smoothWheel: true });
+    const lenis = RM ? null : new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false });
     const raf = (time: number) => lenis?.raf(time * 1000);
     if (lenis) {
       lenis.on("scroll", ScrollTrigger.update);

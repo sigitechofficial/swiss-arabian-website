@@ -58,7 +58,8 @@ type Props = {
 };
 
 const LOGO = `${V2_ASSETS}/logo.svg`;
-/** Phones and small tablets: Shop by mood without the pinned scroll (matches homeV2.css's 860px layout). */
+/** Phones and small tablets (homeV2.css / v2Shop.css 860px layouts): native touch scroll, no "hold" pins, shorter
+ *  pinned scenes, Shop by mood without its pinned scroll (owner 2026-12-30: smoother, less jerky, mobile first). */
 const MOOD_PHONE = () => typeof window !== "undefined" && matchMedia("(max-width: 860px)").matches;
 const STAGE_KEYS = ["topNotes", "heartNotes", "baseNotes"] as const;
 
@@ -122,13 +123,18 @@ export function HomeV2Client({ products }: Props) {
     if (!el) return;
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
+    // Pins swap in a frame early, so a pinned scene never jumps as it starts.
+    ScrollTrigger.defaults({ anticipatePin: 1 });
+    const PHONE = MOOD_PHONE();
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const TOUCH = matchMedia("(hover:none)").matches;
     const $ = (id: string) => el.querySelector<HTMLElement>(`#${id}`);
     let lenis: Lenis | null = null;
     const raf = (time: number) => lenis?.raf(time * 1000);
     if (!RM) {
-      lenis = new Lenis({ lerp: 0.06, wheelMultiplier: 0.75, smoothWheel: true, syncTouch: true, syncTouchLerp: 0.08, touchInertiaMultiplier: 28 });
+      // Smooth wheel on desktop, a little quicker than the design's 0.06 (it trailed the wheel); touch screens keep
+      // the phone's own scrolling (the design's synced touch lagged behind the finger and felt jerky).
+      lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
@@ -186,7 +192,7 @@ export function HomeV2Client({ products }: Props) {
       if (TOUCH && !RM)
         bos.forEach((b, i) => gsap.to(b.querySelector("img"), { y: -8 - (i % 3) * 3, duration: 2 + (i % 4) * 0.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: i * 0.15 }));
       gsap
-        .timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: "+=160%", pin: true, scrub: 1.2 } })
+        .timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: PHONE ? "+=110%" : "+=160%", pin: true, scrub: PHONE ? 0.6 : 1.2 } })
         .to(".cue", { opacity: 0, duration: 0.1 }, 0)
         .to(".hSide.l", { x: -80, opacity: 0, duration: 0.35 }, 0)
         .to(".hSide.r", { x: 80, opacity: 0, duration: 0.35 }, 0)
@@ -207,10 +213,10 @@ export function HomeV2Client({ products }: Props) {
           anticipatePin: 1,
         });
 
-      stopper("story", 45);
+      if (!PHONE) stopper("story", 45);
       gsap.to("#story .w", { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: "#story", start: "top 75%", end: "bottom 70%", scrub: true } });
 
-      stopper("faces", 55);
+      if (!PHONE) stopper("faces", 55);
       gsap.utils.toArray<HTMLElement>(".fc").forEach((c, k) => {
         gsap.to(c.querySelector("img"), { scale: 1, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "bottom 40%", scrub: true } });
         gsap.fromTo(c, { y: () => innerHeight * (k % 2 ? 0.06 : 0.02) }, { y: () => -innerHeight * (k % 2 ? 0.06 : 0.02), ease: "none", scrollTrigger: { trigger: "#faces", start: "top bottom", end: "bottom top", scrub: 1 } });
@@ -220,7 +226,7 @@ export function HomeV2Client({ products }: Props) {
       const lST = ScrollTrigger.create({
         trigger: "#launch",
         start: "top top",
-        end: `+=${LAUNCHES.length * 75}%`,
+        end: `+=${LAUNCHES.length * (PHONE ? 45 : 75)}%`,
         pin: true,
         onUpdate: (s) => setLCur(Math.min(LAUNCHES.length - 1, Math.floor(s.progress * LAUNCHES.length))),
       });
@@ -234,7 +240,7 @@ export function HomeV2Client({ products }: Props) {
       const sST = ScrollTrigger.create({
         trigger: "#society",
         start: "top top",
-        end: "+=760%",
+        end: PHONE ? "+=440%" : "+=760%",
         pin: true,
         onUpdate: (s) => {
           const v = Math.min(0.999, s.progress / 0.88) * 12;
@@ -289,7 +295,7 @@ export function HomeV2Client({ products }: Props) {
       });
       ScrollTrigger.create({ trigger: "#worlds", start: "top 55%", onEnter: () => playPanels() });
 
-      stopper("notes", 60);
+      if (!PHONE) stopper("notes", 60);
 
       // Shop by mood: one person per sixth of the pinned scroll. Phones (owner 2026-12-30: "confusing") get no pin:
       // the section scrolls like any other and the shopper picks a mood from its pills or by swiping the photo.
@@ -309,7 +315,7 @@ export function HomeV2Client({ products }: Props) {
         gsap.from(".mod", { yPercent: 30, opacity: 0, stagger: 0.08, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: "#moods", start: "top 70%" } });
       }
 
-      stopper("trend", 45);
+      if (!PHONE) stopper("trend", 45);
       const mqs = ["mq1", "mq2"].map((id, k) => ({
         el: $(id)!,
         tw: gsap.fromTo(`#${id}`, { xPercent: k ? -50 : 0 }, { xPercent: k ? 0 : -50, duration: 60, ease: "none", repeat: -1 }),

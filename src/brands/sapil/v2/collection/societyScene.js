@@ -510,7 +510,7 @@ async function boot(){if(!alive)return;
 }
 function start(){if(!alive)return;
   setPair(SH[0],SH[1]);curK=-1;buildRing();setFact(0,0);
-  lenis=new Lenis({lerp:.06,wheelMultiplier:.62,touchMultiplier:.9,smoothWheel:!RM});lenis.stop();
+  lenis=new Lenis({lerp:.09,wheelMultiplier:.75,touchMultiplier:.9,smoothWheel:!RM,syncTouch:false});lenis.stop();
   lenis.on('scroll',e=>{vel=e.velocity||0;ScrollTrigger.update();onStopScroll(e.scroll);$('#toTop').classList.toggle('on',e.scroll>innerHeight*1.2)});
   tickAdd(time=>{lenis.raf(time*1000);frame(time)});gsap.ticker.lagSmoothing(0);
   $('#loader').style.opacity=0;setTimeout(()=>$('#loader').remove(),1100);

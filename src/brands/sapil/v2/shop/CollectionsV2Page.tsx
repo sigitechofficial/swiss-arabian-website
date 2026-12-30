@@ -58,7 +58,7 @@ export function CollectionsV2Page({ initial, title }: { initial?: { zoneCode: st
               const text = stripHtml(c.description);
               return (
                 <SapilLink key={c.slug} href={`/collections/${c.slug}`} className="v2-cl-card v2-rv" style={{ animationDelay: `${Math.min(i, 8) * 70}ms` }}>
-                  <span className="ci">
+                  <span className={c.image ? "ci" : "ci noimg"}>
                     {c.image ? (
                       <MediaImage src={c.image} alt={c.imageAlt || name} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" priority={i < 3} />
                     ) : (
