@@ -66,14 +66,16 @@ export function SapilFooterView({
   const cols = columnsLoading && !columns.length ? [] : columns;
   const social = socialLinks;
   return (
-    <footer data-sapil-footer="" className="pt-[72px] pb-[40px]">
+    // Black, as on uae.sapil.com (owner 2026-12-30): theme.css turns Sapil's colours light inside
+    // [data-sapil-footer], so every part of it (links, form, lines) follows without its own colours.
+    <footer data-sapil-footer="" className="bg-black text-sapil-ink pt-[72px] pb-[40px]">
       <Wrap>
         <div
           className="grid gap-[40px] max-900:!grid-cols-2"
           style={{ gridTemplateColumns: `minmax(0,5fr) repeat(${Math.max(cols.length, 3)},minmax(0,2fr))` }}
         >
           <div className="max-900:col-span-full">
-            <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[56px] w-auto" />
+            <MediaImage src={logo.footerSrc ?? logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[56px] w-auto" />
             {/* On every page, so not a heading tag (SEO audit p12); still one for screen readers. */}
             <p role="heading" aria-level={2} className="sapil-h text-[24px] mt-[20px] mb-[10px]">
               {newsletterHeading || (

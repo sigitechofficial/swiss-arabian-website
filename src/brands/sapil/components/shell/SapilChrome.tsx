@@ -33,8 +33,8 @@ import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData
 import { useSapilPrice } from "../shared/useSapilPrice";
 
 function useSapilLogo(): SapilLogo {
-  const { src, alt, width, height } = useStorefrontLogo();
-  return { src, alt, width, height };
+  const { src, alt, width, height, footerSrc } = useStorefrontLogo();
+  return { src, alt, width, height, footerSrc };
 }
 
 /**

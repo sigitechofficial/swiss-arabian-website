@@ -11,7 +11,8 @@ import { AccountIcon, BagIcon, ChevronDownIcon, MenuIcon, SearchIcon } from "../
 import { isCurrentHref, pastelAt, type MenuItem, type MenuLink } from "./shellData";
 import { SizedImage } from "@/components/ui/SizedImage";
 
-export type SapilLogo = { src: string; alt: string; width: number; height: number };
+/** `footerSrc`: the white logo for the black footer (brand config), when there is one. */
+export type SapilLogo = { src: string; alt: string; width: number; height: number; footerSrc?: string };
 
 export type SapilHeaderProps = {
   logo: SapilLogo;

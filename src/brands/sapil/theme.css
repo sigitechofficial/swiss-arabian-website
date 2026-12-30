@@ -497,3 +497,18 @@
 [data-brand="sapil"] :is(h1, h2, h3, [role="heading"], .sapil-title) {
   font-weight: 600;
 }
+
+/* The black footer (owner 2026-12-30, as uae.sapil.com): Sapil's colours, light on black. The brand's black
+   ("accent") and white swap, so a filled button is white with black text and turns black on hover. */
+[data-brand="sapil"] [data-sapil-footer] {
+  --sapil-ink: #fff;
+  --sapil-ink-2: rgba(255, 255, 255, 0.78);
+  --sapil-muted: rgba(255, 255, 255, 0.62);
+  --sapil-line: rgba(255, 255, 255, 0.16);
+  --sapil-line-2: rgba(255, 255, 255, 0.3);
+  --sapil-accent: #fff;
+  --sapil-white: #000;
+  --sapil-card: #111;
+  --sapil-sale: #ff9f8c;
+}
+
