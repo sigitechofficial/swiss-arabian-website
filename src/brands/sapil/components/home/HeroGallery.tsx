@@ -118,8 +118,8 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
             return (
               <article
                 key={room.id}
-                // Warm neutrals, no pastels (owner 2026-12-30): the open room in the deeper stone, the doors in stone.
-                style={{ "--wc": on ? "var(--sapil-stone-2)" : "var(--sapil-stone)" } as CSSProperties}
+                // Brand colours only (guidelines 2026-12-30): the open room in beige, the doors white.
+                style={{ "--wc": on ? "var(--sapil-beige)" : "var(--sapil-white)" } as CSSProperties}
                 className={cx(
                   "relative min-w-0 overflow-hidden bg-[var(--wc)] [transition:background-color_.6s] border-s border-[rgba(30,27,24,.1)] [transition:flex-grow_.9s_var(--sapil-ease)] [flex:1_1_0]",
                   on && "!grow-[5.6]",

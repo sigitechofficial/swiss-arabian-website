@@ -6,11 +6,10 @@ import type { CatalogCollection } from "@/features/catalog/api/catalog.service";
 import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { useCollectionsList } from "@/features/collections/hooks/useCollectionsList";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, Serif, Wrap, tintValue } from "../../ui";
+import { Button, Serif, Wrap } from "../../ui";
 import { SapilContentCrumbs } from "../../components/content/SapilContentCrumbs";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { SapilStatePanel } from "../../components/states/SapilStatePanel";
-import { pastelAt } from "../../components/shell/shellData";
 
 const GRID = "grid grid-cols-3 gap-[24px] max-1100:grid-cols-2 max-760:grid-cols-1 max-900:gap-[16px]";
 
@@ -58,13 +57,13 @@ export function SapilCollectionsPage({
         </div>
       ) : (
         <div className={GRID}>
-          {collections.map((c, i) => {
+          {collections.map((c) => {
             const text = stripHtml(c.description);
             return (
               <SapilLink
                 key={c.slug}
                 href={`/collections/${c.slug}`}
-                style={{ "--c": tintValue(pastelAt(i)) } as CSSProperties}
+                style={{ "--c": "var(--sapil-beige)" } as CSSProperties}
                 className="group/col relative flex flex-col justify-between min-h-[320px] rounded-[32px] bg-[var(--c)] p-[26px] overflow-hidden [transition:transform_.5s_var(--sapil-ease)] hover:[transform:translateY(-6px)] max-900:rounded-[24px] max-900:p-[22px]"
               >
                 {c.image ? (

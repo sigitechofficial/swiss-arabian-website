@@ -187,9 +187,11 @@
   --sapil-v2-society-products-straw-ac: #ff5a4e;
   --sapil-v2-society-products-straw-c2: #2f9a4a;
   /* neutrals */
-  --sapil-paper: #f7f3ee;
-  --sapil-sand: #efe8de;
-  --sapil-card: #fffdfa;
+  /* Brand guidelines (2026-12-30): white, black and beige #fff6ef are Sapil's only colours. */
+  --sapil-paper: #ffffff;
+  --sapil-beige: #fff6ef;
+  --sapil-sand: #fff6ef;
+  --sapil-card: #ffffff;
   --loading-shape: var(--sapil-sand);
   --loading-shine: var(--sapil-card);
   --sapil-ink: #1e1b18;
@@ -266,11 +268,11 @@
   --sapil-pol-lilac-shine: #a893db;
   /* Warm neutrals behind products (owner 2026-12-30: pastels looked like a baby brand). Stone behind every
      product picture; the deeper stone for the hero's open room. */
-  --sapil-stone: #f2eee8;
-  --sapil-stone-2: #e4ddd2;
+  --sapil-stone: var(--sapil-beige);
+  --sapil-stone-2: var(--sapil-beige);
   /* contextual tints (components override these per element) */
   --sapil-tile: var(--sapil-stone);
-  --sapil-mood: var(--sapil-p-pink);
+  --sapil-mood: var(--sapil-beige);
   /* type: SapilRoot sets --font-sapil-* on the same element (see fonts.ts) */
   /* "Currency Signs" first: the riyal and dirham signs only (src/app/globals.css, UAE-G900).
      Then the Sapil font kit only (fonts.ts): Poppins for Latin letters, Almarai for Arabic script.

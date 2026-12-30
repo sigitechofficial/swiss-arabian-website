@@ -70,18 +70,10 @@ function FooterNewsletter({
       ? shop(NEWSLETTER_FAILURE_COPY[newsletter.failure])
       : null;
   return (
-    // The title on the field's line, level with the logo's middle (owner 2026-12-30); the consent line under the
-    // field. Phones: stacked and centred.
-    <section
-      aria-labelledby={`${id}-h`}
-      data-sapil-newsletter=""
-      className="grid grid-cols-[auto_minmax(0,420px)] items-center gap-x-[20px] gap-y-[8px] w-full max-w-[640px] mx-auto max-749:grid-cols-1 max-749:text-center"
-    >
-      <div className="contents">
-        {/* On every page, so not a heading tag (SEO audit p12); still one for screen readers. */}
-        <p id={`${id}-h`} role="heading" aria-level={2} className="sapil-h text-[16px] font-[600] !leading-[1.2] whitespace-nowrap max-749:whitespace-normal">
-          {heading || `${t("shell.newsTitle")} ${t("shell.newsAccent")}`}
-        </p>
+    // No visible title (owner 2026-12-30): the field and its consent line, centred; the section keeps its name
+    // for screen readers.
+    <section aria-label={heading || `${t("shell.newsTitle")} ${t("shell.newsAccent")}`} data-sapil-newsletter="" className="w-full max-w-[460px] mx-auto text-center">
+      <div>
         <NewsletterResult
           // Result popup: a fixed overlay, so it takes no place in the row.
           key={result?.round ?? 0}
@@ -89,7 +81,7 @@ function FooterNewsletter({
           email={result?.email ?? ""}
           failureText={newsletter.failure ? shop(NEWSLETTER_FAILURE_COPY[newsletter.failure]) : null}
         />
-        <form noValidate onSubmit={newsletter.onSubmit} aria-busy={newsletter.busy || undefined} className="flex gap-[8px] w-full max-749:max-w-[420px] max-749:mx-auto">
+        <form noValidate onSubmit={newsletter.onSubmit} aria-busy={newsletter.busy || undefined} className="flex gap-[8px] w-full max-w-[460px] mx-auto">
           <label className="sr-only" htmlFor={`${id}-email`}>
             {t("shell.email")}
           </label>
@@ -111,11 +103,11 @@ function FooterNewsletter({
           </Button>
         </form>
         {error ? (
-          <p id={`${id}-err`} role="alert" className="col-start-2 text-[13px] text-sapil-sale max-749:col-start-1">
+          <p id={`${id}-err`} role="alert" className="text-[13px] text-sapil-sale mt-[8px]">
             {error}
           </p>
         ) : null}
-        <p id={`${id}-consent`} className="col-start-2 text-[12px] text-sapil-muted text-start max-749:col-start-1 max-749:text-center">
+        <p id={`${id}-consent`} className="text-[12px] text-sapil-muted mt-[8px]">
           {consent}
         </p>
       </div>
@@ -155,7 +147,7 @@ export function SapilFooterView({
     <footer data-sapil-footer="" className="bg-black text-sapil-ink pt-[36px] pb-[20px]">
       <Wrap>
         {/* Top row as Swiss Arabian's: the logo, the newsletter in the middle, the social profiles. */}
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,640px)_minmax(0,1fr)] items-center gap-[28px] mb-[32px] max-900:grid-cols-1 max-900:justify-items-center max-900:gap-[24px]">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,460px)_minmax(0,1fr)] items-center gap-[28px] mb-[32px] max-900:grid-cols-1 max-900:justify-items-center max-900:gap-[24px]">
           <MediaImage src={logo.footerSrc ?? logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[84px] w-auto max-749:h-[72px]" />
           <FooterNewsletter heading={newsletterHeading} placeholder={newsletterPlaceholder} buttonLabel={newsletterButtonLabel} />
           {socialLinks.length ? (

@@ -47,7 +47,8 @@ export function CollectionHero({
 }) {
   return (
     <header
-      style={tintStyle("--hc", color)}
+      // Brand beige for every listing banner (guidelines 2026-12-30).
+      style={tintStyle("--hc", color ? "var(--sapil-beige)" : undefined)}
       // Compact, every part kept (owner 2026-12-30: the products come into the first view; v9 was 460px+).
       className="grid grid-cols-[minmax(0,7fr)_minmax(0,4fr)] short:grid-cols-1 gap-[32px] items-center bg-[var(--hc)] rounded-[24px] py-[24px] pe-[24px] ps-[32px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:pt-[18px] max-900:px-[18px] max-900:pb-[18px] max-900:gap-[16px] max-900:rounded-[20px]"
     >
