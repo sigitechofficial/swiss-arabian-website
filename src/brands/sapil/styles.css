@@ -17,3 +17,7 @@
 @import "./theme.css";
 /* The policy pages v2 (Design 2 under Website → Page designs, and the /policies hub). */
 @import "./policies-v2.css";
+/* Sapil v2 landing page (Website → Page designs → Home → Design 2). */
+@import "./v2/home/homeV2.css";
+@import "./v2/collection/societyV2.css";
+@import "./v2/collection/collectionV2.css";

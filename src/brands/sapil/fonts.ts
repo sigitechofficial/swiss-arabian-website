@@ -4,7 +4,8 @@ import { fontFamilies } from "@/fonts/fontStack";
 /*
  * Sapil typefaces: only the brand's own font kit ("Sapil Fonts", owner decision 2026-12-29), from our own
  * files (src/fonts/files, see src/fonts/README.txt); the build asks nobody for a font.
- *   English and every Latin-script language: Poppins, 300 / 400 / 500 / 600 / 700 / 800 / 900, roman only (owner 2026-12-30: no italics, so no italic faces to load).
+ *   English and every Latin-script language: Poppins, 200 / 300 / 400 / 500 / 600 / 700 / 800 / 900, roman only (owner 2026-12-30: no
+ *   italic faces to load; 200: the v2 landing page's thin titles).
  *   Arabic script: Almarai 300 / 400 / 700 / 800 (the kit has no other weights; a 500 or 600 request draws
  *   the nearest of these, never a faked weight, because SapilRoot turns font-synthesis off).
  * No other family is loaded for Sapil: headings, accents and body all use Poppins.
@@ -15,6 +16,7 @@ import { fontFamilies } from "@/fonts/fontStack";
  */
 const poppins = localFont({
   src: [
+    { path: "../../fonts/files/sapil-poppins-200-latin.woff2", weight: "200", style: "normal" },
     { path: "../../fonts/files/sapil-poppins-300-latin.woff2", weight: "300", style: "normal" },
     { path: "../../fonts/files/sapil-poppins-400-latin.woff2", weight: "400", style: "normal" },
     { path: "../../fonts/files/sapil-poppins-500-latin.woff2", weight: "500", style: "normal" },
@@ -30,6 +32,7 @@ const poppins = localFont({
 
 const poppinsExtended = localFont({
   src: [
+    { path: "../../fonts/files/sapil-poppins-200-latin-ext.woff2", weight: "200", style: "normal" },
     { path: "../../fonts/files/sapil-poppins-300-latin-ext.woff2", weight: "300", style: "normal" },
     { path: "../../fonts/files/sapil-poppins-400-latin-ext.woff2", weight: "400", style: "normal" },
     { path: "../../fonts/files/sapil-poppins-500-latin-ext.woff2", weight: "500", style: "normal" },
