@@ -458,3 +458,6 @@
 .ssoc .eb{font-weight:400;color:var(--mist)}
 /* breadcrumbs: 10px (owner 2026-12-30) */
 .sv2s .v2-crumbs{font-size:10px;padding-block:12px 0}
+/* the story's words keep their wide column now that its "(since 1997)" label is gone */
+.sv2 #story p{grid-column:2}
+@media(max-width:760px){.sv2 #story p{grid-column:1}}
