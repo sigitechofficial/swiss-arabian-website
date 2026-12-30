@@ -57,9 +57,10 @@ export function windowText(t: SapilTranslator, value: string | null | undefined)
   return Number.isFinite(count) && count > 0 ? t("policies.windowDays", { count }) : null;
 }
 
-/** The market's free-delivery amount ("AED 100"); the design's own figure when the market has none. */
-export function freeFrom(tokens: ContentTokenValues): string {
-  return tokens.freeDeliveryThreshold ?? "AED 100";
+/** "5–10 working days", from the market's range as text (`{refundDays}`, `{deliveryDays}`); null when it has none. */
+function workingDays(t: SapilTranslator, days: string | null | undefined): string | null {
+  const count = Number(days?.match(/\d+/g)?.at(-1));
+  return days && count > 0 ? t("policies.workingDays", { days, count }) : null;
 }
 
 function policyText(page: SitePage): string {
@@ -75,7 +76,7 @@ function lastUpdated(page: SitePage, locale: string): string | null {
 export async function SapilPolicyV2({ page, policyType, policyPaths, locale }: D2PolicyViewProps) {
   const [{ zoneCode }, { t }] = await Promise.all([resolveRequestCatalogMarket(), sapilTranslator()]);
   // The market's own values (never typed): delivery amount, fee and days (the design's [FEE], [DAYS]),
-  // and the return and exchange windows (After-sales, UAE-G1233).
+  // the return and exchange windows (After-sales, UAE-G1233), the refund days and the time to cancel (ST-56).
   const [tokens, care] = await Promise.all([serverContentTokenValues(locale, zoneCode), policyCare(zoneCode, locale, t)]);
   const updated = lastUpdated(page, locale);
   const body =
@@ -100,7 +101,10 @@ export async function SapilPolicyV2({ page, policyType, policyPaths, locale }: D
 }
 
 function ShippingV2({ t, tokens }: { t: SapilTranslator; tokens: ContentTokenValues }) {
-  const amount = freeFrom(tokens);
+  // No amount set: nothing is said about free delivery.
+  const amount = tokens.freeDeliveryThreshold;
+  const free = figureOf(amount);
+  const time = workingDays(t, tokens.deliveryDays);
   const knows = [1, 2, 3] as const;
   return (
     <>
@@ -109,40 +113,46 @@ function ShippingV2({ t, tokens }: { t: SapilTranslator; tokens: ContentTokenVal
           <h1>
             <TwoVoice title={t("policies.shipTitle")} accent={t("policies.shipAccent")} broken />
           </h1>
-          <p className="sp2-hero__lead sp2-tone-text">{t("policies.shipLead", { amount })}</p>
+          <p className="sp2-hero__lead sp2-tone-text">
+            {amount ? t("policies.shipLead", { amount }) : t("policies.shipLeadNoAmount")}
+          </p>
           <PolicyLink href="#track" className="sp2-btn sp2-btn--blue">
             {t("policies.shipTrack")}
           </PolicyLink>
         </div>
         <PolicyBottle
           tone="sky"
-          mark={{ kind: "number", value: figureOf(amount) ?? "100", label: t("policies.bottleShipsFree") }}
+          mark={free ? { kind: "number", value: free, label: t("policies.bottleShipsFree") } : { kind: "section" }}
           className="sp2-hero__art"
         />
       </section>
-      <section className="sp2-section">
-        <h2 className="sp2-h2">
-          <TwoVoice title={t("policies.costTitle")} accent={t("policies.costAccent")} />
-        </h2>
-        <dl className="sp2-costs">
-          <div>
-            <dt>{t("policies.costFreeLabel", { amount })}</dt>
-            <dd>{t("policies.costFree")}</dd>
-          </div>
-          {tokens.deliveryFee ? (
-            <div>
-              <dt>{t("policies.costUnderLabel", { amount })}</dt>
-              <dd>{tokens.deliveryFee}</dd>
-            </div>
-          ) : null}
-          {tokens.deliveryDays ? (
-            <div>
-              <dt>{t("policies.costTimeLabel")}</dt>
-              <dd>{t("policies.costDays", { days: tokens.deliveryDays })}</dd>
-            </div>
-          ) : null}
-        </dl>
-      </section>
+      {amount || tokens.deliveryFee || time ? (
+        <section className="sp2-section">
+          <h2 className="sp2-h2">
+            <TwoVoice title={t("policies.costTitle")} accent={t("policies.costAccent")} />
+          </h2>
+          <dl className="sp2-costs">
+            {amount ? (
+              <div>
+                <dt>{t("policies.costFreeLabel", { amount })}</dt>
+                <dd>{t("policies.costFree")}</dd>
+              </div>
+            ) : null}
+            {tokens.deliveryFee ? (
+              <div>
+                <dt>{amount ? t("policies.costUnderLabel", { amount }) : t("policies.costFeeLabel")}</dt>
+                <dd>{tokens.deliveryFee}</dd>
+              </div>
+            ) : null}
+            {time ? (
+              <div>
+                <dt>{t("policies.costTimeLabel")}</dt>
+                <dd>{time}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </section>
+      ) : null}
       <section className="sp2-panel sp2-panel--center">
         <div className="sp2-panel__head">
           <h2 className="sp2-h2 sp2-h2--40">
@@ -180,12 +190,14 @@ function ReturnsV2({ t, tokens, care }: { t: SapilTranslator; tokens: ContentTok
   // The market's windows (After-sales); a figure the market has no value for is left out.
   const returnWindow = windowText(t, tokens.returnWindowDays);
   const exchangeWindow = windowText(t, tokens.exchangeWindowDays);
+  const cancelWindow = tokens.cancelWindow;
+  const refundDays = workingDays(t, tokens.refundDays);
   const days = figureOf(tokens.returnWindowDays);
   const stats = [
-    { label: t("policies.stat1Label"), value: t("policies.stat1Value") },
+    cancelWindow ? { label: t("policies.stat1Label"), value: cancelWindow } : null,
     exchangeWindow ? { label: t("policies.stat2Label"), value: exchangeWindow } : null,
     returnWindow ? { label: t("policies.stat3Label"), value: returnWindow } : null,
-    { label: t("policies.stat4Label"), value: t("policies.stat4Value") },
+    refundDays ? { label: t("policies.stat4Label"), value: refundDays } : null,
   ].filter((stat): stat is { label: string; value: string } => Boolean(stat));
   return (
     <>
@@ -258,12 +270,24 @@ function ReturnsV2({ t, tokens, care }: { t: SapilTranslator; tokens: ContentTok
       />
       <PolicyQuestions
         title={t("policies.refTitle")}
-        items={([1, 2] as const).map((n) => ({ q: t(`policies.ref${n}Q`), a: t(`policies.ref${n}A`) }))}
+        items={[
+          {
+            q: t("policies.ref1Q"),
+            a: refundDays ? t("policies.ref1A", { refundDays }) : t("policies.ref1ANoDays"),
+          },
+          { q: t("policies.ref2Q"), a: t("policies.ref2A") },
+        ]}
       />
       <PolicyQuestions
         id="cancel"
         title={t("policies.canTitle")}
-        items={([1, 2, 3] as const).map((n) => ({ q: t(`policies.can${n}Q`), a: t(`policies.can${n}A`) }))}
+        items={[
+          {
+            q: t("policies.can1Q"),
+            a: cancelWindow ? t("policies.can1A", { cancelWindow }) : t("policies.can1ANoWindow"),
+          },
+          ...([2, 3] as const).map((n) => ({ q: t(`policies.can${n}Q`), a: t(`policies.can${n}A`) })),
+        ]}
       />
     </>
   );

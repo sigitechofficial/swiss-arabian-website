@@ -1,4 +1,6 @@
 import type { ExchangeMoneyView } from "../types/afterSales";
+import { workingDaysText } from "@/lib/format/deliveryDays";
+import { DEFAULT_LOCALE } from "@/lib/i18n/locales";
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 
 /** Query parameter that marks a return from the exchange payment page. */
@@ -25,6 +27,7 @@ function positive(value: string | null | undefined): string | null {
 export function exchangeMoneyCopy(
   money: ExchangeMoneyView,
   t: Translator = englishTranslator,
+  locale: string = DEFAULT_LOCALE,
 ): ExchangeMoneyCopy | null {
   const payable = positive(money.customerPayableAmount);
   const refundable = positive(money.refundableDifferenceAmount);
@@ -59,13 +62,15 @@ export function exchangeMoneyCopy(
         amount: refundable,
         canPay: false,
       };
-    case "REFUND_COMPLETE":
+    case "REFUND_COMPLETE": {
+      const days = money.refund?.refundDays && workingDaysText(money.refund.refundDays, locale, t);
       return {
         title: t("exchangeMoney.refundedTitle"),
-        body: t("orders.refund.completed"),
+        body: days ? t("orders.refund.completed", { days }) : t("orders.refund.completedNoCard"),
         amount: refundable,
         canPay: false,
       };
+    }
     case "CONTACT_SUPPORT":
       return {
         title: t("exchangeMoney.contactTitle"),

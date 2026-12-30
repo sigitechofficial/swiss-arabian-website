@@ -103,6 +103,7 @@ const REFUND: OrderTrackingSummary["refunds"][number] = {
   completedAt: "2026-11-14T09:00:00Z",
   parts: [{ type: "card", label: "Original payment method", amount: "99.00", currency: "AED", points: null, cardLast4: null, paidWith: null, giftCardMaskedCode: null, state: "done" }],
   items: [{ orderLineId: "l-1", name: "Oud Perfume", quantity: 1 }],
+  refundDays: { min: 5, max: 12 },
 };
 
 async function renderIn(locale: "en" | "ar") {

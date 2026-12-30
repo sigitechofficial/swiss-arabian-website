@@ -37,6 +37,14 @@ describe("exchangeMoneyCopy", () => {
     ).toBe(true);
   });
 
+  it("a sent refund says the order's own refund time, or none when it is not known", () => {
+    const refund = { id: "rf-1", status: "COMPLETED", refundNumber: null, settled: true };
+    const body = (refundDays?: { min: number; max: number }) =>
+      exchangeMoneyCopy({ ...base, action: "REFUND_COMPLETE", refund: { ...refund, refundDays } })?.body;
+    expect(body({ min: 5, max: 12 })).toContain("5–12 working days");
+    expect(body()).toBe("We've sent this refund.");
+  });
+
   it("never offers Pay when a refund is due or the difference is already paid", () => {
     for (const action of ["REFUND_PENDING", "REFUND_COMPLETE", "PAYMENT_COMPLETE", "PAY_ON_DELIVERY", "CONTACT_SUPPORT"] as const) {
       const copy = exchangeMoneyCopy({

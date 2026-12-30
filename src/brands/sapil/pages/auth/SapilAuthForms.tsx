@@ -499,6 +499,16 @@ export function SapilRegisterForm() {
         >
           {t("account.registerOffersConsent")}
         </Checkbox>
+        {register.whatsApp ? (
+          <Checkbox
+            id="whatsappConsent"
+            className="!mt-0"
+            checked={register.whatsApp.ticked}
+            onChange={(event) => register.whatsApp?.setTicked(event.target.checked)}
+          >
+            {register.whatsApp.text}
+          </Checkbox>
+        ) : null}
         <Button type="submit" className="w-full mt-[6px]" disabled={form.formState.isSubmitting}>
           {form.formState.isSubmitting ? t("account.registerSubmitting") : t("account.registerSubmit")}
         </Button>

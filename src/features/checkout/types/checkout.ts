@@ -142,7 +142,7 @@ export interface CheckoutFields {
   postalCode: "AUTOMATIC" | "OPTIONAL" | "REQUIRED";
 }
 
-export type CheckoutMarketingChannel = "EMAIL" | "SMS";
+export type CheckoutMarketingChannel = "EMAIL" | "SMS" | "WHATSAPP";
 
 export interface CheckoutMarketingBox {
   channel: CheckoutMarketingChannel;
@@ -475,6 +475,8 @@ export interface OrderResponse {
    * omit it.
    */
   promotions?: PromotionSnapshotV1 | null;
+  /** The day the order should arrive by, from the days promised at checkout; null when none was. */
+  estimatedDeliveryAt?: string | null;
   /** `false` on an idempotent replay of an order that already existed. */
   created: boolean;
   createdAt: string;

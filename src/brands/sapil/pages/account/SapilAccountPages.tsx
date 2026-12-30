@@ -8,7 +8,8 @@ import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAccountDashboard, useChangePassword } from "@/features/account/hooks/useAccountPages";
 import { useCustomerAddresses } from "@/features/account/hooks/useCustomerAddresses";
-import { useCustomerPhones } from "@/features/account/hooks/useCustomerPhones";
+import { ACCOUNT_PHONES_ID, useCustomerPhones } from "@/features/account/hooks/useCustomerPhones";
+import { usePhoneVerification } from "@/features/account/hooks/usePhoneVerification";
 import { COMMUNICATION_PREFERENCES_ID, useCommunicationPreferences } from "@/features/account/hooks/useCommunicationPreferences";
 import { useStoreCreditAccounts } from "@/features/storeCredit/hooks/useStoreCreditAccounts";
 import { useStockAlerts } from "@/features/account/hooks/useStockAlerts";
@@ -72,7 +73,7 @@ import {
   ShoppingBag,
   Truck,
 } from "lucide-react";
-import { PasswordField } from "../../components/account/AuthFields";
+import { CodeField, PasswordField } from "../../components/account/AuthFields";
 import { SapilAccountDeleteCard } from "../../components/account/SapilAccountDeleteCard";
 import { SapilProductCard } from "../../components/product";
 import { FormMessage } from "../../components/account/FormCard";
@@ -441,7 +442,11 @@ export function SapilAccountProfilePage() {
   const user = useCurrentUser();
   const [editingName, setEditingName] = useState(false);
   const phones = useCustomerPhones();
+  const shop = useShopTranslator();
   const prefs = useCommunicationPreferences();
+  const verification = usePhoneVerification(() => void phones.refresh());
+  // Asked for only where a choice below needs a confirmed number (WhatsApp marketing, ST-53).
+  const asksToVerify = prefs.channels.some((one) => one.needsPhone);
   const [newPhone, setNewPhone] = useState("");
   const [phoneError, setPhoneError] = useState<string | null>(null);
   const name = [user?.firstName, user?.lastName].filter(Boolean).join(" ") || user?.fullName || "";
@@ -463,7 +468,7 @@ export function SapilAccountProfilePage() {
           </ProfileRow>
           <SapilDateOfBirthCard row />
         </Card>
-        <Card title={t("account.profilePhones")} headingLevel="h2" className={PROFILE_CARD}>
+        <Card title={t("account.profilePhones")} headingLevel="h2" id={ACCOUNT_PHONES_ID} className={PROFILE_CARD}>
           {phones.list.isPending ? (
             <SapilSkeleton className="h-[44px]" />
           ) : phones.list.isError ? (
@@ -477,6 +482,16 @@ export function SapilAccountProfilePage() {
                     {formatPhoneNumber(phone.phoneE164)}
                   </span>
                   <span className="flex items-center gap-[12px]">
+                    {asksToVerify && !phone.isVerified && verification.state?.phoneId !== phone.id ? (
+                      <button
+                        type="button"
+                        className={linkBtn}
+                        onClick={() => void verification.send(phone)}
+                        aria-label={shop("account.verifyPhoneNamed", { name: formatPhoneNumber(phone.phoneE164) })}
+                      >
+                        {shop("account.verifyPhone")}
+                      </button>
+                    ) : null}
                     {phone.isPrimary ? <StatusPill status="PAID" label={t("account.profilePhonePrimary")} /> : null}
                     {!phone.isPrimary ? (
                       <button type="button" className={linkBtn} onClick={() => void phones.setPrimary.mutate(phone.id)}>
@@ -492,6 +507,9 @@ export function SapilAccountProfilePage() {
                       {t("account.remove")}
                     </button>
                   </span>
+                  {verification.state?.phoneId === phone.id ? (
+                    <PhoneCodeForm verification={verification} state={verification.state} phone={phone} />
+                  ) : null}
                 </li>
               ))}
             </ul>
@@ -526,22 +544,76 @@ export function SapilAccountProfilePage() {
             <p className="text-[14px] text-sapil-ink-2">{t("account.profileConsentsLede")}</p>
             {prefs.loading ? <SapilSkeleton className="h-[44px]" /> : null}
             {prefs.failed ? <LoadError onRetry={prefs.retry} /> : null}
-            {prefs.channels.map(({ channel, subscribed }) => (
-              <Checkbox
-                key={channel}
-                checked={subscribed}
-                disabled={prefs.savingChannel === channel}
-                onChange={(event) => prefs.setSubscribed(channel, event.target.checked)}
-              >
-                {t(`account.consent${channel}` as SapilCopyKey)}
-              </Checkbox>
-            ))}
+            {prefs.channels.map(({ channel, subscribed, text, needsPhone }) =>
+              needsPhone && !subscribed ? (
+                // No number to write to: the way to add one instead of a box that would be refused.
+                <p key={channel} className="mt-[16px] flex flex-wrap items-center gap-x-[12px] gap-y-[4px] text-[14px] text-sapil-ink-2">
+                  {t(`account.consent${channel}` as SapilCopyKey)}
+                  <a href={`#${ACCOUNT_PHONES_ID}`} className={linkBtn}>
+                    {shop("account.consent.phoneFirst")}
+                  </a>
+                </p>
+              ) : (
+                <Checkbox
+                  key={channel}
+                  checked={subscribed}
+                  disabled={prefs.savingChannel === channel}
+                  onChange={(event) => prefs.setSubscribed(channel, event.target.checked)}
+                >
+                  {text ?? t(`account.consent${channel}` as SapilCopyKey)}
+                </Checkbox>
+              ),
+            )}
           </div>
         </Card>
         <SapilStockAlertsCard />
         <SapilAccountDeleteCard />
       </div>
     </AccountPage>
+  );
+}
+
+/** The code we sent to a number of the account, to confirm it is the shopper's. Shop copy has every language. */
+function PhoneCodeForm({
+  verification,
+  state,
+  phone,
+}: {
+  verification: ReturnType<typeof usePhoneVerification>;
+  state: NonNullable<ReturnType<typeof usePhoneVerification>["state"]>;
+  phone: { id: string; phoneE164: string };
+}) {
+  const t = useSapilCopy();
+  const shop = useShopTranslator();
+  return (
+    <form
+      noValidate
+      className="basis-full flex flex-col gap-[10px]"
+      onSubmit={(event) => {
+        event.preventDefault();
+        void verification.confirm();
+      }}
+    >
+      <CodeField
+        id={`verify-${phone.id}`}
+        autoFocus
+        label={shop("account.verifyPhoneCode")}
+        value={state.code}
+        onChange={(event) => verification.setCode(event.target.value.replace(/\D/g, "").slice(0, 6))}
+        error={state.error ?? undefined}
+      />
+      <div className="flex flex-wrap items-center gap-[12px]">
+        <Button type="submit" variant="line" aria-busy={state.busy || undefined} disabled={state.busy}>
+          {shop("account.verifyPhoneConfirm")}
+        </Button>
+        <button type="button" className={linkBtn} disabled={state.busy} onClick={() => void verification.send(phone, "WHATSAPP")}>
+          {shop("account.verifyPhoneByWhatsApp")}
+        </button>
+        <button type="button" className={linkBtn} onClick={verification.cancel}>
+          {t("account.cancel")}
+        </button>
+      </div>
+    </form>
   );
 }
 

@@ -1,9 +1,7 @@
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
 import { apiGet } from "@/lib/api/apiClient";
 import { ApiClientError } from "@/lib/api/apiError";
-import { fillContentData } from "@/features/cms/utils/contentTokens";
-import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
-import type { ShopLocale } from "@/lib/i18n/locales";
+import { fillServerTokens } from "@/features/cms/utils/serverContentTokens";
 import type {
   ArticleBlock,
   BlogArticleDetail,
@@ -38,17 +36,8 @@ async function orNull<T>(read: Promise<T>): Promise<T | null> {
   }
 }
 
-/**
- * Content tokens in articles (UAE-G1233): `{returnWindowDays}` and the others (`contentTokens.ts`)
- * filled for the market and language, like site pages; a sentence naming a value the market lacks
- * (no returns) is left out. The backend refuses a typed window on save, so this is how an article
- * states one.
- */
-async function withTokens<T>(market: Market, data: T): Promise<T> {
-  if (!/\{\w+\}/.test(JSON.stringify(data) ?? "")) return data;
-  const values = await serverContentTokenValues((market.languageCode || "en") as ShopLocale, market.zoneCode);
-  return fillContentData(data, values);
-}
+/** `{returnWindowDays}` and the others (`contentTokens.ts`) in articles, filled for the market and language. */
+const withTokens = <T,>(market: Market, data: T): Promise<T> => fillServerTokens(data, market.languageCode, market.zoneCode);
 
 function params(market: Market, extra: Record<string, string | number | undefined> = {}) {
   const out = new URLSearchParams({ zoneCode: market.zoneCode, languageCode: market.languageCode || "en" });

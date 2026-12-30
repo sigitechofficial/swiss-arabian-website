@@ -32,6 +32,10 @@ function texts(value: unknown, path: string, out: Array<[string, string]>): void
   }
 }
 
+/** A refund time in working days ("card refunds take 5–10 working days"): the policy's too (ST-56). */
+const WORKING_DAYS = String.raw`${NUMBER}\s*(?:(?:working|business)\s+days?|jours?\s+ouvr|(?:يوم|يومًا|أيام)\s+عمل)`;
+const TYPED_REFUND_TIME = new RegExp(`(?:${WORKING_DAYS}${GAP}${WORDING})|(?:${WORDING}${GAP}${WORKING_DAYS})`, "iu");
+
 describe("shopper texts never type a return window (UAE-G1233)", () => {
   const files = [
     ...messageFiles(join(process.cwd(), "src/messages")),
@@ -46,6 +50,13 @@ describe("shopper texts never type a return window (UAE-G1233)", () => {
     expect(TYPED_WINDOW.test("Les remboursements peuvent mettre 5 à 10 jours ouvrés")).toBe(false);
   });
 
+  it("the rule catches a typed refund time (ST-56)", () => {
+    expect(TYPED_REFUND_TIME.test("Card refunds can take 5–10 business days to show")).toBe(true);
+    expect(TYPED_REFUND_TIME.test("Les remboursements peuvent mettre 5 à 10 jours ouvrés")).toBe(true);
+    expect(TYPED_REFUND_TIME.test("قد يستغرق الاسترداد من 5 إلى 10 أيام عمل")).toBe(true);
+    expect(TYPED_REFUND_TIME.test("Card refunds can take {days} to show")).toBe(false);
+  });
+
   it("no message file types one", () => {
     expect(files.length).toBeGreaterThan(3);
     const found: string[] = [];
@@ -53,7 +64,7 @@ describe("shopper texts never type a return window (UAE-G1233)", () => {
       const rows: Array<[string, string]> = [];
       texts(JSON.parse(readFileSync(file, "utf8")), "", rows);
       for (const [key, text] of rows) {
-        if (TYPED_WINDOW.test(text)) found.push(`${file.replace(process.cwd(), "")}: ${key} = ${text}`);
+        if (TYPED_WINDOW.test(text) || TYPED_REFUND_TIME.test(text)) found.push(`${file.replace(process.cwd(), "")}: ${key} = ${text}`);
       }
     }
     expect(found).toEqual([]);

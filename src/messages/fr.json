@@ -491,7 +491,7 @@
   "orders.refund.manualPayout": "Notre équipe vous enverra ce remboursement. Vous n’avez rien à faire ; nous vous enverrons un e-mail dès qu’il aura été effectué.",
   "orders.refund.manualPayoutCod": "Notre équipe vous contactera pour organiser ce remboursement par virement bancaire ou en espèces. D’ici là, vous n’avez rien à faire.",
   "orders.refund.failed": "Ce remboursement n’a pas pu être effectué.",
-  "orders.refund.completed": "Nous avons envoyé ce remboursement. Les remboursements par carte peuvent mettre 5 à 10 jours ouvrés à apparaître sur votre relevé.",
+  "orders.refund.completed": "Nous avons envoyé ce remboursement. Les remboursements par carte peuvent mettre {days} à apparaître sur votre relevé.",
   "orders.refund.completedNoCard": "Nous avons envoyé ce remboursement.",
   "orders.refund.completedCod": "Nous avons envoyé ce remboursement par virement bancaire ou en espèces, comme convenu avec notre équipe.",
   "orders.refund.processing": "Nous envoyons ce remboursement. Il n’apparaît pas encore sur votre compte bancaire ou votre relevé.",
@@ -524,8 +524,8 @@
   "orders.cancel.refundReview": "Votre commande a été annulée. Nous vérifions votre remboursement avant de l’envoyer. Vous n’avez rien à faire ; nous vous enverrons un e-mail dès qu’il aura été effectué.",
   "orders.cancel.refundManual": "Votre commande a été annulée. Notre équipe vous enverra votre remboursement. Vous n’avez rien à faire ; nous vous enverrons un e-mail dès qu’il aura été effectué.",
   "orders.cancel.refundProcessing": "Votre commande a été annulée. Nous envoyons votre remboursement ; il n’apparaît pas encore sur votre compte bancaire ou votre relevé.",
-  "orders.cancel.refundDone": "Votre commande a été annulée et nous avons envoyé votre remboursement. Les remboursements par carte peuvent mettre 5 à 10 jours ouvrés à apparaître sur votre relevé.",
-  "orders.cancel.refundDoneAmount": "Votre commande a été annulée et nous avons envoyé votre remboursement de {amount}. Les remboursements par carte peuvent mettre 5 à 10 jours ouvrés à apparaître sur votre relevé.",
+  "orders.cancel.refundDone": "Votre commande a été annulée et nous avons envoyé votre remboursement. Les remboursements par carte peuvent mettre {days} à apparaître sur votre relevé.",
+  "orders.cancel.refundDoneAmount": "Votre commande a été annulée et nous avons envoyé votre remboursement de {amount}. Les remboursements par carte peuvent mettre {days} à apparaître sur votre relevé.",
   "orders.cancel.refundDoneNoCard": "Votre commande a été annulée et nous avons envoyé votre remboursement.",
   "orders.cancel.refundDoneAmountNoCard": "Votre commande a été annulée et nous avons envoyé votre remboursement de {amount}.",
   "orders.cancel.closed": "Cette commande ne peut plus être annulée.",
@@ -574,7 +574,7 @@
   "orders.cancel.itemsNoRefund": "Les articles sélectionnés ont été annulés. Il n’y a rien à rembourser, car les articles que vous conservez ne remplissent plus les conditions de leur offre.",
   "orders.cancel.itemsCod": "Les articles sélectionnés ont été annulés. Vous paierez le nouveau total de la commande à la livraison.",
   "orders.cancel.itemsRefundProcessing": "Les articles sélectionnés ont été annulés. Nous envoyons votre remboursement de {amount} ; il n’apparaît pas encore sur votre compte bancaire ou votre relevé.",
-  "orders.cancel.itemsRefundDone": "Les articles sélectionnés ont été annulés et nous avons envoyé votre remboursement de {amount}. Les remboursements par carte peuvent mettre 5 à 10 jours ouvrés à apparaître sur votre relevé.",
+  "orders.cancel.itemsRefundDone": "Les articles sélectionnés ont été annulés et nous avons envoyé votre remboursement de {amount}. Les remboursements par carte peuvent mettre {days} à apparaître sur votre relevé.",
   "orders.cancel.itemsRefundDoneNoCard": "Les articles sélectionnés ont été annulés et nous avons envoyé votre remboursement de {amount}.",
   "orders.cancel.itemsRefundReview": "Les articles sélectionnés ont été annulés. Nous vérifions votre remboursement de {amount} avant de l’envoyer. Vous n’avez rien à faire ; nous vous enverrons un e-mail dès qu’il aura été effectué.",
   "orders.cancel.itemsRefundManual": "Les articles sélectionnés ont été annulés. Notre équipe vous enverra votre remboursement de {amount}. Vous n’avez rien à faire ; nous vous enverrons un e-mail dès qu’il aura été effectué.",
@@ -775,6 +775,7 @@
   "account.consent.savedOff": "Enregistré. Nous ne vous enverrons plus d’offres par ce canal.",
   "account.consent.loadFailed": "Vos préférences n’ont pas pu être chargées.",
   "account.consent.retry": "Réessayer",
+  "account.consent.phoneFirst": "Ajoutez et confirmez votre numéro de mobile",
   "account.toast.profileUpdated": "Profil mis à jour",
   "account.toast.addressSaved": "Adresse enregistrée",
   "account.toast.addressUpdated": "Adresse mise à jour",
@@ -1202,6 +1203,11 @@
   "returnsPolicy.REFUND_DESTINATION.STORED_VALUE_FIRST": "Les remboursements sont reversés sur les moyens de paiement utilisés : d’abord la carte cadeau, puis les points de fidélité, puis votre carte ou votre portefeuille électronique.",
   "returnsPolicy.REFUND_DESTINATION.CARD_FIRST": "Les remboursements sont reversés sur les moyens de paiement utilisés : d’abord votre carte ou votre portefeuille électronique, puis la carte cadeau, puis les points de fidélité.",
   "returnsPolicy.REFUND_DESTINATION.PROPORTIONAL": "Les remboursements sont reversés sur les moyens de paiement utilisés, au prorata du montant payé par chacun.",
+  "returnsPolicy.REFUND_DAYS.BANK": {
+    "one": "Une fois le remboursement envoyé, votre banque peut mettre {range} jour ouvré à l’afficher.",
+    "many": "Une fois le remboursement envoyé, votre banque peut mettre {range} jours ouvrés à l’afficher.",
+    "other": "Une fois le remboursement envoyé, votre banque peut mettre {range} jours ouvrés à l’afficher."
+  },
   "returnsPolicy.EARNED_POINTS.NEGATIVE_BALANCE": "Les points gagnés sur les articles retournés sont repris. Si vous les avez déjà utilisés, votre solde de points peut devenir négatif.",
   "returnsPolicy.EARNED_POINTS.DEDUCT_FROM_REFUND": "Les points gagnés sur les articles retournés sont repris. Si vous les avez déjà utilisés, leur valeur est déduite de votre remboursement.",
   "returnsPolicy.REDEEMED_POINTS.ORIGINAL_EXPIRY": "Les points utilisés pour payer sont recrédités sur votre compte avec leur date d’expiration d’origine.",
@@ -2716,6 +2722,21 @@
   "checkout.delivery.etaRange": "Livraison sous {min} à {max} jours ouvrés",
   "checkout.delivery.leavesOn": "Expédition le {day}",
   "format.dayRange": "{min}–{max}",
+  "format.workingDays": {
+    "one": "{range} jour ouvré",
+    "many": "{range} jours ouvrés",
+    "other": "{range} jours ouvrés"
+  },
+  "format.minutes": {
+    "one": "{count} minute",
+    "many": "{count} minutes",
+    "other": "{count} minutes"
+  },
+  "format.hours": {
+    "one": "{count} heure",
+    "many": "{count} heures",
+    "other": "{count} heures"
+  },
   "checkout.delivery.etaDays": {
     "one": "Livraison sous {count} jour ouvré",
     "many": "Livraison sous {count} de jours ouvrés",
@@ -3349,6 +3370,7 @@
   "pdp.shipping.codFee": "Frais de paiement à la livraison",
   "pdp.returns.free": "Retours gratuits sous {days} jours.",
   "pdp.returns.window": "Retours sous {days} jours.",
+  "pdp.returns.notReturnable": "Cet article ne peut pas être retourné.",
   "promotions.qualify.paymentPending": "Sélectionnez un moyen de paiement éligible lors du paiement pour profiter de cette offre.",
   "promotions.qualify.shippingPending": "Sélectionnez un mode de livraison éligible lors du paiement pour profiter de cette offre.",
   "promotions.qualify.spendToUnlock": "Dépensez {amount} pour débloquer {offer}.",

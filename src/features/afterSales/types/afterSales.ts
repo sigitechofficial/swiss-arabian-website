@@ -159,7 +159,14 @@ export type ExchangeMoneyView = {
   /** Hosted payment page, when a live session exists (detail responses only). */
   customerPayUrl?: string | null;
   payment?: { id: string; status: string; amount: string; settled: boolean } | null;
-  refund?: { id: string; status: string; refundNumber: string | null; settled: boolean } | null;
+  refund?: {
+    id: string;
+    status: string;
+    refundNumber: string | null;
+    settled: boolean;
+    /** Working days until the bank shows it, from when we send it. Older backends omit it. */
+    refundDays?: { min: number; max: number } | null;
+  } | null;
   replacementOrderId?: string | null;
   replacementOrderNumber?: string | null;
   note?: string | null;

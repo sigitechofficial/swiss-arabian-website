@@ -85,7 +85,9 @@ export function DeliveryPerksList({
               ? t("product.perkFreeDeliveryFrom", { price: money(perk.threshold) })
               : perk.kind === "days"
                 ? t("product.perkDeliveryDays", { days: deliveryDaysText({ min: perk.min, max: perk.max }, locale, shared) ?? "" })
-                : t(perk.free ? "product.perkReturnsFree" : "product.perkReturnsWithin", { days: perk.days })}
+                : perk.kind === "noReturns"
+                  ? shared("pdp.returns.notReturnable")
+                  : t(perk.free ? "product.perkReturnsFree" : "product.perkReturnsWithin", { days: perk.days })}
           </span>
         </li>
       ))}

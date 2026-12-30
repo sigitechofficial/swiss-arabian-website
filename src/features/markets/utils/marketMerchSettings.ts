@@ -1,5 +1,7 @@
 import { parseFeeRange, type DeliveryFeeRange } from "@/lib/format/deliveryFee";
 import { parseClosedDays, type ClosedDays } from "@/lib/format/closedDays";
+import type { MarketCutoff } from "@/lib/format/marketClock";
+import { parseOrderCutoff } from "@/features/catalog/utils/orderCutoff";
 
 /**
  * Market-wide merchandising settings from `GET /storefront/markets` (per market):
@@ -16,6 +18,8 @@ export type MarketDeliveryPromise = {
   freeDeliveryThreshold: string | null;
   estimatedMinDays: number | null;
   estimatedMaxDays: number | null;
+  /** The last time to order for the same day; null when there is none. */
+  orderCutoff?: MarketCutoff | null;
 };
 
 export type MarketDelivery = {
@@ -94,6 +98,7 @@ function readPromise(raw: unknown): MarketDeliveryPromise | null {
     freeDeliveryThreshold: text(row.freeDeliveryThreshold),
     estimatedMinDays: int(row.estimatedMinDays),
     estimatedMaxDays: int(row.estimatedMaxDays),
+    orderCutoff: parseOrderCutoff(row.orderCutoff),
   };
 }
 

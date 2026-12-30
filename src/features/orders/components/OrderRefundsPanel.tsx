@@ -3,6 +3,7 @@
 import { AccountStatusPill } from "@/features/account/components/AccountStatus";
 import { formatMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
+import { workingDaysText } from "@/lib/format/deliveryDays";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { titleWords } from "@/lib/i18n/wordCase";
@@ -36,7 +37,12 @@ function RefundEntry({
   locale: string;
   timeZone: string;
 }) {
-  const { label, note, tone } = refundStateDisplay(refund.state, t, refund.parts);
+  const { label, note, tone } = refundStateDisplay(
+    refund.state,
+    t,
+    refund.parts,
+    refund.refundDays && workingDaysText(refund.refundDays, locale, t),
+  );
   const amount = refundHeadlineAmount(refund);
   const refundCurrency = refund.currency ?? currency;
   const date =

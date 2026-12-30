@@ -1,7 +1,7 @@
 import { deliveryFeeText, highestDeliveryFee, parseFeeRange } from "@/lib/format/deliveryFee";
 import { formatMoney, parseMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
-import type { ReturnPromise } from "@/features/afterSales/utils/returnPromise";
+import { NOT_RETURNABLE, type ReturnPromise } from "@/features/afterSales/utils/returnPromise";
 import { pageTranslator } from "@/lib/i18n/pageTranslator";
 import type { MarketShippingFacts, StorefrontShippingPromise } from "../types/pdpShipping";
 import { parseOrderCutoff } from "./orderCutoff";
@@ -83,10 +83,12 @@ export function shippingThresholdLine(
 
 /**
  * "Free returns within 14 days." from the market's after-sales policy (`returnPromise`, D128): never
- * a fixed number. Null when the market takes no returns or the policy is not known.
+ * a fixed number; "This item can't be returned." for a product the policy leaves out. Null when
+ * the market takes no returns or the policy is not known.
  */
 export function returnPromiseLine(promise: ReturnPromise | null, t: Translator = pageTranslator()): string | null {
   if (!promise) return null;
+  if (promise === NOT_RETURNABLE) return t("pdp.returns.notReturnable");
   return t(promise.free ? "pdp.returns.free" : "pdp.returns.window", { days: promise.days });
 }
 
