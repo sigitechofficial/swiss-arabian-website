@@ -14,9 +14,9 @@ export function BankTransferDetails({ transfer }: { transfer: BankTransfer }) {
       <p className={orderDetailText}>{bankTransferIntro(transfer, t, locale)}</p>
       <dl className="mt-4 mb-0 grid gap-x-8 sm:grid-cols-2">
         {bankTransferRows(transfer, locale).map((row) => (
-          <div key={row.key} className="min-w-0 border-t border-[var(--line,#d9ccb4)] py-3 text-caption">
+          <div key={row.key} className="min-w-0 border-t border-[var(--line)] py-3 text-caption">
             <dt className={orderFactLabel}>{t(row.key)}</dt>
-            <dd className={`${orderDetailText} m-0 break-words font-medium text-[var(--ink,#241f1b)]!`}>
+            <dd className={`${orderDetailText} m-0 break-words font-medium text-[var(--ink)]!`}>
               <bdi dir={row.ltr ? "ltr" : undefined}>{row.value}</bdi>
             </dd>
           </div>
