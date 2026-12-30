@@ -7,12 +7,11 @@ import { useAddToCart } from "@/features/cart";
 import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { ContentText } from "@/lib/i18n/ContentLanguage";
-import { Button, cx, tintValue } from "../../ui";
+import { Button, cx } from "../../ui";
 import { CheckIcon, PlusIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import type { HeroGallery as HeroGalleryData } from "./cmsSections";
 import { PartsText } from "./HomeParts";
-import { useImageTints } from "./useImageTint";
 
 function useReducedMotion() {
   const [reduce, setReduce] = useState(false);
@@ -43,9 +42,6 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
   const baseId = useId();
   const [open, setOpen] = useState(hero.initialRoom);
   const [added, setAdded] = useState<string | null>(null);
-  // Each room's wall in its bottle's own colour (owner 2026-12-30); the room's set colour until it is read,
-  // and for a bottle with no clear colour.
-  const walls = useImageTints(hero.rooms.map((room) => room.piece.product.imageUrl));
 
   useEffect(() => {
     if (!added) return;
@@ -114,7 +110,8 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
             return (
               <article
                 key={room.id}
-                style={{ "--wc": walls[i] ?? tintValue(room.wall) } as CSSProperties}
+                // Warm neutrals, no pastels (owner 2026-12-30): the open room in the deeper stone, the doors in stone.
+                style={{ "--wc": on ? "var(--sapil-stone-2)" : "var(--sapil-stone)" } as CSSProperties}
                 className={cx(
                   "relative min-w-0 overflow-hidden bg-[var(--wc)] [transition:background-color_.6s] border-s border-[rgba(30,27,24,.1)] [transition:flex-grow_.9s_var(--sapil-ease)] [flex:1_1_0]",
                   on && "!grow-[5.6]",

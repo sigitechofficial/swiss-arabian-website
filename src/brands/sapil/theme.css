@@ -264,8 +264,12 @@
   --sapil-pol-lilac-cap: #44307c;
   --sapil-pol-lilac-body: #7d62c4;
   --sapil-pol-lilac-shine: #a893db;
+  /* Warm neutrals behind products (owner 2026-12-30: pastels looked like a baby brand). Stone behind every
+     product picture; the deeper stone for the hero's open room. */
+  --sapil-stone: #f2eee8;
+  --sapil-stone-2: #e4ddd2;
   /* contextual tints (components override these per element) */
-  --sapil-tile: var(--sapil-p-peach);
+  --sapil-tile: var(--sapil-stone);
   --sapil-mood: var(--sapil-p-pink);
   /* type: SapilRoot sets --font-sapil-* on the same element (see fonts.ts) */
   /* "Currency Signs" first: the riyal and dirham signs only (src/app/globals.css, UAE-G900).
