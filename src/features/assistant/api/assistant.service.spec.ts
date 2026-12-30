@@ -73,11 +73,11 @@ describe("fetchAssistantEnabled", () => {
     expect(apiGet).toHaveBeenCalledWith("/storefront/assistant/status?zoneCode=URD1");
   });
 
-  it("anything but an explicit on, or a failure, means off", async () => {
+  it("anything but an explicit on means off; a failure is no answer", async () => {
     apiGet.mockResolvedValue({});
     await expect(fetchAssistantEnabled("QTR")).resolves.toBe(false);
     apiGet.mockImplementation(() => Promise.reject(new Error("down")));
-    await expect(fetchAssistantEnabled("QTR")).resolves.toBe(false);
+    await expect(fetchAssistantEnabled("QTR")).resolves.toBeNull();
   });
 });
 
