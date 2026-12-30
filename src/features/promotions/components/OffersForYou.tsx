@@ -130,7 +130,7 @@ function OfferVoucher({
           </span>
         ) : null}
         {only && rule ? (
-          <span className="text-label leading-snug text-[#211B17] [overflow-wrap:anywhere]">
+          <span className="text-label leading-snug text-[var(--ink,inherit)] [overflow-wrap:anywhere]">
             <bdi>{rule}</bdi>
           </span>
         ) : null}
