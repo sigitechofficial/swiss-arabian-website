@@ -146,8 +146,8 @@ export function SapilAccountPage() {
       accent={firstName ? `${firstName}.` : undefined}
       actions={<SignOutButton onClick={() => void logout()}>{t("account.signOut")}</SignOutButton>}
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[8px] max-900:grid-cols-[minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-[8px]">
           <AccountPanel
             id="acc-recent"
             title={t("account.dashRecent")}
@@ -194,7 +194,7 @@ export function SapilAccountPage() {
                 </SapilLink>
               </div>
             ) : (
-              <div className="flex flex-col items-center px-[24px] py-[36px] text-center">
+              <div className="flex flex-col items-center px-[20px] py-[20px] text-center">
                 <span className="grid size-[56px] place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
                   <ShoppingBag size={24} strokeWidth={1.6} />
                 </span>
@@ -238,7 +238,7 @@ export function SapilAccountPage() {
           </AccountPanel>
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
+        <aside className="flex min-w-0 flex-col gap-[8px]">
           <AccountPanel
             id="acc-address"
             title={t("account.dashAddress")}
@@ -443,7 +443,7 @@ export function SapilAccountProfilePage() {
 
   return (
     <AccountPage crumb={t("account.profileTitle")} title={t("account.profileTitle")} lede={t("account.profileLede")}>
-      <div className="flex flex-col gap-[20px] max-w-[860px]">
+      <div className="flex flex-col gap-[8px] max-w-[860px]">
         <Card title={t("account.profileName")} headingLevel="h3">
           {editingName ? (
             <NameForm onDone={() => setEditingName(false)} />
@@ -731,7 +731,7 @@ export function SapilAccountAddressesPage() {
       ) : list.isError ? (
         <LoadError onRetry={() => void list.refetch()} />
       ) : (
-        <div className="grid grid-cols-2 gap-[20px] items-start max-900:grid-cols-[minmax(0,1fr)]">
+        <div className="grid grid-cols-2 gap-[8px] items-start max-900:grid-cols-[minmax(0,1fr)]">
           {mode === "create" ? (
             <AddressForm
               isFirst={addresses.length === 0}

@@ -154,7 +154,7 @@ export function CollectionV2Client({
         </div>
         <div className="cHint">
           <i />
-          {tk("colScrollHint").toUpperCase()}
+          {tk("colScrollHint")}
         </div>
       </section>
 
@@ -178,7 +178,7 @@ export function CollectionV2Client({
           const meta = [...fams, conc, p.formatLabel].filter(Boolean) as string[];
           const soldOut = p.isSellable === false || p.inStock === false;
           return (
-            <article key={p.id} id={`c-${p.slug}`} className="cCh" data-bg={room.bg} data-ac={room.ac} data-name={p.title.toUpperCase()}>
+            <article key={p.id} id={`c-${p.slug}`} className="cCh" data-bg={room.bg} data-ac={room.ac} data-name={p.title}>
               <div className="cCap">
                 <div className="eb top">
                   <span>{tk("colIndex", { index: pad(i + 1), total: pad(story.length) })}</span>

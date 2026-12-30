@@ -2,13 +2,15 @@
  * Sapil v2 look over the shop's own bag and checkout views (Design 2 of "bag", "checkout" and "side-cart";
  * owner 2026-12-30). The bag and checkout keep their one logic and their one component tree (address, delivery,
  * payment methods, instalments, points, gift cards, offers, errors); inside `.sv2k` they take the landing
- * design's pattern: square 2px corners, thin lines instead of cards and shadows, light uppercase headings with
- * wide tracking, black buttons with small tracked uppercase labels, white and mist surfaces.
+ * design's pattern: square 2px corners, thin lines instead of cards and shadows, light headings in sentence case, black
+ * buttons, white and mist surfaces. No capitals anywhere on v2 (owner 2026-12-30).
  *
  * Every rule is `!important` in the base layer: an important declaration in an earlier layer wins over the
  * utilities layer (normal or `!` utilities), so the look holds without touching the components' classes.
  */
 @layer base {
+  /* no capitals on v2 pages, the shared parts' own `uppercase` included (owner 2026-12-30) */
+  .sv2k [class*="uppercase"]{text-transform:none!important}
   .sv2k{--sapil-accent:var(--sapil-v2-ink);--sapil-paper:var(--sapil-v2-white);--sapil-card:var(--sapil-v2-white);--sapil-stone:var(--sapil-v2-mist);background:var(--sapil-v2-white)!important;color:var(--sapil-v2-ink)!important;font-family:var(--sapil-sans)!important;font-weight:300}
 
   /* corners: square (2px); small round icon buttons, dots and avatars stay round */
@@ -23,29 +25,35 @@
   .sv2k [class*="bg-sapil-paper"],.sv2k [class*="bg-sapil-stone"],.sv2k [class*="bg-sapil-sand"],.sv2k [class*="bg-[var(--sapil-stone"]{background-color:var(--sapil-v2-mist)!important}
   .sv2k [class*="border-sapil-line"]{border-color:rgba(17,17,17,.12)!important}
 
-  /* type: headings light, uppercase, tracked (the landing's .ttl and band labels) */
-  .sv2k h1{font-family:var(--sapil-sans)!important;font-size:clamp(26px,3.2vw,46px)!important;font-weight:200!important;letter-spacing:.14em!important;text-transform:uppercase!important;line-height:1.14!important}
-  .sv2k h2,.sv2k h3,.sv2k legend{font-family:var(--sapil-sans)!important;font-size:11.5px!important;font-weight:500!important;letter-spacing:.18em!important;text-transform:uppercase!important;line-height:1.4!important}
+  /* type: headings light, sentence case (owner 2026-12-30: no capitals on v2) */
+  .sv2k h1{font-family:var(--sapil-sans)!important;font-size:clamp(26px,3.2vw,46px)!important;font-weight:200!important;letter-spacing:.02em!important;text-transform:none!important;line-height:1.14!important}
+  .sv2k h2,.sv2k h3,.sv2k legend{font-family:var(--sapil-sans)!important;font-size:13.5px!important;font-weight:500!important;letter-spacing:.02em!important;text-transform:none!important;line-height:1.4!important}
   .sv2k [class*="font-sapil-display"],.sv2k [class*="font-sapil-serif"]{font-family:var(--sapil-sans)!important;font-weight:300!important}
   .sv2k label,.sv2k [class*="text-sapil-muted"]{letter-spacing:.02em}
-  .sv2k nav[aria-label] ol{font-size:10.5px!important;letter-spacing:.16em!important;text-transform:uppercase!important;color:var(--sapil-v2-mute)!important}
+  .sv2k nav[aria-label] ol{font-size:12.5px!important;letter-spacing:.02em!important;text-transform:none!important;color:var(--sapil-v2-mute)!important}
 
-  /* buttons: black, 2px, small tracked uppercase; outline buttons a thin ink line */
-  .sv2k button[class*="bg-sapil-accent"],.sv2k a[class*="bg-sapil-accent"]{background:var(--sapil-v2-ink)!important;border-color:var(--sapil-v2-ink)!important;color:var(--sapil-v2-white)!important;font-size:11.5px!important;font-weight:400!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+  /* buttons: black, 2px; outline buttons a thin ink line */
+  .sv2k button[class*="bg-sapil-accent"],.sv2k a[class*="bg-sapil-accent"]{background:var(--sapil-v2-ink)!important;border-color:var(--sapil-v2-ink)!important;color:var(--sapil-v2-white)!important;font-size:13.5px!important;font-weight:400!important;letter-spacing:.02em!important;text-transform:none!important}
   .sv2k button[class*="bg-sapil-accent"]:hover:not(:disabled),.sv2k a[class*="bg-sapil-accent"]:hover{background:var(--sapil-v2-hover)!important;color:var(--sapil-v2-white)!important}
-  .sv2k button[class*="border-sapil-line-2"][class*="h-[48px]"],.sv2k a[class*="border-sapil-line-2"][class*="h-[48px]"]{border-color:var(--sapil-v2-ink)!important;font-size:11.5px!important;font-weight:400!important;letter-spacing:.16em!important;text-transform:uppercase!important}
-  .sv2k [class*="border-b"][class*="border-current"]{font-size:10.5px!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+  .sv2k button[class*="border-sapil-line-2"][class*="h-[48px]"],.sv2k a[class*="border-sapil-line-2"][class*="h-[48px]"]{border-color:var(--sapil-v2-ink)!important;font-size:13.5px!important;font-weight:400!important;letter-spacing:.02em!important;text-transform:none!important}
+  .sv2k [class*="border-b"][class*="border-current"]{font-size:12.5px!important;letter-spacing:.02em!important;text-transform:none!important}
+
+  /* lines: hairlines only, never black or heavy (owner 2026-12-30) */
+  .sv2k [class*="border-current"],.sv2k [class*="border-sapil-ink"],.sv2k [class*="border-black"]{border-color:rgba(17,17,17,.2)!important}
+  .sv2k :not(button):not(a)[class*="border-sapil-accent"]{border-color:rgba(17,17,17,.2)!important}
+  .sv2k [class*="border-2"],.sv2k [class*="border-b-2"],.sv2k [class*="border-t-2"]{border-width:1px!important}
+  .sv2k hr{border:0!important;border-top:1px solid rgba(17,17,17,.12)!important}
 
   /* the side cart's own buttons (shared cart chrome: copper tokens, here ink) */
-  .sv2k a[class*="bg-[var(--copper"],.sv2k button[class*="bg-[var(--copper"],.sv2k a[class*="border-[var(--copper"],.sv2k button[class*="border-[var(--copper"]{font-size:11px!important;font-weight:400!important;letter-spacing:.16em!important;text-transform:uppercase!important}
+  .sv2k a[class*="bg-[var(--copper"],.sv2k button[class*="bg-[var(--copper"],.sv2k a[class*="border-[var(--copper"],.sv2k button[class*="border-[var(--copper"]{font-size:13px!important;font-weight:400!important;letter-spacing:.02em!important;text-transform:none!important}
 
   /* fields: thin line, square, ink focus */
   .sv2k input:not([type="checkbox"]):not([type="radio"]),.sv2k select,.sv2k textarea{border-radius:2px!important;border-color:rgba(17,17,17,.2)!important;background-color:var(--sapil-v2-white)!important;font-weight:300!important}
-  .sv2k input:not([type="checkbox"]):not([type="radio"]):focus,.sv2k select:focus,.sv2k textarea:focus{border-color:var(--sapil-v2-ink)!important;outline:none!important;box-shadow:inset 0 0 0 1px var(--sapil-v2-ink)!important}
+  .sv2k input:not([type="checkbox"]):not([type="radio"]):focus,.sv2k select:focus,.sv2k textarea:focus{border-color:rgba(17,17,17,.45)!important;outline:none!important;box-shadow:none!important}
   .sv2k input[type="checkbox"],.sv2k input[type="radio"]{accent-color:var(--sapil-v2-ink)!important}
 
   /* a chosen option card: an ink line */
-  .sv2k [role="radiogroup"] label:has(input:checked){box-shadow:inset 0 0 0 1px var(--sapil-v2-ink)!important;border-color:var(--sapil-v2-ink)!important}
+  .sv2k [role="radiogroup"] label:has(input:checked){box-shadow:none!important;border-color:rgba(17,17,17,.35)!important}
 
   /* totals: the grand total in the landing's price type */
   .sv2k [class*="tabular-nums"]{letter-spacing:.04em}

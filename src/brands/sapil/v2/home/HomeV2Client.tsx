@@ -674,7 +674,7 @@ export function HomeV2Client({ products }: Props) {
       <section id="launch" data-name={tk("launchName")} data-hint={tk("launchHint")}>
         <div id="lbg" style={{ background: LAUNCHES[0].bg }} />
         <div id="lword" aria-hidden="true">
-          {[...tk(`launch${lCur}Word`).toUpperCase()].map((c, k) => (
+          {[...tk(`launch${lCur}Word`)].map((c, k) => (
             <span key={`${lCur}-${k}`}>{c}</span>
           ))}
         </div>

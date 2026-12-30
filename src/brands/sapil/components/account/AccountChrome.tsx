@@ -178,7 +178,7 @@ export function AccountPage({
   return (
     <div data-sapil-account className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
       {nav ? <AccountTabs /> : null}
-      <Wrap className="pt-[20px] pb-[64px] max-900:pb-[48px]">
+      <Wrap className="pt-[12px] pb-[40px] max-900:pb-[32px]">
         <Breadcrumbs
           label={t("content.breadcrumb")}
           items={[
@@ -188,11 +188,8 @@ export function AccountPage({
           ]}
           LinkComponent={SapilLink}
         />
-        <header className="flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[16px] pt-[16px] pb-[28px]">
+        <header className="flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[8px] pt-[8px] pb-[12px]">
           <div className="min-w-0">
-            <p className="mb-[10px] text-[11px] font-[500] uppercase tracking-[.18em] text-sapil-accent">
-              {t("account.dashEyebrow")}
-            </p>
             <h1 className="font-sapil-display text-[clamp(1.16rem,1.76vw,1.48rem)] leading-[1.08]">
               {title}
               {accent ? <> {accent}</> : null}
@@ -288,8 +285,8 @@ export function AccountPanel({
         className,
       )}
     >
-      <header className="flex items-center justify-between gap-[16px] border-b border-sapil-line px-[24px] py-[16px] max-600:px-[20px]">
-        <h2 id={id} className="font-sapil-sans text-[12px] font-[500] uppercase leading-[normal] tracking-[.1em] text-sapil-ink">
+      <header className="flex items-center justify-between gap-[16px] border-b border-sapil-line px-[20px] py-[12px] max-600:px-[16px]">
+        <h2 id={id} className="font-sapil-sans text-[14px] font-[500] leading-[normal] text-sapil-ink">
           {title}
         </h2>
         {link ? (
@@ -400,14 +397,14 @@ export function Card({
   id?: string;
 }) {
   return (
-    <section className={cx("bg-sapil-white rounded-[24px] py-[24px] px-[26px] max-900:p-[20px]", className)} aria-labelledby={title && id ? id : undefined}>
+    <section className={cx("bg-sapil-white rounded-[24px] py-[18px] px-[20px] max-900:p-[16px]", className)} aria-labelledby={title && id ? id : undefined}>
       {title ? (
         <H
           id={id}
           className={
             H === "h2"
               ? "font-sapil-sans font-[500] text-[18px] leading-[normal] mb-[6px]"
-              : "font-sapil-sans font-[500] text-[13px] leading-[normal] tracking-[.1em] uppercase text-sapil-muted mb-[10px]"
+              : "font-sapil-sans font-[500] text-[14px] leading-[normal] text-sapil-ink mb-[8px]"
           }
         >
           {title}

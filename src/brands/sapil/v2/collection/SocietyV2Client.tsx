@@ -78,7 +78,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
   // The scene keeps the list it started with; this shopper's prices (discounts come after the page) are written into it.
   const sceneList = useRef(scenePeople);
   useEffect(() => {
-    const flat = (t: string) => t.replace(/\s/g, "").toUpperCase();
+    const flat = (t: string) => t.replace(/\s/g, "").toLowerCase();
     const shown = flat(document.getElementById("yName")?.textContent ?? "");
     sceneList.current.forEach((person, i) => {
       person.priceText = scenePeople[i].priceText;
@@ -111,12 +111,12 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
           ml: tk("ml"),
           tiers: [tk("tierTop"), tk("tierHeart"), tk("tierBase")],
           tierLine: (name: string, tier: number) => tk("tierLine", { name, tier: [tk("tierTop"), tk("tierHeart"), tk("tierBase")][tier] }),
-          ring: tk("ring").toUpperCase(),
-          marquee: tk("marquee").toUpperCase(),
-          curOpen: tk("curOpen").toUpperCase(),
-          curView: tk("curView").toUpperCase(),
-          curOpenArrow: tk("curOpenArrow").toUpperCase(),
-          curGo: tk("curGo").toUpperCase(),
+          ring: tk("ring"),
+          marquee: tk("marquee"),
+          curOpen: tk("curOpen"),
+          curView: tk("curView"),
+          curOpenArrow: tk("curOpenArrow"),
+          curGo: tk("curGo"),
         },
       });
     });
@@ -136,7 +136,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={`${SOCIETY_BASE}/logo-white.svg`} alt={brandName} />
           <div className="n">
-            {tk("loaderLead").toUpperCase()} <span id="ln">0</span>%
+            {tk("loaderLead")} <span id="ln">0</span>%
           </div>
         </div>
       </div>
@@ -156,8 +156,8 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
           <path d="M1.6 11.4h14.8" strokeWidth=".8" />
           <path d="M5 18.5h8M6 21h6" strokeWidth=".6" opacity=".8" />
         </svg>
-        <div className="ring">{tk("curOpenArrow").toUpperCase()}</div>
-        <div className="lbl">{tk("moveHint").toUpperCase()}</div>
+        <div className="ring">{tk("curOpenArrow")}</div>
+        <div className="lbl">{tk("moveHint")}</div>
       </div>
 
       {/* The one v2 header, always on screen, dark over the room (owner 2026-12-30). */}
@@ -182,7 +182,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
       </div>
       <div id="hint">
         <i />
-        {tk("scrollHint").toUpperCase()}
+        {tk("scrollHint")}
       </div>
 
       <div className="cap" id="cB">
@@ -195,7 +195,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
         <p className="st" id="bStory" />
         <div className="meta" id="bMeta" />
         <div className="ct">
-          <a className="btn gold" id="bGo" href="#" data-cur={tk("curShop").toUpperCase()}>
+          <a className="btn gold" id="bGo" href="#" data-cur={tk("curShop")}>
             {tk("shopNow")}
           </a>
         </div>
@@ -232,7 +232,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
           </div>
           <div className="ct">
             <span className="price" id="yPrice" />
-            <a className="btn gold" id="yGo" data-cur={tk("curShop").toUpperCase()} href="#">
+            <a className="btn gold" id="yGo" data-cur={tk("curShop")} href="#">
               <span>{tk("shopNow")}</span>
             </a>
           </div>
@@ -254,10 +254,10 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
           <p>{tk("joinText")}</p>
           <V2Deal product={set} line={(price) => tk("joinDeal", { price })} save={(percent) => tk("joinSave", { percent })} />
           <div className="ctas">
-            <SapilLink className="btn" data-cur={tk("curShop").toUpperCase()} href={`/products/${SOCIETY_SET_SLUG}`}>
+            <SapilLink className="btn" data-cur={tk("curShop")} href={`/products/${SOCIETY_SET_SLUG}`}>
               <span>{tk("joinShopSet")}</span>
             </SapilLink>
-            <SapilLink className="btn o" data-cur={tk("curHome").toUpperCase()} href="/">
+            <SapilLink className="btn o" data-cur={tk("curHome")} href="/">
               <span>{tk("joinHome")}</span>
             </SapilLink>
           </div>
