@@ -291,7 +291,7 @@
      nothing resizes when it slides in): a section no taller than this is seen whole. */
   --sapil-fit-h: calc(100svh - var(--sapil-sticky-h, 77px) - var(--sapil-pinned-h, 0px));
   /* The hero fills the screen under the page top, never shorter than its content needs. */
-  --sapil-hero-h: clamp(400px, calc(100svh - var(--sapil-top-h, 172px)), 880px);
+  --sapil-hero-h: clamp(400px, calc(100svh - var(--sapil-top-h, 118px)), 880px);
   /* A product card's picture: its tall shape where the screen allows, never taller than leaves the whole
      card (name, facts, price) and its section's heading on screen with some space above and below
      (owner 2026-12-30), between the sticky header and any pinned bottom bar. */

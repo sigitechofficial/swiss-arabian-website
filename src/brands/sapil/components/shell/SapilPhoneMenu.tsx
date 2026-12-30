@@ -29,6 +29,7 @@ export type SapilPhoneMenuProps = {
 export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session, signIn, onOpenSearch }: SapilPhoneMenuProps) {
   const t = useSapilCopy();
   const titleId = useId();
+  const quickId = useId();
   const closeRef = useRef<HTMLButtonElement>(null);
   const opener = useRef<HTMLElement | null>(null);
 
@@ -114,10 +115,10 @@ export function SapilPhoneMenu({ open, onClose, logo, menu, quickLinks, session,
         </div>
         {quickLinks.length ? (
           <>
-            <p className="text-[12px] font-[500] tracking-[.08em] uppercase text-sapil-ink-2 me-[8px] mb-[12px]">
+            <p id={quickId} className="text-[12px] font-[500] tracking-[.08em] uppercase text-sapil-ink-2 me-[8px] mb-[12px]">
               {t("shell.quickLinks")}
             </p>
-            <div className="flex flex-wrap gap-[8px] mb-[8px]">
+            <div role="group" aria-labelledby={quickId} className="flex flex-wrap gap-[8px] mb-[8px]">
               {quickLinks.map((q) => (
                 <SapilLink
                   key={q.id}

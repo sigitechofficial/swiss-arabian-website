@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import { SapilBagDrawer } from "@/brands/sapil/components/bag/SapilBagDrawer";
 import { useAnnouncementBar, useCmsGlobalRegion, useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
-import { useStorefrontMarkets } from "@/features/markets/hooks/useStorefrontMarkets";
 import { useNavigation } from "@/features/navigation";
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { GiftChoiceHost } from "@/features/promotions/components/GiftChoiceHost";
@@ -26,7 +25,7 @@ import { SapilLocaleSwitcher } from "./SapilLocaleSwitcher";
 import { SapilMarketMenu } from "./SapilMarketMenu";
 import { SapilPhoneMenu } from "./SapilPhoneMenu";
 import { SapilSearchDialog } from "./SapilSearchDialog";
-import { SapilShopBy, priceEditChip } from "./SapilShopBy";
+import { priceEditChip } from "./SapilShopBy";
 import { SapilToastHost } from "./SapilToastHost";
 import { SapilTopBar } from "./SapilTopBar";
 import { useChromeHeights } from "./useChromeHeights";
@@ -69,9 +68,6 @@ export function SapilChrome({
   // (CLS); a market without them collapses the space once the answer is in.
   const announcementRegion = useCmsGlobalRegion("announcement-bar");
   const announcementPending = !announcementRegion.data && !announcementRegion.isError;
-  const markets = useStorefrontMarkets();
-  const shopByPending = (!markets.data && !markets.isError) || isLoading;
-  const onSearchPage = pathname === "/search" || pathname.startsWith("/search/");
   const footer = useFooterContent();
   const socialLinks = useBrandSocialLinks();
   const hydrated = useHydrated();
@@ -157,20 +153,8 @@ export function SapilChrome({
             tools={<SapilMarketMenu compact />}
           />
           {storeHeader}
-          {/* The search page has its own starting points (recent and popular searches): no Shop-by row
-              repeating them above it (owner 2026-12-30). */}
-          {onSearchPage ? null : shopByPending ? (
-            <div aria-hidden="true" data-sapil-reserve="shop-by" className="bg-sapil-white border-b border-sapil-line h-[55px] max-760:h-[53px]" />
-          ) : (
-            <SapilShopBy
-              chips={chips}
-              pathname={pathname}
-              currency={settings.currencyCode}
-              priceEditTiers={settings.priceEditTiers}
-              freeDeliveryThreshold={settings.freeDeliveryThreshold}
-              cashOnDelivery={settings.cashOnDelivery}
-            />
-          )}
+          {/* No "Shop by" row under the header (owner 2026-12-30): its links stay in the phone menu and
+              the search panel. */}
           {phoneMenu}
         </div>
       )}
