@@ -75,8 +75,9 @@ export function RailControls({
 }) {
   const t = useSapilCopy();
   return (
-    // 40px arrows with 18px chevrons, centred on the section title's line (owner 2026-12-30).
-    <div className="flex items-center gap-[8px] [&>button]:!w-[40px] [&>button]:!h-[40px] [&_svg]:!w-[18px] [&_svg]:!h-[18px] [&_svg]:rtl:[transform:scaleX(-1)]">
+    // No taller than the section title beside them (owner 2026-12-30: 20px text, a 24px line): 24px circles,
+    // 14px chevrons, on the title's centre line.
+    <div className="flex items-center gap-[6px] [&>button]:!w-[24px] [&>button]:!h-[24px] [&_svg]:!w-[14px] [&_svg]:!h-[14px] [&_svg]:rtl:[transform:scaleX(-1)]">
       <IconButton variant="outlined" label={prevLabel ?? t("home.previous")} onClick={prev} disabled={atStart}>
         <PrevIcon />
       </IconButton>

@@ -14,10 +14,9 @@
   "carousel": "carousel",
   "underPrice": "Under {amount}",
   "fromPrice": "from {price}",
-
   "heroGalleryLabel": "Featured collections",
   "heroRoomsLabel": "The rooms",
-  "heroRoom":"Room {number} · {name}",
+  "heroRoom": "Room {number} · {name}",
   "heroEnterRoom": "Enter room {number}",
   "heroVideoLabel": "Featured films",
   "heroVideoEyebrow": "Now playing",
@@ -34,15 +33,16 @@
   "promoAdd": "Add the bundle",
   "promoAddPriced": "Add the bundle · {price}",
   "promoPriceEyebrow": "Shop by price",
-
   "newEyebrow": "New arrivals",
-  "newTitle": "Just landed,",
-  "newAccent": "still fizzing.",
-
+  "newTitle": "New launches",
+  "newAccent": "",
   "priceEyebrow": "Shop under {amount}",
-  "priceTitle": "Big scent,",
-  "priceAccent": "small price.",
-  "priceLine": { "one": "{count} fragrance from {from}, every one under {ceiling}. Pick a price and find your next bottle.", "other": "{count} fragrances from {from}, every one under {ceiling}. Pick a price and find your next bottle." },
+  "priceTitle": "Best value",
+  "priceAccent": "",
+  "priceLine": {
+    "one": "{count} fragrance from {from}, every one under {ceiling}. Pick a price and find your next bottle.",
+    "other": "{count} fragrances from {from}, every one under {ceiling}. Pick a price and find your next bottle."
+  },
   "priceChipsLabel": "Shop by price",
   "priceBand": "{min}–{max}",
   "priceCta": "Shop the edit",
@@ -50,19 +50,19 @@
   "shipsFree": "ships free",
   "morePriceEdits": "More price edits:",
   "shelfItem": "{name}, {price}",
-
   "collectionsEyebrow": "Collections",
-  "collectionsTitle": "The",
-  "collectionsAccent": "collections.",
+  "collectionsTitle": "Collections",
+  "collectionsAccent": "",
   "collectionsPrev": "Previous collections",
   "collectionsNext": "Next collections",
-  "collectionCount": { "one": "{count} fragrance", "other": "{count} fragrances" },
-
+  "collectionCount": {
+    "one": "{count} fragrance",
+    "other": "{count} fragrances"
+  },
   "bestEyebrow": "Top sellers",
-  "bestTitle": "The ones that",
-  "bestAccent": "keep selling out.",
+  "bestTitle": "Best sellers",
+  "bestAccent": "",
   "bestShopAll": "Shop all best sellers",
-
   "moodLabel": "Shop by mood",
   "moodWheel": "Mood wheel",
   "moodEyebrow": "Shop by mood · today you’re feeling",
@@ -70,26 +70,30 @@
   "moodSpinSmall": "Spin for a",
   "moodSpinBig": "mood",
   "moodChoose": "Choose a mood",
-  "moodAddAll": { "one": "Add it · {price}", "two": "Add both · {price}", "other": "Add all {count} · {price}" },
-
+  "moodAddAll": {
+    "one": "Add it · {price}",
+    "two": "Add both · {price}",
+    "other": "Add all {count} · {price}"
+  },
   "notesEyebrow": "Shop by note",
   "viewAll": "View all",
-  "notesTitle": "Start with a note",
-  "notesAccent": "you love.",
+  "notesTitle": "Shop by note",
+  "notesAccent": "",
   "notesLabel": "Fragrance notes",
   "notesPrev": "Previous notes",
   "notesNext": "Next notes",
-
   "bundlesEyebrow": "Shop by bundle",
-  "bundlesTitle": "Better together,",
-  "bundlesAccent": "and easier.",
+  "bundlesTitle": "Bundles",
+  "bundlesAccent": "",
   "bundlesText": "Hand-picked sets, one tap to add.",
-  "bundleBottles": { "one": "{count} bottle", "other": "{count} bottles" },
+  "bundleBottles": {
+    "one": "{count} bottle",
+    "other": "{count} bottles"
+  },
   "bundleAdd": "Add the {name} bundle to bag",
-
   "reelsEyebrow": "Sapil on Instagram",
-  "reelsTitle": "Watch the",
-  "reelsAccent": "reels.",
+  "reelsTitle": "Reels",
+  "reelsAccent": "",
   "reelsFollow": "Follow us",
   "reelsLabel": "Sapil reels",
   "reelsBrand": "Sapil",
@@ -103,13 +107,11 @@
   "reelPlay": "Play reel",
   "reelPause": "Pause reel",
   "reelShop": "Shop {name}",
-
   "newsletterEmail": "Email",
   "newsletterPlaceholder": "you@email.com",
   "newsletterButton": "Sign up",
   "newsletterInvalid": "Please enter a valid email address.",
   "newsletterThanks": "Thanks for signing up.",
-
   "errorEyebrow": "Home",
   "errorTitle": "We couldn’t load",
   "errorAccent": "the home page.",

@@ -14,7 +14,6 @@ import { sectionTitleProps } from "./HomeParts";
 import { HeroVideo, HomeReels } from "./HomeVideo";
 import { MoodWheel } from "./MoodWheel";
 import { NotesRail } from "./NotesRail";
-import { PriceEditShelf } from "./PriceEditShelf";
 import { ProductRail } from "./ProductRail";
 
 /** Page anchor of a block: the first of its kind keeps the base (#new), later ones get -2, -3… so ids stay unique. */
@@ -44,8 +43,6 @@ function Block({ block, occurrence }: { block: HomeBlock; occurrence: number }) 
           viewAll={block.rail.viewAll}
         />
       );
-    case "priceEdit":
-      return <PriceEditShelf copy={block.copy} />;
     case "collections":
       return <CollectionsStory {...block.showcase} />;
     case "topSellers":
