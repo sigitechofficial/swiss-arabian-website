@@ -49,22 +49,22 @@ function TrackFrame({
   ];
   return (
     <div className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
-      <Wrap className="pt-[20px] pb-[64px] max-900:pb-[48px]">
+      <Wrap className="pt-0 pb-[40px] max-900:pb-[32px]">
         <Breadcrumbs
           label={t("content.breadcrumb")}
           items={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow") }]}
           LinkComponent={SapilLink}
         />
-        <header className="pt-[16px] pb-[28px]">
-          <p className="mb-[10px] text-[11px] font-[500] text-sapil-accent">{t("account.trackEyebrow")}</p>
+        {/* No eyebrow (owner 2026-12-30): the breadcrumb already names the page. */}
+        <header className="pt-[8px] pb-[14px]">
           <h1 className="font-sapil-display text-[clamp(1.16rem,1.76vw,1.48rem)] leading-[1.08]">
             {t("account.trackTitle")} {t("account.trackAccent")}
           </h1>
-          <p className="mt-[12px] max-w-[54ch] text-[13px] leading-[1.6] text-sapil-ink-2">{lede}</p>
+          <p className="mt-[6px] max-w-[96ch] text-[13px] leading-[1.6] text-sapil-ink-2">{lede}</p>
         </header>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[8px] max-900:grid-cols-[minmax(0,1fr)]">
           <AccountPanel id="track-form" title={t("account.trackFormTitle")}>
-            <div className="px-[24px] py-[20px] max-600:px-[20px]">{children}</div>
+            <div className="px-[20px] py-[16px] max-600:px-[16px]">{children}</div>
           </AccountPanel>
           <HelpLinksPanel id="track-help" links={help} />
         </div>
@@ -169,7 +169,6 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
       <SapilOrderView
         crumbs={[{ label: t("account.home"), href: "/" }, { label: t("account.trackEyebrow"), href: "/track" }, { label: <bdi dir="ltr">{orderDisplayNumber(summary) ?? summary.orderNumber}</bdi> }]}
         tone={orderHeroTone(pill.tone)}
-        eyebrow={t("account.trackEyebrow")}
         headline={
           <span dir="ltr" className="order-ref">
             {orderDisplayNumber(summary)}

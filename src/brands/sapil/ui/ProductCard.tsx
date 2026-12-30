@@ -49,6 +49,8 @@ export type ProductCardProps = {
   added?: boolean;
   /** "Shop Now" pill that rises on hover, in the page's language */
   quickLabel: string;
+  /** In place of that pill: the card's own control in the same pill (Add to bag, then − n +), `QUICK_PILL` */
+  quick?: ReactNode;
   /** accessible name of the image link ("View {name}"), in the page's language */
   viewLabel: string;
   /** visible word on the phone add button ("Add"): a filled pill instead of the round + */
@@ -83,6 +85,13 @@ export const PRODUCT_CARD_ZOOM = {
   deo: "",
 } as const;
 
+/**
+ * The pill that rises over the bottom of the tile on hover (v9 "Shop Now"), drawn white and filled black
+ * from below. Also shown while a control inside it has the keyboard focus.
+ */
+export const QUICK_PILL =
+  "absolute start-[18px] end-[18px] bottom-[16px] z-[4] min-h-[48px] inline-flex items-center justify-center isolate overflow-hidden bg-sapil-white text-sapil-accent border border-sapil-white rounded-[80px] text-[14px] font-[500] opacity-0 [transform:translateY(18px)] [transition:color_.35s,transform_.35s,opacity_.35s] group-hover:opacity-100 group-hover:[transform:none] group-hover:text-sapil-white focus-within:opacity-100 focus-within:[transform:none] focus-within:text-sapil-white before:content-[''] before:absolute before:inset-[-24%] before:bg-sapil-accent before:[transform:translateY(118%)_rotate(-4deg)] before:[transition:transform_.6s_cubic-bezier(.22,.61,.36,1)] before:z-[-1] group-hover:before:[transform:translateY(0)_rotate(-4deg)] focus-within:before:[transform:translateY(0)_rotate(-4deg)] max-749:hidden";
+
 /** v9 `.card`: tinted 1:1.5 media tile, −% badge, hover "Shop Now", tags, name, price. */
 export function ProductCard({
   name,
@@ -102,6 +111,7 @@ export function ProductCard({
   onAdd,
   added,
   quickLabel,
+  quick,
   viewLabel,
   addLabel,
   addText,
@@ -152,14 +162,11 @@ export function ProductCard({
         {actions ? (
           <div className="absolute top-[12px] end-[12px] z-[5] flex flex-col gap-[8px]">{actions}</div>
         ) : null}
-        <LinkComponent
-          href={href}
-          tabIndex={-1}
-          aria-hidden="true"
-          className="absolute start-[18px] end-[18px] bottom-[16px] z-[4] min-h-[48px] inline-flex items-center justify-center isolate overflow-hidden bg-sapil-white text-sapil-accent border border-sapil-white rounded-[80px] text-[14px] font-[500] opacity-0 [transform:translateY(18px)] [transition:color_.35s,transform_.35s,opacity_.35s] group-hover:opacity-100 group-hover:[transform:none] group-hover:text-sapil-white before:content-[''] before:absolute before:inset-[-24%] before:bg-sapil-accent before:[transform:translateY(118%)_rotate(-4deg)] before:[transition:transform_.6s_cubic-bezier(.22,.61,.36,1)] before:z-[-1] group-hover:before:[transform:translateY(0)_rotate(-4deg)] max-749:hidden"
-        >
-          {quickLabel}
-        </LinkComponent>
+        {quick ?? (
+          <LinkComponent href={href} tabIndex={-1} aria-hidden="true" className={QUICK_PILL}>
+            {quickLabel}
+          </LinkComponent>
+        )}
         {onAdd && (
           <button
             type="button"

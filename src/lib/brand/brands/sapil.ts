@@ -28,7 +28,7 @@ export const sapil = defineBrand({
     height: 100,
   },
   // Sapil's surface (src/brands/sapil/root-tokens.css --brand-surface).
-  appColors: { theme: "#f7f3ee", background: "#f7f3ee" },
+  appColors: { theme: "#ffffff", background: "#ffffff" },
   icons: {
     // The new logo on a white square (owner 2026-12-30).
     favicon: "/assets/sapil-online-perfume-store-icon.png",

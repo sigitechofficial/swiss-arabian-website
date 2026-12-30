@@ -9399,7 +9399,7 @@ export interface components {
             paymentBadges: string[];
             paymentPromos: components["schemas"]["SitePaymentPromosDto"];
             signIn: components["schemas"]["SiteSignInDto"];
-            /** @description The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it. */
+            /** @description The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it; both mobile ways are false in a market without an SMS or WhatsApp service. */
             signInWays: components["schemas"]["SiteSignInWaysDto"];
             snapchatPixel?: components["schemas"]["SiteSnapchatPixelDto"] | null;
             tiktokPixel?: components["schemas"]["SiteTiktokPixelDto"] | null;

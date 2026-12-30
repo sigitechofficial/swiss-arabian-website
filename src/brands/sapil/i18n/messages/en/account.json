@@ -164,6 +164,7 @@
   "tileSecurity": "Password and sign-in",
   "profileTitle": "Profile",
   "profileLede": "Your name, email and phone.",
+  "profileDetails": "Personal details",
   "profileName": "Name",
   "profileFirstName": "First name",
   "profileLastName": "Last name",
@@ -491,6 +492,7 @@
   "registerConfirming": "Confirming…",
   "registerResendEmail": "Send the email code again",
   "registerResendWhatsApp": "Send the mobile code by WhatsApp",
+  "registerStartAgain": "Start again",
   "registerStartOver": "Change my details",
   "authErrEmailOrPhone": "Enter a valid email or mobile number"
 }

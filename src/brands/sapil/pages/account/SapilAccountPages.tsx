@@ -1,7 +1,7 @@
 "use client";
 
 import { countryUsesPostalCode } from "@/lib/address/postalCodes";
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useAfterSalesList, AFTER_SALES_KIND_FILTERS, AFTER_SALES_STATUS_FILTERS } from "@/features/afterSales/hooks/useAfterSalesList";
 import { useForm, useWatch } from "react-hook-form";
@@ -55,8 +55,6 @@ import {
   EmptyStatePanel,
   HelpLinksPanel,
   LoadError,
-  SAPIL_ACCOUNT_ICONS,
-  SAPIL_ACCOUNT_NAV,
   SignOutButton,
   StatusPill,
   OrderStatusPills,
@@ -64,9 +62,11 @@ import {
   type HelpLink,
 } from "../../components/account/AccountChrome";
 import {
-  ChevronRight,
   CircleHelp,
+  CreditCard,
   Heart,
+  MapPin,
+  Star,
   MessageCircle,
   Package,
   RotateCcw,
@@ -147,8 +147,8 @@ export function SapilAccountPage() {
       accent={firstName ? `${firstName}.` : undefined}
       actions={<SignOutButton onClick={() => void logout()}>{t("account.signOut")}</SignOutButton>}
     >
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
-        <div className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[8px] max-900:grid-cols-[minmax(0,1fr)]">
+        <div className="flex min-w-0 flex-col gap-[8px]">
           <AccountPanel
             id="acc-recent"
             title={t("account.dashRecent")}
@@ -195,7 +195,7 @@ export function SapilAccountPage() {
                 </SapilLink>
               </div>
             ) : (
-              <div className="flex flex-col items-center px-[24px] py-[36px] text-center">
+              <div className="flex flex-col items-center px-[20px] py-[20px] text-center">
                 <span className="grid size-[56px] place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
                   <ShoppingBag size={24} strokeWidth={1.6} />
                 </span>
@@ -209,37 +209,10 @@ export function SapilAccountPage() {
 
           <SapilStoreCreditPanel />
 
-          <AccountPanel id="acc-tiles" title={t("account.dashShortcuts")}>
-            <ul className="grid list-none grid-cols-4 gap-px bg-sapil-line max-1280:grid-cols-2 max-480:grid-cols-[minmax(0,1fr)]">
-              {SAPIL_ACCOUNT_NAV.map((item) => {
-                const Icon = SAPIL_ACCOUNT_ICONS[item.href];
-                return (
-                  <li key={item.href} className="flex">
-                    <SapilLink
-                      href={item.href}
-                      className="group/tile relative flex w-full flex-col gap-[12px] bg-sapil-white p-[24px] text-start [transition:background-color_.2s] hover:bg-sapil-paper max-600:p-[20px] max-480:flex-row max-480:items-center max-480:gap-[16px] max-480:py-[16px] max-480:pe-[48px]"
-                    >
-                      <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
-                        {Icon ? <Icon size={18} strokeWidth={1.6} /> : null}
-                      </span>
-                      <span className="block min-w-0 pe-[16px] max-480:pe-0">
-                        <span className="block text-[14px] font-[500]">{t(item.label)}</span>
-                        <span className="mt-[4px] block text-[12px] leading-[1.55] text-sapil-ink-2">{t(item.tile)}</span>
-                      </span>
-                      <ChevronRight
-                        size={16}
-                        aria-hidden="true"
-                        className="absolute end-[20px] top-[24px] text-[rgba(30,27,24,.3)] [transition:color_.2s,translate_.2s] group-hover/tile:translate-x-[2px] group-hover/tile:text-sapil-accent rtl:rotate-180 rtl:group-hover/tile:-translate-x-[2px] max-480:top-1/2 max-480:-translate-y-1/2"
-                      />
-                    </SapilLink>
-                  </li>
-                );
-              })}
-            </ul>
-          </AccountPanel>
+          {/* No section tiles here: the tab row above is the account menu (owner 2026-12-30: repeated). */}
         </div>
 
-        <aside className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
+        <aside className="flex min-w-0 flex-col gap-[8px]">
           <AccountPanel
             id="acc-address"
             title={t("account.dashAddress")}
@@ -362,7 +335,7 @@ const DATE_OF_BIRTH_PROBLEM: Record<DateOfBirthProblem, SapilCopyKey> = {
  * The date of birth (UAE-G658/G659): asked for when missing (it gives the birthday bonus where
  * the market has one); once on file it is shown, and customer care corrects it.
  */
-function SapilDateOfBirthCard() {
+function SapilDateOfBirthCard({ row = false }: { row?: boolean }) {
   const t = useSapilCopy();
   const locale = useShopLocale();
   const onFile = useDateOfBirthOnFile();
@@ -371,8 +344,31 @@ function SapilDateOfBirthCard() {
   const [value, setValue] = useState("");
   const [error, setError] = useState<string | null>(null);
   if (onFile === undefined) return null;
-  return (
-    <Card title={t("account.profileDateOfBirth")} headingLevel="h3" id={DATE_OF_BIRTH_ID}>
+  if (row && !editing) {
+    return (
+      <div id={DATE_OF_BIRTH_ID}>
+        <ProfileRow
+          label={t("account.profileDateOfBirth")}
+          action={onFile ? undefined : (
+            <button type="button" className={linkBtn} onClick={() => setEditing(true)}>
+              {t("account.profileDateOfBirthAdd")}
+            </button>
+          )}
+        >
+          {onFile ? (
+            <>
+              {formatDateOfBirth(onFile, intlLocale(locale))}
+              <span className="block text-[12.5px] text-sapil-ink-2">{t("account.profileDateOfBirthLocked")}</span>
+            </>
+          ) : (
+            <span className="text-sapil-ink-2">{t("account.profileDateOfBirthAsk")}</span>
+          )}
+        </ProfileRow>
+      </div>
+    );
+  }
+  const inner = (
+    <>
       {onFile ? (
         <>
           <p className="text-[15px]">{formatDateOfBirth(onFile, intlLocale(locale))}</p>
@@ -428,6 +424,15 @@ function SapilDateOfBirthCard() {
           </div>
         </form>
       )}
+    </>
+  );
+  return row ? (
+    <div id={DATE_OF_BIRTH_ID} className="border-t border-sapil-line py-[12px]">
+      {inner}
+    </div>
+  ) : (
+    <Card title={t("account.profileDateOfBirth")} headingLevel="h3" id={DATE_OF_BIRTH_ID}>
+      {inner}
     </Card>
   );
 }
@@ -448,26 +453,22 @@ export function SapilAccountProfilePage() {
 
   return (
     <AccountPage crumb={t("account.profileTitle")} title={t("account.profileTitle")} lede={t("account.profileLede")}>
-      <div className="flex flex-col gap-[20px] max-w-[860px]">
-        <Card title={t("account.profileName")} headingLevel="h3">
-          {editingName ? (
-            <NameForm onDone={() => setEditingName(false)} />
-          ) : (
-            <div className="flex justify-between items-center gap-[12px]">
-              <p className="text-[15px]">{name}</p>
-              <button type="button" className={linkBtn} onClick={() => setEditingName(true)}>
-                {t("account.edit")}
-              </button>
-            </div>
-          )}
+      {/* Grouped cards, each with a heading; inside, label | value | action rows (owner 2026-12-30). */}
+      <div className="flex flex-col gap-[8px] max-w-[860px]">
+        <Card title={t("account.profileDetails")} headingLevel="h2" className={PROFILE_CARD}>
+          <ProfileRow label={t("account.profileName")} action={!editingName ? (
+            <button type="button" className={linkBtn} onClick={() => setEditingName(true)}>
+              {t("account.edit")}
+            </button>
+          ) : undefined}>
+            {editingName ? <NameForm onDone={() => setEditingName(false)} /> : name}
+          </ProfileRow>
+          <ProfileRow label={t("account.profileEmail")}>
+            <span dir="ltr">{user?.email}</span>
+          </ProfileRow>
+          <SapilDateOfBirthCard row />
         </Card>
-        <Card title={t("account.profileEmail")} headingLevel="h3">
-          <p className="text-[15px]" dir="ltr">
-            {user?.email}
-          </p>
-        </Card>
-        <SapilDateOfBirthCard />
-        <Card title={t("account.profilePhones")} headingLevel="h3" id={ACCOUNT_PHONES_ID}>
+        <Card title={t("account.profilePhones")} headingLevel="h2" id={ACCOUNT_PHONES_ID} className={PROFILE_CARD}>
           {phones.list.isPending ? (
             <SapilSkeleton className="h-[44px]" />
           ) : phones.list.isError ? (
@@ -515,7 +516,7 @@ export function SapilAccountProfilePage() {
           )}
           <form
             noValidate
-            className="mt-[14px] flex items-end gap-[10px] flex-wrap"
+            className="mt-[10px] flex items-end gap-[8px] flex-wrap"
             onSubmit={(event) => {
               event.preventDefault();
               if (!isValidMobile(newPhone)) return setPhoneError(t("account.authErrMobile"));
@@ -532,12 +533,12 @@ export function SapilAccountProfilePage() {
                 error={phoneError ?? undefined}
               />
             </div>
-            <Button aria-busy={Boolean(phones.create.isPending) || undefined} type="submit" variant="line" disabled={phones.create.isPending}>
+            <Button aria-busy={Boolean(phones.create.isPending) || undefined} type="submit" variant="line" className="!h-[44px] !px-[18px] !text-[13px]" disabled={phones.create.isPending}>
               <BusyLabel busy={Boolean(phones.create.isPending)} status={t("account.saving")}>{t("account.save")}</BusyLabel>
             </Button>
           </form>
         </Card>
-        <Card title={t("account.profileConsents")} headingLevel="h3">
+        <Card title={t("account.profileConsents")} headingLevel="h2" className={PROFILE_CARD}>
           {/* One switch per channel we send offers on; each saves at once (shared useCommunicationPreferences). */}
           <div id={COMMUNICATION_PREFERENCES_ID} className="flex flex-col gap-[12px]">
             <p className="text-[14px] text-sapil-ink-2">{t("account.profileConsentsLede")}</p>
@@ -649,6 +650,24 @@ function SapilStockAlertsCard() {
         </ul>
       )}
     </Card>
+  );
+}
+
+/** Profile cards: a 16px heading, small grey labels, 14px values, fields 44px tall. */
+const PROFILE_CARD = cx(
+  "!rounded-[16px] !px-[20px] !py-[16px]",
+  "[&>h2]:!text-[16px] [&>h2]:!mb-[6px]",
+  "[&_input:not([type=checkbox])]:!h-[44px] [&_select]:!h-[44px] [&_[role=combobox]]:!h-[44px] [&_label]:!text-[13px] [&_li]:text-[14px]",
+);
+
+/** One profile row: the label in a narrow column, the value, an action at the end (label above it on phones). */
+function ProfileRow({ label, action, children }: { label: ReactNode; action?: ReactNode; children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[150px_minmax(0,1fr)_auto] items-baseline gap-x-[16px] gap-y-[2px] border-t border-sapil-line py-[12px] first-of-type:border-t-0 max-600:grid-cols-[minmax(0,1fr)_auto]">
+      <span className="text-[13px] text-sapil-ink-2 max-600:col-span-full">{label}</span>
+      <div className="min-w-0 text-[14px] text-sapil-ink">{children}</div>
+      {action ? <div className="justify-self-end">{action}</div> : <span />}
+    </div>
   );
 }
 
@@ -803,7 +822,7 @@ export function SapilAccountAddressesPage() {
       ) : list.isError ? (
         <LoadError onRetry={() => void list.refetch()} />
       ) : (
-        <div className="grid grid-cols-2 gap-[20px] items-start max-900:grid-cols-[minmax(0,1fr)]">
+        <div className="grid grid-cols-2 gap-[8px] items-start max-900:grid-cols-[minmax(0,1fr)]">
           {mode === "create" ? (
             <AddressForm
               isFirst={addresses.length === 0}
@@ -816,10 +835,14 @@ export function SapilAccountAddressesPage() {
             />
           ) : null}
           {addresses.length === 0 && mode === "idle" ? (
-            <Card className="col-span-full text-center">
-              <p className="text-sapil-ink-2 mb-[16px]">{t("account.addressesNone")}</p>
-              <Button onClick={() => setMode("create")}>{t("account.addressesAdd")}</Button>
-            </Card>
+            <div className="col-span-full">
+              <EmptyStatePanel
+                icon={MapPin}
+                title={t("account.addressesNone")}
+                body={t("account.dashAddressNone")}
+                action={<Button onClick={() => setMode("create")}>{t("account.addressesAdd")}</Button>}
+              />
+            </div>
           ) : null}
           {addresses.map((address) =>
             mode === address.id ? (
@@ -1086,23 +1109,25 @@ export function SapilAccountReviewsPage() {
   const feed = useMyReviewsFeed(status);
   const { remove } = useReviewMutations();
   const items = useMemo(() => feed.data?.pages.flatMap((page) => page.items) ?? [], [feed.data]);
+  // No reviews at all (unfiltered and empty): no filters, just the empty card.
+  const noneAtAll = status == null && !feed.isError && (feed.isLoading || !items.length);
   return (
     <AccountPage crumb={t("account.reviewsTitle")} title={t("account.reviewsTitle")} lede={t("account.reviewsLede")}>
-      <div className="flex gap-[8px] flex-wrap mb-[20px]" role="group" aria-label={t("account.reviewsTitle")}>
+      {noneAtAll ? null : (
+      <div className="flex gap-[8px] flex-wrap mb-[12px]" role="group" aria-label={t("account.reviewsTitle")}>
         {REVIEW_FILTERS.map((filter) => (
           <Chip key={filter.label} pressed={status === filter.value} onClick={() => setStatus(filter.value)}>
             {t(filter.label)}
           </Chip>
         ))}
       </div>
+      )}
       {feed.isLoading && !items.length ? (
         <Loading />
       ) : feed.isError && !items.length ? (
         <LoadError onRetry={() => void feed.refetch()} />
       ) : !items.length ? (
-        <Card className="text-center">
-          <p className="text-sapil-ink-2">{status ? t("account.reviewsEmptyFiltered") : t("account.reviewsEmpty")}</p>
-        </Card>
+        <EmptyStatePanel icon={Star} title={status ? t("account.reviewsEmptyFiltered") : t("account.reviewsEmpty")} />
       ) : (
         <ul className="list-none flex flex-col gap-[14px]">
           {items.map((review) => (
@@ -1157,6 +1182,32 @@ export function SapilAccountAfterSalesPage() {
   const shop = useShopCopy();
   // One list model with SA (D149): all requests newest first, kind and status filters.
   const list = useAfterSalesList();
+  // Nothing at all (the unfiltered list is empty): no filters, one card that says how to start (owner 2026-12-30).
+  const unfiltered = list.kind === AFTER_SALES_KIND_FILTERS[0].value && list.status === AFTER_SALES_STATUS_FILTERS[0].value;
+  const noneAtAll = unfiltered && !list.failed && (list.loading || list.empty);
+  const startLine = richText(t("account.returnsStart"), {
+    link: (
+      <SapilLink href="/account/orders" className="underline">
+        {t("account.returnsOrdersLink")}
+      </SapilLink>
+    ),
+  });
+  if (noneAtAll) {
+    return (
+      <AccountPage crumb={t("account.returnsTitle")} title={t("account.returnsTitle")}>
+        {list.loading ? (
+          <Loading />
+        ) : (
+          <EmptyStatePanel
+            icon={RotateCcw}
+            title={shop(list.emptyKey)}
+            body={startLine}
+            action={<Button href="/account/orders" LinkComponent={SapilLink}>{t("account.returnsOrdersLink")}</Button>}
+          />
+        )}
+      </AccountPage>
+    );
+  }
   return (
     <AccountPage crumb={t("account.returnsTitle")} title={t("account.returnsTitle")} lede={t("account.returnsLede")}>
       <div className="flex gap-[8px] flex-wrap mb-[12px]" role="group" aria-label={shop("afterSales.filter.kind")}>
@@ -1198,15 +1249,7 @@ export function SapilAccountAfterSalesPage() {
           </Button>
         </div>
       ) : null}
-      <p className="mt-[20px] text-[14px] text-sapil-ink-2">
-        {richText(t("account.returnsStart"), {
-          link: (
-            <SapilLink href="/account/orders" className="underline">
-              {t("account.returnsOrdersLink")}
-            </SapilLink>
-          ),
-        })}
-      </p>
+      <p className="mt-[12px] text-[13px] text-sapil-ink-2">{startLine}</p>
     </AccountPage>
   );
 }
@@ -1227,21 +1270,25 @@ export function SapilPaymentsPage() {
   const { query, filter, setFilter, rows, hasAny } = usePaymentHistory();
   return (
     <AccountPage crumb={t("account.paymentsTitle")} title={t("account.paymentsTitle")} lede={t("account.paymentsLede")}>
-      <div className="flex gap-[8px] flex-wrap mb-[20px]" role="group" aria-label={t("account.paymentsTitle")}>
+      {hasAny ? (
+      <div className="flex gap-[8px] flex-wrap mb-[12px]" role="group" aria-label={t("account.paymentsTitle")}>
         {PAYMENT_FILTERS.map((f) => (
           <Chip key={f.value} pressed={filter === f.value} onClick={() => setFilter(f.value)}>
             {t(f.label)}
           </Chip>
         ))}
       </div>
+      ) : null}
       {query.isPending ? (
         <Loading />
       ) : query.isError ? (
         <LoadError onRetry={() => void query.refetch()} />
       ) : !rows.length ? (
-        <Card className="text-center">
-          <p className="text-sapil-ink-2">{hasAny ? t("account.paymentsNoneFiltered") : t("account.paymentsNone")}</p>
-        </Card>
+        hasAny ? (
+          <EmptyStatePanel icon={CreditCard} title={t("account.paymentsNoneFiltered")} />
+        ) : (
+          <EmptyStatePanel icon={CreditCard} title={t("account.paymentsNone")} />
+        )
       ) : (
         <ul className="list-none bg-sapil-white rounded-[24px] py-[6px] px-[20px]">
           {rows.map((order) => {

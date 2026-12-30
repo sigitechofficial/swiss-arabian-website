@@ -241,10 +241,6 @@
   "factSignature": "Signature",
   "colSeries": "Sapil · The collection",
   "colScrollHint": "Scroll to meet the collection",
-  "colCount": {
-    "one": "{count} fragrance",
-    "other": "{count} fragrances"
-  },
   "colIndex": "{index} / {total}",
   "colShopAll": "Shop the full collection",
   "colAllTitle": "The full collection",

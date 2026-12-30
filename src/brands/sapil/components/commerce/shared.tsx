@@ -70,7 +70,8 @@ export function richText(template: string, parts: Record<string, ReactNode>): Re
 }
 
 /** The bottle tint for a line until the API sends `tileColor` (feat/sapil-cms). */
-export const DEFAULT_TILE = "sand" as const;
+/** The warm stone behind product pictures (owner 2026-12-30), as on the cards. */
+export const DEFAULT_TILE = "var(--sapil-stone)";
 
 /** A tile that is on its way: the shared shimmer in Sapil's sand. */
 export function SapilSkeleton({ className = "" }: { className?: string }) {

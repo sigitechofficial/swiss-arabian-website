@@ -9,11 +9,11 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { useAddToCart } from "@/features/cart";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, SectionHead, Wrap, cx, tintValue } from "../../ui";
+import { Button, SectionHead, Wrap, cx } from "../../ui";
 import { ArrowIcon, CheckIcon, PlusIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
-import { featuredPriceTier, pastelAt } from "../shell/shellData";
+import { featuredPriceTier } from "../shell/shellData";
 import type { Bundle, HomeProduct } from "./cmsSections";
 import { HomeSection, sectionTitleProps } from "./HomeParts";
 
@@ -63,7 +63,6 @@ function BundleTotal({ products }: { products: HomeProduct[] }) {
 const sellableAll = (products: HomeProduct[]) =>
   products.length > 0 && products.every(({ product: p }) => canBuyNow(p));
 
-const BUNDLE_TINTS = ["pink", "peach", "sand", "sand"] as const;
 
 /** v9 `.bundles`: tall pastel cards; the bottles stand together and spread on hover; + adds them all. */
 export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
@@ -81,14 +80,15 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
           actions={<p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{first?.row.subtitle || first?.description ? <ContentText>{first?.row.subtitle ?? first?.description}</ContentText> : t("home.bundlesText")}</p>}
         />
         <div className={cx("grid grid-cols-4 gap-[24px] max-900:grid-cols-none max-900:grid-flow-col", bundles.length > 1 ? "max-900:auto-cols-[78%]" : "max-900:auto-cols-[100%]", "max-900:gap-[14px] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:px-sapil-gut")}>
-          {bundles.map((b, bi) => {
+          {bundles.map((b) => {
             const n = b.products.length;
             const canAdd = sellableAll(b.products);
             const names = b.products.map((p) => p.product.title).join(" · ");
             return (
               <article
                 key={b.id}
-                style={{ "--bc": tintValue(BUNDLE_TINTS[bi % BUNDLE_TINTS.length]) } as CSSProperties}
+                // Brand beige (guidelines 2026-12-30).
+                style={{ "--bc": "var(--sapil-beige)" } as CSSProperties}
                 className="group/b [--sp:19%] hover:[--sp:24%] relative h-[clamp(400px,calc(var(--sapil-fit-h)-94px),540px)] rounded-[32px] bg-[var(--bc)] overflow-hidden p-[24px] flex flex-col justify-between [transition:transform_.5s_var(--sapil-ease)] hover:[transform:translateY(-6px)] max-900:h-[460px] max-900:rounded-[24px] max-900:snap-start"
               >
                 <span className="relative z-[2] flex justify-between items-center text-[13px] text-sapil-muted">
@@ -211,11 +211,11 @@ export function HeroPromo({ bundle }: { bundle: Bundle }) {
           </article>
           {tiles.length ? (
             <div className="grid grid-rows-[1fr_1fr] gap-[20px] max-900:grid-rows-none">
-              {tiles.map((tile, i) => (
+              {tiles.map((tile) => (
                 <SapilLink
                   key={tile.key}
                   href={tile.href}
-                  style={{ "--c": tintValue(pastelAt(i === 0 ? 2 : 3)) } as CSSProperties}
+                  style={{ "--c": "var(--sapil-beige)" } as CSSProperties}
                   className="group/tile relative flex items-center justify-between gap-[16px] bg-[var(--c)] rounded-[28px] p-[32px] overflow-hidden [transition:transform_.4s_var(--sapil-ease)] hover:[transform:translateY(-4px)] max-900:pt-[22px] max-900:px-[20px] max-900:pb-[80px] max-900:rounded-[22px] max-900:min-h-[190px]"
                 >
                   <span>

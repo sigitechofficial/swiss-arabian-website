@@ -16,7 +16,8 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { V2Price } from "../shared/V2Price";
-import { SocietyHeader } from "./SocietyHeader";
+import { V2ShopHeader } from "../shop/V2ShopFrame";
+import { V2CollectionPager } from "../shop/V2CollectionPager";
 import { SOCIETY_BASE } from "./societyData";
 
 /** The story shows the first eight; a longer collection continues in its full listing below. */
@@ -57,7 +58,6 @@ export function CollectionV2Client({
   const root = useRef<HTMLDivElement>(null);
   const products = (listing?.products ?? []).filter((p) => p.imageUrl);
   const story = products.slice(0, STORY_MAX);
-  const total = listing?.pagination?.total ?? products.length;
   const name = collection?.heading || collection?.name || "";
   const first = roomColours(story[0]?.bottleColor);
 
@@ -66,7 +66,7 @@ export function CollectionV2Client({
     if (!el || !story.length) return;
     gsap.registerPlugin(ScrollTrigger);
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const lenis = RM ? null : new Lenis({ lerp: 0.08, wheelMultiplier: 0.8, smoothWheel: true });
+    const lenis = RM ? null : new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false });
     const raf = (time: number) => lenis?.raf(time * 1000);
     if (lenis) {
       lenis.on("scroll", ScrollTrigger.update);
@@ -138,23 +138,23 @@ export function CollectionV2Client({
       <div className="cMarq" aria-hidden="true">{`${name} · `.repeat(4)}</div>
       <div className="vig" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
-      <SocietyHeader tag={name} />
+      {/* The one v2 header, always on screen, dark over the room (owner 2026-12-30). */}
+      <V2ShopHeader tone="dark" overlay />
 
       <section className="cIntro">
         <div className="cIn">
           <div className="eb">{tk("colSeries")}</div>
           <h1>{name}</h1>
           {collection?.description ? <p className="st">{stripHtml(collection.description)}</p> : null}
-          <div className="eb meta">{t("collectionV2.colCount" as SapilCopyKey, { count: total })}</div>
         </div>
         <div className="cRow" aria-hidden="true" style={{ "--n": Math.max(story.length, 3) } as CSSProperties}>
           {story.map((p, i) => (
-            <MediaImage key={p.id} src={p.imageUrl!} alt="" width={300} height={450} sizes="(max-width: 760px) 22vw, 140px" priority={i < 4} />
+            <MediaImage key={p.id} src={p.imageUrl!} alt="" width={300} height={450} sizes="(max-width: 760px) 34vw, (max-width: 1100px) 26vw, 280px" priority={i < 4} />
           ))}
         </div>
         <div className="cHint">
           <i />
-          {tk("colScrollHint").toUpperCase()}
+          {tk("colScrollHint")}
         </div>
       </section>
 
@@ -178,7 +178,7 @@ export function CollectionV2Client({
           const meta = [...fams, conc, p.formatLabel].filter(Boolean) as string[];
           const soldOut = p.isSellable === false || p.inStock === false;
           return (
-            <article key={p.id} id={`c-${p.slug}`} className="cCh" data-bg={room.bg} data-ac={room.ac} data-name={p.title.toUpperCase()}>
+            <article key={p.id} id={`c-${p.slug}`} className="cCh" data-bg={room.bg} data-ac={room.ac} data-name={p.title}>
               <div className="cCap">
                 <div className="eb top">
                   <span>{tk("colIndex", { index: pad(i + 1), total: pad(story.length) })}</span>
@@ -228,6 +228,7 @@ export function CollectionV2Client({
               </SapilLink>
             </div>
           ) : null}
+          {collection?.slug ? <V2CollectionPager slug={collection.slug} className="dark" /> : null}
         </section>
       </div>
 
@@ -239,7 +240,6 @@ export function CollectionV2Client({
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={`${SOCIETY_BASE}/logo-white.svg`} alt={brandName} />
                 <span>{name}</span>
-                <span>{t("collectionV2.colCount" as SapilCopyKey, { count: total })}</span>
               </footer>
             </div>,
             footSlot,

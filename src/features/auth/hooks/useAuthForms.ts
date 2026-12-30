@@ -83,6 +83,10 @@ export type AuthNotice =
 export type AuthFeedback = {
   onNotice?: (notice: AuthNotice) => void;
   onError?: (error: unknown) => void;
+  /** The next try starts: what the page says about the last one goes. */
+  onTry?: () => void;
+  /** The brand says a wrong password in its own line, not under the password. */
+  ownSignInLine?: boolean;
 };
 
 /** Swiss Arabian's toast for each notice (`auth.notice.<name>` in `src/messages`). */
@@ -109,7 +113,13 @@ export function useAuthFeedback(feedback: AuthFeedback = {}) {
       toast(copy(DEFAULT_NOTICES[notice]), "success");
     },
     error: (error: unknown) => (feedback.onError ? feedback.onError(error) : toastApiError(error)),
+    tries: () => feedback.onTry?.(),
   };
+}
+
+/** The sign-up is over (30 minutes, or finished elsewhere): no code of it works any more, only a new one. */
+function isSignupExpired(error: unknown): boolean {
+  return error instanceof ApiClientError && error.code === "SIGN_UP_EXPIRED";
 }
 
 /** Another auth page's link (sign in, register, forgot password), keeping `?returnTo=`. */
@@ -224,6 +234,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
    */
   function setMethod(next: AuthMethod) {
     if (next === method) return;
+    say.tries();
     setMethodState(next);
     form.reset({ ...form.getValues(), method: next, identifier: "" });
     codeRequestForm.reset({ method: next, identifier: "" });
@@ -233,6 +244,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
   }
 
   async function onSubmit(values: LoginFormValues) {
+    say.tries();
     try {
       const result = await loginCustomer({
         // The phone tab already gives E.164; an email is sent as typed.
@@ -248,7 +260,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
         finishLogin();
       }
     } catch (error) {
-      if (isWrongSignIn(error) && !feedback?.onError) {
+      if (isWrongSignIn(error) && !feedback?.ownSignInLine) {
         // A line under the password that stays until the next try, with the pop-up (U115), not
         // only a pop-up that closes by itself (C75). A brand with its own message line (Sapil)
         // shows it there instead.
@@ -262,6 +274,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
 
   /** The code form on the same tab, with whatever was already typed there. */
   function switchToCode() {
+    say.tries();
     codeRequestForm.reset({ method, identifier: form.getValues("identifier").trim() });
     codeForm.reset({ code: "" });
     setStep({ kind: "code-request" });
@@ -272,6 +285,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
    * is no password: back to the code form, to use another one.
    */
   function switchToPassword(target?: { method: AuthMethod; identifier: string }) {
+    say.tries();
     if (target) {
       setMethodState(target.method);
       form.reset({ ...form.getValues(), method: target.method, identifier: target.identifier });
@@ -282,6 +296,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
 
   async function onRequestCode(values: CodeRequestFormValues) {
     const identifier = values.identifier.trim();
+    say.tries();
     try {
       if (values.method === "email") await requestEmailLoginCode(identifier);
       else await requestPhoneLoginCode(identifier);
@@ -297,6 +312,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
 
   async function onConfirmCode(values: CodeValues) {
     if (step.kind !== "code-confirm") return;
+    say.tries();
     try {
       const code = values.code.trim();
       const result =
@@ -313,6 +329,7 @@ export function useLoginFlow(feedback?: AuthFeedback) {
 
   async function onResend() {
     if (step.kind !== "code-confirm" || resendSeconds > 0) return;
+    say.tries();
     try {
       if (step.method === "email") await resendOtp(step.identifier, "LOGIN");
       else await requestPhoneLoginCode(step.identifier);
@@ -383,6 +400,7 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
   const returnTo = useReturnTo();
   const access = useSignInAccess();
   const [step, setStep] = useState<SignupStep>({ kind: "details" });
+  const [expired, setExpired] = useState(false);
   const [resendSeconds, setResendSeconds] = useState(0);
   const form = useForm<RegisterFormValues>({
     resolver: zodResolver(registerSchemaFor(access.passwordAtSignUp)),
@@ -416,7 +434,13 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
     return () => window.clearTimeout(id);
   }, [resendSeconds]);
 
+  function onRefused(error: unknown) {
+    if (isSignupExpired(error)) setExpired(true);
+    say.error(error);
+  }
+
   async function onSubmit(values: RegisterFormValues) {
+    say.tries();
     try {
       const firstName = values.firstName.trim();
       const lastName = values.lastName.trim() || undefined;
@@ -442,6 +466,7 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
       });
       codesForm.reset({ emailCode: "", phoneCode: "" });
       setResendSeconds(RESEND_SECONDS);
+      setExpired(false);
       setStep({ kind: "codes", pending });
       say.notice(pending.existingAccount ? "accountFound" : "signupCodesSent");
     } catch (error) {
@@ -464,6 +489,7 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
       invalid = true;
     }
     if (invalid) return;
+    say.tries();
     try {
       const result = await confirmSignup({
         signupId: pending.signupId,
@@ -481,12 +507,13 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
       }
       setStep({ kind: "codes", pending: result });
     } catch (error) {
-      say.error(error);
+      onRefused(error);
     }
   }
 
   async function onResend(target: "EMAIL" | "PHONE", phoneChannel?: PhoneCodeChannel) {
     if (step.kind !== "codes" || resendSeconds > 0) return;
+    say.tries();
     try {
       const pending = await resendSignupCode({
         signupId: step.pending.signupId,
@@ -497,7 +524,7 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
       setResendSeconds(RESEND_SECONDS);
       say.notice("codeResent");
     } catch (error) {
-      say.error(error);
+      onRefused(error);
     }
   }
 
@@ -536,7 +563,15 @@ export function useRegisterForm(offersConsentText: string, feedback?: AuthFeedba
     submitCodes: codesForm.handleSubmit(onConfirm),
     resend: onResend,
     resendSeconds,
-    startOver: () => setStep({ kind: "details" }),
+    /** This sign-up is over: the page offers a new one, not another code. */
+    expired,
+    /** Back to the details as typed. After an expired sign-up the password is asked for again. */
+    startOver: () => {
+      say.tries();
+      if (expired) form.setValue("password", "");
+      setExpired(false);
+      setStep({ kind: "details" });
+    },
   };
 }
 
@@ -562,6 +597,7 @@ export function useVerifyForm(feedback?: AuthFeedback) {
   const codeValue = useWatch({ control: form.control, name: "code" });
 
   async function onSubmit(values: VerifyFormValues) {
+    say.tries();
     try {
       if (isLoginCode) {
         const result = await confirmEmailLoginCode({ email, code: values.code });
@@ -594,6 +630,7 @@ export function useVerifyForm(feedback?: AuthFeedback) {
   async function onResend() {
     if (!email) return;
     setResending(true);
+    say.tries();
     try {
       if (isLoginCode) await requestEmailLoginCode(email);
       else await requestEmailVerification(email);
@@ -630,6 +667,7 @@ export function useForgotPasswordForm(feedback?: AuthFeedback) {
   });
 
   async function onSubmit(values: ForgotPasswordFormValues) {
+    say.tries();
     try {
       await forgotPassword(toLoginIdentifier(values.identifier));
       say.notice("resetCodeSent");
@@ -663,6 +701,7 @@ export function useResetPasswordForm(feedback?: AuthFeedback) {
   }, [form]);
 
   async function onSubmit(values: ResetPasswordFormValues) {
+    say.tries();
     try {
       await resetPassword({
         identifier: toLoginIdentifier(values.identifier),

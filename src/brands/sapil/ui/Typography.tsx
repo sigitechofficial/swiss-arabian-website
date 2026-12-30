@@ -1,9 +1,11 @@
 import type { ElementType, HTMLAttributes, ReactNode } from "react";
 import { cx, DefaultLink, type SapilLinkComponent } from "./shared";
 
-/** v9 `.eyebrow`: 12px uppercase kicker. */
-export const EYEBROW =
-  "font-sapil-sans font-[500] text-[12px] leading-[1.2] tracking-[.14em] uppercase text-sapil-muted";
+/**
+ * Small label text (once v9's uppercase "eyebrow" kicker). Owner 2026-12-30: no eyebrows anywhere; where a label
+ * carries information (a field name, a store's type, an order's number) it is plain small grey text.
+ */
+export const EYEBROW = "font-sapil-sans font-[500] text-[13px] leading-[1.35] text-sapil-ink-2";
 
 export function Eyebrow({ className, ...rest }: HTMLAttributes<HTMLParagraphElement>) {
   return <p {...rest} className={cx(EYEBROW, className)} />;
@@ -35,7 +37,8 @@ export type SectionHeadProps = {
 /** v9 `.sec-head`: eyebrow + serif h2 with an accent, optional lead and actions. */
 export function SectionHead({ eyebrow: _eyebrow, title, accent, description, actions, as: H = "h2", id, className }: SectionHeadProps) {
   return (
-    <div className={cx("flex items-end justify-between gap-[24px] mb-[16px] flex-wrap", className)}>
+    // The title and the actions (rail arrows) share one centre line (owner 2026-12-30: "align the chevrons").
+    <div className={cx("flex items-center justify-between gap-[24px] mb-[16px] flex-wrap", className)}>
       <div>
         {/* v9 `.sec-head p` gives the eyebrow ink-2; its 12px top margin is dropped (extra gap above every section) */}
         {/* No eyebrow above section titles (owner 2026-12-30: "remove eyebrows"); the prop stays for callers. */}
@@ -43,8 +46,8 @@ export function SectionHead({ eyebrow: _eyebrow, title, accent, description, act
           id={id}
           // As plain text (SEO audit p5, p12) it stays a heading for screen readers.
           {...(H === "p" ? { role: "heading", "aria-level": 2 } : {})}
-          // Swiss Arabian's section title size: 20px, 18px on phones, medium (owner 2026-12-29).
-          className={cx("text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em]", H ==="p" && "sapil-h")}
+          // Swiss Arabian's section title size: 20px, 18px on phones, medium (owner 2026-12-29, 2026-12-30).
+          className={cx("text-[20px] max-749:text-[18px] font-[500] !leading-[1.15] !tracking-[.02em]", H ==="p" && "sapil-h")}
         >
           {title}
           {accent && (
@@ -156,7 +159,7 @@ export function Breadcrumbs({
   label: string;
 }) {
   return (
-    <nav aria-label={label} className={cx("text-[14px] text-sapil-muted pt-[24px]", className)}>
+    <nav aria-label={label} className={cx("text-[10px] leading-[1.4] text-sapil-muted pt-[12px]", className)}>
       {items.map((c, i) => {
         const last = i === items.length - 1;
         return (

@@ -79,7 +79,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
         <form
           role="search"
           // A soft field, no hard underline (owner 2026-12-30).
-          className="flex items-center gap-[12px] h-[52px] ps-[18px] pe-[16px] rounded-full bg-sapil-white shadow-[inset_0_0_0_1px_var(--sapil-line)] focus-within:shadow-[inset_0_0_0_1.5px_var(--sapil-ink)] mt-[16px] max-w-[720px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:text-sapil-muted"
+          className="flex items-center gap-[12px] h-[44px] ps-[16px] pe-[16px] rounded-full bg-sapil-white shadow-[inset_0_0_0_1px_var(--sapil-line)] focus-within:shadow-[inset_0_0_0_1.5px_var(--sapil-ink)] mt-[16px] max-w-[720px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:text-sapil-muted"
           onSubmit={(event) => {
             event.preventDefault();
             if (draft.trim()) go(draft.trim());

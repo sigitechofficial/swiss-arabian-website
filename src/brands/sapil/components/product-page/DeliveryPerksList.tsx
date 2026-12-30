@@ -51,12 +51,15 @@ export function DeliveryPerksList({
   money,
   stacked = false,
   className,
+  v2 = false,
 }: {
   perks: DeliveryPerk[];
   money: (n: number) => string;
   /** one per row at every width (narrow columns such as the quick view) */
   stacked?: boolean;
   className?: string;
+  /** Sapil v2 (Design 2) product page: thin ruled rows in the v2 pattern (v2Shop.css `.v2-perks`). */
+  v2?: boolean;
 }) {
   const t = useSapilCopy();
   // Shared wording (the day range) and the page language: `lib/format/deliveryDays` (B13-4).
@@ -65,7 +68,7 @@ export function DeliveryPerksList({
   if (!perks.length) return null;
   return (
     <ul
-      className={cx(
+      className={v2 ? cx("v2-perks", className) : cx(
         "list-none grid gap-[10px] p-0",
         stacked ? "grid-cols-1" : "grid-cols-[repeat(auto-fit,minmax(160px,1fr))] max-900:grid-cols-1",
         className,
@@ -74,7 +77,7 @@ export function DeliveryPerksList({
       {perks.map((perk) => (
         <li
           key={perk.kind}
-          className="flex items-center gap-[10px] bg-sapil-white rounded-[16px] p-[14px] text-[14px] leading-[1.3] text-sapil-ink-2 [&_svg]:w-[22px] [&_svg]:h-[22px] [&_svg]:flex-none [&_svg]:text-sapil-ok"
+          className={v2 ? undefined : "flex items-center gap-[10px] bg-sapil-white rounded-[16px] p-[14px] text-[14px] leading-[1.3] text-sapil-ink-2 [&_svg]:w-[22px] [&_svg]:h-[22px] [&_svg]:flex-none [&_svg]:text-sapil-ok"}
         >
           {perk.kind === "free" ? <TruckIcon /> : perk.kind === "days" ? <ClockIcon /> : <ReturnIcon />}
           <span>

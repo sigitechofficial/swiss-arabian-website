@@ -35,7 +35,7 @@ function SapilReturnTerms({ source }: { source: ReturnsPolicySource }) {
         {open ? t("returnsPolicy.hide") : t("returnsPolicy.show")}
       </button>
       {open ? (
-        <div id={panelId} className="mt-[6px] rounded-[16px] bg-sapil-paper p-[16px]" aria-busy={policy.isLoading}>
+        <div id={panelId} className="mt-[6px] rounded-[16px] bg-sapil-sand p-[16px]" aria-busy={policy.isLoading}>
           <p className={cx(GROUP, "mb-[8px]")}>{t("returnsPolicy.title")}</p>
           {policy.data ? (
             <ul className="list-none p-0 m-0 grid gap-[8px]">

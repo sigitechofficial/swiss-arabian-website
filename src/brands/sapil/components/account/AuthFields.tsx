@@ -1,36 +1,45 @@
 "use client";
 
 import { forwardRef, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import type { AuthNotice } from "@/features/auth/hooks/useAuthForms";
 import { Field } from "../../ui";
-import { buttonClass } from "../../ui/Button";
-import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 
 type InputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "className" | "prefix">;
 
-/** Password field with a show / hide toggle on the label row. */
+/** Password field with a show / hide eye inside the box. */
 export const PasswordField = forwardRef<
   HTMLInputElement,
   InputProps & { id: string; label: ReactNode; error?: ReactNode }
 >(function PasswordField({ id, label, error, ...input }, ref) {
   const t = useSapilCopy();
   const [visible, setVisible] = useState(false);
+  // An eye inside the box (owner 2026-12-30: no "Show password" text link); its name says what it does.
   return (
-    <div className="relative">
-      <Field ref={ref} {...input} id={id} label={label} type={visible ? "text" : "password"} error={error} />
-      <button
-        type="button"
-        onClick={() => setVisible((v) => !v)}
-        aria-controls={id}
-        aria-pressed={visible}
-        className={cx(buttonClass("link"), "absolute top-0 end-0 !text-[13px] !pb-0")}
-      >
-        {visible ? t("account.hidePassword") : t("account.showPassword")}
-      </button>
-    </div>
+    <Field
+      ref={ref}
+      {...input}
+      id={id}
+      label={label}
+      type={visible ? "text" : "password"}
+      error={error}
+      end={
+        <button
+          type="button"
+          onClick={() => setVisible((v) => !v)}
+          aria-controls={id}
+          aria-pressed={visible}
+          aria-label={visible ? t("account.hidePassword") : t("account.showPassword")}
+          title={visible ? t("account.hidePassword") : t("account.showPassword")}
+          className="grid size-[40px] place-items-center rounded-full text-sapil-ink-2 [transition:color_.2s] hover:text-sapil-ink focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sapil-accent"
+        >
+          {visible ? <EyeOff size={18} strokeWidth={1.6} aria-hidden="true" /> : <Eye size={18} strokeWidth={1.6} aria-hidden="true" />}
+        </button>
+      }
+    />
   );
 });
 
@@ -76,6 +85,8 @@ export function useAuthMessages() {
     message,
     clear: () => setMessage(null),
     feedback: {
+      ownSignInLine: true,
+      onTry: () => setMessage(null),
       onNotice: (notice: AuthNotice) =>
         setMessage(
           notice === "chooseCountry"

@@ -283,9 +283,9 @@ function ChooseStep({ flow }: { flow: AfterSalesFlow }) {
 
 function ItemImage({ src, alt }: { src: string | null; alt: string }) {
   return src ? (
-    <SizedImage width={64} src={src} alt={alt} className="w-[64px] h-[64px] rounded-[14px] object-cover bg-sapil-paper flex-none" />
+    <SizedImage width={64} src={src} alt={alt} className="w-[64px] h-[64px] rounded-[14px] object-cover bg-sapil-sand flex-none" />
   ) : (
-    <span aria-hidden="true" className="w-[64px] h-[64px] rounded-[14px] bg-sapil-paper flex-none" />
+    <span aria-hidden="true" className="w-[64px] h-[64px] rounded-[14px] bg-sapil-sand flex-none" />
   );
 }
 
@@ -311,7 +311,7 @@ function ItemsStep({ flow }: { flow: AfterSalesFlow }) {
               className={cx(
                 "rounded-[20px] border p-[14px] grid grid-cols-[auto_auto_minmax(0,1fr)] gap-[14px] items-center",
                 "max-600:grid-cols-[auto_auto_minmax(0,1fr)]",
-                picked ? "border-sapil-accent bg-sapil-paper" : "border-sapil-line",
+                picked ? "border-sapil-accent bg-sapil-sand" : "border-sapil-line",
                 !pickable && "opacity-60",
               )}
             >

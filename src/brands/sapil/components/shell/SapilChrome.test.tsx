@@ -44,13 +44,18 @@ vi.mock("@/features/cms/hooks/useCmsGlobalRegion", () => ({
   useFooterContent: () => ({ newsletterHeading: null, newsletterPlaceholder: null, newsletterButtonLabel: null, copyrightText: null, showPaymentBadges: true }),
 }));
 vi.mock("@/lib/social/brandSocialLinks", () => ({ useBrandSocialLinks: () => [] }));
+vi.mock("@/features/support/hooks/useSupportContact", () => ({ useSupportContact: () => null }));
+vi.mock("@/lib/site/SiteIntegrationsProvider", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useSiteIntegrations: () => ({ paymentBadges: [], paymentBadgeNames: {} }),
+}));
 vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunchesPreview: () => [] }));
 vi.mock("@/hooks/useLanguageSwitch", () => ({ useLanguageSwitch: () => ({ languageId: "en", setLanguageId: vi.fn() }) }));
 import { useAuthStore } from "@/stores/useAuthStore";
 vi.mock("@/features/search/hooks/useHeaderSearch", () => ({
   useHeaderSearch: () => ({ open: false, setOpen: vi.fn(), query: "", setQuery: vi.fn(), hits: [], search: { total: 0, isLoading: false, isError: false }, goToResults: vi.fn() }),
 }));
-vi.mock("@/brands/sapil/components/bag/SapilBagDrawer", () => ({ SapilBagDrawer: () => <div data-testid="bag" /> }));
+vi.mock("@/features/cart/components/CartSideSheet", () => ({ CartSideSheet: () => <div data-testid="bag" /> }));
 vi.mock("@/features/promotions/components/GiftChoiceHost", () => ({ GiftChoiceHost: () => null }));
 
 // As in a Sapil build.

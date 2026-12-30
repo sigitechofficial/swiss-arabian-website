@@ -56,9 +56,9 @@ const linkButton = cx(buttonClass("link"), "!text-[14px] self-center");
 
 /** Sapil's Email / Phone switch: a paper track, the chosen option a card chip. */
 const METHOD_TABS_LOOK: AuthMethodTabsLook = {
-  group: "grid w-full grid-cols-2 gap-[4px] rounded-full border border-sapil-line-2 bg-sapil-paper p-[4px]",
+  group: "grid w-full grid-cols-2 gap-[4px] rounded-full border border-sapil-line-2 bg-sapil-sand p-[4px]",
   option:
-    "h-[40px] cursor-pointer rounded-full text-[14px] [transition:all_.18s_var(--sapil-ease)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sapil-accent disabled:cursor-default disabled:opacity-60",
+    "h-[34px] cursor-pointer rounded-full text-[13px] [transition:all_.18s_var(--sapil-ease)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-sapil-accent disabled:cursor-default disabled:opacity-60",
   selected: "bg-sapil-card font-[500] text-sapil-ink shadow-[0_1px_2px_rgba(0,0,0,0.12)]",
   unselected: "font-[500] text-sapil-ink-2 hover:text-sapil-ink",
 };
@@ -128,7 +128,7 @@ export function SapilLoginForm() {
         {codeIsFirst ? couponWaiting : null}
         {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
         <SocialSignIn feedback={messages.feedback} look={SOCIAL_LOOK} />
-        <form onSubmit={flow.submitCodeRequest} noValidate className="flex flex-col gap-[14px]">
+        <form onSubmit={flow.submitCodeRequest} noValidate className="flex flex-col gap-[16px]">
           <MethodTabs value={flow.method} onChange={flow.setMethod} methods={flow.methods} />
           {flow.method === "email" ? (
             <Field
@@ -187,7 +187,7 @@ export function SapilLoginForm() {
         }
       >
         {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
-        <form onSubmit={flow.submitCode} noValidate className="flex flex-col gap-[14px]">
+        <form onSubmit={flow.submitCode} noValidate className="flex flex-col gap-[16px]">
           <CodeField
             id="login-code"
             autoFocus
@@ -234,7 +234,7 @@ export function SapilLoginForm() {
       {couponWaiting}
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
       <SocialSignIn feedback={messages.feedback} look={SOCIAL_LOOK} />
-      <form onSubmit={flow.submitPassword} noValidate className="flex flex-col gap-[14px]">
+      <form onSubmit={flow.submitPassword} noValidate className="flex flex-col gap-[16px]">
         <MethodTabs value={flow.method} onChange={flow.setMethod} methods={flow.methods} />
         {flow.method === "email" ? (
           <Field
@@ -331,6 +331,17 @@ export function SapilRegisterForm() {
               email: pending.email ?? "",
             })
           : t("account.registerCodesLedePhone", { digits: pending.phoneHint ?? "" });
+    // Over: no code of this sign-up works any more, so only a new one is offered.
+    if (register.expired) {
+      return (
+        <FormCard eyebrow={t("account.registerEyebrow")} title={t("account.registerTitle")} accent={t("account.registerAccent")}>
+          {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
+          <Button type="button" autoFocus className="w-full mt-[6px]" onClick={register.startOver}>
+            {t("account.registerStartAgain")}
+          </Button>
+        </FormCard>
+      );
+    }
     return (
       <FormCard
         eyebrow={t("account.registerEyebrow")}
@@ -344,7 +355,7 @@ export function SapilRegisterForm() {
         }
       >
         {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
-        <form onSubmit={register.submitCodes} noValidate className="flex flex-col gap-[14px]">
+        <form onSubmit={register.submitCodes} noValidate className="flex flex-col gap-[16px]">
           {!hasEmail ? null : pending.emailConfirmed ? (
             <p className="text-[14px] text-sapil-ink-2">{t("account.registerEmailConfirmed")}</p>
           ) : (
@@ -417,10 +428,13 @@ export function SapilRegisterForm() {
       ) : null}
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
       <SocialSignIn feedback={messages.feedback} look={SOCIAL_LOOK} />
-      <form onSubmit={submit} noValidate className="flex flex-col gap-[14px]">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-[16px]">
         {/* Sign up with the email AND the mobile: each gets a code, and the account exists
             only once both codes are entered. */}
-        <div className="grid grid-cols-1 gap-[14px] sm:grid-cols-2">
+        {/* The email OR the mobile: one code, to that one (D139). The switch comes first, as on sign-in
+            (owner 2026-12-30: between the names and the field it read as a stray box). */}
+        <MethodTabs value={register.method} onChange={register.setMethod} methods={register.methods} />
+        <div className="grid grid-cols-2 gap-[12px]">
           <Field
             id="firstName"
             autoComplete="given-name"
@@ -437,8 +451,6 @@ export function SapilRegisterForm() {
             {...form.register("lastName")}
           />
         </div>
-        {/* The email OR the mobile: one code, to that one (D139). */}
-        <MethodTabs value={register.method} onChange={register.setMethod} methods={register.methods} />
         {register.method === "email" ? (
           <Field
             id="email"
@@ -533,7 +545,7 @@ export function SapilVerifyForm() {
       footer={back}
     >
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
-      <form onSubmit={verify.submit} noValidate className="flex flex-col gap-[14px]">
+      <form onSubmit={verify.submit} noValidate className="flex flex-col gap-[16px]">
         <CodeField
           id="code"
           autoFocus
@@ -573,7 +585,7 @@ export function SapilForgotPasswordForm() {
       }
     >
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
-      <form onSubmit={submit} noValidate className="flex flex-col gap-[14px]">
+      <form onSubmit={submit} noValidate className="flex flex-col gap-[16px]">
         <Field
           id="identifier"
           autoComplete="username"
@@ -610,7 +622,7 @@ export function SapilResetPasswordForm() {
       }
     >
       {messages.message ? <FormMessage tone={messages.message.tone}>{messages.message.text}</FormMessage> : null}
-      <form onSubmit={reset.submit} noValidate className="flex flex-col gap-[14px]">
+      <form onSubmit={reset.submit} noValidate className="flex flex-col gap-[16px]">
         <Field
           id="identifier"
           autoComplete="username"
