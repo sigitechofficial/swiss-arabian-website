@@ -119,8 +119,16 @@ export function listedCouponSaving(
   part: "goods" | "delivery" = "goods",
 ): number {
   return appliedCoupons(data)
-    .filter((row) => (row.level === "SHIPPING" || isFreeShippingBenefit(row)) === (part === "delivery"))
+    .filter((row) => onDelivery(row) === (part === "delivery"))
     .reduce((sum, row) => sum + (appliedPromotionView(row, data).amount ?? 0), 0);
+}
+
+const onDelivery = (row: PromotionApplied) => row.level === "SHIPPING" || isFreeShippingBenefit(row);
+
+/** The codes behind the "Discount" row ("SAVE10, SAVE5"): a free-delivery code took nothing off the goods. */
+export function goodsCodes(data: PromotionSnapshotV1 | null | undefined): string | null {
+  const codes = appliedCoupons(data).filter((row) => !onDelivery(row)).map((row) => row.code!.trim());
+  return [...new Set(codes)].join(", ") || null;
 }
 
 /** One code on the bag, as its own line: its name, what it takes off (or "Free shipping"), and why it takes less. */

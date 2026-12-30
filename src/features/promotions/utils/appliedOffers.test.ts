@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import ar from "@/messages/ar.json";
 import { createTranslator } from "@/lib/i18n/messages";
 import type { PromotionApplied, PromotionSnapshotV1 } from "../types/promotions";
-import { appliedOfferRows, jointMaximumNote, listedCouponSaving, listedDeliveryOfferSaving, listedOfferSaving } from "./appliedOffers";
+import { goodsCodes, appliedOfferRows, jointMaximumNote, listedCouponSaving, listedDeliveryOfferSaving, listedOfferSaving } from "./appliedOffers";
 
 const applied = (over: Partial<PromotionApplied>): PromotionApplied => ({
   kind: "AUTOMATIC",
@@ -139,5 +139,14 @@ describe("jointMaximumNote", () => {
     } as PromotionSnapshotV1;
     expect(appliedOfferRows(data).map((row) => row.note)).toEqual(["The combined discount limit reduced this offer.", null]);
     expect(jointMaximumNote(data, null)).toBeNull();
+  });
+});
+
+describe("the codes behind the Discount row", () => {
+  it("names the codes that took something off the goods, never the free-delivery code", () => {
+    const row = (code: string, level: string, discountType = "PERCENTAGE") => ({ kind: "COUPON", code, label: code, level, discountType, amount: "5.00" });
+    const both = { applied: [row("SAVE10", "ORDER"), row("SHIP", "SHIPPING", "FREE_SHIPPING"), row("SAVE5", "ORDER")], rejected: [] };
+    expect(goodsCodes(both as never)).toBe("SAVE10, SAVE5");
+    expect(goodsCodes({ applied: [row("SHIP", "SHIPPING", "FREE_SHIPPING")], rejected: [] } as never)).toBeNull();
   });
 });

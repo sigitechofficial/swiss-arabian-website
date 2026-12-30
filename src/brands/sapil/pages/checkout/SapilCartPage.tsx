@@ -7,7 +7,6 @@ import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
 import { useBagPage } from "@/features/cart/hooks/useBagPage";
 import { cartErrorMessage } from "@/features/cart/constants/validationMessages";
-import { appliedCouponCodes } from "@/features/promotions";
 import { useCouponForm } from "@/features/promotions/hooks/useCouponForm";
 import { useGiftAwards } from "@/features/promotions/hooks/useGiftAwards";
 import { BagLine, Breadcrumbs, Button, Wrap } from "../../ui";
@@ -32,7 +31,7 @@ import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedempt
 import { SapilLink, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
 import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyContent";
 import { useRef } from "react";
-import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { goodsCodes, listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
 import { SapilGiftRow } from "../../components/bag/SapilGiftRow";
 import { SapilPageLoading } from "../../components/states/SapilPageLoading";
@@ -134,7 +133,7 @@ export function SapilCartPage() {
           moneySummaryRows({
             subtotal: bag.subtotal,
             discount: bag.discount,
-            couponCode: appliedCouponCodes(bag.promotions).join(", ") || null,
+            couponCode: goodsCodes(bag.promotions),
             // The offers listed above the totals already say what they take off.
             offersListed: offersCoverDiscount(listedOfferSaving(bag.promotions), bag.discount),
             deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(bag.promotions), bag.shipDiscount),

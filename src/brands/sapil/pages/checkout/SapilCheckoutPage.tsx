@@ -4,7 +4,7 @@ import { isBankTransferMethod } from "@/features/orders/utils/bankTransfer";
 import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { SAPIL_PAYMENT_LOADING } from "@/brands/sapil/components/checkout/sapilPaymentLoading";
 import { PaymentFormLoading, PaymentOptionsLoading } from "@/features/checkout/components/PaymentFormLoading";
-import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { goodsCodes, listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
 import { SavedAddressSummary } from "@/features/checkout/components/SavedAddressSummary";
 import { optionsNotKnownYet } from "@/features/checkout/utils/optionsNotKnownYet";
@@ -37,7 +37,6 @@ import { isAnswerMissing } from "@/features/checkout/utils/checkoutQuestions";
 import { deliveryOptionTitles, paymentStepKinds } from "@/features/checkout/utils/methodLabels";
 import type { PayRow } from "@/features/checkout/utils/paymentOptions";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
-import { appliedCouponCodes } from "@/features/promotions";
 import { useCouponForm } from "@/features/promotions/hooks/useCouponForm";
 import { useGiftAwards } from "@/features/promotions/hooks/useGiftAwards";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
@@ -336,7 +335,6 @@ export function SapilCheckoutPage() {
   if (!f.showLayout) return <></>;
 
   /* ——— summary data ——— */
-  const appliedCodes = appliedCouponCodes(f.promoSnapshot).join(", ");
   const summaryLines: SummaryLine[] = f.summaryLines.map((line) => {
     const prices = linePriceParts(line, f.promoSnapshot, bag.promotions);
     return {
@@ -375,7 +373,7 @@ export function SapilCheckoutPage() {
           moneySummaryRows({
             subtotal: f.subtotal,
             discount: f.discount,
-            couponCode: appliedCodes || null,
+            couponCode: goodsCodes(f.promoSnapshot),
             // The offer rows above the totals already say what they take off.
             offersListed: offersCoverDiscount(listedOfferSaving(f.promoSnapshot), f.discount),
             deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(f.promoSnapshot), f.shipDiscount),
