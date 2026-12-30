@@ -15,7 +15,7 @@ export const accountTabsList =
 
 /** A pill per section, icon first. The current one is filled copper, like the primary buttons. */
 export const accountTab =
-  "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-[11px] text-caption whitespace-nowrap text-[var(--ink-2)] no-underline transition-colors duration-200 hover:bg-[rgb(140_68_53/0.08)] hover:text-[var(--ink,#241f1b)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--copper,#8c4435)] aria-[current=page]:bg-[var(--copper,#8c4435)] aria-[current=page]:px-3.5 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_12px_rgba(140,68,53,0.22)] [&_svg]:shrink-0 [&_svg]:text-[var(--copper,#8c4435)] aria-[current=page]:[&_svg]:text-white";
+  "inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full px-[11px] text-caption whitespace-nowrap text-[var(--ink-2,#5b5148)] no-underline transition-colors duration-200 hover:bg-[rgb(140_68_53/0.08)] hover:text-[var(--ink,#241f1b)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--copper,#8c4435)] aria-[current=page]:bg-[var(--copper,#8c4435)] aria-[current=page]:px-3.5 aria-[current=page]:font-semibold aria-[current=page]:text-white aria-[current=page]:shadow-[0_4px_12px_rgba(140,68,53,0.22)] [&_svg]:shrink-0 [&_svg]:text-[var(--copper,#8c4435)] aria-[current=page]:[&_svg]:text-white";
 
 export { crumbs as accountCrumbs } from "./shopChrome";
 
@@ -24,7 +24,7 @@ export const accountHead = "flex flex-wrap items-end justify-between gap-x-6 gap
 export const accountEyebrow =
   "m-0 mb-2.5 text-caption font-semibold text-[var(--copper,#8c4435)]";
 
-export const accountLede = "m-0 mt-3 max-w-measure-54 text-label leading-[1.6] text-[var(--ink-2)]";
+export const accountLede = "m-0 mt-3 max-w-measure-54 text-label leading-[1.6] text-[var(--ink-2,#5b5148)]";
 
 export const accountSignOut =
   "inline-flex h-10 cursor-pointer items-center justify-center gap-2 rounded-full border border-[rgb(33_33_33/0.22)] bg-transparent px-5 text-caption font-semibold text-[var(--ink,#241f1b)] transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] [font:inherit] hover:border-[var(--ink,#241f1b)]";
@@ -57,7 +57,7 @@ export const accountOrderMark =
 export const accountOrderHeadline = "m-0 text-body-sm leading-snug font-semibold text-[var(--ink,#241f1b)]";
 
 export const accountOrderMeta =
-  "m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-[var(--ink-2)] [&_b]:font-semibold [&_b]:text-[var(--ink,#241f1b)] [&_i]:text-[var(--line,#d9ccb4)] [&_i]:not-italic";
+  "m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-[var(--ink-2,#5b5148)] [&_b]:font-semibold [&_b]:text-[var(--ink,#241f1b)] [&_i]:text-[var(--line,#d9ccb4)] [&_i]:not-italic";
 
 export const accountOrderCta =
   "inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-[rgb(33_33_33/0.22)] px-5 text-caption font-medium text-[var(--ink,#241f1b)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--ink,#241f1b)]";
@@ -76,14 +76,14 @@ export const accountTileIcon =
 
 export const accountTileTitle = "m-0 text-body-sm font-semibold text-[var(--ink,#241f1b)]";
 
-export const accountTileCopy = "m-0 mt-1 text-caption leading-[1.55] text-[var(--ink-2)]";
+export const accountTileCopy = "m-0 mt-1 text-caption leading-[1.55] text-[var(--ink-2,#5b5148)]";
 
 export const accountTileArrow =
   "absolute end-5 top-6 text-[rgb(33_33_33/0.3)] max-[520px]:top-1/2 max-[520px]:-translate-y-1/2 transition-[color,translate] duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] group-hover/tile:translate-x-0.5 group-hover/tile:text-[var(--copper,#8c4435)] rtl:rotate-180 rtl:group-hover/tile:-translate-x-0.5";
 
 export const accountAddressName = "m-0 text-body-sm font-semibold text-[var(--ink,#241f1b)]";
 
-export const accountAddressLines = "m-0 mt-1.5 text-label leading-[1.6] text-[var(--ink-2)]";
+export const accountAddressLines = "m-0 mt-1.5 text-label leading-[1.6] text-[var(--ink-2,#5b5148)]";
 
 export const accountHelpList = "m-0 list-none p-0 [&_li+li]:border-t [&_li+li]:border-[var(--line)]";
 
@@ -91,7 +91,7 @@ export const accountHelpLink =
   "group/help flex items-center gap-3 px-6 py-3.5 text-label font-medium text-[var(--ink,#241f1b)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--cream,#faf6ee)] max-[599px]:px-5 [&>svg:first-child]:shrink-0 [&>svg:first-child]:text-[var(--copper,#8c4435)] [&>svg:last-child]:ms-auto [&>svg:last-child]:shrink-0 [&>svg:last-child]:text-[rgb(33_33_33/0.3)] rtl:[&>svg:last-child]:rotate-180";
 
 export const accountHelpNote =
-  "m-0 border-t border-[var(--line)] bg-[var(--cream,#faf6ee)] px-6 py-4 text-caption leading-[1.6] text-[var(--ink-2)] max-[599px]:px-5";
+  "m-0 border-t border-[var(--line)] bg-[var(--cream,#faf6ee)] px-6 py-4 text-caption leading-[1.6] text-[var(--ink-2,#5b5148)] max-[599px]:px-5";
 
 /* ── Order detail and tracking ─────────────────────────────────────────────── */
 
@@ -150,7 +150,7 @@ export const orderFactLabel =
 
 export const orderFactValue = "m-0 mt-1.5 text-body-sm font-semibold text-[var(--ink,#241f1b)]";
 
-export const orderFactNote = "m-0 mt-1.5 text-caption leading-[1.55] text-[var(--ink-2)]";
+export const orderFactNote = "m-0 mt-1.5 text-caption leading-[1.55] text-[var(--ink-2,#5b5148)]";
 
 export const orderLines = "m-0 list-none p-0 [&_li+li]:border-t [&_li+li]:border-[var(--line)]";
 
@@ -162,12 +162,12 @@ export const orderLineThumb =
 
 export const orderLineName = "m-0 text-body-sm leading-snug font-semibold text-[var(--ink,#241f1b)]";
 
-export const orderLineMeta = "m-0 mt-1 text-caption leading-[1.5] text-[var(--ink-2)]";
+export const orderLineMeta = "m-0 mt-1 text-caption leading-[1.5] text-[var(--ink-2,#5b5148)]";
 
 export const orderLinePrice = "m-0 shrink-0 text-body-sm font-semibold whitespace-nowrap text-[var(--ink,#241f1b)]";
 
 export const orderTotals =
-  "m-0 flex flex-col gap-2.5 text-label [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&_dt]:text-[var(--ink-2)] [&_dd]:m-0 [&_dd]:font-medium [&_dd]:text-[var(--ink,#241f1b)]";
+  "m-0 flex flex-col gap-2.5 text-label [&>div]:flex [&>div]:justify-between [&>div]:gap-4 [&_dt]:text-[var(--ink-2,#5b5148)] [&_dd]:m-0 [&_dd]:font-medium [&_dd]:text-[var(--ink,#241f1b)]";
 
 export const orderTotalRow =
   "mt-1 border-t border-[var(--line)] pt-3.5 text-body [&_dt]:font-semibold! [&_dt]:text-[var(--ink,#241f1b)]! [&_dd]:font-semibold!";
@@ -177,7 +177,7 @@ export const orderSave = "text-[var(--copper,#8c4435)]!";
 export const orderDetailBlock = "[&+&]:mt-4 [&+&]:border-t [&+&]:border-[var(--line)] [&+&]:pt-4";
 
 export const orderDetailText =
-  "m-0 mt-1.5 text-label leading-[1.6] text-[var(--ink-2)] not-italic [&_b]:block [&_b]:font-semibold [&_b]:text-[var(--ink,#241f1b)]";
+  "m-0 mt-1.5 text-label leading-[1.6] text-[var(--ink-2,#5b5148)] not-italic [&_b]:block [&_b]:font-semibold [&_b]:text-[var(--ink,#241f1b)]";
 
 export const orderShipment = "px-6 py-5 max-[599px]:px-5 [&+&]:border-t [&+&]:border-[var(--line)]";
 
@@ -196,6 +196,6 @@ export const orderEventDot =
 
 export const orderEventLine = "mt-1 w-px flex-1 bg-[var(--line)]";
 
-export const orderEventTitle = "m-0 text-label font-semibold text-[var(--ink,#241f1b)] [&_span]:font-normal [&_span]:text-[var(--ink-2)]";
+export const orderEventTitle = "m-0 text-label font-semibold text-[var(--ink,#241f1b)] [&_span]:font-normal [&_span]:text-[var(--ink-2,#5b5148)]";
 
 export const orderEventTime = "m-0 mt-0.5 text-caption text-[rgb(33_33_33/0.5)]";
