@@ -717,7 +717,7 @@ export function HomeV2Client({ products }: Props) {
         <div className="fgrid" id="fgrid">
           {FACES.map(({ i, cls }) => (
             <SapilLink key={i} className={`fc ${cls} rv`} href={href(i)}>
-              <div className="fi">
+              <div className="fim">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={campaign(i)} alt={tk("campaignAlt", { name: name(i) })} loading="lazy" />
               </div>

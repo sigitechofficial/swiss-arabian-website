@@ -100,8 +100,9 @@ html.lenis,html.lenis body{height:auto}
 .sv2 #trend{padding-top:clamp(60px,9vh,100px);padding-bottom:clamp(60px,9vh,100px)}
 .sv2 .fgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);align-items:start;margin:clamp(36px,5vh,60px) auto 0;max-width:1240px}
 .sv2 .fc{display:block;position:relative}
-.sv2 .fc .fi{overflow:hidden;aspect-ratio:1;background:var(--mist)}
-.sv2 .fc .fi img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);will-change:transform}
+/* "fim", not the design's "fi": flag-icons (the phone field's flags) owns .fi and drew the frames 1.3em wide. */
+.sv2 .fc .fim{overflow:hidden;aspect-ratio:1;background:var(--mist)}
+.sv2 .fc .fim img{width:100%;height:100%;object-fit:cover;transform:scale(1.18);will-change:transform}
 .sv2 .fc .fm{display:flex;justify-content:space-between;gap:12px;padding-top:12px;font-size:12px;letter-spacing:.12em;text-transform:uppercase}
 .sv2 .fc .fm span:last-child{color:var(--mute)}
 .sv2 .f2,.sv2 .f4{margin-top:6vh}
