@@ -31,6 +31,7 @@ import { SapilTopBar } from "./SapilTopBar";
 import { useChromeHeights } from "./useChromeHeights";
 import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData";
 import { useSapilPrice } from "../shared/useSapilPrice";
+import { V2_SIDE_CART_CLASS, useV2SideCart } from "../../v2/shop/useV2SideCart";
 
 function useSapilLogo(): SapilLogo {
   const { src, alt, width, height, footerSrc } = useStorefrontLogo();
@@ -94,6 +95,8 @@ export function SapilChrome({
   const session = useSessionView();
   const signIn = useSignInLink();
   const closeMenu = useCallback(() => setMenuOpen(false), []);
+  // Website → Page designs → Side cart: Design 2 draws the same bag panel in the v2 look.
+  const v2SideCart = useV2SideCart();
   const openSearch = useCallback(() => setSearchOpen(true), [setSearchOpen]);
 
   const storeHeader = (
@@ -135,13 +138,14 @@ export function SapilChrome({
         // Owner, 2026-12-11 ("yes ... for desktop"): from 1024px checkout has the store header (menu,
         // search, bag, as Swiss Arabian e17a6176); phones and tablets keep the slim checkout header.
         // `contents` keeps each header sticky to the page, not to its wrapper.
-        <>
+        // `data-sapil-chrome`: a v2 checkout (Design 2) draws its own header instead.
+        <div data-sapil-chrome="" className="contents">
           <div className="hidden min-[1024px]:contents">{storeHeader}</div>
           <div className="contents min-[1024px]:hidden">
             <SapilCheckoutHeader logo={logo} />
           </div>
           {phoneMenu}
-        </>
+        </div>
       ) : (
         // `data-sapil-chrome`: the shop chrome a page with its own (the v2 landing page) can hide.
         <div data-sapil-chrome="" className="contents">
@@ -175,12 +179,12 @@ export function SapilChrome({
         socialLinks={socialLinks}
       />
       </div>
-      {/* The v2 landing page draws its own footer here, after the market's SEO text. */}
+      {/* v2 pages (Design 2) draw their own footer here, after the market's SEO text. */}
       <div id="sapil-v2-footer-slot" className="contents" />
       {/* Search opens from the store header, on checkout's desktop header too. */}
       <SapilSearchDialog quickLinks={[...chips, ...(sale ? [sale] : [])]} menu={menu} />
       <SapilToastHost />
-      <CartSideSheet />
+      <CartSideSheet panelClassName={v2SideCart ? V2_SIDE_CART_CLASS : undefined} />
       <GiftChoiceHost Modal={SapilGiftChoiceDialog} />
     </div>
   );

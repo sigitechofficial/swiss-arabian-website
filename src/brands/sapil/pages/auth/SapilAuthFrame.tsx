@@ -24,10 +24,11 @@ export async function SapilAuthFrame({ children }: { children: ReactNode }) {
         <SapilAuthSlides logoSrc={brand.logo.src} homeLabel={homeLabel} />
         <main
           id="main"
-          className="flex min-h-dvh w-1/2 flex-col items-center justify-center overflow-y-auto px-20 py-12 max-1280:px-14 max-900:w-full max-900:px-12 max-600:px-5 max-600:py-10"
+          className="flex min-h-dvh w-1/2 flex-col items-center justify-center overflow-y-auto px-20 py-10 max-1280:px-14 max-900:w-full max-900:px-12 max-600:px-5 max-600:py-8"
         >
           <div className="w-full max-w-[28rem] max-600:max-w-[26rem]">
-            <div className="flex justify-center">
+            {/* The photo half carries the logo on desktop; the form shows it only where that half is hidden. */}
+            <div className="hidden justify-center max-900:flex">
               <LocaleLink href="/" aria-label={homeLabel} className="block">
                 {/* eslint-disable-next-line @next/next/no-img-element -- small brand logo from /public */}
                 <img
@@ -39,7 +40,7 @@ export async function SapilAuthFrame({ children }: { children: ReactNode }) {
                 />
               </LocaleLink>
             </div>
-            <div className="mt-9">
+            <div className="mt-0 max-900:mt-7">
               <FormCardOpenLayout>{children}</FormCardOpenLayout>
             </div>
           </div>

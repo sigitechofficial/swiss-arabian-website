@@ -346,7 +346,7 @@ export function SapilCartPage() {
                   onClick={() => void bag.goToCheckout()}
                   disabled={bag.checkoutDisabled}
                   {...busyButtonProps(checkoutBusy)}
-                  className="relative w-full overflow-hidden !h-[52px] !rounded-[16px] !text-[15px] aria-busy:!opacity-100 aria-busy:cursor-progress"
+                  className="relative w-full overflow-hidden !h-[48px] !rounded-[16px] !text-[15px] aria-busy:!opacity-100 aria-busy:cursor-progress"
                 >
                   <BusyLabel fill busy={checkoutBusy} status={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}>
                     {t("bag.pageCheckout")}

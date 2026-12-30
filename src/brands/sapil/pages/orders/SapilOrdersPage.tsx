@@ -16,7 +16,7 @@ function OrderList({ title, orders }: { title: string; orders: OrderSummaryApi[]
   const money = useSapilMoney();
   const date = useSapilDate();
   return (
-    <section className="mt-[28px] first:mt-0" aria-label={title}>
+    <section className="mt-[8px] first:mt-0" aria-label={title}>
       <h2 className="font-sapil-sans font-[500] text-[20px] leading-[normal] mb-[14px]">{title}</h2>
       <ul className="list-none bg-sapil-white rounded-[24px] py-[6px] px-[20px]">
         {orders.map((order) => {

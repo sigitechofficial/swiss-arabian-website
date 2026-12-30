@@ -14,13 +14,11 @@ import type { SapilLogo } from "./SapilHeader";
 import type { FooterColumn } from "./shellData";
 import { BusyLabel } from "@/components/ui/BusyContent";
 import { FloatingButtonSpace } from "@/components/layout/FloatingButtonSpace";
-import { appEnv } from "@/lib/config/runtime";
 import { PaymentBadge } from "@/components/payments/PaymentBadge";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import { useSupportContact } from "@/features/support/hooks/useSupportContact";
 import { useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
-import { designPreviewAllowed } from "@/lib/site/pageDesigns.core";
-import { SOCIETY_COLLECTION_SLUG } from "../../v2/collection/societyData";
+import { V2PreviewLinks } from "../../v2/shop/V2PreviewLinks";
 
 export type SapilFooterViewProps = {
   logo: SapilLogo;
@@ -232,19 +230,10 @@ export function SapilFooterView({
             </ul>
           )}
         </div>
-        {designPreviewAllowed(appEnv()) ? (
-          // The team's links to the v2 pages (Design 2) before a market switches them on: this computer and
-          // the dev site only; those preview pages are not found everywhere else.
-          <nav aria-label={t("shell.designPreviews")} className="flex flex-wrap justify-center gap-x-[16px] gap-y-[6px] mt-[12px] text-[13px] text-sapil-muted">
-            <span>{t("shell.designPreviews")}:</span>
-            <SapilLink href="/preview/design-2" className="underline underline-offset-2 hover:text-sapil-ink">
-              {t("shell.previewHome")}
-            </SapilLink>
-            <SapilLink href={`/preview/design-2/collections/${SOCIETY_COLLECTION_SLUG}`} className="underline underline-offset-2 hover:text-sapil-ink">
-              {t("shell.previewScentSociety")}
-            </SapilLink>
-          </nav>
-        ) : null}
+        <V2PreviewLinks
+          className="flex flex-wrap justify-center gap-x-[16px] gap-y-[6px] mt-[12px] text-[13px] text-sapil-muted"
+          linkClassName="underline underline-offset-2 hover:text-sapil-ink"
+        />
       </Wrap>
       <FloatingButtonSpace />
     </footer>

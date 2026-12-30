@@ -97,7 +97,11 @@ import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampai
 import { LineOfferTags } from "@/features/promotions/components/LineOfferTags";
 import { SizedImage } from "@/components/ui/SizedImage";
 
-export function CartSideSheet() {
+/**
+ * `panelClassName`: a class on the panel for a brand's page design (Sapil v2 side cart, Website → Page designs →
+ * Side cart → Design 2); the bag logic and its parts are the same for every look.
+ */
+export function CartSideSheet({ panelClassName }: { panelClassName?: string } = {}) {
   const copy = useShopCopy();
   const open = useUiStore((s) => s.cartOpen);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
@@ -235,7 +239,7 @@ export function CartSideSheet() {
       className="w-full bg-transparent shadow-[-12px_0_48px_rgba(0,0,0,0.12)] sm:w-[480px] lg:w-[520px]"
     >
       <div
-        className={`${drawerPanel} ${isPanelFlash || giftFlash ? drawerPanelFlash : ""}`}
+        className={`${drawerPanel} ${isPanelFlash || giftFlash ? drawerPanelFlash : ""}${panelClassName ? ` ${panelClassName}` : ""}`}
         ref={panelRef}
       >
         <div

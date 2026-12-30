@@ -16,7 +16,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
-import { Breadcrumbs, Wrap } from "../../ui";
+import { Wrap } from "../../ui";
 import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
@@ -175,30 +175,20 @@ export function AccountPage({
   children: ReactNode;
 }) {
   const t = useSapilCopy();
+  // The overview (its crumb is "Account") shows its greeting; a section page is named by the tab row.
+  const overview = crumb === t("account.account");
+  void lede;
   return (
     <div data-sapil-account className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
       {nav ? <AccountTabs /> : null}
-      <Wrap className="pt-[20px] pb-[64px] max-900:pb-[48px]">
-        <Breadcrumbs
-          label={t("content.breadcrumb")}
-          items={[
-            { label: t("account.home"), href: "/" },
-            ...(crumb === t("account.account") ? [] : [{ label: t("account.account"), href: "/account" }]),
-            { label: crumb },
-          ]}
-          LinkComponent={SapilLink}
-        />
-        <header className="flex flex-wrap items-end justify-between gap-x-[24px] gap-y-[16px] pt-[16px] pb-[28px]">
-          <div className="min-w-0">
-            <p className="mb-[10px] text-[11px] font-[500] uppercase tracking-[.18em] text-sapil-accent">
-              {t("account.dashEyebrow")}
-            </p>
-            <h1 className="font-sapil-display text-[clamp(1.16rem,1.76vw,1.48rem)] leading-[1.08]">
-              {title}
-              {accent ? <> {accent}</> : null}
-            </h1>
-            {lede ? <p className="mt-[12px] max-w-[54ch] text-[13px] leading-[1.6] text-sapil-ink-2">{lede}</p> : null}
-          </div>
+      <Wrap className="pt-[12px] pb-[40px] max-900:pb-[32px]">
+        {/* No breadcrumb and no line under the title (owner 2026-12-30: "same information repeating"): the tab row
+            above is the menu. The title stays: it is the top of the page's hierarchy. */}
+        <header className="flex flex-wrap items-center justify-between gap-x-[24px] gap-y-[8px] pb-[14px]">
+          <h1 className={cx("font-sapil-display leading-[1.08]", overview ? "text-[clamp(1.3rem,1.9vw,1.6rem)]" : "text-[clamp(1.25rem,1.8vw,1.5rem)]")}>
+            {title}
+            {accent ? <> {accent}</> : null}
+          </h1>
           {actions}
         </header>
         {children}
@@ -288,8 +278,8 @@ export function AccountPanel({
         className,
       )}
     >
-      <header className="flex items-center justify-between gap-[16px] border-b border-sapil-line px-[24px] py-[16px] max-600:px-[20px]">
-        <h2 id={id} className="font-sapil-sans text-[12px] font-[500] uppercase leading-[normal] tracking-[.1em] text-sapil-ink">
+      <header className="flex items-center justify-between gap-[16px] border-b border-sapil-line px-[20px] py-[12px] max-600:px-[16px]">
+        <h2 id={id} className="font-sapil-sans text-[14px] font-[500] leading-[normal] text-sapil-ink">
           {title}
         </h2>
         {link ? (
@@ -321,18 +311,21 @@ export function EmptyStatePanel({
 }: {
   icon: LucideIcon;
   title: ReactNode;
-  body: ReactNode;
-  action: ReactNode;
+  body?: ReactNode;
+  action?: ReactNode;
   as?: "h1" | "h2";
 }) {
+  // One compact card (owner 2026-12-30): a small icon, what is empty and what to do, the action beside it.
   return (
-    <section className="flex flex-col items-center rounded-[16px] border border-sapil-line bg-sapil-white px-[24px] py-[40px] text-center shadow-[0_8px_28px_rgba(0,0,0,.04)] max-600:py-[32px]">
-      <span className="grid size-[64px] place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
-        <Icon size={28} strokeWidth={1.6} />
+    <section className="flex items-center gap-[14px] rounded-[16px] bg-sapil-white px-[20px] py-[16px] max-600:flex-wrap">
+      <span className="grid size-[40px] shrink-0 place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent" aria-hidden="true">
+        <Icon size={18} strokeWidth={1.6} />
       </span>
-      <Heading className="mt-[16px] font-sapil-display text-[clamp(1.16rem,1.76vw,1.48rem)] leading-[1.08]">{title}</Heading>
-      <p className="mt-[10px] max-w-[42ch] text-[14px] leading-[1.6] text-sapil-ink-2">{body}</p>
-      <div className="mt-[20px]">{action}</div>
+      <div className="min-w-0 flex-1">
+        <Heading className="font-sapil-sans text-[15px] font-[500] leading-[1.35]">{title}</Heading>
+        {body ? <p className="mt-[2px] text-[13px] leading-[1.5] text-sapil-ink-2">{body}</p> : null}
+      </div>
+      {action ? <div className="shrink-0 max-600:w-full [&>*]:!h-[40px] [&>*]:!px-[18px] [&>*]:!text-[13px] max-600:[&>*]:w-full">{action}</div> : null}
     </section>
   );
 }
@@ -400,14 +393,14 @@ export function Card({
   id?: string;
 }) {
   return (
-    <section className={cx("bg-sapil-white rounded-[24px] py-[24px] px-[26px] max-900:p-[20px]", className)} aria-labelledby={title && id ? id : undefined}>
+    <section className={cx("bg-sapil-white rounded-[24px] py-[18px] px-[20px] max-900:p-[16px]", className)} aria-labelledby={title && id ? id : undefined}>
       {title ? (
         <H
           id={id}
           className={
             H === "h2"
               ? "font-sapil-sans font-[500] text-[18px] leading-[normal] mb-[6px]"
-              : "font-sapil-sans font-[500] text-[13px] leading-[normal] tracking-[.1em] uppercase text-sapil-muted mb-[10px]"
+              : "font-sapil-sans font-[500] text-[14px] leading-[normal] text-sapil-ink mb-[8px]"
           }
         >
           {title}

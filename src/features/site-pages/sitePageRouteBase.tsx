@@ -75,6 +75,8 @@ export type SitePageRouteProps = {
   kind: SitePageKind;
   handle: string;
   previewParams?: SitePagePreviewParams | null;
+  /** The team's /preview/design-N pages: this design whatever the market chose (a brand's own Design 2 view). */
+  design?: number;
 };
 
 async function load(
@@ -145,6 +147,7 @@ export async function SitePageRouteBase({
   View,
   PreviewNotice,
   D2PolicyView,
+  design,
 }: SitePageRouteProps & {
   View: ComponentType<SitePageViewProps>;
   PreviewNotice: ComponentType<{ preview: SitePagePreviewInfo }>;
@@ -178,7 +181,7 @@ export async function SitePageRouteBase({
   // of a saved version, which shows the text as Design 1 does).
   const designKey = !preview && isPolicy ? policyPageKey(policyType) : null;
   // A brand with its own Design 2 view needs only the choice; Swiss Arabian's reads its sections.
-  const brandDesign2 = Boolean(D2PolicyView && designKey && (await pageDesign(designKey)) === 2);
+  const brandDesign2 = Boolean(D2PolicyView && designKey && (design ?? (await pageDesign(designKey))) === 2);
   const design2 = designKey && !brandDesign2 ? await loadD2Page(designKey, locale, zoneCode) : null;
   // The product catalogue page in Design 2; its download button opens the file its own text links.
   const catalogue =

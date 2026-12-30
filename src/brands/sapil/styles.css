@@ -21,6 +21,10 @@
 @import "./v2/home/homeV2.css";
 @import "./v2/collection/societyV2.css";
 @import "./v2/collection/collectionV2.css";
+/* Sapil v2 shop pages (Design 2: collections, all products, product, side cart, bag, checkout). */
+@import "./v2/shop/v2Shop.css";
+/* The v2 look over the shop's own bag, checkout and side cart (Design 2 of "bag", "checkout", "side-cart"). */
+@import "./v2/shop/v2Skin.css";
 
 /*
  * No italic anywhere on Sapil (owner 2026-12-30): every Sapil page is drawn upright, its own parts and the shared

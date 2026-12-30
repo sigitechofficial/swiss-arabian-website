@@ -328,7 +328,7 @@ function fitName(w){
 function setName(a){
   IN.lastA=a;const p=P[a],box=$('#inName'),old=box.querySelector('.w.cur');
   const w=document.createElement('div');w.className='w';
-  let ws=p.n.toUpperCase().split(' ');if(MOB&&ws.length>2){const h_=Math.ceil(ws.length/2);ws=[ws.slice(0,h_).join(' '),ws.slice(h_).join(' ')]}
+  let ws=p.n.split(' ');if(MOB&&ws.length>2){const h_=Math.ceil(ws.length/2);ws=[ws.slice(0,h_).join(' '),ws.slice(h_).join(' ')]}
   w.innerHTML=ws.map(wd=>`<b class="wd">${[...wd].map(ch=>`<span><i>${ch===' '?'&nbsp;':ch}</i></span>`).join('')}</b>`).join('<b class="sp"> </b>');
   box.appendChild(w);box.style.height=fitName(w)+'px';w.classList.add('cur');
   if(old){old.classList.remove('cur');gsap.to(old.querySelectorAll('i'),{yPercent:-112,duration:.5,stagger:.016,ease:'power3.in',onComplete:()=>old.remove()})}
@@ -406,7 +406,7 @@ function setFact(i,j){const key=i*6+j;if(key===factK)return;factK=key;const p=P[
   $$('#cDots b').forEach((b,n)=>b.classList.toggle('on',n===j));$$('#ring .lab').forEach(l=>l.classList.toggle('on',+l.dataset.i===j))}
 let buyK=-2;
 function showBuy(i){if(i===buyK)return;buyK=i;gsap.killTweensOf('#buyB');$('#buyB').classList.toggle('on',i>=0);gsap.to('#buyB',{opacity:0,duration:.3,ease:'power2.in',onComplete:()=>{if(i<0)return;const p=P[i];
-  $('#yName').innerHTML=`${splitTxt(p.l1.toUpperCase())}<em>${splitTxt(p.l2.toUpperCase())}</em>`;$('#yTag').textContent=p.tag;
+  $('#yName').innerHTML=`${splitTxt(p.l1)}<em>${splitTxt(p.l2)}</em>`;$('#yTag').textContent=p.tag;
   $('#yT').textContent=p.T.replace(/ · /g,', ');$('#yH').textContent=p.H.replace(/ · /g,', ');$('#yB').textContent=p.B.replace(/ · /g,', ');$('#yPrice').textContent=p.priceText;$('#yGo').href=p.href;
   gsap.set('#buyB',{opacity:1});gsap.fromTo('#yName .ch',{yPercent:115},{yPercent:0,stagger:.022,duration:1,ease:'power4.out'});
   gsap.fromTo('#buyB .bx > *:not(h2)',{opacity:0,y:30},{opacity:1,y:0,stagger:.07,duration:.85,ease:'power3.out',delay:.1})}})}
@@ -510,7 +510,7 @@ async function boot(){if(!alive)return;
 }
 function start(){if(!alive)return;
   setPair(SH[0],SH[1]);curK=-1;buildRing();setFact(0,0);
-  lenis=new Lenis({lerp:.06,wheelMultiplier:.62,touchMultiplier:.9,smoothWheel:!RM});lenis.stop();
+  lenis=new Lenis({lerp:.09,wheelMultiplier:.75,touchMultiplier:.9,smoothWheel:!RM,syncTouch:false});lenis.stop();
   lenis.on('scroll',e=>{vel=e.velocity||0;ScrollTrigger.update();onStopScroll(e.scroll);$('#toTop').classList.toggle('on',e.scroll>innerHeight*1.2)});
   tickAdd(time=>{lenis.raf(time*1000);frame(time)});gsap.ticker.lagSmoothing(0);
   $('#loader').style.opacity=0;setTimeout(()=>$('#loader').remove(),1100);
@@ -569,7 +569,7 @@ function bind(){
      if(on){$('#rg').style.transform=`rotate(${-p*300}deg)`;$('#rg2').style.transform=`rotate(${p*150}deg)`;setFact(i,Math.min(5,Math.floor(p*6*.999)))}
      SU.uO.value=o;}
     const mk=k===0||k===NST-1?-1:i;
-    if(mk!==marqK){marqK=mk;gsap.to(marq,{opacity:0,duration:.35,onComplete:()=>{setMarq(mk<0?opts.copy.marquee:P[mk].n.toUpperCase());gsap.to(marq,{opacity:1,duration:.9})}})}
+    if(mk!==marqK){marqK=mk;gsap.to(marq,{opacity:0,duration:.35,onComplete:()=>{setMarq(mk<0?opts.copy.marquee:P[mk].n);gsap.to(marq,{opacity:1,duration:.9})}})}
     IN.h=k===0?u:1;
     gsap.set('#hint',{opacity:Math.max(0,1-IN.p*8-g*6)});
     gsap.set('#rail',{opacity:ss(.6,1,g)*(1-ss(NST-1.5,NST-1.1,g))});$$('#rail a').forEach((a,j)=>a.classList.toggle('on',j===i&&k>0&&k<NST-1));
