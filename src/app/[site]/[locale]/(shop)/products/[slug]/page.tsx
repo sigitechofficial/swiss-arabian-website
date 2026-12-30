@@ -194,6 +194,7 @@ export default async function ProductDetailPage({
               maxDays: delivery?.estimatedMaxDays ?? null,
             },
             returnPolicy,
+            notReturnable: product?.notReturnable,
             properties: [
               { name: t("product.topNotes"), value: notes?.top_note },
               { name: t("product.heartNotes"), value: notes?.middle_note },

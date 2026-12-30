@@ -265,6 +265,8 @@ export type ApiProductDetailData = {
   blockReasons?: string[] | null;
   shippingPromise?: unknown;
   codAllowed?: boolean;
+  /** The product's SKUs the market takes no returns of. Older backends omit it. */
+  nonReturnableSkus?: string[];
   reviews?: unknown;
   /** Pre-packed set contents and value per set variant (UAE-G81); see `parseProductSets`. */
   bundles?: unknown;
@@ -521,6 +523,7 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     shippingPromise: parseShippingPromise(raw.shippingPromise),
     // Absent from an older backend: allowed, as before.
     codAllowed: raw.codAllowed !== false,
+    notReturnable: Boolean(variant?.sku && raw.nonReturnableSkus?.includes(variant.sku)),
     reviews: parsePdpReviews(raw.reviews),
     sets: parseProductSets(raw.bundles),
   };

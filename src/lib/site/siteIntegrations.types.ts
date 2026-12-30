@@ -89,7 +89,14 @@ export type SiteIntegrations = {
    * (UAE-G1446; admin → Products → Scent families). Empty: the code's own words are shown.
    */
   fragranceFamilies: Record<string, Record<string, string>>;
+  /**
+   * The sign-up asks for WhatsApp marketing (ST-53; admin Settings → Checkout): the whole sentence per
+   * language, with `{phone}` where the shopper's number goes. Null: the market does not ask.
+   */
+  whatsappMarketing: WhatsAppMarketingQuestion | null;
 };
+
+export type WhatsAppMarketingQuestion = { wordingVersion: string; texts: Record<string, string> };
 
 /** Everything off: no answer from the backend never means "use some default". */
 /** A market's payment badges by kind (the same codes as `paymentBadges`). */
@@ -133,6 +140,7 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   cookieBanner: {},
   pageDesigns: {},
   fragranceFamilies: {},
+  whatsappMarketing: null,
 };
 
 /**

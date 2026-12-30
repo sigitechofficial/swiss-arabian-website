@@ -42,6 +42,19 @@ export function deliveryDaysParts(
   return { min: formatDayCount(a, locale), max: formatDayCount(b, locale), single: a === b };
 }
 
+/** "5–10 working days", "1 working day"; null when there is no number. */
+export function workingDaysText(estimate: DeliveryDaysEstimate, locale: string, t: Translator): string | null {
+  const range = deliveryDaysText(estimate, locale, t);
+  if (!range) return null;
+  return t("format.workingDays", { range, count: Math.max(estimate.min ?? 0, estimate.max ?? 0) });
+}
+
+/** "30 minutes", "24 hours": whole hours are said in hours; null for none. */
+export function minutesText(minutes: number | null | undefined, t: Translator): string | null {
+  if (typeof minutes !== "number" || !Number.isFinite(minutes) || minutes <= 0) return null;
+  return minutes % 60 === 0 ? t("format.hours", { count: minutes / 60 }) : t("format.minutes", { count: minutes });
+}
+
 /** "2–5", "3": the estimate as the page writes it; null when the method has none. */
 export function deliveryDaysText(estimate: DeliveryDaysEstimate, locale: string, t: Translator): string | null {
   const parts = deliveryDaysParts(estimate, locale);

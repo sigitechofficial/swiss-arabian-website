@@ -82,8 +82,10 @@ describe("order refunds", () => {
   });
 
   it("BUG-008: a completed refund only mentions card timing when part of it goes back to a card", () => {
-    const card = refundStateDisplay("completed", undefined, [{ type: "card" }, { type: "gift_card" }]).note;
-    expect(card).toMatch(/card refunds can take 5–10 business days/i);
+    const card = refundStateDisplay("completed", undefined, [{ type: "card" }, { type: "gift_card" }], "5–12 working days").note;
+    expect(card).toMatch(/card refunds can take 5–12 working days/i);
+    // No refund time known (an older backend): none is said.
+    expect(refundStateDisplay("completed", undefined, [{ type: "card" }]).note).toBe("We've sent this refund.");
 
     const cod = refundStateDisplay("completed", undefined, [{ type: "cash_on_delivery" }]).note;
     expect(cod).toBe("We've sent this refund by bank transfer or cash, as arranged with our team.");
@@ -115,6 +117,11 @@ describe("order refunds", () => {
     // The amount keeps its own order inside the Arabic sentence (bidi isolate, UAE-G922).
     expect(refundPartText(refund.parts[0], "AED", t)).toBe(`\u2068${aed("96.00")}\u2069 إلى بطاقتك المنتهية بـ 4242`);
     expect(refundStateDisplay("waiting_for_review", t).label).toBe("بانتظار المراجعة");
+  });
+
+  it("reads the order's own refund time; none from an older backend", () => {
+    expect(readCustomerRefunds([{ ...split, refundDays: { min: 5, max: 12 } }])[0].refundDays).toEqual({ min: 5, max: 12 });
+    expect(readCustomerRefunds([split])[0].refundDays).toBeNull();
   });
 
   it("reads older payloads (status + amount) and ignores junk", () => {

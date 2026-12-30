@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import { env } from "@/lib/config/env";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
+import { fillServerTokens } from "@/features/cms/utils/serverContentTokens";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
 import {
   catalogMetadata,
@@ -83,7 +84,7 @@ export const loadPublishedPageSeo = cache(async (path: string) => {
     // Read outside the cache scope: the storefront host may come from the request.
     const host = await resolveStorefrontHost();
     const seo = await fetchPageSeoRecord(path, resolved.locale, resolved.zoneCode, host);
-    return { locale: resolved.locale, seo };
+    return { locale: resolved.locale, seo: await fillServerTokens(seo, resolved.locale, resolved.zoneCode) };
   } catch {
     // API unreachable: the page keeps its own defaults for this render.
     return { locale: resolved.locale, seo: null };

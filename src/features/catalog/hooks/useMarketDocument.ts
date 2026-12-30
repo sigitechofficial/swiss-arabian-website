@@ -1,6 +1,9 @@
 "use client";
 
+import { useMemo } from "react";
 import { useQuery, type QueryKey } from "@tanstack/react-query";
+import { useContentTokenValues } from "@/features/cms/hooks/useContentTokenValues";
+import { fillContentData, namesToken } from "@/features/cms/utils/contentTokens";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import type { StorefrontContextInput } from "@/lib/storefront/context";
 
@@ -41,10 +44,13 @@ export function useMarketDocument<T>(options: {
       (options.live === true || otherMarket || (fetchWhenMissing && !options.server)),
     retry: false,
   });
-  const data = otherMarket
+  const loaded = otherMarket
     ? (query.data ?? null)
     : options.live === true
       ? (query.data ?? options.server ?? null)
       : (options.server ?? query.data ?? null);
+  // `{deliveryDays}` and the others in its texts, as the server fills its own copy (ST-56).
+  const tokens = useContentTokenValues();
+  const data = useMemo(() => (namesToken(loaded) ? fillContentData(loaded, tokens) : loaded), [loaded, tokens]);
   return { data, otherMarket, query };
 }

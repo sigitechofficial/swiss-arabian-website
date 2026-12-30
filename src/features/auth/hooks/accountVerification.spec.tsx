@@ -61,8 +61,8 @@ function pending(overrides: Record<string, unknown> = {}) {
   };
 }
 
-function withVerification(on: boolean) {
-  const value = { ...SITE_INTEGRATIONS_OFF, accountVerification: on };
+function withVerification(on: boolean, more: Partial<typeof SITE_INTEGRATIONS_OFF> = {}) {
+  const value = { ...SITE_INTEGRATIONS_OFF, accountVerification: on, ...more };
   return function VerificationSetting({ children }: { children: ReactNode }) {
     return <SiteIntegrationsProvider value={value}>{children}</SiteIntegrationsProvider>;
   };
@@ -125,6 +125,60 @@ describe("sign-up: one code, to the chosen contact, before any account (D139, id
     const payload = api.registerCustomer.mock.calls[0][0] as Record<string, unknown>;
     expect(payload).not.toHaveProperty("email");
     expect(payload).toMatchObject({ phone: "+971501234567", phoneChannel: "WHATSAPP" });
+  });
+
+  describe("the WhatsApp marketing box (ST-53)", () => {
+    const whatsappMarketing = { wordingVersion: "1", texts: { en: "News to \u2066{phone}\u2069." } };
+    const open = (more = { whatsappMarketing } as Partial<typeof SITE_INTEGRATIONS_OFF>) =>
+      renderHook(() => useRegisterForm("Send me offers", feedback), { wrapper: withVerification(true, more) }).result;
+    const enter = (result: ReturnType<typeof open>, method: "email" | "phone", phone: string) =>
+      act(() => {
+        result.current.setMethod(method);
+        result.current.form.setValue("firstName", "QA");
+        result.current.form.setValue("phone", phone);
+        result.current.form.setValue("password", "Long-enough-1");
+      });
+
+    it("is there only when the market asks and a whole mobile number is given", () => {
+      const off = open({});
+      enter(off, "phone", "+971501234567");
+      expect(off.current.whatsApp).toBeNull();
+      const on = open();
+      enter(on, "phone", "+97150");
+      expect(on.current.whatsApp).toBeNull();
+      enter(on, "email", "+971501234567");
+      expect(on.current.whatsApp).toBeNull();
+      enter(on, "phone", "+971501234567");
+      expect(on.current.whatsApp).toMatchObject({ ticked: false, text: "News to \u2066+971501234567\u2069." });
+    });
+
+    it("sends a yes with the sentence that was read; another number is asked again", async () => {
+      const result = open();
+      enter(result, "phone", "+971501234567");
+      act(() => result.current.whatsApp?.setTicked(true));
+      expect(result.current.whatsApp?.ticked).toBe(true);
+      enter(result, "phone", "+971501234568");
+      expect(result.current.whatsApp?.ticked).toBe(false);
+      act(() => result.current.whatsApp?.setTicked(true));
+      await act(async () => {
+        await result.current.submit();
+      });
+      expect(api.registerCustomer.mock.calls[0][0]).toMatchObject({
+        phone: "+971501234568",
+        whatsappConsent: true,
+        whatsappConsentText: "News to \u2066+971501234568\u2069.",
+        smsConsent: false,
+      });
+    });
+
+    it("sends nothing about WhatsApp without a tick", async () => {
+      const result = open();
+      enter(result, "phone", "+971501234567");
+      await act(async () => {
+        await result.current.submit();
+      });
+      expect(api.registerCustomer.mock.calls[0][0]).not.toHaveProperty("whatsappConsent");
+    });
   });
 
   it("refuses without the chosen contact, so nothing is sent", async () => {

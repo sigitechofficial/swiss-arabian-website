@@ -91,7 +91,8 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
   // The return promise from the market's after-sales policy (D128/D133), both brands: the same rule
   // as the page's structured data, never a fixed number of days.
   const returnsPolicy = useReturnsPolicy({ mode: "market", zoneCode }).data;
-  const returnsPromise = useMemo(() => returnPromise(returnsPolicy), [returnsPolicy]);
+  const notReturnable = apiProduct?.notReturnable;
+  const returnsPromise = useMemo(() => returnPromise(returnsPolicy, notReturnable), [returnsPolicy, notReturnable]);
   const returnLine = returnPromiseLine(returnsPromise, t);
 
   const [failedImages, setFailedImages] = useState<string[]>([]);

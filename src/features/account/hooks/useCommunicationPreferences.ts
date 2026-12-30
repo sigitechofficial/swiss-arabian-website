@@ -5,6 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "@/components/ui/Toaster";
 import { useApiMutation, useApiQuery } from "@/lib/api/queryHooks";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { customerAccountKeys } from "../api/customerAccount.keys";
 import { getCommunicationPreferences, setCommunicationPreference } from "../api/customerAccount.service";
@@ -22,16 +23,24 @@ export const COMMUNICATION_PREFERENCES_ID = "communication-preferences";
 export function useCommunicationPreferences() {
   const queryClient = useQueryClient();
   const t = useShopCopy();
-  const query = useApiQuery(customerAccountKeys.communication(), getCommunicationPreferences);
+  // Per language: the sentence of a channel is in the page's.
+  const queryKey = [...customerAccountKeys.communication(), useShopLocale()];
+  const query = useApiQuery(queryKey, getCommunicationPreferences);
   const save = useApiMutation(
-    ({ channel, subscribed }: { channel: MarketingChannel; subscribed: boolean }) =>
-      setCommunicationPreference(channel, subscribed),
+    ({ channel, subscribed }: { channel: MarketingChannel; subscribed: boolean }) => {
+      const text = query.data?.channels.find((one) => one.channel === channel)?.text;
+      return setCommunicationPreference(channel, subscribed, (subscribed && text) || undefined);
+    },
     {
       onSuccess: (next, { subscribed }) => {
-        queryClient.setQueryData(customerAccountKeys.communication(), next);
+        queryClient.setQueryData(queryKey, next);
         toast(t(subscribed ? "account.consent.savedOn" : "account.consent.savedOff"), "success");
       },
-      onError: (error) => toast(getUserFacingErrorMessage(error), "error"),
+      onError: (error) => {
+        toast(getUserFacingErrorMessage(error), "error");
+        // Refused because the sentence, the number or the offer changed: show what holds now.
+        void queryClient.invalidateQueries({ queryKey: customerAccountKeys.communication() });
+      },
     },
   );
 

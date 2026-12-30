@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cancelItemsOutcome, cancelOutcome, readExchangeSettlement, refundCustomerStatus } from "./orderAftercare";
+import { cancelItemsOutcome, cancelOutcome, readExchangeSettlement } from "./orderAftercare";
 
 const cancelled = {
   orderId: "ord-1",
@@ -29,10 +29,10 @@ describe("order aftercare", () => {
       ...cancelled,
       requiresRefund: true,
       refund: { refundId: "rf-1", status: "COMPLETED", resultState: "SUCCEEDED", amount: "100.00", currency: "AED" },
-    }, undefined, { paidOnline: true }).text;
+    }, undefined, { cardDays: "5–12 working days" }).text;
     expect(text).toMatch(/we've sent your refund/i);
     expect(text).toMatch(/100.00 AED/);
-    expect(text).toMatch(/5–10 business days/);
+    expect(text).toMatch(/5–12 working days/);
   });
 
   it("BUG-008: a cash on delivery (or unknown) payment gets no card statement wording", () => {
@@ -41,14 +41,14 @@ describe("order aftercare", () => {
       requiresRefund: true,
       refund: { refundId: "rf-1", status: "COMPLETED", resultState: "SUCCEEDED", amount: "100.00", currency: "AED" },
     };
-    expect(cancelOutcome(done, undefined, { paidOnline: false }).text).toBe(
+    expect(cancelOutcome(done, undefined, {}).text).toBe(
       "Your order has been cancelled and we've sent your refund of 100.00 AED.",
     );
     expect(cancelOutcome(done).text).not.toMatch(/card/i);
-    expect(cancelOutcome({ ...done, refund: { ...done.refund, amount: null } }, undefined, { paidOnline: false }).text).toBe(
+    expect(cancelOutcome({ ...done, refund: { ...done.refund, amount: null } }, undefined, {}).text).toBe(
       "Your order has been cancelled and we've sent your refund.",
     );
-    expect(cancelOutcome({ ...done, refund: { ...done.refund, amount: null } }, undefined, { paidOnline: true }).text).toMatch(
+    expect(cancelOutcome({ ...done, refund: { ...done.refund, amount: null } }, undefined, { cardDays: "5–12 working days" }).text).toMatch(
       /card refunds/i,
     );
   });
@@ -77,23 +77,6 @@ describe("order aftercare", () => {
     expect(cancelOutcome({ ...cancelled, requiresRefund: true, requiresManualReview: true }).text).toMatch(
       /our team will send your refund/i,
     );
-    expect(
-      refundCustomerStatus({
-        refundId: "rf-1",
-        amount: "10",
-        currency: "AED",
-        status: "FAILED",
-        resultState: null,
-        requiresManualReview: false,
-        blocked: true,
-      }),
-    ).toBe("This refund could not be completed.");
-  });
-
-  it("names a rejected and a cancelled refund for what they are", () => {
-    const base = { refundId: "rf-1", amount: "10", currency: "AED", resultState: null, requiresManualReview: false, blocked: false };
-    expect(refundCustomerStatus({ ...base, status: "REJECTED" })).toMatch(/not approved/i);
-    expect(refundCustomerStatus({ ...base, status: "CANCELLED" })).toBe("This refund was cancelled.");
   });
 
   it("reads an exchange difference and replacement order without pricing it", () => {
@@ -172,8 +155,8 @@ describe("cancel some items", () => {
 
   it("BUG-008: card timing only for an order paid online", () => {
     const result = { ...partial, refund: { refundId: "rf-1", status: "PARTIALLY_REFUNDED", resultState: "SUCCEEDED" } };
-    expect(cancelItemsOutcome(result, "AED", undefined, { paidOnline: true }).text).toMatch(/card refunds/i);
-    expect(cancelItemsOutcome(result, "AED", undefined, { paidOnline: false }).text).toBe(
+    expect(cancelItemsOutcome(result, "AED", undefined, { cardDays: "5–12 working days" }).text).toMatch(/card refunds/i);
+    expect(cancelItemsOutcome(result, "AED", undefined, {}).text).toBe(
       "The selected items have been cancelled and we've sent your refund of 80.00 AED.",
     );
   });
