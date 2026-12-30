@@ -1,6 +1,5 @@
 import {
   appliedCoupon,
-  shippingDiscountAmount,
   visibleApplied,
   type PromotionApplied,
   type PromotionSnapshotV1,
@@ -9,8 +8,19 @@ import {
 /** An offer as the shopper saw it in the bag: enough to name it once it is gone. */
 export type QuotedOffer = Pick<PromotionApplied, "kind" | "code" | "label" | "labels">;
 
-/** What the last server answer gave for the bag: which items, which offers, how much off. */
-export type QuotedOffers = { bag: string; offers: QuotedOffer[]; saving: number };
+/** What the last server answer gave for the bag: which items, which offers, and what it costs with delivery. */
+export type QuotedOffers = { bag: string; offers: QuotedOffer[]; price: number | null };
+
+/** The price of the bag before anything is paid: points, gift cards and store credit are payments. */
+function bagPrice(totals: PromotionSnapshotV1["totals"] | null | undefined): number | null {
+  if (totals?.amountPayable == null) return null;
+  const { amountPayable, loyaltyApplied, giftCardApplied, storeCreditApplied } = totals;
+  const price = [amountPayable, loyaltyApplied, giftCardApplied, storeCreditApplied].reduce(
+    (sum, amount) => sum + Number(amount ?? 0),
+    0,
+  );
+  return Number.isFinite(price) ? price : null;
+}
 
 /** The items of a bag, whatever their order. */
 export function bagKey(lines: ReadonlyArray<{ variantId: string; quantity: number }>, currency: string | null): string {
@@ -23,7 +33,7 @@ export function quotedOffers(bag: string, snapshot: PromotionSnapshotV1 | null |
     offers: visibleApplied(snapshot)
       .filter((offer) => offer.code && offer.kind !== "GIFT_CARD")
       .map(({ kind, code, label, labels }) => ({ kind, code, label, labels })),
-    saving: (Number(snapshot?.totals?.discountTotal) || 0) + shippingDiscountAmount(snapshot),
+    price: bagPrice(snapshot?.totals),
   };
 }
 
@@ -40,7 +50,8 @@ export function endedOffers(
   now: QuotedOffers,
   snapshot: PromotionSnapshotV1 | null | undefined,
 ): QuotedOffer[] {
-  if (!before || before.bag !== now.bag || !(before.saving - now.saving >= 0.005)) return [];
+  if (before?.bag !== now.bag || before.price == null || now.price == null) return [];
+  if (now.price - before.price < 0.005) return [];
   const refused = (code: string | null) => (snapshot?.rejected ?? []).some((row) => sameCode(row.code, code));
   return before.offers.filter(
     (offer) =>

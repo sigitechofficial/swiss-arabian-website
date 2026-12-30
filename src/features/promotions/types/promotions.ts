@@ -128,6 +128,9 @@ export type PromotionSnapshotV1 = {
     amountPayable?: string;
     /** amountPayable minus the exact amount left to pay (≤ 0): the market's payable rounding. */
     payableRounding?: string;
+    /** Paid with loyalty points and gift cards: payments, not discounts. */
+    loyaltyApplied?: string;
+    giftCardApplied?: string;
     /** Paid from the shopper's store credit: a payment, not a discount. */
     storeCreditApplied?: string;
   };

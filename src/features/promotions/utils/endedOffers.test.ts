@@ -4,11 +4,11 @@ import { bagKey, endedOffers, quotedOffers } from "./endedOffers";
 
 const offer = (code: string, kind = "AUTOMATIC", amount = "20.00") =>
   ({ kind, code, label: code, discountType: "PERCENTAGE", discountValue: "10", level: "ORDER", amount }) as PromotionApplied;
-const answer = (applied: PromotionApplied[], rejected: PromotionSnapshotV1["rejected"] = []) =>
+const answer = (applied: PromotionApplied[], rejected: PromotionSnapshotV1["rejected"] = [], totals = {}) =>
   ({
     applied,
     rejected,
-    totals: { discountTotal: String(applied.reduce((sum, item) => sum + Number(item.amount), 0)) },
+    totals: { amountPayable: String(200 - applied.reduce((sum, item) => sum + Number(item.amount), 0)), ...totals },
   }) as unknown as PromotionSnapshotV1;
 const bag = bagKey([{ variantId: "a", quantity: 1 }], "AED");
 const ended = (before: PromotionSnapshotV1, after: PromotionSnapshotV1, bagAfter = bag) =>
@@ -24,6 +24,14 @@ describe("endedOffers: why the same bag costs more", () => {
   });
   it("says nothing when another offer saves at least as much", () => {
     expect(ended(answer([offer("SUMMER")]), answer([offer("BETTER", "AUTOMATIC", "30.00")]))).toEqual([]);
+  });
+  it("says nothing when the bag costs the same: its free delivery now comes from the shop", () => {
+    const before = answer([offer("LADDER")], [], { amountPayable: "180", shippingDiscount: "15" });
+    expect(ended(before, answer([], [], { amountPayable: "180" }))).toEqual([]);
+  });
+  it("does not take a payment with points for a lower price", () => {
+    const before = answer([offer("SUMMER")], [], { amountPayable: "180" });
+    expect(ended(before, answer([], [], { amountPayable: "150", loyaltyApplied: "50" }))).toEqual(["SUMMER"]);
   });
   it("tells a code the shop stopped from one the shopper took off", () => {
     const before = answer([offer("WELCOME", "COUPON")]);
