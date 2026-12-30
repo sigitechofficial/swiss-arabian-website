@@ -107,6 +107,27 @@ describe("each saving once in the summary", () => {
   });
 });
 
+describe("one delivery fee, several offers that give free delivery", () => {
+  const free = { kind: "FREE_SHIPPING", level: "SHIPPING", discountType: "FREE_SHIPPING" } as const;
+  const bag = (...items: PromotionApplied[]) => {
+    const data = snapshot(items);
+    return { ...data, totals: { ...data.totals, shippingDiscount: "15.00" } };
+  };
+  const shown = (data: PromotionSnapshotV1) => appliedOfferRows(data).map((row) => [row.code, row.kind, row.amount]);
+
+  it("takes the fee off once: the first shows it, the others say what they give", () => {
+    const data = bag(applied({ ...free, code: "LADDER-1" }), applied({ ...free, code: "LADDER-2" }));
+    expect(shown(data)).toEqual([["LADDER-1", "saving", 15], ["LADDER-2", "status", 0]]);
+    expect(appliedOfferRows(data)[1].status).toBe("Free shipping");
+    expect(listedDeliveryOfferSaving(data)).toBe(15);
+  });
+
+  it("does not repeat an amount another offer already names", () => {
+    const data = bag(applied({ ...free, code: "OFFER", amount: "15.00" }), applied({ ...free, code: "LADDER" }));
+    expect(shown(data)).toEqual([["OFFER", "saving", 15], ["LADDER", "status", 0]]);
+  });
+});
+
 describe("jointMaximumNote", () => {
   it("is on the offer the joint maximum made smaller, and on no other", () => {
     const data = {
