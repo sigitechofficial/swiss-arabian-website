@@ -1,6 +1,5 @@
 import { currencyDigits } from "@/lib/format/money";
 import {
-  appliedCoupon,
   visibleApplied,
   type PromotionApplied,
   type PromotionSnapshotV1,
@@ -58,6 +57,6 @@ export function endedOffers(
   return before.offers.filter(
     (offer) =>
       !now.offers.some((current) => sameCode(current.code, offer.code)) &&
-      (offer.kind !== "COUPON" || (!appliedCoupon(snapshot) && refused(offer.code))),
+      (offer.kind !== "COUPON" || refused(offer.code)),
   );
 }

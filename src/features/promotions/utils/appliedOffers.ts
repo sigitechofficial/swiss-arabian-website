@@ -1,6 +1,7 @@
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import {
-  appliedCoupon,
+  appliedCouponCodes,
+  appliedCoupons,
   appliedPromotionView,
   isFixedAmountBxgy,
   isFreeShippingBenefit,
@@ -110,17 +111,48 @@ export function appliedOfferRows(
 }
 
 /**
- * What the code's own line in the summary shows as saved ("WELCOME10 −⃃10"), on the goods or on
+ * What the codes' own lines in the summary show as saved ("WELCOME10 −⃃10"), on the goods or on
  * delivery. Added to the listed offers, the totals need no "Discount" row with the same money again.
  */
 export function listedCouponSaving(
   data: PromotionSnapshotV1 | null | undefined,
   part: "goods" | "delivery" = "goods",
 ): number {
-  const coupon = appliedCoupon(data);
-  if (!coupon) return 0;
-  const delivery = coupon.level === "SHIPPING" || isFreeShippingBenefit(coupon);
-  return delivery === (part === "delivery") ? (appliedPromotionView(coupon, data).amount ?? 0) : 0;
+  return appliedCoupons(data)
+    .filter((row) => (row.level === "SHIPPING" || isFreeShippingBenefit(row)) === (part === "delivery"))
+    .reduce((sum, row) => sum + (appliedPromotionView(row, data).amount ?? 0), 0);
+}
+
+/** One code on the bag, as its own line: its name, what it takes off (or "Free shipping"), and why it takes less. */
+export type AppliedCode = {
+  code: string;
+  label: string;
+  /** Null: no money figure, see `status`. */
+  amount: number | null;
+  status: string | null;
+  /** "Applied · AED 10" rather than "−AED 10" for a fixed-amount buy-X-get-Y. */
+  fixedBxgy: boolean;
+  /** Why the code takes off less than it says (a joint maximum), or null. */
+  note: string | null;
+};
+
+export function appliedCodes(
+  data: PromotionSnapshotV1 | null | undefined,
+  t: Translator = englishTranslator,
+): AppliedCode[] {
+  return appliedCouponCodes(data).map((code) => {
+    const rows = appliedCoupons(data).filter((row) => row.code!.trim() === code);
+    const views = rows.map((row) => appliedPromotionView(row, data, t));
+    const amount = views.reduce((sum, view) => sum + (view.amount ?? 0), 0);
+    return {
+      code,
+      label: views[0].label,
+      amount: amount > 0 ? amount : null,
+      status: amount > 0 ? null : (views.find((view) => view.status)?.status ?? null),
+      fixedBxgy: rows.some(isFixedAmountBxgy),
+      note: jointMaximumNote(data, code),
+    };
+  });
 }
 
 /**

@@ -6,7 +6,6 @@ import { SapilCopyProvider } from "../../i18n/SapilCopy";
 /** A code that saves less because several offers reached their joint maximum says so on the bag page and in checkout. */
 const REASON = "The combined discount limit reduced this offer.";
 const state = vi.hoisted(() => ({
-  code: "EID20",
   snapshot: null as unknown,
   nothing: () => null,
   /** What a page reads and this test does not look at: empty lists, no-ops and nothing. */
@@ -23,10 +22,9 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 vi.mock("@/features/promotions/hooks/useCouponForm", async () => {
-  const { jointMaximumNote } = await import("@/features/promotions/utils/appliedOffers");
+  const { appliedCodes } = await import("@/features/promotions/utils/appliedOffers");
   return {
-    useCouponForm: () =>
-      state.rest({ value: "", applied: { code: state.code }, cutNote: jointMaximumNote(state.snapshot as never, state.code), cartId: "cart-1" }),
+    useCouponForm: () => state.rest({ value: "", removing: null, busy: false, codes: appliedCodes(state.snapshot as never), currency: "AED", cartId: "cart-1" }),
   };
 });
 vi.mock("@/features/cart/hooks/useBagPage", () => ({
@@ -80,7 +78,8 @@ vi.mock("../../components/checkout/CheckoutExtras", () => ({ EarnNote: state.not
 import { SapilCartPage } from "./SapilCartPage";
 import { SapilCheckoutPage } from "./SapilCheckoutPage";
 
-const cut = (code: string) => ({ applied: [], rejected: [{ code, reason: "COMBINED_DISCOUNT_CAP", message: REASON }] });
+const row = (code: string, amount: string) => ({ kind: "COUPON", code, label: code, amount, level: "ORDER", discountType: "PERCENTAGE" });
+const cut = (code: string) => ({ applied: [row("EID20", "20.00"), row("SAVE5", "5.00")], rejected: [{ code, reason: "COMBINED_DISCOUNT_CAP", message: REASON }] });
 
 it.each([
   ["the bag page", SapilCartPage],
@@ -97,6 +96,13 @@ it.each([
   expect(screen.getByText(REASON)).toBeTruthy();
   expect(screen.getAllByText("EID20").length).toBeGreaterThan(0);
   unmount();
+  // Two codes on the bag: each has its own line and its own Remove, and the reason stands once.
+  state.snapshot = cut("SAVE5");
+  const two = render(page());
+  expect(screen.getByRole("button", { name: "Remove EID20" })).toBeTruthy();
+  expect(screen.getByRole("button", { name: "Remove SAVE5" })).toBeTruthy();
+  expect(screen.getAllByText(REASON)).toHaveLength(1);
+  two.unmount();
   state.snapshot = cut("OTHER");
   render(page());
   expect(screen.getAllByText("EID20").length).toBeGreaterThan(0);

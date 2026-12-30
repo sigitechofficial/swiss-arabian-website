@@ -423,12 +423,14 @@ export function visibleApplied(
   return (snapshot?.applied ?? []).filter((item) => isKnownPromotionKind(item.kind));
 }
 
-export function appliedCoupon(
-  snapshot: PromotionSnapshotV1 | null | undefined,
-): PromotionApplied | null {
-  return (
-    (snapshot?.applied ?? []).find((item) => item.kind === "COUPON" && item.code) ?? null
-  );
+/** What the codes on the bag give, in the order they were added. A spend ladder's code may have two rows. */
+export function appliedCoupons(snapshot: PromotionSnapshotV1 | null | undefined): PromotionApplied[] {
+  return (snapshot?.applied ?? []).filter((item) => item.kind === "COUPON" && item.code);
+}
+
+/** The codes on the bag, each once. */
+export function appliedCouponCodes(snapshot: PromotionSnapshotV1 | null | undefined): string[] {
+  return [...new Set(appliedCoupons(snapshot).map((item) => item.code!.trim()))];
 }
 
 export function isFreeShippingBenefit(

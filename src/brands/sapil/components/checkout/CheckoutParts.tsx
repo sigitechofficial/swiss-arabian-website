@@ -377,8 +377,10 @@ export type PromoFormProps = {
   disabled?: boolean;
   busy?: boolean;
   submitLabel: string;
-  /** shown under the field: applied code, or an error */
-  message?: { tone: "good" | "bad" | "info"; content: ReactNode } | null;
+  /** the codes already on the bag, above the field */
+  codes?: ReactNode;
+  /** shown under the field: an error, a code that needs sign-in or one that took another's place */
+  message?: { tone: "bad" | "info"; content: ReactNode } | null;
   /** one line until opened (the bag page's summary, Azure QA-98) */
   foldable?: boolean;
 };
@@ -578,10 +580,11 @@ export function OrderSummary({
   );
 }
 
-function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, message, foldable = false }: PromoFormProps) {
+function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, message, codes, foldable = false }: PromoFormProps) {
   const t = useSapilCopy();
   const form = (
     <>
+      {codes}
       <form className="flex gap-[8px] mt-[18px]" onSubmit={onSubmit} noValidate>
         <label className="sr-only" htmlFor="co-promo">
           {t("checkout.promoLabel")}
@@ -611,7 +614,7 @@ function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, mes
         aria-live="polite"
         className={cx(
           "text-[13px] mt-[8px] mb-[6px] empty:hidden",
-          message?.tone === "bad" ? "text-sapil-sale" : message?.tone === "good" ? "text-sapil-ok" : "text-sapil-ink-2",
+          message?.tone === "bad" ? "text-sapil-sale" : "text-sapil-ink-2",
         )}
       >
         {message?.content}
