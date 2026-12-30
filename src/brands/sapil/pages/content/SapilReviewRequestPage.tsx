@@ -74,7 +74,7 @@ export function SapilReviewRequestPage({ token }: { token: string }) {
             <p className={EYEBROW}>
               <span dir="ltr">{t("review.eyebrow", { number: data.orderNumber })}</span>
             </p>
-            <h1 className="font-sapil-display !font-[400] text-[clamp(32px,4.0vw,51px)] !leading-[1] mt-[14px] mb-[16px]">
+            <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[14px] mb-[16px]">
               {data.firstName ? t("review.thanksName", { name: data.firstName }) : t("review.thanksOrder")}{" "}
               <Serif>{t("review.accent")}</Serif>
             </h1>

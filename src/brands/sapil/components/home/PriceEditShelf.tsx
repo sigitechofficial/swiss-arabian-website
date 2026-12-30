@@ -102,7 +102,7 @@ export function PriceEditShelf({ copy }: { copy?: PriceEditCopy } = {}) {
             </span>
           ) : null}
           <div>
-            <p role="heading" aria-level={2} className="sapil-h font-sapil-display text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
+            <p role="heading" aria-level={2} className="sapil-h font-sapil-display text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
               {copy?.title.length ? (
                 <TitleParts parts={copy.title} />
               ) : (

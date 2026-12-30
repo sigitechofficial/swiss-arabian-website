@@ -30,7 +30,7 @@ export function SapilCollectionsPage({
       <SapilContentCrumbs current={title ?? t("content.collections")} />
       <header className="mt-[24px] mb-[36px]">
         <p className={EYEBROW}>{t("content.collectionsEyebrow")}</p>
-        <h1 className="font-sapil-display !font-[400] text-[clamp(38px,4.8vw,67px)] !leading-[1] mt-[14px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[14px]">
           {title ?? (
             <>
               {t("content.collectionsTitle")} <Serif>{t("content.collectionsAccent")}</Serif>

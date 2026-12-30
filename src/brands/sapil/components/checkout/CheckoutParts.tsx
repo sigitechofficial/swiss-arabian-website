@@ -86,7 +86,7 @@ export function CheckoutHeader({
   return (
     <Wrap as="section" hidden={hidden} className="pt-[40px] max-900:pt-[24px]" data-co-head="">
       <div className="flex items-end justify-between gap-y-[16px] gap-x-[24px] flex-wrap mb-[20px] max-900:mb-[14px]">
-        <h1 className="font-sapil-display font-[400] text-[clamp(29px,3.2vw,42px)] leading-[1] max-900:text-[28px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1] max-900:text-[24px]">
           {t("checkout.title")}
         </h1>
         <span className="flex items-center gap-[8px] text-[14px] font-[500] text-sapil-ink-2 max-900:text-[13px]">
@@ -647,7 +647,7 @@ export function CheckoutEmptyCard({
 }) {
   return (
     <div className="bg-sapil-white rounded-[28px] py-[56px] px-[40px] text-center max-900:py-[40px] max-900:px-[20px]">
-      <h1 className="text-[34px] mb-[10px]">{title}</h1>
+      <h1 className="text-[24px] mb-[10px]">{title}</h1>
       <p className="text-sapil-ink-2 mb-[24px]">{body}</p>
       <div className="flex gap-[10px] justify-center flex-wrap">{actions}</div>
     </div>

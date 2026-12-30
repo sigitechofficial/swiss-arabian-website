@@ -181,7 +181,7 @@ export function SapilCartPage() {
     <Wrap className="w-full pt-[32px] pb-[88px] max-900:pt-[20px] max-900:pb-[56px] min-h-[70vh]">
       <Breadcrumbs label={t("content.breadcrumb")} items={crumbs} LinkComponent={SapilLink} />
       <header className="flex items-end gap-[14px] mt-[18px] mb-[24px]">
-        <h1 className="font-sapil-display font-[400] text-[clamp(29px,3.2vw,42px)] leading-[1]">{t("bag.title")}</h1>
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1]">{t("bag.title")}</h1>
         <span className="text-[14px] text-sapil-muted pb-[4px]">{t("bag.items", { count: bag.itemCount })}</span>
       </header>
       {/* Only while a payment for this bag is being confirmed (as on Swiss Arabian). */}

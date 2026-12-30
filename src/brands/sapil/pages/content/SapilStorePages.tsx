@@ -23,7 +23,7 @@ import { Breadcrumbs, Button, EYEBROW, Wrap, cx } from "../../ui";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { SapilStoreFinder, SapilStoreStatus } from "../../components/content/SapilStoreFinder";
 
-const H1 = "font-sapil-display !font-[400] text-[clamp(32px,4.0vw,58px)] !leading-[1.02] mt-[14px] mb-[12px]";
+const H1 = "font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1.02] mt-[14px] mb-[12px]";
 const H2 = "font-sapil-serif text-[20px] leading-[1.2] mb-[12px]";
 const CARD = "rounded-sapil border border-sapil-line bg-sapil-card p-[24px]";
 

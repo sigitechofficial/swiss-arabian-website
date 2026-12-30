@@ -34,7 +34,7 @@ export function SapilStatePanel({ eyebrow, title, accent, lead, sticker, sticker
         ) : null}
         <div className="relative max-w-[640px] pe-[96px] max-900:pe-[64px]">
           {eyebrow ? <p className={cx(EYEBROW, "!text-sapil-rose")}>{eyebrow}</p> : null}
-          <H className="font-sapil-display !font-[400] text-[clamp(35px,4.0vw,64px)] !leading-[.95] mt-[16px] mb-[18px] max-900:text-[38px]">
+          <H className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[.95] mt-[16px] mb-[18px] max-900:text-[24px]">
             {title}
             {accent ? (
               <>

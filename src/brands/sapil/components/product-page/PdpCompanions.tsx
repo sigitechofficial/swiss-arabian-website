@@ -61,7 +61,10 @@ export function PdpCompanions({
               description={c.message ?? undefined}
             />
             <div className="grid grid-cols-[minmax(0,1fr)_320px] gap-[24px] items-start max-900:grid-cols-1">
-              <ul className="list-none p-0 m-0 grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-[16px] max-749:grid-cols-2 max-749:gap-[10px]">
+              {/* Compact rows, as the mood list on phones (owner 2026-12-30: no large cards in a grid): the
+                  photo small at the start, name, price and the product link beside it, the tick at the end.
+                  The whole row selects; the product page is the link under the price. */}
+              <ul className="list-none p-0 m-0 grid grid-cols-2 gap-[10px] max-1100:grid-cols-1">
                 {c.pieces.map((product) => {
                   const current = product.sku === data.current?.sku;
                   const on = c.selected.includes(product.sku);
@@ -70,38 +73,40 @@ export function PdpCompanions({
                     <li
                       key={product.sku}
                       className={cx(
-                        "relative flex h-full flex-col rounded-[22px] bg-sapil-paper p-[12px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
+                        "relative flex items-center gap-[12px] rounded-[18px] bg-sapil-paper p-[10px] pe-[14px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
                         !product.inStock ? "opacity-50 border-transparent" : on ? "border-sapil-accent" : "border-transparent hover:border-sapil-line-2",
                       )}
                     >
-                      {/* The whole card selects (owner, Azure dev 2026-12-18); the product page is the link under the price. */}
-                      <label className={cx("flex flex-1 flex-col", product.inStock ?"cursor-pointer" : "cursor-not-allowed")}>
-                        <span className="flex items-center justify-between gap-[8px] px-[4px] pb-[8px]">
-                          <span className={cx("text-[11px] font-[500] tracking-[.12em] uppercase", on ?"text-sapil-accent" : "text-sapil-muted")}>{label}</span>
-                          <input
-                            type="checkbox"
-                            checked={on}
-                            disabled={!product.inStock}
-                            aria-label={product.title}
-                            onChange={() => c.toggle(product.sku)}
-                            className="w-[22px] h-[22px] accent-[var(--sapil-accent)]"
-                          />
-                        </span>
-                        <span className="block relative aspect-square rounded-[16px] bg-sapil-tile overflow-hidden">
+                      <label className={cx("flex flex-1 min-w-0 items-center gap-[12px]", product.inStock ? "cursor-pointer" : "cursor-not-allowed")}>
+                        <span className="block relative shrink-0 w-[72px] aspect-[1/1.15] rounded-[12px] bg-sapil-tile overflow-hidden">
                           {product.image ? (
-                            <MediaImage src={product.image} alt={t("product.imageAlt", { name: product.title })} fill sizes="200px" className="object-contain p-[10px]" />
+                            <MediaImage src={product.image} alt={t("product.imageAlt", { name: product.title })} fill sizes="72px" className="object-contain p-[6px]" />
                           ) : null}
                         </span>
-                        <span className="mt-[10px] flex-1 px-[4px] text-[14px] leading-[1.25] font-[500]">{product.title}</span>
-                        {/* Sapil's money style ("⃃105", never "⃃105.00"), from the amount; the server's text if none. */}
-                        {product.amount != null || product.price ? (
-                          <span className="px-[4px] text-[14px] font-[500] text-sapil-accent tabular-nums">
-                            {product.amount != null && Number.isFinite(Number(product.amount)) ? money(Number(product.amount)) : product.price}
-                          </span>
-                        ) : null}
+                        <span className="flex min-w-0 flex-1 flex-col gap-[2px]">
+                          <span className={cx("text-[11px] font-[500] tracking-[.12em] uppercase", on ? "text-sapil-accent" : "text-sapil-muted")}>{label}</span>
+                          <span className="text-[14px] leading-[1.25] font-[500] truncate">{product.title}</span>
+                          {/* Sapil's money style ("⃃105", never "⃃105.00"), from the amount; the server's text if none. */}
+                          {product.amount != null || product.price ? (
+                            <span className="text-[14px] font-[500] text-sapil-accent tabular-nums">
+                              {product.amount != null && Number.isFinite(Number(product.amount)) ? money(Number(product.amount)) : product.price}
+                            </span>
+                          ) : null}
+                        </span>
+                        <input
+                          type="checkbox"
+                          checked={on}
+                          disabled={!product.inStock}
+                          aria-label={product.title}
+                          onChange={() => c.toggle(product.sku)}
+                          className="shrink-0 w-[22px] h-[22px] accent-[var(--sapil-accent)]"
+                        />
                       </label>
                       {product.slug ? (
-                        <SapilLocaleLink href={`/products/${product.slug}`} className="mt-[6px] w-fit px-[4px] text-[13px] text-sapil-muted underline underline-offset-[3px] hover:text-sapil-accent">
+                        <SapilLocaleLink
+                          href={`/products/${product.slug}`}
+                          className="absolute bottom-[12px] end-[50px] text-[12px] text-sapil-muted underline underline-offset-[3px] hover:text-sapil-accent"
+                        >
                           {t("product.companionsView")}
                         </SapilLocaleLink>
                       ) : null}

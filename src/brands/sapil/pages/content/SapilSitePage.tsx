@@ -48,14 +48,14 @@ export function SapilSitePage({
         <SapilContentCrumbs current={page.title} />
       </Wrap>
       <article className="max-w-[760px] mx-auto px-sapil-gut">
-        <h1 className="font-sapil-display !font-[400] text-[clamp(32px,4.0vw,58px)] !leading-[1.02] mt-[24px] mb-[32px]">{page.title}</h1>
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1.02] mt-[24px] mb-[32px]">{page.title}</h1>
         {folded ? (
           <>
             {split.intro.trim() ? <div className={SAPIL_PROSE} dangerouslySetInnerHTML={{ __html: split.intro }} /> : null}
             {groupQuestionSections(split).map((group, g) => (
               <section key={`g-${g}`} aria-labelledby={group.title ? `qg-${g}` : undefined} className="mt-[32px] first:mt-[24px]">
                 {group.title ? (
-                  <h2 id={`qg-${g}`} className="font-sapil-display !font-[400] text-[24px] !leading-[1.15] mb-[12px]">
+                  <h2 id={`qg-${g}`} className="font-sapil-display font-[400] text-[24px] !leading-[1.15] mb-[12px]">
                     {group.title}
                   </h2>
                 ) : null}

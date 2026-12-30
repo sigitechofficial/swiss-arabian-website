@@ -51,7 +51,7 @@ export function SapilBlogPage(props: BlogListPage) {
           </span>
         ) : null}
         <p className={EYEBROW}>{ownWords ? t("content.blogEyebrow") : heading.eyebrow}</p>
-        <h1 className="font-sapil-display !font-[400] text-[clamp(32px,4.8vw,67px)] !leading-[1] mt-[14px] mb-[12px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[14px] mb-[12px]">
           {ownWords ? (
             <>
               {t("content.blogTitle")} <Serif>{t("content.blogAccent")}</Serif>

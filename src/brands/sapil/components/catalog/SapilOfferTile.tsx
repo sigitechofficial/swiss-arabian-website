@@ -38,7 +38,7 @@ export function SapilOfferTile({ offer }: { offer: TileOffer }) {
       )}
       <span className="relative flex h-full flex-col justify-end gap-[8px] p-[22px] text-sapil-white max-749:p-[18px]">
         {offer.publicTitle ? <span className="line-clamp-2 text-[13px] font-[500] opacity-90">{offer.publicTitle}</span> : null}
-        <strong className="font-sapil-display font-[400] text-[clamp(27px,3.2vw,38px)] leading-[1]">
+        <strong className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1]">
           <bdi>{benefit}</bdi>
         </strong>
         {rule ? <span className="line-clamp-2 text-[14px] leading-[1.4]">{rule}</span> : null}

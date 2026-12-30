@@ -44,7 +44,7 @@ export function SectionHead({ eyebrow, title, accent, description, actions, as: 
           // As plain text (SEO audit p5, p12) it stays a heading for screen readers.
           {...(H === "p" ? { role: "heading", "aria-level": 2 } : {})}
           // Swiss Arabian's section title size: 20px, 18px on phones, medium (owner 2026-12-29).
-          className={cx("text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em]", H ==="p" && "sapil-h")}
+          className={cx("text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em]", H ==="p" && "sapil-h")}
         >
           {title}
           {accent && (

@@ -53,7 +53,7 @@ export function CollectionHero({
     >
       <div>
         <p className={EYEBROW}>{eyebrow}</p>
-        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,38px)] leading-[1.05] mt-[6px] mb-[6px] max-900:text-[26px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,36px)] leading-[1.05] mt-[6px] mb-[6px] max-900:text-[24px]">
           {title}
         </h1>
         {tagline ? (

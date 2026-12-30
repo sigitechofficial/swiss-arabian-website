@@ -171,7 +171,7 @@ function OffersDialog({
           <p
             role="heading"
             aria-level={2}
-            className="sapil-h text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] mt-[4px]"
+            className="sapil-h text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mt-[4px]"
           >
             {t("product.offersTitle")}
           </p>

@@ -67,7 +67,7 @@ function CardFormCard({
       <div className="bg-sapil-white rounded-[28px] py-[40px] px-[36px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)] max-600:py-[28px] max-600:px-[20px] max-600:rounded-[22px]">
         <header className="text-center mb-[24px]">
           {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-          <h1 className="font-sapil-display text-[clamp(26px,2.88vw,35px)] leading-[1.05] mt-[10px]">
+          <h1 className="font-sapil-display text-[clamp(24px,2.6vw,35px)] leading-[1.05] mt-[10px]">
             {title}
             {accent ? (
               <>

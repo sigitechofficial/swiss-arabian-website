@@ -67,7 +67,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
           {/* Not a heading: the page's one H1 is the SEO title (see app/[site]/[locale]/(shop)/page.tsx). */}
           <p
             className={cx(
-              "font-sapil-serif [text-wrap:balance] text-[clamp(1.36rem,2.56vw,2.28rem)] !leading-[1.12] !font-[400] !tracking-normal max-900:text-[clamp(1.24rem,5.6vw,1.68rem)] mb-[16px]",
+              "sapil-title font-sapil-serif [text-wrap:balance] text-[clamp(1.36rem,2.56vw,2.28rem)] !leading-[1.12] font-[400] !tracking-normal max-900:text-[clamp(1.24rem,5.6vw,1.68rem)] mb-[16px]",
               RISE,
             )}
             style={{ animationDelay: ".08s" }}
@@ -177,7 +177,7 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
                   )}
                 >
                   <div>
-                    <p role="heading" aria-level={2} className="sapil-h text-[18px] leading-[1.15] !font-[500] max-749:text-[16px] whitespace-nowrap max-900:whitespace-normal">
+                    <p role="heading" aria-level={2} className="sapil-h text-[18px] leading-[1.15] font-[500] max-749:text-[16px] whitespace-nowrap max-900:whitespace-normal">
                       <ContentText><PartsText parts={room.title} /></ContentText>
                     </p>
                   </div>

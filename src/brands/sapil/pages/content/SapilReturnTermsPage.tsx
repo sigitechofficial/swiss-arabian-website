@@ -25,7 +25,7 @@ export function SapilReturnTermsPage() {
         <SapilContentCrumbs current={title} />
       </Wrap>
       <article className="max-w-[760px] mx-auto px-sapil-gut">
-        <h1 className="font-sapil-display !font-[400] text-[clamp(32px,4.0vw,58px)] !leading-[1.02] mt-[24px] mb-[16px]">{title}</h1>
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1.02] mt-[24px] mb-[16px]">{title}</h1>
         <p className="text-[15px] leading-[1.6] text-sapil-ink-2 mb-[28px]">{t("returnsPolicy.termsPage.intro", { market })}</p>
         <section
           aria-busy={policy.isLoading}

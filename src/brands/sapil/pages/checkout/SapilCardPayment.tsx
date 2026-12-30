@@ -124,7 +124,7 @@ function CardPaymentLayout({
     <div className="grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] gap-[56px] items-start max-900:grid-cols-[minmax(0,1fr)] max-900:gap-[24px]">
       <div className="min-w-0">
         <Eyebrow>{t("checkout.payment")}</Eyebrow>
-        <h1 className="!font-[400] !leading-[1.05] mt-[10px]">
+        <h1 className="font-[400] !leading-[1.05] mt-[10px]">
           {t("checkout.cardPayTitle")} <Serif>{t("checkout.cardPayAccent")}</Serif>
         </h1>
         <p className="mt-[10px] text-sapil-ink-2">
@@ -135,7 +135,7 @@ function CardPaymentLayout({
             <span className="grid place-items-center w-[32px] h-[32px] rounded-full bg-sapil-accent-soft text-sapil-accent">
               <LockIcon />
             </span>
-            <h2 id="card-payment-heading" className="!font-sapil-sans !font-[500] !text-[16px]">
+            <h2 id="card-payment-heading" className="!font-sapil-sans font-[500] !text-[16px]">
               {t("checkout.cardDetails")}
             </h2>
             {brands ? (
@@ -176,7 +176,7 @@ function ExpiredSession() {
   return (
     <section className="text-center py-[16px] max-w-[620px] mx-auto">
       <Eyebrow>{t("checkout.payment")}</Eyebrow>
-      <h1 className="!font-[400] !leading-[1.05] mt-[12px]">
+      <h1 className="font-[400] !leading-[1.05] mt-[12px]">
         {t("checkout.cardExpiredTitle")} <Serif>{t("checkout.cardExpiredAccent")}</Serif>
       </h1>
       <p className="mt-[14px] text-[15px] text-sapil-ink-2">{t("checkout.cardExpiredBody")}</p>

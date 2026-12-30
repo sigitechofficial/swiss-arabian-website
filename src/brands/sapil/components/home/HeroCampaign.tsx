@@ -81,7 +81,7 @@ export function HeroCampaign({ hero }: { hero: HeroCampaignData }) {
                     {slide.heading ? (
                       <p
                         className={cx(
-                          "font-sapil-display text-[clamp(1.36rem,2.56vw,2.28rem)] !leading-[1.12] !font-[400] !tracking-normal max-900:text-[clamp(1.24rem,5.6vw,1.68rem)] my-[12px] [text-wrap:balance]",
+                          "sapil-title font-sapil-display text-[clamp(1.36rem,2.56vw,2.28rem)] !leading-[1.12] font-[400] !tracking-normal max-900:text-[clamp(1.24rem,5.6vw,1.68rem)] my-[12px] [text-wrap:balance]",
                           on && "animate-sapil-rise",
                         )}
                         style={{ animationDelay: ".08s" }}

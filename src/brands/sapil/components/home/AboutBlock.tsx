@@ -25,7 +25,7 @@ export function AboutBlock({ story }: { story: BrandStory }) {
           </div>
         ) : null}
         <div className={story.image ? undefined : "col-span-full max-w-[720px]"}>
-          <p id={headingId} role="heading" aria-level={2} className="sapil-h text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[16px]">
+          <p id={headingId} role="heading" aria-level={2} className="sapil-h text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mb-[16px]">
             <ContentText>{story.heading}</ContentText>
           </p>
           {story.paragraphs.map((p, i) => (
@@ -78,7 +78,7 @@ export function HomeNewsletter({ newsletter }: { newsletter: Newsletter }) {
   return (
     <HomeSection labelledBy={`${id}-h`}>
       <Wrap className="text-center max-w-[640px]">
-        <p id={`${id}-h`} role="heading" aria-level={2} className="sapil-h text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
+        <p id={`${id}-h`} role="heading" aria-level={2} className="sapil-h text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px]">
           <ContentText>{newsletter.heading}</ContentText>
         </p>
         {newsletter.description ? <p className="text-sapil-ink-2 text-[15px] mb-[24px]">{newsletter.description}</p> : null}

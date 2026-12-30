@@ -66,7 +66,7 @@ export function CheckoutTop() {
       <header className="pt-[28px] mb-[24px] max-900:pt-[20px] max-900:mb-[16px]">
         <h1
           id="checkout-heading"
-          className="font-sapil-display font-[400] text-[clamp(29px,3.2vw,42px)] leading-[1] max-900:text-[28px]"
+          className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1] max-900:text-[24px]"
         >
           {t("checkout.title")}
         </h1>

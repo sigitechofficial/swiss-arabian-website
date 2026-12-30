@@ -153,7 +153,7 @@ export function SapilOrderView({
           <Eyebrow className="!leading-[1.7] max-900:flex max-900:flex-col max-900:items-center max-900:gap-[10px]">{eyebrow}</Eyebrow>
           {/* `.order-ref`: an order number is a code, not a word. On small screens it takes its
               own line at a smaller size and may break anywhere, instead of wrapping mid-code. */}
-          <h1 className="font-sapil-display font-[400] text-[clamp(29px,3.2vw,45px)] leading-[1.02] mt-[10px] mb-[12px] [&_.serif]:font-sapil-serif [&_.order-ref]:[overflow-wrap:anywhere] max-600:[&_.order-ref]:block max-600:[&_.order-ref]:text-[0.62em] max-600:[&_.order-ref]:leading-[1.1] max-600:[&_.order-ref]:mt-[4px]">
+          <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1.02] mt-[10px] mb-[12px] [&_.serif]:font-sapil-serif [&_.order-ref]:[overflow-wrap:anywhere] max-600:[&_.order-ref]:block max-600:[&_.order-ref]:text-[0.62em] max-600:[&_.order-ref]:leading-[1.1] max-600:[&_.order-ref]:mt-[4px]">
             {headline}
           </h1>
           {intro ? <p className="text-sapil-ink-2 max-w-[62ch] max-900:mx-auto">{intro}</p> : null}
@@ -313,7 +313,7 @@ export function OrderStateCard({ title, body, actions, busy }: { title: ReactNod
         {busy ? (
           <span aria-hidden="true" className="block mx-auto mb-[18px] w-[36px] h-[36px] rounded-full border-[3px] border-sapil-line border-t-sapil-accent motion-safe:animate-spin" />
         ) : null}
-        <h1 className="text-[clamp(24px,2.72vw,32px)] mb-[10px]" role={busy ? "status" : undefined}>
+        <h1 className="text-[clamp(24px,2.6vw,32px)] mb-[10px]" role={busy ? "status" : undefined}>
           {title}
         </h1>
         {body ? <p className="text-sapil-ink-2 mb-[24px]">{body}</p> : null}

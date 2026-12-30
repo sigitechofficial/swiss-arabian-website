@@ -85,7 +85,7 @@ export function HeroVideo({ heading: _heading, title, subtitle }: { heading: str
           className="grid grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-[48px] items-center bg-[linear-gradient(135deg,var(--sapil-p-lilac)_0%,var(--sapil-p-pink)_60%,var(--sapil-p-peach)_100%)] rounded-[32px] py-[48px] pe-[48px] ps-[56px] min-h-[min(680px,calc(100svh-190px))] overflow-hidden max-900:grid-cols-1 max-900:pt-[28px] max-900:px-[20px] max-900:pb-[24px] max-900:gap-[24px] max-900:rounded-[24px] max-900:min-h-0"
         >
           <div>
-            <p className="font-sapil-display text-[18px] max-749:text-[16px] !font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px] [text-wrap:balance]">
+            <p className="font-sapil-display text-[18px] max-749:text-[16px] font-[500] !leading-[1.15] !tracking-[.02em] mb-[12px] [text-wrap:balance]">
               {title?.length ? (
                 <TitleParts parts={title} />
               ) : (

@@ -52,7 +52,7 @@ function CollectionCard({ item, LinkComponent }: { item: CollectionCardItem; Lin
         />
       ) : null}
       <span>
-        <span className="block font-sapil-display font-[400] text-[clamp(27px,2.4vw,37px)] leading-[1] relative z-[2]">
+        <span className="block font-sapil-display font-[400] text-[clamp(24px,2.4vw,36px)] leading-[1] relative z-[2]">
           {item.name}
         </span>
         {item.line ? (
@@ -78,7 +78,7 @@ function PromoTile({ item, LinkComponent }: { item: PromoTileItem; LinkComponent
       className="group relative flex items-center justify-between gap-[16px] min-h-[200px] bg-[var(--pc)] rounded-[28px] pt-[28px] px-[28px] pb-[84px] overflow-hidden [transition:transform_.4s_var(--sapil-ease)] hover:[transform:translateY(-4px)] max-900:min-h-[160px] max-900:rounded-[22px] max-900:pt-[22px] max-900:px-[22px] max-900:pb-[76px]"
     >
       <span>
-        <b className="block font-sapil-display font-[400] text-[28px] leading-[1]">{item.title}</b>
+        <b className="block font-sapil-display font-[400] text-[24px] leading-[1]">{item.title}</b>
         <small className="block text-[14px] text-sapil-ink-2 mt-[8px]">{item.sub}</small>
       </span>
       {item.image ? (

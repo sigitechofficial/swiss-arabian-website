@@ -106,7 +106,7 @@ export function PriceEditHero({
       ) : null}
       <div>
         <p className={cx(EYEBROW, "!text-sapil-rose")}>{kicker}</p>
-        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,38px)] leading-[1.05] mt-[6px] mb-[8px] max-900:text-[26px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,36px)] leading-[1.05] mt-[6px] mb-[8px] max-900:text-[24px]">
           {titleLead} <Serif className="font-sapil-serif">{titleAccent}</Serif>
         </h1>
         {lead ? <p className="text-[14px] text-sapil-ink-2 max-w-[60ch] mb-[14px]">{lead}</p> : null}

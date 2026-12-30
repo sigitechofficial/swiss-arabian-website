@@ -72,7 +72,7 @@ export function SapilFooterView({
           <div className="max-900:col-span-full">
             <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[44px] w-auto" />
             {/* On every page, so not a heading tag (SEO audit p12); still one for screen readers. */}
-            <p role="heading" aria-level={2} className="sapil-h text-[26px] mt-[20px] mb-[10px]">
+            <p role="heading" aria-level={2} className="sapil-h text-[24px] mt-[20px] mb-[10px]">
               {newsletterHeading || (
                 <>
                   {t("shell.newsTitle")} <Serif>{t("shell.newsAccent")}</Serif>

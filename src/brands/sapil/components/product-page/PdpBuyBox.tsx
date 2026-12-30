@@ -130,7 +130,7 @@ export function PdpBuyBox({
       {kicker ? <p className="text-[14px] text-sapil-ink-2">{kicker}</p> : null}
       <h1
         id="product-name"
-        className="font-sapil-sans !font-[500] text-[28px] !leading-[1.15] mt-[8px] mb-[12px] max-749:text-[22px]"
+        className="font-sapil-sans font-[500] text-[24px] !leading-[1.15] mt-[8px] mb-[12px] max-749:text-[22px]"
       >
         {product.title}
       </h1>

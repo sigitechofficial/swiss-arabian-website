@@ -119,7 +119,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="font-sapil-display font-[400] text-[clamp(27px,3.2vw,42px)] leading-[1.05] mt-[10px] mb-[12px] outline-none"
+            className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1.05] mt-[10px] mb-[12px] outline-none"
           >
             {afterSalesSentCopy(flow.result.kind, flow.result.status, t).title}
           </h1>
@@ -159,7 +159,7 @@ function FlowScreen({ target, initialKind }: { target: ReturnOrderTarget; initia
         <Eyebrow>
           <span dir="ltr">{reference ? t("afterSales.flow.eyebrow", { number: reference }) : " "}</span>
         </Eyebrow>
-        <h1 className="font-sapil-display font-[400] text-[clamp(27px,3.2vw,42px)] leading-[1.05] mt-[10px]">
+        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1.05] mt-[10px]">
           {t("afterSales.flow.title")}
         </h1>
       </header>
