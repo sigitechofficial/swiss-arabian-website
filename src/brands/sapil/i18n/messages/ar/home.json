@@ -70,7 +70,7 @@
   "moodSpinSmall": "أدِر العجلة",
   "moodSpinBig": "لمزاجك",
   "moodChoose": "اختر مزاجًا",
-  "moodAddAll": { "one": "أضفه · {price}", "two": "أضف الاثنين · {price}", "other": "أضف الكل ({count}) · {price}" },
+  "moodAddAll": { "zero": "أضف الكل ({count}) · {price}", "one": "أضفه · {price}", "two": "أضف الاثنين · {price}", "few": "أضف الكل ({count}) · {price}", "many": "أضف الكل ({count}) · {price}", "other": "أضف الكل ({count}) · {price}" },
 
   "notesEyebrow": "تسوّق حسب النوتة",
   "viewAll": "عرض الكل",
@@ -84,7 +84,7 @@
   "bundlesTitle": "معًا أجمل،",
   "bundlesAccent": "وأسهل.",
   "bundlesText": "مجموعات مختارة بعناية، تُضاف بلمسة واحدة.",
-  "bundleBottles": { "one": "زجاجة واحدة", "two": "زجاجتان", "few": "{count} زجاجات", "many": "{count} زجاجة", "other": "{count} زجاجة" },
+  "bundleBottles": { "zero": "لا زجاجات", "one": "زجاجة واحدة", "two": "زجاجتان", "few": "{count} زجاجات", "many": "{count} زجاجة", "other": "{count} زجاجة" },
   "bundleAdd": "أضف مجموعة {name} إلى الحقيبة",
 
   "reelsEyebrow": "سابيل على إنستغرام",

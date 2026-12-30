@@ -226,9 +226,11 @@
   "securityForgotLink": "أعد تعيينها عبر البريد",
   "wishlistTitle": "المفضلة",
   "wishlistCount": {
+    "zero": "لا عطور محفوظة",
     "one": "عطر محفوظ واحد",
     "two": "عطران محفوظان",
     "few": "{count} عطور محفوظة",
+    "many": "{count} عطرًا محفوظًا",
     "other": "{count} عطرًا محفوظًا"
   },
   "wishlistEmptyTitle": "لم تحفظ شيئًا بعد.",
@@ -261,9 +263,11 @@
   "returnsOrdersLink": "طلباتك",
   "returnsRequested": "قُدّم في {date}",
   "returnsItems": {
+    "zero": "لا منتجات",
     "one": "منتج واحد",
     "two": "منتجان",
     "few": "{count} منتجات",
+    "many": "{count} منتجًا",
     "other": "{count} منتج"
   },
   "returnsMore": "عرض المزيد",
@@ -291,9 +295,11 @@
   "ordersEmptyBody": "ستظهر طلباتك هنا بعد أن تطلب.",
   "ordersEmptyCta": "تسوّق كل العطور",
   "ordersItems": {
+    "zero": "لا منتجات",
     "one": "منتج واحد",
     "two": "منتجان",
     "few": "{count} منتجات",
+    "many": "{count} منتجًا",
     "other": "{count} منتج"
   },
   "ordersPrev": "السابق",
@@ -333,9 +339,11 @@
   "stepShippedClosedHint": "لم تؤكد شركة الشحن التسليم",
   "stepDeliveredHint": "استمتع بعطرك",
   "odItems": {
+    "zero": "لا منتجات",
     "one": "منتج واحد",
     "two": "منتجان",
     "few": "{count} منتجات",
+    "many": "{count} منتجًا",
     "other": "{count} منتج"
   },
   "odQty": "الكمية {count}",

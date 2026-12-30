@@ -202,13 +202,23 @@
   "promo.codeCopied": "تم نسخ الرمز {code}",
   "promo.copyFailed": "تعذر نسخ الرمز",
   "promo.waysToSave": {
-    "other": "{count} طرق للتوفير"
+    "zero": "لا طرق للتوفير",
+    "one": "طريقة واحدة للتوفير",
+    "two": "طريقتان للتوفير",
+    "few": "{count} طرق للتوفير",
+    "many": "{count} طريقة للتوفير",
+    "other": "{count} طريقة للتوفير"
   },
   "promo.onProduct": "على {title}",
   "promo.close": "إغلاق",
   "promo.benefitsTitle": "مزايا لك",
   "promo.benefitsCount": {
-    "other": "{count} متاحة"
+    "zero": "لا عروض",
+    "one": "عرض واحد",
+    "two": "عرضان",
+    "few": "{count} عروض",
+    "many": "{count} عرضًا",
+    "other": "{count} عرض"
   },
   "promo.viewAllBenefits": "{label} ({count})",
   "bundle.add": "أضف إلى الباقة",
@@ -290,8 +300,12 @@
   "reviews.photoOf": "صورة العميل {index} من {count}",
   "reviews.morePhotos": "+{count}",
   "reviews.openPhotos": {
-    "one": "عرض {count} صورة",
-    "other": "عرض {count} صور"
+    "zero": "لا توجد صور",
+    "one": "عرض صورة واحدة",
+    "two": "عرض صورتين",
+    "few": "عرض {count} صور",
+    "many": "عرض {count} صورة",
+    "other": "عرض {count} صورة"
   },
   "reviews.noMatch": "لا توجد تقييمات مطابقة.",
   "reviews.loading": "جارٍ التحميل…",
@@ -1060,11 +1074,12 @@
   "payments.history": "سجل المدفوعات",
   "payments.historyText": "كل مدفوعات الطلبات والمبالغ المستردة.",
   "wishlist.count": {
+    "zero": "لا عطور محفوظة",
     "one": "عطر محفوظ واحد",
-    "other": "{count} عطر محفوظ",
     "two": "عطران محفوظان",
     "few": "{count} عطور محفوظة",
-    "many": "{count} عطرًا محفوظًا"
+    "many": "{count} عطرًا محفوظًا",
+    "other": "{count} عطر محفوظ"
   },
   "wishlist.emptyLede": "احفظ العطور من المتجر لتجدها هنا لاحقًا.",
   "wishlist.empty": "لا توجد عناصر محفوظة بعد",
@@ -1083,11 +1098,12 @@
   "wishlist.add": "إضافة إلى قائمة الأمنيات",
   "wishlist.saved": "تم الحفظ في قائمة الأمنيات",
   "wishlist.removed": {
+    "zero": "لم يُحذف أي عنصر محفوظ",
     "one": "تم حذف عنصر محفوظ واحد",
-    "other": "تم حذف {count} عنصر محفوظ",
     "two": "تم حذف عنصرين محفوظين",
     "few": "تم حذف {count} عناصر محفوظة",
-    "many": "تم حذف {count} عنصرًا محفوظًا"
+    "many": "تم حذف {count} عنصرًا محفوظًا",
+    "other": "تم حذف {count} عنصر محفوظ"
   },
   "wishlist.isEmpty": "قائمة الأمنيات فارغة",
   "pagination.aria": "صفحات المنتجات",
@@ -1098,11 +1114,12 @@
   "reviewForm.rating": "التقييم",
   "reviewForm.starsOutOf": "{count} من 5 نجوم",
   "reviewForm.stars": {
+    "zero": "بلا نجوم",
     "one": "نجمة واحدة",
-    "other": "{count} نجمة",
     "two": "نجمتان",
     "few": "{count} نجوم",
-    "many": "{count} نجمة"
+    "many": "{count} نجمة",
+    "other": "{count} نجمة"
   },
   "reviewForm.title": "العنوان",
   "reviewForm.titlePlaceholder": "لخّص تجربتك",
@@ -1510,11 +1527,12 @@
   "loyalty.birthdayBonusAddDate": "أضف تاريخ ميلادك لتحصل عليها",
   "loyalty.loading": "جارٍ تحميل مكافآتك…",
   "loyalty.window": {
+    "zero": "آخر {count} يوم",
     "one": "آخر يوم",
-    "other": "آخر {count} يوم",
     "two": "آخر يومين",
     "few": "آخر {count} أيام",
-    "many": "آخر {count} يومًا"
+    "many": "آخر {count} يومًا",
+    "other": "آخر {count} يوم"
   },
   "loyalty.awayFrom": "يتبقى {amount} للوصول إلى {tier}",
   "loyalty.tiers": "فئات المكافآت",
@@ -1996,11 +2014,12 @@
   "nav.account": "الحساب",
   "nav.cart": "السلة",
   "nav.cartCount": {
+    "zero": "السلة فارغة",
     "one": "السلة، منتج واحد",
-    "other": "السلة، {count} منتج",
     "two": "السلة، منتجان",
     "few": "السلة، {count} منتجات",
-    "many": "السلة، {count} منتجًا"
+    "many": "السلة، {count} منتجًا",
+    "other": "السلة، {count} منتج"
   },
   "nav.search": "بحث",
   "nav.bag": "السلة",
@@ -2358,25 +2377,28 @@
   "error.stock.notEnough": "عذرًا، الكمية المتوفرة لا تكفي لهذا العدد.",
   "error.stock.outOfStock": "عذرًا، هذا المنتج غير متوفر حاليًا.",
   "error.stock.allInBag": {
+    "zero": "جميع القطع المتوفرة في حقيبتك بالفعل.",
     "one": "القطعة الأخيرة موجودة في حقيبتك بالفعل.",
-    "other": "جميع القطع المتوفرة ({count}) في حقيبتك بالفعل.",
     "two": "القطعتان المتوفرتان في حقيبتك بالفعل.",
     "few": "جميع القطع المتوفرة ({count}) في حقيبتك بالفعل.",
-    "many": "جميع القطع المتوفرة ({count}) في حقيبتك بالفعل."
+    "many": "جميع القطع المتوفرة ({count}) في حقيبتك بالفعل.",
+    "other": "جميع القطع المتوفرة ({count}) في حقيبتك بالفعل."
   },
   "error.stock.only": {
+    "zero": "لا تتوفر أي قطعة.",
     "one": "متوفر قطعة واحدة فقط.",
-    "other": "متوفر {count} قطعة فقط.",
     "two": "متوفر قطعتان فقط.",
     "few": "متوفر {count} قطع فقط.",
-    "many": "متوفر {count} قطعة فقط."
+    "many": "متوفر {count} قطعة فقط.",
+    "other": "متوفر {count} قطعة فقط."
   },
   "error.stock.onlyWithBag": {
+    "zero": "لا تتوفر أي قطعة. لديك {inBag} في حقيبتك.",
     "one": "متوفر قطعة واحدة فقط. لديك {inBag} في حقيبتك.",
-    "other": "متوفر {count} قطعة فقط. لديك {inBag} في حقيبتك.",
     "two": "متوفر قطعتان فقط. لديك {inBag} في حقيبتك.",
     "few": "متوفر {count} قطع فقط. لديك {inBag} في حقيبتك.",
-    "many": "متوفر {count} قطعة فقط. لديك {inBag} في حقيبتك."
+    "many": "متوفر {count} قطعة فقط. لديك {inBag} في حقيبتك.",
+    "other": "متوفر {count} قطعة فقط. لديك {inBag} في حقيبتك."
   },
   "error.bagPaying": "عملية الدفع جارية. يمكنك تعديل حقيبتك بعد انتهائها.",
   "error.lineLimit": {
@@ -2404,11 +2426,12 @@
     "other": "الحد {count} قطعة في السلة"
   },
   "cart.stockLimitNote": {
+    "zero": "لا تتوفر أي قطعة",
     "one": "متوفر قطعة واحدة فقط",
-    "other": "متوفر {count} قطعة فقط",
     "two": "متوفر قطعتان فقط",
     "few": "متوفر {count} قطع فقط",
-    "many": "متوفر {count} قطعة فقط"
+    "many": "متوفر {count} قطعة فقط",
+    "other": "متوفر {count} قطعة فقط"
   },
   "error.coupon.spendMore": "أضف {amount} إلى طلبك لاستخدام هذا الرمز.",
   "error.coupon.minOrder": "يتطلب هذا الرمز طلبًا بقيمة {amount} أو أكثر.",
@@ -2462,11 +2485,12 @@
   "error.gift.update": "تعذّر تحديث هديتك المجانية. يُرجى المحاولة مرة أخرى.",
   "subs.schedule.unavailable": "لا يوجد جدول «فاجئني» منشور لهذه الفئة. سيبقى التسجيل في «فاجئني» مغلقًا إلى أن يُنشر جدول.",
   "subs.audienceRemoved": {
+    "zero": "لم يُزل أي اختيار.",
     "one": "أُزيل اختيار واحد لأنه غير متاح لهذه الفئة.",
-    "other": "أُزيل {count} اختيار لأنها غير متاحة لهذه الفئة.",
     "two": "أُزيل اختياران لأنهما غير متاحين لهذه الفئة.",
     "few": "أُزيلت {count} اختيارات لأنها غير متاحة لهذه الفئة.",
-    "many": "أُزيل {count} اختيارًا لأنها غير متاحة لهذه الفئة."
+    "many": "أُزيل {count} اختيارًا لأنها غير متاحة لهذه الفئة.",
+    "other": "أُزيل {count} اختيار لأنها غير متاحة لهذه الفئة."
   },
   "subs.price.perMonth": "{amount} / شهريًا",
   "subs.price.perInterval": "{amount} / {interval}",
@@ -2577,11 +2601,12 @@
   "subs.club.yourQueue": "قائمتك",
   "subs.club.allPlanned": "تم تخطيط الأشهر الـ{limit} كلها",
   "subs.club.monthsLeft": {
+    "zero": "لا أشهر متبقية لملئها",
     "one": "بقي شهر واحد لملئه",
-    "other": "بقي {count} شهر لملئها",
     "two": "بقي شهران لملئهما",
     "few": "بقيت {count} أشهر لملئها",
-    "many": "بقي {count} شهرًا لملئها"
+    "many": "بقي {count} شهرًا لملئها",
+    "other": "بقي {count} شهر لملئها"
   },
   "subs.club.monthsInQueue": "الأشهر في قائمتك",
   "subs.club.monthShort": "ش{month}",
@@ -3016,11 +3041,12 @@
   "checkout.delivery.leavesOn": "تخرج الطلبات يوم {day}",
   "format.dayRange": "{min}–{max}",
   "checkout.delivery.etaDays": {
+    "zero": "يصل خلال {count} يوم عمل",
     "one": "يصل خلال يوم عمل واحد",
-    "other": "يصل خلال {count} يوم عمل",
     "two": "يصل خلال يومي عمل",
     "few": "يصل خلال {count} أيام عمل",
-    "many": "يصل خلال {count} يوم عمل"
+    "many": "يصل خلال {count} يوم عمل",
+    "other": "يصل خلال {count} يوم عمل"
   },
   "checkout.delivery.standard": "التوصيل العادي",
   "checkout.delivery.named": "توصيل {name}",
@@ -3084,11 +3110,12 @@
   "checkout.noOptions.later": "يُرجى المحاولة لاحقًا، أو التواصل مع فريق خدمة العملاء.",
   "checkout.noOptions.otherCountry": "يمكنك أيضًا اختيار دولة توصيل أخرى في الأعلى.",
   "checkout.summary.leftOut": {
+    "zero": "جميع منتجات حقيبتك يمكن طلبها عبر الإنترنت.",
     "one": "منتج واحد في حقيبتك لا يمكن طلبه عبر الإنترنت ولن يُضاف إلى الطلب.",
-    "other": "{count} منتج في حقيبتك لا يمكن طلبها عبر الإنترنت ولن تُضاف إلى الطلب.",
     "two": "منتجان في حقيبتك لا يمكن طلبهما عبر الإنترنت ولن يُضافا إلى الطلب.",
     "few": "{count} منتجات في حقيبتك لا يمكن طلبها عبر الإنترنت ولن تُضاف إلى الطلب.",
-    "many": "{count} منتجًا في حقيبتك لا يمكن طلبها عبر الإنترنت ولن تُضاف إلى الطلب."
+    "many": "{count} منتجًا في حقيبتك لا يمكن طلبها عبر الإنترنت ولن تُضاف إلى الطلب.",
+    "other": "{count} منتج في حقيبتك لا يمكن طلبها عبر الإنترنت ولن تُضاف إلى الطلب."
   },
   "checkout.summary.staffBlocked": "لا يمكن دفع خصم الموظفين بعد. هذا العرض للمعاينة فقط، لذا لا يمكن تقديم الطلب بالمبلغ المخفّض.",
   "checkout.pay.withWallet": "الدفع عبر {wallet}",
@@ -3355,11 +3382,12 @@
   "search.resultsFor": "نتائج البحث عن {query}",
   "search.find": "ابحث عن عطر",
   "search.tooShort": {
+    "zero": "اكتب {count} حرف على الأقل.",
     "one": "اكتب حرفًا واحدًا على الأقل.",
-    "other": "اكتب {count} حرف على الأقل.",
     "two": "اكتب حرفين على الأقل.",
     "few": "اكتب {count} أحرف على الأقل.",
-    "many": "اكتب {count} حرفًا على الأقل."
+    "many": "اكتب {count} حرفًا على الأقل.",
+    "other": "اكتب {count} حرف على الأقل."
   },
   "search.unreachable": "تعذّر الوصول إلى الكتالوج.",
   "search.searching": "جارٍ البحث…",
@@ -3523,11 +3551,12 @@
   "pdp.pay.today": "اليوم",
   "pdp.pay.inPrefix": "بعد",
   "pdp.pay.months": {
+    "zero": "{count} شهر",
     "one": "شهر",
-    "other": "{count} شهر",
     "two": "شهرين",
     "few": "{count} أشهر",
-    "many": "{count} شهرًا"
+    "many": "{count} شهرًا",
+    "other": "{count} شهر"
   },
   "pdp.pay.title": "ادفع على 4 دفعات بدون فوائد",
   "pdp.pay.lede": "قسّم {amount} على 4 دفعات مع {provider}، بدون فوائد.",

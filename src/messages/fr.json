@@ -1104,11 +1104,13 @@
   "afterSales.photos.problem.notAnImage": "Choisissez des photos au format JPEG, PNG ou WebP.",
   "afterSales.photos.count": {
     "one": "{count} photo",
+    "many": "{count} de photos",
     "other": "{count} photos"
   },
   "afterSales.photos.sending": "Ajout de vos photos…",
   "afterSales.photos.sent": {
     "one": "Votre photo a été ajoutée à la demande.",
+    "many": "Vos {count} de photos ont été ajoutées à la demande.",
     "other": "Vos {count} photos ont été ajoutées à la demande."
   },
   "afterSales.photos.failed": "Votre demande a été envoyée, mais nous n’avons pas pu ajouter vos photos.",
@@ -1765,6 +1767,7 @@
   "subs.choice.surpriseText": "Nos parfumeurs choisissent pour vous un nouveau parfum chaque mois, parmi la sélection de l’année.",
   "subs.choice.queueText": {
     "one": "Vous choisissez {count} parfum, et nous vous l’envoyons dans votre prochaine box.",
+    "many": "Vous choisissez jusqu’à {count} de parfums, et nous vous les envoyons dans l’ordre, un par mois.",
     "other": "Vous choisissez jusqu’à {count} parfums, et nous vous les envoyons dans l’ordre, un par mois."
   },
   "subs.choice.startsOn": "Le changement commence avec votre box du {date}. Les box déjà payées restent telles quelles.",
@@ -2798,6 +2801,7 @@
   "checkout.codBlock.two": "Le paiement à la livraison n’est pas disponible pour {first} et {second}.",
   "checkout.codBlock.more": {
     "one": "Le paiement à la livraison n’est pas disponible pour {first}, {second} et {count} autre produit.",
+    "many": "Le paiement à la livraison n’est pas disponible pour {first}, {second} et {count} d’autres produits.",
     "other": "Le paiement à la livraison n’est pas disponible pour {first}, {second} et {count} autres produits."
   },
   "checkout.codBlock.some": "Le paiement à la livraison n’est pas disponible pour certains produits de votre panier.",

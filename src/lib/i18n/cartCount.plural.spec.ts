@@ -29,4 +29,15 @@ describe("bag button count reads right in every language (B13-5)", () => {
       }
     }
   });
+
+  it("Arabic says one offer as one, not \"1 طرق للتوفير\" (734)", () => {
+    const ways = (count: number) => withoutBidiIsolates(formatMessage("ar", ar as Dict, "promo.waysToSave", { count }));
+    expect([1, 2, 3, 11, 100].map(ways)).toEqual([
+      "طريقة واحدة للتوفير",
+      "طريقتان للتوفير",
+      "3 طرق للتوفير",
+      "11 طريقة للتوفير",
+      "100 طريقة للتوفير",
+    ]);
+  });
 });

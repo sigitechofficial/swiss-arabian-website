@@ -63,12 +63,21 @@ describe("i18n:check", () => {
     ]);
     expect(result.missing).toEqual(["home"]);
     const plural = checkMessages(english, { count: { one: "{count} article", other: "{count} articles" } }, "fr");
-    expect(plural.errors).toEqual([]);
-    expect(plural.warnings).toEqual(['count: plural forms missing for fr: many (they read "other")']);
-    const bogus = checkMessages(english, { count: { one: "{count} article", other: "{count} articles", bogus: "x" } }, "fr");
+    expect(plural.errors).toEqual(['count: plural forms missing for fr: many (they would read "other")']);
+    const bogus = checkMessages(english, { count: { one: "{count} article", many: "{count} d’articles", other: "{count} articles", bogus: "x" } }, "fr");
     expect(bogus.errors).toEqual(["count: unknown plural form bogus (plural forms are zero, one, two, few, many, other)"]);
-    const noOther = checkMessages(english, { count: { one: "{count} article" } }, "fr");
+    const noOther = checkMessages(english, { count: { one: "{count} article", many: "{count} d’articles" } }, "fr");
     expect(noOther.errors).toEqual(['count: plural forms need "other"']);
+  });
+
+  it("names the plural forms each language's own rules need, in any language", () => {
+    const english = { ways: { one: "{count} way", other: "{count} ways" } };
+    const errorsIn = (locale: string, forms: Record<string, string>) => checkMessages(english, { ways: forms }, locale).errors;
+    const text = "{count} x";
+    expect(errorsIn("ar", { other: text })).toEqual(['ways: plural forms missing for ar: zero, one, two, few, many (they would read "other")']);
+    expect(errorsIn("pl", { one: text, other: text })).toEqual(['ways: plural forms missing for pl: few, many (they would read "other")']);
+    expect(errorsIn("de", { one: text, other: text })).toEqual([]);
+    expect(errorsIn("ja", { other: text })).toEqual([]);
   });
 
   it('reads only own keys (a key named "constructor" is not an English key)', () => {

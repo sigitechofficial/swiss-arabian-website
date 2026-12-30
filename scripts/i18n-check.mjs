@@ -16,9 +16,9 @@
  * that English does not have (the list only shrinks); a key English does not have, an area English does not
  * have, a plain text where English has plural forms (or the other way round), a
  * plural form name other than zero/one/two/few/many/other, a plural without
- * `other`, {placeholders} that differ from English.
- * Warnings: plural forms the language needs (Intl.PluralRules) but the file
- * leaves out (they read `other`). Information: keys waiting for their translation (pending).
+ * `other`, a plural that leaves out a form its language needs (the language's own
+ * rules, Intl.PluralRules: "1 طرق للتوفير" was on the shop because Arabic had only
+ * `other`), {placeholders} that differ from English. Information: keys waiting for their translation (pending).
  *
  * `--base <git ref>` (CI: the branch merged into): also an error when a change
  * drops a translation because its English text moved to a new key (a rename):
@@ -94,7 +94,7 @@ export function checkMessages(english, messages, locale) {
     if (isPlural(value)) {
       if (typeof value.other !== "string" || !value.other.trim()) errors.push(`${key}: plural forms need "other"`);
       const missing = pluralFormsOf(locale).filter((form) => form !== "other" && !(has(value, form) && value[form].trim()));
-      if (missing.length) warnings.push(`${key}: plural forms missing for ${locale}: ${missing.join(", ")} (they read "other")`);
+      if (missing.length) errors.push(`${key}: plural forms missing for ${locale}: ${missing.join(", ")} (they would read "other")`);
     }
   }
   const missing = Object.keys(english).filter((key) => !has(messages, key));
