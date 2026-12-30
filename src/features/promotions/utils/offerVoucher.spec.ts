@@ -181,3 +181,29 @@ describe("\"Offer unlocked\" is the bag's own state, not the bag plus this produ
     expect(spendProgressBar(row("IN_PROGRESS"), tr, fmt)).toEqual({ value: 250, max: 250, label: "promo.unlocksWithThis" });
   });
 });
+
+describe("what limits an offer (723)", () => {
+  const [limited] = readPromotionDiscovery({
+    offers: [
+      {
+        campaignId: "c1",
+        campaignCode: "THREE",
+        mechanic: "PRODUCT_DISCOUNT",
+        publicTitle: "Buy 3, 15% off",
+        badge: "Buy 3, 15% off",
+        details: { howToQualify: "Add any piece.", restrictions: ["Up to 3 pieces per order get the saving, the most expensive first."] },
+      },
+    ],
+  }).offers;
+
+  it("stands behind how to get it, never in the short name on the card", () => {
+    const [card] = mapDiscoveryOffers([limited], t);
+    expect(card.text).toBe("Add any piece. Up to 3 pieces per order get the saving, the most expensive first.");
+    expect(card.short).toBe("Buy 3, 15% off");
+  });
+
+  it("an offer without a limit reads as before", () => {
+    const free = { ...limited, details: { ...limited.details, restrictions: [] } };
+    expect(mapDiscoveryOffers([free], t)[0].text).toBe("Add any piece.");
+  });
+});
