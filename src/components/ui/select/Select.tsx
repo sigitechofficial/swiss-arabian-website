@@ -24,6 +24,8 @@ export type SelectOption<T extends string = string> = {
   disabled?: boolean;
   /** Shown before the label (e.g. a flag). */
   leading?: ReactNode;
+  /** "auto" for text a person wrote (an address): it reads, and is cut off, in its own direction. */
+  dir?: "auto";
   /** The label's language, when it isn't the page's (a language switcher's own names). */
   lang?: string;
 };
@@ -246,7 +248,7 @@ export function Select<T extends string = string>({
           >
             <span className="flex min-w-0 items-center gap-2">
               {item.leading}
-              <span className="min-w-0">{item.label}</span>
+              <span className="min-w-0" dir={item.dir}>{item.label}</span>
             </span>
             {selected ? <SelectCheck /> : null}
           </li>
@@ -280,7 +282,7 @@ export function Select<T extends string = string>({
         onClick={() => (open ? close(false) : openMenu())}
         onKeyDown={onButtonKey}
       >
-        <span className={`truncate ${current ? "" : "text-[var(--brand-muted)]"}`}>
+        <span className={`truncate ${current ? "" : "text-[var(--brand-muted)]"}`} dir={current?.dir}>
           {current ? (renderLabel ? renderLabel(current) : current.label) : (placeholder ?? "")}
         </span>
         <SelectChevron open={open} />

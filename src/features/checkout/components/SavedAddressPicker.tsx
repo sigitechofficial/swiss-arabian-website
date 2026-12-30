@@ -40,6 +40,7 @@ export function SavedAddressPicker({
       options={[
         ...choices.map((address) => ({
           value: address.id,
+          dir: "auto" as const,
           label: savedAddressChoiceLabel(
             address,
             severalCountries && address.countryCode ? countryLabel(address.countryCode, locale) : null,
