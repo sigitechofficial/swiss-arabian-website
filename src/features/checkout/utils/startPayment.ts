@@ -4,6 +4,7 @@ import { ApiClientError } from "@/lib/api/apiError";
 import {
   getPayAttempt,
   storePaymentTransactionId,
+  storeCardPaymentOrderId,
   storePaymobClientSecret,
   storePaymobPublicKey,
   storeStripeClientSecret,
@@ -12,6 +13,7 @@ import {
 import { tabbyRejectionFrom, type TabbyMessage } from "./tabby";
 import { isTamaraCheckoutUrl, tamaraRejectionFrom } from "./tamara";
 import { isAmwalCheckoutUrl } from "./amwal";
+import { notePaymentStarted } from "./paymentStarted";
 
 export type PaymentStartResult =
   | { kind: "redirect" }
@@ -185,6 +187,7 @@ export async function startPayment(
   }
 
   if (payment.paymentTransactionId) storePaymentTransactionId(payment.paymentTransactionId);
+  notePaymentStarted(orderId);
   if (payment.warnings?.length) {
     // Provider config notes — for logs only, never shown to shoppers.
     console.warn("[checkout] payment provider warnings", payment.warnings);
@@ -222,6 +225,7 @@ export async function startPayment(
         : null;
 
   if (payment.paymentAction === "INLINE_CARD" && clientSecret && isPaymob && paymobPublicKey) {
+    storeCardPaymentOrderId(orderId);
     storePaymobClientSecret(clientSecret);
     storePaymobPublicKey(paymobPublicKey);
     const inline = {
@@ -236,6 +240,7 @@ export async function startPayment(
   }
 
   if (payment.paymentAction === "INLINE_CARD" && clientSecret && publishableKey) {
+    storeCardPaymentOrderId(orderId);
     storeStripeClientSecret(clientSecret);
     storeStripePublishableKey(publishableKey);
     const inline = {

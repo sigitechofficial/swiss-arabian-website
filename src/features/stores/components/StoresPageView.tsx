@@ -1,9 +1,9 @@
 "use client";
 
 import { Reveal } from "@/components/motion";
-import { brandDisplayName } from "@/lib/brand";
+import { useBrandName } from "@/lib/storefront/StorefrontHostProvider";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopLocale, useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
+import { useShopTranslator } from "@/lib/i18n/ShopLocaleProvider";
 import type { StoreAreaData, StoreLocatorData } from "../types";
 import { storeAreaPath, storesPath } from "../utils/storeLinks";
 import { SaStoreFinder } from "./SaStoreFinder";
@@ -64,8 +64,7 @@ const PAGE = "mx-auto max-w-[1280px] px-4 pb-16 pt-10 sm:px-6 lg:px-10 lg:pb-20 
 /** Swiss Arabian `StoreLocatorPageView` (/store-locator): every shop of the market. */
 export function StoresPageView({ data }: { data: StoreLocatorData }) {
   const t = useShopTranslator();
-  const locale = useShopLocale();
-  const brand = brandDisplayName(locale);
+  const brand = useBrandName();
   return (
     <div className="bg-page">
       <div className={PAGE}>
@@ -91,8 +90,7 @@ export function StoresPageView({ data }: { data: StoreLocatorData }) {
 /** Swiss Arabian `StoreAreaPageView` (/store-locator/<area>): one emirate / city. */
 export function StoreAreaPageView({ data }: { data: StoreAreaData }) {
   const t = useShopTranslator();
-  const locale = useShopLocale();
-  const brand = brandDisplayName(locale);
+  const brand = useBrandName();
   return (
     <div className="bg-page">
       <div className={PAGE}>

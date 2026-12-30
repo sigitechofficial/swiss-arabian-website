@@ -7,12 +7,11 @@ import { RecommendationSection } from "@/components/shared/RecommendationSection
 import type { ReactNode } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { ScentWords, scentLabels } from "@/features/home/components/landing/CardScent";
+import { CardScent, hasTopLine } from "@/features/home/components/landing/CardScent";
 import { bottle } from "@/styles/landingChrome";
-import { cardName, cardPrice, cardScent, cardText, cardTextNoScent, photoCorner } from "@/styles/productCard";
+import { cardName, cardPrice, cardText, cardTextNoScent, photoCorner } from "@/styles/productCard";
 import { pageContainer } from "@/styles/siteChrome";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
-import { CardRating } from "@/features/catalog/components/CardRating";
 import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
 import { formatMoney } from "@/lib/format/money";
 import { MoneySummary } from "./MoneySummary";
@@ -50,6 +49,12 @@ const pieceRow = "m-0 grid list-none grid-cols-4 gap-3 p-0 max-[767px]:grid-cols
 
 const pieceLabel =
   "flex flex-1 flex-col max-[767px]:grid max-[767px]:grid-cols-[3.75rem_minmax(0,1fr)_auto] max-[767px]:items-center max-[767px]:gap-x-3";
+
+/**
+ * The photo gives up its empty ground, so the heading and whole cards fit a laptop's screen under the
+ * header, as the shop's cards do (`cardPhotoShape`; owner, 2026-12-28). A phone row's small photo is square.
+ */
+const piecePhoto = "aspect-square min-[768px]:max-h-[clamp(11rem,100svh-26.5rem,14rem)]";
 
 /** A phone row's end, level with the price: the product's link, or "This product". */
 const pieceRowEnd = "max-[767px]:absolute max-[767px]:inset-e-2 max-[767px]:bottom-0 max-[767px]:m-0 max-[767px]:py-2";
@@ -127,7 +132,7 @@ export function ProductCompanions({
   const copy = companionCopy(data?.copy ?? {}, t);
   // Gap 37: related rows show the same offer line and promo price as the collection grid.
   const cardOffer = useCardOffers((later ?? []).flatMap((group) => group.products.map((product) => product.productId)));
-  const namesScents = pieces.some((piece) => scentLabels(piece.fragranceFamilyCodes).length > 0);
+  const hasTopLines = pieces.some(hasTopLine);
   if (pending) return null;
   if (empty || !data) return <>{fallback}</>;
 
@@ -181,33 +186,33 @@ export function ProductCompanions({
                           </span>
                           <SelectMark on={on} />
                         </span>
-                        <span className={`isolate mx-1 block overflow-hidden ${photoCorner} max-[767px]:mx-0 bg-white bg-[image:var(--tile-product,none)]`}>
+                        <span className={`isolate mx-1 block overflow-hidden ${piecePhoto} ${photoCorner} max-[767px]:mx-0 bg-white bg-[image:var(--tile-product,none)]`}>
                           {product.image ? (
                             <MediaImage
                               src={product.image}
                               alt=""
                               width={240}
                               height={240}
-                              className="aspect-square w-full object-contain p-3 mix-blend-multiply max-[767px]:p-1"
+                              className="size-full object-contain p-1 mix-blend-multiply"
                             />
                           ) : (
-                            <span className={`${bottle} block aspect-square w-full`} aria-hidden="true" />
+                            <span className={`${bottle} block size-full`} aria-hidden="true" />
                           )}
                         </span>
-                        {/* The label fills the card, so the links under it are level. */}
-                        <span className={`mx-2 mt-2.5 flex flex-col max-[767px]:m-0 max-[767px]:min-h-0! ${namesScents ? cardText : cardTextNoScent}`}>
-                          {scentLabels(product.fragranceFamilyCodes).length ? (
-                            <span className={cardScent}>
-                              <ScentWords codes={product.fragranceFamilyCodes} />
-                            </span>
-                          ) : namesScents ? (
-                            // Beside cards that name a scent the line stays, empty: the names start level.
-                            <span className={`${cardScent} max-[767px]:hidden`} aria-hidden="true">{"\u00a0"}</span>
-                          ) : null}
+                        {/* The label fills the card, so the links under it are level: no room is kept
+                            for a second name line that no card in the row has. */}
+                        <span className={`mx-2 mt-2.5 flex flex-col [--name-lines:1] max-[767px]:m-0 max-[767px]:min-h-0! ${hasTopLines ? cardText : cardTextNoScent}`}>
+                          {/* Beside cards with this line it stays, empty: the names start level. */}
+                          <CardScent
+                            codes={product.fragranceFamilyCodes}
+                            rating={product.rating}
+                            keepLine={hasTopLines}
+                            firstOnly
+                            className="max-[767px]:hidden"
+                          />
                           <span className={cardName}>
                             {titleWords(product.title)}
                           </span>
-                          <CardRating rating={product.rating} />
                           {itemPrice(product, currency) ? (
                             <span className={cardPrice}>
                               {itemPrice(product, currency)}

@@ -16,6 +16,26 @@
         ],
         "type": "object"
       },
+      "AccountDeletionStoreCreditSeenDto": {
+        "properties": {
+          "balance": {
+            "description": "Decimal string.",
+            "type": "string"
+          },
+          "currencyCode": {
+            "type": "string"
+          },
+          "marketCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "marketCode",
+          "currencyCode",
+          "balance"
+        ],
+        "type": "object"
+      },
       "AckJourneyEventsDto": {
         "properties": {},
         "type": "object"
@@ -72,6 +92,53 @@
         },
         "required": [
           "items"
+        ],
+        "type": "object"
+      },
+      "AddOrderAddOnDto": {
+        "properties": {
+          "customerId": {
+            "type": "string"
+          },
+          "guestToken": {
+            "type": "string"
+          },
+          "idempotencyKey": {
+            "description": "One per click: a retry with the same key answers with the same add-on order.",
+            "type": "string"
+          },
+          "items": {
+            "description": "The offered products to add, each once; all go in one linked order.",
+            "items": {
+              "$ref": "#/components/schemas/AddOrderAddOnItemDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items",
+          "idempotencyKey"
+        ],
+        "type": "object"
+      },
+      "AddOrderAddOnItemDto": {
+        "properties": {
+          "productId": {
+            "description": "An offered product (the thank-you page lists them).",
+            "type": "string"
+          },
+          "quantity": {
+            "example": 1,
+            "type": "number"
+          },
+          "variantId": {
+            "description": "The product's variant; default its first.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
         ],
         "type": "object"
       },
@@ -1208,6 +1275,13 @@
               true
             ],
             "type": "boolean"
+          },
+          "storeCreditSeen": {
+            "description": "The `storeCredit` of the check the shopper was shown. When there is more by now, nothing is deleted: 409 ACCOUNT_DELETION_CREDIT_CHANGED, and the page shows it and asks once more.",
+            "items": {
+              "$ref": "#/components/schemas/AccountDeletionStoreCreditSeenDto"
+            },
+            "type": "array"
           }
         },
         "required": [
@@ -2437,6 +2511,94 @@
         "properties": {},
         "type": "object"
       },
+      "OrderAddOnOffersDto": {
+        "properties": {
+          "closesAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "currency": {
+            "example": "AED",
+            "nullable": true,
+            "type": "string"
+          },
+          "open": {
+            "type": "boolean"
+          },
+          "products": {
+            "description": "The offered products, in the market's order.",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCardDto"
+            },
+            "type": "array"
+          },
+          "reason": {
+            "description": "Why nothing can be added; null while the offer is open.",
+            "enum": [
+              "OFF",
+              "NO_PRODUCTS",
+              "WINDOW_CLOSED",
+              "ORDER_NOT_CONFIRMED",
+              "ORDER_SHIPPING",
+              "ADD_ON_ORDER"
+            ],
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "open",
+          "reason",
+          "closesAt",
+          "products"
+        ],
+        "type": "object"
+      },
+      "OrderAddOnPaymentDto": {
+        "properties": {
+          "paymentMethodId": {
+            "nullable": true,
+            "type": "string"
+          },
+          "providerCode": {
+            "nullable": true,
+            "type": "string"
+          },
+          "zonePaymentMethodId": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentMethodId",
+          "zonePaymentMethodId",
+          "providerCode"
+        ],
+        "type": "object"
+      },
+      "OrderAddOnPlacedDto": {
+        "properties": {
+          "order": {
+            "additionalProperties": true,
+            "description": "The linked order, as POST /storefront/orders/from-checkout.",
+            "type": "object"
+          },
+          "payment": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OrderAddOnPaymentDto"
+              }
+            ],
+            "description": "What to pay it with: the first order's method."
+          }
+        },
+        "required": [
+          "order",
+          "payment"
+        ],
+        "type": "object"
+      },
       "PauseSubscriptionDto": {
         "properties": {
           "months": {
@@ -3601,9 +3763,18 @@
           },
           "currencyCode": {
             "type": "string"
+          },
+          "marketCode": {
+            "type": "string"
+          },
+          "marketName": {
+            "description": "The market the credit can be spent in.",
+            "type": "string"
           }
         },
         "required": [
+          "marketCode",
+          "marketName",
           "balance",
           "currencyCode"
         ],
@@ -10820,6 +10991,22 @@
             "example": false,
             "type": "boolean"
           },
+          "fragranceFamilies": {
+            "additionalProperties": {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "description": "The brand's scent families by the code products and the filter carry, with their name per language (admin → Products → Scent families). Empty while the brand keeps no list: the website then shows the code's own words.",
+            "example": {
+              "white-floral": {
+                "ar": "زهور بيضاء",
+                "en": "White Floral"
+              }
+            },
+            "type": "object"
+          },
           "googleMaps": {
             "allOf": [
               {
@@ -10950,7 +11137,8 @@
           "firstPartyTracking",
           "consentRequired",
           "cookieBanner",
-          "pageDesigns"
+          "pageDesigns",
+          "fragranceFamilies"
         ],
         "type": "object"
       },
@@ -27174,7 +27362,7 @@
         ]
       },
       "post": {
-        "description": "The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Audited as the customer's own action.",
+        "description": "The shop's anonymisation (UAE-G672) on the shopper's own request: name, email, phones, addresses, saved cards, sign-in methods and sessions are cleared or removed; orders, money, loyalty and sales history stay with the anonymous id. Body `{ confirm: true }`. 409 ACCOUNT_DELETION_BLOCKED with `blockers` while anything is open. Store credit ends with the account; 409 ACCOUNT_DELETION_CREDIT_CHANGED when there is more than `storeCreditSeen`. Audited as the customer's own action.",
         "operationId": "StorefrontCustomerAccountController_deleteMyAccount",
         "parameters": [],
         "requestBody": {
@@ -36506,9 +36694,149 @@
         ]
       }
     },
+    "/storefront/orders/by-checkout/{checkoutSessionId}": {
+      "get": {
+        "description": "For the shopper of the checkout only (JWT customer, or the guestToken of the bag). `placed` false: this checkout has no order. A guest gets a tracking key again, a few times on the day of the order.",
+        "operationId": "StorefrontOrderController_orderOfCheckout",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "order": {
+                      "additionalProperties": true,
+                      "nullable": true,
+                      "type": "object"
+                    },
+                    "placed": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "placed"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "The order a checkout placed, when its answer was lost",
+        "tags": [
+          "Storefront — Orders"
+        ]
+      }
+    },
     "/storefront/orders/from-checkout": {
       "post": {
-        "description": "Guest orders require guestToken. JWT customerId overrides query/body customerId. Guest order creation returns guestTracking.orderAccessToken / trackingToken once — save it for /storefront/order-tracking. Idempotent replays do not re-issue the raw token.",
+        "description": "Guest orders require guestToken. JWT customerId overrides query/body customerId. Guest order creation returns guestTracking.orderAccessToken / trackingToken once — save it for /storefront/order-tracking. A repeat of the same checkout gets another key, a few times on the day of the order.",
         "operationId": "StorefrontOrderController_placeOrderFromCheckout",
         "parameters": [
           {
@@ -36761,6 +37089,270 @@
           }
         ],
         "summary": "Get order details for guest or JWT customer",
+        "tags": [
+          "Storefront — Orders"
+        ]
+      }
+    },
+    "/storefront/orders/{orderId}/add-on-offers": {
+      "get": {
+        "description": "Same access as reading the order. `open` false with `reason` (OFF, NO_PRODUCTS, WINDOW_CLOSED, ORDER_NOT_CONFIRMED, ORDER_SHIPPING, ADD_ON_ORDER) when nothing can be added; else the offered products as listing cards, in the market's order, and `closesAt`.",
+        "operationId": "StorefrontOrderAddOnController_offers",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderAddOnOffersDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "The thank-you page offer for a placed order",
+        "tags": [
+          "Storefront — Orders"
+        ]
+      }
+    },
+    "/storefront/orders/{orderId}/add-ons": {
+      "post": {
+        "description": "Places a linked order with the first order's contact, address, delivery and payment method; it ships with the first order (no delivery fee). Answers as POST /storefront/orders/from-checkout (`order`) plus `payment`, the method to pay it with (POST /storefront/orders/:orderId/payment/initiate). ORDER_ADD_ON_CLOSED when the offer is no longer open.",
+        "operationId": "StorefrontOrderAddOnController_add",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "orderId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddOrderAddOnDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderAddOnPlacedDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Add an offered product to a placed order",
         "tags": [
           "Storefront — Orders"
         ]

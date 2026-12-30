@@ -138,7 +138,7 @@ export function PdpBuyBox({
       {kicker ? <p className="text-[15px] text-sapil-ink-2">{kicker}</p> : null}
       <h1
         id="product-name"
-        className="font-sapil-sans font-[700] text-[clamp(36px,3.4vw,50px)] leading-[1.08] tracking-[-.035em] mt-[8px] mb-[14px]"
+        className="font-sapil-sans !font-[600] text-[32px] !leading-[1.15] !tracking-[-.01em] mt-[8px] mb-[12px] max-749:text-[26px]"
       >
         {product.title}
       </h1>
@@ -153,7 +153,7 @@ export function PdpBuyBox({
       ) : null}
       <div className="flex items-center flex-wrap gap-[14px] mt-[16px] mb-[14px]">
         {/* This shopper's price: list, markdown and automatic discount by the one rule (D56). */}
-        <span className="text-[34px] font-[700] tracking-[-.02em] tabular-nums" data-display-price={displayPrice?.pending ? undefined : displayPrice?.source}>
+        <span className="text-[26px] font-[700] tracking-[-.02em] tabular-nums max-749:text-[22px]" data-display-price={displayPrice?.pending ? undefined : displayPrice?.source}>
           {displayPrice?.pending ? (
             <PendingPrice text={money(displayPrice.now)} />
           ) : displayPrice ? (

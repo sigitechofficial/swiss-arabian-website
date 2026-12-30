@@ -36,18 +36,25 @@ export function whatsappWithText(
  * "What do you need help with?": one topic shown at a time, picked with the pills; each shows its
  * line, its button and a WhatsApp chat that starts with the topic's message.
  */
+/** Buttons in the compact form: sentence case, regular weight, no spaced capitals. */
+const denseButton =
+  "min-h-10 text-body-sm! font-normal! tracking-normal! normal-case!";
+
 export function D2HelpTopics({
   heading,
   topics,
   topicsLabel,
   askOnWhatsApp,
   whatsappUrl,
+  dense = false,
 }: {
   heading: string;
   topics: D2HelpTopic[];
   topicsLabel: string;
   askOnWhatsApp: string;
   whatsappUrl: string | null;
+  /** Smaller type and spacing, no eyebrow: the compact policy pages (owner 2026-12-29). */
+  dense?: boolean;
 }) {
   const [current, setCurrent] = useState(topics[0]?.id ?? "");
   const topic = topics.find((item) => item.id === current) ?? topics[0];
@@ -55,13 +62,21 @@ export function D2HelpTopics({
   const chat = whatsappWithText(whatsappUrl, topic.whatsappMessage);
   return (
     <section className="d2-gutter">
-      <div className="relative -mt-7 flex flex-col gap-6 d2-card px-5 py-6 md:-mt-14 md:p-8">
-        <h2 className="text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
+      <div
+        className={`relative -mt-7 flex flex-col d2-card md:-mt-14 ${dense ? "gap-4 px-4 py-4 md:px-6 md:py-5" : "gap-6 px-5 py-6 md:p-8"}`}
+      >
+        <h2
+          className={
+            dense
+              ? "text-body leading-5.5 font-normal"
+              : "text-title-sm leading-6.5 font-medium md:text-title md:leading-7"
+          }
+        >
           {heading}
         </h2>
         <div
           aria-label={topicsLabel}
-          className="flex flex-wrap gap-2.5"
+          className={`flex flex-wrap ${dense ? "gap-2" : "gap-2.5"}`}
           role="group"
         >
           {topics.map((item) => (
@@ -70,26 +85,38 @@ export function D2HelpTopics({
               type="button"
               aria-pressed={item.id === topic.id}
               onClick={() => setCurrent(item.id)}
-              className="inline-flex min-h-11.5 cursor-pointer items-center justify-center rounded-full border border-d2-line-strong bg-white px-5 py-2 text-center text-body leading-5.5 text-d2-espresso hover:border-d2-espresso focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-d2-copper aria-pressed:border-d2-espresso aria-pressed:bg-d2-espresso aria-pressed:text-white"
+              className={`inline-flex cursor-pointer items-center justify-center rounded-full border border-d2-line-strong bg-white text-center text-d2-espresso ${dense ? "min-h-9 px-3.5 py-1 text-label leading-4.5" : "min-h-11.5 px-5 py-2 text-body leading-5.5"} hover:border-d2-espresso focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-d2-copper aria-pressed:border-d2-espresso aria-pressed:bg-d2-espresso aria-pressed:text-white`}
             >
               {item.label}
             </button>
           ))}
         </div>
         <div aria-live="polite">
-          <div className="flex flex-wrap items-center justify-between gap-x-10 gap-y-4.5 border-t border-d2-line pt-6">
+          <div
+            className={`flex flex-wrap items-center justify-between gap-x-10 border-t border-d2-line ${dense ? "gap-y-3 pt-4" : "gap-y-4.5 pt-6"}`}
+          >
             <div className="flex flex-[1_1_340px] flex-col gap-1.5">
-              {topic.eyebrow ? (
+              {topic.eyebrow && !dense ? (
                 <p className="d2-eyebrow text-d2-copper">{topic.eyebrow}</p>
               ) : null}
               {topic.title ? (
-                <p className="text-title leading-7 font-medium">{topic.title}</p>
+                <p
+                  className={
+                    dense
+                      ? "text-body leading-5.5 font-normal"
+                      : "text-title leading-7 font-medium"
+                  }
+                >
+                  {topic.title}
+                </p>
               ) : null}
               <p
                 className={
-                  topic.title
-                    ? "text-body-lg leading-6.75 text-d2-cocoa"
-                    : "text-title-sm leading-7"
+                  dense
+                    ? "text-body-sm leading-5.5 text-d2-cocoa"
+                    : topic.title
+                      ? "text-body-lg leading-6.75 text-d2-cocoa"
+                      : "text-title-sm leading-7"
                 }
               >
                 {topic.text}
@@ -97,13 +124,16 @@ export function D2HelpTopics({
             </div>
             <div className="flex flex-wrap gap-3">
               {topic.href ? (
-                <CmsCtaLink href={topic.href} className="d2-btn d2-btn-primary">
+                <CmsCtaLink
+                  href={topic.href}
+                  className={`d2-btn d2-btn-primary ${dense ? denseButton : ""}`}
+                >
                   {topic.ctaLabel}
                 </CmsCtaLink>
               ) : null}
               {chat ? (
                 <a
-                  className="d2-btn d2-btn-outline"
+                  className={`d2-btn d2-btn-outline ${dense ? denseButton : ""}`}
                   href={chat}
                   target="_blank"
                   rel="noopener noreferrer"

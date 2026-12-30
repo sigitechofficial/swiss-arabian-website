@@ -11,6 +11,8 @@ vi.mock("@/lib/i18n/LocaleLink", () => ({
   ),
 }));
 
+vi.mock("next/navigation", () => ({ usePathname: () => "/ar/products/oud", useRouter: () => ({ push: vi.fn() }) }));
+
 const offer = (over: Partial<AssistantOfferCard> = {}): AssistantOfferCard => ({
   campaignCode: "EID",
   title: "Eid offer",
@@ -80,7 +82,10 @@ describe("OfferCards (UAE-G155)", () => {
     render(<OfferCards offers={[offer({ signInToUse: true })]} accent="bg-brand-accent" />);
     const card = screen.getByRole("listitem");
     expect(card).toHaveTextContent("For signed-in customers.");
-    expect(within(card).getByRole("link", { name: "Sign in" })).toHaveAttribute("href", "/login");
+    expect(within(card).getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      `/login?returnTo=${encodeURIComponent("/ar/products/oud")}`,
+    );
   });
 
   it("links only to the shop's own offer page", () => {

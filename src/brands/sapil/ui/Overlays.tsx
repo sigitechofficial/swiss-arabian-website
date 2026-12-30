@@ -285,7 +285,7 @@ export function FreeDeliveryCard({ percent, unlocked, title, detail, badge, icon
     >
       <span
         className={cx(
-          "w-[36px] h-[36px] rounded-full grid place-items-center shadow-[0_2px_8px_-2px_rgba(0,86,150,.25)] [&_svg]:w-[19px] [&_svg]:h-[19px]",
+          "w-[36px] h-[36px] rounded-full grid place-items-center shadow-[0_2px_8px_-2px_rgba(0,0,0,.25)] [&_svg]:w-[19px] [&_svg]:h-[19px]",
           unlocked ? "bg-sapil-ok text-sapil-white animate-[sapil-bump_.5s_var(--sapil-ease)]" : "bg-sapil-white text-sapil-accent",
         )}
       >

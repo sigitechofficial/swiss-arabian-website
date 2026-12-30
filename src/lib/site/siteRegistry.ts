@@ -69,13 +69,14 @@ function refresh(storefrontHost: string, entry: Entry | undefined): Promise<void
 }
 
 /**
- * The website for a storefront host. Waits only for the first load per address;
+ * The website for a storefront host. Waits only for the first load per address (requests that
+ * arrive during it wait for the same one, never "unavailable" while the answer is on its way);
  * after that the cached answer is served and refreshed in the background.
  */
 export async function lookupSite(storefrontHost: string): Promise<SiteLookup> {
   const key = storefrontHost.toLowerCase();
   let entry = cache.get(key);
-  if (!entry || (entry.lookup.status === "unavailable" && !entry.refreshing)) {
+  if (!entry || entry.lookup.status === "unavailable") {
     await refresh(key, entry);
     entry = cache.get(key);
   } else if (Date.now() - entry.at > TTL_MS) {

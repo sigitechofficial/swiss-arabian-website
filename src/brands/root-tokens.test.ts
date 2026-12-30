@@ -162,7 +162,7 @@ describe("brand tokens for on-site campaigns", () => {
     const value = (token: string) => css.match(new RegExp(`${token}:\\s*([^;]+);`))?.[1]?.trim();
     expect(value("--brand-strong")).toBe(rootAccent("sapil"));
     expect(value("--brand-spark")).toBe("#ffffff");
-    expect(css).toMatch(/html:root\s*\{[^}]*--copper:\s*#005696;/);
+    expect(css).toMatch(/html:root\s*\{[^}]*--copper:\s*#000000;/);
     // Through the vars, not a blue of its own: `next dev` loads Sapil's theme on Swiss Arabian's pages too.
     expect(read("brands/sapil/theme.css")).toMatch(/--color-copper:\s*var\(--copper\);/);
     expect(read("brands/sapil/theme.css")).toMatch(/--color-copper-deep:\s*var\(--copper-deep\);/);
@@ -174,7 +174,7 @@ describe("brand tokens for on-site campaigns", () => {
   it("each brand names its heading typeface", () => {
     expect(read("brands/swiss-arabian/root-tokens.css")).toContain("--brand-font-heading:");
     expect(read("brands/sapil/BrandHead.tsx")).toContain("--brand-font-heading:${SAPIL_DISPLAY}");
-    // After Gloock, the page font: its Arabic face draws Arabic headings.
-    expect(read("brands/sapil/BrandHead.tsx")).toMatch(/SAPIL_DISPLAY = `\$\{sapilFontFamilies\["--font-sapil-gloock"\]\}, var\(--font-site\)`/);
+    // One family for headings and text (Sapil font kit): headings take the page font, whose Arabic face draws Arabic headings.
+    expect(read("brands/sapil/BrandHead.tsx")).toMatch(/SAPIL_DISPLAY = "var\(--font-site\)"/);
   });
 });

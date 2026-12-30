@@ -49,7 +49,7 @@ const OPEN_EVENT = "sa-consent-open";
 /** Browser data that belongs to an optional category, removed when that category is refused. */
 const CATEGORY_STORAGE: Record<ConsentCategory, { local: string[]; session: string[]; cookies?: string[] }> = {
   // sa_anon_visitor: the tab's anonymous visitor id before any choice (tracker, §5.13 G4).
-  analytics: { local: ["sa_visitor_id", "sa_session"], session: ["sa_session", "sa_anon_visitor"] },
+  analytics: { local: ["sa_visitor_id", "sa_session", "sa_ga_purchases"], session: ["sa_session", "sa_anon_visitor"] },
   marketing: {
     local: ["sa_insider_uuid", "sa_insider_user", "sa_ad_purchases", "sa_ad_clicks"],
     session: [],

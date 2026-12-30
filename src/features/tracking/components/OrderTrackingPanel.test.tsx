@@ -10,6 +10,7 @@ const delivered: OrderTrackingSummary = {
   displayNumber: null,
   paymentStatus: "PAID",
   stopRequest: { canAsk: false, askedAt: null },
+  refunds: [],
   customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW", note: null },
   bankTransfer: null,
   refunds: [],

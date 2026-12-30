@@ -165,5 +165,5 @@ export function listingSorts(t: SapilTranslator, priceEdit = false): { value: st
   ];
   return priceEdit
     ? [...price, { value: "newest", label: t("catalog.sortNewest") }]
-    : [{ value: "", label: t("catalog.sortFeatured") }, { value: "newest", label: t("catalog.sortNewest") }, ...price];
+    : [{ value: "featured", label: t("catalog.sortFeatured") }, { value: "newest", label: t("catalog.sortNewest") }, ...price];
 }

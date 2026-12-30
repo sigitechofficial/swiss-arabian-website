@@ -79,7 +79,7 @@ export const heroCta =
   "mt-[1.65rem] flex flex-col items-stretch gap-3 max-[700px]:w-full min-[701px]:flex-row min-[701px]:flex-wrap min-[701px]:items-center";
 
 const heroBtn =
-  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-[1.45rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.14em] capitalize no-underline transition-[background,color,border-color] duration-300 min-[701px]:w-auto";
+  "inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-[1.45rem] font-[family-name:var(--font-sans)] text-caption! font-medium! tracking-[0.14em] capitalize no-underline transition-[background,color,border-color] duration-300 min-[701px]:w-auto";
 
 export const heroBtnSolid = `${heroBtn} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
 
@@ -275,10 +275,11 @@ export const headedStrip =
   "min-[768px]:grid min-[768px]:grid-cols-[minmax(0,1fr)_auto] min-[768px]:[&>header]:self-center min-[768px]:[&>ul]:col-span-2 min-[768px]:[&>ul]:row-start-2 min-[768px]:[&>ul]:min-w-0";
 
 /** The arrows of a `headedStrip`. */
-export const headedStripControls = `${headSpace} col-start-2 row-start-1 ms-6 flex items-center self-center max-[767px]:hidden`;
+export const headedStripControls = `${headSpace} col-start-2 row-start-1 ms-4 flex items-center self-center max-[767px]:hidden`;
 
+/** 32px, as the hearts on the cards beside them (owner, 2026-12-28; 46px before). The area to press reaches 4px past the circle. */
 export const arrowOutline =
-  "inline-flex size-[46px] cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-transparent text-[var(--ink,#241f1b)]! transition-[border-color,color,opacity] duration-400 hover:border-copper hover:text-copper! disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-[var(--line,#d9ccb4)] disabled:hover:text-[var(--ink,#241f1b)]! [&_svg]:size-[21px] rtl:[&_svg]:-scale-x-100";
+  "relative inline-flex size-8 before:absolute before:-inset-1 before:rounded-full before:content-[''] cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-transparent text-[var(--ink,#241f1b)]! transition-[border-color,color,opacity] duration-400 hover:border-copper hover:text-copper! disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-[var(--line,#d9ccb4)] disabled:hover:text-[var(--ink,#241f1b)]! [&_svg]:size-4 rtl:[&_svg]:-scale-x-100";
 
 export const eyebrow =
   "text-caption! font-semibold! tracking-[0.18em] text-copper capitalize";
@@ -345,11 +346,8 @@ export const reviewFoot =
 export const reviewName =
   "min-w-0 truncate text-label font-semibold tracking-[0.08em] text-[var(--ink,#241f1b)] capitalize";
 
-/** Name, and "Verified buyer" across from it. */
-export const reviewWho = "flex items-baseline justify-between gap-2";
-
-export const reviewVerified =
-  "shrink-0 text-caption text-[var(--ink-2)] capitalize";
+/** Name, and a verified buyer's tick after it. */
+export const reviewWho = "flex items-center gap-1.5";
 
 /** One line, there on every card once one of them names a product: the names and rules stay level. */
 export const reviewProduct =
@@ -417,7 +415,7 @@ export const planFeatures =
   "grid flex-1 content-start list-none gap-2 p-0 [&_li]:relative [&_li]:ps-[1.45rem] [&_li]:text-label [&_li]:text-[var(--ink,#241f1b)] [&_li]:before:absolute [&_li]:before:start-0 [&_li]:before:top-[0.22em] [&_li]:before:h-[6px] [&_li]:before:w-[11px] [&_li]:before:-rotate-45 [&_li]:before:border-b-[1.6px] [&_li]:before:border-s-[1.6px] rtl:[&_li]:before:border-s-0 rtl:[&_li]:before:border-e-[1.6px] [&_li]:before:border-copper [&_li]:before:content-['']";
 
 const planBtn =
-  "mt-2 inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-8 text-label! font-semibold! tracking-[0.08em] capitalize no-underline transition-[background,color,border-color] duration-300";
+  "mt-2 inline-flex min-h-12 w-full cursor-pointer items-center justify-center border px-8 text-label! font-medium! tracking-[0.08em] capitalize no-underline transition-[background,color,border-color] duration-300";
 
 export const planCta = `${planBtn} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
 

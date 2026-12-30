@@ -3,7 +3,7 @@
 import type { AccentClass } from "./accentClass";
 import { containWheel } from "./containWheel";
 import { useCallback, useEffect, useId, useRef, useState, type CSSProperties, type FormEvent, type MouseEvent } from "react";
-import { getBrandConfig } from "@/lib/brand";
+import { useBrand } from "@/lib/storefront/StorefrontHostProvider";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
 import { ApiClientError, isAbortError } from "@/lib/api/apiError";
@@ -37,7 +37,8 @@ import { ReplyText } from "./ReplyText";
 import { ComparisonTable } from "./ComparisonTable";
 import { OfferCards } from "./OfferCards";
 import { WritingText } from "./WritingText";
-import { assistantFontStyle } from "../assistantFont";
+// Per brand (@brand-ui/client): Swiss Arabian's Outfit, or Sapil's own page font.
+import { assistantFontStyle } from "@brand-ui/client";
 import { hiddenContentBelow, jumpTarget, topInList } from "../lib/chatScroll";
 import { AssistantReturnFlow } from "./AssistantReturnFlow";
 import { GuestReturnForm, type GuestReturnValues } from "./GuestReturnForm";
@@ -59,7 +60,6 @@ import {
   cardAddCheck,
   cardAddPlus,
   cardAddSlot,
-  cardFewLeft,
   cardImg,
   cardImgSwap,
   cardLink,
@@ -469,11 +469,6 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
             </span>
           ) : null}
           {view.soldOut ? <span className="text-caption opacity-60">{copy("assistant.outOfStock")}</span> : null}
-          {card.fewLeft && !view.soldOut ? (
-            <span data-assistant-few-left className="text-caption font-semibold text-brand-accent">
-              {copy("assistant.fewLeft", { count: card.fewLeft })}
-            </span>
-          ) : null}
         </span>
         {card.offer && !view.soldOut ? (
           <span className="mt-0.5 block">
@@ -597,18 +592,13 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
               <span>{copy("assistant.outOfStock")}</span>
             </p>
           ) : null}
-          {card.fewLeft && !soldOut ? (
-            <p className={cardFewLeft} data-assistant-few-left>
-              <span>{copy("assistant.fewLeft", { count: card.fewLeft })}</span>
-            </p>
-          ) : null}
         </div>
         {/* The shop card's corner; the chat has no wishlist heart. */}
         {showPrice ? (
           <CardCorner
             product={{ ...pricedProduct(card.productId, card.priceSummary), title: card.name }}
             heart={false}
-            tagged={soldOut || Boolean(card.fewLeft)}
+            tagged={soldOut}
           />
         ) : null}
         <div className={showPrice ? cardTextNoScent : undefined}>
@@ -766,7 +756,7 @@ export function AssistantWidget({
   // any brand subtree, so a token scoped to a brand's subtree is empty here (UAE-G247).
   const accent: AccentClass = "bg-brand-accent";
   // "Swiss Arabian Concierge" / "Sapil Concierge": the house's own name, in the chat's language when it has one.
-  const brandNames = getBrandConfig().name as Record<string, string | undefined>;
+  const brandNames = useBrand().name as Record<string, string | undefined>;
   const wordingLang = chatWordingLocale(chatLang, pageLocale).split("-")[0];
   const title = copy("assistant.titleBrand", { brand: brandNames[wordingLang] ?? brandNames.en ?? "" });
 

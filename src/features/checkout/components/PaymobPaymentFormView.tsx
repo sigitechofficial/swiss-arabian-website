@@ -15,7 +15,7 @@ import { retryNowHref } from "../utils/paymentRetryHref";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { usePaymobThreeDsModal } from "./PaymobThreeDsModal";
 import { OrderSummary } from "./StripePaymentFormView";
-import { collectionTitle, pageTitle, stateEyebrow } from "@/styles/shopChrome";
+import { ocTitle, pageTitle, stateEyebrow } from "@/styles/shopChrome";
 import {
   cbox,
   cboxBody,
@@ -40,7 +40,6 @@ import {
   stripePayStateTitle,
   stripePayTrust,
 } from "@/styles/checkoutChrome";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
 const ELEMENT_ID = "paymob-elements";
@@ -129,11 +128,10 @@ export function PaymobPaymentFormView() {
       <CheckoutStateShell current={t("checkout.state.payment")}>
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{t("checkout.state.payment")}</p>
-          <h1 className={collectionTitle}>{t("checkout.pay.sessionExpired")}</h1>
+          <h1 className={ocTitle}>{t("checkout.pay.sessionExpired")}</h1>
           <p>{t("checkout.pay.sessionExpiredBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href={retryNowHref(orderId)}>
             <span>{t("checkout.state.retryPayment")}</span>
-            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>
@@ -220,7 +218,6 @@ export function PaymobPaymentFormView() {
                           ? t("checkout.pay.payAmount", { amount: total })
                           : t("checkout.confirmation.payNow")}</BusyLabel>
                     </span>
-                    <b aria-hidden="true"><ForwardArrow /></b>
                   </button>
                   <p className={stripePayTrust}>
                     <LockIcon />

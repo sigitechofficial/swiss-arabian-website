@@ -13,9 +13,10 @@ import {
   getStoredOrderId,
   getStoredPaymentTransactionId,
 } from "../utils/checkoutSession";
+import { pickOrderId } from "./TamaraReturnView";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
-import { collectionTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
+import { ocTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
 import {
   checkoutCta,
   checkoutCtaInline,
@@ -26,7 +27,6 @@ import {
   checkoutLink,
   checkoutNote,
 } from "@/styles/checkoutChrome";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 export type TelrResultHint = "authorised" | "declined" | "cancelled" | "unknown";
 
@@ -38,6 +38,8 @@ type SettleOutcome =
 
 /**
  * Telr HPP return — BE contract `/payments/telr/return`.
+ * Query: `orderId`, `paymentTransactionId`, `provider`, `zone`, `result` (ours); older links have
+ * `paymentAttemptId` and no `orderId`.
  * Query `result` is a UX hint only (`settlementAuthoritative = false`).
  * Never show Paid / Success from the query string; poll platform status.
  */
@@ -83,6 +85,15 @@ function hintCopy(hint: TelrResultHint, t: Translator): { eyebrow: string; title
   }
 }
 
+/**
+ * Telr took the payment but the order reads cancelled: the shopper started another order in a second
+ * tab, which released this one, then paid here. The platform refunds that money in the background,
+ * so the page never says "not paid, try again".
+ */
+export function paidAfterCancel(hint: TelrResultHint, status: string): boolean {
+  return hint === "authorised" && status === "CANCELLED";
+}
+
 export function TelrReturnView() {
   const t = useShopCopy();
   const searchParams = useSearchParams();
@@ -95,7 +106,9 @@ export function TelrReturnView() {
   const paymentTransactionId = searchParams.get("paymentTransactionId");
   const paymentAttemptId = searchParams.get("paymentAttemptId");
 
-  const orderId = hydrated ? getStoredOrderId() : null;
+  // The link names the order this payment was for (the backend adds it); the order last placed in
+  // this browser is only a fallback. They differ when another tab placed an order since.
+  const orderId = hydrated ? pickOrderId(searchParams.getAll("orderId"), getStoredOrderId()) : null;
   const storedTxnId = hydrated ? getStoredPaymentTransactionId() : null;
 
   // The platform status is authoritative for every hint (incl. declined/cancelled):
@@ -106,7 +119,7 @@ export function TelrReturnView() {
   // Pay another way: "Try again" goes straight back to Telr, so the other choice is here.
   const other = useReturnToCheckout(orderId, null);
 
-  // No local order to check — all we have is Telr's `result=` hint.
+  // No order to check — all we have is Telr's `result=` hint.
   const outcome: SettleOutcome | null =
     hydrated && !orderId
       ? { kind: "hint-only", hint }
@@ -114,7 +127,7 @@ export function TelrReturnView() {
         ? null
         : settlement.kind === "paid"
           ? { kind: "paid", orderId }
-          : settlement.kind === "timeout"
+          : settlement.kind === "timeout" || paidAfterCancel(hint, settlement.status)
             ? { kind: "timeout", orderId }
             : { kind: "failed", status: settlement.status, orderId };
 
@@ -148,9 +161,11 @@ export function TelrReturnView() {
   }
 
   if (outcome.kind === "timeout") {
-    // Telr said declined/cancelled but the platform hasn't settled — don't
+    // Telr said declined/cancelled but the platform hasn't settled, or the order was cancelled
+    // before this payment (`paidAfterCancel`) — don't
     // claim the payment was received; just say we're still confirming.
-    const unconfirmedFailure = hint === "declined" || hint === "cancelled";
+    const unconfirmedFailure =
+      hint === "declined" || hint === "cancelled" || settlement?.kind === "failed";
     return (
       <CheckoutStateShell current={t("checkout.state.payment")}>
         <section className={checkoutDone}>
@@ -176,12 +191,10 @@ export function TelrReturnView() {
                 href={`/order-confirmation/${outcome.orderId}?verify=1`}
               >
                 <span>{t("checkout.state.orderStatus")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             ) : (
               <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
                 <span>{t("checkout.state.returnHome")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             )}
             {outcome.orderId ? (
@@ -233,7 +246,6 @@ export function TelrReturnView() {
               href={retryNowHref(outcome.orderId)}
             >
               <span>{t("tryAgain")}</span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
             <button
               type="button"
@@ -252,7 +264,7 @@ export function TelrReturnView() {
     );
   }
 
-  // hint-only (no order in storage, or declined/cancelled without platform Paid)
+  // hint-only (no order in the link or in storage, or declined/cancelled without platform Paid)
   const resultHint = outcome.hint;
   const copy = hintCopy(resultHint, t);
   return (
@@ -267,7 +279,7 @@ export function TelrReturnView() {
         />
         {!orderId ? (
           <section className={checkoutEmpty} style={{ marginTop: "1.5rem", padding: 0 }}>
-            <h2 className={collectionTitle} style={{ fontSize: "1.05rem" }}>
+            <h2 className={ocTitle} style={{ fontSize: "1.05rem" }}>
               {t("checkout.telr.noLocalOrder")}
             </h2>
             <p>{t("checkout.state.noOrderBody")}</p>
@@ -288,12 +300,10 @@ export function TelrReturnView() {
                   ? t("checkout.state.orderStatus")
                   : t("tryAgain")}
               </span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           ) : (
             <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/">
               <span>{t("checkout.state.returnHome")}</span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
           )}
           {orderId ? (

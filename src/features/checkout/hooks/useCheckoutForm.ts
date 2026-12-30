@@ -1,5 +1,6 @@
 "use client";
 
+import { useEarlyContact } from "./useEarlyContact";
 import { useResumeHeldBag } from "./useResumeHeldBag";
 import { checkoutContactEmail } from "../utils/checkoutEmail";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
@@ -486,6 +487,13 @@ export function useCheckoutForm() {
     phone: shipping.phone ?? "",
     total: amountPayable ?? total,
   });
+  const onFieldLeft = useEarlyContact({
+    checkoutSessionId: session?.checkoutSessionId,
+    keepsContact: session?.keepsContact,
+    email,
+    phone: shipping.phone ?? "",
+    countryCode,
+  });
   const tabbyRejected = tabbyPrescore.state === "rejected";
   const tabbySelected = Boolean(selectedPayment && isTabbyPaymentMethod(selectedPayment));
   // Tamara pre-check: same triggers as Tabby's pre-scoring.
@@ -724,6 +732,8 @@ export function useCheckoutForm() {
     fillTestData,
     email,
     setEmail,
+    /** The checkout form's onBlur: keeps a guest's contact before the order is placed. */
+    onFieldLeft,
     shipping,
     setShipping,
     billing,

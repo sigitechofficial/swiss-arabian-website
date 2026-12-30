@@ -31,6 +31,7 @@ import {
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { NavbarMobileFooter } from "./NavbarMobileFooter";
 import { MenuProductCard } from "../MenuProductCard";
+import { MenuLinkName } from "./MenuLinkName";
 import { useMenuShowcase } from "../useMenuShowcase";
 import type { NavbarChrome } from "./useNavbarChrome";
 
@@ -97,6 +98,8 @@ export function NavbarMobile({
   if (openGroup && openGroup.id !== shownGroup?.id) setShownGroup(openGroup);
   const panelGroup = openGroup ?? shownGroup;
   const close = () => chrome.setMobileOpen(false);
+  const listPictures = items.some((item) => item.picture);
+  const panelPictures = panelGroup?.groups.some((group) => group.links.some((link) => link.picture)) ?? false;
 
   // Focus moves when the slide has ended, and never scrolls: focusing the panel mid-slide made
   // the browser scroll it into view at once, so it snapped in (the owner: "the movement is jerky").
@@ -180,7 +183,9 @@ export function NavbarMobile({
                       href={item.href}
                       onClick={close}
                     >
-                      {item.label}
+                      <MenuLinkName picture={item.picture} withPictures={listPictures}>
+                        {item.label}
+                      </MenuLinkName>
                     </LocaleLink>
                   </li>
                 ) : (
@@ -196,7 +201,9 @@ export function NavbarMobile({
                         chrome.setMobileGroup(item.id);
                       }}
                     >
-                      <span>{item.label}</span>
+                      <MenuLinkName picture={item.picture} withPictures={listPictures}>
+                        {item.label}
+                      </MenuLinkName>
                       <ChevronIcon />
                     </button>
                   </li>
@@ -279,7 +286,9 @@ export function NavbarMobile({
                         // CMS links may have no label in a language: the position keeps keys unique.
                         <li key={`${index}:${link.label}`}>
                           <LocaleLink href={link.href} onClick={close}>
-                            {link.label}
+                            <MenuLinkName picture={link.picture} withPictures={panelPictures}>
+                              {link.label}
+                            </MenuLinkName>
                           </LocaleLink>
                         </li>
                       ))}

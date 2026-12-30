@@ -10,7 +10,7 @@ import { useReturnToCheckout } from "../hooks/useReturnToCheckout";
 import { asksToRetryNow } from "../utils/paymentRetryHref";
 import { CheckoutSpinnerState, CheckoutStateShell } from "./CheckoutStateShell";
 import { EM_SLOT, EmphasisCopy } from "./EmphasisCopy";
-import { collectionTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
+import { ocTitle, doneEm, doneTitle, stateEyebrow, stateIntro } from "@/styles/shopChrome";
 import {
   checkoutCta,
   checkoutCtaInline,
@@ -20,7 +20,6 @@ import {
   checkoutError,
   checkoutLink,
 } from "@/styles/checkoutChrome";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 
 
 /**
@@ -57,11 +56,10 @@ export function PaymentCancelView() {
       <CheckoutStateShell current={copy("checkout.state.payment")}>
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{copy("checkout.state.payment")}</p>
-          <h1 className={collectionTitle}>{copy("checkout.state.sessionEnded")}</h1>
+          <h1 className={ocTitle}>{copy("checkout.state.sessionEnded")}</h1>
           <p className={stateIntro}>{copy("checkout.state.sessionEndedBody")}</p>
           <LocaleLink className={`${checkoutCta} ${checkoutCtaInline}`} href="/cart">
             <span>{copy("checkout.orderChanged.backToBag")}</span>
-            <b aria-hidden="true"><ForwardArrow /></b>
           </LocaleLink>
         </section>
       </CheckoutStateShell>
@@ -88,7 +86,7 @@ export function PaymentCancelView() {
       <CheckoutStateShell current={copy("checkout.state.payment")}>
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{copy("checkout.state.payment")}</p>
-          <h1 className={collectionTitle}>{copy("checkout.state.openTitle")}</h1>
+          <h1 className={ocTitle}>{copy("checkout.state.openTitle")}</h1>
           <p className={stateIntro}>{copy("checkout.state.openBody")}</p>
           {error ? (
             <p className={checkoutError} role="alert">
@@ -101,7 +99,6 @@ export function PaymentCancelView() {
               href={`/order-confirmation/${encodeURIComponent(orderId)}?verify=1`}
             >
               <span>{copy("checkout.state.orderStatus")}</span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </LocaleLink>
             <button
               type="button"
@@ -122,7 +119,7 @@ export function PaymentCancelView() {
       <CheckoutStateShell current={copy("checkout.state.payment")}>
         <section className={checkoutEmpty}>
           <p className={stateEyebrow}>{copy("checkout.state.notCompleted")}</p>
-          <h1 className={collectionTitle}>{copy("checkout.state.sessionEnded")}</h1>
+          <h1 className={ocTitle}>{copy("checkout.state.sessionEnded")}</h1>
           <p className={stateIntro}>{copy("checkout.state.sessionEndedBody")}</p>
           {error ? (
             <p className={checkoutError} role="alert">
@@ -136,7 +133,6 @@ export function PaymentCancelView() {
             disabled={other.returning}
           >
             <span>{copy("checkout.orderChanged.backToBag")}</span>
-            <b aria-hidden="true"><ForwardArrow /></b>
           </button>
         </section>
       </CheckoutStateShell>
@@ -170,7 +166,6 @@ export function PaymentCancelView() {
             disabled={retrying || other.returning || !hydrated || !canRetry}
           >
             <span>{retrying ? copy("checkout.state.openingPayment") : copy("checkout.state.retryPayment")}</span>
-            <b aria-hidden="true"><ForwardArrow /></b>
           </button>
           <button
             type="button"

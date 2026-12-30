@@ -20,7 +20,7 @@ export const checkoutLayout =
 export const checkoutSuccessLayout = "flex flex-col gap-6 pb-[clamp(3rem,6vw,5rem)]";
 
 export const checkoutForm =
-  "flex flex-col gap-5 max-[860px]:order-3 max-[860px]:w-full";
+  "flex flex-col gap-2 max-[860px]:order-3 max-[860px]:w-full";
 
 export const stripePayForm = "gap-4";
 
@@ -28,11 +28,11 @@ export const cbox =
   `rounded-[8px] bg-white ${surfaceCardPad}`;
 
 /**
- * A checkout section's heading, "Your Order" included: bold, 16px, with
+ * A checkout section's heading, "Your Order" included: medium weight (owner, 2026-12-29), 16px, with
  * no line under it (owner, 2026-12-26).
  */
 const checkoutHeading =
-  "[&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-body-lg [&_h2]:leading-tight [&_h2]:font-bold [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize";
+  "[&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-body-lg [&_h2]:leading-tight [&_h2]:font-medium [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize";
 
 export const cboxHead = `mb-3 flex items-center gap-3.5 ${checkoutHeading}`;
 
@@ -99,7 +99,7 @@ export const payCodNote = "m-0 text-label text-[var(--ink-2)]";
 export const payMockNote = "mt-3 mb-0 text-label text-[var(--ink-2,#5b5148)] italic";
 
 const ctaShared =
-  "inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-4 font-[family-name:var(--font-display)]! text-label! font-semibold! tracking-[0.02em] capitalize no-underline transition-[background,border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] disabled:cursor-not-allowed disabled:opacity-55 [&_b]:font-normal [&_b]:text-inherit relative overflow-hidden aria-busy:cursor-progress aria-busy:opacity-100";
+  "inline-flex min-h-14 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border px-4 font-[family-name:var(--font-display)]! text-label! font-medium! tracking-[0.02em] capitalize no-underline transition-[background,border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] disabled:cursor-not-allowed disabled:opacity-55 [&_b]:font-normal [&_b]:text-inherit relative overflow-hidden aria-busy:cursor-progress aria-busy:opacity-100";
 
 export const checkoutCta =
   `${ctaShared} border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
@@ -107,7 +107,8 @@ export const checkoutCta =
 export const checkoutCtaGhost =
   `${ctaShared} border-copper bg-transparent text-copper! hover:border-copper hover:bg-copper hover:text-white!`;
 
-export const checkoutCtaInline = "mx-auto max-w-[320px]";
+/** A state page's single button: as wide as its words, not a full-width bar (owner, 2026-12-29). */
+export const checkoutCtaInline = "mx-auto w-auto! min-h-11! px-8";
 
 export const stripePayCta = "mt-1.5";
 
@@ -225,13 +226,14 @@ export const checkoutBadges =
   "m-0 text-center text-caption font-normal tracking-[0.03em] text-[var(--ink-2,#5b5148)] uppercase";
 
 const stateCopy =
-  "text-center [&_p]:m-0 [&_p]:mb-6 [&_p]:text-[var(--ink-2,#5b5148)]";
+  "text-center [&_p]:m-0 [&_p]:mb-5 [&_p]:text-label [&_p]:leading-[1.6] [&_p]:text-[var(--ink-2,#5b5148)]";
 
 export const checkoutDone =
   `${stateCopy} mx-auto max-w-[720px] px-4 pt-10 pb-12`;
 
 export const checkoutEmpty =
-  `${stateCopy} mx-auto max-w-[640px] px-4 pt-12 pb-[72px]`;
+  // In the middle of the space under the header, not stuck to its top (owner, 2026-12-29).
+  `${stateCopy} mx-auto flex min-h-[55vh] max-w-[640px] flex-col items-center justify-center px-4 py-12`;
 
 export const checkoutDoneActions = "flex flex-col items-center gap-3.5";
 
@@ -250,13 +252,13 @@ export const checkoutLink =
   "cursor-pointer border-0 bg-transparent p-0 text-label! text-[var(--ink-2,#5b5148)]! underline! underline-offset-[3px] [font:inherit]! hover:text-copper!";
 
 export const ocHero =
-  "mx-auto flex max-w-[820px] flex-col items-center px-0 pt-9 pb-11 text-center";
+  "mx-auto flex max-w-[820px] flex-col items-center px-0 pt-6 pb-8 text-center";
 
 export const ocHeroIntro =
-  "mb-7 max-w-[560px] text-body-sm leading-[1.65] text-[var(--ink-2,#5b5148)] [&_strong]:font-medium [&_strong]:text-[var(--ink,#241f1b)] [&_strong]:wrap-anywhere";
+  "mb-5 max-w-[500px] text-caption leading-[1.6] text-[var(--ink-2,#5b5148)] [&_strong]:font-medium [&_strong]:text-[var(--ink,#241f1b)] [&_strong]:wrap-anywhere";
 
 export const ocBadge =
-  "mb-[18px] grid size-[76px] place-items-center rounded-full bg-white shadow-[0_14px_34px_-18px_rgba(140,68,53,0.55)] [&_svg]:size-[52px] [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:2]";
+  "mb-3 grid size-14 place-items-center rounded-full bg-white shadow-[0_14px_34px_-18px_rgba(140,68,53,0.55)] [&_svg]:size-10 [&_svg]:[stroke-linecap:round] [&_svg]:[stroke-linejoin:round] [&_svg]:[stroke-width:2]";
 
 export const ocBadgeSuccess = "text-[#2f7d4a]";
 export const ocBadgeFailed = "text-[#b4483f]";
@@ -271,7 +273,7 @@ export const ocBadgeMark =
   "stroke-current [stroke-dasharray:48] animate-oc-draw motion-reduce:animate-none";
 
 export const ocMeta =
-  "mb-7 grid w-full grid-cols-[minmax(max-content,1.6fr)_repeat(3,minmax(0,1fr))] rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white text-start max-[640px]:grid-cols-1 [&_dt]:m-0 [&_dt]:mb-1.5 [&_dt]:text-caption [&_dt]:font-medium [&_dt]:text-[var(--ink-2,#5b5148)] [&_dd]:m-0 [&_dd]:text-label [&_dd]:font-medium [&_dd]:break-words [&_dd[dir=ltr]]:whitespace-nowrap [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0 [&>div]:border-s [&>div]:border-[var(--line,#d9ccb4)] [&>div]:px-5 [&>div]:py-4 [&>div:first-child]:border-s-0 max-[640px]:[&_dt]:mb-0 max-[640px]:[&_dd]:text-end max-[640px]:[&>div]:flex max-[640px]:[&>div]:min-w-0 max-[640px]:[&>div]:flex-wrap max-[640px]:[&>div]:items-center max-[640px]:[&>div]:justify-between max-[640px]:[&>div]:gap-x-3 max-[640px]:[&>div]:gap-y-1.5 max-[640px]:[&>div]:border-s-0 max-[640px]:[&>div]:border-t max-[640px]:[&>div]:px-4 max-[640px]:[&>div]:py-3 max-[640px]:[&>div:first-child]:border-t-0";
+  "mb-5 grid w-full grid-cols-[repeat(4,minmax(0,1fr))] rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white text-start max-[640px]:grid-cols-1 [&_dt]:m-0 [&_dt]:mb-0.5 [&_dt]:text-caption [&_dt]:font-normal [&_dt]:text-[var(--ink-2,#5b5148)] [&_dd]:m-0 [&_dd]:text-label [&_dd]:font-medium [&_dd]:break-words [&_dd[dir=ltr]]:whitespace-nowrap [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0 [&>div]:border-s [&>div]:border-[var(--line,#d9ccb4)] [&>div]:px-4 [&>div]:py-3 [&>div:first-child]:border-s-0 max-[640px]:[&_dt]:mb-0 max-[640px]:[&_dd]:text-end max-[640px]:[&>div]:flex max-[640px]:[&>div]:min-w-0 max-[640px]:[&>div]:flex-wrap max-[640px]:[&>div]:items-center max-[640px]:[&>div]:justify-between max-[640px]:[&>div]:gap-x-3 max-[640px]:[&>div]:gap-y-1.5 max-[640px]:[&>div]:border-s-0 max-[640px]:[&>div]:border-t max-[640px]:[&>div]:px-4 max-[640px]:[&>div]:py-3 max-[640px]:[&>div:first-child]:border-t-0";
 
 /**
  * The subscription success summary (plan, monthly total, first order, next payment): the same
@@ -279,7 +281,7 @@ export const ocMeta =
  * broken across lines, U75) and the plan name allowed to wrap instead.
  */
 export const ocMetaSubscription = ocMeta.replace(
-  "grid-cols-[minmax(max-content,1.6fr)_repeat(3,minmax(0,1fr))]",
+  "grid-cols-[repeat(4,minmax(0,1fr))]",
   "grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(max-content,1.2fr)_minmax(0,1.1fr)]",
 );
 
@@ -294,7 +296,7 @@ export const ocCopy =
 // A column is at least 200px only when the row is that wide (min(100%,…)): on a phone the
 // buttons stack instead of pushing the page wider than the screen (U75).
 export const ocActions =
-  "grid w-full max-w-[540px] grid-cols-[repeat(auto-fit,minmax(min(100%,200px),1fr))] gap-3";
+  "grid w-full max-w-[460px] grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-2.5 [&>*]:min-h-11!";
 
 export const ocBody =
   "mx-auto grid max-w-[1040px] grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)] items-start gap-5 px-0 pb-20 max-[860px]:grid-cols-1";
@@ -310,7 +312,7 @@ export const ocSteps =
   "m-0 grid list-none grid-cols-5 p-0 max-[640px]:grid-cols-1 max-[640px]:gap-3.5";
 
 export const ocStep =
-  "group/step relative flex flex-col items-center gap-1 px-1 text-center before:absolute before:top-2 before:inset-e-1/2 before:h-0.5 before:w-full before:bg-[var(--line,#d9ccb4)] before:content-[''] first:before:hidden data-[status=current]:before:bg-copper data-[status=done]:before:bg-copper max-[640px]:grid max-[640px]:grid-cols-[18px_1fr] max-[640px]:items-center max-[640px]:gap-x-3 max-[640px]:text-start max-[640px]:before:top-auto max-[640px]:before:bottom-1/2 max-[640px]:before:inset-s-2 max-[640px]:before:h-[calc(100%+14px)] max-[640px]:before:w-0.5";
+  "group/step relative flex flex-col items-center gap-1 px-1 text-center before:absolute before:top-2 before:inset-e-1/2 before:h-0.5 before:w-full before:bg-[var(--line,#d9ccb4)] before:content-[''] first:before:hidden data-[status=current]:before:bg-copper data-[status=done]:before:bg-copper max-[640px]:grid max-[640px]:grid-cols-[18px_1fr] max-[640px]:items-center max-[640px]:gap-x-3 max-[640px]:text-start max-[640px]:before:top-auto max-[640px]:before:bottom-1/2 max-[640px]:before:inset-s-3 max-[640px]:before:h-[calc(100%+14px)] max-[640px]:before:w-0.5";
 
 export const ocStepDot =
   "relative z-[1] mb-1.5 size-[18px] rounded-full border-2 border-[var(--line,#d9ccb4)] bg-white group-data-[status=current]/step:border-copper group-data-[status=current]/step:shadow-[0_0_0_4px_rgba(140,68,53,0.14)] group-data-[status=current]/step:after:absolute group-data-[status=current]/step:after:inset-[3px] group-data-[status=current]/step:after:rounded-full group-data-[status=current]/step:after:bg-copper group-data-[status=current]/step:after:content-[''] group-data-[status=done]/step:border-copper group-data-[status=done]/step:bg-copper group-data-[status=done]/step:bg-[length:12px] group-data-[status=done]/step:bg-center group-data-[status=done]/step:bg-no-repeat group-data-[status=done]/step:bg-[url('data:image/svg+xml,%3Csvg_xmlns=%27http://www.w3.org/2000/svg%27_viewBox=%270_0_16_16%27_fill=%27none%27_stroke=%27white%27_stroke-width=%272.4%27_stroke-linecap=%27round%27_stroke-linejoin=%27round%27%3E%3Cpath_d=%27M4_8.5l2.5_2.5L12_5.5%27/%3E%3C/svg%3E')] max-[640px]:row-span-2 max-[640px]:m-0";

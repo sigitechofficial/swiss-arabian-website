@@ -4,7 +4,9 @@ import { marketContentLanguage } from "@/features/markets/utils/marketContentLan
 import type { StorefrontMarket } from "@/features/markets/types/market";
 import type { StorefrontContextInput } from "@/lib/storefront/context";
 import type { ShopLocale } from "@/lib/i18n/locales";
+import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { currentSiteMarketCode } from "@/lib/site/currentSite";
+import { lookupSite, siteMarketFor } from "@/lib/site/siteRegistry";
 
 function marketContext(
   market: StorefrontMarket,
@@ -70,6 +72,24 @@ export async function pageOwnMarketCode(): Promise<string | null> {
 }
 
 /**
+ * The market's languages as the address table last gave them, while the market list cannot be
+ * read: that table keeps its last good answer (the proxy routes by it), so a page drawn during an
+ * outage offers the same languages as before, never one that is switched off. Empty when unknown.
+ */
+async function lastKnownLanguages(zoneCode?: string | null): Promise<string[]> {
+  const host = await resolveStorefrontHost();
+  const lookup = host ? await lookupSite(host) : null;
+  if (lookup?.status !== "known") return [];
+  const { site } = lookup;
+  const market =
+    siteMarketFor(site, await currentSiteMarketCode()) ??
+    siteMarketFor(site, site.siteMarketCode) ??
+    siteMarketFor(site, zoneCode) ??
+    siteMarketFor(site, site.defaultMarketCode);
+  return market?.languages ?? [];
+}
+
+/**
  * A market in a language. A market address (`ksa.swissarabian.com`) always
  * gets its own market; elsewhere `zoneCode` when given, else the page tree's
  * market (`swissarabian.com~KSA`, chosen by the proxy), when it is one of the
@@ -110,7 +130,7 @@ export async function resolveCatalogMarketFor(
     /** The market's own languages (language picker, hreflang). */
     languages: chosen?.languages ?? [],
     /** The market's website languages, default first (the backend's one list, UAE-G458). */
-    siteLanguages: chosen?.siteLanguages ?? [],
+    siteLanguages: chosen?.siteLanguages ?? (await lastKnownLanguages(zoneCode)),
     /** The market's saved time zone (admin Market → Basics); null when none. */
     timeZone: chosen?.timeZone ?? null,
   };

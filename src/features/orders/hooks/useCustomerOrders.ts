@@ -12,10 +12,8 @@ import {
   type CancellationWindow,
 } from "@/features/account/api/customerOrders.service";
 import {
-  cancelOrderAsGuest,
   getOrderTracking,
   getOrderTrackingTimeline,
-  type TrackingProof,
 } from "@/features/tracking/api/orderTracking.service";
 import { ApiClientError } from "@/lib/api/apiError";
 import { knownErrorMessage } from "@/lib/api/userFacingErrors";
@@ -103,45 +101,6 @@ function cancelError(error: unknown, copy: ReturnType<typeof useShopCopy>): Orde
     return said ? { message: said } : "failed";
   }
   return "failed";
-}
-
-/**
- * A guest cancelling the whole order from order tracking (the market lets everyone cancel online).
- * Same messages as the account page; the tracking page reloads after.
- */
-export function useGuestOrderCancel(orderNumber: string, proof: TrackingProof | null) {
-  const queryClient = useQueryClient();
-  const copy = useShopCopy();
-  const [result, setResult] = useState<OrderCancelFeedback | null>(null);
-  const [failure, setFailure] = useState<OrderCancelError | null>(null);
-  const key = useRef<string | null>(null);
-  const mutation = useMutation({
-    mutationFn: () => {
-      if (!proof) throw new Error("No proof for this order");
-      key.current ??= `guest-cancel-${orderNumber}-${newRequestId()}`;
-      return cancelOrderAsGuest(orderNumber, proof, key.current);
-    },
-    onSuccess: (response: CancelOrderResponse) => {
-      key.current = null;
-      setFailure(null);
-      setResult(cancelOutcome(response, copy));
-    },
-    onError: (error) => {
-      setResult(null);
-      setFailure(cancelError(error, copy));
-    },
-    onSettled: () => {
-      void queryClient.invalidateQueries({ queryKey: ["order-tracking"] });
-      void queryClient.invalidateQueries({ queryKey: ["order-tracking-timeline"] });
-    },
-  });
-  return {
-    cancel: () => mutation.mutate(),
-    cancelling: mutation.isPending,
-    result,
-    failure,
-    refresh: () => void queryClient.invalidateQueries({ queryKey: ["order-tracking"] }),
-  };
 }
 
 /**

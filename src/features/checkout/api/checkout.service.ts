@@ -97,6 +97,20 @@ export async function selectCheckoutMethods(
   );
 }
 
+/**
+ * POST /storefront/checkout/:id/contact — a guest's email and phone before the order is placed (UAE-G1440). Only when the
+ * session says `keepsContact`. A key left out stays as it is; an empty one is taken out.
+ */
+export async function saveCheckoutContact(
+  checkoutSessionId: string,
+  contact: { email?: string; phone?: string; countryCode?: string },
+): Promise<{ saved: boolean }> {
+  return shopperPost<{ saved: boolean }>(
+    `/storefront/checkout/${checkoutSessionId}/contact?${buildGuestParam().toString()}`,
+    contact,
+  );
+}
+
 type PaymentMethodsPayload =
   | PaymentMethodOption[]
   | { items?: PaymentMethodOption[]; paymentMethods?: PaymentMethodOption[] }

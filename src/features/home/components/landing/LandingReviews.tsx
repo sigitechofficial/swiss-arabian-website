@@ -1,5 +1,6 @@
 "use client";
 
+import { VerifiedTick } from "@/components/shared/VerifiedTick";
 import { ContentText, contentOr } from "@/lib/i18n/ContentLanguage";
 import { useId } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -20,7 +21,6 @@ import {
   reviewProduct,
   reviewRailTwo,
   reviewStars,
-  reviewVerified,
   reviewWho,
   reviewsAll,
   reviewsRating,
@@ -180,9 +180,7 @@ export function LandingReviews({
               <div className={reviewFoot}>
                 <span className={reviewWho}>
                   <span className={reviewName}><ContentText>{review.name}</ContentText></span>
-                  {review.verified ? (
-                    <span className={reviewVerified}>{t("landing.reviews.verified")}</span>
-                  ) : null}
+                  {review.verified ? <VerifiedTick label={t("landing.reviews.verified")} /> : null}
                 </span>
                 {namesProducts ? (
                   <span className={reviewProduct}>

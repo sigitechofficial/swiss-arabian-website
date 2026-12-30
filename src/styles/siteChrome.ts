@@ -282,7 +282,7 @@ export const megaPromoCopy =
   "my-[0.9rem] mb-4 max-w-measure-34 text-body-sm leading-[1.55] text-[#5b5148]";
 
 export const pill =
-  "inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-full px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-semibold! tracking-[0.08em] capitalize no-underline transition-[background,border-color,color] duration-300";
+  "inline-flex cursor-pointer items-center justify-center gap-2 min-h-11 rounded-full px-[1.4rem] py-[0.7rem] font-[family-name:var(--font-sans)] text-caption! font-medium! tracking-[0.08em] capitalize no-underline transition-[background,border-color,color] duration-300";
 
 export const pillSolid = `${pill} border border-copper bg-copper text-white! hover:border-copper-deep hover:bg-copper-deep hover:text-white!`;
 
@@ -335,6 +335,22 @@ export const mobileNavList = "m-0 flex list-none flex-col p-0 pb-4";
 export const mobileNavLink =
   "flex min-h-11 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent py-1 text-start font-[family-name:var(--font-sans)] text-label! font-semibold tracking-[0.1em] text-[var(--ink)]! capitalize no-underline hover:text-copper! [&_svg]:size-3.5 [&_svg]:shrink-0 rtl:[&_svg]:-scale-x-100";
 
+/**
+ * The small picture beside a name in the phone menu (owner, 2026-12-29): a 44px tile; the links keep 4px of air
+ * above and below it. Catalogue photos leave a wide white edge, so the photo is a little larger than its tile.
+ */
+export const mobileNavPicture =
+  `${productTile} size-11 shrink-0 [&_img]:scale-[1.15]`;
+
+/** The % sign of "Sale", on the same light tile as the bottles. */
+export const mobileNavPicturePercent =
+  "grid size-full place-items-center text-body-lg leading-none font-semibold tracking-normal text-copper";
+
+/** Keeps a name without a picture in line with the names that have one. */
+export const mobileNavPictureSpace = "w-11 shrink-0";
+
+export const mobileNavNamed = "flex min-w-0 items-center gap-3";
+
 /** A category's own panel (the second pane of mobileNavTrack). */
 export const mobileNavPanel =
   `${mobileNavScroll} flex h-full flex-col overflow-y-auto overscroll-contain bg-[var(--cream)] px-[clamp(1.25rem,4vw,2rem)] pb-[max(1.5rem,env(safe-area-inset-bottom,0px))]`;
@@ -359,11 +375,11 @@ export const mobileNavPanelHead =
   "sticky top-0 z-[1] -mx-[clamp(1.25rem,4vw,2rem)] mb-1 grid min-h-14 grid-cols-[2.75rem_1fr_2.75rem] items-center border-b border-[var(--line)] bg-[var(--cream)] px-[clamp(0.5rem,2vw,1rem)] pt-[env(safe-area-inset-top,0px)] [&_h3]:m-0 [&_h3]:text-center [&_h3]:text-label [&_h3]:font-semibold [&_h3]:tracking-[0.1em] [&_h3]:capitalize";
 
 export const mobileNavSub =
-  "m-0 list-none p-0 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body [&_a]:text-[var(--ink)] [&_a]:no-underline [&_a]:hover:text-copper";
+  "m-0 list-none p-0 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center [&_a]:py-1 [&_a]:font-[family-name:var(--font-sans)] [&_a]:text-body [&_a]:text-[var(--ink)] [&_a]:no-underline [&_a]:hover:text-copper";
 
 /** A group heading in a category panel ("Type", "Collections"), with space and a line above it. */
 export const mobileNavSubLabel =
-  "mt-3 border-t border-[var(--line)] pt-5 pb-1 text-caption font-semibold tracking-[0.1em] text-[var(--ink)] capitalize first:mt-0 first:border-t-0 first:pt-1 [&_a]:min-h-0! [&_a]:text-caption! [&_a]:font-[inherit]! [&_a]:text-inherit! [&_a]:hover:text-copper!";
+  "mt-3 border-t border-[var(--line)] pt-5 pb-1 text-caption font-semibold tracking-[0.1em] text-[var(--ink)] capitalize first:mt-0 first:border-t-0 first:pt-1 [&_a]:min-h-0! [&_a]:py-0! [&_a]:text-caption! [&_a]:font-[inherit]! [&_a]:text-inherit! [&_a]:hover:text-copper!";
 
 export const navSearchDrop =
   "absolute top-[calc(100%+14px)] start-0 w-[min(92vw,520px)] border border-[#e4d8c6] bg-white text-start shadow-[0_18px_40px_rgba(44,36,29,0.1)] before:absolute before:top-[-7px] before:start-[22px] before:size-3 before:rotate-45 before:border-t before:border-l before:border-[#e4d8c6] before:bg-white before:content-['']";
@@ -405,17 +421,20 @@ export const navSearchDropCards =
   "m-0 mt-3 grid list-none grid-cols-4 gap-[0.65rem] p-0 [&_a]:flex [&_a]:flex-col [&_a]:gap-[0.45rem] [&_a]:text-[#241f1b] [&_a]:no-underline [&_img]:block [&_img]:aspect-[4/5] [&_img]:w-full [&_img]:object-contain [&_span]:text-caption [&_span]:leading-[1.3]";
 
 export const siteFooter =
-  "border-t border-[rgb(165_134_79/0.3)] bg-copper px-0 pt-10 pb-9 font-[family-name:var(--font-sans)] text-body leading-[1.5] text-white/88 max-[1023px]:pt-9 max-[1023px]:pb-7 max-[767px]:pt-8 max-[767px]:pb-6 [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_h1]:text-[length:inherit] [&_h2]:text-[length:inherit] [&_h2]:leading-[1.15] [&_h2]:font-[inherit]";
+  "border-t border-[rgb(165_134_79/0.3)] bg-copper px-0 pt-9 pb-5 font-[family-name:var(--font-sans)] text-body leading-[1.5] text-white/88 max-[1023px]:pt-8 max-[1023px]:pb-4 max-[767px]:pt-7 max-[767px]:pb-3 min-[1024px]:[&>[data-floating-space]]:h-[calc(var(--sa-bottom-bar,0px)+var(--sa-campaign-bar,0px)+var(--sa-bottom-card,0px))]! [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_h1]:m-0 [&_h2]:m-0 [&_h3]:m-0 [&_p]:m-0 [&_h1]:text-[length:inherit] [&_h2]:text-[length:inherit] [&_h2]:leading-[1.15] [&_h2]:font-[inherit]";
 
-/** The logo on the footer's leading side, beside the centred newsletter; above it below 1024px. */
+/**
+ * The logo on the footer's leading side, beside the centred newsletter; above it below 1024px, in a
+ * column that never outgrows the screen (the email box made every page wider than a small phone).
+ */
 export const footerTop =
-  "grid items-start gap-y-7 min-[1024px]:grid-cols-[1fr_minmax(0,28rem)_1fr]";
+  "grid grid-cols-[minmax(0,1fr)] items-start gap-y-5 min-[1024px]:grid-cols-[1fr_minmax(0,28rem)_1fr]";
 
 export const footerLogo =
   "inline-flex w-fit justify-self-start [&_img]:h-auto [&_img]:w-[clamp(8.5rem,13vw,11.5rem)]";
 
 export const footerNewsletter =
-  "mb-[clamp(2.5rem,5vw,4rem)] flex flex-col items-center gap-6 text-center";
+  "mb-[clamp(1.75rem,3vw,2.5rem)] flex flex-col items-center gap-5 text-center";
 
 export const footerNewsletterTitle =
   "m-0 text-caption font-semibold tracking-[0.18em] text-white capitalize";
@@ -430,10 +449,10 @@ export const footerNewsletterSubmit =
   "h-8 min-h-8 shrink-0 cursor-pointer rounded-full border-0 bg-white px-[0.85rem] py-0 text-caption! leading-none font-medium! text-[var(--ink,#241f1b)]! shadow-none [font:inherit]! hover:bg-white hover:text-[var(--ink,#241f1b)]!";
 
 export const footerCols =
-  "grid grid-cols-4 items-start gap-x-10 gap-y-8 max-[1023px]:grid-cols-2 max-[1023px]:gap-x-6 max-[1023px]:gap-y-7 max-[767px]:grid-cols-1 max-[767px]:gap-0 [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0";
+  "grid grid-cols-4 items-start gap-x-10 gap-y-6 max-[1023px]:grid-cols-2 max-[1023px]:gap-x-6 max-[1023px]:gap-y-5 max-[767px]:grid-cols-1 max-[767px]:gap-0 [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0";
 
 export const footerColTitle =
-  "mb-[0.85rem] text-label font-semibold tracking-[0.02em] text-white max-[1023px]:text-label";
+  "mb-[0.6rem] text-label font-semibold tracking-[0.02em] text-white max-[1023px]:text-label";
 
 export const footerColTitleCaps = "tracking-[0.12em] capitalize";
 
@@ -454,7 +473,7 @@ export const footerFoldBody =
   "max-[767px]:noscript:visible max-[767px]:noscript:grid-rows-[1fr] max-[767px]:invisible max-[767px]:grid max-[767px]:grid-rows-[0fr] max-[767px]:transition-[grid-template-rows,padding,visibility] max-[767px]:duration-200 motion-reduce:transition-none";
 
 export const footerColLinks =
-  "[&_a]:inline-block [&_a]:py-[0.28rem] [&_a]:text-body-sm [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_a]:hover:no-underline max-[1023px]:[&_a]:py-[0.3rem] max-[1023px]:[&_a]:text-label max-[1023px]:[&_a]:leading-[1.35] max-[767px]:[&_a]:text-caption max-[767px]:[&_a]:inline-flex max-[767px]:[&_a]:min-h-11 max-[767px]:[&_a]:items-center max-[767px]:[&_a]:py-0";
+  "[&_a]:inline-block [&_a]:py-[0.2rem] [&_a]:text-body-sm [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_a]:hover:no-underline max-[1023px]:[&_a]:py-[0.22rem] max-[1023px]:[&_a]:text-label max-[1023px]:[&_a]:leading-[1.35] max-[767px]:[&_a]:text-caption max-[767px]:[&_a]:inline-flex max-[767px]:[&_a]:min-h-11 max-[767px]:[&_a]:items-center max-[767px]:[&_a]:py-0";
 
 export const footerSocial =
   "m-0 flex list-none flex-wrap items-center gap-[0.65rem] p-0";
@@ -463,7 +482,7 @@ export const socialLink =
   "inline-flex size-[22px] items-center justify-center rounded-none border-0 bg-transparent p-0 text-white hover:bg-transparent hover:text-[var(--beige,#e8d8bb)] [&_svg]:size-[18px]";
 
 export const footerLegal =
-  "mt-[clamp(2.5rem,5vw,4.25rem)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-center text-caption text-white/78 max-[1023px]:mt-9 max-[767px]:mt-7 max-[767px]:flex-col max-[767px]:gap-3";
+  "mt-[clamp(1.5rem,2.5vw,2rem)] flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-center text-caption text-white/78 max-[1023px]:mt-7 max-[767px]:mt-6 max-[767px]:flex-col max-[767px]:gap-3";
 
 export const footerPayments =
   "m-0 flex list-none flex-wrap items-center justify-center gap-[0.45rem] p-0";

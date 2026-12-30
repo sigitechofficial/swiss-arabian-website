@@ -3,7 +3,7 @@
 import { useMemo, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import { ORDER_UUID, parseResultHint as tabbyResultHint } from "@/features/checkout/components/TabbyReturnView";
-import { parseResultHint as telrResultHint } from "@/features/checkout/components/TelrReturnView";
+import { paidAfterCancel, parseResultHint as telrResultHint } from "@/features/checkout/components/TelrReturnView";
 import { parseResultHint as tamaraResultHint, pickOrderId } from "@/features/checkout/components/TamaraReturnView";
 import { storedOrderIdIf, usePaymentRetry, useSettlePayment } from "@/features/checkout/hooks/usePaymentReturn";
 import { useReturnToCheckout } from "@/features/checkout/hooks/useReturnToCheckout";
@@ -434,11 +434,13 @@ export function SapilTelrReturn() {
   const searchParams = useSearchParams();
   const hydrated = useHydrated();
   const hint = useMemo(() => telrResultHint(searchParams.get("result")), [searchParams]);
-  const orderId = storedOrderIdIf(hydrated);
+  // The link names the order (the backend adds it); the order last placed here is a fallback.
+  const orderId = hydrated ? pickOrderId(searchParams.getAll("orderId"), storedOrderIdIf(true)) : null;
   const settlement = useSettlePayment(orderId);
   const other = useReturnToCheckout(orderId, null);
   const home = { label: t("checkout.payHome"), href: "/" };
   const refusedHint = hint === "declined" || hint === "cancelled";
+  const afterCancel = settlement?.kind === "failed" && paidAfterCancel(hint, settlement.status);
   const statusAction = (id: string) => ({ label: t("checkout.payOrderStatus"), href: `/order-confirmation/${id}?verify=1` });
 
   let body: ReactNode;
@@ -452,13 +454,13 @@ export function SapilTelrReturn() {
     );
   } else if (settlement?.kind === "paid") {
     body = <SapilCheckoutSpinner eyebrow={t("checkout.payment")} title={t("checkout.payConfirmed")} body={t("checkout.payConfirmedBody")} />;
-  } else if (orderId && settlement?.kind === "timeout") {
+  } else if (orderId && (settlement?.kind === "timeout" || afterCancel)) {
     body = (
       <PaymentPanel
         eyebrow={t("checkout.payPendingEyebrow")}
         title={t("checkout.payPendingTitle")}
         accent={t("checkout.payPendingAccent")}
-        body={t(refusedHint ? "checkout.payPendingCheckBody" : "checkout.payPendingBody")}
+        body={t(refusedHint || afterCancel ? "checkout.payPendingCheckBody" : "checkout.payPendingBody")}
         primary={statusAction(orderId)}
         secondary={home}
       />
@@ -478,7 +480,7 @@ export function SapilTelrReturn() {
       />
     );
   } else {
-    // No order placed in this browser: all we have is Telr's hint.
+    // No order in the link or placed in this browser: all we have is Telr's hint.
     body = (
       <PaymentPanel
         eyebrow={t(hint === "declined" ? "checkout.payDeclinedEyebrow" : hint === "cancelled" ? "checkout.payCancelledEyebrow" : "checkout.payBankEyebrow")}

@@ -45,7 +45,6 @@ import { CheckoutShippingMethod } from "./checkout/CheckoutShippingMethod";
 import { CheckoutSummary } from "./checkout/CheckoutSummary";
 import { useCheckoutForm } from "../hooks/useCheckoutForm";
 import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "../context/WalletOrderPlacement";
-import { ForwardArrow } from "@/components/ui/ForwardArrow";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { checkoutCtaLabel } from "../utils/checkoutCtaLabel";
 import { StoreCreditOption } from "@/features/storeCredit/components/StoreCreditOption";
@@ -130,6 +129,7 @@ export function CheckoutPageView() {
     activeAddressId,
     activeSavedAddress,
     chooseSavedAddress,
+    onFieldLeft,
   } = useCheckoutForm();
   const errorNames = Object.keys(fieldErrors);
   /** One line of the summary: the problem, with its field's name where it doesn't say it. Billing has
@@ -197,6 +197,7 @@ export function CheckoutPageView() {
                   className={checkoutForm}
                   noValidate
                   onSubmit={handleSubmit}
+                  onBlur={onFieldLeft}
                 >
                   <FieldErrorsProvider errors={fieldErrors}>
                   {errorNames.length > 0 ? (
@@ -218,10 +219,10 @@ export function CheckoutPageView() {
                     session={session}
                     className="m-0 rounded-[var(--radius-lg,4px)] border border-copper bg-white px-4 py-3 text-label text-[var(--ink)]"
                   />
-                  {/* One block: the rows sit close together, whatever gap the page has between its cards.
-                      16px to the contact card, as between the rows (owner, 2026-12-25): the form's 20px gap and the
-                      list's 4px, less 8px. */}
-                  <div className="-mb-2 empty:hidden">
+                  {/* One block: the rows sit close together. To the contact card it keeps the page's own gap
+                      between sections, like every other section (owner, 2026-12-29); -4px takes off the
+                      sideways row's own bottom room. */}
+                  <div className="-mb-1 empty:hidden">
                     {missThis.length ? (
                       <MissThisSwiper
                         products={missThis}
@@ -409,7 +410,6 @@ export function CheckoutPageView() {
                 href="/cart"
               >
                 <span>{t("checkout.orderChanged.backToBag")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             </section>
           ) : null}
@@ -428,7 +428,6 @@ export function CheckoutPageView() {
                 href="/cart"
               >
                 <span>{t("checkout.orderChanged.backToBag")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             </section>
           ) : null}
@@ -442,7 +441,6 @@ export function CheckoutPageView() {
                 href="/products"
               >
                 <span>{t("checkout.empty.explore")}</span>
-                <b aria-hidden="true"><ForwardArrow /></b>
               </LocaleLink>
             </section>
           ) : null}

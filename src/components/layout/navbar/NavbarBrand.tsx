@@ -1,7 +1,6 @@
 "use client";
 
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { brandDisplayName } from "@/lib/brand";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 
 
@@ -9,7 +8,7 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { brandLink, brandLinkMinimal, brandWordmark } from "@/styles/siteChrome";
 import { brandWordmarkFont } from "./brandWordmarkFont";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
+import { useBrandName, useStorefrontLogo } from "@/lib/storefront/StorefrontHostProvider";
 
 export function NavbarBrand({
   crop = false,
@@ -24,6 +23,7 @@ export function NavbarBrand({
   const logo = useStorefrontLogo();
   const t = useShopCopy();
   const locale = useShopLocale();
+  const brandName = useBrandName();
   if (wordmark) {
     return (
       <LocaleLink
@@ -31,7 +31,7 @@ export function NavbarBrand({
         data-brand
         data-brand-wordmark
         href="/"
-        aria-label={t("auth.homeAria", { brand: locale === "en" ? logo.name : brandDisplayName(locale) })}
+        aria-label={t("auth.homeAria", { brand: locale === "en" ? logo.name : brandName })}
       >
         {logo.name.replace(/ /g, "\u00A0")}
       </LocaleLink>
@@ -44,7 +44,7 @@ export function NavbarBrand({
       data-brand
       data-brand-crop={crop ? "" : undefined}
       href="/"
-      aria-label={t("auth.homeAria", { brand: locale === "en" ? logo.name : brandDisplayName(locale) })}
+      aria-label={t("auth.homeAria", { brand: locale === "en" ? logo.name : brandName })}
     >
       {/* The logo file as it is (a small PNG): the optimizer's lossy re-encode blurred its fine lettering. */}
       <MediaImage src={logo.src} alt={logo.alt} width={logo.width} height={logo.height} loading="eager" unoptimized />

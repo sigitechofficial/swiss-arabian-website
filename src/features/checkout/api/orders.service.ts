@@ -1,5 +1,6 @@
 import type { AdMeasurement } from "@/lib/analytics/adMeasurement";
 import { shopperGet, shopperPost } from "@/lib/api/apiClient";
+import { ApiClientError } from "@/lib/api/apiError";
 import { storefrontContextQuery } from "@/lib/storefront/context";
 import type {
   OrderPaymentStatusResponse,
@@ -44,6 +45,22 @@ export async function getOrder(orderId: string): Promise<OrderResponse> {
   return shopperGet<OrderResponse>(
     `/storefront/orders/${encodeURIComponent(orderId)}?${buildGuestParam().toString()}`,
   );
+}
+
+/**
+ * The order this checkout placed, when "place order" got no answer (642); null when it has none. A server from before that
+ * does not know the address: null too, and the checkout goes on as it did.
+ */
+export async function orderOfCheckout(checkoutSessionId: string): Promise<OrderResponse | null> {
+  try {
+    const found = await shopperGet<{ placed: boolean; order: OrderResponse | null }>(
+      `/storefront/orders/by-checkout/${encodeURIComponent(checkoutSessionId)}?${buildContextParams().toString()}`,
+    );
+    return found?.placed ? found.order : null;
+  } catch (error) {
+    if (error instanceof ApiClientError && error.status === 404) return null;
+    throw error;
+  }
 }
 
 export type InitiatePaymentDto = {
@@ -120,6 +137,22 @@ export async function getPaymentStatus(
   );
 }
 
+/**
+ * Whether the platform says the order is paid although paying it ended with an error on the page (643): asked a few times,
+ * because the provider's own message can come a moment later. Not known (offline) is "no": the error stays.
+ */
+export async function paidAfterAll(orderId: string, waits: readonly number[] = [0, 1500, 3000]): Promise<boolean> {
+  for (const wait of waits) {
+    if (wait) await new Promise((resolve) => setTimeout(resolve, wait));
+    const status = await getPaymentStatus(orderId).then(
+      (res) => res.orderPaymentStatus,
+      () => null,
+    );
+    if (isPaidStatus(status)) return true;
+  }
+  return false;
+}
+
 const TERMINAL_SUCCESS = new Set(["PAID", "AUTHORIZED"]);
 
 /** The platform says the order is paid (or its payment authorized): nothing is left to pay. */
@@ -180,4 +213,58 @@ export async function pollUntilPaymentSettles(
     }
   }
   return { success: false, status: last };
+}
+
+/** Why a placed order takes no thank-you page offer (UAE-G1467). */
+export type OrderAddOnClosedReason =
+  | "OFF"
+  | "NO_PRODUCTS"
+  | "WINDOW_CLOSED"
+  | "ORDER_NOT_CONFIRMED"
+  | "ORDER_SHIPPING"
+  | "ADD_ON_ORDER";
+
+export type OrderAddOnOffersResponse = {
+  open: boolean;
+  reason: OrderAddOnClosedReason | null;
+  /** When the offer closes (ISO). */
+  closesAt: string | null;
+  currency?: string | null;
+  /** Listing cards, as GET /storefront/catalog/products sends them. */
+  products: unknown[];
+};
+
+/** The thank-you page offer for a placed order: the products it can still take (UAE-G1467). */
+export async function getOrderAddOnOffers(orderId: string): Promise<OrderAddOnOffersResponse> {
+  return shopperGet<OrderAddOnOffersResponse>(
+    `/storefront/orders/${encodeURIComponent(orderId)}/add-on-offers?${buildGuestParam().toString()}`,
+  );
+}
+
+export type AddOrderAddOnResponse = {
+  /** The linked order just placed, as "place order" answers. */
+  order: OrderResponse;
+  /** The first order's payment method, to pay the linked order with. */
+  payment: {
+    paymentMethodId: string | null;
+    zonePaymentMethodId: string | null;
+    providerCode: string | null;
+  };
+};
+
+/**
+ * Adds an offered product to a placed order: places a linked order with the same contact, address, delivery and
+ * payment method (it ships with the first one, no delivery fee). The same key answers with the same order.
+ */
+export async function addOrderAddOn(
+  orderId: string,
+  body: {
+    items: Array<{ productId: string; variantId?: string; quantity: number }>;
+    idempotencyKey: string;
+  },
+): Promise<AddOrderAddOnResponse> {
+  return shopperPost<AddOrderAddOnResponse>(
+    `/storefront/orders/${encodeURIComponent(orderId)}/add-ons?${buildContextParams().toString()}`,
+    body,
+  );
 }

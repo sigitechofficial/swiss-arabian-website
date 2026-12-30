@@ -71,12 +71,12 @@ describe("a market's languages (admin: Markets → languages)", () => {
     });
   });
 
-  it("serves every language the website has when the market names none it can show", () => {
+  it("serves the default language alone when the market names none it can show", () => {
     expect(localeConfigFromMarket([])).toEqual(fallbackLocaleConfig());
     expect(localeConfigFromMarket(["de"])).toEqual(fallbackLocaleConfig());
-    for (const code of fallbackLocaleConfig().locales) {
-      expect(MESSAGE_LOCALES).toContain(code);
-    }
+    // French is one of the website's languages: nobody switched it on, so it is not offered.
+    expect(MESSAGE_LOCALES).toContain("fr");
+    expect(servesLocale(fallbackLocaleConfig(), "fr")).toBe(false);
   });
 
   describe("outage fallback (no build setting for languages)", () => {
@@ -85,13 +85,13 @@ describe("a market's languages (admin: Markets → languages)", () => {
       vi.resetModules();
     });
 
-    it("every language the website can show, English first; the retired build settings are ignored", async () => {
+    it("the default language alone; the retired build settings are ignored", async () => {
       vi.resetModules();
       vi.stubEnv("NEXT_PUBLIC_SHOP_LOCALES", "fr,en");
       vi.stubEnv("NEXT_PUBLIC_DEFAULT_LOCALE", "fr");
       const mod = await import("./locales");
       expect(mod.fallbackLocaleConfig()).toEqual({
-        locales: ["en", ...mod.MESSAGE_LOCALES.filter((code) => code !== "en")],
+        locales: ["en"],
         defaultLocale: "en",
       });
       expect(mod.DEFAULT_LOCALE).toBe("en");

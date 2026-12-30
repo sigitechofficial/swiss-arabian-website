@@ -74,6 +74,8 @@ export function trackingSummaryFromDetail(
     // The account detail's window, in the tracking answer's shape (an older backend left the
     // last three out: no partial cancel, no reason).
     stopRequest,
+    // The account page shows the refunds itself, from the same detail.
+    refunds: detail.refunds ?? [],
     cancellationWindow: cancellationWindow
       ? {
           ...cancellationWindow,

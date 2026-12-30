@@ -79,10 +79,10 @@ export const cartEyebrow =
 
 /** Eyebrow on cream confirmation / empty states (the page `p` color wins over beige). */
 export const stateEyebrow =
-  "m-0 mb-6 text-caption font-medium tracking-[0.08em] text-[var(--ink-2,#5b5148)] uppercase";
+  "m-0 mb-3 text-caption font-medium text-[var(--ink-2,#5b5148)]";
 
 export const ocEyebrow =
-  "m-0 mb-[10px] text-caption font-medium text-[var(--ink-2,#5b5148)]";
+  "m-0 mb-1.5 text-caption font-medium text-[var(--ink-2,#5b5148)]";
 
 export const collectionTitle =
   "m-0 font-[family-name:var(--font-display)] text-[clamp(2rem,3.6vw,3.15rem)] leading-[1.08] font-medium tracking-[-0.01em]";
@@ -101,7 +101,7 @@ export const doneTitle =
   "m-0 mb-3 font-[family-name:var(--font-display)] text-[clamp(1.45rem,3vw,2rem)] leading-[1.08] font-normal tracking-[-0.015em] text-[var(--ink,#241f1b)]";
 
 export const ocTitle =
-  "m-0 mb-3 font-[family-name:var(--font-display)] text-[clamp(1.7rem,3.2vw,2.4rem)] leading-[1.08] font-normal tracking-[-0.015em] text-[var(--ink,#241f1b)]";
+  "m-0 mb-3 font-[family-name:var(--font-display)] text-[clamp(1.35rem,2vw,1.6rem)] leading-[1.1] font-normal tracking-[-0.01em] text-[var(--ink,#241f1b)]";
 
 export const collectionEm = "text-[var(--beige,#e8d8bb)] not-italic";
 
@@ -112,7 +112,7 @@ export const ocEm = "text-[var(--copper,#8c4435)] not-italic";
 export const doneEm = "text-[var(--copper,#8c4435)] not-italic";
 
 export const collectionIntro =
-  "mt-[0.9rem] max-w-measure-52 text-body leading-[1.7] text-[rgba(250,246,238,0.78)]";
+  "mt-[0.9rem] max-w-measure-52 text-label leading-[1.6] text-[rgba(250,246,238,0.78)]";
 
 export const cartLede =
   "mt-4 max-w-measure-48 text-label leading-[1.55] font-normal text-[var(--ink-2,#5b5148)]";
@@ -152,4 +152,4 @@ export const surfaceCardPad = "p-4 max-[767px]:p-2";
 
 /** A content modal's footer action ("Not now", "Close"): an outline pill, full width on phones. */
 export const contentModalFooterButton =
-  "mx-auto flex min-h-12 w-full max-w-[320px] cursor-pointer items-center justify-center rounded-full border border-solid border-current bg-transparent px-6 text-label! font-semibold! tracking-[0.08em] text-[var(--ink)] uppercase hover:bg-[rgba(33,33,33,0.05)] max-[599px]:max-w-none";
+  "mx-auto flex min-h-12 w-full max-w-[320px] cursor-pointer items-center justify-center rounded-full border border-solid border-current bg-transparent px-6 text-label! font-medium! tracking-[0.08em] text-[var(--ink)] uppercase hover:bg-[rgba(33,33,33,0.05)] max-[599px]:max-w-none";

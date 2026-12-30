@@ -7,6 +7,7 @@ import type { Translator } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useApiQuery } from "@/lib/api/queryHooks";
+import { useMarketNameByCode } from "@/features/markets/hooks/useMarketNameByCode";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { getMyStoreCredit } from "../api/storeCredit.service";
 import type { StoreCreditAccount } from "../types/storeCredit";
@@ -42,6 +43,7 @@ function movementText(row: StoreCreditAccount["movements"][number], t: Translato
 export function useStoreCreditAccounts() {
   const t = useShopCopy();
   const locale = useShopLocale();
+  const marketName = useMarketNameByCode();
   const marketTimeZone = useMarketTimeZone();
   const { data } = useApiQuery(["store-credit"], getMyStoreCredit, { staleTime: 0 });
   return (data?.accounts ?? []).map((account) => {
@@ -53,7 +55,7 @@ export function useStoreCreditAccounts() {
       key: `${account.marketCode}-${account.currencyCode}`,
       balance: money(account.balance),
       // Nothing to use, nothing to say about where.
-      scope: Number(account.balance) > 0 ? t("storeCredit.onlyIn", { market: account.marketName }) : null,
+      scope: Number(account.balance) > 0 ? t("storeCredit.onlyIn", { market: marketName(account.marketCode, account.marketName) }) : null,
       expiring: account.expiring.map((part) => ({
         key: `${part.expiresAt}-${part.amount}`,
         text: t("storeCredit.endsOn", { amount: money(part.amount), date: day(part.expiresAt) }),

@@ -38,7 +38,7 @@ describe("text sizes come from the type scale (UAE-G838)", () => {
     expect(found.length).toBeLessThanOrEqual(MAX_ARBITRARY);
   });
 
-  // text-micro (10px) is only for the pills on a product photo (QA-38) and the desktop header's words
+  // text-micro (10px) is only for the pills on a product photo (QA-38), a card's offer tag (owner, 2026-12-28) and the desktop header's words
   // (menu, Account / Wishlist / Cart, search; 2026-12-18): the owner's choice.
   it("keeps text-micro to the product photo pills and the header", () => {
     const uses = files(SRC).filter((file) => readFileSync(file, "utf8").includes("text-micro"));
@@ -48,9 +48,10 @@ describe("text sizes come from the type scale (UAE-G838)", () => {
     ]);
   });
 
-  // text-menu (11px) is only the desktop menu items (2026-12-18, the owner's choice).
-  it("keeps text-menu to the header", () => {
+  // text-menu (11px) is only the desktop menu items (2026-12-18) and a card's "Best Seller" label
+  // (2026-12-28): the owner's choice.
+  it("keeps text-menu to the header and the card's label", () => {
     const uses = files(SRC).filter((file) => /\btext-menu\b/.test(readFileSync(file, "utf8")));
-    expect(uses.map((file) => path.relative(SRC, file).split(path.sep).join("/"))).toEqual(["styles/siteChrome.ts"]);
+    expect(uses.map((file) => path.relative(SRC, file).split(path.sep).join("/"))).toEqual(["styles/productCard.ts", "styles/siteChrome.ts"]);
   });
 });

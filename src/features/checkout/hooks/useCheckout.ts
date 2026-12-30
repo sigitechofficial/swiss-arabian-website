@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { trackCheckoutStarted } from "@/lib/analytics/siteEvents";
 import { useQueryClient } from "@tanstack/react-query";
 import {
@@ -45,7 +52,14 @@ import {
   staffDiscountPaymentBlocked,
 } from "@/features/employeeBenefits/types/employeeCheckout";
 import { adMeasurement } from "@/lib/analytics/adMeasurement";
-import { placeOrder } from "../api/orders.service";
+import {
+  isPaidStatus,
+  orderOfCheckout,
+  paidAfterAll,
+  placeOrder,
+} from "../api/orders.service";
+import { answerLost, orderPlacedAnyway } from "../utils/lostAnswer";
+import { paymentStartedFor } from "../utils/paymentStarted";
 import {
   autoRetryDelay,
   cardFormIssue,
@@ -67,6 +81,7 @@ import type {
   CheckoutPaymentRules,
   CheckoutSessionResponse,
   DeliveryMethodOption,
+  OrderResponse,
   PaymentMethodOption,
 } from "../types/checkout";
 import {
@@ -140,8 +155,16 @@ import {
   stripeServerUpdate,
 } from "../utils/inlineCardState";
 import { describeOrderChanges, type OrderChanges } from "../utils/orderChanges";
-import { lockBag, PAYMENT_ANSWER_LIMIT_MS, unlockBag, useBagLockScope } from "@/features/cart/utils/bagLock";
-import { deliveryPricingKey, withSelectedDeliveryFee } from "../utils/deliveryPricing";
+import {
+  lockBag,
+  PAYMENT_ANSWER_LIMIT_MS,
+  unlockBag,
+  useBagLockScope,
+} from "@/features/cart/utils/bagLock";
+import {
+  deliveryPricingKey,
+  withSelectedDeliveryFee,
+} from "../utils/deliveryPricing";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 import { useAdInitiateCheckout } from "@/lib/analytics/useAdEvents";
 
@@ -413,7 +436,11 @@ export function useCheckout({
   destination = null,
   destinationRequired = false,
   resumingBag = false,
-}: { destination?: string | null; destinationRequired?: boolean; resumingBag?: boolean } = {}) {
+}: {
+  destination?: string | null;
+  destinationRequired?: boolean;
+  resumingBag?: boolean;
+} = {}) {
   const copy = useShopCopy();
   const cartId = useCartStore((s) => s.cartId);
   const lines = useCartStore((s) => s.lines);
@@ -438,7 +465,9 @@ export function useCheckout({
     shippingDiscountAmount(s.promotions),
   );
   const giftCardsSig = useCartStore((s) => giftCardSignature(s.promotions));
-  const storeCreditUsed = useCartStore((s) => storeCreditAppliedFrom(s.promotions));
+  const storeCreditUsed = useCartStore((s) =>
+    storeCreditAppliedFrom(s.promotions),
+  );
   // A gift chosen on checkout rebuilds the session too, so its line shows without a reload.
   const giftsSig = useCartStore((s) => giftSelectionSignature(s.promotions));
   const loyaltySig = useCartStore((s) =>
@@ -519,6 +548,11 @@ export function useCheckout({
   const placedOrderIdRef = useRef<string | null>(null);
   /** The payment method that order was placed with (a declined card, say). */
   const placedMethodRef = useRef<string | null>(null);
+  /** The checkout whose "place order" got no answer, and what was sent with it (642). */
+  const unansweredRef = useRef<{
+    checkoutSessionId: string;
+    submitted: string;
+  } | null>(null);
 
   const adopt = useCallback((next: CheckoutSessionResponse) => {
     storeCheckoutSessionId(next.checkoutSessionId);
@@ -557,7 +591,11 @@ export function useCheckout({
         } catch (e) {
           // An unpaid order held the bag when we asked. useResumeHeldBag gets it back: still held →
           // checkout starts when it is; already back → ask again, once.
-          if (!(e instanceof ApiClientError) || e.code !== "BAG_AWAITING_PAYMENT") throw e;
+          if (
+            !(e instanceof ApiClientError) ||
+            e.code !== "BAG_AWAITING_PAYMENT"
+          )
+            throw e;
           const cart = await getActiveCart(id);
           setCartFromApi(cart);
           if (!cart.pendingPayment) return resolveSession(id, currentLines);
@@ -863,7 +901,12 @@ export function useCheckout({
     const key = `${methodsKey}#${deliveryPricing}`;
     const previous = deliveryPricedRef.current;
     deliveryPricedRef.current = key;
-    if (previous === null || !previous.startsWith(`${methodsKey}#`) || previous === key) return;
+    if (
+      previous === null ||
+      !previous.startsWith(`${methodsKey}#`) ||
+      previous === key
+    )
+      return;
     void listDeliveryMethods(sessionId)
       .then((delivery) => {
         // A later change (or another session) has its own read.
@@ -944,10 +987,18 @@ export function useCheckout({
     void refreshPaymentMethods(sessionId, paymentRulesRef.current).catch(() => {
       // The list stays; the server checks the method again when the order is placed.
     });
-  }, [sessionId, methodsKey, paymentOffer, status, updatingNow, refreshPaymentMethods]);
+  }, [
+    sessionId,
+    methodsKey,
+    paymentOffer,
+    status,
+    updatingNow,
+    refreshPaymentMethods,
+  ]);
 
   const pricedDeliveryMethods = useMemo(
-    () => withSelectedDeliveryFee(deliveryMethods, session?.selectedDeliveryMethod),
+    () =>
+      withSelectedDeliveryFee(deliveryMethods, session?.selectedDeliveryMethod),
     [deliveryMethods, session?.selectedDeliveryMethod],
   );
 
@@ -1441,34 +1492,95 @@ export function useCheckout({
         active = reopened;
       }
 
+      /**
+       * Pays the placed order as chosen. A card is only sent once the server has started this order's payment (641); the
+       * confirmation only opens once there is nothing left to start (640).
+       */
+      const startChosen = async (orderId: string) => {
+        if (usesCardForm) {
+          if (paymentStartedFor(orderId)) {
+            setStatus("ready");
+            confirmInlinePay(orderId);
+            return;
+          }
+          const started = await payPlacedOrder(orderId);
+          if (started.kind !== "inline") goToConfirmation(orderId);
+          return;
+        }
+        if (covered) {
+          goToConfirmation(orderId);
+          return;
+        }
+        // Telr (and other HPP): await initiate and redirect promptly.
+        // Do not land on confirmation first — that looked like a paid order.
+        const started = await startPayment(
+          orderId,
+          payment && usesHostedRedirect(payment)
+            ? timedRedirect(payment.providerCode)
+            : (href) => window.location.assign(checkoutHref(href)),
+          paymentMethodArg,
+        );
+        if (started.kind !== "redirect") goToConfirmation(orderId);
+      };
+      const payOrder = async (orderId: string) => {
+        try {
+          await startChosen(orderId);
+        } catch (e) {
+          // The start may have worked and only its answer was lost: a method that needs nobody (cash, the test payment)
+          // is then done, and starting it again is refused as "cannot be paid". The order itself says which it is.
+          if (!(await paidAfterAll(orderId, [0]))) throw e;
+          goToConfirmation(orderId);
+        }
+      };
+
       if (placedOrderIdRef.current) {
         setErrorMsg(null);
-        if (usesCardForm) {
-          confirmInlinePay(placedOrderIdRef.current);
-          return;
+        setStatus("submitting");
+        try {
+          await payOrder(placedOrderIdRef.current);
+        } catch (e) {
+          setErrorMsg(
+            paymentStartError(
+              e,
+              copy(
+                usesCardForm
+                  ? "checkout.err.cardStart"
+                  : "checkout.err.paymentStart",
+              ),
+            ),
+          );
+          setStatus("ready");
         }
-        if (payment && usesHostedRedirect(payment)) {
-          setStatus("submitting");
-          try {
-            await startPayment(
-              placedOrderIdRef.current,
-              timedRedirect(payment.providerCode),
-              paymentMethodArg,
-            );
-          } catch (e) {
-            setErrorMsg(
-              paymentStartError(e, copy("checkout.err.paymentStart")),
-            );
-            setStatus("ready");
-          }
-          return;
-        }
-        goToConfirmation(placedOrderIdRef.current);
         return;
       }
 
       setStatus("submitting");
       setErrorMsg(null);
+      // The last press got no answer (642): was the order placed? Asked before anything is saved, because a placed checkout
+      // takes no changes any more.
+      const submitted = JSON.stringify([
+        values,
+        delivery.zoneDeliveryMethodId,
+        payment?.zonePaymentMethodId ?? null,
+      ]);
+      let placedBefore: OrderResponse | null = null;
+      if (
+        unansweredRef.current?.checkoutSessionId === active.checkoutSessionId
+      ) {
+        const unanswered = unansweredRef.current;
+        placedBefore = await orderOfCheckout(active.checkoutSessionId).catch(
+          () => null,
+        );
+        if (placedBefore) unansweredRef.current = null;
+        if (placedBefore && unanswered.submitted !== submitted) {
+          // They changed something since: that order is given back and a new one is placed with what they see now.
+          const reopened = await releasePlacedOrder(placedBefore.orderId);
+          if (!reopened) return;
+          active = reopened;
+          placedBefore = null;
+          setStatus("submitting");
+        }
+      }
       const id = active.checkoutSessionId;
       let placedOrderId: string | null = null;
       // What the shopper is agreeing to: the amounts on screen at this click.
@@ -1490,97 +1602,112 @@ export function useCheckout({
       };
 
       try {
-        const countryCode = active.context?.countryCode;
-        const addressSnapshot = buildAddressSnapshot(values.shipping, {
-          email: values.email,
-          countryCode,
-          parts: values.shippingParts,
-        });
-        const addressDto: SetAddressDto =
-          values.billingSameAsShipping || !values.billing
-            ? { addressSnapshot, billingSameAsShipping: true }
-            : {
-                addressSnapshot,
-                billingAddressSnapshot: buildAddressSnapshot(values.billing, {
-                  email: values.email,
-                  countryCode,
-                }),
-              };
-        await placeSendRef.current;
-        const addressed = await setCheckoutAddress(id, addressDto);
-        // This address has the chosen method hidden: said now, before anything is placed.
-        if (!covered && hiddenByRule(payment, addressed?.paymentRules)) {
-          const said = await reopenPaymentChoice(addressed);
-          if (!said) setErrorMsg(copy("checkout.issue.PAYMENT_METHOD_UNAVAILABLE"));
-          setStatus("ready");
-          return;
-        }
-
-        // The market's checkout questions: only sent when it asks some, so a
-        // market without questions makes exactly the calls it always made.
-        // Only this session's questions are sent (the backend refuses others).
-        const questions = active.questions ?? [];
-        if (questions.length > 0) {
-          await setCheckoutAnswers(
-            id,
-            answersForSubmit(questions, values.answers),
-          );
-        }
-
-        // The marketing boxes, only when this checkout shows some; an empty list clears a tick the
-        // shopper took back.
-        const boxes = active.marketing?.boxes ?? [];
-        if (boxes.length > 0) {
-          const choice = marketingChoice(boxes, values.marketing);
-          const sent = sentTicksRef.current;
-          try {
-            await setCheckoutMarketing(id, choice);
-            sentTicksRef.current = new Set(choice);
-          } catch (e) {
-            if (!canOrderWithoutSavingTicks(boxes, choice, sent)) throw e;
-            // The request may still have arrived.
-            sentTicksRef.current = new Set([...sent, ...choice]);
+        const saveAndCheck = async (): Promise<boolean> => {
+          const countryCode = active.context?.countryCode;
+          const addressSnapshot = buildAddressSnapshot(values.shipping, {
+            email: values.email,
+            countryCode,
+            parts: values.shippingParts,
+          });
+          const addressDto: SetAddressDto =
+            values.billingSameAsShipping || !values.billing
+              ? { addressSnapshot, billingSameAsShipping: true }
+              : {
+                  addressSnapshot,
+                  billingAddressSnapshot: buildAddressSnapshot(values.billing, {
+                    email: values.email,
+                    countryCode,
+                  }),
+                };
+          await placeSendRef.current;
+          const addressed = await setCheckoutAddress(id, addressDto);
+          // This address has the chosen method hidden: said now, before anything is placed.
+          if (!covered && hiddenByRule(payment, addressed?.paymentRules)) {
+            const said = await reopenPaymentChoice(addressed);
+            if (!said) setErrorMsg(copy("checkout.issue.PAYMENT_METHOD_UNAVAILABLE"));
+            setStatus("ready");
+            return false;
           }
-        }
 
-        // Re-assert both choices right before validating: the background
-        // selections from the method-loading effect may still be in flight. One request, one
-        // rebuild of the totals (QA-123).
-        await selectCheckoutMethods(id, {
-          deliveryMethodId: delivery.deliveryMethodId,
-          paymentMethodId: payment?.paymentMethodId,
-        });
-        if (payment) {
-          storeZonePaymentMethodId(payment.zonePaymentMethodId);
-          storePaymentMethodId(payment.paymentMethodId);
-          storePaymentProviderCode(payment.providerCode ?? "");
-        }
+          // The market's checkout questions: only sent when it asks some, so a
+          // market without questions makes exactly the calls it always made.
+          // Only this session's questions are sent (the backend refuses others).
+          const questions = active.questions ?? [];
+          if (questions.length > 0) {
+            await setCheckoutAnswers(
+              id,
+              answersForSubmit(questions, values.answers),
+            );
+          }
 
-        const validated = await validateCheckout(id);
-        setSession(validated);
-        if (validated.validation?.isValid !== true) {
-          const said =
-            validated.validationIssues?.some(
-              (issue) => issue.issueType === "PAYMENT_METHOD_UNAVAILABLE",
-            ) && (await reopenPaymentChoice());
-          if (!said)
-            setErrorMsg(checkoutIssueMessage(validated.validationIssues, copy));
-          setStatus("ready");
-          return;
-        }
+          // The marketing boxes, only when this checkout shows some; an empty list clears a tick the
+          // shopper took back.
+          const boxes = active.marketing?.boxes ?? [];
+          if (boxes.length > 0) {
+            const choice = marketingChoice(boxes, values.marketing);
+            const sent = sentTicksRef.current;
+            try {
+              await setCheckoutMarketing(id, choice);
+              sentTicksRef.current = new Set(choice);
+            } catch (e) {
+              if (!canOrderWithoutSavingTicks(boxes, choice, sent)) throw e;
+              // The request may still have arrived.
+              sentTicksRef.current = new Set([...sent, ...choice]);
+            }
+          }
 
-        // Left checkout before the order was placed: they changed their mind, so none is placed.
-        if (pageLeftRef.current) return;
+          // Re-assert both choices right before validating: the background
+          // selections from the method-loading effect may still be in flight. One request, one
+          // rebuild of the totals (QA-123).
+          await selectCheckoutMethods(id, {
+            deliveryMethodId: delivery.deliveryMethodId,
+            paymentMethodId: payment?.paymentMethodId,
+          });
+          if (payment) {
+            storeZonePaymentMethodId(payment.zonePaymentMethodId);
+            storePaymentMethodId(payment.paymentMethodId);
+            storePaymentProviderCode(payment.providerCode ?? "");
+          }
+
+          const validated = await validateCheckout(id);
+          setSession(validated);
+          if (validated.validation?.isValid !== true) {
+            const said =
+              validated.validationIssues?.some(
+                (issue) => issue.issueType === "PAYMENT_METHOD_UNAVAILABLE",
+              ) && (await reopenPaymentChoice());
+            if (!said)
+              setErrorMsg(checkoutIssueMessage(validated.validationIssues, copy));
+            setStatus("ready");
+            return false;
+          }
+
+          // Left checkout before the order was placed: they changed their mind, so none is placed.
+          return !pageLeftRef.current;
+        };
+        if (!placedBefore && !(await saveAndCheck())) return;
 
         // Keyed by session: a retry can't double-place, but a session rebuilt
         // after a bag change gets its own order.
-        const order = await placeOrder({
-          checkoutSessionId: id,
-          idempotencyKey: `order-${id}`,
-          expectedTotal: shownTotals?.total ?? undefined,
-          expectedAmountPayable: shownTotals?.amountPayable ?? undefined,
-          adMeasurement: adMeasurement(),
-        });
+        const place = async (): Promise<OrderResponse> => {
+          try {
+            return await placeOrder({
+              checkoutSessionId: id,
+              idempotencyKey: `order-${id}`,
+              expectedTotal: shownTotals?.total ?? undefined,
+              expectedAmountPayable: shownTotals?.amountPayable ?? undefined,
+              adMeasurement: adMeasurement(),
+            });
+          } catch (e) {
+            if (!answerLost(e)) throw e;
+            unansweredRef.current = { checkoutSessionId: id, submitted };
+            const placed = await orderPlacedAnyway(id);
+            if (!placed) throw e;
+            unansweredRef.current = null;
+            return placed;
+          }
+        };
+        const order = placedBefore ?? (await place());
         placedOrderId = order.orderId;
         placedOrderIdRef.current = order.orderId;
         placedMethodRef.current = payment?.zonePaymentMethodId ?? null;
@@ -1588,7 +1715,6 @@ export function useCheckout({
         if (order.orderNumber) storeOrderNumber(order.orderNumber);
         const tracking = order.guestTracking;
         if (
-          order.created &&
           order.orderNumber &&
           tracking?.orderAccessToken &&
           !tracking.previouslyIssued
@@ -1601,47 +1727,24 @@ export function useCheckout({
         resetPayAttempt();
         void queryClient.invalidateQueries({ queryKey: ["customer-orders"] });
 
-        if (covered) {
-          // Wallet / gift card fully covered — no gateway step.
+        if (covered || isPaidStatus(order.paymentStatus)) {
+          // Wallet / gift card fully covered, or cash, which the server places with the order (640): no payment step.
           goToConfirmation(order.orderId);
           return;
         }
 
         // Left while it was being placed: no payment is opened on them. The order stays unpaid, and
         // their bag comes back when they next change it or check out, like any payment they leave.
-        if (pageLeftRef.current && (usesCardForm || (payment && usesHostedRedirect(payment)))) return;
-
-        if (payment && usesHostedRedirect(payment)) {
-          // Telr (and other HPP): await initiate and redirect promptly.
-          // Do not land on confirmation first — that looked like a paid order.
-          const started = await startPayment(
-            order.orderId,
-            timedRedirect(payment.providerCode),
-            paymentMethodArg,
-          );
-          if (started.kind !== "redirect") {
-            goToConfirmation(order.orderId);
-          }
+        if (
+          pageLeftRef.current &&
+          (usesCardForm || (payment && usesHostedRedirect(payment)))
+        )
           return;
-        }
 
-        if (!usesCardForm) {
-          // Test Payment / COD / smoke: there is no REST confirm. Leave checkout
-          // immediately, then kick initiate in the background if a charge is due.
-          goToConfirmation(order.orderId);
-          void startPayment(
-            order.orderId,
-            (href) => window.location.assign(checkoutHref(href)),
-            paymentMethodArg,
-          ).catch(() => {
-            // Order is already placed (e.g. Test Payment).
-          });
-          return;
-        }
-        const started = await payPlacedOrder(order.orderId);
-        if (started.kind !== "inline") {
-          goToConfirmation(order.orderId);
-        }
+        // The test payment, cash with a server from before it was placed with the order, and every other method: the page
+        // waits for the start. It used to leave first and start on the side, and a lost request left an order that read
+        // "confirmed" and was cancelled an hour later (640).
+        await payOrder(order.orderId);
         return;
       } catch (e) {
         if (placedOrderId) {

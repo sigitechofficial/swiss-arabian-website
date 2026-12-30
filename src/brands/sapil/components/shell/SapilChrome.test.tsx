@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { NavItem } from "@/features/navigation/types/navigation";
 import { toast } from "@/components/ui/Toaster";
 import { useUiStore } from "@/stores/useUiStore";
@@ -16,12 +16,8 @@ const settings = vi.hoisted(() => ({
   value: { zoneCode: "SAPIL_URD1", currencyCode: "AED", freeDeliveryThreshold: null as number | null, cashOnDelivery: null as boolean | null, priceEditTiers: [] as number[] },
 }));
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/blog", useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/lib/brand", async (orig) => {
-  const actual = await orig<typeof import("@/lib/brand")>();
-  const { sapil } = await import("@/lib/brand/brands/sapil");
-  return { ...actual, getBrand: () => ({ ...sapil, integrations: {} }) };
-});
+const nextNav = vi.hoisted(() => ({ pathname: "/blog", push: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: () => nextNav.pathname, useRouter: () => ({ push: nextNav.push }) }));
 vi.mock("@/providers/MarketProvider", () => {
   const market = { marketId: "SAPIL_URD1", setMarketId: vi.fn(), regionOptions: [{ id: "SAPIL_URD1", label: "Sapil UAE" }], languageOptions: [{ id: "en", label: "English", lang: "en" }, { id: "ar", label: "العربية", lang: "ar" }], contentLanguage: "en-us", catalogContext: null };
   return { useMarket: () => market, useOptionalMarket: () => market };
@@ -57,7 +53,9 @@ vi.mock("@/features/search/hooks/useHeaderSearch", () => ({
 vi.mock("@/brands/sapil/components/bag/SapilBagDrawer", () => ({ SapilBagDrawer: () => <div data-testid="bag" /> }));
 vi.mock("@/features/promotions/components/GiftChoiceHost", () => ({ GiftChoiceHost: () => null }));
 
+// As in a Sapil build.
 beforeEach(() => {
+  vi.stubEnv("NEXT_PUBLIC_STOREFRONT_BRAND_CODE", "SAPIL");
   useAuthStore.setState({ user: null, isAuthenticated: false, bootstrapped: true });
   settings.value = { ...settings.value, freeDeliveryThreshold: null, cashOnDelivery: null, priceEditTiers: [] };
   loading.region = false;
@@ -68,7 +66,28 @@ beforeEach(() => {
   HTMLDialogElement.prototype.showModal ??= function () {};
 });
 
+afterEach(() => {
+  vi.unstubAllEnvs();
+  nextNav.pathname = "/blog";
+  nextNav.push.mockReset();
+  window.history.replaceState(null, "", "/");
+});
+
 describe("SapilChrome", () => {
+  it("signs in from the header and the phone menu and comes back to the same page, query and section (626)", () => {
+    nextNav.pathname = "/~SAPIL_KSA/ar/blog";
+    window.history.replaceState(null, "", "/~SAPIL_KSA/ar/blog?topic=oud#new");
+    render(<SapilChrome>page</SapilChrome>);
+    const header = screen.getByRole("link", { name: "Log in and your orders" });
+    const menu = screen.getByText("Log in · Your orders");
+    for (const link of [header, menu]) {
+      nextNav.push.mockReset();
+      expect(link).toHaveAttribute("href", `/~SAPIL_KSA/ar/login?returnTo=${encodeURIComponent("/~SAPIL_KSA/ar/blog")}`);
+      fireEvent.click(link);
+      expect(nextNav.push).toHaveBeenCalledWith(`/~SAPIL_KSA/ar/login?returnTo=${encodeURIComponent("/~SAPIL_KSA/ar/blog?topic=oud#new")}`);
+    }
+  });
+
   it("draws the v9 chrome from shared data, with no Swiss Arabian text", () => {
     const { container } = render(<SapilChrome>page</SapilChrome>);
     expect(screen.getByRole("link", { name: "New: The Scent Society" })).toHaveAttribute("href", "/collections/scent-society");
@@ -124,10 +143,10 @@ describe("SapilChrome", () => {
     expect(screen.getByRole("link", { name: "New: The Scent Society" })).toBeInTheDocument();
   });
 
-  it("shows the market's free-delivery and cash-on-delivery note and its price edit chip", () => {
+  it("shows the price edit chip and no delivery note in the Shop by bar (owner 2026-12-29)", () => {
     settings.value = { ...settings.value, freeDeliveryThreshold: 100, cashOnDelivery: true, priceEditTiers: [50, 99, 199] };
     render(<SapilChrome>page</SapilChrome>);
-    expect(screen.getByText(`Free delivery from ${aed("100")} · Pay on delivery`)).toBeInTheDocument();
+    expect(screen.queryByText(`Free delivery from ${aed("100")} · Pay on delivery`)).not.toBeInTheDocument();
     expect(within(screen.getByRole("navigation", { name: "Shop by" })).getByRole("link", { name: `Under ${aed("99")}` })).toHaveAttribute("href", "/products?under=99");
   });
 

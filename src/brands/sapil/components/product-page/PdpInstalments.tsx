@@ -68,7 +68,7 @@ export function PdpInstalments({
         <Dialog open onClose={plan.close} label={t("product.payTitle")} closeLabel={t("product.close")}>
           <div className="p-[40px] max-600:p-[24px]">
             <p className="text-[12px] font-[600] tracking-[.14em] uppercase text-sapil-muted">{provider.name}</p>
-            <h2 className="text-[32px] mt-[8px] mb-[8px]">{t("product.payTitle")}</h2>
+            <h2 className="text-[20px] max-749:text-[18px] !font-[500] !leading-[1.15] !tracking-[.02em] mt-[8px] mb-[8px]">{t("product.payTitle")}</h2>
             <p className="text-[15px] text-sapil-ink-2">
               {t("product.payLede", { price: money(price), name: provider.name })}
             </p>

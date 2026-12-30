@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, type ReactNode } from "react";
+import { brandDisplayName, getBrand, type ActiveBrand } from "@/lib/brand";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { storefrontLogo, type StorefrontLogo } from "./brand";
 
@@ -27,6 +28,20 @@ export function StorefrontHostProvider({
 
 export function useStorefrontHost(): string | null {
   return useContext(StorefrontHostContext);
+}
+
+/**
+ * The brand of the page's address. In a component use this, not `getBrand()`: without a host the
+ * server names the build's brand (Swiss Arabian on sp.localhost) and the browser the address's own,
+ * so React reports a text mismatch (its error 418) and redraws the page.
+ */
+export function useBrand(): ActiveBrand {
+  return getBrand(useStorefrontHost());
+}
+
+/** That brand's name in the page's language ("Sapil" / "سابيل"). */
+export function useBrandName(): string {
+  return brandDisplayName(useShopLocale(), useStorefrontHost());
 }
 
 /** The brand's logo, described in the page's language. */

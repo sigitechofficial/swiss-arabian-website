@@ -19,6 +19,7 @@ import { loadMarketShippingFacts } from "@/lib/seo/marketShippingFacts";
 import { applySeoOverrides } from "@/lib/seo/pageSeo";
 import { effectiveProductSeo, parseSchemaOverride } from "@/lib/seo/productSeo";
 import { absoluteUrl, requestOrigin, requestSiteBase } from "@/lib/seo/requestOrigin";
+import { currentSiteHost } from "@/lib/site/currentSite";
 import { storefrontLogo } from "@/lib/storefront/brand";
 import { toDecimalString } from "@/lib/format/money";
 import { CatalogJsonLd, ProductDetailPageView } from "@brand-ui";
@@ -69,8 +70,8 @@ export async function generateMetadata({
  * The product's brand as written by the house ("Swiss Arabian", not the catalog's
  * "SWISS ARABIAN" and not the market's site name). Other brands keep their name.
  */
-function schemaBrandName(catalogBrand: string | null | undefined): string {
-  const house = storefrontLogo().name;
+function schemaBrandName(catalogBrand: string | null | undefined, host: string | null): string {
+  const house = storefrontLogo(host).name;
   const name = catalogBrand?.trim();
   // "SWISS ARABIAN" (D365) and "Swiss Arabian UAE" (Shopify vendor) are the house itself.
   return !name || name.toLowerCase().startsWith(house.toLowerCase()) ? house : name;
@@ -151,7 +152,7 @@ export default async function ProductDetailPage({
   const inStock = product
     ? product.inStock !== false && product.isSellable !== false
     : false;
-  const productBrand = schemaBrandName(product?.brandName);
+  const productBrand = schemaBrandName(product?.brandName, await currentSiteHost());
   const notes = product?.pdpMetafields;
   const delivery = product?.shippingPromise;
   return (

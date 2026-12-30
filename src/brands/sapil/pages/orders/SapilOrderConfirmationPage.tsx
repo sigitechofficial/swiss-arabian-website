@@ -16,6 +16,9 @@ import { SapilBankTransfer } from "../../components/orders/SapilBankTransfer";
 import { OrderSideCard, OrderStateCard, SapilOrderView, orderHeroTone, type OrderTone } from "../../components/orders/SapilOrderView";
 import { stoppedText } from "../../components/orders/TrackingDetails";
 import { AddressLines, orderLines, orderSteps, orderTenders, orderTotals } from "../../components/orders/orderParts";
+import { SapilOrderAddOnOffer } from "../../components/orders/SapilOrderAddOnOffer";
+import { OrderAddOnLinks } from "@/features/checkout/components/OrderAddOnLinks";
+import { linkSlots } from "@/lib/i18n/TextWithLinks";
 
 /** `/order-confirmation/[orderId]`: the v9 "Your order is confirmed" view from the placed order. */
 export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
@@ -31,7 +34,9 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
     return (
       <OrderStateCard
         busy
-        title={polling ? t("account.odConfirming") : t("account.odLoading")}
+        title={
+          !polling ? t("account.odLoading") : payOffline ? shop("checkout.confirmation.cashConfirming") : t("account.odConfirming")
+        }
         body={polling ? t("account.odConfirmingBody") : undefined}
       />
     );
@@ -83,6 +88,8 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
         <br />
         <Serif className="serif">{shop("orders.bankTransfer.waiting")}</Serif>
       </>
+    ) : state === "pending" && payOffline ? (
+      <Serif className="serif">{shop("checkout.confirmation.cashNotConfirmed")}</Serif>
     ) : state === "pending" ? (
       <>
         {t("account.odNotConfirmedTitle")} <Serif className="serif">{t("account.odNotConfirmedAccent")}</Serif>
@@ -120,7 +127,9 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       : transfer
         ? shop("orders.bankTransfer.thanks")
       : state === "pending"
-        ? t("account.odNotConfirmedBody")
+        ? payOffline
+          ? shop("checkout.confirmation.cashNotConfirmedIntro")
+          : t("account.odNotConfirmedBody")
         : // "Emailed" only when the platform sends it (D140).
           details.receipt === "none"
           ? t("account.odReceiptNotEmailed")
@@ -152,9 +161,20 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       headline={headline}
       intro={intro}
       highlight={{ label: t("account.odTotalLabel"), value: total, detail: paymentLabel }}
-      // Until the transfer comes the bank details are the next step, so they stand first.
       steps={details.showProgress && !transfer ? orderSteps(t, details.currentStep) : undefined}
-      notices={<SapilBankTransfer transfer={transfer} />}
+      // Until the transfer comes the bank details are the next step, so they stand first.
+      notices={
+        <>
+          <SapilBankTransfer transfer={transfer} />
+          <OrderAddOnLinks
+            order={order}
+            className="bg-sapil-white rounded-[24px] py-[16px] px-[26px] mb-[20px] text-sapil-ink-2 max-900:px-[20px]"
+            addedTo={t("account.addOnAddedTo", linkSlots(["order"]))}
+          />
+          {/* The thank-you page offer (UAE-G1467): only for a confirmed order that has not ended. */}
+          <SapilOrderAddOnOffer order={order} paymentText={paymentLabel} enabled={state === "success" && !ended} />
+        </>
+      }
       itemsTitle={t("account.odItems", { count: details.itemCount })}
       lines={orderLines(t, money, order.lines, currency, order.promotions, locale)}
       totals={totals.rows}
@@ -192,9 +212,11 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
                   <Button onClick={checkAgain} disabled={checking} className="!h-[44px] !px-[18px] !text-[14px]">
                     {checking ? t("account.odChecking") : t("account.odCheckAgain")}
                   </Button>
-                  <Button href={details.retryHref} variant="line" LinkComponent={SapilLink} className="!h-[44px] !px-[18px] !text-[14px]">
-                    {t("account.odPayNow")}
-                  </Button>
+                  {payOffline ? null : (
+                    <Button href={details.retryHref} variant="line" LinkComponent={SapilLink} className="!h-[44px] !px-[18px] !text-[14px]">
+                      {t("account.odPayNow")}
+                    </Button>
+                  )}
                 </>
               ) : details.trackHref ? (
                 <Button href={details.trackHref} LinkComponent={SapilLink} className="!h-[44px] !px-[18px] !text-[14px]">

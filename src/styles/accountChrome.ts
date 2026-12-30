@@ -60,7 +60,7 @@ export const accountOrderMeta =
   "m-0 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-[var(--ink-2,#5b5148)] [&_b]:font-semibold [&_b]:text-[var(--ink,#241f1b)] [&_i]:text-[var(--line,#d9ccb4)] [&_i]:not-italic";
 
 export const accountOrderCta =
-  "inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-[rgb(33_33_33/0.22)] px-5 text-caption font-semibold text-[var(--ink,#241f1b)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--ink,#241f1b)]";
+  "inline-flex h-10 shrink-0 items-center justify-center rounded-full border border-[rgb(33_33_33/0.22)] px-5 text-caption font-medium text-[var(--ink,#241f1b)] no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:border-[var(--ink,#241f1b)]";
 
 export const accountEmpty = "flex flex-col items-center px-6 py-9 text-center";
 
@@ -96,7 +96,7 @@ export const accountHelpNote =
 /* ── Order detail and tracking ─────────────────────────────────────────────── */
 
 export const accountPrimaryCta =
-  "inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--copper,#8c4435)] px-7 text-label font-semibold text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)]";
+  "inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-[var(--copper,#8c4435)] px-7 text-label font-medium text-white no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep,#6d3428)]";
 
 export const orderHeadMeta = "m-0 mt-3 flex flex-wrap items-center gap-x-3 gap-y-2";
 
@@ -114,10 +114,10 @@ export const orderCancel =
   "flex flex-wrap items-center justify-between gap-4 rounded-[var(--radius-lg,4px)] border border-[#e7d3a8] bg-[#f7efdd] px-5 py-4 text-[#6d5320]";
 
 export const orderCancelBtn =
-  "inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-[#c9a45c] bg-white px-5 text-caption font-semibold text-[#6d5320] transition-colors [font:inherit] hover:bg-[#fbf5e8] disabled:opacity-60";
+  "inline-flex h-10 cursor-pointer items-center justify-center rounded-full border border-[#c9a45c] bg-white px-5 text-caption font-medium text-[#6d5320] transition-colors [font:inherit] hover:bg-[#fbf5e8] disabled:opacity-60";
 
 export const orderCancelConfirm =
-  "inline-flex h-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#8c3a2b] px-5 text-caption font-semibold text-white transition-opacity [font:inherit] disabled:opacity-60";
+  "inline-flex h-10 cursor-pointer items-center justify-center rounded-full border-0 bg-[#8c3a2b] px-5 text-caption font-medium text-white transition-opacity [font:inherit] disabled:opacity-60";
 
 /**
  * Progress: five numbered stops joined by a hairline that fills in copper. Phones have about 67px
@@ -182,7 +182,7 @@ export const orderDetailText =
 export const orderShipment = "px-6 py-5 max-[599px]:px-5 [&+&]:border-t [&+&]:border-[var(--line)]";
 
 export const orderShipmentCta =
-  "inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-[rgb(33_33_33/0.22)] px-4 text-caption font-semibold text-[var(--ink,#241f1b)] no-underline transition-colors hover:border-[var(--ink,#241f1b)]";
+  "inline-flex h-9 shrink-0 items-center justify-center rounded-full border border-[rgb(33_33_33/0.22)] px-4 text-caption font-medium text-[var(--ink,#241f1b)] no-underline transition-colors hover:border-[var(--ink,#241f1b)]";
 
 /** Events: a dot per entry on a hairline; the newest dot is copper. */
 export const orderEvents = "m-0 flex list-none flex-col p-0";

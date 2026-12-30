@@ -1,5 +1,7 @@
 "use client";
 
+import { paidAfterAll } from "../api/orders.service";
+import { paymentStartedFor } from "../utils/paymentStarted";
 import { useState } from "react";
 import { useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 import type { StripeExpressCheckoutElementConfirmEvent } from "@stripe/stripe-js";
@@ -62,7 +64,8 @@ export function useStripeWalletPayment({
     setBusy(true);
     setError(null);
     const payOrderId = orderId || (placeOrder ? await placeOrderInTime(placeOrder) : null);
-    if (!payOrderId) {
+    // Also without a payment of ours for the order (641): the wallet's money would have no order.
+    if (!payOrderId || !paymentStartedFor(payOrderId)) {
       event.paymentFailed({ reason: "fail" });
       setBusy(false);
       return false;
@@ -82,12 +85,18 @@ export function useStripeWalletPayment({
         ...(contact.phone ? { phoneNumber: contact.phone } : {}),
         ...(billingAddress ? { billingAddress } : {}),
       });
-      if (confirmResult.type === "error") {
+      if (confirmResult.type === "error" && !(await paidAfterAll(payOrderId, [0]))) {
         setError(stripeConfirmError(confirmResult.error));
         setBusy(false);
         return false;
       }
     } catch (caught) {
+      // The line can fail after the wallet was charged (643): then the order is paid, and its page opens.
+      if (await paidAfterAll(payOrderId)) {
+        clearPaymentState();
+        window.location.replace(checkoutHref(`/order-confirmation/${payOrderId}`));
+        return true;
+      }
       event.paymentFailed({ reason: "fail" });
       setError(caught instanceof Error ? { code: "message", message: caught.message } : { code: "failed" });
       setBusy(false);

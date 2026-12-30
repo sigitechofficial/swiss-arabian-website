@@ -5,6 +5,7 @@ import {
   catalogListingHasActiveFilters,
   parseCatalogListingParams,
   type CatalogListingQuery,
+  type CatalogListingSort,
 } from "../types/catalogFacets";
 
 /**
@@ -20,19 +21,25 @@ import {
  * to the filtered listing as its data, fresh for 30 s: nothing was fetched and the grid kept the
  * whole collection under "Musk".
  */
-export function useUrlListingQuery(serverPage: number): {
+export function useUrlListingQuery(
+  serverPage: number,
+  /** The listing's own order when the address names none (collections: price, high to low). */
+  defaultSort?: CatalogListingSort,
+): {
   listingQuery: CatalogListingQuery;
   useServerListing: boolean;
   /** O5: `?offer=<code>`: the product list of an offer without its own page. */
   offerCode: string | null;
 } {
   const params = new URLSearchParams(useSearchParams()?.toString() ?? "");
-  const listingQuery = parseCatalogListingParams(params);
+  const parsed = parseCatalogListingParams(params);
+  const listingQuery = parsed.sort || !defaultSort ? parsed : { ...parsed, sort: defaultSort };
   const offerCode = params.get("offer")?.trim() || null;
+  // The server rendered the listing in its default order.
   const useServerListing =
     !offerCode &&
     !catalogListingHasActiveFilters(listingQuery) &&
-    !listingQuery.sort &&
+    listingQuery.sort === defaultSort &&
     listingQuery.page === serverPage;
   return { listingQuery, useServerListing, offerCode };
 }

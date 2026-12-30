@@ -38,6 +38,7 @@ const full = {
   consentRequired: false,
   cookieBanner: { en: { title: "Cookies at our shop" }, ar: { body: "نص" } },
   pageDesigns: { contact: 2, "policy.refund": 2 },
+  fragranceFamilies: { "white-floral": { en: "White Floral", ar: "زهور بيضاء" } },
 };
 
 describe("parseSiteIntegrations (backend answer → what the page may load)", () => {
@@ -75,6 +76,12 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
     expect(parseSiteIntegrations({ ...full, pageDesigns: { "Bad Key": 2 } }).pageDesigns).toEqual({});
     expect(parseSiteIntegrations({ ...full, pageDesigns: { contact: "2" } }).pageDesigns).toEqual({});
     expect(SITE_INTEGRATIONS_OFF.pageDesigns).toEqual({});
+  });
+
+  it("scent families: an older backend or a malformed answer means none (the codes' words are shown)", () => {
+    const { fragranceFamilies: _f, ...older } = full;
+    expect(parseSiteIntegrations(older).fragranceFamilies).toEqual({});
+    expect(parseSiteIntegrations({ ...full, fragranceFamilies: { "Bad Key": {} } }).fragranceFamilies).toEqual({});
   });
 
   it("drops each malformed integration on its own, never rendering a bad value into a tag", () => {

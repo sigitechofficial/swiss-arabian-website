@@ -41,7 +41,10 @@ vi.mock("../utils/startPayment", async (original) => ({
     inline: { provider: "paymob", clientSecret: "secret-1", publicKey: "pk" },
   })),
 }));
-vi.mock("../api/orders.service", () => ({ placeOrder: api.placeOrder }));
+vi.mock("../api/orders.service", async (original) => ({
+  ...(await original<typeof import("../api/orders.service")>()),
+  placeOrder: api.placeOrder,
+}));
 vi.mock("../api/checkout.service", () => {
   const record = (name: string) => async () => {
     api.calls.push(name);

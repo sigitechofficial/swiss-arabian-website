@@ -4,7 +4,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useShopHasOwnText, useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { dir as textDirection, type ShopLocale } from "@/lib/i18n/locales";
-import { useEffect, useId, useState, type RefObject } from "react";
+import { useEffect, useState, type RefObject } from "react";
 import { ContentModal } from "@/components/ui/ContentModal";
 import { OfferGlyph } from "./OfferGlyph";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
@@ -17,9 +17,7 @@ import {
   mapDiscoveryOffers,
   offerStamp,
   offersLedByProduct,
-  voucherSubline,
 } from "../utils/offerVoucher";
-import { OtherOffersLine } from "./OtherOffersLine";
 
 export function OffersForYou({
   product,
@@ -77,6 +75,10 @@ export function OffersForYou({
   );
 }
 
+/**
+ * The product page's offers in one glance: the best percentage and how many offers there are (owner,
+ * 2026-12-28; it listed them by name before). A single offer is named. A press opens them all.
+ */
 function OfferVoucher({
   offers,
   locale,
@@ -86,15 +88,12 @@ function OfferVoucher({
   locale: ShopLocale;
   onOpen: (trigger: HTMLButtonElement) => void;
 }) {
-  const titleId = useId();
-  const subId = useId();
   const first = offers[0];
   const headline =
     first.headline || (typeof first.title === "string" ? first.title : "");
   const t = useShopCopy();
-  const subline = voucherSubline(offers, t);
   const stamp = offerStamp(offers);
-  const countLabel = t("promo.offerCount", { count: offers.length });
+  const only = offers.length === 1;
 
   return (
     <button
@@ -103,53 +102,33 @@ function OfferVoucher({
       className="offer-voucher group flex w-full cursor-pointer overflow-hidden rounded-xl border border-[#E8D5B0] bg-[#FFF8EC] text-start"
       aria-haspopup="dialog"
       aria-controls="pdp-offers-dialog"
-      aria-describedby={`${titleId} ${subId}`}
       onClick={(event) => onOpen(event.currentTarget)}
     >
-      <span className="grid w-[5.25rem] shrink-0 place-items-center bg-[#8A4332] px-2 py-2 text-[#FFF8EC] max-[420px]:w-[4.25rem]">
-        <span className="grid justify-items-center gap-0">
+      <span className="grid w-[5.25rem] shrink-0 place-items-center bg-[#8A4332] px-1 py-2 text-center text-[#FFF8EC] max-[420px]:w-[4.25rem]">
+        <span className="grid justify-items-center gap-0.5 whitespace-nowrap">
           {stamp?.upTo ? (
-            <span className="text-caption font-bold tracking-[0.14em] uppercase">
+            <span className="text-caption leading-tight font-semibold tracking-[0.06em] uppercase">
               {t("promo.upTo")}
             </span>
           ) : null}
-          <span className="font-[family-name:var(--font-display)] text-title-lg leading-none max-[420px]:text-title-sm">
-            {stamp ? `${stamp.percent}%` : offers.length}
+          <span className="font-[family-name:var(--font-display)] text-title leading-none max-[420px]:text-title-sm [&_svg]:size-8">
+            {stamp ? `${stamp.percent}%` : <OfferGlyph icon={first.icon} />}
           </span>
-          <span className="text-caption font-bold tracking-[0.12em] uppercase">
-            {stamp ? t("promo.off") : t("promo.offerWord", { count: offers.length })}
-          </span>
+          {stamp ? <span className="text-caption leading-tight font-semibold tracking-[0.06em] uppercase">{t("promo.off")}</span> : null}
         </span>
       </span>
-      <span className="flex min-w-0 flex-1 flex-col gap-0.5 border-s border-dashed border-[#E8D5B0] px-3 py-2">
-        <span className="flex items-center justify-between gap-2">
-          <span className="text-caption font-bold tracking-[0.14em] text-[#8A4332] uppercase">
-            {t("promo.forYou")}
-          </span>
-          <span className="inline-flex min-h-6 items-center rounded-full border border-[#8A4332]/70 px-2 text-caption font-semibold text-[#8A4332]">
-            {countLabel}
-          </span>
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 border-s border-dashed border-[#E8D5B0] px-4 py-3">
+        <span className="font-[family-name:var(--font-display)] text-body leading-tight font-semibold text-[#211B17] capitalize">
+          {only ? t("promo.forYouOne") : t("promo.exclusiveOffers", { count: offers.length })}
         </span>
-        <span
-          id={titleId}
-          className="font-[family-name:var(--font-display)] text-body leading-tight text-[#211B17] [overflow-wrap:anywhere]"
-        >
-          {/* The whole name, wrapped (QA-92 at 375), in its own direction (QA-97). */}
-          <bdi>{headline}</bdi>
-        </span>
-        {subline ? (
-          <OtherOffersLine
-            id={subId}
-            subline={subline}
-            className="text-caption leading-snug text-[#5F534A]"
-          />
-        ) : (
-          <span id={subId} className="sr-only">
-            {countLabel}
+        {only && headline ? (
+          <span className="text-label leading-snug text-[#5F534A] [overflow-wrap:anywhere]">
+            {/* The whole name, wrapped (QA-92 at 375), in its own direction (QA-97). */}
+            <bdi>{headline}</bdi>
           </span>
-        )}
-        <span className="mt-0.5 inline-flex items-center gap-1 text-caption font-bold tracking-[0.08em] text-[#8A4332] uppercase">
-          {t("promo.viewAll")}
+        ) : null}
+        <span className="inline-flex items-center gap-1 text-label font-medium text-[#8A4332]">
+          {t(only ? "promo.viewOne" : "promo.viewAll")}
           <svg
             viewBox="0 0 20 20"
             className="size-3.5 rtl:-scale-x-100"
@@ -203,7 +182,7 @@ function OffersDialog({
   // The site's one content modal with its own header: the iOS sheet's on phones (owner, 2026-12-26:
   // a red band under a separate handle row looked nothing like one).
   return (
-    <ContentModal onClose={requestClose} title={t("promo.forYou")} size="md" closeLabel={t("promo.close")} flush>
+    <ContentModal onClose={requestClose} title={t(offers.length === 1 ? "promo.forYouOne" : "promo.forYou")} size="md" closeLabel={t("promo.close")} flush>
       <div
         id="pdp-offers-dialog"
         dir={textDirection(locale)}

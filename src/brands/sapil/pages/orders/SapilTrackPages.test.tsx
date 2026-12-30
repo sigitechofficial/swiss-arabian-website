@@ -30,6 +30,7 @@ function summary(overrides: Partial<OrderTrackingSummary> = {}): OrderTrackingSu
     displayNumber: null,
     paymentStatus: "PENDING",
     stopRequest: { canAsk: false, askedAt: null },
+    refunds: [],
     customerState: { progressStep: 4, stopped: null, active: false, payable: false, primaryAction: "VIEW", note: null },
     bankTransfer: null,
     refunds: [],
@@ -92,6 +93,19 @@ const timeline = {
   ],
 } as unknown as OrderTrackingTimeline;
 
+const REFUND: OrderTrackingSummary["refunds"][number] = {
+  refundId: "r-1",
+  refundNumber: "RFND-1",
+  state: "completed",
+  requestedAmount: "99.00",
+  refundedAmount: "99.00",
+  currency: "AED",
+  requestedAt: "2026-11-14T08:00:00Z",
+  completedAt: "2026-11-14T09:00:00Z",
+  parts: [{ type: "card", label: "Original payment method", amount: "99.00", currency: "AED", points: null, cardLast4: null, paidWith: null, giftCardMaskedCode: null, state: "done" }],
+  items: [{ orderLineId: "l-1", name: "Oud Perfume", quantity: 1 }],
+};
+
 async function renderIn(locale: "en" | "ar") {
   state.path = locale === "ar" ? "/ar/track/SP-1" : "/track/SP-1";
   const messages = await loadSapilMessages(locale);
@@ -126,6 +140,15 @@ describe("Sapil tracking page", () => {
       expect.stringMatching(/12:00.*Delivered/),
       expect.stringMatching(/11:55.*Shipment created/),
     ]);
+  });
+
+  it("shows a guest what was refunded and how much", async () => {
+    state.tracking = { loading: false, summary: summary({ refunds: [REFUND] }), timeline, ownOrder: false };
+    await renderIn("en");
+    const list = document.querySelector('[data-sapil="refunds"]');
+    expect(list?.textContent).toContain("99.00");
+    expect(list?.textContent).toContain("Oud Perfume");
+    expect(list?.textContent).toContain("RFND-1");
   });
 
   it("counts bottles and shows 'Delivered on' instead of an estimate once delivered", async () => {

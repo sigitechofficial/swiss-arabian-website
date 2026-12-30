@@ -24,6 +24,8 @@ import { returnPromiseLine, shippingDaysLine, shippingThresholdLine } from "../u
 import { useMarketDocument } from "./useMarketDocument";
 import { useProductSource } from "./productSource";
 import { useAdViewContent } from "@/lib/analytics/useAdEvents";
+import { useProductDisplayPrice } from "@/features/promotions/hooks/useProductDisplayPrice";
+import { shownPrice } from "@/features/catalog/utils/displayPrice";
 
 /** The bag line of a product (lives with the cart's line limit; kept here for existing imports). */
 export { cartLineForProduct };
@@ -103,7 +105,12 @@ export function useProductDetailPage({ product: serverDetail, serverZoneCode = n
     [lines, product],
   );
 
-  useAdViewContent(product);
+  // The ad pixels get the price this shopper sees (with an automatic offer), so only once it is known.
+  const shown = shownPrice(useProductDisplayPrice(product));
+  // Not while the price is pending: the list price may not be what the shopper then sees.
+  useAdViewContent(
+    product && shown && !shown.pending ? { sku: product.sku, name: product.title, price: shown.now, currency: shown.currency } : null,
+  );
 
   useEffect(() => {
     if (!product) return;

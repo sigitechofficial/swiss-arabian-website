@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WalletOrderPlacementProvider, type PlaceWalletOrder } from "../context/WalletOrderPlacement";
 import { placeOrderInTime, useStripeWalletPayment, WALLET_ORDER_LIMIT_MS } from "./useStripeWalletPayment";
+import { notePaymentStarted } from "../utils/paymentStarted";
 
 /**
  * Apple Pay / Google Pay (Stripe) confirmed before the order exists (Azure dev 2026-12-14: the
@@ -35,7 +36,10 @@ describe("useStripeWalletPayment", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   it("with no order yet, the checkout places it and the same wallet confirmation pays it", async () => {
-    const placeOrder = vi.fn().mockResolvedValue("order-9");
+    const placeOrder = vi.fn(async () => {
+      notePaymentStarted("order-9");
+      return "order-9";
+    });
     const { result } = renderHook(() => useStripeWalletPayment({ orderId: "" }), { wrapper: inCheckout(placeOrder) });
     const event = walletEvent();
     await act(() => result.current.pay(event as never));
@@ -72,6 +76,7 @@ describe("useStripeWalletPayment", () => {
 
   it("an order already placed is paid directly", async () => {
     const placeOrder = vi.fn();
+    notePaymentStarted("order-3");
     const { result } = renderHook(() => useStripeWalletPayment({ orderId: "order-3" }), {
       wrapper: inCheckout(placeOrder),
     });

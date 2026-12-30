@@ -120,7 +120,6 @@ export function TrackLookupView() {
             </label>
             <button type="submit" className={checkoutCta}>
               <span>{t("track.trackOrder")}</span>
-              <b aria-hidden="true"><ForwardArrow /></b>
             </button>
           </div>
         </form>

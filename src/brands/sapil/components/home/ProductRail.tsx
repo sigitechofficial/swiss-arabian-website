@@ -12,7 +12,7 @@ import { RAIL_HEAD_DESKTOP_ONLY, RailControls, RailFooter, useRail } from "./use
 export type ProductRailProps = {
   sectionId: string;
   band?: boolean;
-  eyebrow: ReactNode;
+  eyebrow?: ReactNode;
   title: ReactNode;
   accent?: ReactNode;
   description?: ReactNode;

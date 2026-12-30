@@ -1,9 +1,7 @@
 {
   "$comment": "Sapil French: written when French is added to Sapil's languages. Texts waiting for their translation, per language and message file (\"site\" = src/messages/<lang>.json, \"<brand>:<area>\" = src/brands/<brand>/i18n/messages/<lang>/<area>.json). This is the owner's content list: npm run i18n:check fails on a missing translation that is not listed here, and on a listed one that has been translated (remove it). Translations are written with the change that adds or rewords the English (owner, 2026-12-17) and handed to the owner in a review file; a text still waiting is listed here. Go-live gate: a language served by a production market has an empty list.",
   "ar": {
-    "site": [
-      "returnEstimate.giftCredit"
-    ],
+    "site": [],
     "sapil:account": [],
     "sapil:bag": [],
     "sapil:catalog": [],
@@ -15,7 +13,6 @@
   },
   "fr": {
     "site": [
-      "returnEstimate.giftCredit",
       "checkout.confirmation.paidGiftCardAndPoints",
       "newsletterConfirmPerkLaunches",
       "newsletterConfirmPerkEditions",
@@ -175,7 +172,27 @@
       "forms.error.TOO_LONG",
       "forms.error.FILE_TOO_LARGE",
       "forms.error.FILE_TYPE",
-      "forms.error.FILE_TYPE_PHOTO"
+      "forms.error.FILE_TYPE_PHOTO",
+      "checkout.addOn.title",
+      "checkout.addOn.intro",
+      "checkout.addOn.minutesLeft",
+      "checkout.addOn.add",
+      "checkout.addOn.cancel",
+      "checkout.addOn.confirmPay",
+      "checkout.addOn.confirmPayHint",
+      "checkout.addOn.confirmCod",
+      "checkout.addOn.confirmCodHint",
+      "checkout.addOn.adding",
+      "checkout.addOn.closed",
+      "checkout.addOn.failed",
+      "checkout.addOn.addedTo",
+      "checkout.addOn.confirmTitle",
+      "checkout.addOn.chosen",
+      "checkout.addOn.confirmTitleMany",
+      "checkout.confirmation.emailSent",
+      "checkout.confirmation.inboxSent",
+      "checkout.confirmation.paymentReceived",
+      "checkout.confirmation.placedCod"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",
@@ -640,7 +657,21 @@
       "loginOnlyEmail",
       "loginOnlyPhone",
       "loginWithEmail",
-      "loginWithPhone"
+      "loginWithPhone",
+      "addOnTitle",
+      "addOnIntro",
+      "addOnPaidWith",
+      "addOnMinutesLeft",
+      "addOnAdd",
+      "addOnCancel",
+      "addOnConfirmPay",
+      "addOnConfirmPayHint",
+      "addOnConfirmCod",
+      "addOnConfirmCodHint",
+      "addOnAdding",
+      "addOnClosed",
+      "addOnFailed",
+      "addOnAddedTo"
     ],
     "sapil:bag": [
       "title",

@@ -134,7 +134,8 @@ describe("SapilHomeSections", () => {
     expect(screen.getByText("still fizzing.")).toHaveClass("font-sapil-serif", "italic");
     expect(h).toContainElement(screen.getByText("still fizzing."));
     expect(screen.getByText("Five new bottles this week.")).toBeInTheDocument();
-    expect(screen.getByText("Fresh")).toBeInTheDocument();
+    // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
+    expect(screen.queryByText("Fresh")).not.toBeInTheDocument();
     expect(screen.queryByText(/Just landed/)).toBeNull();
     // a title without emphasis is all plain; no subtitle → none (as today)
     const best = screen.getByRole("heading", { name: "Loved by everyone" });
@@ -162,11 +163,13 @@ describe("SapilHomeSections", () => {
     expect(screen.getByRole("heading", { name: "Our worlds of scent" })).toBeInTheDocument();
     expect(screen.getByText("worlds")).toHaveClass("font-sapil-serif");
     expect(screen.getByText("Six moods, one shelf.")).toBeInTheDocument();
-    expect(screen.getByText("By note")).toBeInTheDocument();
+    // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
+    expect(screen.queryByText("By note")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Find your note" })).toBeInTheDocument();
     expect(screen.getByText("Tap one to shop it.")).toBeInTheDocument();
     expect(screen.queryByText(/Start with a note/)).toBeNull();
-    expect(screen.getByText("Sets")).toBeInTheDocument();
+    // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
+    expect(screen.queryByText("Sets")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Two is better" })).toBeInTheDocument();
     expect(screen.getByText("better")).toHaveClass("font-sapil-serif");
     expect(screen.getByText("Saved in your bag.")).toBeInTheDocument();
@@ -187,7 +190,8 @@ describe("SapilHomeSections", () => {
         sections={withData({ new: { priceEditEyebrow: "Small treats", priceEditTitle: "Under a hundred, all of them", priceEditTitleEmphasis: "all of them" } })}
       />,
     );
-    expect(screen.getByText("Small treats")).toBeInTheDocument();
+    // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
+    expect(screen.queryByText("Small treats")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Under a hundred, all of them" })).toBeInTheDocument();
     expect(screen.getByText("all of them")).toHaveClass("font-sapil-serif");
     expect(screen.queryByText(/small price/)).toBeNull();
@@ -199,7 +203,8 @@ describe("SapilHomeSections", () => {
     const reels = render(
       <SapilHomeSections sections={withData({ reels: { heading: "On Instagram", title: "See it worn", titleEmphasis: "worn", subtitle: "Real people, real bottles." } })} />,
     );
-    expect(screen.getByText("On Instagram")).toBeInTheDocument();
+    // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
+    expect(screen.queryByText("On Instagram")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "See it worn" })).toBeInTheDocument();
     expect(screen.getByText("worn")).toHaveClass("font-sapil-serif");
     expect(screen.getByText("Real people, real bottles.")).toBeInTheDocument();
@@ -213,7 +218,8 @@ describe("SapilHomeSections", () => {
         ]}
       />,
     );
-    expect(screen.getByText("Showing now")).toBeInTheDocument();
+    // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
+    expect(screen.queryByText("Showing now")).not.toBeInTheDocument();
     expect(screen.getByText("every day")).toHaveClass("font-sapil-serif");
     expect(screen.getByText("Films first.")).toBeInTheDocument();
     expect(screen.queryByText("Now playing")).toBeNull();

@@ -30,11 +30,17 @@ export function bottleLabels(
   return distinct(labels) ? labels : null;
 }
 
-/** A bottle's label at a card's width: "EDP - 75ML" reads "EDP 75ML", "'- 12ML" (no type) "12ML". */
+/**
+ * A bottle's label at a card's width, written one way: "EDP - 75 ML" and "EDP-75ML" read "EDP 75ML",
+ * "Extrait De Parfum - 50ML" "Extrait 50ML", "'- 12ML" (no type) "12ML".
+ */
 export function shortBottleLabel(label: string): string {
   const short = label
     .replace(/^[^\p{L}\p{N}(]+/u, "")
+    .replace(/\b(extrait)\s+de\s+parfum\b/i, "$1")
     .replace(/\s+[-–]\s+/g, " ")
+    .replace(/(\p{L})[-–](?=\d)/gu, "$1 ")
+    .replace(/(\d)\s+(?=(?:ml|grm|gm|g)\b)/gi, "$1")
     .trim();
   return short || label;
 }
