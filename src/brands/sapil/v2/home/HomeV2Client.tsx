@@ -126,7 +126,6 @@ export function HomeV2Client({ products }: Props) {
     // Pins swap in a frame early, so a pinned scene never jumps as it starts.
     ScrollTrigger.defaults({ anticipatePin: 1 });
     const PHONE = MOOD_PHONE();
-    // Touch tablets get no "hold" pins either (they read as the page sticking); a desktop with a mouse keeps them.
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const TOUCH = matchMedia("(hover:none)").matches;
     const $ = (id: string) => el.querySelector<HTMLElement>(`#${id}`);
@@ -205,19 +204,10 @@ export function HomeV2Client({ products }: Props) {
         .from(".hHead p", { opacity: 0, y: 20, duration: 0.3 }, 0.6)
         .to({}, { duration: 0.3 });
 
-      const stopper = (id: string, len: number) =>
-        ScrollTrigger.create({
-          trigger: `#${id}`,
-          start: () => (($(id)?.offsetHeight ?? 0) > innerHeight ? "bottom bottom" : "top top"),
-          end: `+=${len}%`,
-          pin: true,
-          anticipatePin: 1,
-        });
+      // No "hold" pins on any screen (owner 2026-12-30: the full-screen holds read as empty space).
 
-      if (!PHONE && !TOUCH) stopper("story", 45);
       gsap.to("#story .w", { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: "#story", start: "top 75%", end: "bottom 70%", scrub: true } });
 
-      if (!PHONE && !TOUCH) stopper("faces", 55);
       gsap.utils.toArray<HTMLElement>(".fc").forEach((c, k) => {
         gsap.to(c.querySelector("img"), { scale: 1, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "bottom 40%", scrub: true } });
         gsap.fromTo(c, { y: () => innerHeight * (k % 2 ? 0.06 : 0.02) }, { y: () => -innerHeight * (k % 2 ? 0.06 : 0.02), ease: "none", scrollTrigger: { trigger: "#faces", start: "top bottom", end: "bottom top", scrub: 1 } });
@@ -296,7 +286,6 @@ export function HomeV2Client({ products }: Props) {
       });
       ScrollTrigger.create({ trigger: "#worlds", start: "top 55%", onEnter: () => playPanels() });
 
-      if (!PHONE && !TOUCH) stopper("notes", 60);
 
       // Shop by mood: one person per sixth of the pinned scroll. Phones (owner 2026-12-30: "confusing") get no pin:
       // the section scrolls like any other and the shopper picks a mood from its pills or by swiping the photo.
@@ -316,7 +305,6 @@ export function HomeV2Client({ products }: Props) {
         gsap.from(".mod", { yPercent: 30, opacity: 0, stagger: 0.08, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: "#moods", start: "top 70%" } });
       }
 
-      if (!PHONE && !TOUCH) stopper("trend", 45);
       const mqs = ["mq1", "mq2"].map((id, k) => ({
         el: $(id)!,
         tw: gsap.fromTo(`#${id}`, { xPercent: k ? -50 : 0 }, { xPercent: k ? 0 : -50, duration: 60, ease: "none", repeat: -1 }),
