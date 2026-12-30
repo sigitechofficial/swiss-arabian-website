@@ -2,7 +2,7 @@ import { cache } from "react";
 import { getTranslator } from "@/lib/i18n/messages";
 import type { ShopLocale } from "@/lib/i18n/locales";
 import { loadServerMarkets } from "@/lib/seo/serverMarket";
-import type { ContentTokenValues } from "./contentTokens";
+import { fillContentData, namesToken, type ContentTokenValues } from "./contentTokens";
 import { contentTokenValues } from "./contentTokenValues";
 
 /**
@@ -19,3 +19,13 @@ export const serverContentTokenValues = cache(
     return contentTokenValues(market?.delivery ?? null, locale, await getTranslator(locale), market?.returnWindows);
   },
 );
+
+/**
+ * Text from the backend with its tokens filled for the market and language: products, collections,
+ * categories, articles, stores and search titles. A sentence naming a value the market lacks is
+ * left out.
+ */
+export async function fillServerTokens<T>(data: T, locale: string, zoneCode: string | null | undefined): Promise<T> {
+  if (!namesToken(data)) return data;
+  return fillContentData(data, await serverContentTokenValues((locale || "en") as ShopLocale, zoneCode));
+}

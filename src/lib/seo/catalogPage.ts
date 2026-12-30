@@ -18,6 +18,7 @@ import {
   isCatalogUnavailable,
 } from "@/features/catalog/api/catalog.service";
 import { fetchPublishedHome } from "@/features/cms/api/cmsContent.service";
+import { fillServerTokens } from "@/features/cms/utils/serverContentTokens";
 import type { CmsHomeResult } from "@/features/cms/types/cmsHome.types";
 import type { ProductListResult } from "@/features/catalog/api/catalog.service";
 import { COLLECTION_DEFAULT_SORT } from "@/features/catalog/types/catalogFacets";
@@ -143,13 +144,15 @@ export const loadCatalogDocument = cache(
     if (!resolved.zoneCode) {
       return { ...resolved, ...empty };
     }
+    // `{deliveryDays}` and the others in its texts, for the page, its metadata and structured data (ST-56).
+    const filled = <T,>(document: T) => fillServerTokens(document, resolved.locale, resolved.zoneCode);
     if (kind === "product") {
       const { product, missing } = await fetchProductBySlugOutcome(
         slug,
         resolved.zoneCode,
         resolved.market,
       );
-      return { ...resolved, ...empty, product, missing };
+      return { ...resolved, ...empty, product: await filled(product), missing };
     }
     if (kind === "collection") {
       const [{ collection }, initial] = await Promise.all([
@@ -164,7 +167,7 @@ export const loadCatalogDocument = cache(
       return {
         ...resolved,
         ...empty,
-        collection,
+        collection: await filled(collection),
         listing: initial.listing,
         missing: initial.missing && !collection,
       };
@@ -174,7 +177,7 @@ export const loadCatalogDocument = cache(
       resolved.zoneCode,
       resolved.market,
     );
-    return { ...resolved, ...empty, category, missing };
+    return { ...resolved, ...empty, category: await filled(category), missing };
   },
 );
 

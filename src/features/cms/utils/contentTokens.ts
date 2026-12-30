@@ -158,6 +158,11 @@ export function fillContentHtml(html: string, values: ContentTokenValues): strin
   return loose.replace(/<(p|li|h[1-6]|td|th|dd|dt|blockquote|figcaption)(\s[^>]*)?>\s*<\/\1>/gi, "");
 }
 
+/** Whether anything in the data names a token: most text does not, and is then left as it is. */
+export function namesToken(data: unknown): boolean {
+  return HAS_TOKEN.test(JSON.stringify(data) ?? "");
+}
+
 /** Every string inside section data (any depth), filled as plain text. */
 export function fillContentData<T>(data: T, values: ContentTokenValues): T {
   if (typeof data === "string") {
