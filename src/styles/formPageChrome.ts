@@ -25,8 +25,9 @@ export const fpFields = "-mb-5.5 grid grid-cols-1 gap-x-6 md:-mb-6 md:grid-cols-
 /** A group in the list draws no box of its own: a line may hold the last question of one and the first of the next. */
 export const fpGroup = "contents [&>div]:pb-5.5 md:[&>div]:pb-6";
 
-/* A question: label, box and message share their lines with the field beside them, so the boxes stay level. */
-export const fpField = "row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0";
+/* A question: its label shares a line with the one beside it, so the boxes stay level. The message stands in the
+   box's own cell, right under it, also beside a taller box (the CV). */
+export const fpField = "row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0";
 export const fpFieldWide = `${fpField} md:col-span-full`;
 export const fpLabel = "mb-2 block text-label leading-5 font-normal text-d2-espresso";
 export const fpError = "mt-1 flex gap-1.5 text-label leading-5 text-[var(--sa-action-danger)]";

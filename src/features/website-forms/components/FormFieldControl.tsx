@@ -228,7 +228,6 @@ export function FormFieldControl({
       />
     );
   } else if (field.type === "PHONE") {
-    // Its error stands on the shared line, level with the field beside it.
     return (
       <div className={fpField}>
         <div className="self-end">
@@ -237,18 +236,20 @@ export function FormFieldControl({
           </label>
           {help}
         </div>
-        <PhoneNumberField
-          id={id}
-          label={field.label}
-          renderLabel={false}
-          value={text}
-          onChange={onAnswer}
-          onBlur={onLeave}
-          required={field.required}
-          describedBy={helpId ?? undefined}
-          errorId={errorId ?? undefined}
-        />
-        {error}
+        <div className="min-w-0">
+          <PhoneNumberField
+            id={id}
+            label={field.label}
+            renderLabel={false}
+            value={text}
+            onChange={onAnswer}
+            onBlur={onLeave}
+            required={field.required}
+            describedBy={helpId ?? undefined}
+            errorId={errorId ?? undefined}
+          />
+          {error}
+        </div>
       </div>
     );
   } else if (field.type === "FILE") {
@@ -308,18 +309,20 @@ export function FormFieldControl({
         </label>
         {help}
       </div>
-      <div className="min-w-0">{control}</div>
-      {noteKey ? (
-        // On one line with "Required", so the note stays where it is when that appears.
-        <div className="flex flex-wrap gap-x-3">
-          <p id={noteId ?? undefined} aria-hidden={noteHeard || undefined} className={`mt-1 ${fpNote}`}>
-            {t(noteKey)}
-          </p>
-          {error}
-        </div>
-      ) : (
-        error
-      )}
+      <div className="min-w-0">
+        {control}
+        {noteKey ? (
+          // On one line with "Required", so the note stays where it is when that appears.
+          <div className="flex flex-wrap gap-x-3">
+            <p id={noteId ?? undefined} aria-hidden={noteHeard || undefined} className={`mt-1 ${fpNote}`}>
+              {t(noteKey)}
+            </p>
+            {error}
+          </div>
+        ) : (
+          error
+        )}
+      </div>
     </div>
   );
 }
