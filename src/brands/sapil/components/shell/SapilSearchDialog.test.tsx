@@ -19,7 +19,27 @@ vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunches
 const answer = vi.hoisted(() => ({
   state: {} as Record<string, unknown>,
 }));
-vi.mock("@/features/search/hooks/useCatalogSearch", () => ({ useCatalogSearch: () => answer.state }));
+// The search sheet reads the server's suggestions (SEARCH-ENT): the same answer, as the suggest hook gives it.
+vi.mock("@/features/search/hooks/useSearchSuggest", () => ({
+  useSearchSuggest: (q: string) => {
+    const state = answer.state as { products?: unknown[]; total?: number; isSearching?: boolean; isSettled?: boolean; isError?: boolean; completions?: unknown[]; named?: unknown[]; explore?: unknown[] };
+    const typed = q.trim().length >= 2;
+    return {
+      data:
+        typed && state.products
+          ? {
+              products: state.products,
+              total: state.total ?? state.products.length,
+              completions: state.completions ?? [],
+              reading: { query: q, correctedQuery: null, relaxed: false, unmatchedWords: [], named: state.named ?? [], explore: state.explore ?? [] },
+            }
+          : null,
+      isSearching: typed && Boolean(state.isSearching),
+      isSettled: typed && Boolean(state.isSettled),
+      isError: typed && Boolean(state.isError),
+    };
+  },
+}));
 // Prices without the shopper's discount query (no query client here): the list price, as a card shows it.
 vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => ({
   useProductDisplayPrice: (product: { price: number; currency: string }) => productDisplayPrice(product, null),
@@ -217,8 +237,31 @@ describe("Sapil search: typing (owner 2026-12-30, as capable as Swiss Arabian's)
     answer.state = settled(oud);
     render(<SapilSearchDialog quickLinks={chips} menu={menu} />);
     typeQuery("oud");
-    const places = screen.getByRole("region", { name: "Collections" });
+    const places = screen.getByRole("region", { name: "Collections, families and notes" });
     expect(within(places).getAllByRole("link").map((a) => a.textContent)).toEqual(["Oudelicious", "Royale Oud"]);
+  });
+
+  it("offers the server's completions and the collections, families and notes the words name, first (SEARCH-ENT)", () => {
+    answer.state = {
+      ...settled(oud),
+      completions: [{ query: "oud royale", count: 2 }],
+      named: [
+        { kind: "family", key: "woody", label: "Woody", productCount: 9, filterCode: null },
+        { kind: "collection", key: "oudelicious", label: "Oudelicious", productCount: 4, filterCode: null },
+      ],
+    };
+    render(<SapilSearchDialog quickLinks={chips} menu={menu} />);
+    typeQuery("oud");
+    const places = screen.getByRole("region", { name: "Collections, families and notes" });
+    // The server's places first; the menu's same collection is not offered twice.
+    expect(within(places).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
+      ["Woody", "/~UAE/products?fragranceFamily=woody"],
+      ["Oudelicious", "/~UAE/collections/oudelicious"],
+      ["Royale Oud", "/~UAE/collections/royale"],
+    ]);
+    const completion = screen.getAllByRole("button").find((button) => button.textContent === "oud royale");
+    fireEvent.click(completion as HTMLElement);
+    expect(push).toHaveBeenCalledWith("/~UAE/search?q=oud%20royale");
   });
 
   it("Clear empties the field and keeps the focus in it", () => {

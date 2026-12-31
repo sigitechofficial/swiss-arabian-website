@@ -55,11 +55,43 @@ describe("search results page heading (owner, 2026-12-27)", () => {
     expect(screen.getAllByText(/Searching/)).toHaveLength(1);
   });
 
-  it("offers no sort and no Clear when nothing matched", () => {
+  it("offers no sort and no Clear when nothing matched, and where to go on (SEARCH-ENT)", () => {
+    search.state = {
+      ...search.state,
+      reading: {
+        query: "zzzz",
+        correctedQuery: null,
+        relaxed: false,
+        unmatchedWords: [],
+        named: [],
+        explore: [{ kind: "family", key: "woody", label: "Woody", productCount: 12, filterCode: null }],
+      },
+    };
     render(<SearchPageView query="zzzz" />);
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Nothing matched “zzzz”.");
-    expect(screen.getByText(/Try a shorter word/)).toBeInTheDocument();
     expect(screen.queryByRole("combobox")).toBeNull();
     expect(screen.queryByRole("link", { name: "Clear" })).toBeNull();
+    expect(screen.getByRole("link", { name: /Woody/ })).toHaveAttribute("href", "/products?fragranceFamily=woody");
+    expect(screen.getByRole("link", { name: "Contact us" })).toHaveAttribute("href", "/contact");
+  });
+
+  it("names a corrected spelling, left-out words and what the search names", () => {
+    search.state = {
+      ...search.state,
+      products: found(3),
+      total: 3,
+      reading: {
+        query: "vanila unicorn",
+        correctedQuery: "vanilla unicorn",
+        relaxed: true,
+        unmatchedWords: ["unicorn"],
+        named: [{ kind: "collection", key: "heritage", label: "Heritage", productCount: 6, filterCode: null }],
+        explore: [],
+      },
+    };
+    render(<SearchPageView query="vanila unicorn" />);
+    expect(screen.getByRole("link", { name: "vanilla unicorn" })).toHaveAttribute("href", "/search?q=vanilla+unicorn");
+    expect(screen.getByText(/unicorn/, { selector: "p" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Heritage/ })).toHaveAttribute("href", "/collections/heritage");
   });
 });

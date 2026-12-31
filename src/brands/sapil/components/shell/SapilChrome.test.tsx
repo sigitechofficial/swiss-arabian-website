@@ -53,7 +53,8 @@ vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunches
 vi.mock("@/hooks/useLanguageSwitch", () => ({ useLanguageSwitch: () => ({ languageId: "en", setLanguageId: vi.fn() }) }));
 import { useAuthStore } from "@/stores/useAuthStore";
 vi.mock("@/features/search/hooks/useHeaderSearch", () => ({
-  useHeaderSearch: () => ({ open: false, setOpen: vi.fn(), query: "", setQuery: vi.fn(), hits: [], search: { total: 0, isLoading: false, isError: false }, goToResults: vi.fn() }),
+  useHeaderSearch: () => ({ open: false, setOpen: vi.fn(), query: "", setQuery: vi.fn(), hits: [], search: { total: 0, isLoading: false, isError: false }, goToResults: vi.fn(), completions: [], named: [], reading: null }),
+  trackSuggestionPick: vi.fn(),
 }));
 vi.mock("@/features/cart/components/CartSideSheet", () => ({ CartSideSheet: () => <div data-testid="bag" /> }));
 vi.mock("@/features/promotions/components/GiftChoiceHost", () => ({ GiftChoiceHost: () => null }));

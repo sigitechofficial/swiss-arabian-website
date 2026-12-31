@@ -1,6 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
+import { SearchX } from "lucide-react";
+import { StateIcon } from "@/components/ui/StateIcon";
+import { trackSearchResultClicked, trackSearchResultsViewed } from "@/lib/analytics/siteEvents";
+import { uuidv4 } from "@/lib/analytics/tracker";
+import { searchNamedHref, type SearchNamed } from "@/features/search/api/searchReading";
 import { usePathname, useRouter } from "next/navigation";
 import { DEFAULT_SEARCH_SORT, type CatalogSearchSort } from "@/features/catalog/api/catalog.service";
 import { SEARCH_MIN_QUERY_LENGTH, useCatalogSearch } from "@/features/search";
@@ -18,6 +23,7 @@ import { GridMessage, ProductGrid } from "../../components/catalog/ProductGrid";
 import { ShopHero } from "../../components/catalog/ShopHero";
 import { SapilLocaleLink } from "../../components/product/SapilLocaleLink";
 import { useAdSearch } from "@/lib/analytics/useAdEvents";
+import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 
 function SearchIcon() {
   return (
@@ -51,6 +57,25 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
   useEffect(() => {
     if (trimmed.length >= SEARCH_MIN_QUERY_LENGTH) rememberSearchQuery(trimmed);
   }, [trimmed]);
+
+  // Search reports, as on Swiss Arabian: one search per query shown, with its result count (searches
+  // without a result included); clicks on its results carry its id.
+  const searchRef = useRef<{ query: string; id: string } | null>(null);
+  useEffect(() => {
+    if (!hasQuery || tooShort || search.isLoading || search.isError) return;
+    if (searchRef.current?.query === trimmed) return;
+    searchRef.current = { query: trimmed, id: uuidv4() };
+    trackSearchResultsViewed(searchRef.current.id, trimmed, search.total);
+  }, [trimmed, hasQuery, tooShort, search.isLoading, search.isError, search.total]);
+  const onResultClick = (event: MouseEvent<HTMLElement>) => {
+    const current = searchRef.current;
+    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (!current || !link) return;
+    const href = link.getAttribute("href") ?? "";
+    const index = search.products.findIndex((product) => product.slug && href.endsWith(`/products/${product.slug}`));
+    if (index >= 0) trackSearchResultClicked(current.id, search.products[index], index + 1);
+  };
+  const reading = search.reading;
 
   const go = (q: string, nextSort: CatalogSearchSort = sort) =>
     router.push(localizeHref(searchHref({ q, sort: nextSort }), pathname));
@@ -147,9 +172,24 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
             onSort={(value) => go(trimmed, value as CatalogSearchSort)}
           />
         ) : null}
-        <section aria-label={t("catalog.productsLabel")} className="pb-[104px]">
+        <section aria-label={t("catalog.productsLabel")} className="pb-[104px]" onClickCapture={onResultClick}>
           {hasQuery && !tooShort && (search.isLoading || search.isError || search.products.length) ? (
             <>
+              {reading && search.products.length ? (
+                <div className="mb-[20px] grid gap-[10px]" data-search-reading="">
+                  {reading.correctedQuery ? (
+                    <p className="m-0 text-[14px] text-sapil-ink-2">
+                      {t("catalog.searchCorrected", { query: reading.correctedQuery })}
+                    </p>
+                  ) : null}
+                  {reading.relaxed && reading.unmatchedWords.length ? (
+                    <p className="m-0 text-[14px] text-sapil-ink-2">
+                      {t("catalog.searchRelaxedLine", { words: reading.unmatchedWords.join(" ") })}
+                    </p>
+                  ) : null}
+                  {reading.named.length ? <NamedChips label={t("shell.searchPlaces")} items={reading.named} /> : null}
+                </div>
+              ) : null}
               <ProductGrid
                 products={search.products}
                 loading={search.isLoading}
@@ -166,20 +206,51 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
             </>
           ) : (
             <>
+              {hasQuery && !tooShort ? (
+                <div className="flex flex-col items-center px-[16px] pt-[24px] pb-[8px] text-center" role="status">
+                  <StateIcon icon={SearchX} className="mb-[14px] grid size-14 place-items-center rounded-full bg-sapil-white text-sapil-ink shadow-[inset_0_0_0_1px_var(--sapil-line)]" />
+                  <h2 className="m-0 text-[20px] leading-[1.25] font-[400] text-sapil-ink wrap-anywhere">
+                    {t("catalog.searchNoMatchTitle", { query: trimmed })}
+                  </h2>
+                  <p className="m-0 mt-[8px] max-w-[460px] text-[14px] leading-[1.6] text-sapil-ink-2">{t("catalog.searchNoMatchTips")}</p>
+                  {reading?.explore.length ? (
+                    <div className="mt-[22px] grid justify-items-center gap-[10px]">
+                      <p className="m-0 text-[14px] font-[500] text-sapil-ink-2">{t("shell.searchExplore")}</p>
+                      <NamedChips label={t("shell.searchExplore")} items={reading.explore} />
+                    </div>
+                  ) : null}
+                  <div className="mt-[22px] flex flex-wrap items-center justify-center gap-[12px]">
+                    <Button href="/products" LinkComponent={SapilLocaleLink}>
+                      {t("catalog.browseAll")}
+                    </Button>
+                  </div>
+                  <p className="m-0 mt-[18px] text-[14px] text-sapil-ink-2">
+                    <TextWithLinks
+                      text={t("catalog.searchHelp", linkSlots(["contact"]))}
+                      links={{
+                        contact: (
+                          <SapilLocaleLink href="/contact" className="font-[500] text-sapil-ink underline underline-offset-[3px]">
+                            {t("catalog.searchContact")}
+                          </SapilLocaleLink>
+                        ),
+                      }}
+                    />
+                  </p>
+                </div>
+              ) : (
               <div className="grid">
                 <GridMessage
-                  title={
-                    hasQuery && !tooShort ? t("catalog.searchNoMatchTitle", { query: trimmed }) : t("catalog.searchStartTitle")
-                  }
+                  title={t("catalog.searchStartTitle")}
                   action={
                     <Button href="/products" LinkComponent={SapilLocaleLink}>
                       {t("catalog.browseAll")}
                     </Button>
                   }
                 >
-                  {hasQuery && !tooShort ? t("catalog.searchNoMatchBody") : t("catalog.searchStartBody")}
+                  {t("catalog.searchStartBody")}
                 </GridMessage>
               </div>
+              )}
               {newest.length ? (
                 <div className="mt-[28px]">
                   <Eyebrow className="mb-[20px]">{t("catalog.searchNewIn")}</Eyebrow>
@@ -191,5 +262,28 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
         </section>
       </Wrap>
     </CatalogRoot>
+  );
+}
+
+/** Collections, scent families and notes as Sapil chips, each saying what it is. */
+function NamedChips({ label, items }: { label: string; items: readonly SearchNamed[] }) {
+  const t = useSapilCopy();
+  const kind = { collection: t("shell.searchKindCollection"), family: t("shell.searchKindFamily"), note: t("shell.searchKindNote") };
+  return (
+    <nav aria-label={label}>
+      <ul className="m-0 flex list-none flex-wrap justify-center gap-[8px] p-0">
+        {items.map((item) => (
+          <li key={`${item.kind}:${item.key}`}>
+            <SapilLocaleLink
+              href={searchNamedHref(item)}
+              className="inline-flex items-center gap-[8px] rounded-full border border-sapil-line-2 bg-sapil-white py-[8px] px-[14px] text-[14px] font-[500] text-sapil-ink no-underline hover:border-sapil-ink"
+            >
+              <span>{item.label}</span>
+              <span className="font-[400] text-sapil-muted">{kind[item.kind]}</span>
+            </SapilLocaleLink>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }

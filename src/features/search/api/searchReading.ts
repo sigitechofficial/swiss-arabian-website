@@ -1,0 +1,98 @@
+/**
+ * How the shop read a search, and what it suggests while a shopper types (SEARCH-ENT). The server
+ * decides everything here (matching, corrections, synonyms, what a query names); the website only
+ * shows it.
+ */
+
+/** A collection, scent family or note a search names. */
+export type SearchNamed = {
+  kind: "collection" | "family" | "note";
+  /** Collection slug, family code or note key. */
+  key: string;
+  label: string;
+  productCount: number;
+  /** The shop's note filter code (`featuredNote`), when the note is one. */
+  filterCode: string | null;
+};
+
+export type SearchReading = {
+  /** The words as read. */
+  query: string;
+  /** The query with a typing mistake corrected, when the products were found by the correction. */
+  correctedQuery: string | null;
+  /** No product held every word: those with most of them are listed. */
+  relaxed: boolean;
+  /** The words no listed product holds (relaxed answers). */
+  unmatchedWords: string[];
+  /** Collections, families and notes the query names. */
+  named: SearchNamed[];
+  /** Nothing found: the scent families and collections to look at instead. */
+  explore: SearchNamed[];
+};
+
+export type SearchCompletion = { query: string; count: number };
+
+const KINDS = new Set(["collection", "family", "note"]);
+
+function text(value: unknown): string {
+  return typeof value === "string" ? value.trim() : "";
+}
+
+function words(value: unknown): string[] {
+  return Array.isArray(value) ? value.map(text).filter(Boolean) : [];
+}
+
+export function parseSearchNamed(value: unknown): SearchNamed[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((raw): SearchNamed[] => {
+    const row = (raw ?? {}) as Record<string, unknown>;
+    const kind = text(row.kind);
+    const key = text(row.key);
+    const label = text(row.label);
+    if (!KINDS.has(kind) || !key || !label) return [];
+    return [
+      {
+        kind: kind as SearchNamed["kind"],
+        key,
+        label,
+        productCount: Math.max(0, Number(row.productCount) || 0),
+        filterCode: text(row.filterCode) || null,
+      },
+    ];
+  });
+}
+
+/** The server's reading of a search; null when it sent none (an older server). */
+export function parseSearchReading(value: unknown): SearchReading | null {
+  if (!value || typeof value !== "object") return null;
+  const row = value as Record<string, unknown>;
+  return {
+    query: text(row.query),
+    correctedQuery: text(row.correctedQuery) || null,
+    relaxed: row.relaxed === true,
+    unmatchedWords: words(row.unmatchedWords),
+    named: parseSearchNamed(row.named),
+    explore: parseSearchNamed(row.explore),
+  };
+}
+
+export function parseSearchCompletions(value: unknown): SearchCompletion[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((raw): SearchCompletion[] => {
+    const row = (raw ?? {}) as Record<string, unknown>;
+    const query = text(row.query);
+    const count = Number(row.count) || 0;
+    return query && count > 0 ? [{ query, count }] : [];
+  });
+}
+
+/**
+ * Where a named collection, family or note opens: the collection's page; the products of a family
+ * or of a note the filter knows; else the search for the note.
+ */
+export function searchNamedHref(named: SearchNamed): string {
+  if (named.kind === "collection") return `/collections/${encodeURIComponent(named.key)}`;
+  if (named.kind === "family") return `/products?fragranceFamily=${encodeURIComponent(named.key)}`;
+  if (named.filterCode) return `/products?featuredNote=${encodeURIComponent(named.filterCode)}`;
+  return `/search?q=${encodeURIComponent(named.label)}`;
+}

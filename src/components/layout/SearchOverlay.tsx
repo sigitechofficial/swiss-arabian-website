@@ -20,6 +20,8 @@ import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
 import { productTile, photoCorner } from "@/styles/productCard";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { SizedImage } from "@/components/ui/SizedImage";
+import { SearchSuggestionText } from "@/features/search/components/SearchSuggestionText";
+import { searchNamedHref } from "@/features/search/api/searchReading";
 
 // Same eased, no-slam entrance language as the mega menu (`SiteHeader`'s
 // `megaPanelVariants`) — scrim fades while the dock scales/drops in from a
@@ -68,7 +70,41 @@ export function SearchOverlay() {
     failed,
     goToResults,
     goToHit,
+    goToNamed,
+    completions,
+    named,
+    reading,
   } = useHeaderSearch({ limit: OVERLAY_LIMIT });
+  // Above the products: the corrected spelling and ways to finish the words, then the collections,
+  // families and notes they name (SEARCH-ENT). The arrow keys move through all of them.
+  const typed = query.trim();
+  const queryRows = [
+    ...(reading?.correctedQuery && !completions.some((c) => c.query === reading.correctedQuery)
+      ? [{ id: "ai-search-q-corrected", query: reading.correctedQuery, corrected: true }]
+      : []),
+    ...completions.slice(0, 3).map((c, i) => ({ id: `ai-search-q-${i}`, query: c.query, corrected: false })),
+  ];
+  const namedRows = named.slice(0, 4).map((n) => ({ id: `ai-search-n-${n.kind}-${n.key}`, named: n }));
+  const extraCount = queryRows.length + namedRows.length;
+  const optionCount = extraCount + hits.length;
+  const activeId =
+    activeIndex < 0
+      ? undefined
+      : activeIndex < queryRows.length
+        ? queryRows[activeIndex]?.id
+        : activeIndex < extraCount
+          ? namedRows[activeIndex - queryRows.length]?.id
+          : hits[activeIndex - extraCount]
+            ? `ai-search-hit-${hits[activeIndex - extraCount].id}`
+            : undefined;
+  const pickActive = () => {
+    if (activeIndex < 0) return false;
+    if (activeIndex < queryRows.length) goToResults(queryRows[activeIndex].query);
+    else if (activeIndex < extraCount) goToNamed(namedRows[activeIndex - queryRows.length].named);
+    else if (hits[activeIndex - extraCount]) goToHit(activeIndex - extraCount);
+    else return false;
+    return true;
+  };
   // Hidden first only when the animation features are there to show it (798).
   const motionReady = useMotionReady();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -151,7 +187,7 @@ export function SearchOverlay() {
                 aria-autocomplete="list"
                 aria-controls="ai-search-results"
                 // Nothing is picked until the arrow keys pick it: a phone showed the first product as chosen.
-                aria-activedescendant={activeIndex >= 0 && hits[activeIndex] ? `ai-search-hit-${hits[activeIndex].id}` : undefined}
+                aria-activedescendant={activeId}
                 className="h-full min-w-0 flex-1 border-0 bg-transparent px-2 font-[inherit] text-body text-[var(--white)] outline-none placeholder:text-white/50 max-[640px]:h-11 max-[640px]:rounded-full max-[640px]:border max-[640px]:border-[var(--line)] max-[640px]:bg-transparent max-[640px]:ps-4 max-[640px]:pe-10 max-[640px]:text-body-lg max-[640px]:font-semibold max-[640px]:text-[var(--ink)] max-[640px]:placeholder:font-normal max-[640px]:placeholder:text-[var(--ink-2)] [&::-webkit-search-cancel-button]:hidden"
                 value={query}
                 onChange={(e) => {
@@ -161,18 +197,15 @@ export function SearchOverlay() {
                 onKeyDown={(e) => {
                   if (e.key === "ArrowDown") {
                     e.preventDefault();
-                    if (!hits.length) return;
-                    setActiveIndex((i) => (i + 1) % hits.length);
+                    if (!optionCount) return;
+                    setActiveIndex((i) => (i + 1) % optionCount);
                   } else if (e.key === "ArrowUp") {
                     e.preventDefault();
-                    if (!hits.length) return;
-                    setActiveIndex((i) => (i <= 0 ? hits.length - 1 : i - 1));
-                  } else if (e.key === "Enter" && hasQuery && hits.length && !e.metaKey && !e.ctrlKey) {
+                    if (!optionCount) return;
+                    setActiveIndex((i) => (i <= 0 ? optionCount - 1 : i - 1));
+                  } else if (e.key === "Enter" && hasQuery && optionCount && !e.metaKey && !e.ctrlKey) {
                     // Enter with nothing picked submits the form: the full results page.
-                    if (document.activeElement === inputRef.current && activeIndex >= 0 && hits[activeIndex]) {
-                      e.preventDefault();
-                      goToHit(activeIndex);
-                    }
+                    if (document.activeElement === inputRef.current && pickActive()) e.preventDefault();
                   }
                 }}
               />
@@ -218,10 +251,60 @@ export function SearchOverlay() {
               className="max-h-[min(62vh,480px)] overflow-y-auto overscroll-contain rounded-[20px] border border-[var(--line)] bg-[var(--white)] shadow-[0_16px_48px_rgba(0,0,0,0.14)] [scrollbar-width:none] max-[640px]:max-h-none max-[640px]:min-h-0 max-[640px]:flex-1 max-[640px]:rounded-none max-[640px]:border-0 max-[640px]:shadow-none max-[640px]:bg-[var(--brand-surface)] [&::-webkit-scrollbar]:hidden">
               {/* An empty field offers the shopper's recent searches and popular ones (UAE-G847). */}
               {hasQuery ? null : <SearchIdle recents={recents} newest={newest} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
+              <div id="ai-search-results" role="listbox" aria-label={t("search.drop.suggestions")}>
+              {hasQuery && extraCount ? (
+                <ul className="m-0 list-none px-2 pt-2 pb-1 max-[640px]:px-4" role="group" aria-label={t("search.overlay.suggestions")}>
+                  {queryRows.map((row, index) => (
+                    <li key={row.id} role="presentation">
+                      <button
+                        type="button"
+                        id={row.id}
+                        role="option"
+                        aria-selected={activeIndex === index}
+                        onMouseEnter={() => setActiveIndex(index)}
+                        onClick={() => goToResults(row.query)}
+                        className="flex min-h-11 w-full cursor-pointer items-center gap-3 rounded-[14px] border-0 bg-transparent px-3 text-start text-body-sm text-[var(--ink)] hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)] max-[640px]:px-0"
+                      >
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true" className="shrink-0 text-[var(--ink-2)]">
+                          <circle cx="11" cy="11" r="7" />
+                          <path d="m20 20-3.5-3.5" />
+                        </svg>
+                        <span className="min-w-0 truncate">
+                          {row.corrected ? t("search.didYouMean", { query: row.query }) : <SearchSuggestionText text={row.query} typed={typed} />}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                  {namedRows.map((row, index) => (
+                    <li key={row.id} role="presentation">
+                      <LocaleLink
+                        id={row.id}
+                        role="option"
+                        aria-selected={activeIndex === queryRows.length + index}
+                        href={searchNamedHref(row.named)}
+                        onMouseEnter={() => setActiveIndex(queryRows.length + index)}
+                        onClick={(event) => {
+                          event.preventDefault();
+                          goToNamed(row.named);
+                        }}
+                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-[14px] px-3 text-start text-body-sm text-[var(--ink)] no-underline hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)] max-[640px]:px-0"
+                      >
+                        <span className="min-w-0 truncate">
+                          {row.named.label}
+                          <span className="ms-2 text-label text-[var(--ink-2)]">{t(`search.named.${row.named.kind}`)}</span>
+                        </span>
+                        <ForwardArrow />
+                      </LocaleLink>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
               <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] capitalize" hidden={!hasQuery || hits.length === 0}>
-                {t("search.overlay.suggestions")}
+                {reading?.relaxed && reading.unmatchedWords.length
+                  ? t("search.relaxedShort", { words: reading.unmatchedWords.join(" ") })
+                  : t("search.drop.results")}
               </p>
-              <ul className="m-0 list-none px-2 pt-1 pb-3 max-[640px]:px-4" id="ai-search-results" role="listbox">
+              <ul className="m-0 list-none px-2 pt-1 pb-3 max-[640px]:px-4" role="group" aria-label={t("search.drop.results")}>
                 {hits.map((product, index) => {
                   return (
                   <li key={product.id} role="presentation" className="max-[640px]:border-b max-[640px]:border-[var(--line)] max-[640px]:last:border-b-0">
@@ -230,9 +313,14 @@ export function SearchOverlay() {
                       className="flex items-center gap-3.5 rounded-[14px] px-3 py-2.5 text-start text-inherit no-underline transition-colors hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)] max-[640px]:rounded-none max-[640px]:px-0 max-[640px]:py-3.5 max-[640px]:hover:bg-transparent"
                       href={`/products/${product.slug}`}
                       role="option"
-                      aria-selected={index === activeIndex}
-                      onMouseEnter={() => setActiveIndex(index)}
-                      onClick={() => setOpen(false)}
+                      aria-selected={extraCount + index === activeIndex}
+                      onMouseEnter={() => setActiveIndex(extraCount + index)}
+                      onClick={(event) => {
+                        // A plain click goes through the search (it counts the pick); new tab and the like stay links.
+                        if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+                        event.preventDefault();
+                        goToHit(index);
+                      }}
                     >
                       {product.imageUrl ? (
                         <MediaImage className="size-[52px] shrink-0 object-contain max-[640px]:size-16" src={product.imageUrl} alt="" width={64} height={64} />
@@ -242,14 +330,14 @@ export function SearchOverlay() {
                       {/* Name, then its line, then the price on a line of its own: a long line never hides
                           the price (UAE-G847). */}
                       <span className="min-w-0 flex-1">
-                        <span className="block text-body font-semibold text-[var(--ink)] max-[640px]:text-label max-[640px]:tracking-[0.06em] max-[640px]:capitalize">{titleWords(product.title)}</span>
+                        <span className="block text-body font-medium text-[var(--ink)] max-[640px]:text-label max-[640px]:tracking-[0.06em] max-[640px]:capitalize">{titleWords(product.title)}</span>
                         {/* Its type and size ("EDP - 75ML"), as the shop writes it; never the short
                             description (cut off on a phone) or the stock code. */}
                         {product.formatLabel ? (
                           <span className="mt-0.5 block text-label text-[var(--ink-2)]">{product.formatLabel}</span>
                         ) : null}
                         {product.price != null ? (
-                          <span className="mt-0.5 block text-label font-semibold text-[var(--ink)]">
+                          <span className="mt-0.5 block text-label font-medium text-[var(--ink)]">
                             <ShopperPrice product={product} nowClassName="" />
                           </span>
                         ) : null}
@@ -264,6 +352,7 @@ export function SearchOverlay() {
                   );
                 })}
               </ul>
+              </div>
               {hasQuery && hits.length ? (
                 <div className="border-t border-[var(--line)] px-2 py-2">
                   <button
@@ -291,7 +380,7 @@ export function SearchOverlay() {
                 </div>
               ) : null}
               <p className="m-0 px-[18px] pt-2 pb-[18px] text-body-sm text-[var(--ink-2)]" role="status" hidden={!hasQuery || !(noMatches || failed)}>
-                {failed ? t("search.unreachable") : t("search.overlay.empty")}
+                {failed ? t("search.unreachable") : extraCount ? t("search.drop.noProductsTry") : t("search.overlay.empty")}
               </p>
             </div>
           </m.div>

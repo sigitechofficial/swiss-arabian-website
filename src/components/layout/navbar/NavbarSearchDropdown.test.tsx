@@ -3,24 +3,51 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { NavbarSearchDropdown } from "./NavbarSearchDropdown";
 
 vi.mock("@/lib/i18n/useShopCopy", () => ({ useShopCopy: () => (key: string) => key }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/" }));
 vi.mock("@/lib/brand", () => ({ getBrand: () => ({ catalog: { newInCollection: "new-launches" } }) }));
-const search = vi.hoisted(() => ({ state: { products: [], isSearching: false, isSettled: false, isError: false } }));
-vi.mock("@/features/search", () => ({
-  useCatalogSearch: () => search.state,
-  SEARCH_MIN_QUERY_LENGTH: 2,
+type SuggestState = {
+  products: unknown[];
+  isSearching: boolean;
+  isSettled: boolean;
+  isError: boolean;
+  completions?: unknown[];
+  named?: unknown[];
+  correctedQuery?: string | null;
+};
+const search = vi.hoisted(() => ({ state: { products: [], isSearching: false, isSettled: false, isError: false } as SuggestState }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock("@/features/search", () => ({ SEARCH_MIN_QUERY_LENGTH: 2 }));
+vi.mock("@/features/search/hooks/useSearchSuggest", () => ({
+  useSearchSuggest: (q: string) => ({
+    data:
+      q.trim().length >= 2
+        ? {
+            products: search.state.products,
+            total: search.state.products.length,
+            completions: search.state.completions ?? [],
+            reading: {
+              query: q,
+              correctedQuery: search.state.correctedQuery ?? null,
+              relaxed: false,
+              unmatchedWords: [],
+              named: search.state.named ?? [],
+              explore: [],
+            },
+          }
+        : null,
+    isSearching: search.state.isSearching,
+    isSettled: search.state.isSettled,
+    isError: search.state.isError,
+  }),
 }));
+vi.mock("@/lib/analytics/siteEvents", () => ({ trackSearchResultsViewed: vi.fn(), trackSearchResultClicked: vi.fn() }));
 vi.mock("@/features/search/hooks/useSearchShortcuts", () => ({ useSearchShortcuts: () => [] }));
 vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunchesPreview: () => [] }));
 vi.mock("@/features/search/hooks/useRecentSearches", () => ({
   useRecentSearches: () => ({ items: [], remember: vi.fn() }),
 }));
 vi.mock("@/lib/i18n/LocaleLink", () => ({
-  LocaleLink: ({ href, children, onClick }: React.ComponentProps<"a">) => (
-    <a href={href} onClick={onClick}>
-      {children}
-    </a>
-  ),
+  LocaleLink: ({ children, ...props }: React.ComponentProps<"a">) => <a {...props}>{children}</a>,
 }));
 
 /**
@@ -78,5 +105,37 @@ describe("NavbarSearchDropdown", () => {
     expect(document.querySelector("[data-search-drop-scroll]")).not.toBeNull();
     fireEvent.blur(box, { relatedTarget: screen.getByRole("button", { name: "next" }) });
     expect(document.querySelector("[data-search-drop-scroll]")).toBeNull();
+  });
+
+  it("offers the corrected spelling, completions and named places; the arrows pick them and Enter opens one (SEARCH-ENT)", () => {
+    push.mockReset();
+    search.state = {
+      products: [{ id: "p1", slug: "vanilla-01", title: "Vanilla 01", formatLabel: "EDP - 50ML" }],
+      isSearching: false,
+      isSettled: true,
+      isError: false,
+      correctedQuery: "vanilla",
+      completions: [{ query: "vanilla toffee", count: 2 }],
+      named: [{ kind: "family", key: "gourmand", label: "Gourmand", productCount: 8, filterCode: null }],
+    };
+    render(<NavbarSearchDropdown />);
+    const box = screen.getByRole("combobox");
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: "vanila" } });
+    const options = screen.getAllByRole("option");
+    expect(options.map((o) => o.textContent)).toEqual([
+      "search.didYouMean",
+      "vanilla toffee",
+      "Gourmandsearch.named.family",
+      "Vanilla 01EDP - 50ML",
+    ]);
+    // Two sizes of one name are told apart by the bottle's type and size.
+    expect(screen.getByText("EDP - 50ML")).toBeInTheDocument();
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(box).toHaveAttribute("aria-activedescendant", "nav-search-n-family-gourmand");
+    fireEvent.keyDown(box, { key: "Enter" });
+    expect(push).toHaveBeenCalledWith("/products?fragranceFamily=gourmand");
   });
 });

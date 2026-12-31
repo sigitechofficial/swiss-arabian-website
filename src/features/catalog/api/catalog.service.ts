@@ -1,3 +1,9 @@
+import {
+  parseSearchCompletions,
+  parseSearchReading,
+  type SearchCompletion,
+  type SearchReading,
+} from "@/features/search/api/searchReading";
 import { readFragranceFamilyCodes } from "../utils/fragranceFamilyCodes";
 import type { ProductSeoPackage } from "@/lib/seo/productSeo";
 import type { SeoFaqContent } from "@/features/seo-faq/seoFaq";
@@ -58,6 +64,8 @@ export type ProductListResult = {
   offerEnded?: boolean;
   /** O5: why the offer's products cannot be listed (the page explains it); null when they can. */
   offerUnavailable?: OfferUnavailable | null;
+  /** A search: how the shop read it (corrected words, partial matches, what it names). */
+  search?: SearchReading | null;
 };
 
 /** O5: what the product list of an offer says about the offer (the server's words, page language). */
@@ -111,6 +119,8 @@ export const catalogKeys = {
       zoneCode ?? "default",
       ...catalogListingCacheKey(filters),
     ] as const,
+  suggest: (q: string, zoneCode?: string | null, limit = 6) =>
+    [...catalogKeys.all, "suggest", q, zoneCode ?? "default", limit] as const,
   search: (
     q: string,
     zoneCode?: string | null,
@@ -286,6 +296,7 @@ type ApiProductListData = {
     totalPages: number;
   };
   facets?: unknown;
+  search?: unknown;
 };
 
 /** The server's markdown (UAE-G450) and its was-price, as the product carries them. */
@@ -641,6 +652,48 @@ export async function fetchCatalogSearch(
       ...mapped.pagination,
       total: Math.max(mapped.pagination.total, mapped.products.length),
     },
+    search: parseSearchReading(data.search),
+  };
+}
+
+export type SearchSuggestResult = {
+  reading: SearchReading;
+  completions: SearchCompletion[];
+  products: ProductSummary[];
+  /** Products the results page lists for what is typed. */
+  total: number;
+};
+
+/**
+ * `GET /storefront/catalog/search/suggest` — what the search field offers while a shopper types
+ * (SEARCH-ENT): the best products, ways to finish the words, and the collections, scent families and
+ * notes they name. Not counted as a search.
+ */
+export async function fetchSearchSuggest(
+  zoneCode: string | null | undefined,
+  options: { q: string; limit?: number; context?: StorefrontContextInput | null; signal?: AbortSignal },
+): Promise<SearchSuggestResult> {
+  const qs = new URLSearchParams(contextQs(zoneCode, options.context));
+  qs.set("q", options.q.trim());
+  if (options.limit) qs.set("limit", String(options.limit));
+  const data = await apiGet<ApiProductListData & { completions?: unknown; named?: unknown; total?: number } & Record<string, unknown>>(
+    `/storefront/catalog/search/suggest?${qs.toString()}`,
+    { skipAuth: true, signal: options.signal },
+  );
+  const products = (data.products ?? []).map((raw) => mapProduct(raw, data.context?.currencyCode));
+  const reading = parseSearchReading(data) ?? {
+    query: options.q.trim(),
+    correctedQuery: null,
+    relaxed: false,
+    unmatchedWords: [],
+    named: [],
+    explore: [],
+  };
+  return {
+    reading,
+    completions: parseSearchCompletions(data.completions),
+    products,
+    total: Math.max(Number(data.total) || 0, products.length),
   };
 }
 

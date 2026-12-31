@@ -59,5 +59,13 @@
   "searchProducts": "المنتجات",
   "searchCollections": "المجموعات",
   "searchNoMatch": "لم نجد شيئًا لـ «{query}». جرّب كلمة أخرى، أو ابدأ من هنا.",
-  "searchSeeAllCount": { "zero": "عرض النتائج", "one": "عرض النتيجة", "two": "عرض النتيجتين", "few": "عرض كل النتائج ({count})", "many": "عرض كل النتائج ({count})", "other": "عرض كل النتائج ({count})" }
+  "searchSeeAllCount": { "zero": "عرض النتائج", "one": "عرض النتيجة", "two": "عرض النتيجتين", "few": "عرض كل النتائج ({count})", "many": "عرض كل النتائج ({count})", "other": "عرض كل النتائج ({count})" },
+  "searchSuggestions": "اقتراحات",
+  "searchDidYouMean": "هل تقصد {query}؟",
+  "searchPlaces": "مجموعات وعائلات ونوتات",
+  "searchKindCollection": "مجموعة",
+  "searchKindFamily": "عائلة عطرية",
+  "searchKindNote": "نوتة",
+  "searchRelaxed": "لا يوجد منتج فيه «{words}». الأقرب:",
+  "searchExplore": "استكشف بدلاً من ذلك"
 }

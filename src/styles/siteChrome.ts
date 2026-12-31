@@ -408,6 +408,15 @@ export const navSearchDropThumb =
 
 export const navSearchDropName = "line-clamp-2 leading-[1.35]";
 
+/** The bottle's type and size under a result's name ("EDP - 75ML"): two sizes of one name are told apart. */
+export const navSearchDropMeta = "mt-0.5 block text-label leading-[1.3] text-[var(--ink-2)]";
+
+/** What a named place is ("Collection", "Scent family", "Note"), after its name. */
+export const navSearchDropKind = "ms-2 text-label text-[var(--ink-2)]";
+
+/** The row the arrow keys picked. */
+export const navSearchDropActive = "text-copper! bg-[var(--cream-2)]";
+
 export const navSearchDropEmpty =
   "mt-[0.15rem] mb-[0.35rem] text-caption leading-[1.4] text-[#8a7d70]";
 

@@ -1,6 +1,5 @@
 "use client";
 
-import { stateTitleSize } from "@/styles/shopChrome";
 import { sectionHeadingSize } from "@/styles/headingSize";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
@@ -39,6 +38,10 @@ import { crumbs, crumbsList, searchProductGrid } from "@/styles/shopChrome";
 import { tapArea } from "@/styles/tapArea";
 import { pageContainer } from "@/styles/siteChrome";
 import { useAdSearch } from "@/lib/analytics/useAdEvents";
+import { SearchX } from "lucide-react";
+import { StateIcon } from "@/components/ui/StateIcon";
+import type { SearchReading } from "../api/searchReading";
+import { SearchNamedLinks, SearchReadingNotice } from "./SearchReadingNotice";
 
 function searchHref(input: {
   q: string;
@@ -66,6 +69,7 @@ export function SearchPageView({
   const tooShortQuery = hasQuery && trimmed.length < SEARCH_MIN_QUERY_LENGTH;
   const {
     products,
+    reading,
     total,
     isLoading,
     isFetchingNextPage,
@@ -118,11 +122,11 @@ export function SearchPageView({
           </ol>
         </nav>
 
+        {/* Nothing found: the empty state below holds the page's heading, with its icon. */}
+        {noMatch ? null : (
         <header className="flex items-baseline justify-between gap-x-6 pt-1 pb-1 min-[768px]:pt-2 min-[768px]:pb-2">
-          <h1 className={`m-0 min-w-0 font-[family-name:var(--font-display,inherit)] ${noMatch ? stateTitleSize : "text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.2]"} font-medium wrap-anywhere text-[var(--ink,#241f1b)]`} id="search-heading">
-            {noMatch ? (
-              t("search.empty.nothing", { query: trimmed })
-            ) : hasQuery ? (
+          <h1 className={`m-0 min-w-0 font-[family-name:var(--font-display,inherit)] text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.2] font-medium wrap-anywhere text-[var(--ink,#241f1b)]`} id="search-heading">
+            {hasQuery ? (
               <TextWithLinks
                 text={t("search.resultsFor", linkSlots(["query"]))}
                 links={{ query: <em className="font-normal text-[var(--copper,#8c4435)] italic">“{trimmed}”</em> }}
@@ -131,15 +135,16 @@ export function SearchPageView({
               t("search.find")
             )}
           </h1>
-          {hasQuery && !noMatch ? (
+          {hasQuery ? (
             <LocaleLink className={`${tapArea} shrink-0 text-caption font-semibold tracking-[0.02em] text-[var(--copper,#8c4435)] capitalize underline! underline-offset-[3px]`} href="/search">
               {t("search.clear")}
             </LocaleLink>
           ) : null}
         </header>
+        )}
 
         {/* One line for what the search found or is doing, with the sort beside it. */}
-        <div className={toolbarRow}>
+        <div className={noMatch ? "sr-only" : toolbarRow}>
           <p className={catalogStatus} aria-live="polite">
             {tooShortQuery ? (
               t("search.tooShort", { count: SEARCH_MIN_QUERY_LENGTH })
@@ -152,7 +157,7 @@ export function SearchPageView({
             ) : products.length ? (
               <CatalogCount shown={products.length} total={total} />
             ) : (
-              t("search.empty.tryShorter")
+              t("search.empty.count")
             )}
           </p>
           {hasQuery && !tooShortQuery && (products.length || isLoading) ? (
@@ -177,6 +182,8 @@ export function SearchPageView({
             </button>
           </div>
         ) : isLoading && hasQuery && !tooShortQuery ? null : cards.length ? (
+          <>
+          <SearchReadingNotice reading={reading} />
           <section
             aria-labelledby="search-heading"
             onClickCapture={(event) => {
@@ -205,10 +212,51 @@ export function SearchPageView({
               onVisible={fetchNextPage}
             />
           </section>
+          </>
         ) : (
-          <SearchDiscover newest={newest} />
+          <>
+            {noMatch ? <SearchNoResults query={trimmed} reading={reading} /> : null}
+            <SearchDiscover newest={newest} />
+          </>
         )}
       </div>
+    </div>
+  );
+}
+
+/**
+ * Nothing found (SEARCH-ENT): what happened, in the shop's empty-state look, and where to go on: the
+ * scent families and collections the shop holds most of, tips, and a way to ask the shop. Never a
+ * dead end.
+ */
+function SearchNoResults({ query, reading }: { query: string; reading: SearchReading | null }) {
+  const t = useShopCopy();
+  const explore = reading?.explore ?? [];
+  return (
+    <div className="flex flex-col items-center px-4 pt-8 pb-6 text-center" role="status">
+      <StateIcon icon={SearchX} />
+      <h1 className={`${emptyTitle} wrap-anywhere`} id="search-heading">
+        {t("search.empty.nothing", { query })}
+      </h1>
+      <p className={`${emptyText} max-w-[460px]`}>{t("search.empty.tips")}</p>
+      {explore.length ? (
+        <div className="mt-6 grid justify-items-center gap-3">
+          <p className="m-0 text-caption font-medium text-[var(--ink-2)]">{t("search.empty.explore")}</p>
+          <SearchNamedLinks title={t("search.empty.explore")} items={explore} />
+        </div>
+      ) : null}
+      <p className="mt-6 mb-0 text-body-sm text-[var(--ink-2)]">
+        <TextWithLinks
+          text={t("search.empty.help", linkSlots(["contact"]))}
+          links={{
+            contact: (
+              <LocaleLink className="font-medium text-copper underline! underline-offset-[3px]" href="/contact">
+                {t("search.empty.contact")}
+              </LocaleLink>
+            ),
+          }}
+        />
+      </p>
     </div>
   );
 }

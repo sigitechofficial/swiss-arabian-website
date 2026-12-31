@@ -519,6 +519,20 @@
   },
   "fr": {
     "site": [
+      "search.didYouMean",
+      "search.named.title",
+      "search.named.collection",
+      "search.named.family",
+      "search.named.note",
+      "search.relaxedShort",
+      "search.relaxed",
+      "search.drop.noProductsTry",
+      "search.correctedTo",
+      "search.empty.count",
+      "search.empty.tips",
+      "search.empty.explore",
+      "search.empty.help",
+      "search.empty.contact",
       "checkout.confirmation.paidGiftCardAndPoints",
       "newsletterConfirmPerkLaunches",
       "newsletterConfirmPerkEditions",
@@ -1248,6 +1262,11 @@
       "offPercent"
     ],
     "sapil:catalog": [
+      "searchCorrected",
+      "searchRelaxedLine",
+      "searchNoMatchTips",
+      "searchHelp",
+      "searchContact",
       "home",
       "shop",
       "collections",
@@ -1957,6 +1976,14 @@
       "unsubscribeFailed"
     ],
     "sapil:shell": [
+      "searchSuggestions",
+      "searchDidYouMean",
+      "searchPlaces",
+      "searchKindCollection",
+      "searchKindFamily",
+      "searchKindNote",
+      "searchRelaxed",
+      "searchExplore",
       "home",
       "mainMenu",
       "menu",

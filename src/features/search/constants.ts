@@ -3,6 +3,8 @@ import type { MessageKey } from "@/lib/i18n/messages";
 /** Search guide §1.7 — debounce, and never fire below the minimum length. */
 export const SEARCH_MIN_QUERY_LENGTH = 2;
 export const SEARCH_DEBOUNCE_MS = 300;
+/** Suggestions answer from the market's index in a few milliseconds: a shorter pause keeps them in step with typing. */
+export const SEARCH_SUGGEST_DEBOUNCE_MS = 150;
 export const SEARCH_PAGE_SIZE = 20;
 export const SEARCH_RECENT_LIMIT = 5;
 export const SEARCH_NEW_IN_LIMIT = 4;
