@@ -31,6 +31,7 @@ import { policyLinkList } from "@/features/site-pages/policyLinks";
 import { useMarketShippingFacts } from "../hooks/useMarketShippingFacts";
 import type { MarketShippingFacts } from "../types/pdpShipping";
 import { shippingRows } from "../utils/pdpShipping";
+import { productFactsLine } from "../utils/cardFacts";
 
 const EMPTY_CONTENT: ProductDetailContent = {
   story: "",
@@ -150,7 +151,9 @@ export function ProductDetailPageView({
   }
 
   // The server's format line names the kind and the size ("EDP 100ML", 743); else the size alone, else the kind.
+  // Built as the cards build theirs ("EDP · Men · 100ML"); the typed text only where the fields cannot say it.
   const formatLabel =
+    productFactsLine(product, copy, locale) ||
     product.formatLabel?.trim() ||
     metafields?.size?.trim() ||
     (product.concentration ? concentrationLabel(copy, product.concentration) : "");

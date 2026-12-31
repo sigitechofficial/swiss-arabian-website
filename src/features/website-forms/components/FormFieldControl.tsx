@@ -287,6 +287,7 @@ export function FormFieldControl({
         <input
           {...shared}
           type={field.type === "EMAIL" ? "email" : field.type === "DATE" ? "date" : "text"}
+          data-empty={field.type === "DATE" && !shared.value ? "" : undefined}
           inputMode={field.type === "NUMBER" ? "numeric" : field.type === "URL" ? "url" : undefined}
           // An address reads left to right in every language; it still starts where the page starts.
           dir={latin ? "ltr" : undefined}

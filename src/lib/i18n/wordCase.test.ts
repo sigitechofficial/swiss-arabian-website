@@ -24,9 +24,14 @@ describe("titleWords", () => {
     ["WAFAA-3ML", "Wafaa-3ML"],
     ["ROSE-OUD", "Rose-Oud"],
     ["صندلية EG 110 - 95 مل", "صندلية EG 110 - 95 مل"],
+    // Mixed: only the words written all in capitals change (owner 2026-12-31).
+    ["ORIENTAL Oud", "Oriental Oud"],
+    ["Oud MUATTAR Mumtaz - 250gm", "Oud Muattar Mumtaz - 250gm"],
+    ["Rose EDP for the UAE", "Rose EDP for the UAE"],
+    ["Collection III by NOIR", "Collection III by Noir"],
   ])("%s reads %s", (typed, shown) => expect(titleWords(typed)).toBe(shown));
 
-  it.each(["Oud & Raspberry", "Official store in the UAE", "شغف عود", "SA-OUD-12", "25%", ""])("%s stays as typed", (text) =>
+  it.each(["Oud & Raspberry", "Official store in the UAE", "Shaghaf CPO 12ML", "iPhone", "شغف عود", "SA-OUD-12", "25%", ""])("%s stays as typed", (text) =>
     expect(titleWords(text)).toBe(text),
   );
 

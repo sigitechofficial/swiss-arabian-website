@@ -3158,7 +3158,6 @@
   },
   "checkout.summary.staffBlocked": "لا يمكن دفع خصم الموظفين بعد. هذا العرض للمعاينة فقط، لذا لا يمكن تقديم الطلب بالمبلغ المخفّض.",
   "checkout.pay.withWallet": "الدفع عبر {wallet}",
-  "checkout.pay.secure": "جميع المعاملات آمنة ومشفّرة.",
   "checkout.pay.covered": "لا حاجة للدفع — مكافآتك تغطي هذا الطلب.",
   "checkout.pay.loadingCardForm": "جارٍ تحميل نموذج البطاقة الآمن…",
   "checkout.pay.loadingWallet": "جارٍ تحميل {wallet}…",

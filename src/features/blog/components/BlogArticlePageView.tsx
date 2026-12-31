@@ -1,3 +1,4 @@
+import { FileX } from "lucide-react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { routeTranslator } from "@/lib/i18n/routeLocale";
@@ -37,7 +38,7 @@ export async function BlogArticlePageView({
   const pagePath = `${sharedMarket ? `/~${sharedMarket}` : ""}${withLocalePrefix(`/blog/${article?.slug ?? ""}`, locale, config)}`;
 
   if (!article) {
-    return <CatalogEmptyState title={t("blog.notFound.title")} description={t("blog.notFound.body")} />;
+    return <CatalogEmptyState icon={FileX} title={t("blog.notFound.title")} description={t("blog.notFound.body")} />;
   }
 
   const published = articleDate(article.publishedAt, locale);

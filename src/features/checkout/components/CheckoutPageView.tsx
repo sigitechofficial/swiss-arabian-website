@@ -1,5 +1,7 @@
 "use client";
 
+import { ShoppingBag } from "lucide-react";
+import { StateIcon } from "@/components/ui/StateIcon";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SavedAddressPicker } from "./SavedAddressPicker";
 import { SavedAddressSummary } from "./SavedAddressSummary";
@@ -441,6 +443,7 @@ export function CheckoutPageView() {
 
           {isEmpty ? (
             <section className={checkoutEmpty} id="checkout-empty">
+              <StateIcon icon={ShoppingBag} />
               <p className={stateEyebrow}>{t(noneOrderable ? "checkout.blocked.eyebrow" : "checkout.empty.eyebrow")}</p>
               <h2 className={doneTitle}>{t(noneOrderable ? "checkout.orderChanged.nothingOrderable" : "checkout.empty.title")}</h2>
               <LocaleLink

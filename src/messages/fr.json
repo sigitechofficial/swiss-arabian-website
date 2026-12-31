@@ -2816,7 +2816,6 @@
   },
   "checkout.summary.staffBlocked": "Le paiement avec la remise salarié n’est pas encore possible. Ce devis est un aperçu : la commande ne peut donc pas être passée au montant remisé.",
   "checkout.pay.withWallet": "Payer avec {wallet}",
-  "checkout.pay.secure": "Toutes les transactions sont sécurisées et chiffrées.",
   "checkout.pay.covered": "Aucun paiement nécessaire — vos récompenses couvrent cette commande.",
   "checkout.pay.loadingCardForm": "Chargement du formulaire de carte sécurisé…",
   "checkout.pay.loadingWallet": "Chargement de {wallet}…",

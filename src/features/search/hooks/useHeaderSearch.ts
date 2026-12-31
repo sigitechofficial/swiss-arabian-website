@@ -3,14 +3,31 @@
 import { useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
+import { trackSearchResultClicked, trackSearchResultsViewed } from "@/lib/analytics/siteEvents";
+import { uuidv4 } from "@/lib/analytics/tracker";
 import { useUiStore } from "@/stores/useUiStore";
+import type { ProductSummary } from "@/features/catalog/types/product";
+import { searchNamedHref, type SearchNamed } from "../api/searchReading";
 import { rememberSearchQuery } from "../utils/recentSearches";
 import { SEARCH_MIN_QUERY_LENGTH } from "../constants";
-import { useCatalogSearch } from "./useCatalogSearch";
+import { useSearchSuggest } from "./useSearchSuggest";
 
 /**
- * The header search dialog: open state (shared store), the typed query, live
- * hits, and where Enter / a hit goes. The query clears whenever the dialog closes.
+ * A pick from the suggestions counts as a search of what was typed (the reports' "searches with a
+ * click"), with the product picked as its clicked result. Showing suggestions alone counts nothing.
+ */
+export function trackSuggestionPick(query: string, total: number, product?: { item: ProductSummary; position: number }): void {
+  const q = query.trim();
+  if (q.length < SEARCH_MIN_QUERY_LENGTH) return;
+  const searchId = uuidv4();
+  trackSearchResultsViewed(searchId, q, total);
+  if (product) trackSearchResultClicked(searchId, product.item, product.position);
+}
+
+/**
+ * The header search dialog: open state (shared store), the typed query, live suggestions (products,
+ * completions, and the collections, scent families and notes the words name: SEARCH-ENT), and where
+ * Enter or a pick goes. The query clears whenever the dialog closes.
  */
 export function useHeaderSearch({ limit }: { limit: number }) {
   const open = useUiStore((s) => s.searchOpen);
@@ -20,9 +37,10 @@ export function useHeaderSearch({ limit }: { limit: number }) {
   const router = useRouter();
   const pathname = usePathname() || "/";
 
-  // Live catalog search, debounced and gated by the shared hook.
-  const search = useCatalogSearch(query, { limit });
-  const hits = search.products;
+  const suggest = useSearchSuggest(query, { limit, enabled: open });
+  const data = suggest.data;
+  const hits = data?.products ?? [];
+  const total = Math.max(data?.total ?? 0, hits.length);
 
   // Clear the search when the dialog closes (it can be closed from the store
   // elsewhere), adjusting state during render instead of in an effect.
@@ -40,7 +58,7 @@ export function useHeaderSearch({ limit }: { limit: number }) {
     if (q.length >= SEARCH_MIN_QUERY_LENGTH) rememberSearchQuery(q);
   }
 
-  /** The results page for the typed query, or for `next` (a recent search picked from the list). */
+  /** The results page for the typed query, or for `next` (a recent search or a completion). */
   function goToResults(next?: string) {
     const q = (next ?? query).trim();
     remember(q);
@@ -55,8 +73,17 @@ export function useHeaderSearch({ limit }: { limit: number }) {
       goToResults();
       return;
     }
+    trackSuggestionPick(query, total, { item: hit, position: index + 1 });
     setOpen(false);
     router.push(localizeHref(`/products/${hit.slug}`, pathname));
+  }
+
+  /** A collection, family or note the words name. */
+  function goToNamed(named: SearchNamed) {
+    remember();
+    trackSuggestionPick(query, total);
+    setOpen(false);
+    router.push(localizeHref(searchNamedHref(named), pathname));
   }
 
   return {
@@ -67,15 +94,20 @@ export function useHeaderSearch({ limit }: { limit: number }) {
     activeIndex,
     setActiveIndex,
     hits,
-    search,
+    search: { total },
+    /** Ways to finish the words, the corrected spelling and what the words name. */
+    completions: data?.completions ?? [],
+    named: data?.reading.named ?? [],
+    reading: data?.reading ?? null,
     hasQuery: query.trim().length > 0,
     /** The typed query's answer is on its way: show progress, never "no matches" (UAE-G830). */
-    searching: search.isSearching,
+    searching: suggest.isSearching,
     /** The server answered exactly what is typed with no product. */
-    noMatches: search.isSettled && hits.length === 0,
+    noMatches: suggest.isSettled && hits.length === 0,
     /** The search could not be done: say so, not nothing. */
-    failed: search.isError && !search.isSearching && hits.length === 0,
+    failed: suggest.isError && hits.length === 0,
     goToResults,
     goToHit,
+    goToNamed,
   };
 }

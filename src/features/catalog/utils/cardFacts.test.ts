@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { cardFacts, sizeInPageLanguage } from "./cardFacts";
+import { cardFacts, productFactsLine, sizeInPageLanguage } from "./cardFacts";
 
 describe("the card's line of facts (owner, 2026-12-28)", () => {
   it.each([
@@ -42,5 +42,29 @@ describe("the size on a page in another script (UAE-G1446)", () => {
   it("takes any language's own word for the unit", () => {
     expect(sizeInPageLanguage("40G", "ar")).toMatch(/^40 \p{Script=Arabic}+$/u);
     expect(sizeInPageLanguage("100ML", "ru")).toBe("100 мл");
+  });
+});
+
+describe("the product page's line, built as the cards' (owner, 2026-12-31)", () => {
+  const who = (key: string) => ({ "card.for.men": "Men", "card.for.women": "Women", "card.for.unisex": "Unisex" })[key] ?? key;
+
+  it.each([
+    [{ formatLabel: "EDP - For Him - 100ML", targetGender: null }, "EDP · Men · 100ML"],
+    [{ formatLabel: "EDP - For Him - 100ML", targetGender: "MEN" as const }, "EDP · Men · 100ML"],
+    [{ formatLabel: "EDP-50ML", targetGender: "UNISEX" as const }, "EDP · Unisex · 50ML"],
+    [{ formatLabel: "Extrait de Parfum - 50 ML", targetGender: null }, "Extrait · 50ML"],
+    [{ formatLabel: "CPO - 12ML", targetGender: "WOMEN" as const }, "CPO · Women · 12ML"],
+  ])("%o reads %s", (product, line) => {
+    expect(productFactsLine(product, who, "en-us")).toBe(line);
+  });
+
+  it("leaves a set of several bottles and a label with nothing to read to the typed text", () => {
+    expect(productFactsLine({ formatLabel: "50 ML + 12 ML", targetGender: null }, who, "en-us")).toBeNull();
+    expect(productFactsLine({ formatLabel: "Gift box", targetGender: "MEN" }, who, "en-us")).toBeNull();
+    expect(productFactsLine({ formatLabel: null, targetGender: null }, who, "en-us")).toBeNull();
+  });
+
+  it("writes the size as the page's language does", () => {
+    expect(productFactsLine({ formatLabel: "EDP - 100ML", targetGender: "MEN" }, () => "رجالي", "ar")).toBe("EDP · رجالي · 100 مل");
   });
 });
