@@ -3,6 +3,9 @@ import { render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/contact" }));
 vi.mock("next/image", () => ({ default: () => null }));
+vi.mock("@/features/website-forms/components/FormCard", () => ({
+  FormCard: ({ form, title }: { form: { key: string }; title?: string }) => <p>{`${form.key} ${title}`}</p>,
+}));
 vi.mock("./D2Sections", () => ({
   D2Hero: ({ children }: { children?: React.ReactNode }) => <div data-testid="hero">{children}</div>,
   D2SectionList: () => null,
@@ -24,6 +27,8 @@ const care = {
   address: "Office 101, Sharjah",
 };
 const body = "<div><h2>Get in touch</h2><p>Old contact text</p></div>";
+
+const form = { key: "ask-us", version: 1, maxFileBytes: 1, sections: [] };
 
 describe("Design 2 Contact", () => {
   it("compares phone numbers by their digits", () => {
@@ -47,9 +52,9 @@ describe("Design 2 Contact", () => {
     expect(screen.getByText("Old contact text")).toBeTruthy();
   });
 
-  it("shows the form staff put on the page, also when customer care replaces the old text", () => {
-    render(<D2ContactPage t={t} sections={[hero]} contact={care} bodyHtml={body} form={<p>The form</p>} />);
-    expect(screen.getByText("The form")).toBeTruthy();
+  it("shows the form beside the channels under its heading, also when customer care replaces the old text", () => {
+    render(<D2ContactPage t={t} sections={[hero]} contact={care} bodyHtml={body} form={form} zoneCode="UAE" />);
+    expect(screen.getByText("ask-us [forms.railTitle.contact]")).toBeTruthy();
     expect(screen.queryByText("Old contact text")).toBeNull();
   });
 });

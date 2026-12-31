@@ -35,7 +35,7 @@ export function ContactV2Page({
   t: Translator;
   contact: SupportContact | null;
   bodyHtml?: string | null;
-  /** The form staff put on the contact page. */
+  /** "Contact us", or the form staff put on the contact page. */
   form?: ReactNode;
 }) {
   // Customer care that holds every detail already says what the page text repeats (as Design 2 for Swiss Arabian).
@@ -97,7 +97,7 @@ export function ContactV2Page({
             {t("support.faq")}
           </LocaleLink>
         </div>
-        {form ? <div className="v2-ct-form">{form}</div> : null}
+        {form ? <div className="v2-ct-form sapil-form">{form}</div> : null}
         {body ? <div className="v2-ct-body" dangerouslySetInnerHTML={{ __html: body }} /> : null}
       </div>
     </V2ShopFrame>

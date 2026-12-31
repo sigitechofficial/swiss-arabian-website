@@ -26,7 +26,7 @@ export function SapilCollectionsPage({
   const { collections, loading, loadFailed, retry } = useCollectionsList(initial);
 
   return (
-    <Wrap as="div" className="w-full pb-[88px]">
+    <Wrap as="div" className="w-full pb-[48px]">
       <SapilContentCrumbs current={title ?? t("content.collections")} />
       <header className="mt-[24px] mb-[36px]">
         <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[14px]">

@@ -29,6 +29,17 @@ const EMPTY_PARAGRAPHS = /<p\b[^>]*>\s*(?:<br\s*\/?>)?\s*<\/p>/gi;
 /** One wrapper around the whole text (`<div>…</div>`, common in imported pages). */
 const WRAPPER = /^\s*<(div|section|article)\b[^>]*>([\s\S]*)<\/\1>\s*$/i;
 
+/**
+ * A part's text without the boxes (`<div>`) of the page it was cut from: cutting the page at its headings
+ * leaves boxes opened in one part and closed in another, which a browser repairs differently from the server
+ * (the page then rebuilds on load). The parts are cards; their boxes add nothing.
+ */
+const BOXES = /<\/?(?:div|section|article)\b[^>]*>/gi;
+
+function tidy(html: string): string {
+  return html.replace(BOXES, "").replace(EMPTY_PARAGRAPHS, "").trim();
+}
+
 export function contactBlocks(html: string): ContactBlocks {
   const unwrapped = WRAPPER.exec(html)?.[2] ?? html;
   const labelled = unwrapped.replace(BOLD_LABEL, (whole, _tag: string, inner: string) =>
@@ -63,9 +74,9 @@ export function contactBlocks(html: string): ContactBlocks {
         body = body.slice(0, tail.index);
       }
     }
-    return { title: section.title, icon, html: body.replace(EMPTY_PARAGRAPHS, "").trim() };
+    return { title: section.title, icon, html: tidy(body) };
   });
-  return { intro: intro.replace(EMPTY_PARAGRAPHS, "").trim(), blocks: blocks.filter((b) => b.html || b.icon) };
+  return { intro: tidy(intro), blocks: blocks.filter((b) => b.html || b.icon) };
 }
 
 const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;

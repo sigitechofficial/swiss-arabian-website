@@ -55,7 +55,7 @@ export function CommerceKit({ only }: { only?: string }) {
   const [promo, setPromo] = useState("");
   const noop = () => undefined;
   return (
-    <div className="bg-sapil-paper min-h-screen pb-[80px]">
+    <div className="bg-sapil-paper min-h-screen pb-[48px]">
       <Kit id="drawer" only={only} wrap>
         <SapilBagDrawerView
           open

@@ -28,7 +28,24 @@ function halfLineTexts(fields: readonly FormField[]): string[] {
  * says so in its label. The parts' introductions stay in the admin, not shown. The page around it is the
  * brand's.
  */
-export function FormCard({ form, zoneCode, name }: { form: WebsiteForm; zoneCode: string; /** What a screen reader calls the form: the page's title. */ name?: string }) {
+export function FormCard({
+  form,
+  zoneCode,
+  name,
+  title,
+  wideTexts = false,
+  className = "",
+}: {
+  form: WebsiteForm;
+  zoneCode: string;
+  /** What a screen reader calls the form: the page's title. */
+  name?: string;
+  /** A heading in the card, where the page's own title is about more than the form (/contact). */
+  title?: string;
+  /** A long text always takes the whole line, never the free half beside a question. */
+  wideTexts?: boolean;
+  className?: string;
+}) {
   const t = useShopCopy();
   const language = useShopLocale();
   const words = useFormWords(form);
@@ -36,7 +53,7 @@ export function FormCard({ form, zoneCode, name }: { form: WebsiteForm; zoneCode
   const { parts, consents, problems } = state;
   const questions = useMemo(() => parts.flatMap((part) => part.fields), [parts]);
   const fields = useMemo(() => [...questions, ...consents], [questions, consents]);
-  const halfTexts = useMemo(() => new Set(halfLineTexts(questions)), [questions]);
+  const halfTexts = useMemo(() => new Set(wideTexts ? [] : halfLineTexts(questions)), [questions, wideTexts]);
   const wrong = fields.filter((field) => problems[field.key]);
   const missingText = wrong.length
     ? t(wrong.every((field) => problems[field.key] === "REQUIRED") ? "forms.short.missing" : "forms.problems", {
@@ -45,6 +62,7 @@ export function FormCard({ form, zoneCode, name }: { form: WebsiteForm; zoneCode
     : "";
   const { panel, heading, failure, appeared, missing } = useOpenFormVoice(state, fields, missingText);
   const underChat = useUnderChat(panel);
+  const PartTitle = title ? "h3" : "h2";
   const goToFirst = () => {
     const field = document.getElementById(fieldId(wrong[0].key));
     field?.focus({ preventScroll: true });
@@ -52,7 +70,7 @@ export function FormCard({ form, zoneCode, name }: { form: WebsiteForm; zoneCode
   };
 
   return (
-    <div ref={panel} data-plain-form data-form-under-chat={underChat || undefined} className="min-w-0 tracking-normal">
+    <div ref={panel} data-plain-form data-form-under-chat={underChat || undefined} className={`min-w-0 tracking-normal ${className}`}>
     {state.reference ? (
       <div className={fpSheet}>
         <FormThanks form={form} state={state} headingRef={heading} />
@@ -60,7 +78,7 @@ export function FormCard({ form, zoneCode, name }: { form: WebsiteForm; zoneCode
     ) : (
       <form
         noValidate
-        aria-label={name ?? words.name}
+        aria-label={title ?? name ?? words.name}
         // The page is held still by useSteadyPage; the browser's own way would move it twice.
         className={`${fpBlocks} [overflow-anchor:none] ${fpSheet}`}
         onSubmit={(event) => {
@@ -69,21 +87,23 @@ export function FormCard({ form, zoneCode, name }: { form: WebsiteForm; zoneCode
         }}
         {...steady}
       >
+        {title ? <h2 className="m-0 text-body leading-6 font-medium">{title}</h2> : null}
         {/* Answers that are back speak for themselves; a file that is not must be said. */}
         <FormFilesGone state={state} />
         <div className={fpFields}>
           {parts.map((part) => (
             // The groups' titles are heard, not seen: the questions say the same again (owner, 2026-12-31).
             <div key={part.key} role="group" aria-labelledby={`form-part-${part.key}`} className="contents">
-              <h2 id={`form-part-${part.key}`} className="sr-only" dir="auto">
+              <PartTitle id={`form-part-${part.key}`} className="sr-only" dir="auto">
                 {part.title}
-              </h2>
+              </PartTitle>
               <FormQuestions form={form} state={state} fields={part.fields} halfTexts={halfTexts} />
             </div>
           ))}
         </div>
         <section aria-label={t("forms.review.consent")} className="-mt-2.75">
-          <FormQuestions form={form} state={state} fields={consents} className="grid" />
+          {/* The consent reads as the labels do: 12px (owner, 2027-01-01). */}
+          <FormQuestions form={form} state={state} fields={consents} className="grid [&_label]:text-caption [&_label]:leading-5" />
           <FormTrap state={state} />
           <div className="mt-5 grid gap-4">
             {missingText ? (

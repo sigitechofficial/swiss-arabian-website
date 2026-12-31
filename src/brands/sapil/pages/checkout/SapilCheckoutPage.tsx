@@ -323,7 +323,7 @@ export function SapilCheckoutPage() {
   /* ——— states before the form ——— */
   if (!f.hydrated) {
     return (
-      <Wrap className="w-full !max-w-[calc(1200px+2*var(--sapil-gut))] pt-[40px] pb-[88px] min-h-[70vh]" aria-busy="true">
+      <Wrap className="w-full !max-w-[calc(1200px+2*var(--sapil-gut))] pt-[40px] pb-[48px] min-h-[70vh]" aria-busy="true">
         <p className="sr-only" role="status">
           {t("checkout.loading")}
         </p>
@@ -351,7 +351,7 @@ export function SapilCheckoutPage() {
         <div className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut">
           <BagLineNotices look={SAPIL_CHECKOUT_NOTICES} className="mb-[20px]" />
         </div>
-        <Wrap className="w-full pb-[88px] max-900:pb-[56px] min-h-[50vh]">
+        <Wrap className="w-full pb-[48px] max-900:pb-[56px] min-h-[50vh]">
           <CheckoutEmptyCard title={title} body={body} actions={<Button href={href} LinkComponent={SapilLink}>{cta}</Button>} />
         </Wrap>
       </>
@@ -563,7 +563,7 @@ export function SapilCheckoutPage() {
           cards, the order summary 420px on the right, its fields 46px with 10px corners and 12px labels. */}
       <div data-sapil-checkout="" className="bg-sapil-sand flex-1 [--sapil-field-h:46px] [--sapil-field-r:10px] [--sapil-label-size:12px] [--sapil-label-weight:400] [--sapil-label-gap:4px] [--sapil-label-color:var(--sapil-ink-2)]">
       <CheckoutTop />
-      <div className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut grid grid-cols-[minmax(0,1.4fr)_minmax(280px,420px)] gap-[clamp(28px,4vw,48px)] items-start pb-[80px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[8px] max-900:pb-[56px]">
+      <div className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut grid grid-cols-[minmax(0,1.4fr)_minmax(280px,420px)] gap-[clamp(28px,4vw,48px)] items-start pb-[48px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[8px] max-900:pb-[56px]">
         <SummaryToggle open={f.summaryOpen} onToggle={() => f.setSummaryOpen((open) => !open)} total={payableText} />
         {!f.summaryOpen && giftToChoose ? (
           <div className="hidden max-900:block order-[-1]" data-summary-gift="">

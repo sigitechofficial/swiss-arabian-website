@@ -32,7 +32,7 @@ const field = (key: string, type: FormField["type"], label: string, more: Partia
 });
 /** A form staff made: a key of its own, no words of the website's for it. */
 const form: WebsiteForm = {
-  key: "contact",
+  key: "ask-us",
   version: 1,
   maxFileBytes: 1000,
   sections: [{ key: "you", title: "You", intro: null, fields: [field("email", "EMAIL", "Email address")] }],
@@ -59,7 +59,7 @@ describe("a form staff made", () => {
     send("Send");
     expect(await screen.findByText("Thank You")).toBeInTheDocument();
     expect(screen.getByText("MSG-ABC234")).toBeInTheDocument();
-    expect(sendWebsiteForm.mock.calls[0][0]).toMatchObject({ key: "contact", zoneCode: "UAE" });
+    expect(sendWebsiteForm.mock.calls[0][0]).toMatchObject({ key: "ask-us", zoneCode: "UAE" });
     expect(push).not.toHaveBeenCalled();
   });
 

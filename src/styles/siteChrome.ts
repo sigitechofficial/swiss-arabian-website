@@ -489,7 +489,7 @@ export const footerFoldBody =
   "max-[767px]:noscript:visible max-[767px]:noscript:grid-rows-[1fr] max-[767px]:invisible max-[767px]:grid max-[767px]:grid-rows-[0fr] max-[767px]:transition-[grid-template-rows,padding,visibility] max-[767px]:duration-200 motion-reduce:transition-none";
 
 export const footerColLinks =
-  "[&_a]:inline-block [&_a]:py-[0.2rem] [&_a]:text-body-sm [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_a]:hover:no-underline max-[1023px]:[&_a]:py-[0.22rem] max-[1023px]:[&_a]:text-label max-[1023px]:[&_a]:leading-[1.35] max-[767px]:[&_a]:text-caption max-[767px]:[&_a]:inline-flex max-[767px]:[&_a]:min-h-11 max-[767px]:[&_a]:items-center max-[767px]:[&_a]:py-0";
+  "[&_a]:inline-block [&_a]:py-[0.2rem] [&_a]:text-label [&_a]:text-white/82 [&_a]:no-underline [&_a]:hover:text-white [&_a]:hover:no-underline max-[1023px]:[&_a]:py-[0.22rem] max-[1023px]:[&_a]:text-caption max-[1023px]:[&_a]:leading-[1.35] max-[767px]:[&_a]:text-caption max-[767px]:[&_a]:inline-flex max-[767px]:[&_a]:min-h-11 max-[767px]:[&_a]:items-center max-[767px]:[&_a]:py-0";
 
 export const footerSocial =
   "m-0 flex list-none flex-wrap items-center gap-[0.65rem] p-0";

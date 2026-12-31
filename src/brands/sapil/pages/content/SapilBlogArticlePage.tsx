@@ -57,7 +57,7 @@ export function SapilBlogArticlePage({
   const lang = article.fallback ? article.language : undefined;
 
   return (
-    <div className="pb-[88px]">
+    <div className="pb-[48px]">
       {article.preview ? (
         <p role="status" className="bg-sapil-accent px-[16px] py-[10px] text-center text-[14px] font-[500] text-sapil-white">
           {t("content.previewBanner")}
@@ -210,7 +210,7 @@ export function SapilBlogArticlePage({
         </div>
       </article>
       {article.related.length ? (
-        <Wrap as="section" className="mt-[88px]" aria-labelledby="related-posts">
+        <Wrap as="section" className="mt-[56px]" aria-labelledby="related-posts">
           <SectionHead id="related-posts" eyebrow={t("content.relatedEyebrow")} title={t("content.relatedTitle")} accent={t("content.relatedAccent")} />
           <div className="grid grid-cols-3 gap-[24px] max-1100:grid-cols-2 max-900:gap-[16px] max-600:grid-cols-1">
             {article.related.map((post) => (

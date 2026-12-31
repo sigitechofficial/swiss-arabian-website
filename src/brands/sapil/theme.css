@@ -288,7 +288,8 @@
   --sapil-sh-lg: 0 2px 4px rgba(60, 45, 30, 0.06), 0 30px 60px -24px rgba(60, 45, 30, 0.3);
   --sapil-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sapil-wrap: 1440px;
-  --sapil-gut: 24px;
+  /* At least 5% of the screen on each side (owner, 2027-01-01): 68px at 1366, 72px at 1440. */
+  --sapil-gut: max(24px, 5vw);
   /* Fit to the screen (owner 2026-12-30: "sections automatically come into complete view"). The shell
      measures the page top (--sapil-top-h) and the sticky header (--sapil-sticky-h) onto <html>; the
      fallbacks are the desktop heights, used until the first measure. */
@@ -303,7 +304,8 @@
      (owner 2026-12-30), between the sticky header and any pinned bottom bar. */
   --sapil-card-img-max: max(240px, calc(var(--sapil-fit-h) - 216px));
 }
-@media (max-width: 900px) {
+/* Phones only: 16px. Tablets keep the 5% (owner 2027-01-01). */
+@media (max-width: 760px) {
   [data-brand="sapil"] {
     --sapil-gut: 16px;
   }

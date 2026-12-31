@@ -1,35 +1,13 @@
-import type { ReactNode } from "react";
 import type { SupportContact } from "@/features/support/api/supportContact.service";
-import { contactSections } from "@/features/support/utils/contactSections";
+import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
+import { ContactTextCards } from "@/features/site-pages/contactText/ContactTextCards";
+import { FormCard } from "@/features/website-forms/components/FormCard";
+import type { WebsiteForm } from "@/features/website-forms/types";
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
 import type { Translator } from "@/lib/i18n/messages";
 import { D2Hero, D2SectionList } from "./D2Sections";
 import type { D2Section } from "./sitePageSections";
 
-/**
- * Contact us, Design 2: the photo banner, the page's sections (help topics, quick links …), the
- * market's customer-care channels (Markets → customer care: WhatsApp, email, phone, address, hours)
- * and the market's own contact text (Pages & policies), as Design 1 shows them: Design 2 changes
- * the layout, never what the page says. Small type, tight spacing, no lines between the parts and
- * nothing heavier than medium (owner, 2026-12-31). Drawn only when the page has a published banner.
- */
-
-/** The market's contact text as Design 2 cards: a section is a card, a row of blocks a row of cards. */
-const d2ContactBody = [
-  "site-page-body",
-  "[&>div]:m-0! [&>div+div]:mt-3!",
-  "[&>div:not(:has(>div))]:rounded-2xl [&>div:not(:has(>div))]:bg-white",
-  "[&>div:not(:has(>div))]:p-4 md:[&>div:not(:has(>div))]:p-5",
-  "[&>div:has(>div)]:grid [&>div:has(>div)]:gap-3 sm:[&>div:has(>div)]:grid-cols-2",
-  "[&>div>div]:rounded-2xl [&>div>div]:bg-white",
-  "[&>div>div]:p-4 [&>div>div>*+*]:mt-1!",
-  "[&>div>div_img]:size-12! [&>div>div_img]:rounded-none! [&>div>div_img]:object-contain",
-  "[&_div>h2:first-child]:mt-0! [&_div>h3:first-child]:mt-0!",
-  "[&_h2]:text-caption! [&_h2]:font-medium! [&_h2]:tracking-[0.16em]! [&_h2]:uppercase! [&_h2]:text-d2-copper!",
-  "[&_h3]:text-caption! [&_h3]:font-medium! [&_h3]:tracking-[0.16em]! [&_h3]:uppercase! [&_h3]:text-d2-copper!",
-  "[&_p]:text-label! [&_p]:leading-5! [&_p]:text-d2-cocoa!",
-  "[&_a]:text-d2-copper! [&_a]:underline! [&_a]:underline-offset-2!",
-].join(" ");
 /** Whether two phone numbers are the same number (digits only: "+971 800 6177" = "+9718006177"). */
 export function sameNumber(a: string | null | undefined, b: string | null | undefined): boolean {
   const digits = (value: string | null | undefined) => (value ?? "").replace(/\D/g, "");
@@ -54,29 +32,25 @@ export function D2ContactPage({
   contact,
   bodyHtml,
   form,
+  zoneCode,
 }: {
   t: Translator;
   sections: D2Section[];
   contact: SupportContact | null;
   /** The market's contact page text (Pages & policies), or nothing. */
   bodyHtml?: string | null;
-  /** The form staff put on the contact page, in its card. */
-  form?: ReactNode;
+  /** The "Contact us" form while staff have it on (Website → Forms). */
+  form?: WebsiteForm | null;
+  zoneCode?: string | null;
 }) {
   // The page's own contact text repeats customer care's details (WhatsApp, email, head office);
   // once customer care holds all of them they are shown above, so the text is not shown twice.
   const careComplete = Boolean(contact?.email && (contact.whatsapp || contact.phone) && contact.address);
   const clean = careComplete ? null : sanitizePageHtml(bodyHtml, { demoteH1: true });
-  const body = clean ? contactSections(clean) : clean;
   const hero = sections.find((section) => section.type === "PAGE_HERO");
   if (!hero) return null;
-  const [helpTopics, rest] = [
-    sections.filter((section) => section.type === "HELP_TOPICS"),
-    sections.filter(
-      (section) =>
-        section.type !== "HELP_TOPICS" && section.type !== "PAGE_HERO",
-    ),
-  ];
+  // The help picker (HELP_TOPICS) is not shown on this page; every other section is.
+  const rest = sections.filter((section) => section.type !== "HELP_TOPICS" && section.type !== "PAGE_HERO");
   const channels = [
     contact?.whatsappUrl && contact.whatsapp
       ? {
@@ -128,61 +102,56 @@ export function D2ContactPage({
           </p>
         ) : null}
       </D2Hero>
-      <D2SectionList
-        sections={helpTopics}
-        t={t}
-        whatsappUrl={contact?.whatsappUrl ?? null}
-        dense
-      />
-      {channels.length || contact?.address ? (
-        <section
-          aria-label={t("support.channels")}
-          className="grid grid-cols-1 gap-x-8 gap-y-5 d2-gutter py-7 sm:grid-cols-2 md:py-9 lg:grid-cols-3"
-        >
-          {channels.map((channel) => (
-            <div
-              key={channel.key}
-              className="flex flex-col"
-            >
-              <h2 className="d2-eyebrow text-d2-copper">{channel.title}</h2>
-              <a
-                className="flex min-h-11 items-center self-start text-body leading-5.5 wrap-break-word text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark"
-                href={channel.href}
-                {...(channel.key === "whatsapp"
-                  ? { target: "_blank", rel: "noopener noreferrer" }
-                  : {})}
-              >
-                {/* An address too long for its column breaks after the "@", never inside a word. */}
-                <bdi dir="ltr">{breakAfterAt(channel.value)}</bdi>
-              </a>
-              {channel.note ? (
-                <p className="text-label leading-5 text-pretty text-d2-cocoa">
-                  {channel.note}
-                </p>
+      {/* The "What do you need help with?" picker is not shown here (owner 2027-01-01: "remove this"); the
+          details and the form answer it. Its section stays in the admin. */}
+      {/* Two columns (owner 2027-01-01): how to reach us on one side, the form on the other; phones: one under the other. */}
+      <div
+        className={`d2-gutter grid grid-cols-1 items-start gap-x-8 gap-y-6 py-7 md:py-9 ${form && zoneCode ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" : ""}`}
+      >
+        <div className="grid min-w-0 gap-5">
+          {channels.length || contact?.address ? (
+            // The market's customer-care channels as the cards beside them: a line icon, a heading in the
+            // shop's words (owner 2027-01-01: "why all caps, why no icon"), the address or number as stored.
+            <section aria-label={t("support.channels")} className="grid grid-cols-1 gap-4">
+              {channels.map((channel) => {
+                const Icon = CHANNEL_ICON[channel.key as keyof typeof CHANNEL_ICON] ?? Mail;
+                return (
+                  <div key={channel.key} className="flex items-start gap-4 rounded-2xl bg-white p-5">
+                    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-copper/8 text-copper">
+                      <Icon size={18} strokeWidth={1.6} />
+                    </span>
+                    <div className="min-w-0 flex-1">
+                      <h2 className="m-0 text-label leading-5 font-medium text-d2-espresso">{channel.title}</h2>
+                      <a
+                        className="mt-0.5 inline-block text-caption leading-5 wrap-break-word text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark"
+                        href={channel.href}
+                        {...(channel.key === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                      >
+                        {/* An address too long for its column breaks after the "@", never inside a word. */}
+                        <bdi dir="ltr">{breakAfterAt(channel.value)}</bdi>
+                      </a>
+                      {channel.note ? <p className="m-0 mt-0.5 text-caption leading-5 text-pretty text-d2-cocoa">{channel.note}</p> : null}
+                    </div>
+                  </div>
+                );
+              })}
+              {contact?.address ? (
+                <div className="flex items-start gap-4 rounded-2xl bg-white p-5">
+                  <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-full bg-copper/8 text-copper">
+                    <MapPin size={18} strokeWidth={1.6} />
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <h2 className="m-0 text-label leading-5 font-medium text-d2-espresso">{t("designPages.headOffice")}</h2>
+                    <p className="m-0 mt-0.5 text-caption leading-5 whitespace-pre-line text-d2-cocoa">{contact.address}</p>
+                  </div>
+                </div>
               ) : null}
-            </div>
-          ))}
-          {contact?.address ? (
-            <div className="flex flex-col">
-              <h2 className="d2-eyebrow text-d2-copper">
-                {t("designPages.headOffice")}
-              </h2>
-              <p className="mt-3 text-label leading-5 whitespace-pre-line text-d2-cocoa">
-                {contact.address}
-              </p>
-            </div>
+            </section>
           ) : null}
-        </section>
-      ) : null}
-      {form ? <div className="d2-gutter pb-8 md:pb-10">{form}</div> : null}
-      {body ? (
-        <section className="d2-gutter pb-8 md:pb-10">
-          <div
-            className={d2ContactBody}
-            dangerouslySetInnerHTML={{ __html: body }}
-          />
-        </section>
-      ) : null}
+          {clean ? <ContactTextCards html={clean} stacked={Boolean(form && zoneCode)} /> : null}
+        </div>
+        {form && zoneCode ? <FormCard form={form} zoneCode={zoneCode} title={t("forms.railTitle.contact")} wideTexts className="lg:sticky lg:top-[calc(var(--site-header-h,9.25rem)+1rem)]" /> : null}
+      </div>
       <D2SectionList
         sections={rest}
         t={t}
@@ -192,3 +161,6 @@ export function D2ContactPage({
     </div>
   );
 }
+
+/** Each customer-care channel's line icon. */
+const CHANNEL_ICON = { whatsapp: MessageCircle, email: Mail, call: Phone } as const;

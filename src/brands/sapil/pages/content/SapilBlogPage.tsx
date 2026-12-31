@@ -38,7 +38,7 @@ export function SapilBlogPage(props: BlogListPage) {
   const ownWords = kind === "journal" && !props.headingFromAdmin;
 
   return (
-    <Wrap as="div" className="w-full pb-[88px]">
+    <Wrap as="div" className="w-full pb-[48px]">
       <Breadcrumbs
         label={t("content.breadcrumb")}
         items={breadcrumbs.map((c) => ({ label: c.label, href: c.href }))}

@@ -12,7 +12,7 @@ export async function loadContact() {
     // A failed read shows the page without the channels, never an error page.
     zoneCode ? fetchSupportContact(zoneCode, language).catch(() => null) : null,
   ]);
-  // As above: a failed read shows the channels without the form.
-  const form = page?.formKey && zoneCode ? await fetchWebsiteForm(page.formKey, zoneCode, locale).catch(() => null) : null;
+  // The form staff put on the page, else "Contact us" while it is on. As above: a failed read shows the channels alone.
+  const form = zoneCode ? await fetchWebsiteForm(page?.formKey ?? "contact", zoneCode, locale).catch(() => null) : null;
   return { locale, page, contact, zoneCode, form };
 }

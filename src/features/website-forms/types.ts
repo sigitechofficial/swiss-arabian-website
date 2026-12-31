@@ -1,5 +1,5 @@
 /** The forms with a page, a name and words of their own; staff make the others (admin → Website → Forms). */
-export const BUILT_IN_FORM_KEYS = ["join-our-team", "sales-partner"] as const;
+export const BUILT_IN_FORM_KEYS = ["join-our-team", "sales-partner", "contact"] as const;
 export type BuiltInFormKey = (typeof BUILT_IN_FORM_KEYS)[number];
 
 export type FormFieldType =

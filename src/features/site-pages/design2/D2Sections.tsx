@@ -672,14 +672,15 @@ export function D2LinkList({
               className={`flex items-center justify-between gap-5 text-d2-espresso no-underline hover:text-d2-copper ${dense ? "min-h-11 py-1.5" : "py-3"}`}
             >
               <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
+                {/* Light and small (owner 2027-01-01: "feels heavy to the eyes"). */}
                 <span
-                  className={`font-medium ${dense ? "text-body-sm leading-5" : "text-title leading-7"}`}
+                  className={`font-normal ${dense ? "text-label leading-5" : "text-body leading-6"}`}
                 >
                   {item.title}
                 </span>
                 {item.body ? (
                   <span
-                    className={`text-d2-cocoa ${dense ? "text-label leading-5" : ""}`}
+                    className={`text-d2-cocoa ${dense ? "text-caption leading-4.5" : "text-body-sm leading-5.5"}`}
                   >
                     {item.body}
                   </span>

@@ -1,10 +1,9 @@
 import { D2ContactPage } from "@/features/site-pages/design2/D2ContactPage";
 import { loadD2Page } from "@/features/site-pages/design2/loadD2Page";
-import { FormCard } from "@/features/website-forms/components/FormCard";
-import type { WebsiteForm } from "@/features/website-forms/types";
 import type { SupportContact } from "../api/supportContact.service";
 import type { Translator } from "@/lib/i18n/messages";
 import type { ShopLocale } from "@/lib/i18n/locales";
+import type { WebsiteForm } from "@/features/website-forms/types";
 import { ContactPageView } from "./ContactPageView";
 
 export type ContactRouteProps = {
@@ -14,7 +13,7 @@ export type ContactRouteProps = {
   contact: SupportContact | null;
   /** The market's contact page text (Pages & policies), or nothing. */
   bodyHtml?: string | null;
-  /** The form staff put on that page, while it is on. */
+  /** The "Contact us" form while staff have it on (Website → Forms). */
   form?: WebsiteForm | null;
 };
 
@@ -24,10 +23,9 @@ export type ContactRouteProps = {
  */
 export async function ContactRoute({ t, locale, zoneCode, contact, bodyHtml, form }: ContactRouteProps) {
   const design2 = await loadD2Page("contact", locale, zoneCode);
-  const card = form && zoneCode ? <FormCard form={form} zoneCode={zoneCode} name={t("contact")} /> : null;
   return design2 ? (
-    <D2ContactPage t={t} sections={design2} contact={contact} bodyHtml={bodyHtml} form={card} />
+    <D2ContactPage t={t} sections={design2} contact={contact} bodyHtml={bodyHtml} form={form} zoneCode={zoneCode} />
   ) : (
-    <ContactPageView t={t} contact={contact} bodyHtml={bodyHtml} form={card} />
+    <ContactPageView t={t} contact={contact} bodyHtml={bodyHtml} form={form} zoneCode={zoneCode} />
   );
 }
