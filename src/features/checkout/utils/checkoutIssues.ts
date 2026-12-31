@@ -53,6 +53,11 @@ const FIELD_CODES = new Set([
   "CHECKOUT_PLACE_NOT_SERVED",
 ]);
 
+/** A line left out of the order is told by name and reason from the bag itself (`BagLineNotices`), never here. */
+function isLeftOut(issue: CheckoutValidationIssue): boolean {
+  return issue.code === "ITEM_LEFT_OUT";
+}
+
 function isError(issue: CheckoutValidationIssue): boolean {
   return (issue.severity ?? "").toUpperCase() === "ERROR";
 }
@@ -73,7 +78,7 @@ export function checkoutIssueMessage(
   issues: CheckoutValidationIssue[] | undefined,
   t: Translator = pageTranslator(),
 ): string {
-  const list = issues ?? [];
+  const list = (issues ?? []).filter((issue) => !isLeftOut(issue));
   const blocking = list.find(isError) ?? list[0];
   return blocking ? issueCopy(blocking, t) : t("checkout.err.blocked");
 }
@@ -86,7 +91,7 @@ export function checkoutWarningMessages(
   // Only warnings written for shoppers. Internal notices (e.g. the D365
   // customer mapping, which only affects back-office posting) never show.
   const warnings = (issues ?? []).filter(
-    (i) => (i.severity ?? "").toUpperCase() === "WARNING" && issueKey(i) !== null,
+    (i) => (i.severity ?? "").toUpperCase() === "WARNING" && !isLeftOut(i) && issueKey(i) !== null,
   );
   return [...new Set(warnings.map((issue) => issueCopy(issue, t)))];
 }

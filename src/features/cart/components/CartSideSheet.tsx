@@ -32,6 +32,7 @@ import { useCartStore } from "@/stores/useCartStore";
 import { distinctSize } from "../utils/distinctSize";
 import { atLineLimit, lineLimitNote } from "../utils/lineLimit";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { BagLineNotices } from "./BagLineNotices";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { useBag } from "../hooks/useBag";
 import { AddIcon } from "@/components/ui/AddIcon";
@@ -123,6 +124,8 @@ export function CartSideSheet({ panelClassName }: { panelClassName?: string } = 
     removeLine,
   } = useBag();
   const { addToCart } = useAddToCart();
+  // Every item is held: the bag is not empty, but there is nothing to order.
+  const noneOrderable = useCartStore((s) => s.lines.length === 0 && s.unavailableLines.length > 0);
 
   const [addedRecs, setAddedRecs] = useState<Set<string>>(new Set());
   const giftFlash = useGiftChoiceStore((s) => s.flashing);
@@ -270,6 +273,7 @@ export function CartSideSheet({ panelClassName }: { panelClassName?: string } = 
         </header>
         <CartPaymentConfirmingNotice compact />
         <div className={drawerBody}>
+          <BagLineNotices className="px-4 pt-3" />
           {/* Free delivery and offer progress first, under the title (QA-60, the owner: as on the
               live store, the shopper sees it before the items).
               It scrolls with them: pinned, its goals left the lines a strip on a short phone (2026-12-17). */}
@@ -288,10 +292,10 @@ export function CartSideSheet({ panelClassName }: { panelClassName?: string } = 
                 <span className={drawerEmptyIcon} aria-hidden="true">
                   <ShoppingBag size={24} strokeWidth={1.6} />
                 </span>
-                <p className={drawerEmptyTitle}>{copy("cart.empty.title")}</p>
-                <p className={drawerEmptyCopy}>
-                  {copy("cart.empty.body")}
+                <p className={drawerEmptyTitle}>
+                  {copy(noneOrderable ? "checkout.orderChanged.nothingOrderable" : "cart.empty.title")}
                 </p>
+                {noneOrderable ? null : <p className={drawerEmptyCopy}>{copy("cart.empty.body")}</p>}
                 <LocaleLink
                   className={drawerEmptyCta}
                   href="/products"

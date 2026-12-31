@@ -10668,6 +10668,119 @@
         ],
         "type": "string"
       },
+      "StorefrontSearchCompletionDto": {
+        "properties": {
+          "count": {
+            "description": "Products it finds",
+            "type": "number"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "count"
+        ],
+        "type": "object"
+      },
+      "StorefrontSearchNamedDto": {
+        "properties": {
+          "filterCode": {
+            "description": "The shop's note filter code, when the note is one",
+            "nullable": true,
+            "type": "string"
+          },
+          "key": {
+            "description": "Collection slug, family code or note key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "collection",
+              "family",
+              "note"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "productCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "label",
+          "productCount"
+        ],
+        "type": "object"
+      },
+      "StorefrontSearchSuggestDto": {
+        "properties": {
+          "completions": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSearchCompletionDto"
+            },
+            "type": "array"
+          },
+          "correctedQuery": {
+            "nullable": true,
+            "type": "string"
+          },
+          "explore": {
+            "description": "Nothing found: families and collections to look at instead",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSearchNamedDto"
+            },
+            "type": "array"
+          },
+          "named": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSearchNamedDto"
+            },
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCardDto"
+            },
+            "type": "array"
+          },
+          "query": {
+            "description": "The text as read (normalized)",
+            "type": "string"
+          },
+          "relaxed": {
+            "description": "No product holds every word",
+            "type": "boolean"
+          },
+          "total": {
+            "description": "As the results page counts them",
+            "type": "number"
+          },
+          "unmatchedWords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "correctedQuery",
+          "relaxed",
+          "unmatchedWords",
+          "completions",
+          "named",
+          "explore",
+          "products",
+          "total"
+        ],
+        "type": "object"
+      },
       "StorefrontSeoCustomFieldDto": {
         "properties": {
           "fieldType": {
@@ -22741,7 +22854,7 @@
     },
     "/storefront/catalog/search": {
       "get": {
-        "description": "Public DB-backed search within zone-visible products. Second layer `newIn` is the merch collection `new-in` (same pattern as you-may-also-like). Hide the rail when `newIn.products` is empty. No JWT required.",
+        "description": "Public search within the products the market lists (SEARCH-ENT): names in every language, codes, collections, scent families, notes, formats, tags and text, with plurals, other spellings, typing mistakes and the admin's synonyms. `search` says how the query was read: `correctedQuery` (a typing mistake corrected), `relaxed` with `unmatchedWords` (no product holds every word: those with most of them), and `named` (collections, families and notes the query names). Second layer `newIn` is the merch collection `new-in`. No JWT required.",
         "operationId": "StorefrontCatalogController_search",
         "parameters": [
           {
@@ -23021,7 +23134,7 @@
             }
           },
           {
-            "description": "Search query (alias of search)",
+            "description": "Search query (alias of search). Read up to 100 characters; longer text is cut.",
             "in": "query",
             "name": "q",
             "required": false,
@@ -23036,6 +23149,136 @@
           }
         },
         "summary": "Search products",
+        "tags": [
+          "Storefront Catalog"
+        ]
+      }
+    },
+    "/storefront/catalog/search/suggest": {
+      "get": {
+        "description": "What the search field offers while a shopper types (SEARCH-ENT): the best products (buyable first) with the results page's count, ways to finish the words (`completions`, each finding products), and the collections, scent families and notes the text names. The last word may be the start of a longer one. Not counted as a search. No JWT required.",
+        "operationId": "StorefrontCatalogController_suggest",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Preferred: resolve market context from zone code",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Locale / language code (e.g. en-AE)",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Display currency override when allowed",
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Optional shop domain for channel resolution (not Shopify-root)",
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "What is typed so far. The last word may be the start of a longer one. Read up to 100 characters.",
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Products wanted (1–12).",
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 6,
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontSearchSuggestDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "Search suggestions while typing",
         "tags": [
           "Storefront Catalog"
         ]
