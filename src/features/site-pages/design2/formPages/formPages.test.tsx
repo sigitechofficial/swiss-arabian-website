@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FormField, WebsiteForm } from "@/features/website-forms/types";
 import { FoldingFormPage } from "./FoldingFormPage";
 import { FormPageOptions } from "./FormPageOptions";
-import { OneCardFormPage, OpenCardsFormPage } from "./OpenFormPage";
+import { OneCardFormPage } from "./OneCardFormPage";
+import { OpenCardsFormPage } from "./OpenFormPage";
 import { StepFormPage } from "./StepFormPage";
 import { WholeFormPage } from "./WholeFormPage";
 
@@ -150,14 +151,14 @@ describe("the whole form on one page", () => {
 });
 
 describe.each([
-  ["cards", OpenCardsFormPage],
-  ["one card", OneCardFormPage],
-])("the open form page (%s)", (_name, Page) => {
-  it("has no steps: one button names what is missing, goes there, then sends", async () => {
+  ["cards", OpenCardsFormPage, /3 answers need .*: Team, Email address, Before you send/i, "Please answer this question."],
+  ["one card", OneCardFormPage, /^3 answers missing$/, "Required"],
+])("the open form page (%s)", (_name, Page, missing, required) => {
+  it("has no steps: one button says what is missing, goes there, then sends", async () => {
     render(<Page {...page} />);
     expect(screen.queryByRole("button", { name: /^Continue|review/i })).toBeNull();
     press(/^Send application/i);
-    expect(screen.getByRole("alert").textContent).toMatch(/3 answers need .*: Team, Email address, Before you send/i);
+    expect(screen.getByRole("alert").textContent).toMatch(missing);
     expect(document.activeElement?.id).toBe("form-team");
     fireEvent.click(screen.getByRole("combobox", { name: /Team/ }));
     option(/Retail stores/);
@@ -182,7 +183,7 @@ describe.each([
     expect(box.getAttribute("aria-invalid")).toBeNull();
     fireEvent.change(box, { target: { value: "" } });
     fireEvent.blur(box);
-    expect(screen.getByText("Please answer this question.")).toBeTruthy();
+    expect(screen.getByText(required)).toBeTruthy();
   });
 });
 
@@ -193,18 +194,61 @@ it("ticks a card once its answers are complete", () => {
   expect(screen.getByRole("heading", { name: /Choose your team, done/ })).toBeTruthy();
 });
 
-describe("optional questions in the one card", () => {
-  const more = { ...page, form: { ...form, sections: [...form.sections, { key: "more", title: "More", intro: null, fields: [field("site", "URL", "Website", { required: false })] }] } };
+describe("the one card's few words", () => {
+  const optional = { required: false };
+  const more = {
+    ...page,
+    hero: { ...page.hero, eyebrow: "Careers", intro: "Tell us about you. We will be in touch." },
+    form: {
+      ...form,
+      sections: [
+        ...form.sections,
+        {
+          key: "more",
+          title: "Your work",
+          intro: "A rough picture is enough.",
+          fields: [
+            field("sells", "PILLS", "Do you sell perfume?", { options: [choice("yes", "Yes"), choice("no", "No")] }),
+            field("brands", "TEXT", "Which brands?", { ...optional, placeholder: "The main ones", showWhen: { field: "sells", in: ["yes"] } }),
+            field("site", "URL", "Website", { ...optional, help: "Only if you have one." }),
+          ],
+        },
+      ],
+    },
+  };
+  const link = () => screen.queryByRole("button", { name: /^More details$/ });
 
-  it("stand behind one link, which gives its place to them", () => {
+  it("leave out the eyebrow, the second sentence, the introductions and the notes on optional", () => {
+    render(<OneCardFormPage {...more} />);
+    expect(screen.getByText("Tell us about you.")).toBeTruthy();
+    for (const gone of [/Careers/, /We will be in touch/, /A rough picture/, /Every question needs/, /Your answers stay/])
+      expect(screen.queryByText(gone)).toBeNull();
+    expect(screen.queryByRole("button", { name: /clear my answers/i })).toBeNull();
+    press(/^More details$/);
+    // The help is still read out with the field.
+    const site = screen.getByLabelText(/Website/);
+    const help = document.getElementById(site.getAttribute("aria-describedby") ?? "");
+    expect(help?.textContent).toBe("Only if you have one.");
+    expect(help?.className).toBe("sr-only");
+  });
+
+  it("keep optional questions behind one link, which gives its place to them", () => {
     render(<OneCardFormPage {...more} />);
     expect(screen.queryByLabelText(/Website/)).toBeNull();
     press(/^More details$/);
-    expect(screen.getByLabelText(/Website/)).toBeTruthy();
+    expect(link()).toBeNull();
     expect(document.activeElement?.textContent).toBe("More details");
   });
 
-  it("are open when they were answered earlier", async () => {
+  it("show an optional question beside the answer that brings it up, and say so in it", () => {
+    render(<OneCardFormPage {...more} />);
+    fireEvent.click(screen.getByRole("combobox", { name: /Do you sell perfume/ }));
+    option(/Yes/);
+    expect(screen.getByLabelText(/Which brands/).getAttribute("placeholder")).toBe("Optional");
+    expect(link()).toBeTruthy();
+  });
+
+  it("open what was answered earlier", async () => {
     const { unmount } = render(<OneCardFormPage {...more} />);
     press(/^More details$/);
     fireEvent.change(screen.getByLabelText(/Website/), { target: { value: "example.com" } });
@@ -212,6 +256,14 @@ describe("optional questions in the one card", () => {
     unmount();
     render(<OneCardFormPage {...more} />);
     expect((screen.getByLabelText(/Website/) as HTMLInputElement).value).toBe("example.com");
+  });
+
+  it("lead from the one line above Send to the first missing answer", () => {
+    render(<OneCardFormPage {...more} />);
+    press(/^Send application/i);
+    screen.getByRole("button", { name: /^Send/i }).focus();
+    press(/answers missing$/);
+    expect(document.activeElement?.id).toBe("form-team");
   });
 });
 

@@ -697,7 +697,14 @@
       "checkout.addOn.confirmTitleMany",
       "checkout.confirmation.emailSent",
       "checkout.confirmation.inboxSent",
-      "checkout.confirmation.placedCod"
+      "checkout.confirmation.placedCod",
+      "forms.short.choose",
+      "forms.short.chooseMany",
+      "forms.short.optional",
+      "forms.short.required",
+      "forms.short.missing",
+      "forms.short.kinds",
+      "forms.short.kindsPhoto"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",

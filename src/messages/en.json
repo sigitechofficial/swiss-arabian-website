@@ -4013,6 +4013,16 @@
   "forms.privacy": "Privacy Policy",
   "forms.yes": "Yes",
   "forms.characters": "{count} of {max} characters",
+  "forms.short.choose": "Please choose",
+  "forms.short.chooseMany": "Choose one or more",
+  "forms.short.optional": "Optional",
+  "forms.short.required": "Required",
+  "forms.short.missing": {
+    "one": "One answer missing",
+    "other": "{count} answers missing"
+  },
+  "forms.short.kinds": "PDF or Word, {size} MB",
+  "forms.short.kindsPhoto": "PDF, Word, JPG or PNG, {size} MB",
   "forms.problems": {
     "one": "One Answer Needs Your Attention",
     "other": "{count} Answers Need Your Attention"

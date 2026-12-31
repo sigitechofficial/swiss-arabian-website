@@ -24,13 +24,22 @@ import { PrivacyLink } from "./WebsiteForm";
 /** The parts every compact form page is made of; each page only arranges them. */
 type Shared = { form: WebsiteForm; state: WebsiteFormState };
 
-export function FormQuestions({ form, state, fields, className }: Shared & { fields: readonly FormField[]; className?: string }) {
+export function FormQuestions({
+  form,
+  state,
+  fields,
+  className,
+  plain,
+  sayOptional,
+}: Shared & { fields: readonly FormField[]; className?: string; plain?: boolean; sayOptional?: boolean }) {
   return (
     <div className={className} inert={state.busy}>
       {fields.map((field) => (
         <FormFieldControl
           key={field.key}
           compact
+          plain={plain}
+          sayOptional={sayOptional}
           field={field}
           value={state.answers[field.key]}
           file={state.files[field.key]}
@@ -152,13 +161,23 @@ export function FormNextButton({ form, state, whole = false, className = "" }: S
   );
 }
 
-/** Where the answers are kept, and the way to empty the form. */
-export function FormKeptHere({ state, className = "", onCleared }: { state: WebsiteFormState; className?: string; onCleared?: () => void }) {
+/** Where the answers are kept, and the way to empty the form. `plain`: only the second, once there is something to empty. */
+export function FormKeptHere({
+  state,
+  className = "",
+  plain = false,
+  onCleared,
+}: {
+  state: WebsiteFormState;
+  className?: string;
+  plain?: boolean;
+  onCleared?: () => void;
+}) {
   const t = useShopCopy();
   const [clearing, setClearing] = useState(false);
   return (
     <div className={`${fpNote} ${className}`}>
-      <p>{t("forms.keptHere")}</p>
+      {plain ? null : <p>{t("forms.keptHere")}</p>}
       {state.hasAnswers ? (
         <button type="button" className={`${fpLink} min-h-11`} onClick={() => setClearing(true)}>
           {t("forms.clear")}

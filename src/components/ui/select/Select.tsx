@@ -7,6 +7,7 @@ import { SHEET_QUERY, useMediaQuery } from "./useMediaQuery";
 import {
   dropdownList,
   dropdownPanel,
+  EMPTY_TEXT,
   nextEnabled,
   optionActive,
   optionBase,
@@ -287,7 +288,7 @@ export function Select<T extends string = string>({
         onClick={() => (open ? close(false) : openMenu())}
         onKeyDown={onButtonKey}
       >
-        <span className={`truncate ${current ? "" : "text-[var(--brand-muted)]"}`} dir={current?.dir}>
+        <span className={`truncate ${current ? "" : EMPTY_TEXT}`} dir={current?.dir}>
           {current ? (renderLabel ? renderLabel(current) : current.label) : (placeholder ?? "")}
         </span>
         <SelectChevron open={open} />

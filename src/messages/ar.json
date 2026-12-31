@@ -4389,6 +4389,20 @@
   "forms.privacy": "سياسة الخصوصية",
   "forms.yes": "نعم",
   "forms.characters": "عدد الأحرف: {count} من {max}",
+  "forms.short.choose": "يُرجى الاختيار",
+  "forms.short.chooseMany": "اختر واحدًا أو أكثر",
+  "forms.short.optional": "اختياري",
+  "forms.short.required": "مطلوب",
+  "forms.short.missing": {
+    "zero": "لا توجد إجابات ناقصة",
+    "one": "إجابة واحدة ناقصة",
+    "two": "إجابتان ناقصتان",
+    "few": "{count} إجابات ناقصة",
+    "many": "{count} إجابة ناقصة",
+    "other": "{count} إجابة ناقصة"
+  },
+  "forms.short.kinds": "PDF أو Word، حتى {size} ميغابايت",
+  "forms.short.kindsPhoto": "PDF أو Word أو JPG أو PNG، حتى {size} ميغابايت",
   "forms.problems": {
     "zero": "لا توجد إجابات تحتاج إلى انتباهك",
     "one": "إجابة واحدة تحتاج إلى انتباهك",

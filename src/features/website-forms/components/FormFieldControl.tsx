@@ -85,6 +85,8 @@ export function FormFieldControl({
   onLeave,
   link,
   compact = false,
+  plain = false,
+  sayOptional = false,
 }: {
   field: FormField;
   value: string | string[] | undefined;
@@ -102,6 +104,13 @@ export function FormFieldControl({
    * read; only long texts take the whole line.
    */
   compact?: boolean;
+  /**
+   * With `compact`: a label and nothing else around the field (owner, 2026-12-31). The help and "(Optional)"
+   * are only read out, and what is wrong is said in a word where a word is enough.
+   */
+  plain?: boolean;
+  /** With `plain`: an optional field among the required ones says so inside, while it is empty. */
+  sayOptional?: boolean;
 }) {
   const t = useShopCopy();
   const id = fieldId(field.key);
@@ -114,20 +123,26 @@ export function FormFieldControl({
   const label = (
     <>
       <bdi>{field.label}</bdi>
-      {field.required ? null : <span className="font-normal text-d2-cocoa"> {t("forms.optional")}</span>}
+      {field.required ? null : <span className={plain ? "sr-only" : "font-normal text-d2-cocoa"}> {t("forms.optional")}</span>}
     </>
   );
   const help = field.help ? (
-    <p id={helpId ?? undefined} className={wfHelp} dir="auto">
+    <p id={helpId ?? undefined} className={plain ? "sr-only" : wfHelp} dir="auto">
       {field.help}
     </p>
   ) : null;
   const error = problem ? (
     <p id={errorId ?? undefined} className={compact ? fpError : wfError}>
       <FormIcon name="alert" className="size-4.5" />
-      <span>{t(problemKey(field, problem), { size: megabytes(maxFileBytes) })}</span>
+      <span>
+        {plain && problem === "REQUIRED" ? t("forms.short.required") : t(problemKey(field, problem), { size: megabytes(maxFileBytes) })}
+      </span>
     </p>
   ) : null;
+
+  // Among required questions an optional one says so in place of the example staff typed.
+  const placeholder = plain && sayOptional && !field.required ? t("forms.short.optional") : (field.placeholder ?? undefined);
+  const empty = t(plain ? (field.type === "MULTI" ? "forms.short.chooseMany" : "forms.short.choose") : "forms.choose");
 
   if (field.type === "CONSENT") {
     return (
@@ -242,7 +257,7 @@ export function FormFieldControl({
         triggerClassName={fpSelect}
         values={Array.isArray(value) ? value : []}
         options={(field.options ?? []).map(({ value: option, label: name }) => ({ value: option, label: name }))}
-        placeholder={field.placeholder ?? t("forms.choose")}
+        placeholder={placeholder ?? empty}
         onChange={onAnswer}
         invalid={Boolean(problem)}
         required={field.required}
@@ -264,7 +279,7 @@ export function FormFieldControl({
           note: note ?? undefined,
           leading: icon ? <FormIcon name={icon} className="size-5 text-copper" /> : undefined,
         }))}
-        placeholder={field.placeholder ?? t("forms.choose")}
+        placeholder={placeholder ?? empty}
         onChange={onAnswer}
         invalid={Boolean(problem)}
         required={field.required}
@@ -284,7 +299,7 @@ export function FormFieldControl({
           label: name,
           keywords: [option],
         }))}
-        placeholder={field.placeholder ?? t("forms.choose")}
+        placeholder={placeholder ?? empty}
         searchPlaceholder={t("phone.search")}
         noMatch={t("phone.noMatch")}
         triggerClassName={compact ? fpSelect : undefined}
@@ -344,6 +359,7 @@ export function FormFieldControl({
         maxFileBytes={maxFileBytes}
         onFile={onFile}
         compact={compact}
+        plain={plain}
       />
     );
   } else {
@@ -351,7 +367,7 @@ export function FormFieldControl({
       id,
       className: field.type === "LONG_TEXT" ? wfArea : wfInput,
       value: text,
-      placeholder: field.placeholder ?? undefined,
+      placeholder,
       "aria-required": field.required || undefined,
       "aria-invalid": problem ? true : undefined,
       "aria-describedby": describedBy,
@@ -417,6 +433,7 @@ function FileControl({
   maxFileBytes,
   onFile,
   compact,
+  plain,
 }: {
   id: string;
   field: FormField;
@@ -426,6 +443,7 @@ function FileControl({
   maxFileBytes: number;
   onFile: (file: File | null) => void;
   compact: boolean;
+  plain: boolean;
 }) {
   const t = useShopCopy();
   const [over, setOver] = useState(false);
@@ -495,10 +513,19 @@ function FileControl({
       <span>
         <span className={`block leading-[1.4] ${compact ? "text-body-sm" : "text-body"}`}>
           <span className="font-medium text-copper underline underline-offset-3">{t("forms.file.choose")}</span>
-          <span className="hidden md:[@media(hover:hover)]:inline"> {t("forms.file.orDrop")}</span>
+          {plain ? null : <span className="hidden md:[@media(hover:hover)]:inline"> {t("forms.file.orDrop")}</span>}
         </span>
         <span id={`${id}-kinds`} className="mt-0.5 block text-label text-d2-cocoa">
-          {t(field.photos ? "forms.file.kindsPhoto" : "forms.file.kinds", { size: megabytes(maxFileBytes) })}
+          {t(
+            plain
+              ? field.photos
+                ? "forms.short.kindsPhoto"
+                : "forms.short.kinds"
+              : field.photos
+                ? "forms.file.kindsPhoto"
+                : "forms.file.kinds",
+            { size: megabytes(maxFileBytes) },
+          )}
         </span>
       </span>
     </div>

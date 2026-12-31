@@ -5,7 +5,8 @@ import type { ReactNode } from "react";
 import { appEnv } from "@/lib/config/runtime";
 import { FoldingFormPage } from "./FoldingFormPage";
 import type { FormPageProps } from "./FormPageParts";
-import { OneCardFormPage, OpenCardsFormPage } from "./OpenFormPage";
+import { OneCardFormPage } from "./OneCardFormPage";
+import { OpenCardsFormPage } from "./OpenFormPage";
 import { StepFormPage } from "./StepFormPage";
 import { WholeFormPage } from "./WholeFormPage";
 

@@ -15,8 +15,17 @@ export const fpPage =
 export const fpEyebrow = "text-label leading-5 font-medium text-copper";
 export const fpPageTitle = "text-title leading-7 font-normal text-balance md:text-title-lg md:leading-8";
 export const fpHeading = "text-title-sm leading-6.5 font-normal outline-none";
-/** The title of a part inside one card that holds the whole form. */
-export const fpPartTitle = "text-body-lg leading-6 font-normal outline-none";
+/**
+ * The plain form (owner, 2026-12-31: less text, smaller headings): the page's title, a group's title, and
+ * the one colour of an empty field: a placeholder or "Please choose", lighter than a typed or chosen answer
+ * and still 4.5:1 on white. The text fields and the dropdowns read it from `--field-empty`.
+ */
+export const fpPlainPage = "[--field-empty:color-mix(in_srgb,var(--ink-2)_80%,white)]";
+export const fpPlainTitle = "text-title-sm leading-6.5 font-normal text-balance";
+export const fpPartTitle = "text-body leading-5.5 font-medium outline-none";
+/** One line above Send: how many answers are missing; it leads to the first. */
+export const fpMissing =
+  "inline-flex min-h-11 cursor-pointer items-center gap-1.5 justify-self-start border-0 bg-transparent p-0 text-start text-label leading-5 text-[var(--sa-action-danger)] underline underline-offset-3";
 export const fpSmallHeading = "text-body-sm leading-5.5 font-medium";
 export const fpNote = "text-label leading-5 text-d2-cocoa";
 export const fpSheet = "rounded-2xl bg-white p-4 md:p-6";

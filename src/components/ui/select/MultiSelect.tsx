@@ -10,6 +10,7 @@ import { SHEET_QUERY, useMediaQuery } from "./useMediaQuery";
 import {
   dropdownList,
   dropdownPanel,
+  EMPTY_TEXT,
   optionActive,
   optionBase,
   optionSheet,
@@ -326,7 +327,7 @@ export function MultiSelect<T extends string = string>({
           }
         }}
       >
-        <span className={`truncate ${chosenLabels.length ? "" : "text-[var(--brand-muted)]"}`}>{summary}</span>
+        <span className={`truncate ${chosenLabels.length ? "" : EMPTY_TEXT}`}>{summary}</span>
         <SelectChevron open={open} />
       </button>
       {open && !sheet ? (

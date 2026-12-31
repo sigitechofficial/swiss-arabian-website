@@ -943,8 +943,9 @@ html[data-script="Arab"] {
   font-size: var(--text-body-sm);
   font-weight: 400;
   color: var(--ink);
+  /* A form may set one colour for everything empty in it (`--field-empty`), dropdowns included. */
   &::placeholder {
-    color: var(--sa-text-muted);
+    color: var(--field-empty, var(--sa-text-muted));
   }
   /* Phones: 16px, so iOS does not zoom in on focus. */
   @media (width < 768px) {
