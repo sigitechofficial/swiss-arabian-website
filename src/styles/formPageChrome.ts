@@ -9,8 +9,6 @@ export const fpPage = "bg-d2-ivory pb-8 text-body-sm leading-5.5 text-d2-espress
 export const fpTitle = "text-title-sm leading-6.5 font-normal text-balance";
 /** The heading of the thanks after sending. */
 export const fpHeading = "text-title-sm leading-6.5 font-normal outline-none";
-/** "Optional details", the only title between the questions. */
-export const fpPartTitle = "text-body leading-5.5 font-normal outline-none";
 export const fpNote = "text-label leading-5 text-d2-cocoa";
 
 /*

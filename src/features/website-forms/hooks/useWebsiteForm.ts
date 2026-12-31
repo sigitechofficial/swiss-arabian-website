@@ -132,9 +132,7 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
     reference,
     kept,
     attention,
-    hasAnswers: Object.keys(answers).length > 0 || Object.keys(files).length > 0,
     dismissKept: () => setKept(null),
-    isBlank: (field: FormField) => isBlank(field, answers, files),
     setExtra: (value: string) => {
       extra.current = value;
     },
