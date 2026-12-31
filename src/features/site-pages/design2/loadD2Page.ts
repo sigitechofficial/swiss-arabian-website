@@ -5,12 +5,13 @@ import { pageDesign } from "@/lib/site/pageDesigns";
 import type { PageKey } from "@/lib/site/pageDesigns.core";
 import { marketTrackingCouriers } from "./courierTracking";
 import { linkedD2OnlyPages, withoutLinksTo } from "./d2OnlyLinks";
-import { fetchD2Sections, type D2Section } from "./sitePageSections";
+import { fetchD2Sections, withoutEmptiedParts, type D2Section } from "./sitePageSections";
 
 /**
  * A site page's Design 2 sections when staff chose Design 2 for it (Website → Page designs) and it
  * has a published header; otherwise null and the page shows Design 1, so a page is never drawn
- * empty. The market's values (`{deliveryDays}`, `{returnWindowDays}` …) are filled in its text.
+ * empty. The market's values (`{deliveryDays}`, `{returnWindowDays}` …) are filled in its text; a
+ * card naming a value the market does not have is left out.
  */
 export async function loadD2Page(
   pageKey: PageKey,
@@ -26,7 +27,7 @@ export async function loadD2Page(
   ]);
   if (requireHero && !sections.some((section) => section.type === "PAGE_HERO")) return null;
   const shown = await withLiveD2OnlyLinks(pageKey, sections, locale, zoneCode);
-  return fillContentData(shown, tokens);
+  return withoutEmptiedParts(fillContentData(shown, tokens));
 }
 
 /**

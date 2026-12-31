@@ -153,6 +153,12 @@ describe("a website form", () => {
     expect(second).toBe(first);
   });
 
+  it("the Back button has a picture where its word is hidden (BUG-080)", async () => {
+    await toLastPage();
+    const back = screen.getByRole("button", { name: "Back" });
+    expect(back.querySelector("svg")?.getAttribute("class")).toContain("md:hidden");
+  });
+
   it("goes back to the page of an answer the server refuses", async () => {
     sendWebsiteForm.mockRejectedValue(
       new ApiClientError(400, {
