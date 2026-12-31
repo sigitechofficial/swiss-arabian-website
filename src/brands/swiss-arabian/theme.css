@@ -52,7 +52,7 @@
   --sa-text-gold: #8a682f;
   --sa-border-default: #dfd3bf;
   --sa-border-input: #dfd3bf;
-  /* The plain form's own neutral greys (design2.css, `data-plain-form`): a field's line, an empty field's words. */
+  /* The form pages' own neutral greys (design2.css, `data-plain-form`): a field's line, an empty field's words. */
   --quiet-line: #c4c4c4;
   --quiet-empty: #b8b8b8;
   --sa-border-strong: #d4cec4;

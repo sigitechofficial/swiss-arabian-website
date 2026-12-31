@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 import { fieldId } from "../components/FormFieldControl";
 import type { WebsiteFormState } from "./useWebsiteForm";
 
-/** Moves focus and the page: a new step starts at its heading; a refused one at the first answer to look at. */
+/** Moves focus and the page: to the thanks once sent, to the top once emptied, to the first answer to look at once refused. */
 export function useFormAttention(attention: WebsiteFormState["attention"], firstWrong: string | undefined) {
   const panel = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);

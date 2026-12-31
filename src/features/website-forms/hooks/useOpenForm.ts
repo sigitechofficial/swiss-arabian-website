@@ -4,13 +4,13 @@ import { useFormAttention } from "./useFormAttention";
 import { useSteadyPage } from "./useSteadyPage";
 import { useWebsiteForm, type WebsiteFormState } from "./useWebsiteForm";
 
-/** A form that stands open as a whole: its answers, and the state that goes with them. */
+/** The form's answers with the state that goes with them, and what holds the page still. */
 export function useOpenForm(form: WebsiteForm, zoneCode: string, language: string) {
   return { state: useWebsiteForm({ form, zoneCode, language }), steady: useSteadyPage() };
 }
 
 /**
- * Where such a form looks and what it says aloud. `fields`: the questions on the page, from its top down;
+ * Where the form looks and what it says aloud. `fields`: the questions on the page, from its top down;
  * `missingText`: what stops Send, in words. `appeared` and `missing` go on two hidden live regions.
  */
 export function useOpenFormVoice(state: WebsiteFormState, fields: readonly FormField[], missingText: string) {

@@ -1,30 +1,21 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ApiClientError } from "@/lib/api/apiError";
 import type { FormField, WebsiteForm } from "@/features/website-forms/types";
-import { FoldingFormPage } from "./FoldingFormPage";
-import { FormPageOptions } from "./FormPageOptions";
 import { OneCardFormPage } from "./OneCardFormPage";
-import { OpenCardsFormPage } from "./OpenFormPage";
-import { StepFormPage } from "./StepFormPage";
-import { WholeFormPage } from "./WholeFormPage";
 
 const sendWebsiteForm = vi.hoisted(() => vi.fn());
-const shop = vi.hoisted(() => ({ query: "", env: "dev" }));
+const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/features/website-forms/api/websiteForm.service", async (orig) => ({
   ...(await orig<typeof import("@/features/website-forms/api/websiteForm.service")>()),
   sendWebsiteForm,
 }));
 vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({ usePolicyLinks: () => ({}) }));
-vi.mock("@/lib/config/runtime", async (orig) => ({
-  ...(await orig<typeof import("@/lib/config/runtime")>()),
-  appEnv: () => shop.env,
-}));
 vi.mock("next/navigation", async (orig) => ({
   ...(await orig<typeof import("next/navigation")>()),
   usePathname: () => "/join-our-team",
-  useSearchParams: () => new URLSearchParams(shop.query),
-  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), refresh: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), refresh }),
 }));
 
 const field = (key: string, type: FormField["type"], label: string, more: Partial<FormField> = {}): FormField => ({
@@ -70,15 +61,13 @@ const page = {
   form,
   zoneCode: "UAE",
   hero: { eyebrow: null, title: "Join our team", intro: null, image: "/x.webp", mobileImage: null, imageAlt: null },
-  small: [],
   others: null,
 };
 
 beforeEach(() => {
   sessionStorage.clear();
   sendWebsiteForm.mockReset().mockResolvedValue({ reference: "JOB-ABC234" });
-  shop.query = "";
-  shop.env = "dev";
+  refresh.mockReset();
   Element.prototype.scrollIntoView = vi.fn();
 });
 afterEach(cleanup);
@@ -101,64 +90,12 @@ function choose() {
 const sent = { team: "retail", languages: ["ar", "en"], email: "name@example.com", agree: "true" };
 const email = () => fireEvent.change(screen.getByLabelText(/Email address/), { target: { value: "name@example.com" } });
 
-describe.each([
-  ["folding", FoldingFormPage],
-  ["steps", StepFormPage],
-])("the %s form page", (_name, Page) => {
-  it("asks part by part with dropdowns and sends the answers", async () => {
-    render(<Page {...page} />);
-    press(/^Continue/);
-    expect(screen.getByRole("combobox", { name: /Team/ }).getAttribute("aria-invalid")).toBe("true");
-    expect(document.activeElement?.id).toBe("form-team");
-    choose();
-    press(/^Continue/);
-    email();
-    press(/^Review my answers/i);
-    press(/^Send application/i);
-    expect(sendWebsiteForm).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("checkbox", { name: /I agree/ }));
-    press(/^Send application/i);
-    expect(await screen.findByText("JOB-ABC234")).toBeTruthy();
-    expect(sendWebsiteForm.mock.calls[0][0].answers).toEqual(sent);
-  });
-
-  it("opens an answered part again and comes back to the last one", () => {
-    render(<Page {...page} />);
-    choose();
-    press(/^Continue/);
-    email();
-    press(/^Review my answers/i);
-    press(/Edit choose your team/i);
-    expect(screen.getByRole("combobox", { name: /Team/ }).textContent).toContain("Retail stores");
-    press(/^Back to review/i);
-    expect(screen.getByRole("checkbox", { name: /I agree/ })).toBeTruthy();
-  });
-});
-
-describe("the whole form on one page", () => {
-  it("checks everything at once, goes to the first open question, then sends", async () => {
-    render(<WholeFormPage {...page} />);
-    press(/^Send application/i);
-    expect(screen.getByRole("alert").textContent).toMatch(/3 answers need/i);
-    expect(document.activeElement?.id).toBe("form-team");
-    choose();
-    email();
-    fireEvent.click(screen.getByRole("checkbox", { name: /I agree/ }));
-    press(/^Send application/i);
-    expect(await screen.findByText("JOB-ABC234")).toBeTruthy();
-    expect(sendWebsiteForm.mock.calls[0][0].answers).toEqual(sent);
-  });
-});
-
-describe.each([
-  ["cards", OpenCardsFormPage, /3 answers need .*: Team, Email address, Before you send/i, "Please answer this question."],
-  ["one card", OneCardFormPage, /^3 answers missing$/, "Required"],
-])("the open form page (%s)", (_name, Page, missing, required) => {
-  it("has no steps: one button says what is missing, goes there, then sends", async () => {
-    render(<Page {...page} />);
+describe("the form page", () => {
+  it("has one button: it says what is missing, goes there, then sends", async () => {
+    render(<OneCardFormPage {...page} />);
     expect(screen.queryByRole("button", { name: /^Continue|review/i })).toBeNull();
     press(/^Send application/i);
-    expect(screen.getByRole("alert").textContent).toMatch(missing);
+    expect(screen.getByRole("alert").textContent).toMatch(/^3 answers missing$/);
     expect(document.activeElement?.id).toBe("form-team");
     fireEvent.click(screen.getByRole("combobox", { name: /Team/ }));
     option(/Retail stores/);
@@ -172,7 +109,7 @@ describe.each([
   });
 
   it("checks a field when it is left, but not one nobody touched", () => {
-    render(<Page {...page} />);
+    render(<OneCardFormPage {...page} />);
     const box = screen.getByLabelText(/Email address/);
     fireEvent.blur(box);
     expect(box.getAttribute("aria-invalid")).toBeNull();
@@ -183,18 +120,115 @@ describe.each([
     expect(box.getAttribute("aria-invalid")).toBeNull();
     fireEvent.change(box, { target: { value: "" } });
     fireEvent.blur(box);
-    expect(screen.getByText(required)).toBeTruthy();
+    expect(screen.getByText("Required")).toBeTruthy();
   });
 });
 
-it("ticks a card once its answers are complete", () => {
-  render(<OpenCardsFormPage {...page} />);
-  expect(screen.queryByRole("heading", { name: /Choose your team, done/ })).toBeNull();
-  choose();
-  expect(screen.getByRole("heading", { name: /Choose your team, done/ })).toBeTruthy();
+describe("sending the form", () => {
+  const send = () => {
+    fireEvent.click(screen.getByRole("combobox", { name: /Team/ }));
+    option(/Office/);
+    email();
+    fireEvent.click(screen.getByRole("checkbox", { name: /I agree/ }));
+    press(/^Send application/i);
+  };
+  const refused = (problems: Record<string, string>) =>
+    new ApiClientError(400, { code: "WEBSITE_FORM_ANSWERS_INVALID", message: "x", context: { problems } } as never);
+
+  it("asks nothing the answers do not call for, and forgets the answers once sent", async () => {
+    render(<OneCardFormPage {...page} />);
+    send();
+    expect(await screen.findByText("JOB-ABC234")).toBeTruthy();
+    expect(sendWebsiteForm.mock.calls[0][0]).toMatchObject({
+      key: "join-our-team",
+      zoneCode: "UAE",
+      answers: { team: "office", email: "name@example.com", agree: "true" },
+      files: {},
+    });
+    expect(sessionStorage.length).toBe(0);
+  });
+
+  it("a save still waiting when the form is sent never writes the answers back", async () => {
+    // The slowest phone: whatever still waits runs right after the draft was cleared.
+    const waiting = new Map<unknown, () => void>();
+    const { setTimeout: later, clearTimeout: stop } = window;
+    vi.spyOn(window, "setTimeout").mockImplementation(((run: () => void, delay?: number) => {
+      const id = later(run, delay);
+      if (delay === 200) waiting.set(id, run);
+      return id;
+    }) as typeof window.setTimeout);
+    vi.spyOn(window, "clearTimeout").mockImplementation((id) => {
+      waiting.delete(id);
+      stop(id);
+    });
+    const remove = Storage.prototype.removeItem;
+    const cleared = vi.spyOn(Storage.prototype, "removeItem").mockImplementation(function (this: Storage, key) {
+      remove.call(this, key);
+      for (const run of waiting.values()) run();
+    });
+    try {
+      render(<OneCardFormPage {...page} />);
+      send();
+      expect(await screen.findByText("JOB-ABC234")).toBeTruthy();
+      expect(cleared).toHaveBeenCalled();
+      expect(sessionStorage.length).toBe(0);
+    } finally {
+      vi.restoreAllMocks();
+    }
+  });
+
+  it("keeps the answers when sending fails, and a retry is the same request", async () => {
+    sendWebsiteForm.mockReset().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce({ reference: "JOB-XYZ789" });
+    render(<OneCardFormPage {...page} />);
+    send();
+    expect(await screen.findByRole("button", { name: /^Try again/i })).toBeTruthy();
+    expect((screen.getByLabelText(/Email address/) as HTMLInputElement).value).toBe("name@example.com");
+    press(/^Try again/i);
+    expect(await screen.findByText("JOB-XYZ789")).toBeTruthy();
+    const [first, second] = sendWebsiteForm.mock.calls.map(([input]) => input.requestId);
+    expect(second).toBe(first);
+  });
+
+  it("goes to an answer the server refuses", async () => {
+    sendWebsiteForm.mockReset().mockRejectedValue(refused({ email: "INVALID" }));
+    render(<OneCardFormPage {...page} />);
+    send();
+    expect(await screen.findByText(/check your email address/i)).toBeTruthy();
+    expect(document.activeElement?.id).toBe("form-email");
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("reads the form again when staff added a question meanwhile, and keeps the answers", async () => {
+    sendWebsiteForm.mockReset().mockRejectedValue(refused({ visa: "REQUIRED" }));
+    const { rerender } = render(<OneCardFormPage {...page} />);
+    send();
+    await waitFor(() => expect(refresh).toHaveBeenCalledTimes(1));
+    const [first, you] = form.sections;
+    const changed = { ...form, version: 2, sections: [first, { ...you, fields: [...you.fields, field("visa", "TEXT", "Visa status")] }] };
+    rerender(<OneCardFormPage {...page} form={changed} />);
+    press(/^(Try again|Send application)/i);
+    expect(document.activeElement?.id).toBe("form-visa");
+    expect((screen.getByLabelText(/Email address/) as HTMLInputElement).value).toBe("name@example.com");
+  });
 });
 
-describe("the one card's few words", () => {
+describe("a file", () => {
+  const withFile = { ...page, form: { ...form, sections: [{ key: "cv", title: "Your CV", intro: null, fields: [field("cv", "FILE", "Your CV")] }] } };
+
+  it("that is missing makes its box red until one is chosen", () => {
+    render(<OneCardFormPage {...withFile} />);
+    const box = () => screen.getByLabelText(/Your CV/, { selector: "input" });
+    expect(box().parentElement?.className).not.toContain("--sa-action-danger");
+    press(/^Send application/i);
+    expect(box().getAttribute("aria-invalid")).toBe("true");
+    expect(box().parentElement?.className).toContain("border-[var(--sa-action-danger)]");
+    fireEvent.change(box(), { target: { files: [new File(["x"], "cv.pdf")] } });
+    expect(screen.getByText("cv.pdf")).toBeTruthy();
+    expect(screen.queryByText("Required")).toBeNull();
+  });
+});
+
+describe("the page's few words", () => {
   const optional = { required: false };
   const more = {
     ...page,
@@ -292,25 +326,5 @@ describe("the one card's few words", () => {
     screen.getByRole("button", { name: /^Send/i }).focus();
     press(/answers missing$/);
     expect(document.activeElement?.id).toBe("form-team");
-  });
-});
-
-describe("the preview switch", () => {
-  const show = () => render(<FormPageOptions {...page} current={<p>the page as it is</p>} />);
-
-  it("shows a design only when asked for", () => {
-    show();
-    expect(screen.getByText("the page as it is")).toBeTruthy();
-    cleanup();
-    shop.query = "option=3";
-    show();
-    expect(screen.queryByText("the page as it is")).toBeNull();
-  });
-
-  it("does nothing in the shop", () => {
-    shop.query = "option=3";
-    shop.env = "production";
-    show();
-    expect(screen.getByText("the page as it is")).toBeTruthy();
   });
 });

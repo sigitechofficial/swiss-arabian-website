@@ -32,16 +32,14 @@ export function askedFields(form: WebsiteForm, answers: FormAnswers): Set<string
   return asked;
 }
 
-export type FormStep = FormSection;
-
-/** The steps: each section's questions asked now. Consent boxes wait for the last page. */
-export function formSteps(form: WebsiteForm, asked: ReadonlySet<string>): { steps: FormStep[]; consents: FormField[] } {
+/** The parts of the form: each section's questions asked now. Consent boxes stand last, above Send. */
+export function formParts(form: WebsiteForm, asked: ReadonlySet<string>): { parts: FormSection[]; consents: FormField[] } {
   const visible = form.sections.map((section) => ({
     ...section,
     fields: section.fields.filter((field) => asked.has(field.key)),
   }));
   return {
-    steps: visible
+    parts: visible
       .map((section) => ({ ...section, fields: section.fields.filter((field) => field.type !== "CONSENT") }))
       .filter((section) => section.fields.length > 0),
     consents: visible.flatMap((section) => section.fields.filter((field) => field.type === "CONSENT")),

@@ -79,17 +79,8 @@
   font-family: var(--font-site);
 }
 /*
- * The compact form pages (Join our team, Become a sales partner) use nothing heavier than medium: also
- * the chosen row and the buttons of their dropdowns (44px, for a finger), which on a phone open in a
- * sheet outside the page.
- */
-body:has([data-quiet-form]) :is([role="option"][aria-selected="true"], :has(> [role="listbox"]) ~ div > button, [role="listbox"] ~ div > button) {
-  min-height: 2.75rem;
-  font-weight: 500;
-}
-/*
- * The plain form (option 1B), with nothing heavier than regular but its buttons. Two neutral greys, both
- * lighter than the usual contrast rules by the owner's choice (2026-12-31):
+ * The form pages (Join our team, Become a sales partner). Two neutral greys, both lighter than the usual
+ * contrast rules by the owner's choice (2026-12-31):
  * - the line of a field at rest, and of its dropdown's panel, is under 3:1. The lines of hover, focus and
  *   errors stay strong.
  * - an empty field (a placeholder, "Please choose") is about 2:1 on white. So nothing people need may
@@ -99,6 +90,14 @@ body:has([data-quiet-form]) :is([role="option"][aria-selected="true"], :has(> [r
   --sa-border-input: var(--quiet-line);
   --brand-line: var(--sa-border-input);
   --field-empty: var(--quiet-empty);
+}
+/*
+ * Nothing heavier than regular but the buttons, and 44px for a finger: also in the lists of the dropdowns,
+ * which on a phone open in a sheet outside the page.
+ */
+body:has([data-plain-form]) :is([role="option"][aria-selected="true"], :has(> [role="listbox"]) ~ div > button, [role="listbox"] ~ div > button) {
+  min-height: 2.75rem;
+  font-weight: 500;
 }
 body:has([data-plain-form]) [role="option"][aria-selected="true"] {
   font-weight: 400;

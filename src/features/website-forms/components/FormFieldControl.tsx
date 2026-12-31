@@ -8,40 +8,31 @@ import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { useShopCopy, type ShopCopyKey } from "@/lib/i18n/useShopCopy";
 import type { AnswerProblem, FormField } from "../types";
 import { LONG_TEXT_MAX } from "../utils/formAnswers";
-import { fpDrop, fpError, fpField, fpFieldWide, fpLabel, fpNote, fpPlainDrop, fpPlainLabel, fpSelect } from "@/styles/formPageChrome";
 import {
-  wfArea,
-  wfCard,
-  wfCardMark,
-  wfCardName,
-  wfCardNote,
-  wfCards,
-  wfChoiceInput,
-  wfDrop,
-  wfError,
-  wfFile,
-  wfFileRemove,
-  wfHelp,
-  wfInput,
-  wfLabel,
-  wfPill,
-  wfPillBox,
-  wfPills,
-  wfTick,
-  wfTickBox,
-} from "@/styles/websiteFormChrome";
+  fpArea,
+  fpCover,
+  fpDrop,
+  fpDropWrong,
+  fpError,
+  fpField,
+  fpFieldWide,
+  fpFile,
+  fpFileRemove,
+  fpInput,
+  fpLabel,
+  fpNote,
+  fpSelect,
+  fpTick,
+  fpTickBox,
+} from "@/styles/formPageChrome";
 import { FormIcon } from "./FormIcon";
 
 export const fieldId = (key: string) => `form-${key}`;
-export const megabytes = (bytes: number) => Math.floor(bytes / (1024 * 1024));
+const megabytes = (bytes: number) => Math.floor(bytes / (1024 * 1024));
 
-/** The sentence under a field for what is wrong with it. */
-export function problemKey(field: FormField, problem: AnswerProblem): ShopCopyKey {
-  if (problem === "REQUIRED") {
-    if (field.type === "FILE") return "forms.error.REQUIRED_FILE";
-    if (field.type === "CONSENT") return "forms.error.REQUIRED_CONSENT";
-    return field.options ? "forms.error.REQUIRED_CHOICE" : "forms.error.REQUIRED";
-  }
+/** What stands under a field when something is wrong with it: a word where a word is enough. */
+function problemKey(field: FormField, problem: AnswerProblem): ShopCopyKey {
+  if (problem === "REQUIRED") return "forms.short.required";
   if (problem === "FILE_TYPE") return field.photos ? "forms.error.FILE_TYPE_PHOTO" : "forms.error.FILE_TYPE";
   if (problem === "INVALID") {
     switch (field.type) {
@@ -69,14 +60,18 @@ const AUTOCOMPLETE: Record<string, string> = {
   job_title: "organization-title",
 };
 
-/** With `plain`, where the help is not seen: the few words that must be, under the field (an answer nobody would guess). */
-const PLAIN_NOTE: Record<string, ShopCopyKey> = { stores_count: "forms.short.noneYet" };
+/** The help is only read out; these few words are seen, under the field (an answer nobody would guess). */
+const NOTE: Record<string, ShopCopyKey> = { stores_count: "forms.short.noneYet" };
 
-export function fileSize(bytes: number): string {
+function fileSize(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-/** One question of a website form: its label, help, control and what is wrong with it. */
+/**
+ * One question of a website form: a label, the field and what is wrong with it (owner, 2026-12-31: less
+ * text). The help and "(optional)" are only read out; every choice is a dropdown, one of several answers
+ * with ticks; each field is short enough to share a line, only a long text takes the whole of it.
+ */
 export function FormFieldControl({
   field,
   value,
@@ -87,8 +82,6 @@ export function FormFieldControl({
   onFile,
   onLeave,
   link,
-  compact = false,
-  plain = false,
   sayOptional = false,
   halfText = false,
 }: {
@@ -102,20 +95,9 @@ export function FormFieldControl({
   onLeave: () => void;
   /** CONSENT: a link after the sentence (the privacy policy). */
   link?: ReactNode;
-  /**
-   * The compact form pages (owner, 2026-12-31): every choice is a dropdown (several answers: one with
-   * ticks), smaller labels, and each field short enough to share a line, so the admin's "half" is not
-   * read; only long texts take the whole line.
-   */
-  compact?: boolean;
-  /**
-   * With `compact`: a label and nothing else around the field (owner, 2026-12-31). The help and "(Optional)"
-   * are only read out, and what is wrong is said in a word where a word is enough.
-   */
-  plain?: boolean;
-  /** With `plain`: an optional field among the required ones says so under it. */
+  /** An optional field among the required ones says so under it. */
   sayOptional?: boolean;
-  /** With `compact`: a long text beside the question before it, not on a line of its own. */
+  /** A long text beside the question before it, not on a line of its own. */
   halfText?: boolean;
 }) {
   const t = useShopCopy();
@@ -123,53 +105,50 @@ export function FormFieldControl({
   const text = typeof value === "string" ? value : "";
   const helpId = field.help ? `${id}-help` : null;
   const errorId = problem ? `${id}-error` : null;
-  const wide = field.half ? "" : "md:col-span-2";
   // Text staff typed may still be in another language than the page: each keeps its own direction.
   const label = (
     <>
       <bdi>{field.label}</bdi>
-      {field.required ? null : <span className={plain ? "sr-only" : "font-normal text-d2-cocoa"}> {t("forms.optional")}</span>}
+      {field.required ? null : <span className="sr-only"> {t("forms.optional")}</span>}
     </>
   );
   const help = field.help ? (
-    <p id={helpId ?? undefined} className={plain ? "sr-only" : wfHelp} dir="auto">
+    <p id={helpId ?? undefined} className="sr-only" dir="auto">
       {field.help}
     </p>
   ) : null;
   const error = problem ? (
-    <p id={errorId ?? undefined} className={compact ? fpError : wfError}>
+    <p id={errorId ?? undefined} className={fpError}>
       <FormIcon name="alert" className="size-4.5" />
-      <span>
-        {plain && problem === "REQUIRED" ? t("forms.short.required") : t(problemKey(field, problem), { size: megabytes(maxFileBytes) })}
-      </span>
+      <span>{t(problemKey(field, problem), { size: megabytes(maxFileBytes) })}</span>
     </p>
   ) : null;
 
   // Never in the placeholder: that is too light to carry something people need.
-  const noteKey = plain ? (sayOptional && !field.required ? "forms.short.optional" : PLAIN_NOTE[field.key]) : undefined;
+  const noteKey = sayOptional && !field.required ? "forms.short.optional" : NOTE[field.key];
   // The label ("(optional)") or staff's help already says it aloud.
   const noteHeard = !field.required || Boolean(field.help);
   const noteId = noteKey && !noteHeard ? `${id}-note` : null;
   const describedBy = [helpId, noteId, errorId].filter(Boolean).join(" ") || undefined;
   const placeholder = field.placeholder ?? undefined;
-  const empty = t(plain ? (field.type === "MULTI" ? "forms.short.chooseMany" : "forms.short.choose") : "forms.choose");
+  const empty = t(field.type === "MULTI" ? "forms.short.chooseMany" : "forms.short.choose");
 
   if (field.type === "CONSENT") {
     return (
-      <div className={`${wide} text-body-sm`}>
+      <div className="text-body-sm">
         <div className="flex items-start gap-1">
-          <span className={wfTick}>
+          <span className={fpTick}>
             <input
               id={id}
               type="checkbox"
-              className={wfChoiceInput}
+              className={fpCover}
               checked={text === "true"}
               aria-required={field.required || undefined}
               aria-invalid={problem ? true : undefined}
               aria-describedby={describedBy}
               onChange={(event) => onAnswer(event.target.checked ? "true" : "")}
             />
-            <span className={wfTickBox} aria-hidden="true">
+            <span className={fpTickBox} aria-hidden="true">
               <FormIcon name="check" className="size-3.5" strokeWidth={2.4} />
             </span>
           </span>
@@ -183,77 +162,6 @@ export function FormFieldControl({
         {help}
         {error}
       </div>
-    );
-  }
-
-  const choice = field.type === "CARDS" || field.type === "PILLS" || field.type === "MULTI";
-  if (choice && !compact) {
-    const many = field.type === "MULTI";
-    const chosen = Array.isArray(value) ? value : text ? [text] : [];
-    return (
-      <fieldset
-        role={many ? undefined : "radiogroup"}
-        aria-required={!many && field.required ? true : undefined}
-        aria-invalid={!many && problem ? true : undefined}
-        aria-describedby={describedBy}
-        className={`m-0 min-w-0 border-0 p-0 ${wide}`}
-      >
-        <legend className={wfLabel}>{label}</legend>
-        {help}
-        <div className={field.type === "CARDS" ? wfCards : wfPills}>
-          {field.options?.map((option, index) => {
-            const input = (
-              <input
-                id={index === 0 ? id : `${id}-${option.value}`}
-                type={many ? "checkbox" : "radio"}
-                name={id}
-                value={option.value}
-                className={wfChoiceInput}
-                checked={chosen.includes(option.value)}
-                onChange={(event) =>
-                  onAnswer(
-                    many
-                      ? event.target.checked
-                        ? [...chosen, option.value]
-                        : chosen.filter((item) => item !== option.value)
-                      : option.value,
-                  )
-                }
-              />
-            );
-            return field.type === "CARDS" ? (
-              <label key={option.value} className={wfCard}>
-                {input}
-                {option.icon ? <FormIcon name={option.icon} className="size-6 text-copper md:size-7" /> : <span aria-hidden="true" />}
-                <span className="min-w-0">
-                  <span className={wfCardName} dir="auto">
-                    {option.label}
-                  </span>
-                  {option.note ? (
-                    <span className={wfCardNote} dir="auto">
-                      {option.note}
-                    </span>
-                  ) : null}
-                </span>
-                <span className={wfCardMark} aria-hidden="true">
-                  <FormIcon name="check" className="size-3.5" strokeWidth={2.4} />
-                </span>
-              </label>
-            ) : (
-              <label key={option.value} className={wfPill}>
-                {input}
-                {many ? (
-                  <span className={wfPillBox} aria-hidden="true">
-                    <FormIcon name="check" className="size-3" strokeWidth={2.4} />
-                  </span>
-                ) : null}
-                <bdi>{option.label}</bdi>
-              </label>
-            );
-          })}
-        </div>
-        {error}
-      </fieldset>
     );
   }
 
@@ -274,7 +182,7 @@ export function FormFieldControl({
         describedBy={describedBy}
       />
     );
-  } else if (field.type === "SELECT" || choice) {
+  } else if (field.type === "SELECT" || field.type === "CARDS" || field.type === "PILLS") {
     control = (
       <Select
         label={field.label}
@@ -282,7 +190,7 @@ export function FormFieldControl({
         externalLabelId={`${id}-label`}
         buttonId={id}
         value={text}
-        triggerClassName={compact ? fpSelect : undefined}
+        triggerClassName={fpSelect}
         options={(field.options ?? []).map(({ value: option, label: name, note, icon }) => ({
           value: option,
           label: name,
@@ -312,7 +220,7 @@ export function FormFieldControl({
         placeholder={placeholder ?? empty}
         searchPlaceholder={t("phone.search")}
         noMatch={t("phone.noMatch")}
-        triggerClassName={compact ? fpSelect : undefined}
+        triggerClassName={fpSelect}
         required={field.required}
         onChange={onAnswer}
         invalid={Boolean(problem)}
@@ -320,42 +228,27 @@ export function FormFieldControl({
       />
     );
   } else if (field.type === "PHONE") {
-    // On the page with large fields this one draws its own error: the number box points at it. In the
-    // compact form it stands on the shared line, level with the field beside it.
-    const phone = (
-      <PhoneNumberField
-        id={id}
-        label={field.label}
-        renderLabel={false}
-        value={text}
-        onChange={onAnswer}
-        onBlur={onLeave}
-        required={field.required}
-        describedBy={helpId ?? undefined}
-        error={problem && !compact ? t(problemKey(field, problem)) : undefined}
-        errorId={compact ? (errorId ?? undefined) : undefined}
-      />
-    );
-    if (compact)
-      return (
-        <div className={fpField}>
-          <div className="self-end">
-            <label htmlFor={id} className={plain ? fpPlainLabel : fpLabel}>
-              {label}
-            </label>
-            {help}
-          </div>
-          {phone}
-          {error}
-        </div>
-      );
+    // Its error stands on the shared line, level with the field beside it.
     return (
-      <div className={wide}>
-        <label htmlFor={id} className={wfLabel}>
-          {label}
-        </label>
-        {help}
-        {phone}
+      <div className={fpField}>
+        <div className="self-end">
+          <label htmlFor={id} className={fpLabel}>
+            {label}
+          </label>
+          {help}
+        </div>
+        <PhoneNumberField
+          id={id}
+          label={field.label}
+          renderLabel={false}
+          value={text}
+          onChange={onAnswer}
+          onBlur={onLeave}
+          required={field.required}
+          describedBy={helpId ?? undefined}
+          errorId={errorId ?? undefined}
+        />
+        {error}
       </div>
     );
   } else if (field.type === "FILE") {
@@ -368,14 +261,12 @@ export function FormFieldControl({
         describedBy={describedBy}
         maxFileBytes={maxFileBytes}
         onFile={onFile}
-        compact={compact}
-        plain={plain}
       />
     );
   } else {
     const shared = {
       id,
-      className: field.type === "LONG_TEXT" ? wfArea : wfInput,
+      className: field.type === "LONG_TEXT" ? fpArea : fpInput,
       value: text,
       placeholder,
       "aria-required": field.required || undefined,
@@ -401,7 +292,7 @@ export function FormFieldControl({
           inputMode={field.type === "NUMBER" ? "numeric" : field.type === "URL" ? "url" : undefined}
           // An address reads left to right in every language; it still starts where the page starts.
           dir={latin ? "ltr" : undefined}
-          className={`${wfInput} ${latin ? "rtl:text-end" : ""}`}
+          className={`${fpInput} ${latin ? "rtl:text-end" : ""}`}
           autoComplete={field.type === "EMAIL" ? "email" : (AUTOCOMPLETE[field.key] ?? "off")}
           autoCapitalize={latin ? "none" : undefined}
           spellCheck={latin ? false : undefined}
@@ -409,37 +300,26 @@ export function FormFieldControl({
         />
       );
   }
-  if (compact)
-    return (
-      <div className={field.type === "LONG_TEXT" && !halfText ? fpFieldWide : fpField}>
-        <div className="self-end">
-          <label id={`${id}-label`} htmlFor={id} className={plain ? fpPlainLabel : fpLabel}>
-            {label}
-          </label>
-          {help}
-        </div>
-        <div className="min-w-0">{control}</div>
-        {noteKey ? (
-          // On one line with "Required", so the note stays where it is when that appears.
-          <div className="flex flex-wrap gap-x-3">
-            <p id={noteId ?? undefined} aria-hidden={noteHeard || undefined} className={`mt-1 ${fpNote}`}>
-              {t(noteKey)}
-            </p>
-            {error}
-          </div>
-        ) : (
-          error
-        )}
-      </div>
-    );
   return (
-    <div className={`min-w-0 ${wide}`}>
-      <label id={`${id}-label`} htmlFor={id} className={wfLabel}>
-        {label}
-      </label>
-      {help}
-      {control}
-      {error}
+    <div className={field.type === "LONG_TEXT" && !halfText ? fpFieldWide : fpField}>
+      <div className="self-end">
+        <label id={`${id}-label`} htmlFor={id} className={fpLabel}>
+          {label}
+        </label>
+        {help}
+      </div>
+      <div className="min-w-0">{control}</div>
+      {noteKey ? (
+        // On one line with "Required", so the note stays where it is when that appears.
+        <div className="flex flex-wrap gap-x-3">
+          <p id={noteId ?? undefined} aria-hidden={noteHeard || undefined} className={`mt-1 ${fpNote}`}>
+            {t(noteKey)}
+          </p>
+          {error}
+        </div>
+      ) : (
+        error
+      )}
     </div>
   );
 }
@@ -452,8 +332,6 @@ function FileControl({
   describedBy,
   maxFileBytes,
   onFile,
-  compact,
-  plain,
 }: {
   id: string;
   field: FormField;
@@ -462,18 +340,16 @@ function FileControl({
   describedBy: string | undefined;
   maxFileBytes: number;
   onFile: (file: File | null) => void;
-  compact: boolean;
-  plain: boolean;
 }) {
   const t = useShopCopy();
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   if (file) {
     return (
-      <div className={`${wfFile} bg-white ${plain ? "min-h-18.5 border-[var(--sa-border-input)]!" : ""}`}>
+      <div className={fpFile}>
         <FormIcon name="file" className="size-7 text-copper" />
         <span className="min-w-0">
-          <bdi className={`block truncate ${plain ? "" : "font-medium"} ${compact ? "text-body-sm" : "text-body"}`} title={file.name}>
+          <bdi className={"block truncate text-body-sm"} title={file.name}>
             {file.name}
           </bdi>
           <bdi className="text-label text-d2-cocoa" dir="ltr">
@@ -483,7 +359,7 @@ function FileControl({
         <button
           id={id}
           type="button"
-          className={wfFileRemove}
+          className={fpFileRemove}
           aria-label={t("forms.file.remove", { file: file.name })}
           onClick={() => {
             onFile(null);
@@ -504,7 +380,7 @@ function FileControl({
   };
   return (
     <div
-      className={`${compact ? fpDrop : wfDrop} ${plain ? fpPlainDrop : ""} ${invalid ? (plain ? "border-[var(--sa-action-danger)]!" : "border-[var(--sa-action-danger)]") : ""}`}
+      className={invalid ? fpDropWrong : fpDrop}
       data-over={over || undefined}
       onDragOver={(event) => {
         event.preventDefault();
@@ -518,7 +394,7 @@ function FileControl({
         id={id}
         type="file"
         accept={field.photos ? ".pdf,.doc,.docx,.jpg,.jpeg,.png" : ".pdf,.doc,.docx"}
-        className={wfChoiceInput}
+        className={fpCover}
         aria-required={field.required || undefined}
         aria-invalid={invalid || undefined}
         aria-describedby={[`${id}-kinds`, describedBy].filter(Boolean).join(" ")}
@@ -531,21 +407,11 @@ function FileControl({
       />
       <FormIcon name="upload" className="size-7 text-copper" />
       <span>
-        <span className={`block leading-[1.4] ${compact ? "text-body-sm" : "text-body"}`}>
+        <span className={"block text-body-sm leading-[1.4]"}>
           <span className="font-medium text-copper underline underline-offset-3">{t("forms.file.choose")}</span>
-          {plain ? null : <span className="hidden md:[@media(hover:hover)]:inline"> {t("forms.file.orDrop")}</span>}
         </span>
         <span id={`${id}-kinds`} className="mt-0.5 block text-label text-d2-cocoa">
-          {t(
-            plain
-              ? field.photos
-                ? "forms.short.kindsPhoto"
-                : "forms.short.kinds"
-              : field.photos
-                ? "forms.file.kindsPhoto"
-                : "forms.file.kinds",
-            { size: megabytes(maxFileBytes) },
-          )}
+          {t(field.photos ? "forms.short.kindsPhoto" : "forms.short.kinds", { size: megabytes(maxFileBytes) })}
         </span>
       </span>
     </div>
