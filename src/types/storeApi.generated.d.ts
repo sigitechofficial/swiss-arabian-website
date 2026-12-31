@@ -1477,9 +1477,29 @@ export interface paths {
         };
         /**
          * Search products
-         * @description Public DB-backed search within zone-visible products. Second layer `newIn` is the merch collection `new-in` (same pattern as you-may-also-like). Hide the rail when `newIn.products` is empty. No JWT required.
+         * @description Public search within the products the market lists (SEARCH-ENT): names in every language, codes, collections, scent families, notes, formats, tags and text, with plurals, other spellings, typing mistakes and the admin's synonyms. `search` says how the query was read: `correctedQuery` (a typing mistake corrected), `relaxed` with `unmatchedWords` (no product holds every word: those with most of them), and `named` (collections, families and notes the query names). Second layer `newIn` is the merch collection `new-in`. No JWT required.
          */
         get: operations["StorefrontCatalogController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/catalog/search/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search suggestions while typing
+         * @description What the search field offers while a shopper types (SEARCH-ENT): the best products (buyable first) with the results page's count, ways to finish the words (`completions`, each finding products), and the collections, scent families and notes the text names. The last word may be the start of a longer one. Not counted as a search. No JWT required.
+         */
+        get: operations["StorefrontCatalogController_suggest"];
         put?: never;
         post?: never;
         delete?: never;
@@ -9149,6 +9169,36 @@ export interface components {
         };
         /** @enum {string} */
         StorefrontSavedPaymentStatus: "ACTIVE" | "PENDING_SETUP" | "EXPIRED" | "REVOKED" | "FAILED_VERIFICATION";
+        StorefrontSearchCompletionDto: {
+            /** @description Products it finds */
+            count: number;
+            query: string;
+        };
+        StorefrontSearchNamedDto: {
+            /** @description The shop's note filter code, when the note is one */
+            filterCode?: string | null;
+            /** @description Collection slug, family code or note key */
+            key: string;
+            /** @enum {string} */
+            kind: "collection" | "family" | "note";
+            label: string;
+            productCount: number;
+        };
+        StorefrontSearchSuggestDto: {
+            completions: components["schemas"]["StorefrontSearchCompletionDto"][];
+            correctedQuery: string | null;
+            /** @description Nothing found: families and collections to look at instead */
+            explore: components["schemas"]["StorefrontSearchNamedDto"][];
+            named: components["schemas"]["StorefrontSearchNamedDto"][];
+            products: components["schemas"]["StorefrontProductCardDto"][];
+            /** @description The text as read (normalized) */
+            query: string;
+            /** @description No product holds every word */
+            relaxed: boolean;
+            /** @description As the results page counts them */
+            total: number;
+            unmatchedWords: string[];
+        };
         StorefrontSeoCustomFieldDto: {
             /** @example short_text */
             fieldType?: string;
@@ -13409,7 +13459,7 @@ export interface operations {
                 featuredNote?: "oud" | "rose" | "vanilla" | "patchouli" | "tobacco" | "incense";
                 /** @description PLP Filter-by fragrance family token from fragrance_family_text (e.g. woody). Same codes as Shop by Fragrance Notes tiles. */
                 fragranceFamily?: string;
-                /** @description Search query (alias of search) */
+                /** @description Search query (alias of search). Read up to 100 characters; longer text is cut. */
                 q?: string;
             };
             header?: {
@@ -13428,6 +13478,47 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontCatalogController_suggest: {
+        parameters: {
+            query: {
+                zoneId?: string;
+                /** @description Preferred: resolve market context from zone code */
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                /** @description Locale / language code (e.g. en-AE) */
+                languageCode?: string;
+                /** @description Display currency override when allowed */
+                currencyCode?: string;
+                /** @description Optional shop domain for channel resolution (not Shopify-root) */
+                shopDomain?: string;
+                /** @description What is typed so far. The last word may be the start of a longer one. Read up to 100 characters. */
+                q: string;
+                /** @description Products wanted (1–12). */
+                limit?: number;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StorefrontSearchSuggestDto"];
+                };
             };
         };
     };
