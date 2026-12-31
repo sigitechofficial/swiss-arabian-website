@@ -5,7 +5,7 @@ import { SearchX } from "lucide-react";
 import { StateIcon } from "@/components/ui/StateIcon";
 import { trackSearchResultClicked, trackSearchResultsViewed } from "@/lib/analytics/siteEvents";
 import { uuidv4 } from "@/lib/analytics/tracker";
-import { searchNamedHref, type SearchNamed } from "@/features/search/api/searchReading";
+import { groupSearchNamed, searchNamedHref, type SearchNamed } from "@/features/search/api/searchReading";
 import { NAMED_ON_PAGE } from "@/features/search/components/SearchReadingNotice";
 import { usePathname, useRouter } from "next/navigation";
 import { DEFAULT_SEARCH_SORT, type CatalogSearchSort } from "@/features/catalog/api/catalog.service";
@@ -16,7 +16,7 @@ import { searchHref } from "@/features/search/utils/searchUrl";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { localizeHref } from "@/lib/i18n/localePath";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Breadcrumbs, Button, Eyebrow, Wrap } from "../../ui";
+import { Breadcrumbs, Button, Eyebrow, SearchClearButton, Wrap } from "../../ui";
 import { CatalogRoot } from "../../components/catalog/CatalogRoot";
 import { InfiniteMore } from "../../components/catalog/InfiniteMore";
 import { ListingToolbar } from "../../components/catalog/ListingToolbar";
@@ -49,6 +49,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
   const hasQuery = trimmed.length > 0;
   const tooShort = hasQuery && trimmed.length < SEARCH_MIN_QUERY_LENGTH;
   const [draft, setDraft] = useState(trimmed);
+  const searchInput = useRef<HTMLInputElement>(null);
   useResetOnChange(trimmed, () => setDraft(trimmed));
   const search = useCatalogSearch(trimmed, { sort, immediate: true, infinite: true });
   const nothing = !hasQuery || tooShort || (!search.isLoading && !search.isError && !search.products.length);
@@ -113,6 +114,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
         >
           <SearchIcon />
           <input
+            ref={searchInput}
             type="search"
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
@@ -120,10 +122,17 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
             aria-label={t("catalog.search")}
             className="flex-1 min-w-0 border-0 bg-transparent text-[16px] text-sapil-ink outline-none max-600:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
           />
-          {hasQuery ? (
-            <Button variant="link" href="/search" LinkComponent={SapilLocaleLink} className="text-[14px]">
-              {t("catalog.clearSearch")}
-            </Button>
+          {draft ? (
+            <SearchClearButton
+              label={t("catalog.clearSearch")}
+              className="-me-[12px]"
+              onClear={() => {
+                setDraft("");
+                searchInput.current?.focus();
+                // A search on the page is cleared too: its results go, the focus stays in the field.
+                if (hasQuery) router.replace(localizeHref("/search", pathname), { scroll: false });
+              }}
+            />
           ) : null}
           <button type="submit" className="sr-only">
             {t("catalog.searchSubmit")}
@@ -267,24 +276,37 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
 }
 
 /** Collections, scent families and notes as Sapil chips, each saying what it is. */
+/**
+ * Collections, families and notes grouped by kind: one small label per group ("Scent families"),
+ * chips with the name only (owner 2026-12-31: "why writing scent family and collections with
+ * everything"; a word naming a family and a note stands under each group).
+ */
 function NamedChips({ label, items, centered = false }: { label: string; items: readonly SearchNamed[]; centered?: boolean }) {
   const t = useSapilCopy();
-  const kind = { collection: t("shell.searchKindCollection"), family: t("shell.searchKindFamily"), note: t("shell.searchKindNote") };
+  const kindKey = { collection: "shell.searchKindCollection", family: "shell.searchKindFamily", note: "shell.searchKindNote" } as const;
+  const row = `flex flex-wrap items-center gap-[8px]${centered ? " justify-center" : ""}`;
   return (
-    <nav aria-label={label}>
-      <ul className={`m-0 flex list-none flex-wrap gap-[8px] p-0${centered ? " justify-center" : ""}`}>
-        {items.map((item) => (
-          <li key={`${item.kind}:${item.key}`}>
-            <SapilLocaleLink
-              href={searchNamedHref(item)}
-              className="inline-flex items-center gap-[8px] rounded-full border border-sapil-line-2 bg-sapil-white py-[8px] px-[14px] text-[14px] font-[500] text-sapil-ink no-underline hover:border-sapil-ink"
-            >
-              <span>{item.label}</span>
-              <span className="font-[400] text-sapil-muted">{kind[item.kind]}</span>
-            </SapilLocaleLink>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label={label} className="grid gap-[8px]">
+      {groupSearchNamed(items).map((group) => {
+        const groupLabel = t(kindKey[group.kind], { count: group.items.length });
+        return (
+          <div key={group.kind} className={row}>
+            <span className="text-[13px] font-[500] text-sapil-ink-2">{groupLabel}</span>
+            <ul className={`m-0 list-none p-0 ${row}`} aria-label={groupLabel}>
+              {group.items.map((item) => (
+                <li key={`${item.kind}:${item.key}`}>
+                  <SapilLocaleLink
+                    href={searchNamedHref(item)}
+                    className="inline-flex items-center rounded-full border border-sapil-line-2 bg-sapil-white py-[8px] px-[14px] text-[14px] font-[500] text-sapil-ink no-underline hover:border-sapil-ink"
+                  >
+                    {item.label}
+                  </SapilLocaleLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
     </nav>
   );
 }

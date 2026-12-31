@@ -259,17 +259,30 @@ describe("Sapil search: typing (owner 2026-12-30, as capable as Swiss Arabian's)
       ["Oudelicious", "/~UAE/collections/oudelicious"],
       ["Royale Oud", "/~UAE/collections/royale"],
     ]);
+    // Grouped by kind, the kind said once per group (the menu's places join the collections).
+    expect(within(within(places).getByRole("group", { name: "Scent family" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Woody"]);
+    expect(within(within(places).getByRole("group", { name: "Collections" })).getAllByRole("link").map((a) => a.textContent)).toEqual([
+      "Oudelicious",
+      "Royale Oud",
+    ]);
     const completion = screen.getAllByRole("button").find((button) => button.textContent === "oud royale");
     fireEvent.click(completion as HTMLElement);
     expect(push).toHaveBeenCalledWith("/~UAE/search?q=oud%20royale");
   });
 
-  it("Clear empties the field and keeps the focus in it", () => {
+  it("the ✕ in the field empties it and keeps the focus in it; it shows only while there is text", () => {
     answer.state = settled(oud);
     render(<SapilSearchDialog />);
+    expect(screen.queryByRole("button", { name: "Clear" })).toBeNull();
     typeQuery("oud");
-    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
-    expect(screen.getByRole("combobox", { name: "Search" })).toHaveValue("");
+    const clear = screen.getByRole("button", { name: "Clear" });
+    // An icon, no visible word (owner 2026-12-31, as Swiss Arabian's).
+    expect(clear.textContent).toBe("");
+    expect(clear.querySelector("svg")).not.toBeNull();
+    fireEvent.click(clear);
+    const box = screen.getByRole("combobox", { name: "Search" });
+    expect(box).toHaveValue("");
+    expect(box).toHaveFocus();
     expect(screen.queryByRole("option")).toBeNull();
   });
 });

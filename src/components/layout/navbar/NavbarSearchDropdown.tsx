@@ -12,7 +12,7 @@ import { localizeHref } from "@/lib/i18n/localePath";
 import { SEARCH_MIN_QUERY_LENGTH } from "@/features/search";
 import { useSearchSuggest } from "@/features/search/hooks/useSearchSuggest";
 import { trackSuggestionPick } from "@/features/search/hooks/useHeaderSearch";
-import { searchNamedHref, type SearchNamed } from "@/features/search/api/searchReading";
+import { groupSearchNamed, searchNamedHref, type SearchNamed } from "@/features/search/api/searchReading";
 import { SearchSuggestionText } from "@/features/search/components/SearchSuggestionText";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { useRecentSearches } from "@/features/search/hooks/useRecentSearches";
@@ -28,7 +28,7 @@ import {
   navSearchDropEmpty,
   navSearchDropHits,
   navSearchDropKicker,
-  navSearchDropKind,
+  navSearchDropGroupLabel,
   navSearchDropMeta,
   navSearchDropName,
   navSearchDropNewHead,
@@ -168,7 +168,10 @@ export function NavbarSearchDropdown({
           ? [{ kind: "query" as const, id: "nav-search-q-corrected", query: reading.correctedQuery }]
           : []),
         ...completions.slice(0, 4).map((c, i) => ({ kind: "query" as const, id: `nav-search-q-${i}`, query: c.query })),
-        ...named.slice(0, 4).map((n) => ({ kind: "named" as const, id: `nav-search-n-${n.kind}-${n.key}`, named: n })),
+        // In the order they are shown: grouped by kind.
+        ...groupSearchNamed(named.slice(0, 4))
+          .flatMap((group) => group.items)
+          .map((n) => ({ kind: "named" as const, id: `nav-search-n-${n.kind}-${n.key}`, named: n })),
         ...hits.map((product, i) => ({ kind: "product" as const, id: `nav-search-p-${product.id}`, product, position: i + 1 })),
       ];
   const active = activeIndex >= 0 ? options[activeIndex] : undefined;
@@ -381,32 +384,38 @@ export function NavbarSearchDropdown({
                       ))}
                     </ul>
                   ) : null}
-                  {places.length ? (
-                    <ul className={navSearchDropQueries} role="group" aria-label={t("search.named.title")}>
-                      {places.map((option) => (
-                        <li key={option.id} role="presentation">
-                          <LocaleLink
-                            href={searchNamedHref(option.named)}
-                            id={option.id}
-                            role="option"
-                            aria-selected={active?.id === option.id}
-                            className={active?.id === option.id ? navSearchDropActive : undefined}
-                            onMouseEnter={() => setActiveIndex(options.indexOf(option))}
-                            onClick={(event) => {
-                              event.preventDefault();
-                              pick(option);
-                            }}
-                          >
-                            <span className="min-w-0 truncate">
-                              {option.named.label}
-                              <span className={navSearchDropKind}>{t(`search.named.${option.named.kind}`)}</span>
-                            </span>
-                            <ChevronGlyph />
-                          </LocaleLink>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
+                  {groupSearchNamed(places.map((option) => option.named)).map((group) => {
+                    const label = t(`search.named.${group.kind}`, { count: group.items.length });
+                    const rows = places.filter((option) => option.named.kind === group.kind);
+                    return (
+                      <div key={group.kind}>
+                        <p className={navSearchDropGroupLabel} aria-hidden="true">
+                          {label}
+                        </p>
+                        <ul className={navSearchDropQueries} role="group" aria-label={label}>
+                          {rows.map((option) => (
+                            <li key={option.id} role="presentation">
+                              <LocaleLink
+                                href={searchNamedHref(option.named)}
+                                id={option.id}
+                                role="option"
+                                aria-selected={active?.id === option.id}
+                                className={active?.id === option.id ? navSearchDropActive : undefined}
+                                onMouseEnter={() => setActiveIndex(options.indexOf(option))}
+                                onClick={(event) => {
+                                  event.preventDefault();
+                                  pick(option);
+                                }}
+                              >
+                                <span className="min-w-0 truncate">{option.named.label}</span>
+                                <ChevronGlyph />
+                              </LocaleLink>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
                   {hits.length ? (
                     <>
                       {reading?.relaxed && reading.unmatchedWords.length ? (

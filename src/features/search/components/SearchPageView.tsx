@@ -242,7 +242,7 @@ function SearchNoResults({ query, reading }: { query: string; reading: SearchRea
       {explore.length ? (
         <div className="mt-6 grid justify-items-center gap-3">
           <p className="m-0 text-caption font-medium text-[var(--ink-2)]">{t("search.empty.explore")}</p>
-          <SearchNamedLinks title={t("search.empty.explore")} items={explore} />
+          <SearchNamedLinks title={t("search.empty.explore")} items={explore} centered />
         </div>
       ) : null}
       <p className="mt-6 mb-0 text-body-sm text-[var(--ink-2)]">

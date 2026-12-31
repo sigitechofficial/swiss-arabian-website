@@ -126,9 +126,11 @@ describe("NavbarSearchDropdown", () => {
     expect(options.map((o) => o.textContent)).toEqual([
       "search.didYouMean",
       "vanilla toffee",
-      "Gourmandsearch.named.family",
+      "Gourmand",
       "Vanilla 01EDP - 50ML",
     ]);
+    // The kind is said once, over its group, never on the row.
+    expect(screen.getByRole("group", { name: "search.named.family" })).toHaveTextContent("Gourmand");
     // Two sizes of one name are told apart by the bottle's type and size.
     expect(screen.getByText("EDP - 50ML")).toBeInTheDocument();
     fireEvent.keyDown(box, { key: "ArrowDown" });
@@ -137,5 +139,32 @@ describe("NavbarSearchDropdown", () => {
     expect(box).toHaveAttribute("aria-activedescendant", "nav-search-n-family-gourmand");
     fireEvent.keyDown(box, { key: "Enter" });
     expect(push).toHaveBeenCalledWith("/products?fragranceFamily=gourmand");
+  });
+
+  it("shows a word naming a family and a note under each group, the arrows in the order shown", () => {
+    search.state = {
+      products: [],
+      isSearching: false,
+      isSettled: true,
+      isError: false,
+      named: [
+        { kind: "family", key: "woody", label: "Woody", productCount: 9, filterCode: null },
+        { kind: "note", key: "oud", label: "Oud", productCount: 4, filterCode: null },
+        { kind: "family", key: "oud", label: "Oud", productCount: 7, filterCode: null },
+        { kind: "note", key: "woody", label: "Woody", productCount: 3, filterCode: null },
+      ],
+    };
+    render(<NavbarSearchDropdown />);
+    const box = screen.getByRole("combobox");
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: "woody oud" } });
+    const families = screen.getByRole("group", { name: "search.named.family" });
+    const notes = screen.getByRole("group", { name: "search.named.note" });
+    expect([...families.querySelectorAll("[role=option]")].map((o) => o.textContent)).toEqual(["Woody", "Oud"]);
+    expect([...notes.querySelectorAll("[role=option]")].map((o) => o.textContent)).toEqual(["Oud", "Woody"]);
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(box).toHaveAttribute("aria-activedescendant", "nav-search-n-note-oud");
   });
 });

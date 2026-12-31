@@ -34,6 +34,24 @@ export type SearchReading = {
 
 export type SearchCompletion = { query: string; count: number };
 
+/** Named places of one kind, under one small label ("Scent families", "Collections", "Notes"). */
+export type SearchNamedGroup = { kind: SearchNamed["kind"]; items: SearchNamed[] };
+
+/**
+ * Named places grouped by kind, the kinds in the order they first come (the best match's kind
+ * first), each place in its order. The kind is said once per group, never on every chip, and a word
+ * naming a family and a note ("Woody") is shown under each group (owner 2026-12-31).
+ */
+export function groupSearchNamed(items: readonly SearchNamed[]): SearchNamedGroup[] {
+  const groups: SearchNamedGroup[] = [];
+  for (const item of items) {
+    const group = groups.find((g) => g.kind === item.kind);
+    if (group) group.items.push(item);
+    else groups.push({ kind: item.kind, items: [item] });
+  }
+  return groups;
+}
+
 const KINDS = new Set(["collection", "family", "note"]);
 
 function text(value: unknown): string {

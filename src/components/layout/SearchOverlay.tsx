@@ -21,7 +21,7 @@ import { productTile, photoCorner } from "@/styles/productCard";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { SizedImage } from "@/components/ui/SizedImage";
 import { SearchSuggestionText } from "@/features/search/components/SearchSuggestionText";
-import { searchNamedHref } from "@/features/search/api/searchReading";
+import { groupSearchNamed, searchNamedHref } from "@/features/search/api/searchReading";
 
 // Same eased, no-slam entrance language as the mega menu (`SiteHeader`'s
 // `megaPanelVariants`) — scrim fades while the dock scales/drops in from a
@@ -84,7 +84,9 @@ export function SearchOverlay() {
       : []),
     ...completions.slice(0, 3).map((c, i) => ({ id: `ai-search-q-${i}`, query: c.query, corrected: false })),
   ];
-  const namedRows = named.slice(0, 4).map((n) => ({ id: `ai-search-n-${n.kind}-${n.key}`, named: n }));
+  // Grouped by kind, in the order shown (the arrows follow it).
+  const namedGroups = groupSearchNamed(named.slice(0, 4));
+  const namedRows = namedGroups.flatMap((group) => group.items).map((n) => ({ id: `ai-search-n-${n.kind}-${n.key}`, named: n }));
   const extraCount = queryRows.length + namedRows.length;
   const optionCount = extraCount + hits.length;
   const activeId =
@@ -252,7 +254,7 @@ export function SearchOverlay() {
               {/* An empty field offers the shopper's recent searches and popular ones (UAE-G847). */}
               {hasQuery ? null : <SearchIdle recents={recents} newest={newest} onRecent={(q) => goToResults(q)} onLeave={() => setOpen(false)} />}
               <div id="ai-search-results" role="listbox" aria-label={t("search.drop.suggestions")}>
-              {hasQuery && extraCount ? (
+              {hasQuery && queryRows.length ? (
                 <ul className="m-0 list-none px-2 pt-2 pb-1 max-[640px]:px-4" role="group" aria-label={t("search.overlay.suggestions")}>
                   {queryRows.map((row, index) => (
                     <li key={row.id} role="presentation">
@@ -275,30 +277,44 @@ export function SearchOverlay() {
                       </button>
                     </li>
                   ))}
-                  {namedRows.map((row, index) => (
-                    <li key={row.id} role="presentation">
-                      <LocaleLink
-                        id={row.id}
-                        role="option"
-                        aria-selected={activeIndex === queryRows.length + index}
-                        href={searchNamedHref(row.named)}
-                        onMouseEnter={() => setActiveIndex(queryRows.length + index)}
-                        onClick={(event) => {
-                          event.preventDefault();
-                          goToNamed(row.named);
-                        }}
-                        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-[14px] px-3 text-start text-body-sm text-[var(--ink)] no-underline hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)] max-[640px]:px-0"
-                      >
-                        <span className="min-w-0 truncate">
-                          {row.named.label}
-                          <span className="ms-2 text-label text-[var(--ink-2)]">{t(`search.named.${row.named.kind}`)}</span>
-                        </span>
-                        <ForwardArrow />
-                      </LocaleLink>
-                    </li>
-                  ))}
                 </ul>
               ) : null}
+              {hasQuery
+                ? namedGroups.map((group) => {
+                    const label = t(`search.named.${group.kind}`, { count: group.items.length });
+                    return (
+                      <div key={group.kind} className="px-2 max-[640px]:px-4">
+                        <p className="m-0 px-3 pt-2 pb-0.5 text-label font-medium text-[var(--ink-2)] max-[640px]:px-0" aria-hidden="true">
+                          {label}
+                        </p>
+                        <ul className="m-0 list-none p-0" role="group" aria-label={label}>
+                          {namedRows
+                            .map((row, index) => ({ row, index }))
+                            .filter(({ row }) => row.named.kind === group.kind)
+                            .map(({ row, index }) => (
+                              <li key={row.id} role="presentation">
+                                <LocaleLink
+                                  id={row.id}
+                                  role="option"
+                                  aria-selected={activeIndex === queryRows.length + index}
+                                  href={searchNamedHref(row.named)}
+                                  onMouseEnter={() => setActiveIndex(queryRows.length + index)}
+                                  onClick={(event) => {
+                                    event.preventDefault();
+                                    goToNamed(row.named);
+                                  }}
+                                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-[14px] px-3 text-start text-body-sm text-[var(--ink)] no-underline hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)] max-[640px]:px-0"
+                                >
+                                  <span className="min-w-0 truncate">{row.named.label}</span>
+                                  <ForwardArrow />
+                                </LocaleLink>
+                              </li>
+                            ))}
+                        </ul>
+                      </div>
+                    );
+                  })
+                : null}
               <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] capitalize" hidden={!hasQuery || hits.length === 0}>
                 {reading?.relaxed && reading.unmatchedWords.length
                   ? t("search.relaxedShort", { words: reading.unmatchedWords.join(" ") })

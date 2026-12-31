@@ -4,6 +4,7 @@
  */
 export { Button, buttonClass, type ButtonProps, type ButtonVariant } from "./Button";
 export { IconButton, type IconButtonProps } from "./IconButton";
+export { SearchClearButton } from "./SearchClearButton";
 export { Chip, SubnavChip, type ChipProps, type SubnavChipProps } from "./Chip";
 export { Wrap, AnnouncementBar, Subnav, type SubnavItem, type SubnavProps, type AnnouncementBarProps } from "./Layout";
 export {

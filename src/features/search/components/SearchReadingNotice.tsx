@@ -3,7 +3,7 @@
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import { searchNamedHref, type SearchNamed, type SearchReading } from "../api/searchReading";
+import { groupSearchNamed, searchNamedHref, type SearchNamed, type SearchReading } from "../api/searchReading";
 import { searchHref } from "../utils/searchUrl";
 
 /** Named places over the results: a few, so the products stay in the first view on a phone. */
@@ -42,21 +42,32 @@ export function SearchReadingNotice({ reading }: { reading: SearchReading | null
   );
 }
 
-/** Collections, families and notes as chips, each saying what it is. */
-export function SearchNamedLinks({ title, items }: { title: string; items: readonly SearchNamed[] }) {
+/**
+ * Collections, families and notes as chips, grouped by kind: a small label per group ("Scent
+ * families"), the chips with the name only (owner 2026-12-31: the kind is not repeated on every chip;
+ * "Woody" naming a family and a note stands under each group).
+ */
+export function SearchNamedLinks({ title, items, centered = false }: { title: string; items: readonly SearchNamed[]; centered?: boolean }) {
   const t = useShopCopy();
   return (
-    <nav aria-label={title}>
-      <ul className="m-0 flex list-none flex-wrap gap-2 p-0" role="list">
-        {items.map((item) => (
-          <li key={`${item.kind}:${item.key}`}>
-            <LocaleLink className={chip} href={searchNamedHref(item)}>
-              <span>{item.label}</span>
-              <span className="font-normal text-[var(--ink-2)]">{t(`search.named.${item.kind}`)}</span>
-            </LocaleLink>
-          </li>
-        ))}
-      </ul>
+    <nav aria-label={title} className="grid gap-2">
+      {groupSearchNamed(items).map((group) => {
+        const label = t(`search.named.${group.kind}`, { count: group.items.length });
+        return (
+          <div key={group.kind} className={`flex flex-wrap items-center gap-2${centered ? " justify-center" : ""}`}>
+            <span className="text-label font-medium text-[var(--ink-2)]">{label}</span>
+            <ul className={`m-0 flex list-none flex-wrap gap-2 p-0${centered ? " justify-center" : ""}`} role="list" aria-label={label}>
+              {group.items.map((item) => (
+                <li key={`${item.kind}:${item.key}`}>
+                  <LocaleLink className={chip} href={searchNamedHref(item)}>
+                    {item.label}
+                  </LocaleLink>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
     </nav>
   );
 }

@@ -11,13 +11,13 @@ import type { ProductSummary } from "@/features/catalog/types/product";
 import { useProductDisplayPrice, useProductOffer } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { offerLineForCard } from "@/features/promotions/types/discovery";
 import { trackSuggestionPick, useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
-import { searchNamedHref } from "@/features/search/api/searchReading";
+import { groupSearchNamed, searchNamedHref, type SearchNamed } from "@/features/search/api/searchReading";
 import { SearchSuggestionText } from "@/features/search/components/SearchSuggestionText";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { clearRecentSearches, readRecentSearches } from "@/features/search/utils/recentSearches";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Price, cx } from "../../ui";
+import { Price, SearchClearButton, cx } from "../../ui";
 import { CloseIcon, tintValue } from "../../ui/shared";
 import { SearchIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
@@ -43,6 +43,26 @@ export type SapilSearchDialogProps = {
 };
 
 const KICKER = "m-0 mb-[12px] text-[12px] font-[500] tracking-[.08em] uppercase text-sapil-ink-2";
+/** A small label over one group of places ("Scent families"), under a section title. */
+const GROUP_LABEL = "m-0 mb-[8px] text-[13px] font-[500] text-sapil-ink-2";
+
+type PlaceGroup = { kind: SearchNamed["kind"]; links: SearchShopLink[] };
+
+function namedLink(item: SearchNamed): SearchShopLink {
+  return { id: `named-${item.kind}-${item.key}`, label: item.label, href: searchNamedHref(item) };
+}
+
+/** At most `limit` places in all, the groups in order; an emptied group is left out. */
+function capGroups(groups: readonly PlaceGroup[], limit: number): PlaceGroup[] {
+  let left = limit;
+  return groups
+    .map((group) => {
+      const links = group.links.slice(0, Math.max(0, left));
+      left -= links.length;
+      return { kind: group.kind, links };
+    })
+    .filter((group) => group.links.length > 0);
+}
 
 /**
  * Sapil's search, as capable as Swiss Arabian's overlay and in Sapil's own look (owner 2026-12-30:
@@ -94,31 +114,32 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
   const newest = useNewLaunchesPreview(open, NEW_IN);
   const newInHref = `/collections/${getBrand().catalog.newInCollection}`;
   const places = useMemo(() => searchShopLinks(quickLinks, menu), [quickLinks, menu]);
-  // What the words name, from the shop's search (collections, scent families, notes: SEARCH-ENT), then
-  // the market's own menu places whose name matches; each place once.
-  const matchedPlaces = useMemo(() => {
-    const fromSearch: SearchShopLink[] = named.map((item) => ({
-      id: `named-${item.kind}-${item.key}`,
-      label: item.label,
-      href: searchNamedHref(item),
-    }));
+  // What the words name, from the shop's search (collections, scent families, notes: SEARCH-ENT),
+  // grouped by kind; the market's own menu places whose name matches join the collections. Each place
+  // once; the kind is said once per group (owner 2026-12-31).
+  const placeGroups = useMemo(() => {
     const seen = new Set<string>();
-    return [...fromSearch, ...matchShopLinks(places, typed, MATCHED_LINKS)]
-      .filter((link) => {
-        const key = link.href.trim().toLowerCase();
-        if (seen.has(key)) return false;
-        seen.add(key);
-        return true;
-      })
-      .slice(0, MATCHED_LINKS);
+    const fresh = (link: SearchShopLink) => {
+      const key = link.href.trim().toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    };
+    const groups: PlaceGroup[] = groupSearchNamed(named).map((group) => ({
+      kind: group.kind,
+      links: group.items.map(namedLink).filter(fresh),
+    }));
+    const fromMenu = matchShopLinks(places, typed, MATCHED_LINKS).filter(fresh);
+    if (fromMenu.length) {
+      const collections = groups.find((group) => group.kind === "collection");
+      if (collections) collections.links.push(...fromMenu);
+      else groups.push({ kind: "collection", links: fromMenu });
+    }
+    return capGroups(groups, MATCHED_LINKS);
   }, [named, places, typed]);
-  const exploreLinks = useMemo(
-    () =>
-      (reading?.explore ?? []).map((item) => ({
-        id: `explore-${item.kind}-${item.key}`,
-        label: item.label,
-        href: searchNamedHref(item),
-      })),
+  const matchedPlaces = placeGroups.flatMap((group) => group.links);
+  const exploreGroups = useMemo(
+    () => groupSearchNamed(reading?.explore ?? []).map((group) => ({ kind: group.kind, links: group.items.map(namedLink) })),
     [reading],
   );
   // The corrected spelling, then ways to finish the words: each opens its results.
@@ -250,17 +271,14 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
               className="h-[44px] flex-1 min-w-0 border-0 bg-transparent text-[20px] font-[400] text-sapil-ink outline-none placeholder:text-sapil-muted max-900:text-[16px] max-600:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query ? (
-              <button
-                type="button"
-                onClick={() => {
+              <SearchClearButton
+                label={t("shell.searchClear")}
+                onClear={() => {
                   setQuery("");
                   setActiveIndex(-1);
                   inputRef.current?.focus();
                 }}
-                className="shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-[10px] py-[8px] text-[14px] font-[500] text-sapil-ink-2 underline underline-offset-[3px] hover:text-sapil-ink"
-              >
-                {t("shell.searchClear")}
-              </button>
+              />
             ) : null}
             <button
               type="button"
@@ -345,10 +363,10 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
                 </section>
                 {matchedPlaces.length ? (
                   <section aria-labelledby="sapil-search-places" className="min-w-0 max-900:order-first">
-                    <h2 className={KICKER} id="sapil-search-places">
+                    <h2 className="sr-only" id="sapil-search-places">
                       {t("shell.searchPlaces")}
                     </h2>
-                    <PlaceChips links={matchedPlaces} />
+                    <PlaceGroups groups={placeGroups} labelClassName={KICKER} />
                   </section>
                 ) : null}
               </div>
@@ -410,15 +428,19 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
                           </button>
                         ))}
                       </div>
-                      {matchedPlaces.length ? <div className="mt-[8px]"><PlaceChips links={matchedPlaces} /></div> : null}
+                      {matchedPlaces.length ? (
+                        <div className="mt-[16px]">
+                          <PlaceGroups groups={placeGroups} labelClassName={GROUP_LABEL} />
+                        </div>
+                      ) : null}
                     </section>
                   ) : null}
-                  {hasQuery && exploreLinks.length ? (
+                  {hasQuery && exploreGroups.length ? (
                     <section aria-labelledby="sapil-search-explore">
                       <h2 className={KICKER} id="sapil-search-explore">
                         {t("shell.searchExplore")}
                       </h2>
-                      <PlaceChips links={exploreLinks} />
+                      <PlaceGroups groups={exploreGroups} labelClassName={GROUP_LABEL} />
                     </section>
                   ) : null}
                   {places.length ? (
@@ -489,6 +511,27 @@ function PlaceChips({ links }: { links: readonly SearchShopLink[] }) {
           {link.label}
         </SapilLink>
       ))}
+    </div>
+  );
+}
+
+/** Places grouped by kind: one small label per group ("Collections"), chips with the name only. */
+function PlaceGroups({ groups, labelClassName }: { groups: readonly PlaceGroup[]; labelClassName: string }) {
+  const t = useSapilCopy();
+  const kindKey = { collection: "shell.searchKindCollection", family: "shell.searchKindFamily", note: "shell.searchKindNote" } as const;
+  return (
+    <div className="grid gap-[16px]">
+      {groups.map((group) => {
+        const label = t(kindKey[group.kind], { count: group.links.length });
+        return (
+          <div key={group.kind} role="group" aria-label={label}>
+            <p className={labelClassName} aria-hidden="true">
+              {label}
+            </p>
+            <PlaceChips links={group.links} />
+          </div>
+        );
+      })}
     </div>
   );
 }
