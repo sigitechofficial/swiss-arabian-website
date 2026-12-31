@@ -110,53 +110,6 @@ function useCoversBuyRow(buttonRef: RefObject<HTMLElement | null>): boolean {
   return covers;
 }
 
-type Corner = "end" | "start" | "aside";
-
-/**
- * Which bottom corner the open player takes: its own (end) corner, else the other bottom corner while the end one
- * would cover the Add to bag row (on wide screens the row can sit in the end column at the player's height), else
- * it steps aside. Both corners share the player's height, so only the sides are compared. Measured on scroll,
- * resize and layout changes, once per frame.
- */
-function usePlayerCorner(boxRef: RefObject<HTMLElement | null>): Corner {
-  const [corner, setCorner] = useState<Corner>("end");
-  useEffect(() => {
-    let frame = 0;
-    const measure = () => {
-      frame = 0;
-      const box = boxRef.current?.getBoundingClientRect();
-      const row = document.querySelector('[data-sapil="buy-row"]')?.getBoundingClientRect();
-      if (!box || !row || row.width === 0 || box.top >= row.bottom + BUY_ROW_GAP || box.bottom <= row.top - BUY_ROW_GAP) {
-        setCorner("end");
-        return;
-      }
-      const rtl = getComputedStyle(document.documentElement).direction === "rtl";
-      const span = box.width + 2 * BUY_ROW_GAP + 20;
-      const right: [number, number] = [window.innerWidth - span, window.innerWidth];
-      const left: [number, number] = [0, span];
-      const meets = ([from, to]: [number, number]) => row.left < to && row.right > from;
-      const [end, start] = rtl ? [left, right] : [right, left];
-      setCorner(!meets(end) ? "end" : !meets(start) ? "start" : "aside");
-    };
-    const schedule = () => {
-      if (!frame) frame = requestAnimationFrame(measure);
-    };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    // The page's own layout changes too (the buy box arrives after the first paint).
-    const layout = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(schedule);
-    layout?.observe(document.body);
-    return () => {
-      if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      layout?.disconnect();
-    };
-  }, [boxRef]);
-  return corner;
-}
-
 type PdpPrVideoProps = {
   video: { url: string; name: string | null };
   poster?: string;
@@ -246,31 +199,24 @@ function FoldedButton({ poster, title, onOpen }: { poster?: string; title: strin
 }
 
 /**
- * The open player: muted, looping, can be enlarged, popped out or closed. It never covers the Add to bag row: it
- * takes the other bottom corner, or steps aside when both would (usePlayerCorner).
+ * The open player: muted, looping, can be enlarged, popped out or closed. It stays in the end corner, above the
+ * chat button (owner 2026-12-31).
  */
 function Player({ video, poster, title, onError, onClose }: Omit<PdpPrVideoProps, "resetKey"> & { onClose: () => void }) {
   const t = useShopCopy();
   const [expanded, setExpanded] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const pip = usePictureInPicture(videoRef);
-  const boxRef = useRef<HTMLDivElement>(null);
-  const corner = usePlayerCorner(boxRef);
-  const stepAside = corner === "aside" && !expanded;
 
   return (
     <div
-      ref={boxRef}
       data-sapil="pr-video"
       style={SLOT_STYLE}
-      inert={stepAside || undefined}
       className={cx(
         SLOT,
-        corner === "start" && "end-auto start-[20px] max-900:end-auto max-900:start-[12px]",
         "aspect-[3/4.15] rounded-[18px] [transition:width_.45s_var(--sapil-ease),opacity_.25s_ease,translate_.25s_ease] max-900:rounded-[14px]",
-        // A little smaller than before (owner 2026-12-31).
-        expanded ? "w-[min(280px,calc(100vw-32px))] max-900:w-[min(200px,calc(100vw-24px))]" : "w-[150px] max-900:w-[108px]",
-        stepAside && "opacity-0 translate-y-[12px] pointer-events-none",
+        // Smaller than before (owner 2026-12-31: 120px, 88px on phones), always in the end corner.
+        expanded ? "w-[min(280px,calc(100vw-32px))] max-900:w-[min(200px,calc(100vw-24px))]" : "w-[120px] max-900:w-[88px]",
       )}
     >
       <video

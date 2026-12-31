@@ -38,39 +38,15 @@ describe("Sapil's floating product video", () => {
     expect(container.querySelector("video")).not.toBeNull();
   });
 
-  const withBuyRow = (rowLeft: number, rowRight: number) => {
-    // jsdom: a 1024px wide window; the player 150px wide at the bottom, the row at its height.
-    vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-      return this.getAttribute("data-sapil") === "buy-row"
-        ? new DOMRect(rowLeft, 500, rowRight - rowLeft, 48)
-        : new DOMRect(854, 400, 150, 207);
-    });
-    vi.stubGlobal("requestAnimationFrame", (run: FrameRequestCallback) => {
-      run(0);
-      return 1;
-    });
+  it("stays open in the end corner, even beside Add to bag", () => {
     const row = document.createElement("div");
     row.setAttribute("data-sapil", "buy-row");
     document.body.appendChild(row);
-    return () => {
-      row.remove();
-      vi.unstubAllGlobals();
-    };
-  };
-
-  it("takes the other bottom corner while its own would cover Add to bag", () => {
-    const done = withBuyRow(560, 1000);
     const { container } = render(<PdpPrVideo {...props} />);
     const player = container.querySelector('[data-sapil="pr-video"]');
-    expect(player?.className).toContain("start-[20px]");
     expect(player?.hasAttribute("inert")).toBe(false);
-    done();
-  });
-
-  it("steps aside when both corners would cover Add to bag", () => {
-    const done = withBuyRow(16, 1008);
-    const { container } = render(<PdpPrVideo {...props} />);
-    expect(container.querySelector('[data-sapil="pr-video"]')?.hasAttribute("inert")).toBe(true);
-    done();
+    expect(player?.className).toContain("end-[20px]");
+    expect(player?.className).not.toContain("start-[20px]");
+    row.remove();
   });
 });
