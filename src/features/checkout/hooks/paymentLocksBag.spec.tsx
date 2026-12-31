@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { bagLocked, lockBag, unlockBag, useBagLockScope } from "@/features/cart/utils/bagLock";
 import { flagInlineCardIncomplete, inlineCardIncomplete } from "../utils/inlineCardState";
 import { notePaymentStarted } from "../utils/paymentStarted";
-import type { PaymobPixelOptions } from "../utils/paymobPixel";
+import { PLACED_ORDER_READ_LIMIT_MS, type PaymobPixelOptions } from "../utils/paymobPixel";
 import { paidAfterAll } from "../api/orders.service";
 import { useInlinePaymobCard } from "./useInlinePaymobCard";
 import { useStripeCardPayment } from "./useStripeCardPayment";
@@ -96,12 +96,13 @@ describe("Paymob's card form", () => {
         options = given;
       }
     } as never;
-    renderHook(() =>
+    ({ unmount: leaveForm } = renderHook(() =>
       useInlinePaymobCard({ orderId: "o-1", clientSecret: "cs", publicKey: "pk", elementId: "pm", customStyle: {} }),
-    );
+    ));
     await waitFor(() => expect(options).not.toBeNull());
     return options as unknown as PaymobPixelOptions;
   }
+  let leaveForm: () => void = () => undefined;
   // The checkout locks the bag as it asks the form to pay.
   const pressPay = () => {
     lockBag("card");
@@ -123,6 +124,76 @@ describe("Paymob's card form", () => {
     poll.mockResolvedValue({ success: false, status: "FAILED" });
     await act(async () => pixel.afterPaymentComplete?.({}));
     expect(bagLocked()).toBe(false);
+  });
+
+  describe("reads the placed order before the card is sent", () => {
+    const sent = vi.fn();
+    beforeEach(() => {
+      sent.mockClear();
+      window.addEventListener("payFromOutside", sent);
+    });
+    afterEach(() => {
+      window.removeEventListener("payFromOutside", sent);
+      vi.useRealTimers();
+    });
+    const formReading = async (read: () => Promise<unknown>) => {
+      const pixel = await mounted();
+      const updateIntentionData = vi.fn(read);
+      Object.assign(window.Pixel as object, { updateIntentionData });
+      pixel.cardValidationChanged?.(true);
+      vi.useFakeTimers();
+      return updateIntentionData;
+    };
+
+    it("sends the card once the form has the order, and once for two presses", async () => {
+      let answer: (value: unknown) => void = () => undefined;
+      const read = await formReading(() => new Promise((resolve) => (answer = resolve)));
+      pressPay();
+      pressPay();
+      await act(() => vi.advanceTimersByTimeAsync(1_000));
+      expect(sent).not.toHaveBeenCalled();
+      expect(bagLocked()).toBe(true);
+      answer({});
+      await act(() => vi.advanceTimersByTimeAsync(100));
+      expect(read).toHaveBeenCalledTimes(1);
+      expect(read).toHaveBeenCalledWith("pm");
+      expect(sent).toHaveBeenCalledTimes(1);
+      expect(bagLocked()).toBe(true);
+    });
+
+    it("sends the card all the same when the form cannot read it", async () => {
+      await formReading(() => Promise.reject(new Error("offline")));
+      pressPay();
+      await act(() => vi.advanceTimersByTimeAsync(100));
+      expect(sent).toHaveBeenCalledTimes(1);
+    });
+
+    it("sends the card all the same when Pixel throws", async () => {
+      await formReading(() => {
+        throw new Error("Pixel not initialized");
+      });
+      pressPay();
+      await act(() => vi.advanceTimersByTimeAsync(100));
+      expect(sent).toHaveBeenCalledTimes(1);
+    });
+
+    it("pays nothing when the shopper leaves the form meanwhile, and opens the bag", async () => {
+      let answer: (value: unknown) => void = () => undefined;
+      await formReading(() => new Promise((resolve) => (answer = resolve)));
+      pressPay();
+      leaveForm();
+      answer({});
+      await act(() => vi.advanceTimersByTimeAsync(100));
+      expect(sent).not.toHaveBeenCalled();
+      expect(bagLocked()).toBe(false);
+    });
+
+    it("waits no longer than the limit for an answer that never comes", async () => {
+      await formReading(() => new Promise(() => undefined));
+      pressPay();
+      await act(() => vi.advanceTimersByTimeAsync(PLACED_ORDER_READ_LIMIT_MS + 100));
+      expect(sent).toHaveBeenCalledTimes(1);
+    });
   });
 
   it("no answer yet is not a failure, and a paid order leaves the page locked", async () => {

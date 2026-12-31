@@ -129,6 +129,38 @@ describe("checkout loading states", () => {
     }
   });
 
+  // 2026-12-31: Chrome starves a hidden frame, so on a busy computer the form "didn't load".
+  it("draws the hidden frame see-through once, so the browser loads it, and it is still not ready", () => {
+    class Sheet {
+      css = "";
+      replaceSync(css: string) {
+        this.css = css;
+      }
+    }
+    vi.stubGlobal("CSSStyleSheet", Sheet);
+    vi.useFakeTimers();
+    try {
+      const host = document.createElement("div");
+      document.body.append(host);
+      const onReady = vi.fn();
+      const frame = pixelDraw(host);
+      const shadow = frame.getRootNode() as ShadowRoot;
+      Object.defineProperty(shadow, "adoptedStyleSheets", { value: [], writable: true });
+      const watcher = watchPixelForm(host, { onReady });
+      vi.advanceTimersByTime(1_000);
+      const sheets = shadow.adoptedStyleSheets as unknown as Sheet[];
+      expect(sheets).toHaveLength(1);
+      expect(sheets[0].css).toMatch(/display:block!important.*opacity:0!important.*pointer-events:none/);
+      expect(frame.style.display).toBe("none");
+      expect(onReady).not.toHaveBeenCalled();
+      watcher.disconnect();
+      host.remove();
+    } finally {
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("ends with onError when Pixel's own request was refused (its error box), never ready", () => {
     vi.useFakeTimers();
     try {

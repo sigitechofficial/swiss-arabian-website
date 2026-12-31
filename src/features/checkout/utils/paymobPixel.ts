@@ -82,6 +82,34 @@ export function warmUpPaymob(countryCode: string | null | undefined): void {
   }
 }
 
+/** Longest the card waits for the form to read the placed order; it is then paid without. */
+export const PLACED_ORDER_READ_LIMIT_MS = 6_000;
+
+/**
+ * The order was just placed: the server gave Paymob its number, products and the shopper's phone and
+ * address, and Paymob made a new payment key with them. The open form reads that key (same card
+ * frame, the typed card stays), else the payment carries what was known when checkout opened.
+ * Only what Paymob's record says depends on it, so it never fails and never holds the payment
+ * longer than the limit: the key the form already has still pays.
+ */
+export async function readPlacedOrder(elementId: string): Promise<void> {
+  let timer: number | undefined;
+  try {
+    await Promise.race([
+      window.Pixel?.updateIntentionData?.(elementId),
+      new Promise<void>((resolve) => {
+        timer = window.setTimeout(resolve, PLACED_ORDER_READ_LIMIT_MS);
+      }),
+    ]);
+    // Pixel hands the new key to its card frame when it has drawn again.
+    await new Promise<void>((resolve) => window.setTimeout(resolve, 50));
+  } catch {
+    // Paid with the key the form has.
+  } finally {
+    window.clearTimeout(timer);
+  }
+}
+
 /** A retry after a failed load: drop the failed script tag so the next load adds it again. */
 export function resetPaymobPixel(): void {
   if (typeof window === "undefined" || window.Pixel) return;
