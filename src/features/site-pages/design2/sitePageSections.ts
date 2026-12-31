@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { apiGet } from "@/lib/api/apiClient";
+import { isNothingThere } from "@/lib/api/apiError";
 import type { PageKey } from "@/lib/site/pageDesigns.core";
 
 /**
@@ -183,7 +184,7 @@ export function withoutEmptiedParts(sections: readonly D2Section[]): D2Section[]
   });
 }
 
-/** The published sections of a site page for a market and language; none when unpublished or down. */
+/** The published sections of a site page for a market and language; none when unpublished. A failed read is thrown. */
 export async function fetchD2Sections(input: {
   pageKey: PageKey;
   zoneCode: string;
@@ -196,7 +197,8 @@ export async function fetchD2Sections(input: {
       { skipAuth: true },
     );
     return parseD2Sections(raw);
-  } catch {
-    return [];
+  } catch (error) {
+    if (isNothingThere(error)) return [];
+    throw error;
   }
 }

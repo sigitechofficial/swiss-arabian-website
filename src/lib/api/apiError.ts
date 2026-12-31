@@ -65,6 +65,15 @@ export class ApiClientError extends Error {
 }
 
 /**
+ * The server answered that there is nothing under this address (404, or a key an older server does
+ * not know). Anything else is a failed read: a page that is stored must fail on it, so its last
+ * good copy stays, instead of being stored empty or as "not found".
+ */
+export function isNothingThere(error: unknown): boolean {
+  return error instanceof ApiClientError && (error.status === 404 || error.status === 400);
+}
+
+/**
  * The request was cancelled on purpose (its AbortSignal fired: Stop, closing the chat, leaving the
  * page). Not a failure: nothing to show the shopper.
  */

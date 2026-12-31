@@ -198,21 +198,25 @@ export async function loadSiteIntegrations(
   storefrontHost: string | null,
   marketCode: string | null = null,
 ): Promise<SiteIntegrations> {
+  return readSiteIntegrations(storefrontHost, marketCode).catch(() => SITE_INTEGRATIONS_OFF);
+}
+
+/** The same settings, but a failed read is thrown: for a choice a stored page must not get wrong (its design). */
+export async function readSiteIntegrations(
+  storefrontHost: string | null,
+  marketCode: string | null = null,
+): Promise<SiteIntegrations> {
   const host = storefrontHost?.trim().toLowerCase();
   if (!host || !env.apiBaseUrl) return SITE_INTEGRATIONS_OFF;
   const market = marketCode?.trim() || null;
-  try {
-    return await unstable_cache(
-      () => fetchSiteIntegrations(host, market),
-      // "v9": the answer gained whatsappMarketing ("v8": cookieBanner ("v7": fragranceFamilies ("v6": tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns
-      // ("v3": paymentBadgeNames, UAE-G1230; "v2": paymentBadges))))); a kept answer without it is never read as the new shape.
-      ["site-integrations", "v9", host, market ?? ""],
-      {
-        revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
-        tags: [siteIntegrationsTag(host)],
-      },
-    )();
-  } catch {
-    return SITE_INTEGRATIONS_OFF;
-  }
+  return unstable_cache(
+    () => fetchSiteIntegrations(host, market),
+    // "v9": the answer gained whatsappMarketing ("v8": cookieBanner ("v7": fragranceFamilies ("v6": tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns
+    // ("v3": paymentBadgeNames, UAE-G1230; "v2": paymentBadges))))); a kept answer without it is never read as the new shape.
+    ["site-integrations", "v9", host, market ?? ""],
+    {
+      revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
+      tags: [siteIntegrationsTag(host)],
+    },
+  )();
 }

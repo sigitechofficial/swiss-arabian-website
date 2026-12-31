@@ -77,13 +77,13 @@ export function SapilCollectionsPage({
                     images={c.photos}
                     spread
                     sizes="(max-width: 760px) 50vw, 200px"
-                    className="absolute inset-x-[26px] bottom-[24px] h-[190px]"
+                    className="relative order-last mt-[18px] h-[190px]"
                   />
                 ) : null}
                 {/* No "N fragrances" (owner 2026-12-30: no stats). */}
                 <span className="relative">
                   <span className="block font-sapil-display text-[clamp(24px,2.08vw,32px)] leading-[1]">{c.heading || c.name}</span>
-                  {text ? <span className="block text-sapil-ink-2 text-[14px] mt-[8px] pe-[56px] line-clamp-2">{text}</span> : null}
+                  {text ? <span className="text-sapil-ink-2 text-[14px] mt-[8px] line-clamp-2">{text}</span> : null}
                 </span>
                 <span
                   aria-hidden="true"

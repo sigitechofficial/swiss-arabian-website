@@ -55,8 +55,8 @@ export async function D2OnlyPage({ pageKey, path }: { pageKey: PageKey; path: st
   const title = hero && hero.type === "PAGE_HERO" ? hero.config.title : "";
   const lead = pageKey === "track-courier" ? <D2CourierLookup couriers={await marketTrackingCouriers(zoneCode)} /> : null;
   const formKey = PAGE_FORMS[pageKey];
-  // Off, or the backend did not answer: the page keeps the button to the form used before.
-  const form = formKey ? await fetchWebsiteForm(formKey, zoneCode, locale).catch(() => null) : null;
+  // Off: the page keeps the button to the form used before. A failed read fails the page (it is stored).
+  const form = formKey ? await fetchWebsiteForm(formKey, zoneCode, locale) : null;
   const contact = await fetchSupportContact(zoneCode, locale).catch(() => null);
   const whatsappUrl = contact?.whatsappUrl ?? null;
   // The card that sent people to the form used before is not shown beside the form itself.
