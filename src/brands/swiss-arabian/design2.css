@@ -78,3 +78,12 @@
 .d2-reading :is(h1, h2, h3, summary, button, .d2-btn, [data-house-type]) {
   font-family: var(--font-site);
 }
+/*
+ * The compact form pages (Join our team, Become a sales partner) use nothing heavier than medium: also
+ * the chosen row and the buttons of their dropdowns (44px, for a finger), which on a phone open in a
+ * sheet outside the page.
+ */
+body:has([data-quiet-form]) :is([role="option"][aria-selected="true"], :has(> [role="listbox"]) ~ div > button, [role="listbox"] ~ div > button) {
+  min-height: 2.75rem;
+  font-weight: 500;
+}

@@ -1,0 +1,44 @@
+import { pillOutline, pillSolid } from "./siteChrome";
+
+/**
+ * The compact "Join our team" and "Become a sales partner" pages (owner, 2026-12-31): small headings,
+ * nothing heavier than medium, no lines around cards, tight spacing, every choice a dropdown.
+ */
+
+/**
+ * The page. Fields keep a line people can see (3:1 on white and cream), darker than the site's sand
+ * line, which is too faint once the cards around them have none.
+ */
+export const fpPage =
+  "bg-d2-ivory pb-8 text-body-sm leading-5.5 text-d2-espresso [--sa-border-input:color-mix(in_srgb,var(--ink-2)_68%,white)] md:pb-12";
+
+export const fpEyebrow = "text-label leading-5 font-medium text-copper";
+export const fpPageTitle = "text-title leading-7 font-normal text-balance md:text-title-lg md:leading-8";
+export const fpHeading = "text-title-sm leading-6.5 font-normal outline-none";
+export const fpSmallHeading = "text-body-sm leading-5.5 font-medium";
+export const fpNote = "text-label leading-5 text-d2-cocoa";
+export const fpSheet = "rounded-2xl bg-white p-4 md:p-6";
+export const fpLinen = "rounded-2xl bg-d2-linen p-4 md:p-5";
+
+/* The questions: label, box and message share their lines with the field beside them, so the boxes stay level. */
+export const fpFields = "grid grid-cols-1 gap-x-4";
+export const fpFieldsTwo = `${fpFields} md:grid-cols-2`;
+export const fpField = "row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 pb-3";
+export const fpFieldWide = `${fpField} md:col-span-full`;
+export const fpLabel = "mb-1 block text-label leading-5 font-medium text-d2-espresso";
+export const fpError = "mt-1 flex gap-1.5 text-label leading-5 text-[var(--sa-action-danger)]";
+/** A dropdown's button looks like the text fields beside it. */
+export const fpSelect =
+  "flex w-full cursor-pointer items-center justify-between gap-2 field-box field-text! text-start";
+export const fpDrop =
+  "relative flex min-h-13 items-center gap-3 rounded-[10px] border border-dashed border-[var(--sa-border-input)] bg-white px-3.5 py-1.5 transition-colors hover:border-d2-espresso data-over:border-solid data-over:border-copper data-over:bg-d2-linen has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-copper";
+
+/* Messages. */
+export const fpAlert =
+  "flex gap-2 rounded-xl bg-[color-mix(in_srgb,var(--sa-action-danger)_8%,white)] px-3.5 py-2.5 text-label leading-5 outline-none";
+export const fpKept = "flex flex-wrap items-center justify-between gap-x-4 rounded-xl bg-d2-linen px-3.5 py-1 text-label leading-5";
+export const fpLink =
+  "cursor-pointer border-0 bg-transparent p-0 text-label text-copper underline underline-offset-3 hover:text-copper-deep";
+
+export const fpNext = pillSolid;
+export const fpBack = pillOutline;

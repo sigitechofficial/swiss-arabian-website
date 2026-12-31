@@ -2,11 +2,13 @@
 
 import { useRef, useState, type DragEvent, type ReactNode } from "react";
 import { Combobox } from "@/components/ui/select/Combobox";
+import { MultiSelect } from "@/components/ui/select/MultiSelect";
 import { Select } from "@/components/ui/select/Select";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { useShopCopy, type ShopCopyKey } from "@/lib/i18n/useShopCopy";
 import type { AnswerProblem, FormField } from "../types";
 import { LONG_TEXT_MAX } from "../utils/formAnswers";
+import { fpDrop, fpError, fpField, fpFieldWide, fpLabel, fpSelect } from "@/styles/formPageChrome";
 import {
   wfArea,
   wfCard,
@@ -82,6 +84,7 @@ export function FormFieldControl({
   onFile,
   onLeave,
   link,
+  compact = false,
 }: {
   field: FormField;
   value: string | string[] | undefined;
@@ -93,6 +96,12 @@ export function FormFieldControl({
   onLeave: () => void;
   /** CONSENT: a link after the sentence (the privacy policy). */
   link?: ReactNode;
+  /**
+   * The compact form pages (owner, 2026-12-31): every choice is a dropdown (several answers: one with
+   * ticks), smaller labels, and each field short enough to share a line, so the admin's "half" is not
+   * read; only long texts take the whole line.
+   */
+  compact?: boolean;
 }) {
   const t = useShopCopy();
   const id = fieldId(field.key);
@@ -114,7 +123,7 @@ export function FormFieldControl({
     </p>
   ) : null;
   const error = problem ? (
-    <p id={errorId ?? undefined} className={wfError}>
+    <p id={errorId ?? undefined} className={compact ? fpError : wfError}>
       <FormIcon name="alert" className="size-4.5" />
       <span>{t(problemKey(field, problem), { size: megabytes(maxFileBytes) })}</span>
     </p>
@@ -152,7 +161,8 @@ export function FormFieldControl({
     );
   }
 
-  if (field.type === "CARDS" || field.type === "PILLS" || field.type === "MULTI") {
+  const choice = field.type === "CARDS" || field.type === "PILLS" || field.type === "MULTI";
+  if (choice && !compact) {
     const many = field.type === "MULTI";
     const chosen = Array.isArray(value) ? value : text ? [text] : [];
     return (
@@ -223,7 +233,23 @@ export function FormFieldControl({
   }
 
   let control: ReactNode;
-  if (field.type === "SELECT") {
+  if (field.type === "MULTI") {
+    control = (
+      <MultiSelect
+        label={field.label}
+        externalLabelId={`${id}-label`}
+        buttonId={id}
+        triggerClassName={fpSelect}
+        values={Array.isArray(value) ? value : []}
+        options={(field.options ?? []).map(({ value: option, label: name }) => ({ value: option, label: name }))}
+        placeholder={field.placeholder ?? t("forms.choose")}
+        onChange={onAnswer}
+        invalid={Boolean(problem)}
+        required={field.required}
+        describedBy={describedBy}
+      />
+    );
+  } else if (field.type === "SELECT" || choice) {
     control = (
       <Select
         label={field.label}
@@ -231,10 +257,17 @@ export function FormFieldControl({
         externalLabelId={`${id}-label`}
         buttonId={id}
         value={text}
-        options={(field.options ?? []).map(({ value: option, label: name }) => ({ value: option, label: name }))}
+        triggerClassName={compact ? fpSelect : undefined}
+        options={(field.options ?? []).map(({ value: option, label: name, note, icon }) => ({
+          value: option,
+          label: name,
+          note: note ?? undefined,
+          leading: icon ? <FormIcon name={icon} className="size-5 text-copper" /> : undefined,
+        }))}
         placeholder={field.placeholder ?? t("forms.choose")}
         onChange={onAnswer}
         invalid={Boolean(problem)}
+        required={field.required}
         describedBy={describedBy}
       />
     );
@@ -254,6 +287,8 @@ export function FormFieldControl({
         placeholder={field.placeholder ?? t("forms.choose")}
         searchPlaceholder={t("phone.search")}
         noMatch={t("phone.noMatch")}
+        triggerClassName={compact ? fpSelect : undefined}
+        required={field.required}
         onChange={onAnswer}
         invalid={Boolean(problem)}
         describedBy={describedBy}
@@ -261,12 +296,7 @@ export function FormFieldControl({
     );
   } else if (field.type === "PHONE") {
     // The one field that draws its own error: the number box points at it.
-    return (
-      <div className={wide}>
-        <label htmlFor={id} className={wfLabel}>
-          {label}
-        </label>
-        {help}
+    const phone = (
         <PhoneNumberField
           id={id}
           label={field.label}
@@ -278,6 +308,26 @@ export function FormFieldControl({
           describedBy={helpId ?? undefined}
           error={problem ? t(problemKey(field, problem)) : undefined}
         />
+    );
+    if (compact)
+      return (
+        <div className={fpField}>
+          <div className="self-end">
+            <label htmlFor={id} className={fpLabel}>
+              {label}
+            </label>
+            {help}
+          </div>
+          {phone}
+        </div>
+      );
+    return (
+      <div className={wide}>
+        <label htmlFor={id} className={wfLabel}>
+          {label}
+        </label>
+        {help}
+        {phone}
       </div>
     );
   } else if (field.type === "FILE") {
@@ -290,6 +340,7 @@ export function FormFieldControl({
         describedBy={describedBy}
         maxFileBytes={maxFileBytes}
         onFile={onFile}
+        compact={compact}
       />
     );
   } else {
@@ -329,6 +380,19 @@ export function FormFieldControl({
         />
       );
   }
+  if (compact)
+    return (
+      <div className={field.type === "LONG_TEXT" ? fpFieldWide : fpField}>
+        <div className="self-end">
+          <label id={`${id}-label`} htmlFor={id} className={fpLabel}>
+            {label}
+          </label>
+          {help}
+        </div>
+        <div className="min-w-0">{control}</div>
+        {error}
+      </div>
+    );
   return (
     <div className={`min-w-0 ${wide}`}>
       <label id={`${id}-label`} htmlFor={id} className={wfLabel}>
@@ -349,6 +413,7 @@ function FileControl({
   describedBy,
   maxFileBytes,
   onFile,
+  compact,
 }: {
   id: string;
   field: FormField;
@@ -357,16 +422,17 @@ function FileControl({
   describedBy: string | undefined;
   maxFileBytes: number;
   onFile: (file: File | null) => void;
+  compact: boolean;
 }) {
   const t = useShopCopy();
   const [over, setOver] = useState(false);
   const input = useRef<HTMLInputElement>(null);
   if (file) {
     return (
-      <div className={wfFile}>
+      <div className={`${wfFile} bg-white`}>
         <FormIcon name="file" className="size-7 text-copper" />
         <span className="min-w-0">
-          <bdi className="block truncate text-body font-medium" title={file.name}>
+          <bdi className={`block truncate font-medium ${compact ? "text-body-sm" : "text-body"}`} title={file.name}>
             {file.name}
           </bdi>
           <bdi className="text-label text-d2-cocoa" dir="ltr">
@@ -397,7 +463,7 @@ function FileControl({
   };
   return (
     <div
-      className={`${wfDrop} ${invalid ? "border-[var(--sa-action-danger)]" : ""}`}
+      className={`${compact ? fpDrop : wfDrop} ${invalid ? "border-[var(--sa-action-danger)]" : ""}`}
       data-over={over || undefined}
       onDragOver={(event) => {
         event.preventDefault();
@@ -424,7 +490,7 @@ function FileControl({
       />
       <FormIcon name="upload" className="size-7 text-copper" />
       <span>
-        <span className="block text-body leading-[1.4]">
+        <span className={`block leading-[1.4] ${compact ? "text-body-sm" : "text-body"}`}>
           <span className="font-medium text-copper underline underline-offset-3">{t("forms.file.choose")}</span>
           <span className="hidden md:[@media(hover:hover)]:inline"> {t("forms.file.orDrop")}</span>
         </span>

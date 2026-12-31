@@ -215,6 +215,11 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       const item = steps.find((s) => s.key === key);
       return Boolean(item) && key !== stepKey && reached.has(key) && Object.keys(check(item!.fields)).length === 0;
     },
+    /** For a form that shows every part at once: this part has answers and nothing missing or wrong. */
+    isFilled: (key: string) => {
+      const fields = steps.find((item) => item.key === key)?.fields ?? [];
+      return fields.some((field) => !isBlank(field, answers, files)) && Object.keys(check(fields)).length === 0;
+    },
     isBlank: (field: FormField) => isBlank(field, answers, files),
     setExtra: (value: string) => {
       extra.current = value;
@@ -270,6 +275,14 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
         return;
       }
       if (step) goTo(editing ? REVIEW_STEP : stepKeys[at + 1]);
+      else void send();
+    },
+    /** The one button of a form that shows every part at once: check everything, then send. */
+    sendAll() {
+      if (busy) return;
+      const found = check([...steps.flatMap((item) => item.fields), ...consents]);
+      setProblems(found);
+      if (Object.keys(found).length) look("problems");
       else void send();
     },
     clear() {

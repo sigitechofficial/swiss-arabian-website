@@ -61,6 +61,11 @@ export function MultiSelect<T extends string = string>({
   labelClassName = "",
   /** At most this many names on the button before it says "N selected". */
   namesOnButton = 2,
+  invalid,
+  required,
+  triggerClassName,
+  externalLabelId,
+  buttonId: buttonIdProp,
 }: {
   label: string;
   labelHidden?: boolean;
@@ -78,12 +83,20 @@ export function MultiSelect<T extends string = string>({
   className?: string;
   labelClassName?: string;
   namesOnButton?: number;
+  invalid?: boolean;
+  required?: boolean;
+  /** Replaces the variant's look. */
+  triggerClassName?: string;
+  /** Id of a label the surrounding field already shows (its `<label for>` points at `buttonId`). */
+  externalLabelId?: string;
+  /** The trigger's id, when a surrounding `<label for>` names it. */
+  buttonId?: string;
 }) {
   const t = useShopCopy();
   const autoId = useId();
   const id = idProp ?? autoId;
-  const labelId = `${id}-label`;
-  const buttonId = `${id}-button`;
+  const labelId = externalLabelId ?? `${id}-label`;
+  const buttonId = buttonIdProp ?? `${id}-button`;
   const listId = `${id}-list`;
   const rootRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -286,20 +299,24 @@ export function MultiSelect<T extends string = string>({
 
   return (
     <div className={`relative min-w-0 ${className}`} ref={rootRef}>
-      <span id={labelId} className={labelHidden ? "sr-only" : labelClassName}>
-        {label}
-      </span>
+      {externalLabelId ? null : (
+        <span id={labelId} className={labelHidden ? "sr-only" : labelClassName}>
+          {label}
+        </span>
+      )}
       <button
         ref={buttonRef}
         id={buttonId}
         type="button"
-        className={selectTriggers[variant]}
+        className={triggerClassName ?? selectTriggers[variant]}
         role="combobox"
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-labelledby={labelId}
         aria-describedby={describedBy}
+        aria-invalid={invalid || undefined}
+        aria-required={required || undefined}
         disabled={disabled}
         onClick={() => (open ? close(false) : openMenu())}
         onKeyDown={(event) => {

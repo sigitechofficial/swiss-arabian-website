@@ -21,6 +21,8 @@ export type { SelectVariant };
 export type SelectOption<T extends string = string> = {
   value: T;
   label: string;
+  /** A second line under the label, in the list only ("Welcome customers and help them find a scent"). */
+  note?: string;
   disabled?: boolean;
   /** Shown before the label (e.g. a flag). */
   leading?: ReactNode;
@@ -241,14 +243,17 @@ export function Select<T extends string = string>({
             role="option"
             aria-selected={selected}
             aria-disabled={item.disabled || undefined}
-            className={`${optionBase} ${sheet ? optionSheet : ""} ${index === active ? optionActive : ""} ${selected ? optionSelected : ""}`}
+            className={`${optionBase} ${sheet ? optionSheet : ""} ${item.note ? "py-1.5" : ""} ${index === active ? optionActive : ""} ${selected ? optionSelected : ""}`}
             lang={item.lang}
             onPointerEnter={() => setActive(index)}
             onClick={() => choose(index)}
           >
             <span className="flex min-w-0 items-center gap-2">
               {item.leading}
-              <span className="min-w-0" dir={item.dir}>{item.label}</span>
+              <span className="min-w-0" dir={item.dir}>
+                {item.label}
+                {item.note ? <span className="block text-caption leading-4.5 font-normal text-[var(--brand-muted)]">{item.note}</span> : null}
+              </span>
             </span>
             {selected ? <SelectCheck /> : null}
           </li>

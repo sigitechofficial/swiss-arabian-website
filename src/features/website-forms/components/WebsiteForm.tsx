@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 import { DecisionDialog } from "@/components/ui/DecisionDialog";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
@@ -9,6 +9,7 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { readingHeadingSize } from "@/styles/headingSize";
 import { pillOutline } from "@/styles/siteChrome";
+import { tapAreaOverlay } from "@/styles/tapArea";
 import {
   wfActions,
   wfBack,
@@ -41,10 +42,11 @@ import {
   wfStepNumber,
   wfSteps,
 } from "@/styles/websiteFormChrome";
+import { useFormAttention } from "../hooks/useFormAttention";
 import { useStickyActions } from "../hooks/useStickyActions";
 import { REVIEW_STEP, useWebsiteForm, type WebsiteFormState } from "../hooks/useWebsiteForm";
 import type { FormField, WebsiteForm as WebsiteFormDefinition } from "../types";
-import { FormFieldControl, fieldId } from "./FormFieldControl";
+import { FormFieldControl } from "./FormFieldControl";
 import { FormIcon } from "./FormIcon";
 import { FormAnswerText, FormReview } from "./FormReview";
 
@@ -58,34 +60,14 @@ export function WebsiteForm({ form, zoneCode }: { form: WebsiteFormDefinition; z
   const t = useShopCopy();
   const state = useWebsiteForm({ form, zoneCode, language: useShopLocale() });
   const [clearing, setClearing] = useState(false);
-  const panel = useRef<HTMLDivElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-  const failure = useRef<HTMLDivElement>(null);
   const actions = useRef<HTMLDivElement>(null);
-  useStickyActions(panel, actions, !state.reference);
-  const { attention, step, stepKey, stepKeys, problems } = state;
+  const { step, stepKey, stepKeys, problems } = state;
   const at = stepKeys.indexOf(stepKey);
   const shown = step ? step.fields : state.consents;
   const wrong = shown.filter((field) => problems[field.key]);
 
-  // A new page starts at its heading; a refused one at the first answer to look at.
-  const firstWrong = wrong[0]?.key;
-  const handled = useRef(0);
-  useEffect(() => {
-    if (!attention || handled.current === attention.turn) return;
-    handled.current = attention.turn;
-    if (attention.to === "problems" && firstWrong) {
-      const field = document.getElementById(fieldId(firstWrong));
-      field?.focus({ preventScroll: true });
-      field?.scrollIntoView({ block: "center" });
-    } else if (attention.to === "failure") {
-      failure.current?.focus({ preventScroll: true });
-      failure.current?.scrollIntoView({ block: "center" });
-    } else {
-      heading.current?.focus({ preventScroll: true });
-      panel.current?.scrollIntoView({ block: "start" });
-    }
-  }, [attention, firstWrong]);
+  const { panel, heading, failure } = useFormAttention(state.attention, wrong[0]?.key);
+  useStickyActions(panel, actions, !state.reference);
 
   if (state.reference) {
     return (
@@ -276,11 +258,11 @@ export function WebsiteForm({ form, zoneCode }: { form: WebsiteFormDefinition; z
   );
 }
 
-function PrivacyLink() {
+export function PrivacyLink() {
   const t = useShopCopy();
   const { PRIVACY } = usePolicyLinks();
   return PRIVACY ? (
-    <LocaleLink href={PRIVACY} target="_blank" className={wfLink}>
+    <LocaleLink href={PRIVACY} target="_blank" className={`${tapAreaOverlay} ${wfLink}`}>
       {t("forms.privacy")}
     </LocaleLink>
   ) : null;

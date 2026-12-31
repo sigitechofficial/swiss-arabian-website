@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { pageBreadcrumbJsonLd } from "@/features/catalog/components/CatalogJsonLd";
 import { getTranslator } from "@/lib/i18n/messages";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
@@ -12,7 +13,10 @@ import { fetchSupportContact } from "@/features/support/api/supportContact.servi
 import { CatalogJsonLd } from "@brand-ui";
 import { D2CourierLookup } from "./D2CourierLookup";
 import { marketTrackingCouriers } from "./courierTracking";
+import { D2SectionList } from "./D2Sections";
 import { D2SitePage } from "./D2SitePage";
+import { FormPageOptions } from "./formPages/FormPageOptions";
+import { isSmallSection } from "./formPages/smallSections";
 import { loadD2Page } from "./loadD2Page";
 
 /**
@@ -58,10 +62,32 @@ export async function D2OnlyPage({ pageKey, path }: { pageKey: PageKey; path: st
     leadReplacesCta = true;
   }
   const contact = await fetchSupportContact(zoneCode, locale).catch(() => null);
+  const page = (
+    <D2SitePage t={t} sections={sections} lead={lead} leadReplacesCta={leadReplacesCta} whatsappUrl={contact?.whatsappUrl ?? null} />
+  );
+  // The card that sent people to the form used before is not shown beside the form itself.
+  const others = sections.filter(
+    (section, index) =>
+      section !== hero && !isSmallSection(section) && !(section.type === "CTA_BAND" && sections[index - 1] === hero),
+  );
   return (
     <>
       <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: title, path })} />
-      <D2SitePage t={t} sections={sections} lead={lead} leadReplacesCta={leadReplacesCta} whatsappUrl={contact?.whatsappUrl ?? null} />
+      {form && hero && hero.type === "PAGE_HERO" ? (
+        // Preview of the new designs (?option=1|2|3); see FormPageOptions.
+        <Suspense fallback={page}>
+          <FormPageOptions
+            current={page}
+            form={form}
+            zoneCode={zoneCode}
+            hero={hero.config}
+            small={sections.filter(isSmallSection)}
+            others={others.length ? <D2SectionList sections={others} t={t} whatsappUrl={contact?.whatsappUrl ?? null} /> : null}
+          />
+        </Suspense>
+      ) : (
+        page
+      )}
     </>
   );
 }
