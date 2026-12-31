@@ -79,4 +79,4 @@ export function useBottlePhotos<T>(items: readonly T[], srcOf: (item: T) => stri
 
 /** One scene photo in place of the bottles: whole, square, centred, with soft corners. */
 export const SCENE_PHOTO =
-  "absolute inset-y-0 left-1/2 h-full aspect-square max-w-full [transform:translateX(-50%)] rounded-[20px] overflow-hidden";
+  "absolute inset-0 mx-auto h-full aspect-square max-w-full rounded-[20px] overflow-hidden";
