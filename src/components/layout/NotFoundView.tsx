@@ -1,5 +1,6 @@
 "use client";
 
+import { stateTitleSize } from "@/styles/shopChrome";
 import { usePathname } from "next/navigation";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useMarket } from "@/providers/MarketProvider";
@@ -35,7 +36,7 @@ export function NotFoundView() {
       data-page-not-found=""
       className="mx-auto flex max-w-lg flex-col items-center gap-4 px-4 py-24 text-center"
     >
-      <h1 className="capitalize font-display text-4xl text-sa-primary">{title}</h1>
+      <h1 className={`capitalize font-display ${stateTitleSize} text-sa-primary`}>{title}</h1>
       <p className="text-sa-muted">{message}</p>
       <div className="flex flex-wrap justify-center gap-3">
         {catalogPath ? (

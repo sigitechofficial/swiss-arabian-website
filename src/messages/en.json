@@ -2871,7 +2871,6 @@
   },
   "checkout.summary.staffBlocked": "Staff discount cannot be paid yet. This quote is a preview, so the order cannot be placed at the discounted amount.",
   "checkout.pay.withWallet": "Pay with {wallet}",
-  "checkout.pay.secure": "All transactions are secure and encrypted.",
   "checkout.pay.covered": "No payment needed — your rewards cover this order.",
   "checkout.pay.loadingCardForm": "Loading secure card form…",
   "checkout.pay.loadingWallet": "Loading {wallet}…",

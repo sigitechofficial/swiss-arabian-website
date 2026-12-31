@@ -169,7 +169,6 @@ export function CheckoutPayment({
       <section className={cbox}>
         <header className={`${cboxHead} flex-wrap gap-y-1`}>
           <h2>{t("checkout.state.payment")}</h2>
-          <p className="m-0 text-label text-[var(--ink-2,#5b5148)]">{t("checkout.pay.secure")}</p>
         </header>
         <div className="flex flex-col gap-3">
         {before}

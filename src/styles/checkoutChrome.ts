@@ -28,11 +28,11 @@ export const cbox =
   `rounded-[8px] bg-white ${surfaceCardPad}`;
 
 /**
- * A checkout section's heading, "Your Order" included: medium weight (owner, 2026-12-29), 16px, with
+ * A checkout section's heading, "Your Order" included: medium weight (owner, 2026-12-29), 15px (owner, 2026-12-31), with
  * no line under it (owner, 2026-12-26).
  */
 const checkoutHeading =
-  "[&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-body-lg [&_h2]:leading-tight [&_h2]:font-medium [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize";
+  "[&_h2]:m-0 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-body [&_h2]:leading-tight [&_h2]:font-medium [&_h2]:tracking-[0.01em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize";
 
 export const cboxHead = `mb-3 flex items-center gap-3.5 ${checkoutHeading}`;
 

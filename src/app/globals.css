@@ -953,6 +953,15 @@ html[data-script="Arab"] {
   }
 }
 
+/* An empty date box draws its "mm/dd/yyyy" as text, not a placeholder: it gets the placeholder's
+   light colour, not the ink (owner 2026-12-31: "why it is so dark"). `data-empty` is set while empty. */
+@layer components {
+  input[type="date"][data-empty],
+  input[type="date"][data-empty]::-webkit-datetime-edit {
+    color: var(--field-empty, var(--sa-text-muted));
+  }
+}
+
 @utility field-label {
   font-size: var(--text-caption);
   font-weight: 400;

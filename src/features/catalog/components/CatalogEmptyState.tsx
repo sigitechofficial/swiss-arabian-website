@@ -1,5 +1,6 @@
 "use client";
 
+import { stateTitleSize } from "@/styles/shopChrome";
 import Image from "next/image";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -33,7 +34,7 @@ export function CatalogEmptyState({
         className="mb-6 opacity-90"
         unoptimized
       />
-      <h2 className="font-sans text-title-lg font-medium tracking-[-0.01em] text-sa-primary">
+      <h2 className={`font-sans ${stateTitleSize} font-medium tracking-[-0.01em] text-sa-primary`}>
         {title}
       </h2>
       <p className="mt-2 max-w-sm text-body-sm leading-relaxed text-sa-muted">

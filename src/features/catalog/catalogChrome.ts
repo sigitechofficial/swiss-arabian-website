@@ -1,3 +1,5 @@
+import { stateTitleSize } from "@/styles/shopChrome";
+
 /** Tailwind stand-ins for the catalog filter rail, toolbar, and empty state. */
 
 export const catalogLayout =
@@ -171,7 +173,7 @@ export const emptyEyebrow =
   "mb-2 text-caption font-semibold tracking-[0.02em] text-copper capitalize";
 
 export const emptyTitle =
-  "m-0 font-[family-name:var(--font-display)] text-[clamp(1.35rem,2.6vw,1.75rem)] font-normal text-[var(--ink)]";
+  `m-0 font-[family-name:var(--font-display)] ${stateTitleSize} font-normal text-[var(--ink)]`;
 
 export const emptyText = "mt-3 text-body-sm leading-[1.65] text-[var(--ink-2)]";
 
