@@ -39,6 +39,8 @@ export type CustomerRefund = {
   parts: CustomerRefundPart[];
   /** The items refunded; empty when the refund is an amount. */
   items: CustomerRefundItem[];
+  /** Working days until the bank shows it, from when we send it; null from older backends. */
+  refundDays: { min: number; max: number } | null;
 };
 
 const STATES: readonly CustomerRefundState[] = [
@@ -104,6 +106,12 @@ function readItem(raw: unknown): CustomerRefundItem | null {
   return name && quantity > 0 ? { name, quantity } : null;
 }
 
+function readRefundDays(raw: unknown): CustomerRefund["refundDays"] {
+  const row = asRecord(raw);
+  const [min, max] = [Number(row?.min), Number(row?.max)];
+  return min > 0 && max >= min ? { min, max } : null;
+}
+
 export function readCustomerRefund(raw: unknown): CustomerRefund | null {
   const row = asRecord(raw);
   if (!row) return null;
@@ -133,6 +141,7 @@ export function readCustomerRefund(raw: unknown): CustomerRefund | null {
           return read ? [read] : [];
         })
       : [],
+    refundDays: readRefundDays(row.refundDays),
   };
 }
 
@@ -165,6 +174,8 @@ export function refundStateDisplay(
   state: CustomerRefundState,
   t: Translator = englishTranslator,
   parts: readonly Pick<CustomerRefundPart, "type">[] = [],
+  /** "5–10 working days" (`refund.refundDays`): how long a card refund takes to show; null: not said. */
+  cardDays: string | null = null,
 ): { label: string; note: string; tone: AccountStatusTone } {
   const copy = STATE_COPY[state];
   const byHand = parts.some((part) => part.type === "cash_on_delivery" || part.type === "bank_transfer");
@@ -172,12 +183,12 @@ export function refundStateDisplay(
   // Cash on delivery or a bank transfer, paid back by hand: our team gets in touch to arrange it.
   if (state === "manual_payout" && byHand) note = "orders.refund.manualPayoutCod";
   // BUG-008: the card statement wait is only said when part of the refund goes back to a card.
-  if (state === "completed") note = completedRefundNote(parts, byHand);
-  return { label: t(copy.label), note: t(note), tone: copy.tone };
+  if (state === "completed") note = completedRefundNote(parts, byHand, cardDays);
+  return { label: t(copy.label), note: t(note, cardDays ? { days: cardDays } : undefined), tone: copy.tone };
 }
 
-function completedRefundNote(parts: readonly Pick<CustomerRefundPart, "type">[], byHand: boolean): MessageKey {
-  if (parts.some((part) => part.type === "card")) return "orders.refund.completed";
+function completedRefundNote(parts: readonly Pick<CustomerRefundPart, "type">[], byHand: boolean, cardDays: string | null): MessageKey {
+  if (cardDays && parts.some((part) => part.type === "card")) return "orders.refund.completed";
   if (byHand) return "orders.refund.completedCod";
   return "orders.refund.completedNoCard";
 }

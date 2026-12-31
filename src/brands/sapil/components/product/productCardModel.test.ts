@@ -41,10 +41,10 @@ describe("productCardModel", () => {
     expect(formatSapilPrice("10.000", "KWD", "en")).toBe("KWD 10");
   });
 
-  it("uses the API tile colour, else the neutral sand tile", () => {
-    expect(productTile({ tileColor: "MINT" })).toBe("mint");
-    expect(productTile({ tileColor: "#ff00aa" })).toBe("sand");
-    expect(productTile({})).toBe("sand");
+  it("puts every product on the warm stone, whatever pastel it carries (owner 2026-12-30)", () => {
+    expect(productTile({ tileColor: "MINT" })).toBe("var(--sapil-stone)");
+    expect(productTile({ tileColor: "#ff00aa" })).toBe("var(--sapil-stone)");
+    expect(productTile({})).toBe("var(--sapil-stone)");
   });
 
   it("shows the server's markdown percentage, never one worked out from the prices (UAE-G450)", () => {
@@ -65,7 +65,7 @@ describe("productCardModel", () => {
     expect(model).toMatchObject({
       name: "Berry Crush",
       href: "/products/berry-crush",
-      tile: "pink",
+      tile: "var(--sapil-stone)",
       price: `${aed("63")}`,
       was: `${aed("90")}`,
       discountPercent: 30,

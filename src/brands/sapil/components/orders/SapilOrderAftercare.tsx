@@ -7,6 +7,7 @@ import { useCancellationCountdown } from "@/features/orders/hooks/useCustomerOrd
 import { cancelPreviewLines, cancellableUnits, type CancellableLine } from "@/features/orders/utils/cancelItems";
 import { refundHeadlineAmount, refundPartText, refundStateDisplay, type CustomerRefund } from "@/features/orders/utils/orderRefunds";
 import { formatOrderDate } from "@/features/orders/utils/orderStatus";
+import { workingDaysText } from "@/lib/format/deliveryDays";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
@@ -214,7 +215,12 @@ export function SapilRefunds({ refunds, currency }: { refunds: CustomerRefund[];
   return (
     <ul className="list-none p-0 m-0 grid gap-[14px]" data-sapil="refunds">
       {refunds.map((refund, index) => {
-        const { label, note, tone } = refundStateDisplay(refund.state, t, refund.parts);
+        const { label, note, tone } = refundStateDisplay(
+          refund.state,
+          t,
+          refund.parts,
+          refund.refundDays && workingDaysText(refund.refundDays, locale, t),
+        );
         const amount = refundHeadlineAmount(refund);
         const refundCurrency = refund.currency ?? currency;
         const date =

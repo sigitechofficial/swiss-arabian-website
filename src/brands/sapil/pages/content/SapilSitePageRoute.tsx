@@ -6,7 +6,18 @@ import {
 import { intlLocale } from "@/lib/i18n/locales";
 import { sapilTranslator } from "../../i18n/server";
 import { SapilSitePage } from "./SapilSitePage";
+import type { D2PolicyViewProps } from "@/features/site-pages/sitePageRouteBase";
 import { SapilPolicyV2 } from "../../components/policies/SapilPolicyV2";
+import { V2ShopFrame } from "../../v2/shop/V2ShopFrame";
+
+/** The v2 policy pages (Design 2) inside the one v2 header and footer, as every v2 page (owner 2026-12-30). */
+function SapilPolicyV2Framed(props: D2PolicyViewProps) {
+  return (
+    <V2ShopFrame>
+      <SapilPolicyV2 {...props} />
+    </V2ShopFrame>
+  );
+}
 
 /** Admin preview notice, in Sapil's wording and look (butter band above the page). */
 async function SapilSitePagePreviewNotice({ preview }: { preview: SitePagePreviewInfo }) {
@@ -42,7 +53,7 @@ export function SapilSitePageRoute(props: SitePageRouteProps) {
       {...props}
       View={SapilSitePage}
       PreviewNotice={SapilSitePagePreviewNotice}
-      D2PolicyView={SapilPolicyV2}
+      D2PolicyView={SapilPolicyV2Framed}
     />
   );
 }

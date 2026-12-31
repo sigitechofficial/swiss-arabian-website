@@ -72,5 +72,13 @@
   },
   "designPreviews": "Design 2 previews",
   "previewHome": "v2 home page",
-  "previewScentSociety": "v2 The Scent Society"
+  "previewScentSociety": "v2 The Scent Society",
+  "previewCollections": "v2 collections",
+  "previewProducts": "v2 all products",
+  "previewProduct": "v2 product page",
+  "previewBag": "v2 bag",
+  "previewCheckout": "v2 checkout",
+  "previewContact": "v2 contact",
+  "previewAccount": "v2 account",
+  "previewPolicy": "v2 policy"
 }

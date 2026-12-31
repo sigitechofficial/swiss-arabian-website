@@ -53,6 +53,7 @@ export function CategoryDetailPageView({
       slug={slug}
       products={products}
       banner={banner}
+      introAtEnd
       listingQuery={listingQuery}
       facets={facets}
       pagination={pagination}

@@ -3,6 +3,7 @@
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useMotionReady } from "@/lib/motion/motionReady";
 import { AnimatePresence, m, type Variants } from "framer-motion";
 import type { ChromeNavItem } from "@/features/home/constants/chromeNav";
 import { mega, megaCols, megaHeading, megaInner, megaList, primaryNav, primaryNavCaret, primaryNavItem, primaryNavLink, primaryNavLinkAccent, primaryNavList, visuallyHidden } from "@/styles/siteChrome";
@@ -37,6 +38,8 @@ export function NavbarPrimary({
   items: readonly ChromeNavItem[];
 }) {
   const t = useShopCopy();
+  // Hidden first only when the animation features are there to show it (798).
+  const motionReady = useMotionReady();
   return (
     <nav className={primaryNav} data-primary-nav aria-label={t("nav.primary")} onMouseLeave={() => chrome.setOpenMega(null)}>
       <ul className={primaryNavList} data-primary-list role="list">
@@ -89,7 +92,7 @@ export function NavbarPrimary({
                     className={mega}
                     id={`mega-${item.id}`}
                     variants={megaPanelVariants}
-                    initial="hidden"
+                    initial={motionReady ? "hidden" : false}
                     animate="visible"
                     exit="exit"
                     onClick={(event) => {

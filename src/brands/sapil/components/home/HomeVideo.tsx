@@ -5,6 +5,7 @@ import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { useBrand } from "@/lib/storefront/StorefrontHostProvider";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
+import { MediaImage } from "@/components/ui/MediaImage";
 import { useShopableVideo } from "@/features/merchandising";
 import type { ShopableVideoSlide } from "@/features/merchandising/types/merch";
 import { shopableDisplayInput } from "@/features/merchandising/utils/playableShopableSlides";
@@ -295,14 +296,15 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
                 if (hover.current) window.clearTimeout(hover.current);
               }}
               className={cx(
-                "relative [--phone-h:clamp(320px,calc((var(--sapil-fit-h)-133px)/1.04),560px)] flex-[0_0_calc(var(--phone-h)*0.482)] h-[var(--phone-h)] bg-sapil-white rounded-[44px] p-[10px] text-start snap-start origin-left rtl:origin-right [transition:transform_.55s_var(--sapil-ease),opacity_.4s,box-shadow_.4s] max-900:flex-[0_0_230px] max-900:h-[470px] max-900:rounded-[38px]",
-                "before:content-[''] before:absolute before:top-[20px] before:left-1/2 before:w-[76px] before:h-[20px] before:-ml-[38px] before:rounded-full before:bg-sapil-sand before:z-[5]",
+                "relative [--phone-h:clamp(320px,calc((var(--sapil-fit-h)-133px)/1.04),560px)] flex-[0_0_calc(var(--phone-h)*0.482)] h-[var(--phone-h)] bg-black rounded-[40px] p-[4px] text-start snap-start origin-left rtl:origin-right [transition:transform_.55s_var(--sapil-ease),opacity_.4s,box-shadow_.4s] max-900:flex-[0_0_230px] max-900:h-[470px] max-900:rounded-[36px]",
+                // A real iPhone (owner 2026-12-30): a thin dark edge and the Dynamic Island, not a thick white frame.
+                "before:content-[''] before:absolute before:top-[12px] before:left-1/2 before:w-[68px] before:h-[20px] before:-ml-[34px] before:rounded-full before:bg-black before:z-[5]",
                 on
                   ? "[transform:scale(1.04)] opacity-100 shadow-[0_2px_4px_rgba(90,60,90,.06),0_40px_80px_-30px_rgba(120,70,110,.5)]"
                   : "[transform:scale(.9)] opacity-[.85] hover:opacity-100 cursor-pointer shadow-[0_2px_4px_rgba(90,60,90,.05),0_24px_50px_-30px_rgba(120,70,110,.4)]",
               )}
             >
-              <div className="relative h-full rounded-[34px] overflow-hidden bg-sapil-sand max-900:rounded-[29px]">
+              <div className="relative h-full rounded-[36px] overflow-hidden bg-sapil-sand max-900:rounded-[32px]">
                 <video
                   ref={(el) => {
                     videos.current[i] = el;
@@ -318,12 +320,12 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
                   onEnded={() => on && focus(k + 1)}
                   className="w-full h-full object-cover block bg-sapil-sand"
                 />
-                <div className="absolute top-[60px] left-[14px] right-[14px] flex items-center gap-[8px] z-[4] text-sapil-white text-[13px] font-[500] [text-shadow:0_1px_6px_rgba(0,0,0,.35)]">
-                  <span className="w-[30px] h-[30px] rounded-full bg-sapil-white grid place-items-center shadow-[0_0_0_2px_var(--sapil-rose-2)] flex-none">
+                <div className="absolute top-[44px] left-[12px] right-[12px] flex items-center gap-[8px] z-[4] text-sapil-white text-[13px] font-[500] [text-shadow:0_1px_6px_rgba(0,0,0,.35)]">
+                  {/* Sapil's Instagram picture (owner 2026-12-30): the white "Since 1997" logo on black; no name beside it. */}
+                  <span className="w-[34px] h-[34px] rounded-full bg-black grid place-items-center shadow-[0_0_0_2px_rgba(255,255,255,.85)] flex-none">
                     {/* eslint-disable-next-line @next/next/no-img-element -- tiny brand mark */}
-                    <img src={brand.logo.src} alt="" className="w-[22px] h-auto" />
+                    <img src={brand.logo.footerSrc ?? brand.logo.src} alt="" className="w-[26px] h-auto" />
                   </span>
-                  {t("home.reelsBrand")}
                   <small className="ms-auto text-[11px] font-[500] tracking-[.06em] bg-[rgba(255,255,255,.25)] backdrop-blur-[6px] rounded-full py-[3px] px-[9px]">
                     {t("home.reelTag")}
                   </small>
@@ -334,7 +336,7 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
                   aria-label={sound ? t("home.reelMute") : t("home.reelSound")}
                   onClick={() => setSound((s) => !s)}
                   className={cx(
-                    "absolute top-[96px] end-[12px] z-[4] w-[34px] h-[34px] rounded-full bg-[rgba(255,255,255,.28)] backdrop-blur-[6px] text-sapil-white grid place-items-center [transition:opacity_.3s,background_.2s] hover:bg-[rgba(255,255,255,.45)] [&_svg]:w-[18px] [&_svg]:h-[18px]",
+                    "absolute top-[86px] end-[12px] z-[4] w-[34px] h-[34px] rounded-full bg-[rgba(255,255,255,.28)] backdrop-blur-[6px] text-sapil-white grid place-items-center [transition:opacity_.3s,background_.2s] hover:bg-[rgba(255,255,255,.45)] [&_svg]:w-[18px] [&_svg]:h-[18px]",
                     on ? "opacity-100" : "opacity-0 pointer-events-none",
                   )}
                 >
@@ -375,8 +377,14 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
                   <SendIcon />
                 </div>
                 {slide.slug ? (
-                  <SapilLink href={`/products/${slide.slug}`} tabIndex={on ? 0 : -1} className={SHOP_PILL}>
-                    <span>{t("home.reelShop", { name: slide.name })}</span>
+                  <SapilLink href={`/products/${slide.slug}`} tabIndex={on ? 0 : -1} className={cx(SHOP_PILL, "!justify-start ps-[6px]")}>
+                    {/* The bottle beside "Shop …" (owner 2026-12-30), so the film leads to a product you can see. */}
+                    {slide.image ? (
+                      <span className="relative w-[32px] h-[32px] flex-none rounded-full bg-[var(--sapil-stone)] overflow-hidden">
+                        <MediaImage src={resolveCatalogImageUrl(slide.image) ?? slide.image} alt="" fill sizes="32px" className="object-contain p-[2px]" />
+                      </span>
+                    ) : null}
+                    <span className="min-w-0 truncate">{t("home.reelShop", { name: slide.name })}</span>
                   </SapilLink>
                 ) : null}
               </div>

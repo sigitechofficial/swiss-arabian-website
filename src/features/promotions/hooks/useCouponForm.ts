@@ -8,14 +8,15 @@ import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { ApiClientError } from "@/lib/api/apiError";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
-import { appliedCoupon, appliedPromotionView, isFixedAmountBxgy } from "../types/promotions";
+import { appliedCouponCodes } from "../types/promotions";
 import { couponErrorMessage } from "../utils/couponErrors";
 import { betterOfferMessage } from "../utils/conflictNotes";
+import { appliedCodes } from "../utils/appliedOffers";
 import { couponLoginHref, peekPendingCoupon, takePendingCoupon } from "../utils/pendingCoupon";
 
 /**
- * The promo-code field of the bag and checkout: apply / remove on the cart
- * quote, the code waiting for sign-in, and the shopper-facing error.
+ * The promo codes of the bag and checkout: the ones on the bag, the field that adds one more,
+ * the code waiting for sign-in, and the shopper-facing error.
  */
 export function useCouponForm() {
   const t = useShopCopy();
@@ -46,8 +47,14 @@ export function useCouponForm() {
    * sign-in, keeping the code; it is applied when they come back signed in.
    */
   const [signIn, setSignIn] = useState<{ code: string; href: string } | null>(null);
-  const applied = appliedCoupon(promotions);
-  const appliedCode = applied?.code ?? null;
+  /** The new code took the place of these: they may not be used together. */
+  const [replaced, setReplaced] = useState<{
+    old: string;
+    by: string;
+    bag: string;
+  } | null>(null);
+  const codes = appliedCodes(promotions, t);
+  const codeKey = codes.map((row) => row.code).join("|");
   const fieldError = error && error.bag === bagKey ? error.text : null;
   const setFieldError = (text: string | null, bag = bagKey) => setError(text ? { text, bag } : null);
 
@@ -56,17 +63,18 @@ export function useCouponForm() {
     setRetry(bagCanChange(refusal) ? { code: refused, bag } : null);
   }
 
-  // An applied code the server dropped after the bag changed says so in the field, naming the
-  // offer that won when the server does (gaps 15, 46), and is tried again on the next change.
+  // A code the server dropped after the bag changed says so in the field, naming the offer that
+  // won when the server does (gaps 15, 46), and is tried again on the next change.
   // Synced quotes only: during a sync the bag shows early lines on the old quote.
-  const [seen, setSeen] = useState({ code: appliedCode, bag: bagKey });
-  if (!syncing && (seen.code !== appliedCode || seen.bag !== bagKey)) {
-    setSeen({ code: appliedCode, bag: bagKey });
-    const dropped = seen.code && !appliedCode && seen.bag !== bagKey && bagKey ? seen.code : null;
+  const [seen, setSeen] = useState({ codes: codeKey, bag: bagKey });
+  if (!syncing && (seen.codes !== codeKey || seen.bag !== bagKey)) {
+    setSeen({ codes: codeKey, bag: bagKey });
+    const dropped =
+      seen.bag !== bagKey && bagKey
+        ? seen.codes.split("|").find((old) => old && !codes.some((row) => sameCode(row.code, old)))
+        : undefined;
     if (dropped) {
-      const row = (promotions?.rejected ?? []).find(
-        (item) => item.code?.trim().toUpperCase() === dropped.toUpperCase(),
-      );
+      const row = (promotions?.rejected ?? []).find((item) => sameCode(item.code, dropped));
       setCode(dropped);
       setRetry({ code: dropped, bag: bagKey });
       setFieldError(betterOfferMessage(row, currency, t) ?? t("promotions.coupon.dropped", { code: dropped }));
@@ -75,8 +83,9 @@ export function useCouponForm() {
 
   // The synced bag changed since a code was refused: try that code once more (gap 14).
   useEffect(() => {
-    if (syncing || !retry || retry.bag === bagKey || !cartId || appliedCode || apply.isPending) return;
+    if (syncing || !retry || retry.bag === bagKey || !cartId || apply.isPending) return;
     const { code: again } = retry;
+    if (codes.some((row) => sameCode(row.code, again))) return;
     const bag = bagKey;
     void apply
       .mutateAsync(again)
@@ -117,9 +126,20 @@ export function useCouponForm() {
     setFieldError(null);
     setRetry(null);
     setSignIn(null);
+    setReplaced(null);
+    const before = codes.map((row) => row.code);
     try {
-      await apply.mutateAsync(next);
+      const cart = await apply.mutateAsync(next);
       setCode("");
+      const after = appliedCouponCodes(cart?.promotions);
+      const gone = before.filter((old) => !after.some((now) => sameCode(now, old)));
+      if (after.length > 0 && gone.length > 0) {
+        setReplaced({
+          old: gone.join(", "),
+          by: next.toUpperCase(),
+          bag: bagKey,
+        });
+      }
     } catch (refusal) {
       if (refusal instanceof ApiClientError && refusal.code === "COUPON_REQUIRES_LOGIN") {
         setSignIn({ code: next, href: couponLoginHref(pathname || "/cart", next) });
@@ -129,26 +149,30 @@ export function useCouponForm() {
     }
   }
 
-  async function onRemove() {
-    if (!applied?.code) return;
+  async function onRemove(removed: string) {
     setFieldError(null);
     setRetry(null);
+    setReplaced(null);
     try {
-      await remove.mutateAsync(applied.code);
+      await remove.mutateAsync(removed);
     } catch (refusal) {
       setFieldError(couponErrorMessage(refusal, currency));
     }
   }
 
-  const appliedView = applied ? appliedPromotionView(applied, promotions, t) : null;
-
   return {
     cartId,
+    /** The codes on the bag, in the order they were added; each has its own line and its own Remove. */
+    codes,
     currency,
-    applied,
-    appliedView,
-    /** "Applied · AED 10" rather than "−AED 10" for a fixed-amount buy-X-get-Y. */
-    appliedIsFixedBxgy: applied ? isFixedAmountBxgy(applied) : false,
+    /** "SAVE20 is used instead of SAVE10", right after a code took another's place. */
+    replacedNote:
+      replaced && replaced.bag === bagKey
+        ? t("promotions.coupon.usedInstead", {
+            code: replaced.by,
+            old: replaced.old,
+          })
+        : null,
     /** What the input shows: the shopper's text, or the code being applied after sign-in. */
     value: apply.isPending && !code ? (apply.variables ?? "") : code,
     setCode: (next: string) => {
@@ -156,18 +180,23 @@ export function useCouponForm() {
       if (error) setFieldError(null);
       setRetry(null);
       setSignIn(null);
+      setReplaced(null);
     },
     /** The code needs sign-in: its name and the sign-in address that comes back and applies it. */
     signIn,
     code,
     fieldError,
     applying: apply.isPending,
-    removing: remove.isPending,
+    /** The code being taken off, or null. */
+    removing: remove.isPending ? (remove.variables ?? null) : null,
     busy: apply.isPending || remove.isPending,
     onApply,
     onRemove,
   };
 }
+
+const sameCode = (a: string | null | undefined, b: string | null | undefined) =>
+  Boolean(a) && a?.trim().toUpperCase() === b?.trim().toUpperCase();
 
 /**
  * A refusal the bag can change: a minimum not reached yet, or another offer saving more.

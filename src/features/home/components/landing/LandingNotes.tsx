@@ -6,8 +6,8 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 
-/** The note circle is at most 128 px wide (`notesStrip`); the optimiser serves it at 2x (C24). */
-const NOTE_IMAGE_WIDTH = 128;
+/** A scent family card is at most 210 px wide (`notesStrip`); the optimiser serves it at 2x (C24). */
+const NOTE_IMAGE_WIDTH = 420;
 import { useFragranceNotes } from "@/features/merchandising";
 import { fragranceNotesPlpHref } from "@/features/merchandising/utils/visibleFragranceNoteTiles";
 import {
@@ -26,6 +26,9 @@ import { RailArrows } from "./RailArrows";
 import { revealOnScroll } from "@/lib/motion/revealOnScroll";
 import { pageContainer } from "@/styles/siteChrome";
 import { SizedImage } from "@/components/ui/SizedImage";
+import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
+import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
 
 export type LandingNotesProps = {
   /** Optional CMS heading override; falls back to merchandising section title. */
@@ -39,6 +42,11 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
   const [stripRef, attachStrip] = useDragStrip<HTMLUListElement>();
   const { tiles, sectionTitle, isReady } = useFragranceNotes();
   const title = heading?.trim() || sectionTitle || t("merch.notes.title");
+  // The card's name is printed by the page, not the picture: the family's name in the page's language
+  // from the brand's list (as filters and product cards show it), else the tile's own name.
+  const { fragranceFamilies } = useSiteIntegrations();
+  const locale = useShopLocale();
+  const familyLabel = (code: string, fallback: string) => nameInLanguage(fragranceFamilies[code], locale, fallback);
 
   if (!isReady || !tiles.length) return null;
 
@@ -69,7 +77,7 @@ export function LandingNotes({ heading }: LandingNotesProps = {}) {
                       <SizedImage src={imageUrl} alt="" width={NOTE_IMAGE_WIDTH} height={NOTE_IMAGE_WIDTH} />
                     ) : null}
                   </span>
-                  <span className={notesLabel}>{tile.name}</span>
+                  <span className={notesLabel}>{familyLabel(tile.fragranceFamily, tile.name)}</span>
                 </LocaleLink>
               </li>
             );

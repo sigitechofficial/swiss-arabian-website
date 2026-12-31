@@ -49,7 +49,7 @@ export function FieldGrid({ className, ...rest }: HTMLAttributes<HTMLDivElement>
 }
 
 const CONTROL =
-  "h-[50px] border bg-sapil-card px-[16px] font-sapil-sans font-[400] text-[14px] leading-[normal] text-sapil-ink placeholder:text-[#757575] w-full [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
+  "h-[44px] border bg-sapil-card px-[14px] font-sapil-sans font-[400] text-[14px] leading-[normal] text-sapil-ink placeholder:text-[#757575] w-full [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
 
 type FieldShell = {
   label: ReactNode;
@@ -123,13 +123,15 @@ export type FieldProps = FieldShell &
     type?: "text" | "email" | "tel" | "number" | "password" | "search" | "date";
     /** fixed prefix box, e.g. "+971" (v9 `.phone b`) */
     prefix?: ReactNode;
+    /** a control inside the box at its end (e.g. a show-password eye); the text keeps clear of it */
+    end?: ReactNode;
     inputClassName?: string;
     /** the input element (React 19 ref prop; react-hook-form `register` passes one) */
     ref?: Ref<HTMLInputElement>;
   };
 
 /** v9 `.fld`: label above a 50px input; optional prefix (`.phone`) and error line. */
-export function Field({ label, optional, error, help, wide, className, prefix, inputClassName, id, type = "text", ...input }: FieldProps) {
+export function Field({ label, optional, error, help, wide, className, prefix, end, inputClassName, id, type = "text", ...input }: FieldProps) {
   const auto = useId();
   const fid = id ?? auto;
   const errorId = `${fid}-err`;
@@ -147,6 +149,7 @@ export function Field({ label, optional, error, help, wide, className, prefix, i
         // iPhone Safari draws its own date control, which ignores the field's width and height
         // (squeezed, date centred): its drawing off, full width, the date at the start (owner, 2026-12-21).
         type === "date" && "block w-full min-w-0 appearance-none [-webkit-appearance:none] text-start [&::-webkit-date-and-time-value]:min-h-[1.5em] [&::-webkit-date-and-time-value]:text-start",
+        end ? "pe-[48px]" : null,
         inputClassName,
       )}
     />
@@ -155,10 +158,15 @@ export function Field({ label, optional, error, help, wide, className, prefix, i
     <Shell id={fid} errorId={errorId} label={label} optional={optional} error={error} help={help} wide={wide} className={className}>
       {prefix ? (
         <span className="flex items-stretch">
-          <b className="grid place-items-center px-[12px] border border-sapil-line-2 border-e-0 rounded-s-[14px] bg-sapil-paper text-[14px] font-[500]">
+          <b className="grid place-items-center px-[12px] border border-sapil-line-2 border-e-0 rounded-s-[14px] bg-sapil-sand text-[14px] font-[500]">
             {prefix}
           </b>
           {control}
+        </span>
+      ) : end ? (
+        <span className="relative block">
+          {control}
+          <span className="absolute inset-y-0 end-0 flex items-center pe-[4px]">{end}</span>
         </span>
       ) : (
         control

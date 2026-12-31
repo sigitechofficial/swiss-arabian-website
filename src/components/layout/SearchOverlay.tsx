@@ -5,6 +5,7 @@ import { getBrand } from "@/lib/brand";
 import { ModalDialog } from "@/components/ui/ModalDialog";
 import { useEffect, useMemo, useRef } from "react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useMotionReady } from "@/lib/motion/motionReady";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { m, type Variants } from "framer-motion";
 import { useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
@@ -68,6 +69,8 @@ export function SearchOverlay() {
     goToResults,
     goToHit,
   } = useHeaderSearch({ limit: OVERLAY_LIMIT });
+  // Hidden first only when the animation features are there to show it (798).
+  const motionReady = useMotionReady();
   const inputRef = useRef<HTMLInputElement>(null);
   // Read each time the overlay opens, so a search made a moment ago is listed (browser only;
   // the overlay is never server-rendered open).
@@ -102,7 +105,7 @@ export function SearchOverlay() {
           <m.div
             className="absolute inset-0 bg-[var(--brand-overlay-scrim)]"
             variants={scrimVariants}
-            initial="hidden"
+            initial={motionReady ? "hidden" : false}
             animate="visible"
             onClick={() => setOpen(false)}
           />
@@ -111,7 +114,7 @@ export function SearchOverlay() {
             // the part above the keyboard (--search-vvh), so its list scrolls in view.
             className="absolute top-[88px] left-1/2 flex w-[min(720px,calc(100%-32px))] flex-col gap-2.5 will-change-transform max-[640px]:top-0 max-[640px]:h-[var(--search-vvh,100dvh)] max-[640px]:w-full max-[640px]:gap-0 max-[640px]:bg-[var(--brand-surface)]"
             variants={dockVariants}
-            initial="hidden"
+            initial={motionReady ? "hidden" : false}
             animate="visible"
           >
             <form

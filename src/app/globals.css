@@ -611,6 +611,13 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
     text-align: left;
   }
 
+  /* An address is written in its own language, whatever the page's: a text field of an address form
+     (marked data-address-fields) takes its direction from what is typed, so "Street 20" keeps its
+     number at the end on a right-to-left page and an Arabic street stays right to left. */
+  [data-address-fields] :where(input[type="text"], input:not([type])) {
+    unicode-bidi: plaintext;
+  }
+
   /* Password fields have their own show/hide button; hide Edge's built-in one. */
   input[type="password"]::-ms-reveal,
   input[type="password"]::-ms-clear {

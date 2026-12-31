@@ -16,6 +16,7 @@ import {
   readPromotionSnapshot,
   type PromotionSnapshotV1,
 } from "@/features/promotions/types/promotions";
+import { bagKey, endedOffers, quotedOffers, type QuotedOffer, type QuotedOffers } from "@/features/promotions/utils/endedOffers";
 import { marketScopedStorage } from "@/lib/storefront/brandStorage";
 import { currentCartMarket, isCurrentMarketCart } from "@/features/cart/utils/cartMarket";
 
@@ -100,6 +101,10 @@ type CartState = {
   cartId: string | null;
   totals: CartTotals | null;
   promotions: PromotionSnapshotV1 | null;
+  /** What the last server answer gave for the bag, kept over a reload to notice an offer that ended. */
+  quoted: QuotedOffers | null;
+  /** The offers the shop stopped while the bag stayed the same; empty again once the bag changes. */
+  offersEnded: QuotedOffer[];
   loyaltyRedemption: LoyaltyRedemptionView | null;
   employeeCheckout: EmployeeCheckoutView | null;
   /** True when the server reduced an existing reservation after a bag change. */
@@ -144,7 +149,7 @@ type CartState = {
   subtotal: () => number | null;
 };
 
-type PersistedCartState = Pick<CartState, "lines">;
+type PersistedCartState = Pick<CartState, "lines" | "quoted">;
 
 /** "ar-AE" → "ar"; nothing → null. */
 function baseLanguageOf(code: string | null | undefined): string | null {
@@ -161,6 +166,8 @@ export const useCartStore = create<CartState>()(
       cartId: null,
       totals: null,
       promotions: null,
+      quoted: null,
+      offersEnded: [],
       loyaltyRedemption: null,
       employeeCheckout: null,
       loyaltyAdjusted: false,
@@ -231,6 +238,8 @@ export const useCartStore = create<CartState>()(
           unavailableLines: [],
           totals: null,
           promotions: null,
+          quoted: null,
+          offersEnded: [],
           loyaltyRedemption: null,
           employeeCheckout: null,
           loyaltyAdjusted: false,
@@ -241,7 +250,7 @@ export const useCartStore = create<CartState>()(
 
       /** Drop the previous market quote. Lines stay until the next server cart. */
       clearPromotions: () =>
-        set({ promotions: null, totals: null, loyaltyRedemption: null, loyaltyAdjusted: false, employeeCheckout: null }),
+        set({ promotions: null, quoted: null, offersEnded: [], totals: null, loyaltyRedemption: null, loyaltyAdjusted: false, employeeCheckout: null }),
 
       clearLoyaltyAdjusted: () => set({ loyaltyAdjusted: false }),
 
@@ -335,12 +344,22 @@ export const useCartStore = create<CartState>()(
             state.loyaltyAdjusted ||
             (previousApplied > 0 && nextApplied > 0 && nextApplied < previousApplied);
 
+          const promotions = readPromotionSnapshot(cart.promotions);
+          const quoted = quotedOffers(bagKey(lines, cart.currency), promotions);
+          const ended = endedOffers(state.quoted, quoted, promotions);
+          const sameBag = state.quoted?.bag === quoted.bag;
+          const stillEnded = (sameBag ? state.offersEnded : []).filter(
+            (offer) => !quoted.offers.some((current) => current.code === offer.code),
+          );
+
           return {
             lines,
+            quoted,
+            offersEnded: ended.length ? [...stillEnded, ...ended] : stillEnded,
             linesLanguage: baseLanguageOf(cart.context?.languageCode) ?? state.linesLanguage,
             unavailableLines,
             totals,
-            promotions: readPromotionSnapshot(cart.promotions),
+            promotions,
             employeeCheckout: readEmployeeCheckout(cart.staffPurchase ?? cart.employeeCheckout),
             loyaltyRedemption,
             loyaltyAdjusted,
@@ -364,7 +383,11 @@ export const useCartStore = create<CartState>()(
       name: "sa-cart-v2",
       // One bag per market (QA-17): the market in the address (`/~KSA`), else the chosen one.
       storage: createJSONStorage(() => marketScopedStorage(currentCartMarket)),
-      partialize: (state) => ({ lines: state.lines, linesLanguage: state.linesLanguage }),
+      partialize: (state) => ({
+        lines: state.lines,
+        linesLanguage: state.linesLanguage,
+        quoted: state.quoted,
+      }),
     },
   ),
 );

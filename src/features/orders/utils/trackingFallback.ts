@@ -3,8 +3,8 @@ import type { OrderTrackingSummary } from "@/features/tracking/api/orderTracking
 
 /**
  * Build a tracking summary from the account order detail, for when the richer
- * tracking endpoint is unavailable. It lacks carrier names and delivery
- * estimates, but the progress, shipments and timeline still render.
+ * tracking endpoint is unavailable. It lacks carrier names, but the delivery
+ * estimate, progress, shipments and timeline still render.
  */
 export function trackingSummaryFromDetail(
   detail: CustomerOrderDetailResponse,
@@ -67,7 +67,7 @@ export function trackingSummaryFromDetail(
     })),
     latestTrackingStatus: latest?.status ?? null,
     latestTrackingEventTime: latest?.occurredAt ?? null,
-    estimatedDeliveryAt: null,
+    estimatedDeliveryAt: order.estimatedDeliveryAt ?? null,
     // "Delivered on": the order's own delivery fact from the server, the tracking answer's rule
     // (V6); never worked out here from the shipments (second verification pass J8).
     deliveredAt: order.customerState.progressStep === 4 ? order.deliveredAt : null,

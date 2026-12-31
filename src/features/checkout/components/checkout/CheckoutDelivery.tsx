@@ -30,6 +30,7 @@ import { Select } from "@/components/ui/select/Select";
 import { FieldErrorText, fieldErrorId, fieldErrorProps, useFieldError, useFieldErrorMap } from "./FieldErrors";
 import type { AddressFields, AddressParts } from "../../utils/addressSnapshot";
 import { checkoutFieldRules, type CheckoutFieldRules, type ExtraAddressField } from "../../utils/checkoutFields";
+import { addressNeedsCity, STREET_MIN_LENGTH } from "../../utils/savedAddressComplete";
 import { addressLinesFromParts, type AddressFormatField, type AddressPartKey } from "@/features/account/utils/addressRegions";
 
 type FieldBind = {
@@ -111,7 +112,7 @@ export function CheckoutDelivery({
               <PlacesAddressInput
                 name="delAddr1"
                 required
-                minLength={3}
+                minLength={STREET_MIN_LENGTH}
                 {...err("delAddr1")}
                 placeholder={t("address.streetPlaceholder")}
                 value={shipping.address1}
@@ -148,14 +149,23 @@ export function CheckoutDelivery({
     Boolean(formatFields) &&
     !formatFields?.some((field) => field.key === "address2" || (field.key === "building" && field.required)) &&
     !addressLinesFromParts(parts ?? {}).address2;
+  const cityNeeded = addressNeedsCity(regionSet);
   const cityField = (
     <label className={fld}>
-              <span>{t("address.city")}</span>
+              <span>
+                {t("address.city")}
+                {cityNeeded ? null : (
+                  <>
+                    {" "}
+                    <span className={fldHint}>{t("checkout.form.optional")}</span>
+                  </>
+                )}
+              </span>
               <input
                 type="text"
                 name="delCity"
                 aria-label={t("address.city")}
-                required
+                required={cityNeeded}
                 autoComplete="address-level2"
                 {...bind("city")}
                 {...err("delCity")}
@@ -226,7 +236,7 @@ export function CheckoutDelivery({
       <header className={cboxHead}>
         <h2>{t("orders.delivery")}</h2>
       </header>
-      <div className={cboxGrid}>
+      <div className={cboxGrid} data-address-fields>
         {beforeFields}
         {destinations && destinations.length > 0 ? (
           <Select

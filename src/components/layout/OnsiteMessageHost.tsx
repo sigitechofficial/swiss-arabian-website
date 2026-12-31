@@ -3,7 +3,7 @@ import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 
 import { useConsentFor } from "@/lib/consent/useConsent";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import {
   decideOnsiteMessage,
@@ -27,6 +27,8 @@ import {
 import { getSessionId, getVisitorId } from "@/lib/analytics/tracker";
 import { localeFromPathname } from "@/lib/i18n/localePath";
 import { withoutMarketSegment } from "@/lib/site/marketLink";
+import { useContentTokenValues } from "@/features/cms/hooks/useContentTokenValues";
+import { fillContentData } from "@/features/cms/utils/contentTokens";
 import { useCartStore } from "@/stores/useCartStore";
 import { useUiStore } from "@/stores/useUiStore";
 
@@ -178,7 +180,10 @@ export function OnsiteMessageHost() {
 
   // Marketing withdrawn or campaigns switched off: the bar goes too (outside an admin preview).
   const barAllowed = (onsiteOn && marketing) || Boolean(previewTokenFromUrl());
-  const shownBar = barAllowed ? bar : null;
+  // `{deliveryDays}` and the others in their texts, filled for the market (ST-56).
+  const tokens = useContentTokenValues();
+  const shownBar = useMemo(() => (barAllowed && bar ? fillContentData(bar, tokens) : null), [barAllowed, bar, tokens]);
+  const shownPopup = useMemo(() => (popup ? fillContentData(popup, tokens) : null), [popup, tokens]);
 
   // A bar counting down to its offer's end goes when the offer ends.
   useEffect(() => {
@@ -230,9 +235,9 @@ export function OnsiteMessageHost() {
   return (
     <>
       {shownBar && !hasSlot ? <OnsiteBarView message={shownBar} onDismiss={closeBar} onCta={clickBar} placement="bottom" /> : null}
-      {popup ? (
+      {popup && shownPopup ? (
         <OnsiteMessageView
-          message={popup}
+          message={shownPopup}
           onDismiss={() => {
             report("DISMISSED", popup.ruleId);
             open.current.POPUP = false;

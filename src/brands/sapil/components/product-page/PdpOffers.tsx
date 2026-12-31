@@ -13,6 +13,7 @@ import {
   mapDiscoveryOffers,
   offerStamp,
   offersLedByProduct,
+  ruleUnderName,
   voucherSubline,
 } from "@/features/promotions/utils/offerVoucher";
 import { OtherOffersLine } from "@/features/promotions/components/OtherOffersLine";
@@ -71,6 +72,7 @@ export function PdpOffers({
   const first = offers[0];
   const headline =
     first.headline || (typeof first.title === "string" ? first.title : "");
+  const rule = ruleUnderName(first);
   const subline = voucherSubline(offers, shop);
   const stamp = offerStamp(offers);
 
@@ -93,6 +95,11 @@ export function PdpOffers({
           <span className="block font-[500] text-[15px] leading-[1.25] mt-[2px] line-clamp-2 [overflow-wrap:anywhere]">
             <bdi>{headline}</bdi>
           </span>
+          {rule ? (
+            <span className="block text-[13px] text-sapil-ink-2 [overflow-wrap:anywhere]">
+              <bdi>{rule}</bdi>
+            </span>
+          ) : null}
           {subline ? (
             <OtherOffersLine
               subline={subline}

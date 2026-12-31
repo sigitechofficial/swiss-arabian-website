@@ -146,7 +146,7 @@ function AddressForm({
         {initial ? t("address.edit") : t("address.addNew")}
       </p>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2" data-address-fields>
         <Field label={t("account.firstName")} error={errors.firstName?.message}>
           <input className={accountInputClass} autoComplete="given-name" {...register("firstName")} />
         </Field>

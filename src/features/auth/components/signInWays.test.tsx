@@ -99,3 +99,30 @@ describe.each([
     expect(api.registerCustomer).not.toHaveBeenCalled();
   });
 });
+
+describe.each([
+  ["Swiss Arabian", <RegisterPageView key="r" />],
+  ["Sapil", <SapilRegisterForm key="r" />],
+])("%s sign-up: the WhatsApp marketing box (ST-53)", (_brand, register) => {
+  const page = (whatsappMarketing: typeof SITE_INTEGRATIONS_OFF.whatsappMarketing) => {
+    render(
+      <SiteIntegrationsProvider value={{ ...SITE_INTEGRATIONS_OFF, accountVerification: true, whatsappMarketing }}>{register}</SiteIntegrationsProvider>,
+    );
+    fireEvent.click(screen.getAllByRole("radio")[1]);
+    fireEvent.change(document.querySelector("#mobile")!, { target: { value: "501234567" } });
+  };
+  const box = () => document.querySelector<HTMLInputElement>("#whatsappConsent");
+
+  it("is not there while the market does not ask", () => {
+    page(null);
+    expect(box()).toBeNull();
+  });
+
+  it("shows the backend's sentence with the number, not ticked", async () => {
+    page({ wordingVersion: "1", texts: { en: "News to {phone}." } });
+    expect(await screen.findByText("News to +971501234567.")).toBeInTheDocument();
+    expect(box()).not.toBeChecked();
+    fireEvent.click(box()!);
+    expect(box()).toBeChecked();
+  });
+});

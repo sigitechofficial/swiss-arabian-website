@@ -61,9 +61,6 @@
   "top": "القمة",
   "heart": "القلب",
   "base": "القاعدة",
-  "topHint": "الرشة الأولى",
-  "heartHint": "بعد 20 دقيقة",
-  "baseHint": "ما يبقى",
   "specCollection": "المجموعة",
   "moreDetails": "تفاصيل إضافية",
   "moreDetailsYes": "نعم",
@@ -92,6 +89,7 @@
   "paySchedule": "جدول الدفعات",
   "payToday": "اليوم",
   "payInMonths": {
+    "zero": "بعد {count} شهر",
     "one": "بعد شهر",
     "two": "بعد شهرين",
     "few": "بعد {count} أشهر",
@@ -113,6 +111,7 @@
     "other": "بناءً على {count} تقييم"
   },
   "starsRow": {
+    "zero": "بلا نجوم",
     "one": "نجمة واحدة",
     "two": "نجمتان",
     "few": "{count} نجوم",
@@ -145,11 +144,20 @@
   "recentlyAccent": "في بالك.",
   "offersEyebrow": "عروض لك",
   "offersCount": {
+    "zero": "لا عروض",
     "one": "عرض واحد",
-    "other": "{count} عروض"
+    "two": "عرضان",
+    "few": "{count} عروض",
+    "many": "{count} عرضًا",
+    "other": "{count} عرض"
   },
   "offersWord": {
-    "other": "عروض"
+    "zero": "عروض",
+    "one": "عرض",
+    "two": "عرضان",
+    "few": "عروض",
+    "many": "عرضًا",
+    "other": "عرض"
   },
   "offersOff": "خصم",
   "offersSeeAll": "عرض الكل",

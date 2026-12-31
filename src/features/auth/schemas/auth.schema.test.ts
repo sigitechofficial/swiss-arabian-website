@@ -15,6 +15,7 @@ describe("auth forms show every problem at once (D100)", () => {
       password: "",
       marketingConsent: false,
       smsConsent: false,
+      whatsappConsentText: "",
     });
     // Only the chosen contact is asked for (D139): the email tab names the email, not the mobile.
     expect(paths(result)).toEqual(["email", "firstName", "password"]);
@@ -30,6 +31,7 @@ describe("auth forms show every problem at once (D100)", () => {
       password: "short",
       marketingConsent: false,
       smsConsent: false,
+      whatsappConsentText: "",
     });
     expect(paths(result)).toEqual(["password", "phone"]);
   });
@@ -49,6 +51,7 @@ describe("auth forms show every problem at once (D100)", () => {
         password: "longenough",
         marketingConsent: false,
         smsConsent: false,
+        whatsappConsentText: "",
       }).success,
     ).toBe(true);
   });

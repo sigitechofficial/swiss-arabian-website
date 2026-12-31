@@ -13,8 +13,15 @@ import { fetchSitePage, type SitePage, type SitePageKind } from "./sitePages.ser
  * The page's text with `{deliveryDays}` / `{freeDeliveryThreshold}` filled from its market (B13-4).
  * A sentence naming a value the market lacks is left out (`contentTokens.ts`).
  */
-export function withContentTokens<P extends Pick<SitePage, "title" | "bodyHtml">>(page: P, values: ContentTokenValues): P {
-  return { ...page, title: fillContentText(page.title, values), bodyHtml: fillContentHtml(page.bodyHtml ?? "", values) };
+export function withContentTokens<P extends Pick<SitePage, "title" | "bodyHtml"> & Partial<Pick<SitePage, "seoTitle" | "seoDescription">>>(page: P, values: ContentTokenValues): P {
+  const text = (value: string | null | undefined) => (value ? fillContentText(value, values) : value);
+  return {
+    ...page,
+    title: fillContentText(page.title, values),
+    bodyHtml: fillContentHtml(page.bodyHtml ?? "", values),
+    seoTitle: text(page.seoTitle),
+    seoDescription: text(page.seoDescription),
+  };
 }
 
 /** `fetchSitePage` with its tokens filled: every page, policy, FAQ and contact details a shopper reads. */

@@ -29,6 +29,15 @@ describe("returnPromise: one return promise from the market's policy, both brand
     expect(returnPromise(null)).toBeNull();
   });
 
+  it("a product the market takes no returns of: the page, Sapil's notes and the structured data all say so", () => {
+    const promise = returnPromise(policy(), true);
+    expect(returnPromiseLine(promise, t as never)).toMatch(/^pdp\.returns\.notReturnable/);
+    expect(deliveryPerks(null, null, promise)).toEqual([{ kind: "noReturns" }]);
+    const structured = merchantReturnPolicy(policy() as unknown as Parameters<typeof merchantReturnPolicy>[0], "AE", true);
+    expect(structured).toMatchObject({ returnPolicyCategory: "https://schema.org/MerchantReturnNotPermitted" });
+    expect(structured).not.toHaveProperty("merchantReturnDays");
+  });
+
   it("the page line and the structured data say the same number of days", () => {
     const facts = returnPromise(policy());
     expect(returnPromiseLine(facts, t as never)).toBe("pdp.returns.free:14");

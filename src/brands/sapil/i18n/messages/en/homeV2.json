@@ -20,6 +20,7 @@
   "loading": "Loading",
   "heroName": "Welcome",
   "heroHint": "Move over the shelf, then scroll slowly",
+  "heroHintTouch": "Scroll slowly to open the shelf",
   "heroLeftTitle": "The Scent Society",
   "heroLeftText": "Eight Eau de Parfums in one capsule flacon, led by four new launches.",
   "heroLeftLink": "Discover ›",

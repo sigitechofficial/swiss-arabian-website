@@ -16,6 +16,9 @@ import {
 } from "../api/customerAccount.service";
 import type { CreateCustomerPhoneDto } from "../types/customerAccount";
 
+/** The phone numbers' anchor on the profile page: links that ask for a number land on it. */
+export const ACCOUNT_PHONES_ID = "account-phones";
+
 async function refreshMe() {
   const me = await fetchCustomerMe();
   applyCustomerProfile(me);
@@ -30,6 +33,8 @@ export function useCustomerPhones() {
     await queryClient.invalidateQueries({
       queryKey: customerAccountKeys.phones(),
     });
+    // The WhatsApp choice names the confirmed number, or asks for one (ST-53).
+    void queryClient.invalidateQueries({ queryKey: customerAccountKeys.communication() });
     try {
       await refreshMe();
     } catch {
@@ -64,5 +69,5 @@ export function useCustomerPhones() {
     onError: (error) => toast(getUserFacingErrorMessage(error), "error"),
   });
 
-  return { list, create, remove, setPrimary };
+  return { list, create, remove, setPrimary, refresh: invalidate };
 }

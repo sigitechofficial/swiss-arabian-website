@@ -27,6 +27,13 @@ function words(value: string) {
     .filter((word) => word.length > 1);
 }
 
+/** The offer's rule in short ("Buy 3, 15% off") under a name that does not say it (a title typed by staff), else null (744). */
+export function ruleUnderName(offer: { headline?: string; title?: unknown; short?: string }): string | null {
+  const name = offer.headline || (typeof offer.title === "string" ? offer.title : "");
+  const rule = offer.short?.trim() ?? "";
+  return rule && rule.toLowerCase() !== name.trim().toLowerCase() ? rule : null;
+}
+
 export function sameOfferCopy(left: string, right: string) {
   const a = left.trim();
   const b = right.trim();
@@ -210,6 +217,8 @@ export function mapDiscoveryOffers(
       [offer.shortMessage, offer.details.whatYouGet || offer.benefitSummary, offer.details.howToQualify || offer.qualificationSummary]
         .map((line) => line.trim())
         .find((line) => line && !sameOfferCopy(line, title) && !sameOfferCopy(line, headline));
+    // What limits the offer ("Up to 3 pieces per order get the saving, …") is never left out here (723).
+    const text = [detail, ...offer.details.restrictions.map((line) => line.trim())].filter(Boolean).join(" ");
     const spendProgress = progressByCode.get(offer.campaignCode.toUpperCase());
     // The button says where it goes: an offer's own page is where its pieces are chosen (the
     // server's "Build your bundle" / "Choose your pieces"); a list is its products to shop. Never
@@ -225,7 +234,7 @@ export function mapDiscoveryOffers(
       short: badge || undefined,
       headline,
       title,
-      text: detail || undefined,
+      text: text || undefined,
       percentOff: percentNumber(offer.percentOff),
       percentIsTop: offer.mechanic === "TIERED_SPEND",
       progress: spend && spendProgress ? spendProgressBar(spendProgress, t, spend.fmt) : undefined,

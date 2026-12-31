@@ -8,7 +8,7 @@ import { ASSISTANT_OPEN_EVENT } from "@/features/onsite/types";
  * the assistant on, opened or not. Now a page has only the launcher; the window's code loads when
  * the shopper opens the chat (or points at the launcher, a moment early), and opens at once.
  */
-const loaded = vi.hoisted(() => ({ widget: 0, enabled: false, props: [] as Array<Record<string, unknown>> }));
+const loaded = vi.hoisted(() => ({ widget: 0, enabled: false as boolean | null, props: [] as Array<Record<string, unknown>> }));
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 vi.mock("@/lib/i18n/ShopLocaleProvider", () => ({
@@ -46,6 +46,22 @@ async function freshHost() {
 }
 
 describe("AssistantHost loads the chat window on demand (UAE-G377)", () => {
+  it("asks again when the first question failed: the chat button is not lost for the visit", async () => {
+    loaded.enabled = null;
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const Host = await freshHost();
+      render(<Host />);
+      await settle();
+      expect(screen.queryByRole("button", { name: "assistant.open" })).toBeNull();
+      loaded.enabled = true;
+      await act(async () => vi.advanceTimersByTimeAsync(5_000));
+      expect(await screen.findByRole("button", { name: "assistant.open" })).toBeInTheDocument();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("does not load the window's code where the assistant is off", async () => {
     loaded.enabled = false;
     const Host = await freshHost();

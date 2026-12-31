@@ -6,7 +6,8 @@ const css = fs.readFileSync(path.join(__dirname, "theme.css"), "utf8");
 
 /** v9 :root tokens (assets/sapil-v9.css), name → value. */
 const V9: Record<string, string> = {
-  paper: "#f7f3ee", sand: "#efe8de", card: "#fffdfa", ink: "#1e1b18", "ink-2": "#4a443d",
+  // Brand guidelines (2026-12-30): white, black and beige #fff6ef.
+  paper: "#ffffff", sand: "#fff6ef", card: "#ffffff", beige: "#fff6ef", ink: "#1e1b18", "ink-2": "#4a443d",
   muted: "#6f665b" /* v9 #7a7166, darkened for contrast (see below) */, line: "#e4ddd2", "line-2": "#d6cdc0",
   accent: "#000000" /* black like the logo, not blue (owner 2026-12-29) */, "accent-2": "#2b2b2b", "accent-soft": "#ececec",
   "p-pink": "#fbe5ee", "p-peach": "#fdebe1", "p-butter": "#fff3d4", "p-mint": "#dff3ea", "p-sky": "#ececec",

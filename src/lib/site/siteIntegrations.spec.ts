@@ -39,6 +39,7 @@ const full = {
   cookieBanner: { en: { title: "Cookies at our shop" }, ar: { body: "نص" } },
   pageDesigns: { contact: 2, "policy.refund": 2 },
   fragranceFamilies: { "white-floral": { en: "White Floral", ar: "زهور بيضاء" } },
+  whatsappMarketing: { wordingVersion: "2026-12-30", texts: { en: "News on WhatsApp, to {phone}.", ar: "أخبار على {phone}." } },
 };
 
 describe("parseSiteIntegrations (backend answer → what the page may load)", () => {
@@ -68,6 +69,15 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
     expect(parseSiteIntegrations(older).cookieBanner).toEqual({});
     expect(parseSiteIntegrations({ ...full, cookieBanner: { en: { title: 5 } } }).cookieBanner).toEqual({});
     expect(SITE_INTEGRATIONS_OFF.cookieBanner).toEqual({});
+  });
+
+  it("WhatsApp marketing (ST-53): an older backend, or a sentence without the number, means not asked", () => {
+    const { whatsappMarketing: _w, ...older } = full;
+    expect(parseSiteIntegrations(older).whatsappMarketing).toBeNull();
+    expect(
+      parseSiteIntegrations({ ...full, whatsappMarketing: { wordingVersion: "1", texts: { en: "News on WhatsApp." } } }).whatsappMarketing,
+    ).toBeNull();
+    expect(SITE_INTEGRATIONS_OFF.whatsappMarketing).toBeNull();
   });
 
   it("page designs: an older backend or a malformed answer means Design 1 everywhere", () => {
@@ -171,7 +181,7 @@ describe("loadSiteIntegrations", () => {
     const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/storefront\/site\/integrations\?market=KSA$/);
     const call = cacheCalls[cacheCalls.length - 1];
-    expect(call.keys).toEqual(["site-integrations", "v8", "swissarabian.com", "KSA"]);
+    expect(call.keys).toEqual(["site-integrations", "v9", "swissarabian.com", "KSA"]);
     expect(call.options.tags).toEqual([siteIntegrationsTag("swissarabian.com")]);
   });
 

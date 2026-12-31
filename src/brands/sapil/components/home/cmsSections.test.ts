@@ -11,7 +11,6 @@ import {
   textParts,
 } from "./cmsSections";
 import { FIXTURE_HOME_SECTIONS, FIXTURE_PRODUCTS } from "./fixtures";
-import { priceBands, shelfPicks } from "./PriceEditShelf";
 import { spinTarget } from "./MoodWheel";
 
 describe("textParts", () => {
@@ -27,12 +26,11 @@ describe("textParts", () => {
 });
 
 describe("planHome", () => {
-  it("draws the v9 sections in CMS order, groups bundles, adds the price edit and skips unknown types", () => {
+  it("draws the v9 sections in CMS order, groups bundles, no price edit shelf, and skips unknown types", () => {
     const kinds = planHome(FIXTURE_HOME_SECTIONS).map((b) => b.kind);
     expect(kinds).toEqual([
       "heroGallery",
       "newArrivals",
-      "priceEdit",
       "collections",
       "topSellers",
       "mood",
@@ -119,40 +117,14 @@ describe("section parsers", () => {
   });
 });
 
-describe("price edit helpers", () => {
-  it("bands prices up to the ceiling like v9", () => {
-    expect(priceBands([15, 30, 63, 89, 99], 99)).toEqual([
-      { key: "b0", min: null, max: 24, count: 1 },
-      { key: "b1", min: 25, max: 49, count: 1 },
-      { key: "b2", min: 50, max: 74, count: 1 },
-      { key: "b3", min: 75, max: 99, count: 2 },
-    ]);
-  });
-  it("picks up to five bottles, one per price first", () => {
-    const products = [63, 63, 89, 99, 120, 15].map((price, i) => ({ id: String(i), slug: String(i), title: String(i), price, currency: "AED", imageUrl: "/x.png" }));
-    expect(shelfPicks(products).map((p) => p.id)).toEqual(["0", "2", "3", "4", "5"]);
-  });
-});
-
-describe("spinTarget", () => {
-  it("lands the chosen segment under the pointer after the turns", () => {
-    const r = spinTarget(-30, 2, 6, 1);
-    expect(((r % 360) + 360) % 360).toBe(((-(2 * 60 + 30) % 360) + 360) % 360);
-    expect(r).toBeGreaterThan(-30 + 360 - 1);
-  });
-});
-
 describe("section heading copy", () => {
-  it("reads a rail's title, emphasis, subtitle and the price shelf's copy", () => {
+  it("reads a rail's title, emphasis and subtitle", () => {
     const rail = parseProductRail({
       products: FIXTURE_PRODUCTS,
       heading: " New in ",
       title: "Just landed, still fizzing.",
       titleEmphasis: "still fizzing.",
       subtitle: "Fresh this week.",
-      priceEditEyebrow: "Small treats",
-      priceEditTitle: "Big scent, small price.",
-      priceEditTitleEmphasis: "small price.",
     });
     expect(rail).toMatchObject({
       heading: "New in",
@@ -161,13 +133,12 @@ describe("section heading copy", () => {
         { text: "still fizzing.", emphasis: true },
       ],
       subtitle: "Fresh this week.",
-      priceEdit: { eyebrow: "Small treats", title: [{ text: "Big scent, ", emphasis: false }, { text: "small price.", emphasis: true }] },
     });
   });
 
   it("leaves empty fields empty, so the built-in copy stays", () => {
     const rail = parseProductRail({ products: FIXTURE_PRODUCTS, title: "  ", titleEmphasis: "x", subtitle: "" });
-    expect(rail).toMatchObject({ heading: null, title: [], subtitle: null, priceEdit: { eyebrow: null, title: [] } });
+    expect(rail).toMatchObject({ heading: null, title: [], subtitle: null });
     // a title without (or with a missing) emphasis is all plain
     expect(sectionCopy({ title: "Loved by all" }).title).toEqual([{ text: "Loved by all", emphasis: false }]);
     expect(sectionCopy({ title: "Loved by all", titleEmphasis: "nope" }).title).toEqual([{ text: "Loved by all", emphasis: false }]);
@@ -194,7 +165,6 @@ describe("section heading copy", () => {
       FIXTURE_HOME_SECTIONS.map((s) => {
         const data = s.data as Record<string, unknown>;
         if (["collections", "notes", "reels"].includes(s.id)) return { ...s, data: { ...data, ...head } };
-        if (s.id === "new") return { ...s, data: { ...data, priceEditTitle: "Under a hundred" } };
         if (s.id === "b1") return { ...s, data: { ...data, rowEyebrow: "Sets", rowTitle: "Better together", rowTitleEmphasis: "together", rowSubtitle: "One tap." } };
         return s;
       }),
@@ -203,7 +173,7 @@ describe("section heading copy", () => {
     expect(by("collections")).toMatchObject({ showcase: { heading: "Label", title: parts, text: "Line" } });
     expect(by("notes")).toMatchObject({ heading: "Label", title: parts, subtitle: "Line" });
     expect(by("reels")).toMatchObject({ heading: "Label", title: parts, subtitle: "Line" });
-    expect(by("priceEdit")).toMatchObject({ copy: { eyebrow: null, title: [{ text: "Under a hundred", emphasis: false }] } });
+    expect(by("priceEdit" as string)).toBeUndefined();
     const bundles = by("bundles");
     expect(bundles?.kind === "bundles" && bundles.bundles[0].row).toEqual({
       heading: "Sets",

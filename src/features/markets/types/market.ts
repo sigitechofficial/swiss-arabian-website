@@ -69,7 +69,8 @@ export type StorefrontMarket = {
   delivery?: StorefrontMarketDelivery | null;
   /**
    * The market's return and exchange windows in days, from its after-sales policy (Admin →
-   * After-sales): the values of `{returnWindowDays}` / `{exchangeWindowDays}` (UAE-G1233). Null
+   * After-sales): the values of `{returnWindowDays}` / `{exchangeWindowDays}` (UAE-G1233),
+   * `{refundDays}` and `{cancelWindow}` (ST-56). Null
    * when the market takes none; older backends omit it (the sentence is then left out).
    */
   returnWindows?: StorefrontMarketReturnWindows | null;
@@ -80,6 +81,10 @@ export type StorefrontMarket = {
 export type StorefrontMarketReturnWindows = {
   returnWindowDays: number | null;
   exchangeWindowDays: number | null;
+  /** Working days until the bank shows a refund, from when we send it. Older backends omit it. */
+  refundDays?: { min: number; max: number } | null;
+  /** Minutes in which customers can cancel an order themselves; null: they cannot. Older backends omit it. */
+  cancelWindowMinutes?: number | null;
 };
 
 /** One delivery method's promise (admin Market → Shipping). Money is a decimal string. */

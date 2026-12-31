@@ -81,7 +81,7 @@ export function PdpCompanions({
                     <li
                       key={product.sku}
                       className={cx(
-                        "relative flex flex-col rounded-[22px] bg-sapil-paper p-[12px] max-749:flex-row max-749:items-center max-749:gap-[12px] max-749:rounded-[18px] max-749:p-[10px] max-749:pe-[14px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
+                        "relative flex flex-col rounded-[22px] bg-sapil-sand p-[12px] max-749:flex-row max-749:items-center max-749:gap-[12px] max-749:rounded-[18px] max-749:p-[10px] max-749:pe-[14px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
                         !product.inStock ? "opacity-50 border-transparent" : on ? "border-sapil-accent" : "border-transparent hover:border-sapil-line-2",
                       )}
                     >
@@ -118,7 +118,7 @@ export function PdpCompanions({
                   );
                 })}
               </ul>
-              <aside className="bg-sapil-paper rounded-[24px] p-[22px]">
+              <aside className="bg-sapil-sand rounded-[24px] p-[22px]">
                 <p className="text-[12px] font-[500] tracking-[.14em] uppercase text-sapil-muted mb-[10px]">{t("product.companionsSummary")}</p>
                 {c.subtotal != null && c.total != null && c.discount != null ? (
                   <div>

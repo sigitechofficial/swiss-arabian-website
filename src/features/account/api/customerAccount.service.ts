@@ -107,14 +107,19 @@ export async function getCommunicationPreferences(): Promise<CommunicationPrefer
   return apiGet<CommunicationPreferences>(`${BASE}/communication-preferences`);
 }
 
-/** Turn marketing on one channel on or off (every market of the account). */
+/**
+ * Turn marketing on one channel on or off (every market of the account). `shownText`: the sentence
+ * the shopper agreed to, where the channel has one.
+ */
 export async function setCommunicationPreference(
   channel: MarketingChannel,
   subscribed: boolean,
+  shownText?: string,
 ): Promise<CommunicationPreferences> {
   return apiPut<CommunicationPreferences>(`${BASE}/communication-preferences`, {
     channel,
     subscribed,
+    ...(shownText ? { shownText } : {}),
   });
 }
 

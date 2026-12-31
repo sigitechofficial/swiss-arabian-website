@@ -262,6 +262,7 @@ export function DeliverySection({
   savedAddress,
   rules,
   emailRequired,
+  cityNeeded,
   savedAddressLacks,
   marketingBoxes,
   marketing,
@@ -271,6 +272,8 @@ export function DeliverySection({
   /** Which fields this market asks for (admin: Settings → Checkout). */
   rules: CheckoutFieldRules;
   emailRequired: boolean;
+  /** The delivery country's address form asks for a city. */
+  cityNeeded: boolean;
   /** Required fields the chosen saved address does not hold: asked for under it. */
   savedAddressLacks: readonly ExtraAddressField[];
   /** Worded by the backend; never ticked beforehand. */
@@ -331,7 +334,7 @@ export function DeliverySection({
         </p>
       ) : null}
       {before}
-      <FieldGrid>
+      <FieldGrid data-address-fields>
         <Field
           id="co-email"
           name="email"
@@ -404,7 +407,7 @@ export function DeliverySection({
               value={address.city}
               onChange={(event) => onField("city", event.target.value)}
               error={errors.city}
-              required
+              {...(cityNeeded ? { required: true } : { optional: t("checkout.optional") })}
             />
             <RegionSelect
               id="ship-region"
@@ -666,7 +669,7 @@ export function BillingSection({
         {t("checkout.billingSameShort")}
       </Checkbox>
       {!same ? (
-        <FieldGrid id="billing-fields" className="mt-[18px]">
+        <FieldGrid id="billing-fields" className="mt-[18px]" data-address-fields>
           <Field
             id="bill-name"
             name="billName"

@@ -1,5 +1,7 @@
 import { englishTranslator, type Translator } from "@/lib/i18n/messages";
 import {
+  appliedCouponCodes,
+  appliedCoupons,
   appliedPromotionView,
   isFixedAmountBxgy,
   isFreeShippingBenefit,
@@ -40,7 +42,22 @@ export type AppliedOfferRow = {
   delivery: boolean;
   /** A free gift: nothing is taken off the total; its value is struck out beside "Free". */
   gift?: boolean;
+  /** Why the offer takes off less than it says: the offers together reached their joint maximum. */
+  note?: string | null;
 };
+
+/** The server's sentence, in the shopper's language, when a joint maximum made this offer smaller. */
+export function jointMaximumNote(
+  data: PromotionSnapshotV1 | null | undefined,
+  code: string | null | undefined,
+): string | null {
+  const want = code?.trim().toUpperCase();
+  if (!want) return null;
+  const row = (data?.rejected ?? []).find(
+    (item) => item.reason === "COMBINED_DISCOUNT_CAP" && item.code?.trim().toUpperCase() === want,
+  );
+  return row?.message?.trim() || null;
+}
 
 /** The applied offers to list (coupons have their own line; checkout lists gifts as lines). */
 export function appliedOfferRows(
@@ -88,8 +105,62 @@ export function appliedOfferRows(
         tierPercent: selectedTierPercent(item),
         status: view.status ?? null,
         delivery: item.level === "SHIPPING",
+        note: jointMaximumNote(data, item.code),
       };
     });
+}
+
+/**
+ * What the codes' own lines in the summary show as saved ("WELCOME10 −⃃10"), on the goods or on
+ * delivery. Added to the listed offers, the totals need no "Discount" row with the same money again.
+ */
+export function listedCouponSaving(
+  data: PromotionSnapshotV1 | null | undefined,
+  part: "goods" | "delivery" = "goods",
+): number {
+  return appliedCoupons(data)
+    .filter((row) => onDelivery(row) === (part === "delivery"))
+    .reduce((sum, row) => sum + (appliedPromotionView(row, data).amount ?? 0), 0);
+}
+
+const onDelivery = (row: PromotionApplied) => row.level === "SHIPPING" || isFreeShippingBenefit(row);
+
+/** The codes behind the "Discount" row ("SAVE10, SAVE5"): a free-delivery code took nothing off the goods. */
+export function goodsCodes(data: PromotionSnapshotV1 | null | undefined): string | null {
+  const codes = appliedCoupons(data).filter((row) => !onDelivery(row)).map((row) => row.code!.trim());
+  return [...new Set(codes)].join(", ") || null;
+}
+
+/** One code on the bag, as its own line: its name, what it takes off (or "Free shipping"), and why it takes less. */
+export type AppliedCode = {
+  code: string;
+  label: string;
+  /** Null: no money figure, see `status`. */
+  amount: number | null;
+  status: string | null;
+  /** "Applied · AED 10" rather than "−AED 10" for a fixed-amount buy-X-get-Y. */
+  fixedBxgy: boolean;
+  /** Why the code takes off less than it says (a joint maximum), or null. */
+  note: string | null;
+};
+
+export function appliedCodes(
+  data: PromotionSnapshotV1 | null | undefined,
+  t: Translator = englishTranslator,
+): AppliedCode[] {
+  return appliedCouponCodes(data).map((code) => {
+    const rows = appliedCoupons(data).filter((row) => row.code!.trim() === code);
+    const views = rows.map((row) => appliedPromotionView(row, data, t));
+    const amount = views.reduce((sum, view) => sum + (view.amount ?? 0), 0);
+    return {
+      code,
+      label: views[0].label,
+      amount: amount > 0 ? amount : null,
+      status: amount > 0 ? null : (views.find((view) => view.status)?.status ?? null),
+      fixedBxgy: rows.some(isFixedAmountBxgy),
+      note: jointMaximumNote(data, code),
+    };
+  });
 }
 
 /**

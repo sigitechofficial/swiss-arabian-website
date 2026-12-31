@@ -7,7 +7,6 @@ import { taxSummary } from "@/features/cart/utils/taxSummary";
 import { TabbyPromoSnippet } from "@/features/payments/tabby/TabbyPromoSnippet";
 import { useBagPage } from "@/features/cart/hooks/useBagPage";
 import { cartErrorMessage } from "@/features/cart/constants/validationMessages";
-import { appliedCoupon } from "@/features/promotions";
 import { useCouponForm } from "@/features/promotions/hooks/useCouponForm";
 import { useGiftAwards } from "@/features/promotions/hooks/useGiftAwards";
 import { BagLine, Breadcrumbs, Button, Wrap } from "../../ui";
@@ -20,8 +19,10 @@ import { useFreeShippingBar } from "@/features/promotions/hooks/useFreeShippingB
 import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
 import { SapilPromoProgress } from "../../components/bag/SapilPromoProgress";
 import { SapilAppliedOffers } from "../../components/bag/SapilAppliedOffers";
+import { EndedOffersNote } from "@/features/promotions/components/EndedOffersNote";
 import { SapilEmptyBagPicks, SapilQuickAdd } from "../../components/bag/SapilBagPicks";
 import { SapilPaymentConfirming } from "../../components/bag/SapilPaymentConfirming";
+import { SapilPromoCodes } from "../../components/checkout/SapilPromoCodes";
 import { OrderSummary, type SummaryTotalRow } from "../../components/checkout/CheckoutParts";
 import { EmptyStatePanel, HelpLinksPanel, type HelpLink } from "../../components/account/AccountChrome";
 import { CircleHelp, MessageCircle, ShoppingBag, Truck } from "lucide-react";
@@ -30,7 +31,7 @@ import { loyaltyLineFromQuote } from "@/features/loyalty/hooks/useLoyaltyRedempt
 import { SapilLink, richText, useSapilMoney, useSapilMoneyParts } from "../../components/commerce/shared";
 import { BusyLabel, busyButtonProps, useLastKnown } from "@/components/ui/BusyContent";
 import { useRef } from "react";
-import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { goodsCodes, listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SapilStickyCheckout } from "../../components/bag/SapilStickyCheckout";
 import { SapilGiftRow } from "../../components/bag/SapilGiftRow";
 import { SapilPageLoading } from "../../components/states/SapilPageLoading";
@@ -132,7 +133,7 @@ export function SapilCartPage() {
           moneySummaryRows({
             subtotal: bag.subtotal,
             discount: bag.discount,
-            couponCode: appliedCoupon(bag.promotions)?.code ?? null,
+            couponCode: goodsCodes(bag.promotions),
             // The offers listed above the totals already say what they take off.
             offersListed: offersCoverDiscount(listedOfferSaving(bag.promotions), bag.discount),
             deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(bag.promotions), bag.shipDiscount),
@@ -273,11 +274,8 @@ export function SapilCartPage() {
             onSubmit: (event) => void coupon.onApply(event),
             disabled: coupon.busy || !coupon.cartId,
             busy: coupon.busy,
-            submitLabel: coupon.applying
-              ? t("checkout.promoApplying")
-              : coupon.applied?.code
-                ? t("checkout.promoReplace")
-                : t("checkout.promoApply"),
+            submitLabel: coupon.applying ? t("checkout.promoApplying") : t("checkout.promoApply"),
+            codes: <SapilPromoCodes coupon={coupon} />,
             message: coupon.signIn
               ? {
                   tone: "info",
@@ -291,20 +289,10 @@ export function SapilCartPage() {
                   ),
                 }
               : coupon.fieldError
-              ? { tone: "bad", content: coupon.fieldError }
-              : coupon.applied?.code
-                ? {
-                    tone: "good",
-                    content: (
-                      <>
-                        {richText(t("checkout.promoApplied"), { code: <b>{coupon.applied.code}</b> })}{" "}
-                        <button type="button" className={cx(buttonClass("link"), "!text-[13px]")} onClick={() => void coupon.onRemove()}>
-                          {coupon.removing ? t("checkout.promoRemoving") : t("checkout.promoRemove")}
-                        </button>
-                      </>
-                    ),
-                  }
-                : null,
+                ? { tone: "bad", content: coupon.fieldError }
+                : coupon.replacedNote
+                  ? { tone: "info", content: coupon.replacedNote }
+                  : null,
           }}
           rewards={bag.quotePending ? null : <SapilPointsBox />}
           rows={rows}
@@ -326,6 +314,7 @@ export function SapilCartPage() {
             <div className="mt-[14px] flex flex-col gap-[10px]">
               {/* Tabby's official snippet for the amount to pay (Tabby QA); only where checkout offers Tabby. */}
               {payable == null || !bag.currency ? null : <TabbyPromoSnippet amount={payable} currency={bag.currency} source="cart" />}
+              <EndedOffersNote className="text-[13px] text-sapil-ink-2" />
               {bag.priceChanged ? (
                 <p className="text-[13px] text-sapil-ink-2" role="status">
                   {t("bag.pagePriceChanged")}
@@ -343,7 +332,7 @@ export function SapilCartPage() {
                   onClick={() => void bag.goToCheckout()}
                   disabled={bag.checkoutDisabled}
                   {...busyButtonProps(checkoutBusy)}
-                  className="relative w-full overflow-hidden !h-[52px] !rounded-[16px] !text-[15px] aria-busy:!opacity-100 aria-busy:cursor-progress"
+                  className="relative w-full overflow-hidden !h-[48px] !rounded-[16px] !text-[15px] aria-busy:!opacity-100 aria-busy:cursor-progress"
                 >
                   <BusyLabel fill busy={checkoutBusy} status={bag.syncing ? t("bag.updatingBag") : t("bag.pageChecking")}>
                     {t("bag.pageCheckout")}

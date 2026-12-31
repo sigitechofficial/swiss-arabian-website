@@ -13,8 +13,6 @@ import { COLLECTION_DEFAULT_SORT } from "@/features/catalog/types/catalogFacets"
 import { CollectionDetailPageView } from "@/features/collections/components/CollectionDetailPageView";
 import { CategoryDetailPageView } from "@/features/collections/components/CategoryDetailPageView";
 import { CollectionSeoText } from "@/features/seo-footer/CollectionSeoText";
-import { fillContentData } from "@/features/cms/utils/contentTokens";
-import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
 import { seoFaqView } from "@/features/seo-faq/seoFaq";
 import { SeoFaqSection } from "@/features/seo-faq/SeoFaqSection";
 import {
@@ -228,10 +226,8 @@ export async function CollectionListing({
   const handle = collection?.slug || slug;
   const path = canonicalCatalogPath(`/collections/${handle}`, locale, localeConfig);
   const name = collection?.name || slug;
-  // Shopper text with `{deliveryDays}` / `{freeDeliveryThreshold}` filled from the market (B13-4).
-  const tokens = await serverContentTokenValues(locale, zoneCode);
-  const faq = page > 1 ? null : seoFaqView(fillContentData(collection?.faq, tokens), locale);
-  const seoContent = fillContentData(collection?.seoContent, tokens);
+  const faq = page > 1 ? null : seoFaqView(collection?.faq, locale);
+  const seoContent = collection?.seoContent;
   const props = {
     slug: handle,
     collection,

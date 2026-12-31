@@ -204,6 +204,15 @@ export function deliveryDateFact(summary: {
   return null;
 }
 
+/** The day an order on its way should arrive by, from the days promised at checkout; null when none was. */
+export function orderArrivalDate(order: {
+  customerState: Pick<CustomerOrderState, "progressStep" | "active">;
+  estimatedDeliveryAt?: string | null;
+}): string | null {
+  const fact = deliveryDateFact({ ...order, deliveredAt: null, estimatedDeliveryAt: order.estimatedDeliveryAt ?? null });
+  return fact?.at ?? null;
+}
+
 /**
  * Bottles in an order (sum of quantities), as the emails count them. The
  * tracking API's `itemCount` counts order lines, so units come from the

@@ -3,6 +3,8 @@
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { COMMUNICATION_PREFERENCES_ID, useCommunicationPreferences } from "../hooks/useCommunicationPreferences";
+import { ACCOUNT_PHONES_ID } from "../hooks/useCustomerPhones";
+import { tapArea } from "@/styles/tapArea";
 import type { MarketingChannel } from "../types/customerAccount";
 
 /** Label per channel; the list itself comes from the backend (channels in use). */
@@ -37,12 +39,22 @@ export function AccountConsentsSection() {
         </p>
       ) : (
         <ul className="mt-4 flex flex-col gap-3">
-          {prefs.channels.map(({ channel, subscribed }) => {
+          {prefs.channels.map(({ channel, subscribed, text, needsPhone }) => {
             const saving = prefs.savingChannel === channel;
+            // No number to write to: the way to add one instead of a switch that would be refused.
+            if (needsPhone && !subscribed)
+              return (
+                <li key={channel} className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-label text-sa-primary">
+                  <span>{t(MARKETING_CHANNEL_LABEL[channel])}</span>
+                  <a href={`#${ACCOUNT_PHONES_ID}`} className={`${tapArea} text-terra hover:underline`}>
+                    {t("account.consent.phoneFirst")}
+                  </a>
+                </li>
+              );
             return (
               <li key={channel}>
                 <label className="flex cursor-pointer items-center justify-between gap-4 text-label text-sa-primary">
-                  <span>{t(MARKETING_CHANNEL_LABEL[channel])}</span>
+                  <span>{text ?? t(MARKETING_CHANNEL_LABEL[channel])}</span>
                   <input
                     type="checkbox"
                     role="switch"

@@ -171,7 +171,6 @@ function useKeepExploring({
           href: `/collections/${c.slug}`,
           name: c.name,
           line: firstSentence(c.description) || undefined,
-          countLabel: t("catalog.collectionCount", { count: c.productCount }),
           fromLabel: Number.isFinite(from) && fromCurrency
             ? t("catalog.fromPrice", { price: formatSapilPrice(from, fromCurrency, locale) })
             : undefined,
@@ -358,11 +357,7 @@ function PriceEditView({
           titleLead={t("catalog.tierTitle")}
           titleAccent={`${ceilingLabel}.`}
           ghost={ceiling}
-          lead={
-            listing.products && listing.fromPrice != null
-              ? t("catalog.tierCount", { count: listing.total, price: listing.money(listing.fromPrice) })
-              : undefined
-          }
+          // No "74 real perfumes from …" line (owner 2026-12-30: no stats).
           chips={(priceFacet?.options ?? []).map((o) => ({ value: o.value, label: o.label }))}
           chipsLabel={t("catalog.tiersLabel")}
           onChip={(value) => {

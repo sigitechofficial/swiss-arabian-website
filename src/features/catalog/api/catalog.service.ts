@@ -265,6 +265,8 @@ export type ApiProductDetailData = {
   blockReasons?: string[] | null;
   shippingPromise?: unknown;
   codAllowed?: boolean;
+  /** The product's SKUs the market takes no returns of. Older backends omit it. */
+  nonReturnableSkus?: string[];
   reviews?: unknown;
   /** Pre-packed set contents and value per set variant (UAE-G81); see `parseProductSets`. */
   bundles?: unknown;
@@ -404,8 +406,7 @@ function mapListingFacetFields(
     | "fragranceFamilyCodes"
   > = {};
   if ("concentration" in raw) {
-    const code = raw.concentration?.trim().toLowerCase() ?? null;
-    fields.concentration = code === "edp" || code === "extrait" ? code : null;
+    fields.concentration = readConcentration(raw.concentration);
   }
   if ("houseCollection" in raw) {
     const code = raw.houseCollection?.trim().toLowerCase() || null;
@@ -429,6 +430,12 @@ function pickDefaultVariant(
     variants.find((v) => v.isVisible !== false) ??
     variants[0]
   );
+}
+
+/** The kind of perfume the shop has words for; anything else is none. */
+function readConcentration(value: string | null | undefined): ProductSummary["concentration"] {
+  const code = value?.trim().toLowerCase();
+  return code === "edp" || code === "extrait" ? code : null;
 }
 
 export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | null {
@@ -503,6 +510,7 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     // The cards' facts ("EDP · MEN · 100ML"): the product page names them the same way.
     targetGender: (product as { targetGender?: ProductSummary["targetGender"] }).targetGender ?? null,
     formatLabel: (product as { formatLabel?: string | null }).formatLabel?.trim() || null,
+    concentration: readConcentration((product as { concentration?: string | null }).concentration),
     // Variants may not carry the markdown; the product-level summary does.
     ...markdownFields(
       readMarkdown(priceSummary) ? priceSummary : raw.priceSummary,
@@ -515,6 +523,7 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     shippingPromise: parseShippingPromise(raw.shippingPromise),
     // Absent from an older backend: allowed, as before.
     codAllowed: raw.codAllowed !== false,
+    notReturnable: Boolean(variant?.sku && raw.nonReturnableSkus?.includes(variant.sku)),
     reviews: parsePdpReviews(raw.reviews),
     sets: parseProductSets(raw.bundles),
   };

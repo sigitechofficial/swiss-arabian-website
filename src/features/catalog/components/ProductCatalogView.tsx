@@ -8,7 +8,7 @@ import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { usePromotionDiscovery } from "@/features/promotions/hooks/usePromotionDiscovery";
 import { pageContainer, visuallyHidden } from "@/styles/siteChrome";
 import { gridBand } from "@/styles/shopChrome";
-import { catalogLayout, catalogMain } from "../catalogChrome";
+import { catalogGridBeforeAbout, catalogLayout, catalogMain } from "../catalogChrome";
 import {
   sortCatalogProducts,
   type CatalogProduct,
@@ -19,7 +19,7 @@ import { CatalogInfiniteSentinel } from "./CatalogInfiniteSentinel";
 import { CatalogCollectionEmpty } from "./catalog/CatalogCollectionEmpty";
 import { CatalogFilters } from "./catalog/CatalogFilters";
 import { CatalogGrid } from "./catalog/CatalogGrid";
-import { CatalogHero } from "./catalog/CatalogHero";
+import { CatalogAbout, CatalogHero } from "./catalog/CatalogHero";
 import { CatalogToolbar } from "./catalog/CatalogToolbar";
 import { CatalogActiveFilters, type ActiveFilterChip } from "./catalog/CatalogActiveFilters";
 import { useListingNavigation } from "../hooks/useListingNavigation";
@@ -105,7 +105,13 @@ export function ProductCatalogView({
   keep,
   details,
   defaultSort,
+  introAtEnd = false,
 }: {
+  /**
+   * The banner's description (and, under a wide banner, its title) is drawn at the end of the
+   * page, above the footer, with the "More details": collections and categories.
+   */
+  introAtEnd?: boolean;
   /** The listing's own order when the address names none (collections: price, high to low). */
   defaultSort?: CatalogListingSort;
   /** Drawn under the hero (the collection's description): the collection's "More details". */
@@ -476,10 +482,10 @@ export function ProductCatalogView({
 
   return (
     <div>
-      <CatalogHero meta={meta} heroAlt={heroAlt} />
-      {details}
+      <CatalogHero meta={meta} heroAlt={heroAlt} introAtEnd={introAtEnd} />
+      {introAtEnd ? null : details}
 
-      <section className={gridBand} aria-labelledby="grid-heading">
+      <section className={`${gridBand} ${introAtEnd && meta.intro ? catalogGridBeforeAbout : ""}`} aria-labelledby="grid-heading">
         <p className={visuallyHidden} id="grid-heading">
           {copy("catalog.gridHeading")}
         </p>
@@ -586,6 +592,7 @@ export function ProductCatalogView({
           </div>
         )}
       </section>
+      {introAtEnd ? <CatalogAbout meta={meta}>{details}</CatalogAbout> : null}
     </div>
   );
 }

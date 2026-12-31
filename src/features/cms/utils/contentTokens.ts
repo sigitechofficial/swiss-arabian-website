@@ -9,11 +9,16 @@
  * - `{deliveryDays}`: the standard delivery method's estimate ("2–5", "3"), from Markets → shipping
  *   (estimatedMinDays / estimatedMaxDays), formatted like every other delivery estimate
  *   (`lib/format/deliveryDays`). The admin writes the words around it
- *   ("Delivered in {deliveryDays} working days").
+ *   ("Delivered in {deliveryDays} working days"). Days on which no order leaves are counted, as on
+ *   the product page.
  * - `{returnWindowDays}` / `{exchangeWindowDays}`: the return and exchange windows in days from the
  *   market's after-sales policy (Admin → After-sales), the numbers the product page and the return
  *   terms say (UAE-G1233: the bar said "Easy 7-day returns" by hand while the policy said 14). The
  *   backend refuses a typed window on save, so the token is the only way to state one.
+ *
+ * - `{refundDays}`: working days until the customer's bank shows a refund, from when we send it
+ *   ("5–10"); `{cancelWindow}`: how long customers can cancel an order themselves, with its unit
+ *   ("30 minutes"). Both from the same policy (ST-56).
  *
  * A value the market does not have never shows as "{deliveryDays}":
  * - a short message (announcement bar) naming it is left out (it would promise what the shop
@@ -21,7 +26,15 @@
  * - in longer text, the sentence naming it is left out and the rest stays.
  * Text in braces that is not one of these tokens stays as written.
  */
-export const CONTENT_TOKENS = ["freeDeliveryThreshold", "deliveryFee", "deliveryDays", "returnWindowDays", "exchangeWindowDays"] as const;
+export const CONTENT_TOKENS = [
+  "freeDeliveryThreshold",
+  "deliveryFee",
+  "deliveryDays",
+  "returnWindowDays",
+  "exchangeWindowDays",
+  "refundDays",
+  "cancelWindow",
+] as const;
 
 export type ContentToken = (typeof CONTENT_TOKENS)[number];
 export type ContentTokenValues = Partial<Record<ContentToken, string | null>>;
@@ -143,6 +156,11 @@ export function fillContentHtml(html: string, values: ContentTokenValues): strin
     HAS_TOKEN.test(run) ? `${lead}${fillContentText(run, values)}` : whole,
   );
   return loose.replace(/<(p|li|h[1-6]|td|th|dd|dt|blockquote|figcaption)(\s[^>]*)?>\s*<\/\1>/gi, "");
+}
+
+/** Whether anything in the data names a token: most text does not, and is then left as it is. */
+export function namesToken(data: unknown): boolean {
+  return HAS_TOKEN.test(JSON.stringify(data) ?? "");
 }
 
 /** Every string inside section data (any depth), filled as plain text. */

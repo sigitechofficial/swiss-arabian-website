@@ -68,11 +68,13 @@ import {
   touchedFieldFor,
   type TouchedField,
 } from "../utils/checkoutPrefill";
+import { deliverableAddresses } from "../utils/deliverableAddresses";
+import { savedAddressIncomplete } from "../utils/savedAddressComplete";
 import { checkoutWarningMessages } from "../utils/checkoutIssues";
 import { isStripePaymentMethod, usesInlineCardForm } from "../utils/methodLabels";
 import type { CheckoutTestData } from "../utils/checkoutTestData";
 import { questionSetKey, reconcileAnswers } from "../utils/checkoutQuestions";
-import { fieldControl, fieldLabel, formFieldProblems, problemText } from "../utils/fieldErrors";
+import { deliveryFieldMessages, fieldControl, fieldLabel, formFieldProblems, problemText } from "../utils/fieldErrors";
 import { CHECKOUT_FORM_ID } from "../context/WalletOrderPlacement";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { checkoutFieldRules, missingFromSavedAddress } from "../utils/checkoutFields";
@@ -130,13 +132,15 @@ export function useCheckoutForm() {
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   // A market that delivers to several countries (Global) asks where the order goes (UAE-G825):
-  // the shopper's choice, else the country of the address last given for this bag, else the
-  // visitor's own country when the market delivers there; none otherwise (the shopper chooses).
-  const { destinations, startCountry } = useDestinationCountries();
+  // the shopper's choice, else the country of the address last given for this bag, else that of the
+  // saved address the form was filled with, else the visitor's own country when the market delivers
+  // there; none otherwise (the shopper chooses).
+  const { destinations, startCountry, deliveryKnown } = useDestinationCountries();
   const [chosenDestination, setChosenDestination] = useState<string | null>(null);
   const [savedDestination, setSavedDestination] = useState<string | null>(null);
+  const [filledDestination, setFilledDestination] = useState<string | null>(null);
   const destination = destinations
-    ? [chosenDestination, savedDestination, startCountry].find(
+    ? [chosenDestination, savedDestination, filledDestination, startCountry].find(
         (code): code is string => Boolean(code) && destinations.includes(code as string),
       ) ?? null
     : null;
@@ -171,7 +175,7 @@ export function useCheckoutForm() {
   );
   // The market country's regions from the backend (admin Settings → Address regions).
   const regionSet = useRegionSet(countryCode);
-  const countryKeyRef = useRef(countryCode);
+  const [formCountry, setFormCountry] = useState(countryCode);
   // Test sites only: one click fills the guest form for a test order. The test addresses load on
   // test sites only (their own chunk), so production pages never carry them.
   const testSite = env.appEnv !== "production" && !isAuthenticated;
@@ -211,25 +215,24 @@ export function useCheckoutForm() {
   }, []);
   const shippingTouched = (field: keyof AddressFields) => touched.has(`shipping.${field}`);
 
-  // Header/market country changed — drop the previous country's city/region:
-  // they belong to that country (the new country's list loads from the backend).
-  useEffect(() => {
-    if (countryKeyRef.current === countryCode) return;
-    countryKeyRef.current = countryCode;
-    const resetLocation = (prev: AddressFields): AddressFields => {
-      return {
-        ...prev,
-        address1: "",
-        address2: "",
-        city: "",
-        emirate: "",
-        postalCode: "",
-      };
-    };
+  /** The form is for this country now: the previous country's city, region and street go. */
+  const enterCountry = useCallback((code: string) => {
+    const resetLocation = (prev: AddressFields): AddressFields => ({
+      ...prev,
+      address1: "",
+      address2: "",
+      city: "",
+      emirate: "",
+      postalCode: "",
+    });
+    setFormCountry(code);
     setShipping(resetLocation);
     setBilling(resetLocation);
     setShippingParts({});
-  }, [countryCode]);
+  }, []);
+  // Header/market country changed (the new country's list loads from the backend). During render, so
+  // an address filled in below for the new country comes after it and stays.
+  if (formCountry !== countryCode) enterCountry(countryCode);
 
   const { data: savedAddresses } = useQuery({
     queryKey: ["checkout", "saved-addresses", user?.id ?? "guest"],
@@ -237,22 +240,53 @@ export function useCheckoutForm() {
     enabled: isAuthenticated,
     staleTime: 5 * 60 * 1000,
   });
-  const defaultAddress =
-    savedAddresses?.find((a) => a.isDefaultShipping) ?? savedAddresses?.[0];
-  // The shopper's saved addresses this checkout can deliver to (its country), to choose from (D146).
+  // The saved addresses this checkout can deliver to, the default first (D146, point 780). None while
+  // the market's delivery is not loaded: a foreign address must not be filled in meanwhile.
   const addressChoices = useMemo(
-    () =>
-      (savedAddresses ?? []).filter(
-        (a) => !a.countryCode || !countryCode || normalizeCountryCode(a.countryCode) === countryCode,
-      ),
-    [savedAddresses, countryCode],
+    () => deliverableAddresses(savedAddresses, deliveryKnown ? (destinations ?? [countryCode]) : []),
+    [savedAddresses, deliveryKnown, destinations, countryCode],
   );
+  /** The checkout whose given address was filled in (below). */
+  const [savedAddressFor, setSavedAddressFor] = useState<string | null>(null);
   const [chosenAddressId, setChosenAddressId] = useState<string | null>(null);
+  // The shopper is in the delivery fields: from now on only their own choice changes them.
+  const inAddress = (["address1", "address2", "city", "emirate", "postalCode"] as const).some(shippingTouched);
+  const inDelivery = inAddress || (["fullName", "company", "phone"] as const).some(shippingTouched);
+  /** A saved address as the delivery fields, whole; the account's name or phone only where it has none. */
+  const wholeAddress = useCallback(
+    (address: Parameters<typeof savedAccountAddressFields>[0], set: CountryRegionSet | null): AddressFields => {
+      const fields = savedAccountAddressFields(address, set);
+      return {
+        ...fields,
+        fullName: fields.fullName || user?.fullName || "",
+        phone: fields.phone || user?.phoneE164 || "",
+      };
+    },
+    [user?.fullName, user?.phoneE164],
+  );
+  /** One the form would not take as it is: its fields open, with what to correct (point 785). */
+  const incomplete = (address: (typeof addressChoices)[number]) =>
+    normalizeCountryCode(address.countryCode) === countryCode &&
+    savedAddressIncomplete(wholeAddress(address, regionSet), regionSet);
   // The saved address the form holds (the default prefilled, or the one given for this bag), so
-  // the chooser and its summary never show one address while another is in the form.
+  // the chooser and its summary never show one address while another is in the form. Found before the
+  // shopper is in the fields only: typing a street we know must not swap the fields for its summary.
+  // One that is being corrected in its fields stays the held one.
+  const [heldId, setHeldId] = useState<string | null>(null);
+  const holds = (a: (typeof addressChoices)[number]) =>
+    normalizeCountryCode(a.countryCode) === countryCode &&
+    holdsSavedAddress(shipping, savedAccountAddressFields(a, regionSet));
   const heldAddressId =
-    addressChoices.find((a) => holdsSavedAddress(shipping, savedAccountAddressFields(a, regionSet)))?.id ?? null;
-  const activeAddressId = chosenAddressId ?? heldAddressId;
+    (addressChoices.find((a) => a.id === heldId && (holds(a) || (inDelivery && !savedAddressFor && incomplete(a)))) ??
+      (inDelivery ? undefined : addressChoices.find(holds)))
+      ?.id ?? null;
+  if (heldAddressId && heldAddressId !== heldId) setHeldId(heldAddressId);
+  // A chosen address this market does not deliver to (the market changed) is no longer chosen.
+  const chosenStands =
+    chosenAddressId === NEW_ADDRESS_CHOICE || addressChoices.some((a) => a.id === chosenAddressId);
+  const activeAddressId = chosenStands ? chosenAddressId : heldAddressId;
+  /** Fields the last Place order found incomplete, by form name, in the page's language (UAE-G883). */
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   /**
    * The shopper picked a saved address (or "a new address"): the delivery fields become it. Their
    * explicit choice wins over anything filled or typed before (D146).
@@ -260,15 +294,30 @@ export function useCheckoutForm() {
   const chooseSavedAddress = useCallback(
     (id: string) => {
       setChosenAddressId(id);
+      // What was wrong belonged to the address before.
+      setFieldErrors({});
       if (id === NEW_ADDRESS_CHOICE) {
         setShipping((prev) => ({ ...EMPTY_ADDRESS, fullName: prev.fullName, phone: prev.phone }));
         return;
       }
       const address = addressChoices.find((a) => a.id === id);
-      if (address) setShipping(savedAccountAddressFields(address, regionSet));
+      if (!address) return;
+      // An address in another of the market's countries takes the order there.
+      const country = normalizeCountryCode(address.countryCode);
+      const moves = country !== countryCode;
+      if (moves) {
+        setChosenDestination(country);
+        enterCountry(country);
+      }
+      setShipping(wholeAddress(address, moves ? null : regionSet));
     },
-    [addressChoices, regionSet],
+    [addressChoices, countryCode, enterCountry, regionSet, wholeAddress],
   );
+  /** The shopper picked another country: the saved address of the previous one is no longer chosen. */
+  const chooseDestination = useCallback((code: string) => {
+    setChosenAddressId(null);
+    setChosenDestination(code);
+  }, []);
 
   if (
     shipping.emirate &&
@@ -291,39 +340,36 @@ export function useCheckoutForm() {
     }));
   }
 
-  // Prefill from the signed-in profile and default address, once per
-  // combination — during render rather than in an effect, and never over
-  // anything the shopper has already typed or a field they are in (the profile
-  // can arrive a few seconds after the form shows).
-  const prefillKey = user ? `${user.id}:${defaultAddress?.id ?? "none"}` : null;
+  // Prefill from the signed-in profile and default address, once per combination, whichever loads
+  // first: during render rather than in an effect. A saved address goes in whole, with its own name
+  // and phone (point 782), so only while the shopper is not in the delivery fields and neither chose
+  // an address nor gave one for this bag; then the profile fills what is empty.
+  const countryStands = Boolean(chosenDestination || savedDestination);
+  const formIsTheirs = inDelivery || chosenStands || Boolean(savedAddressFor);
+  const defaultAddress = formIsTheirs
+    ? undefined
+    : addressChoices.find((a) => !countryStands || normalizeCountryCode(a.countryCode) === countryCode);
+  const prefillKey = user ? `${user.id}:${savedAddressFor ? "bag" : (defaultAddress?.id ?? "none")}` : null;
   const [prefilledFor, setPrefilledFor] = useState<string | null>(null);
-  if (user && prefillKey && prefillKey !== prefilledFor) {
+  // After the shopper chose a country, the form is theirs to fill.
+  if (user && prefillKey && prefillKey !== prefilledFor && !(chosenDestination && prefilledFor)) {
     setPrefilledFor(prefillKey);
     const profileEmail = user.email.includes("@") ? user.email : "";
-    const savedName =
-      defaultAddress?.fullName ||
-      [defaultAddress?.firstName, defaultAddress?.lastName]
-        .filter(Boolean)
-        .join(" ");
     // A signed-in shopper's contact email is their account's (D98): it replaces anything the
     // shopper did not type here, e.g. the email an earlier checkout saved while they were a guest.
     setEmail((prev) => checkoutContactEmail({ current: prev, typed: touched.has("email"), accountEmail: profileEmail || null }));
-    setShipping((prev) =>
-      fillAddress(
-        prev,
-        {
-          fullName: savedName || user.fullName || "",
-          company: defaultAddress?.company || "",
-          phone: defaultAddress?.phoneE164 || user.phoneE164 || "",
-          address1: defaultAddress?.address1 || "",
-          address2: defaultAddress?.address2 || "",
-          city: defaultAddress?.city || "",
-          emirate: matchCountryRegion(regionSet, defaultAddress?.province),
-          postalCode: defaultAddress?.postalCode || "",
-        },
-        shippingTouched,
-      ),
-    );
+    if (defaultAddress) {
+      const country = normalizeCountryCode(defaultAddress.countryCode);
+      const moves = country !== countryCode;
+      setFilledDestination(country);
+      if (moves) enterCountry(country);
+      setHeldId(defaultAddress.id);
+      setShipping(wholeAddress(defaultAddress, moves ? null : regionSet));
+    } else if (!chosenStands || chosenAddressId === NEW_ADDRESS_CHOICE) {
+      setShipping((prev) =>
+        fillAddress(prev, { fullName: user.fullName || "", phone: user.phoneE164 || "" }, shippingTouched),
+      );
+    }
   }
 
   // The address last given at checkout for this bag (a declined card, "choose another payment
@@ -331,8 +377,9 @@ export function useCheckoutForm() {
   const checkoutSession = checkout.session;
   const savedAddress = checkoutSession?.savedAddress ?? null;
   const savedAddressKey = savedAddress ? checkoutSession?.checkoutSessionId ?? null : null;
-  const [savedAddressFor, setSavedAddressFor] = useState<string | null>(null);
-  if (savedAddress && savedAddressKey && savedAddressKey !== savedAddressFor) {
+  // Its country first (above): changing the country empties the street and city.
+  const countryTaken = !lastGivenCountry || lastGivenCountry === savedDestination;
+  if (savedAddress && savedAddressKey && savedAddressKey !== savedAddressFor && countryTaken) {
     setSavedAddressFor(savedAddressKey);
     const savedEmail = savedAddress.shipping.email?.trim() ?? "";
     // The email saved with this bag's checkout, for a guest only: signed in, the account's email
@@ -342,9 +389,18 @@ export function useCheckoutForm() {
         checkoutContactEmail({ current: prev, typed: touched.has("email"), accountEmail: user ? user.email : null, savedEmail }),
       );
     }
-    setShipping((prev) =>
-      fillAddress(prev, savedAddressFields(savedAddress.shipping, regionSet), shippingTouched, { replace: true }),
-    );
+    // Whole too: nothing of an address filled in before stays beside it. Not over an address the
+    // shopper chose; where they are typing one, only a missing name or phone.
+    const given = savedAddressFields(savedAddress.shipping, regionSet);
+    if (inAddress) {
+      setShipping((prev) => fillAddress(prev, { fullName: given.fullName, phone: given.phone }, shippingTouched));
+    } else if (!chosenStands) {
+      setShipping((prev) => {
+        // Only what the shopper typed stays beside the given address.
+        const typed = fillAddress(EMPTY_ADDRESS, prev, (field) => !shippingTouched(field));
+        return fillAddress(given.address1 ? typed : prev, given, shippingTouched, { replace: true });
+      });
+    }
     if (savedAddress.billing && !touched.has("billing")) {
       setBillingSame(false);
       setBilling((prev) =>
@@ -564,8 +620,12 @@ export function useCheckoutForm() {
 
   const bindShipping = (field: keyof AddressFields) => ({
     value: shipping[field] ?? "",
-    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setShipping((prev) => ({ ...prev, [field]: e.target.value })),
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      // Also when the browser filled it without the cursor in it.
+      const key: TouchedField = `shipping.${field}`;
+      setTouched((prev) => (prev.has(key) ? prev : new Set(prev).add(key)));
+      setShipping((prev) => ({ ...prev, [field]: e.target.value }));
+    },
   });
   const bindBilling = (field: keyof AddressFields) => ({
     value: billing[field] ?? "",
@@ -575,8 +635,6 @@ export function useCheckoutForm() {
 
   const copy = useShopCopy();
   const hasOwnText = useShopHasOwnText();
-  /** Fields the last Place order found incomplete, by form name, in the page's language (UAE-G883). */
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   /** The names of those fields as the shopper reads them, for the summary (absent: the message names its field). */
   const [fieldLabels, setFieldLabels] = useState<Record<string, string>>({});
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -618,20 +676,41 @@ export function useCheckoutForm() {
     return true;
   }
 
-  /** The chosen saved address as delivery fields; null for a new address. */
   const activeSaved = addressChoices.find((address) => address.id === activeAddressId) ?? null;
-  const savedFields = activeSaved ? savedAccountAddressFields(activeSaved, regionSet) : null;
-  const activeSavedAddress =
-    savedFields && fieldRules.company === "HIDDEN" ? { ...savedFields, company: "" } : savedFields;
+  // By the saved record, not the form: the fields stay open while they are being corrected.
+  const addressToCorrect = activeSaved && incomplete(activeSaved) ? activeSaved.id : null;
+  /** The chosen address as it is shown: its summary, or null while its fields are open. */
+  const summarised = addressToCorrect ? null : activeSaved;
+  // Opened to be corrected: what is missing is said at once, not only at Pay. Again when the
+  // country's regions arrive, which can add one.
+  useEffect(() => {
+    if (!addressToCorrect) return;
+    // Once the fields are drawn: they say themselves what they lack.
+    const frame = window.requestAnimationFrame(() => {
+      const form = document.getElementById(CHECKOUT_FORM_ID);
+      if (!(form instanceof HTMLFormElement)) return;
+      formRef.current = form;
+      const said = deliveryFieldMessages(form, copy, hasOwnText);
+      setFieldErrors(Object.fromEntries(said.map(({ name, text }) => [name, text])));
+      setFieldLabels(Object.fromEntries(said.filter((one) => !one.namesField).map(({ name }) => [name, fieldLabel(form, name)])));
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [addressToCorrect, regionSet, copy, hasOwnText]);
 
   /** The delivery fields to send: nothing the page does not show the shopper. */
   function shippingToSend(): AddressFields {
     return {
       ...shipping,
       company: fieldRules.company === "HIDDEN" ? "" : shipping.company,
-      address2: fieldRules.address2 === "HIDDEN" && !activeSavedAddress ? "" : shipping.address2,
+      address2: fieldRules.address2 === "HIDDEN" && !summarised ? "" : shipping.address2,
     };
   }
+
+  /**
+   * The chosen saved address for its summary: the very fields that are sent, never the saved record
+   * beside them (point 782). Null for a new address and for one to correct: the page has their fields.
+   */
+  const activeSavedAddress = summarised ? shippingToSend() : null;
 
   function submitValues() {
     return {
@@ -717,13 +796,17 @@ export function useCheckoutForm() {
     /** The countries a multi-country market delivers to (null: a one-country market, no field). */
     destinations,
     /** Choose the country the order goes to (multi-country markets). */
-    chooseDestination: setChosenDestination,
+    chooseDestination,
     /** Which fields this checkout asks for (admin: Settings → Checkout). */
     fieldRules,
     /** The email must be given: the market asks for it, or the chosen payment method needs it. */
     emailRequired,
     /** Required fields the chosen saved address does not hold: asked for under it. */
-    savedAddressLacks: missingFromSavedAddress(fieldRules, activeSavedAddress),
+    savedAddressLacks: missingFromSavedAddress(
+      fieldRules,
+      // The saved record, not the form: a field being typed in must stay.
+      summarised ? savedAccountAddressFields(summarised, regionSet) : null,
+    ),
     marketingBoxes,
     marketing,
     setMarketingChoice,
@@ -751,6 +834,8 @@ export function useCheckoutForm() {
     activeAddressId,
     /** The chosen saved address as delivery fields, for its summary; null for a new address. */
     activeSavedAddress,
+    /** The chosen saved address whose fields are open because it is not complete (its id). */
+    addressToCorrect,
     chooseSavedAddress,
     visibleLines,
     orderableLines,

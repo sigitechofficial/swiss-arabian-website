@@ -149,7 +149,9 @@ export function ProductDetailPageView({
     );
   }
 
+  // The server's format line names the kind and the size ("EDP 100ML", 743); else the size alone, else the kind.
   const formatLabel =
+    product.formatLabel?.trim() ||
     metafields?.size?.trim() ||
     (product.concentration ? concentrationLabel(copy, product.concentration) : "");
   const notesHeading = notesSectionTitle(metafields, copy("pdp.composition.tab.notes"), locale);

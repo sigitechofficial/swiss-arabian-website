@@ -92,11 +92,16 @@ import {
   drawerViewLink,
 } from "@/styles/cartChrome";
 import { listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { EndedOffersNote } from "@/features/promotions/components/EndedOffersNote";
 import { AppliedCampaigns } from "@/features/promotions/components/AppliedCampaigns";
 import { LineOfferTags } from "@/features/promotions/components/LineOfferTags";
 import { SizedImage } from "@/components/ui/SizedImage";
 
-export function CartSideSheet() {
+/**
+ * `panelClassName`: a class on the panel for a brand's page design (Sapil v2 side cart, Website → Page designs →
+ * Side cart → Design 2); the bag logic and its parts are the same for every look.
+ */
+export function CartSideSheet({ panelClassName }: { panelClassName?: string } = {}) {
   const copy = useShopCopy();
   const open = useUiStore((s) => s.cartOpen);
   const setCartOpen = useUiStore((s) => s.setCartOpen);
@@ -234,7 +239,7 @@ export function CartSideSheet() {
       className="w-full bg-transparent shadow-[-12px_0_48px_rgba(0,0,0,0.12)] sm:w-[480px] lg:w-[520px]"
     >
       <div
-        className={`${drawerPanel} ${isPanelFlash || giftFlash ? drawerPanelFlash : ""}`}
+        className={`${drawerPanel} ${isPanelFlash || giftFlash ? drawerPanelFlash : ""}${panelClassName ? ` ${panelClassName}` : ""}`}
         ref={panelRef}
       >
         <div
@@ -464,6 +469,7 @@ export function CartSideSheet() {
         {lines.length > 0 ? (
           <footer className={drawerFoot}>
             <OnSaleNote />
+            <EndedOffersNote className="mb-2 text-body-sm text-[var(--ink-2)]" />
             <DrawerOffers currency={currency} />
             {/* The total lives in the Checkout button (QA-65); only a bag with nothing left to buy
                 says so here instead. */}

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { AnimatePresence, m, useReducedMotion } from "framer-motion";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useMotionReady } from "@/lib/motion/motionReady";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 
@@ -43,11 +44,13 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
   }, [reduceMotion]);
 
   const slide = SLIDES[index];
+  // Hidden first only when the animation features are there to show it (798).
+  const motionReady = useMotionReady();
   const key = (part: "Kicker" | "Heading" | "Body") => `account.${slide.copy}${part}` as SapilCopyKey;
 
   return (
     <aside className="relative w-1/2 shrink-0 max-900:hidden">
-      <div className="fixed inset-y-0 start-0 flex h-dvh w-1/2 flex-col justify-between overflow-hidden p-14 max-1280:p-12">
+      <div className="fixed inset-y-0 start-0 flex h-dvh w-1/2 flex-col justify-between overflow-hidden p-14 pb-20 max-1280:p-12 max-1280:pb-16">
         <div className="absolute inset-0 bg-sapil-ink" aria-hidden="true">
           <AnimatePresence>
             <m.img
@@ -55,7 +58,7 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
               src={slide.image}
               alt=""
               className="absolute inset-0 h-full w-full object-cover object-right"
-              initial={{ opacity: 0, scale: 1.015 }}
+              initial={motionReady ? { opacity: 0, scale: 1.015 } : false}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 1.2, ease: [0.22, 0.61, 0.36, 1] }}
@@ -83,12 +86,12 @@ export function SapilAuthSlides({ logoSrc, homeLabel }: { logoSrc: string; homeL
             <m.div
               key={slide.copy}
               className="flex max-w-[32rem] flex-col gap-3.5 text-sapil-white"
-              initial={{ opacity: 0, y: 10 }}
+              initial={motionReady ? { opacity: 0, y: 10 } : false}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -8 }}
               transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
             >
-              <p className="text-[12px] font-[500] uppercase tracking-[0.16em] text-[rgba(255,255,255,.8)]">{t(key("Kicker"))}</p>
+              {/* No kicker above the heading (owner 2026-12-30: no eyebrows anywhere). */}
               <h2 className="text-[clamp(1.5rem,2.08vw,1.8rem)] font-[500] leading-[1.07]">
                 {t(key("Heading"))}
               </h2>

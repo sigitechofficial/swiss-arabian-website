@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readPromotionDiscovery } from "../types/discovery";
-import { mapDiscoveryOffers, offersLedByProduct, spendProgressBar } from "./offerVoucher";
+import { mapDiscoveryOffers, offersLedByProduct, ruleUnderName, spendProgressBar } from "./offerVoucher";
 
 const t = ((key: string, values?: Record<string, unknown>) =>
   values?.date ? `${key}:${String(values.date)}` : key) as Parameters<typeof mapDiscoveryOffers>[1];
@@ -179,5 +179,52 @@ describe("\"Offer unlocked\" is the bag's own state, not the bag plus this produ
     expect(spendProgressBar({ ...row("UNLOCKED"), bagSpent: 250 }, tr, fmt)).not.toHaveProperty("withProduct");
     // An older server without the bag's amount: the bar as before.
     expect(spendProgressBar(row("IN_PROGRESS"), tr, fmt)).toEqual({ value: 250, max: 250, label: "promo.unlocksWithThis" });
+  });
+});
+
+describe("what limits an offer (723)", () => {
+  const [limited] = readPromotionDiscovery({
+    offers: [
+      {
+        campaignId: "c1",
+        campaignCode: "THREE",
+        mechanic: "PRODUCT_DISCOUNT",
+        publicTitle: "Buy 3, 15% off",
+        badge: "Buy 3, 15% off",
+        details: { howToQualify: "Add any piece.", restrictions: ["Up to 3 pieces per order get the saving, the most expensive first."] },
+      },
+    ],
+  }).offers;
+
+  it("stands behind how to get it, never in the short name on the card", () => {
+    const [card] = mapDiscoveryOffers([limited], t);
+    expect(card.text).toBe("Add any piece. Up to 3 pieces per order get the saving, the most expensive first.");
+    expect(card.short).toBe("Buy 3, 15% off");
+  });
+
+  it("the sentence under the title names the minimum, also when the first one repeats the title (744)", () => {
+    const three = {
+      ...limited,
+      shortMessage: "Buy 3 or more: 15% off every piece.",
+      details: { ...limited.details, whatYouGet: "Buy 3 or more: 15% off every piece.", howToQualify: "Buy 3 or more. On every piece." },
+    };
+    expect(mapDiscoveryOffers([three], t)[0].text).toBe(
+      "Buy 3 or more. On every piece. Up to 3 pieces per order get the saving, the most expensive first.",
+    );
+    // A title typed by staff that says something else: the whole sentence.
+    expect(mapDiscoveryOffers([{ ...three, badge: "Weekend", publicTitle: "Weekend" }], t)[0].text).toMatch(/^Buy 3 or more: 15% off every piece\./);
+  });
+
+  it("an offer without a limit reads as before", () => {
+    const free = { ...limited, details: { ...limited.details, restrictions: [] } };
+    expect(mapDiscoveryOffers([free], t)[0].text).toBe("Add any piece.");
+  });
+});
+
+describe("the offer's rule under a name typed by staff (744)", () => {
+  it("is named when the name does not say it, once", () => {
+    expect(ruleUnderName({ headline: "Weekend", short: "Buy 3, 15% off" })).toBe("Buy 3, 15% off");
+    expect(ruleUnderName({ headline: "Buy 3, 15% off", short: "Buy 3, 15% off" })).toBeNull();
+    expect(ruleUnderName({ title: "Weekend" })).toBeNull();
   });
 });

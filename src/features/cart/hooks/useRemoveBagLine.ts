@@ -44,3 +44,18 @@ export function useTakeOneFromBag(): (line: CartLine) => void {
     [removeLine, updateLocalQuantity],
   );
 }
+
+/**
+ * Sets one bag line's quantity, the same way everywhere (the bag, a product card's stepper): a server
+ * line through the optimistic cart, a local one in the store. Reads only the store.
+ */
+export function useSetBagLineQuantity(): (line: CartLine, quantity: number) => void {
+  const updateLocalQuantity = useCartStore((s) => s.updateQuantity);
+  return useCallback(
+    (line: CartLine, quantity: number) => {
+      if (isRemoteLine(line)) setQuantityOptimistic(line.variantId, quantity);
+      else updateLocalQuantity(line.variantId, quantity);
+    },
+    [updateLocalQuantity],
+  );
+}

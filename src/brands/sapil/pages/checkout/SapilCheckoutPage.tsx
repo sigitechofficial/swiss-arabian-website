@@ -4,10 +4,11 @@ import { isBankTransferMethod } from "@/features/orders/utils/bankTransfer";
 import { distinctSize } from "@/features/cart/utils/distinctSize";
 import { SAPIL_PAYMENT_LOADING } from "@/brands/sapil/components/checkout/sapilPaymentLoading";
 import { PaymentFormLoading, PaymentOptionsLoading } from "@/features/checkout/components/PaymentFormLoading";
-import { listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
+import { goodsCodes, listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { SavedAddressPicker } from "@/features/checkout/components/SavedAddressPicker";
 import { SavedAddressSummary } from "@/features/checkout/components/SavedAddressSummary";
 import { optionsNotKnownYet } from "@/features/checkout/utils/optionsNotKnownYet";
+import { addressNeedsCity, STREET_MIN_LENGTH } from "@/features/checkout/utils/savedAddressComplete";
 import { SapilNoOptions } from "../../components/checkout/SapilNoOptions";
 import { moneySummaryRows, offersCoverDiscount, payableDiffers } from "@/features/promotions/utils/moneySummaryRows";
 import { toSapilSummaryRows } from "../../components/checkout/summaryRows";
@@ -37,7 +38,6 @@ import { isAnswerMissing } from "@/features/checkout/utils/checkoutQuestions";
 import { deliveryOptionTitles, paymentStepKinds } from "@/features/checkout/utils/methodLabels";
 import type { PayRow } from "@/features/checkout/utils/paymentOptions";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
-import { appliedCoupon } from "@/features/promotions";
 import { useCouponForm } from "@/features/promotions/hooks/useCouponForm";
 import { useGiftAwards } from "@/features/promotions/hooks/useGiftAwards";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
@@ -50,6 +50,7 @@ import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import { linePriceParts, lineHref } from "../../components/bag/bagData";
+import { SapilPromoCodes } from "../../components/checkout/SapilPromoCodes";
 import {
   CheckoutEmptyCard,
   OrderSummary,
@@ -101,7 +102,7 @@ function validateAddress(
   regionKey: "emirate" | "region" | null,
   marketCountry: string,
   /** What the market asks for, for the delivery address; left out for billing. */
-  delivery?: { rules: CheckoutFieldRules; emailRequired: boolean },
+  delivery?: { rules: CheckoutFieldRules; emailRequired: boolean; cityNeeded: boolean },
 ): AddressErrors {
   const errors: AddressErrors = {};
   const withContact = Boolean(delivery);
@@ -115,8 +116,8 @@ function validateAddress(
     const example = exampleForNumber(address.phone, marketCountry);
     errors.phone = example ? t("checkout.phoneError", { example }) : t("checkout.phoneErrorPlain");
   }
-  if (address.address1.trim().length < 3) errors.address1 = t("checkout.streetError");
-  if (!address.city.trim()) errors.city = t("checkout.cityError");
+  if (address.address1.trim().length < STREET_MIN_LENGTH) errors.address1 = t("checkout.streetError");
+  if ((delivery?.cityNeeded ?? true) && !address.city.trim()) errors.city = t("checkout.cityError");
   if (regionKey && !address.emirate) {
     errors.emirate = regionKey === "emirate" ? t("checkout.emirateError") : t("checkout.regionError");
   }
@@ -233,7 +234,23 @@ export function SapilCheckoutPage() {
   const tamaraSiteKey = useSiteIntegrations().paymentPromos.tamara?.publicKey ?? "";
 
   /** Delivery, the checkout questions and (when separate) billing; focuses the first field to fix. */
-  const deliveryRules = { rules: f.fieldRules, emailRequired: f.emailRequired };
+  const deliveryRules = { rules: f.fieldRules, emailRequired: f.emailRequired, cityNeeded: addressNeedsCity(f.regionSet) };
+  // A saved address opened to be corrected says at once what is missing (point 785); again when the
+  // country's regions arrive, which can add one.
+  const correcting = f.addressToCorrect ? `${f.addressToCorrect}:${f.regionSet?.countryCode ?? ""}` : null;
+  const [correctingShown, setCorrectingShown] = useState<string | null>(null);
+  if (correcting !== correctingShown) {
+    setCorrectingShown(correcting);
+    if (correcting) {
+      const found = validateAddress(f.email, f.shipping, t, f.regionSet ? regionKey : null, f.countryCode, deliveryRules);
+      setErrors((prev) => ({ ...found, email: prev.email }));
+    }
+  }
+  function chooseSavedAddress(id: string) {
+    // What was wrong belonged to the address before.
+    setErrors((prev) => ({ email: prev.email }));
+    f.chooseSavedAddress(id);
+  }
   function checkFields(): boolean {
     const requiredRegion = f.regionSet ? regionKey : null;
     const shipFound = validateAddress(f.email, f.shipping, t, requiredRegion, f.countryCode, deliveryRules);
@@ -335,7 +352,6 @@ export function SapilCheckoutPage() {
   if (!f.showLayout) return <></>;
 
   /* ——— summary data ——— */
-  const applied = appliedCoupon(f.promoSnapshot);
   const summaryLines: SummaryLine[] = f.summaryLines.map((line) => {
     const prices = linePriceParts(line, f.promoSnapshot, bag.promotions);
     return {
@@ -374,7 +390,7 @@ export function SapilCheckoutPage() {
           moneySummaryRows({
             subtotal: f.subtotal,
             discount: f.discount,
-            couponCode: applied?.code ?? null,
+            couponCode: goodsCodes(f.promoSnapshot),
             // The offer rows above the totals already say what they take off.
             offersListed: offersCoverDiscount(listedOfferSaving(f.promoSnapshot), f.discount),
             deliveryOffersListed: offersCoverDiscount(listedDeliveryOfferSaving(f.promoSnapshot), f.shipDiscount),
@@ -525,21 +541,10 @@ export function SapilCheckoutPage() {
         ),
       }
     : coupon.fieldError
-    ? { tone: "bad" as const, content: coupon.fieldError }
-    : coupon.applied?.code
-      ? {
-          tone: "good" as const,
-          content: (
-            <>
-              {richText(t("checkout.promoApplied"), { code: <b>{coupon.applied.code}</b> })}
-              {coupon.appliedView?.label ? `: ${coupon.appliedView.label}` : ""}.{" "}
-              <button type="button" className={cx(buttonClass("link"), "!text-[13px]")} onClick={() => void coupon.onRemove()} disabled={coupon.busy}>
-                {coupon.removing ? t("checkout.promoRemoving") : t("checkout.promoRemove")}
-              </button>
-            </>
-          ),
-        }
-      : null;
+      ? { tone: "bad" as const, content: coupon.fieldError }
+      : coupon.replacedNote
+        ? { tone: "info" as const, content: coupon.replacedNote }
+        : null;
 
   return (
     // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
@@ -579,13 +584,14 @@ export function SapilCheckoutPage() {
                 errors={errors}
                 rules={f.fieldRules}
                 emailRequired={f.emailRequired}
+                cityNeeded={deliveryRules.cityNeeded}
                 savedAddressLacks={f.savedAddressLacks}
                 marketingBoxes={f.marketingBoxes}
                 marketing={f.marketing}
                 onMarketing={f.setMarketingChoice}
                 addressPicker={
                   f.addressChoices.length ? (
-                    <SavedAddressPicker choices={f.addressChoices} value={f.activeAddressId} onChoose={f.chooseSavedAddress} />
+                    <SavedAddressPicker choices={f.addressChoices} value={f.activeAddressId} onChoose={chooseSavedAddress} />
                   ) : null
                 }
                 savedAddress={
@@ -743,11 +749,8 @@ export function SapilCheckoutPage() {
               onSubmit: (event) => void coupon.onApply(event),
               disabled: coupon.busy || !coupon.cartId,
               busy: coupon.busy,
-              submitLabel: coupon.applying
-                ? t("checkout.promoApplying")
-                : coupon.applied?.code
-                  ? t("checkout.promoReplace")
-                  : t("checkout.promoApply"),
+              submitLabel: coupon.applying ? t("checkout.promoApplying") : t("checkout.promoApply"),
+              codes: <SapilPromoCodes coupon={coupon} />,
               message: couponMessage,
             }}
             rewards={

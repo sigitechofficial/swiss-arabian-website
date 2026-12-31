@@ -6,6 +6,8 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import type { Markdown } from "@/features/catalog/utils/priceSummary";
 import { V2Deal, V2Price, useV2FromPrice } from "../shared/V2Price";
+import { V2Footer } from "../shared/V2Footer";
+import { V2ShopHeader } from "../shop/V2ShopFrame";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
@@ -15,16 +17,10 @@ import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { useSapilPrice } from "../../components/shared/useSapilPrice";
-import { useSessionView } from "@/features/auth/components/SessionSwitch";
-import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
-import { useStorefrontMarkets } from "@/features/markets/hooks/useStorefrontMarkets";
 import { useBrandName } from "@/lib/storefront/StorefrontHostProvider";
 import { useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSignup";
 import { useHydrated } from "@/hooks/useHydrated";
-import { useMarket } from "@/providers/MarketProvider";
-import { useCartStore } from "@/stores/useCartStore";
-import { useUiStore } from "@/stores/useUiStore";
 import {
   BEST_SELLERS,
   FACES,
@@ -62,6 +58,9 @@ type Props = {
 };
 
 const LOGO = `${V2_ASSETS}/logo.svg`;
+/** Phones and small tablets (homeV2.css / v2Shop.css 860px layouts): native touch scroll, no "hold" pins, shorter
+ *  pinned scenes, Shop by mood without its pinned scroll (owner 2026-12-30: smoother, less jerky, mobile first). */
+const MOOD_PHONE = () => typeof window !== "undefined" && matchMedia("(max-width: 860px)").matches;
 const STAGE_KEYS = ["topNotes", "heartNotes", "baseNotes"] as const;
 
 const Arrow = () => (
@@ -78,19 +77,12 @@ export function HomeV2Client({ products }: Props) {
   const tk = (key: string, values?: Record<string, string | number>) => t(`homeV2.${key}` as SapilCopyKey, values);
   const money = useSapilPrice();
   const settings = useMarketSettings();
-  const { marketId } = useMarket();
-  const markets = useStorefrontMarkets().data?.markets ?? [];
   const brandName = useBrandName();
   // The market's cards (Admin > Payments, D218), never a list written here.
   const { paymentBadgeGroups, paymentBadgeNames } = useSiteIntegrations();
   const shopCopy = useShopCopy();
   const cardsLine = paymentBadgeGroups.cards.map((code) => paymentBadgeNames[code] || tidyCardLabel(code)).join(shopCopy("checkout.pay.cardSeparator"));
   const hydrated = useHydrated();
-  const bagCount = useCartStore((s) => s.itemCount());
-  const setCartOpen = useUiStore((s) => s.setCartOpen);
-  const setSearchOpen = useUiStore((s) => s.setSearchOpen);
-  const session = useSessionView();
-  const signIn = useSignInLink();
   const newsletter = useNewsletterSignup({ source: "home", consentText: tk("newsSub") });
 
   const P = (i: number): V2Product | null => products[V2_PRODUCTS[i]?.slug] ?? null;
@@ -103,15 +95,9 @@ export function HomeV2Client({ products }: Props) {
     <img className={cls} style={{ "--r": Math.min(ratio(i), 1) } as CSSProperties} src={cutout(i)} alt={name(i)} loading="lazy" />
   );
 
-  // A market's name without the brand ("Sapil UAE" → "UAE"), as the design's pills write it.
-  const marketName = (m: { name?: string | null; countryCode?: string | null }) =>
-    (m.name ?? "").replace(brandName, "").trim() || m.countryCode || "";
-  const current = markets.find((m) => m.zoneCode === marketId) ?? null;
-  const marketPill = current ? tk("marketPill", { market: marketName(current), currency: settings.currencyCode ?? "" }) : null;
   // The market's own promises (Markets → delivery; After-sales → return window), never typed.
   const freeDeliveryThreshold =
     settings.freeDeliveryThreshold != null && settings.currencyCode ? money(settings.freeDeliveryThreshold, settings.currencyCode) : null;
-  const returnWindowDays = current?.returnWindows?.returnWindowDays ?? null;
 
   // ——— scene state (the design's setL / setS / setN / setM) ———
   const [lCur, setLCur] = useState(0);
@@ -119,6 +105,7 @@ export function HomeV2Client({ products }: Props) {
   const [soc, setSoc] = useState<[number, number]>([0, 0]);
   const [nCur, setNCur] = useState(0);
   const [mCur, setMCur] = useState(0);
+  const swipe = useRef(0);
   const [hint, setHint] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const prev = useRef({ l: -1, s: [-1, -1] as [number, number], m: -1, n: -1 });
@@ -136,13 +123,18 @@ export function HomeV2Client({ products }: Props) {
     if (!el) return;
     gsap.registerPlugin(ScrollTrigger);
     ScrollTrigger.config({ ignoreMobileResize: true });
+    // Pins swap in a frame early, so a pinned scene never jumps as it starts.
+    ScrollTrigger.defaults({ anticipatePin: 1 });
+    const PHONE = MOOD_PHONE();
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const TOUCH = matchMedia("(hover:none)").matches;
     const $ = (id: string) => el.querySelector<HTMLElement>(`#${id}`);
     let lenis: Lenis | null = null;
     const raf = (time: number) => lenis?.raf(time * 1000);
     if (!RM) {
-      lenis = new Lenis({ lerp: 0.06, wheelMultiplier: 0.75, smoothWheel: true, syncTouch: true, syncTouchLerp: 0.08, touchInertiaMultiplier: 28 });
+      // Smooth wheel on desktop, a little quicker than the design's 0.06 (it trailed the wheel); touch screens keep
+      // the phone's own scrolling (the design's synced touch lagged behind the finger and felt jerky).
+      lenis = new Lenis({ lerp: 0.1, wheelMultiplier: 0.9, smoothWheel: true, syncTouch: false });
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
@@ -200,7 +192,7 @@ export function HomeV2Client({ products }: Props) {
       if (TOUCH && !RM)
         bos.forEach((b, i) => gsap.to(b.querySelector("img"), { y: -8 - (i % 3) * 3, duration: 2 + (i % 4) * 0.4, ease: "sine.inOut", yoyo: true, repeat: -1, delay: i * 0.15 }));
       gsap
-        .timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: "+=160%", pin: true, scrub: 1.2 } })
+        .timeline({ scrollTrigger: { trigger: "#hero", start: "top top", end: PHONE ? "+=110%" : "+=160%", pin: true, scrub: PHONE ? 0.6 : 1.2 } })
         .to(".cue", { opacity: 0, duration: 0.1 }, 0)
         .to(".hSide.l", { x: -80, opacity: 0, duration: 0.35 }, 0)
         .to(".hSide.r", { x: 80, opacity: 0, duration: 0.35 }, 0)
@@ -212,19 +204,10 @@ export function HomeV2Client({ products }: Props) {
         .from(".hHead p", { opacity: 0, y: 20, duration: 0.3 }, 0.6)
         .to({}, { duration: 0.3 });
 
-      const stopper = (id: string, len: number) =>
-        ScrollTrigger.create({
-          trigger: `#${id}`,
-          start: () => (($(id)?.offsetHeight ?? 0) > innerHeight ? "bottom bottom" : "top top"),
-          end: `+=${len}%`,
-          pin: true,
-          anticipatePin: 1,
-        });
+      // No "hold" pins on any screen (owner 2026-12-30: the full-screen holds read as empty space).
 
-      stopper("story", 45);
       gsap.to("#story .w", { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: "#story", start: "top 75%", end: "bottom 70%", scrub: true } });
 
-      stopper("faces", 55);
       gsap.utils.toArray<HTMLElement>(".fc").forEach((c, k) => {
         gsap.to(c.querySelector("img"), { scale: 1, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "bottom 40%", scrub: true } });
         gsap.fromTo(c, { y: () => innerHeight * (k % 2 ? 0.06 : 0.02) }, { y: () => -innerHeight * (k % 2 ? 0.06 : 0.02), ease: "none", scrollTrigger: { trigger: "#faces", start: "top bottom", end: "bottom top", scrub: 1 } });
@@ -234,7 +217,7 @@ export function HomeV2Client({ products }: Props) {
       const lST = ScrollTrigger.create({
         trigger: "#launch",
         start: "top top",
-        end: `+=${LAUNCHES.length * 75}%`,
+        end: `+=${LAUNCHES.length * (PHONE ? 45 : 75)}%`,
         pin: true,
         onUpdate: (s) => setLCur(Math.min(LAUNCHES.length - 1, Math.floor(s.progress * LAUNCHES.length))),
       });
@@ -248,7 +231,7 @@ export function HomeV2Client({ products }: Props) {
       const sST = ScrollTrigger.create({
         trigger: "#society",
         start: "top top",
-        end: "+=760%",
+        end: PHONE ? "+=440%" : "+=760%",
         pin: true,
         onUpdate: (s) => {
           const v = Math.min(0.999, s.progress / 0.88) * 12;
@@ -303,24 +286,25 @@ export function HomeV2Client({ products }: Props) {
       });
       ScrollTrigger.create({ trigger: "#worlds", start: "top 55%", onEnter: () => playPanels() });
 
-      stopper("notes", 60);
 
-      // Shop by mood: one person per sixth of the pinned scroll.
-      const mST = ScrollTrigger.create({
-        trigger: "#moods",
-        start: "top top",
-        end: "+=380%",
-        pin: true,
-        onUpdate: (s) => setMCur(Math.min(5, Math.floor(s.progress * 6))),
-      });
-      el.querySelectorAll<HTMLElement>(".mod").forEach((m, k) => {
-        const fn = () => scrollToY(mST.start + ((mST.end - mST.start) * (k + 0.5)) / 6, 1.5);
-        m.addEventListener("click", fn);
-        clicks.push([m, fn]);
-      });
-      gsap.from(".mod", { yPercent: 30, opacity: 0, stagger: 0.08, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: "#moods", start: "top 70%" } });
+      // Shop by mood: one person per sixth of the pinned scroll. Phones (owner 2026-12-30: "confusing") get no pin:
+      // the section scrolls like any other and the shopper picks a mood from its pills or by swiping the photo.
+      if (!MOOD_PHONE()) {
+        const mST = ScrollTrigger.create({
+          trigger: "#moods",
+          start: "top top",
+          end: "+=380%",
+          pin: true,
+          onUpdate: (s) => setMCur(Math.min(5, Math.floor(s.progress * 6))),
+        });
+        el.querySelectorAll<HTMLElement>(".mod").forEach((m, k) => {
+          const fn = () => scrollToY(mST.start + ((mST.end - mST.start) * (k + 0.5)) / 6, 1.5);
+          m.addEventListener("click", fn);
+          clicks.push([m, fn]);
+        });
+        gsap.from(".mod", { yPercent: 30, opacity: 0, stagger: 0.08, duration: 1.2, ease: "power3.out", scrollTrigger: { trigger: "#moods", start: "top 70%" } });
+      }
 
-      stopper("trend", 45);
       const mqs = ["mq1", "mq2"].map((id, k) => ({
         el: $(id)!,
         tw: gsap.fromTo(`#${id}`, { xPercent: k ? -50 : 0 }, { xPercent: k ? 0 : -50, duration: 60, ease: "none", repeat: -1 }),
@@ -347,24 +331,18 @@ export function HomeV2Client({ products }: Props) {
 
       ScrollTrigger.batch(".rv", { start: "top 90%", onEnter: (b) => gsap.to(b, { y: 0, opacity: 1, duration: RM ? 0 : 1.2, ease: "power3.out", stagger: 0.07, overwrite: true }) });
 
-      // Progress bar, header hide/show, back-to-top, dots, section hints.
+      // Progress bar, back-to-top, dots, section hints.
       const prog = $("prog")!;
-      const hdr = $("hdr")!;
       const toTop = $("toTop")!;
       const navA = Array.from(el.querySelectorAll<HTMLElement>("header nav a"));
       const dotB = Array.from(el.querySelectorAll<HTMLElement>("#dots button"));
-      let lastY = 0;
       ScrollTrigger.create({
         start: 0,
         end: "max",
         onUpdate: (s) => {
           prog.style.transform = `scaleX(${s.progress})`;
           const y = scrollY;
-          hdr.classList.toggle("stuck", y > 30);
           toTop.classList.toggle("on", y > innerHeight * 1.2);
-          if (y > lastY + 4 && y > 400) hdr.classList.add("hide");
-          if (y < lastY - 4) hdr.classList.remove("hide");
-          lastY = y;
         },
       });
       let hintTimer = 0;
@@ -380,7 +358,8 @@ export function HomeV2Client({ products }: Props) {
             if (!tr.isActive) return;
             dotB.forEach((b) => b.classList.toggle("on", b.dataset.go === s.id));
             navA.forEach((a) => a.classList.toggle("on", a.dataset.go === s.id));
-            const h = s.dataset.hint;
+            // Touch screens have no pointer to move over the shelf: their own words where a section has them.
+            const h = (TOUCH && s.dataset.hintTouch) || s.dataset.hint;
             window.clearTimeout(hintTimer);
             if (h) {
               setHint(h);
@@ -528,7 +507,8 @@ export function HomeV2Client({ products }: Props) {
     if (!el) return;
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
     prev.current.m = mCur;
-    el.querySelectorAll<HTMLElement>(".mod").forEach((e, k) => {
+    // Phones draw only the chosen person (.mFig, CSS fade): the six-person line is not shown there.
+    if (!MOOD_PHONE()) el.querySelectorAll<HTMLElement>(".mod").forEach((e, k) => {
       const on = k === mCur;
       gsap.to(e, { scale: on ? 1.08 : 0.86, filter: on ? "grayscale(0) brightness(1)" : "grayscale(1) brightness(1.12)", opacity: on ? 1 : 0.55, zIndex: on ? 5 : 1, duration: RM ? 0 : 0.9, ease: "power3.out" });
     });
@@ -539,12 +519,6 @@ export function HomeV2Client({ products }: Props) {
   }, [mCur]);
 
   // ——— words ———
-  const announcement =
-    returnWindowDays && freeDeliveryThreshold
-      ? tk("announcement", { threshold: freeDeliveryThreshold, days: returnWindowDays })
-      : freeDeliveryThreshold
-        ? tk("announcementNoReturn", { threshold: freeDeliveryThreshold })
-        : null;
   const sections = [
     { id: "hero", key: "heroName" },
     { id: "story", key: "storyName" },
@@ -581,50 +555,10 @@ export function HomeV2Client({ products }: Props) {
     return parts;
   })();
 
-  const accountLink = session === "signed-in" ? { href: "/account" } : signIn;
   // The shop chrome's footer slot (SapilChrome): found once the page runs in the browser.
   const footSlot = hydrated ? document.getElementById("sapil-v2-footer-slot") : null;
 
-  const footer = (
-    <footer className="sv2-foot">
-      <div className="fg">
-        <div>
-          <h4>{tk("footBrand")}</h4>
-          <p>{tk("footText")}</p>
-          <div className="regions">
-            {markets.map((m) => (
-              <span key={m.zoneCode}>{marketName(m)}</span>
-            ))}
-          </div>
-        </div>
-        <div>
-          <h4>{tk("footShop")}</h4>
-          <SapilLink href="/products">{tk("footPerfumes")}</SapilLink>
-          <SapilLink href="/search?q=deodorant">{tk("footDeodorants")}</SapilLink>
-          <SapilLink href="/collections/gift-sets">{tk("footGiftsets")}</SapilLink>
-        </div>
-        <div>
-          <h4>{tk("footCare")}</h4>
-          <SapilLink href="/contact">{tk("footContact")}</SapilLink>
-          <SapilLink href="/track">{tk("footTrack")}</SapilLink>
-          <SapilLink href="/policies/shipping-policy">{tk("footShipping")}</SapilLink>
-          <SapilLink href="/pages/product-catalogue">{tk("footCatalogue")}</SapilLink>
-        </div>
-        <div>
-          <h4>{tk("footPolicies")}</h4>
-          <SapilLink href="/policies/privacy-policy">{tk("footPrivacy")}</SapilLink>
-          <SapilLink href="/policies/terms-of-service">{tk("footTerms")}</SapilLink>
-          <SapilLink href="/policies/refund-policy">{tk("footReturns")}</SapilLink>
-        </div>
-      </div>
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="bigLogo" id="bigLogo" src={LOGO} alt={brandName} />
-      <div className="fb">
-        <span>{tk("footCopyright", { year: new Date().getFullYear() })}</span>
-        <span>{tk("footTagline")}</span>
-      </div>
-    </footer>
-  );
+  const footer = <V2Footer logoId="bigLogo" />;
 
   return (
     <div ref={root} className="sv2 sv2-page">
@@ -638,35 +572,8 @@ export function HomeV2Client({ products }: Props) {
         </div>
       </div>
       <div id="prog" />
-      {announcement ? <div className="ann">{announcement}</div> : null}
-      <header id="hdr">
-        <nav aria-label={tk("navMain")}>
-          <a href="#launch" data-go="launch">{tk("navLaunch")}</a>
-          <a href="#society" data-go="society">{tk("navSociety")}</a>
-          <a href="#worlds" data-go="worlds">{tk("navWorlds")}</a>
-          <a href="#notes" data-go="notes">{tk("navNotes")}</a>
-          <a href="#moods" data-go="moods">{tk("navMoods")}</a>
-          <a href="#trend" data-go="trend">{tk("navTrend")}</a>
-        </nav>
-        <a href="#hero" data-go="hero" aria-label={tk("home")}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img className="logo" src={LOGO} alt={brandName} />
-        </a>
-        <div className="hr">
-          <button type="button" className="ico" aria-label={tk("search")} onClick={() => setSearchOpen(true)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
-          </button>
-          <SapilLink className="ico" aria-label={tk("account")} {...accountLink}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" /></svg>
-          </SapilLink>
-          <button type="button" className="ico" aria-label={tk("bag", { count: hydrated ? bagCount : 0 })} onClick={() => setCartOpen(true)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
-            {hydrated && bagCount > 0 ? <b className="cnt">{bagCount}</b> : null}
-          </button>
-          {marketPill ? <span className="pill rg">{marketPill}</span> : null}
-          <SapilLink className="pill cp" href="/products">{tk("shopNow")}</SapilLink>
-        </div>
-      </header>
+      {/* The one v2 header, always on screen (owner 2026-12-30); the sections stay one click away in the dots. */}
+      <V2ShopHeader overlay />
       <div id="dots" aria-label={tk("sections")}>
         {sections.map((s) => (
           <button key={s.id} type="button" data-go={s.id} aria-label={tk(s.key)}>
@@ -684,7 +591,7 @@ export function HomeV2Client({ products }: Props) {
         <span>{hint}</span>
       </div>
 
-      <section id="hero" data-name={tk("heroName")} data-hint={tk("heroHint")}>
+      <section id="hero" data-name={tk("heroName")} data-hint={tk("heroHint")} data-hint-touch={tk("heroHintTouch")}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className="wallLogo" src={LOGO} alt="" />
         <div className="hSide l">
@@ -739,7 +646,7 @@ export function HomeV2Client({ products }: Props) {
         <div className="fgrid" id="fgrid">
           {FACES.map(({ i, cls }) => (
             <SapilLink key={i} className={`fc ${cls} rv`} href={href(i)}>
-              <div className="fi">
+              <div className="fim">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={campaign(i)} alt={tk("campaignAlt", { name: name(i) })} loading="lazy" />
               </div>
@@ -755,7 +662,7 @@ export function HomeV2Client({ products }: Props) {
       <section id="launch" data-name={tk("launchName")} data-hint={tk("launchHint")}>
         <div id="lbg" style={{ background: LAUNCHES[0].bg }} />
         <div id="lword" aria-hidden="true">
-          {[...tk(`launch${lCur}Word`).toUpperCase()].map((c, k) => (
+          {[...tk(`launch${lCur}Word`)].map((c, k) => (
             <span key={`${lCur}-${k}`}>{c}</span>
           ))}
         </div>
@@ -973,6 +880,45 @@ export function HomeV2Client({ products }: Props) {
         <div className="mSwatch" id="mSw" style={{ background: mood.color }} />
         <div className="mHead">
           <h2 className="ttl">{tk("moodsTitle")}</h2>
+        </div>
+        {/* Phones: the moods as pills, then the chosen person (swipe for the next or previous mood). */}
+        <div className="mTabs" role="tablist" aria-label={tk("moodsTitle")}>
+          {MOODS.map((m, j) => (
+            <button
+              key={m.key}
+              type="button"
+              role="tab"
+              aria-selected={j === mCur}
+              className={j === mCur ? "on" : undefined}
+              onClick={(e) => {
+                setMCur(j);
+                e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+              }}
+            >
+              {tk(`mood_${m.key}`)}
+            </button>
+          ))}
+        </div>
+        <div
+          className="mFig"
+          onTouchStart={(e) => {
+            swipe.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            const dx = e.changedTouches[0].clientX - swipe.current;
+            if (Math.abs(dx) < 40) return;
+            const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
+            const step = (dx < 0) !== rtl ? 1 : -1;
+            setMCur((c) => (c + step + MOODS.length) % MOODS.length);
+          }}
+        >
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img key={mood.key} src={`${V2_ASSETS}/u/mood-${mood.key}.webp`} alt={tk("moodAlt", { mood: tk(`mood_${mood.key}`) })} loading="lazy" decoding="async" />
+          <span className="mDots" aria-hidden="true">
+            {MOODS.map((m, j) => (
+              <i key={m.key} className={j === mCur ? "on" : undefined} />
+            ))}
+          </span>
         </div>
         <div className="mLine" id="mLine">
           {MOODS.map((m, j) => (

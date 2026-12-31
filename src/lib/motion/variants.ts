@@ -31,6 +31,7 @@ export const fadeVariants: Variants = {
 
 export const staggerContainerVariants: Variants = {
   hidden: {},
+  hiddenAtOnce: {},
   show: {
     transition: staggerTransition,
   },
@@ -38,6 +39,7 @@ export const staggerContainerVariants: Variants = {
 
 export const staggerItemVariants: Variants = {
   hidden: { opacity: 0, y: 18 },
+  hiddenAtOnce: { opacity: 0, y: 18, transition: { duration: 0 } },
   show: {
     opacity: 1,
     y: 0,

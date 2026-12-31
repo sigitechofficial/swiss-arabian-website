@@ -1,14 +1,12 @@
 "use client";
 
-import { useCallback } from "react";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { amountPayableFrom, bundleLinesFirst, storeCreditAppliedFrom, visibleGiftCards } from "@/features/promotions";
 import { setBundleLinePill } from "@/features/promotions/utils/setBundlePresentation";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useApplicablePromotions } from "@/features/promotions/hooks/useApplicablePromotions";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
-import { setQuantityOptimistic } from "../api/optimisticCart";
-import { isRemoteLine, useRemoveBagLine } from "./useRemoveBagLine";
+import { useRemoveBagLine, useSetBagLineQuantity } from "./useRemoveBagLine";
 import { cartCurrency } from "../utils/cartCurrency";
 
 export { isRemoteLine } from "./useRemoveBagLine";
@@ -27,7 +25,6 @@ export function useBag() {
   const itemCount = useCartStore((s) => s.itemCount());
   const promotions = useCartStore((s) => s.promotions);
   const cartId = useCartStore((s) => s.cartId);
-  const updateLocalQuantity = useCartStore((s) => s.updateQuantity);
   const loyaltyAppliedPoints = useCartStore((s) => s.loyaltyRedemption?.appliedPoints);
   const offers = useApplicablePromotions().data?.offers ?? [];
 
@@ -66,13 +63,7 @@ export function useBag() {
       ? totals.total
       : payable;
 
-  const setLineQuantity = useCallback(
-    (line: CartLine, quantity: number) => {
-      if (isRemoteLine(line)) setQuantityOptimistic(line.variantId, quantity);
-      else updateLocalQuantity(line.variantId, quantity);
-    },
-    [updateLocalQuantity],
-  );
+  const setLineQuantity = useSetBagLineQuantity();
 
   const removeLine = useRemoveBagLine();
 

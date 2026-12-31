@@ -3,6 +3,8 @@ import { resolveServerCatalogMarket } from "@/lib/seo/catalogPage";
 import { CollectionV2View, CollectionV2ViewFromUrl, SocietyV2View, SocietyV2ViewFromUrl } from "../../v2/collection/CollectionV2Views";
 import { SOCIETY_COLLECTION_SLUG, SOCIETY_PRODUCTS, SOCIETY_SET_SLUG } from "../../v2/collection/societyData";
 import { loadV2Products } from "../../v2/shared/loadV2Products";
+import { ProductsV2View, ProductsV2ViewFromUrl } from "../../v2/shop/ProductsV2View";
+import { ProductV2Page } from "../../v2/shop/ProductV2Page";
 import type { ComponentProps } from "react";
 import {
   CategoryListing,
@@ -29,10 +31,15 @@ import {
  * views, inside Sapil's wording for the route's language.
  * `/products?under=<tier>` is the price edit (see docs/sapil/pages/catalog.md).
  */
-export async function SapilProductsListing({ page }: { page: number }) {
+export async function SapilProductsListing({ page, design }: { page: number; design?: number }) {
+  // Website → Page designs → Products → Design 2 (Sapil v2, owner 2026-12-30): the same listing in the v2 pattern.
+  const v2 = (design ?? (await pageDesign("products"))) === 2;
   return (
     <CatalogCopy>
-      <ProductsListing page={page} view={{ View: SapilShopView, FromUrl: SapilShopViewFromUrl }} />
+      <ProductsListing
+        page={page}
+        view={v2 ? { View: ProductsV2View, FromUrl: ProductsV2ViewFromUrl } : { View: SapilShopView, FromUrl: SapilShopViewFromUrl }}
+      />
     </CatalogCopy>
   );
 }
@@ -108,12 +115,10 @@ export async function SapilCategoryListing({ slug, page }: { slug: string; page:
 }
 
 /** `/products/[handle]` (the route keeps metadata, Open Graph and JSON-LD). */
-export function SapilProductRoute(props: ComponentProps<typeof SapilProductPage>) {
-  return (
-    <CatalogCopy>
-      <SapilProductPage {...props} />
-    </CatalogCopy>
-  );
+export async function SapilProductRoute({ design, ...props }: ComponentProps<typeof SapilProductPage> & { design?: number }) {
+  // Website → Page designs → Product → Design 2 (Sapil v2, owner 2026-12-30): the same product logic, v2 pattern.
+  const v2 = (design ?? (await pageDesign("product"))) === 2;
+  return <CatalogCopy>{v2 ? <ProductV2Page {...props} /> : <SapilProductPage {...props} />}</CatalogCopy>;
 }
 
 /** `/search?q=`. */

@@ -38,6 +38,9 @@ const AssistantWidget = dynamic(() => loadWidget(), {
 const HIDDEN_ON =
   /\/(checkout|payment|login|register|signup|sign-up|verify|otp|forgot-password|reset-password|return)(\/|$)/;
 
+/** Waits before asking again whether the chat is on, when the question itself failed. */
+const STATUS_RETRY_MS = [5_000, 20_000, 60_000, 120_000];
+
 /**
  * Shows the shopping assistant window when the backend has switched it on for this brand and market
  * (admin: Settings → Shopping assistant; no website build setting). The
@@ -116,11 +119,20 @@ export function AssistantHost() {
   useEffect(() => {
     if (!zoneCode) return;
     let cancelled = false;
-    void fetchAssistantEnabled(zoneCode).then((value) => {
-      if (!cancelled) setEnabled(value);
-    });
+    let timer: number | undefined;
+    // One failed answer (a busy or restarting server) must not take the chat away for the whole visit:
+    // it is asked again a few times, each time later.
+    const ask = async (attempt: number) => {
+      const value = await fetchAssistantEnabled(zoneCode);
+      if (cancelled) return;
+      if (value !== null) setEnabled(value);
+      else if (attempt < STATUS_RETRY_MS.length)
+        timer = window.setTimeout(() => void ask(attempt + 1), STATUS_RETRY_MS[attempt]);
+    };
+    void ask(0);
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
   }, [zoneCode]);
 

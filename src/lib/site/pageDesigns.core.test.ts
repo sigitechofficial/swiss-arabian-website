@@ -9,6 +9,14 @@ describe("page designs (Design 1, Design 2, …)", () => {
     expect(buildPageDesigns("unknown-brand").contact).toEqual([1]);
   });
 
+  it("Sapil carries Design 2 of its v2 shop pages; Swiss Arabian keeps Design 1 there", () => {
+    const sapil = buildPageDesigns("sapil");
+    for (const key of ["collections", "products", "product", "side-cart", "bag", "checkout"] as const) {
+      expect(sapil[key]).toEqual([1, 2]);
+      expect(buildPageDesigns("swiss-arabian")[key]).toEqual([1]);
+    }
+  });
+
   it("shows the admin's choice only when the build carries it, else Design 1", () => {
     const carried = { contact: [1, 2], faq: [1] };
     expect(chooseDesign("contact", { contact: 2 }, carried)).toBe(2);

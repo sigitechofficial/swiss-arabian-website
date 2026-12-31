@@ -73,6 +73,9 @@ export type RegisterPayload = {
   /** The words next to the offers box as the shopper read them: kept with the choice. */
   marketingConsentText?: string;
   smsConsent?: boolean;
+  /** Yes to WhatsApp marketing (ST-53), sent only with the sentence the shopper read, its number filled in. */
+  whatsappConsent?: boolean;
+  whatsappConsentText?: string;
 };
 
 /** `register` / `register/resend` / an unfinished `register/confirm`. */

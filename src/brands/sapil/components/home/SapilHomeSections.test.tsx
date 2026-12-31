@@ -3,7 +3,6 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CmsSection } from "@/features/cms/types/cmsHome.types";
 import { FIXTURE_HOME_SECTIONS, FIXTURE_PRODUCTS } from "./fixtures";
 import { SapilHomeSections } from "./SapilHomeSections";
-import { aed } from "@/test/money";
 
 // Prices by the real display rule, without a discovery request (D56: each price asks for itself).
 vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => import("@/test/displayPriceMock"));
@@ -87,15 +86,15 @@ describe("SapilHomeSections", () => {
   it("renders the v9 sections from CMS data and skips unknown or empty ones", () => {
     render(<SapilHomeSections sections={FIXTURE_HOME_SECTIONS} />);
     expect(screen.getByText("Scent")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /Just landed/ })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: /keep selling out/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "New launches" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Best sellers" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Main character" })).toBeInTheDocument();
     expect(screen.getByText("Vanilla")).toBeInTheDocument();
     expect(screen.getByText("The Fruity Four")).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: /worn every day/ })).toBeInTheDocument();
-    // no price edits for the market → no shelf; no films → no reels
+    // no price-edit shelf (owner 2026-12-30); no films → no reels
     expect(screen.queryByText(/small price/)).toBeNull();
-    expect(screen.queryByText(/Watch the/)).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Reels" })).toBeNull();
   });
 
   it("adds a whole bundle with the shared cart hook", () => {
@@ -105,16 +104,14 @@ describe("SapilHomeSections", () => {
     expect(addToCart).toHaveBeenCalledWith(expect.objectContaining({ title: FIXTURE_PRODUCTS[0].name, price: 63, currency: "AED" }));
   });
 
-  it("opens another door and shows the market's price edit when it has tiers", () => {
+  it("opens another door; no price-edit shelf even when the market has tiers (owner 2026-12-30)", () => {
     settings.value = { ...settings.value, priceEditTiers: [50, 99, 199], freeDeliveryThreshold: 100 };
     render(<SapilHomeSections sections={FIXTURE_HOME_SECTIONS} />);
     const doors = screen.getAllByRole("button", { expanded: false });
     fireEvent.click(doors[0]);
     expect(screen.getAllByRole("button", { expanded: true })).toHaveLength(1);
-    expect(screen.getByText(/small price/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Shop the edit/ })).toHaveAttribute("href", "/products?under=99");
-    expect(screen.getByRole("link", { name: `Under ${aed("50")}` })).toHaveAttribute("href", "/products?under=50");
-    expect(screen.getByText("ships free")).toBeInTheDocument();
+    expect(screen.queryByText(/small price/)).toBeNull();
+    expect(screen.queryByRole("link", { name: /Shop the edit/ })).toBeNull();
   });
 
   it("with no CMS heading copy renders today's built-in heads, unchanged", () => {
@@ -152,8 +149,8 @@ describe("SapilHomeSections", () => {
 
   it("keeps today's copy when the CMS title is empty", () => {
     render(<SapilHomeSections sections={withData({ new: { title: "  ", titleEmphasis: "x", subtitle: "" } })} />);
-    const h = screen.getByRole("heading", { name: "Just landed, still fizzing." });
-    expect(h.innerHTML).toBe("Just landed, <span>still fizzing.</span>");
+    const h = screen.getByRole("heading", { name: "New launches" });
+    expect(h.textContent?.trim()).toBe("New launches");
   });
 
   it("takes the collections, notes and bundles row heads from the CMS", () => {
@@ -188,22 +185,7 @@ describe("SapilHomeSections", () => {
   it("falls back to the first bundle's description for the bundles row line", () => {
     render(<SapilHomeSections sections={withData({ b1: { description: "Bundle line" } })} />);
     expect(screen.getByText("Bundle line")).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Better together, and easier." })).toBeInTheDocument();
-  });
-
-  it("takes the price shelf's eyebrow and title from the first new-arrivals rail", () => {
-    settings.value = { ...settings.value, priceEditTiers: [50, 99, 199], freeDeliveryThreshold: 100 };
-    render(
-      <SapilHomeSections
-        sections={withData({ new: { priceEditEyebrow: "Small treats", priceEditTitle: "Under a hundred, all of them", priceEditTitleEmphasis: "all of them" } })}
-      />,
-    );
-    // The admin's small heading was the eyebrow: the home page shows no eyebrows (owner 2026-12-29).
-    expect(screen.queryByText("Small treats")).not.toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "Under a hundred, all of them" })).toBeInTheDocument();
-    expectPlainEmphasis(screen.getByText("all of them"));
-    expect(screen.queryByText(/small price/)).toBeNull();
-    expect(screen.queryByText(/Shop under/)).toBeNull();
+    expect(screen.getByRole("heading", { name: "Bundles" })).toBeInTheDocument();
   });
 
   it("takes the reels head and the video hero copy from the CMS", () => {

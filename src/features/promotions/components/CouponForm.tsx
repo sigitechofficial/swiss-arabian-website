@@ -22,9 +22,8 @@ export function CouponForm({ foldable = false }: { foldable?: boolean } = {}) {
   const {
     cartId,
     currency,
-    applied,
-    appliedView,
-    appliedIsFixedBxgy,
+    codes,
+    replacedNote,
     value,
     setCode,
     code,
@@ -38,34 +37,49 @@ export function CouponForm({ foldable = false }: { foldable?: boolean } = {}) {
   } = useCouponForm();
 
   return (
-    <CouponFold label={t("promotions.coupon.label")} foldable={foldable} open={Boolean(applied?.code)}>
-      {applied?.code ? (
-        <div className={couponApplied}>
-          <div>
-            <p className={couponAppliedName}>
-              {appliedView?.label || applied.code}
-            </p>
-            <p className={couponAppliedCode}>{applied.code}</p>
-          </div>
-          {appliedView?.amount != null && appliedView.amount > 0 ? (
-            <span className={couponAppliedAmt} dir="ltr">
-              {appliedIsFixedBxgy
-                ? t("promotions.applied.amount", { amount: formatMoney(appliedView.amount, currency) })
-                : `−${formatMoney(appliedView.amount, currency)}`}
-            </span>
-          ) : appliedView?.status ? (
-            <span className={couponAppliedAmt}>{appliedView.status}</span>
-          ) : null}
-          <button
-            aria-busy={Boolean(removing) || undefined}
-            type="button"
-            className={couponAppliedRemove}
-            onClick={() => void onRemove()}
-            disabled={busy}
-          >
-            <BusyLabel busy={Boolean(removing)} status={t("loyalty.redeem.removing")}>{t("account.remove")}</BusyLabel>
-          </button>
-        </div>
+    <CouponFold label={t("promotions.coupon.label")} foldable={foldable} open={codes.length > 0}>
+      {codes.length > 0 ? (
+        <ul className="m-0 list-none p-0" aria-label={t("promotions.coupon.listLabel")}>
+          {codes.map((row) => (
+            <li key={row.code} className={couponApplied}>
+              <div className="min-w-0">
+                <p className={couponAppliedName}>{row.label}</p>
+                <p className={couponAppliedCode}>{row.code}</p>
+                {row.note ? <p className="m-0 mt-0.5 text-caption text-[var(--ink-2)]">{row.note}</p> : null}
+              </div>
+              {row.amount != null ? (
+                <span className={couponAppliedAmt} dir="ltr">
+                  {row.fixedBxgy
+                    ? t("promotions.applied.amount", {
+                        amount: formatMoney(row.amount, currency),
+                      })
+                    : `−${formatMoney(row.amount, currency)}`}
+                </span>
+              ) : row.status ? (
+                <span className={couponAppliedAmt}>{row.status}</span>
+              ) : null}
+              <button
+                aria-busy={removing === row.code || undefined}
+                type="button"
+                className={couponAppliedRemove}
+                onClick={() => void onRemove(row.code)}
+                disabled={busy}
+                aria-label={t("promotions.coupon.removeCode", {
+                  code: row.code,
+                })}
+              >
+                <BusyLabel busy={removing === row.code} status={t("loyalty.redeem.removing")}>
+                  {t("account.remove")}
+                </BusyLabel>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+      {replacedNote ? (
+        <p className="m-0 mb-2 text-caption text-[var(--ink-2)]" role="status">
+          {replacedNote}
+        </p>
       ) : null}
       <form className={couponForm} onSubmit={(e) => void onApply(e)}>
         <input
@@ -77,15 +91,15 @@ export function CouponForm({ foldable = false }: { foldable?: boolean } = {}) {
           enterKeyHint="done"
           aria-label={t("promotions.coupon.label")}
           aria-invalid={fieldError ? true : undefined}
-          placeholder={
-            applied?.code ? t("promotions.coupon.replacePlaceholder") : t("promotions.coupon.placeholder")
-          }
+          placeholder={codes.length > 0 ? t("promotions.coupon.addPlaceholder") : t("promotions.coupon.placeholder")}
           value={value}
           onChange={(e) => setCode(e.target.value)}
           disabled={busy || !cartId}
         />
         <button aria-busy={Boolean(applying) || undefined} type="submit" disabled={busy || !cartId || !code.trim()}>
-          <BusyLabel busy={Boolean(applying)} status={t("loyalty.redeem.applying")}>{applied?.code ? t("promotions.coupon.replace") : t("loyalty.redeem.apply")}</BusyLabel>
+          <BusyLabel busy={Boolean(applying)} status={t("loyalty.redeem.applying")}>
+            {t("loyalty.redeem.apply")}
+          </BusyLabel>
         </button>
       </form>
       {fieldError ? (

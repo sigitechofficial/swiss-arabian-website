@@ -114,7 +114,8 @@ export function SapilOrderView({
 }: {
   crumbs: Crumb[];
   tone: OrderTone;
-  eyebrow: ReactNode;
+  /** A line above the order number that carries something (number, date, copy); none: no line. */
+  eyebrow?: ReactNode;
   headline: ReactNode;
   intro?: ReactNode;
   /** the white box on the right of the hero (`.od-eta`) */
@@ -150,7 +151,7 @@ export function SapilOrderView({
         <div className="min-w-0">
           {/* Taller lines so a wrapped order number reads as two lines; on small screens an
               action in the eyebrow (copy) sits centred on its own line below it. */}
-          <Eyebrow className="!leading-[1.7] !normal-case !tracking-normal max-900:flex max-900:flex-col max-900:items-center max-900:gap-[10px]">{eyebrow}</Eyebrow>
+          {eyebrow ? <Eyebrow className="!leading-[1.7] !normal-case !tracking-normal max-900:flex max-900:flex-col max-900:items-center max-900:gap-[10px]">{eyebrow}</Eyebrow> : null}
           {/* `.order-ref`: an order number is a code, not a word. On small screens it takes its
               own line at a smaller size and may break anywhere, instead of wrapping mid-code. */}
           <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1.02] mt-[10px] mb-[12px] [&_.serif]:font-sapil-serif [&_.order-ref]:[overflow-wrap:anywhere] max-600:[&_.order-ref]:block max-600:[&_.order-ref]:text-[0.62em] max-600:[&_.order-ref]:leading-[1.1] max-600:[&_.order-ref]:mt-[4px]">
@@ -229,7 +230,7 @@ export function SapilOrderView({
               {lines.map((line) => {
                 const thumb = (
                   <span
-                    style={{ "--sapil-tile": `var(--sapil-p-${DEFAULT_TILE})` } as CSSProperties}
+                    style={{ "--sapil-tile": DEFAULT_TILE } as CSSProperties}
                     className="aspect-square rounded-[16px] bg-sapil-tile grid place-items-center"
                   >
                     {line.imageSrc ? (

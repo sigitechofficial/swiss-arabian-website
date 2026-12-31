@@ -23,6 +23,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { isOptimizableImageSrc } from "@/lib/images/remoteImagePatterns";
 import { HeroPicture } from "./HeroPicture";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useMotionReady } from "@/lib/motion/motionReady";
 
 const DEFAULT_AUTOPLAY_MS = 5500;
 /** The hero spans the full viewport width. */
@@ -50,6 +51,8 @@ export function HeroSwiper({
   // The shopper's own stop: the slideshow stays still until they start it again (UAE-G881).
   const [stopped, setStopped] = useState(false);
   const prefersReducedMotion = useReducedMotion();
+  // Hidden first only when the animation features are there to show it (798).
+  const motionReady = useMotionReady();
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const slideList = useMemo(() => (slides?.length ? slides : fallbackHeroSlides(copy)), [slides, copy]);
   const slideCount = slideList.length;
@@ -146,7 +149,7 @@ export function HeroSwiper({
         <m.div
           key={current.id}
           className={heroSlide}
-          initial={{ opacity: 0 }}
+          initial={motionReady ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{

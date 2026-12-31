@@ -10,7 +10,11 @@ import { useAddToCart } from "@/features/cart";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { PRODUCT_CARD_ZOOM, ProductCard } from "../../ui";
+import { PRODUCT_CARD_ZOOM, ProductCard, QUICK_PILL } from "../../ui";
+import { useCartStore } from "@/stores/useCartStore";
+import { cartLineForProduct } from "@/features/cart/utils/lineLimit";
+import { useRemoveBagLine, useSetBagLineQuantity } from "@/features/cart/hooks/useRemoveBagLine";
+import { MinusIcon, PlusIcon } from "../shared/icons";
 import { cx, type SapilTint } from "../../ui/shared";
 import { useProductDisplayPrice, useProductOffer } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { offerLineForCard } from "@/features/promotions/types/discovery";
@@ -153,6 +157,40 @@ export function SapilProductCard({
       : t("bag.stockLimit", { count: room.limit ?? 0 });
   const [imageFailed, setImageFailed] = useState(false);
   const [quickOpen, setQuickOpen] = useState(false);
+  // The pill over the tile (owner 2026-12-30): "Add to bag", and once the bag holds it "− n +" in the
+  // same pill. A product that can't be bought keeps the "Shop Now" link to its page.
+  const line = useCartStore((state) => cartLineForProduct(state.lines, product));
+  const setLineQuantity = useSetBagLineQuantity();
+  const removeLine = useRemoveBagLine();
+  const inBag = line?.quantity ?? 0;
+  const quick = !add ? undefined : inBag > 0 && line ? (
+    <div role="group" aria-label={t("product.inBagCount", { count: inBag })} className={cx(QUICK_PILL, "!justify-between px-[6px]")}>
+      <button
+        type="button"
+        aria-label={t("bag.decrease", { name: model.name })}
+        onClick={() => (inBag <= 1 ? removeLine(line) : setLineQuantity(line, inBag - 1))}
+        className="grid place-items-center w-[36px] h-[36px] rounded-full [&_svg]:w-[16px] [&_svg]:h-[16px] hover:bg-[rgba(255,255,255,.16)]"
+      >
+        <MinusIcon />
+      </button>
+      <span aria-live="polite" className="tabular-nums">
+        {inBag}
+      </span>
+      <button
+        type="button"
+        aria-label={room.full && room.limit != null ? fullLineText : t("bag.increase", { name: model.name })}
+        disabled={room.full}
+        onClick={() => setLineQuantity(line, inBag + 1)}
+        className="grid place-items-center w-[36px] h-[36px] rounded-full [&_svg]:w-[16px] [&_svg]:h-[16px] hover:bg-[rgba(255,255,255,.16)] disabled:opacity-40 disabled:cursor-not-allowed"
+      >
+        <PlusIcon />
+      </button>
+    </div>
+  ) : (
+    <button type="button" onClick={add} aria-label={t("product.addToBagNamed", { name: model.name })} className={QUICK_PILL}>
+      {t("product.addToBag")}
+    </button>
+  );
 
   // The card's facts, stars and offer, as on Swiss Arabian's cards (owner 2026-12-30: "not seeing
   // EDP / sex / ml, no ratings, any sale going on"). The offer comes with the price's batched answer;
@@ -254,6 +292,7 @@ export function SapilProductCard({
         onAdd={add}
         added={added}
         quickLabel={t("product.shopNow")}
+        quick={quick}
         viewLabel={t("product.viewProduct", { name: model.name })}
         // Phones: a + in a circle, not the word "Add" (owner 2026-12-30); its label says what it adds,
         // and when the bag already holds the most one order can have it is off and says why.
