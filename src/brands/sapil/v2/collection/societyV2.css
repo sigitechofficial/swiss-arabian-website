@@ -5,13 +5,13 @@
  */
 html:has(.ssoc){background:var(--sapil-v2-room)}
 .ssoc{--h:clamp(40px,4.6vw,82px);--hd:clamp(46px,6vw,110px);--bg:var(--sapil-v2-room);--ac:var(--sapil-v2-room-accent);--fg:var(--sapil-v2-room-text);--mist:rgba(247,243,238,.72);--line:rgba(247,243,238,.16);--sans:Poppins,Helvetica,Arial,sans-serif}
-.ssoc *{box-sizing:border-box;margin:0;padding:0}
+.ssoc *:where(:not([data-sapil-topbar] *)){box-sizing:border-box;margin:0;padding:0}
 html.lenis,html.lenis body{height:auto}
 .lenis.lenis-smooth{scroll-behavior:auto!important}
 .ssoc{background:var(--bg);color:var(--fg);font-family:var(--sans);font-weight:300;font-size:15px;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;cursor:none}
-.ssoc a,.ssoc button{color:inherit;text-decoration:none;cursor:none;font:inherit}
+.ssoc a:where(:not([data-sapil-topbar] *)),.ssoc button:where(:not([data-sapil-topbar] *)){color:inherit;text-decoration:none;cursor:none;font:inherit}
 @media (hover:none){.ssoc,.ssoc a,.ssoc button{cursor:auto}}
-.ssoc img,.ssoc video{display:block;max-width:100%}
+.ssoc img:where(:not([data-sapil-topbar] *)),.ssoc video{display:block;max-width:100%}
 .ssoc .eb{font-size:13px;font-weight:500;letter-spacing:.02em;text-transform:none;color:var(--ac);transition:color .9s}
 .ssoc h1,.ssoc h2,.ssoc h3{font-weight:300;letter-spacing:.04em;line-height:1.02}
 .ssoc .ch{display:inline-block;will-change:transform}

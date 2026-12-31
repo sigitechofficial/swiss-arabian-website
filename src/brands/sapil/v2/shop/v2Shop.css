@@ -473,3 +473,8 @@
 .sv2 .nSc{padding-top:clamp(34px,5vh,56px)}
 .sv2 .f2,.sv2 .f4{margin-top:3vh}
 @media(max-width:760px){.sv2 .f2,.sv2 .f4{margin-top:0}}
+/* Design 1's top bar above the v2 header (owner 2026-12-31): open at the top of the page, folded once it scrolls. */
+.sv2.sv2s-top .v2-topbar{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease}
+.sv2.sv2s-top .v2-topbar>*{min-height:0}
+.sv2.sv2s-top.folded .v2-topbar{grid-template-rows:0fr;overflow:hidden}
+.sv2.sv2s-top .v2-topbar [data-sapil-topbar]{font-family:var(--sapil-sans)}
