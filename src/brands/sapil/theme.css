@@ -304,7 +304,8 @@
      (owner 2026-12-30), between the sticky header and any pinned bottom bar. */
   --sapil-card-img-max: max(240px, calc(var(--sapil-fit-h) - 216px));
 }
-@media (max-width: 900px) {
+/* Phones only: 16px. Tablets keep the 5% (owner 2027-01-01). */
+@media (max-width: 760px) {
   [data-brand="sapil"] {
     --sapil-gut: 16px;
   }

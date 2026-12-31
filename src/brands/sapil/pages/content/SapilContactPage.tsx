@@ -3,14 +3,11 @@
 import {
   CircleHelp,
   Clock,
-  Headset,
   Mail,
-  MapPin,
   MessageCircle,
   Phone,
   RotateCcw,
   Truck,
-  type LucideIcon,
 } from "lucide-react";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { Wrap, cx } from "../../ui";
@@ -18,7 +15,10 @@ import { SapilLink } from "../../components/commerce/shared";
 import { AccountPanel, HelpLinksPanel, type HelpLink } from "../../components/account/AccountChrome";
 import { SapilContentCrumbs } from "../../components/content/SapilContentCrumbs";
 import { SAPIL_PROSE } from "../../components/content/prose";
-import type { ContactBlocks } from "../../components/content/contactBlocks";
+import type { ContactBlocks } from "@/features/site-pages/contactText/contactBlocks";
+import { contactBlockIcon } from "@/features/site-pages/contactText/contactBlockIcon";
+import { SAPIL_FORM_THEME } from "../../components/content/sapilFormTheme";
+import type { ReactNode } from "react";
 
 /** Other help, as on the account and tracking pages (this page is the contact one). */
 const HELP_LINKS: HelpLink[] = [
@@ -28,20 +28,11 @@ const HELP_LINKS: HelpLink[] = [
 ];
 
 /** Card text: the prose, a little smaller, links in the accent colour. */
-const CARD_PROSE = cx(SAPIL_PROSE, "!text-[14px] !leading-[1.7] [&>*+*]:!mt-[.5em] [&_h3]:!text-[15px] [&_h4]:!text-[14px]");
+const CARD_PROSE = cx(SAPIL_PROSE, "!text-[14px] !leading-[1.7] [&>*+*]:!mt-[.5em] [&_h3]:!text-[15px] [&_h4]:!text-[14px] [overflow-wrap:anywhere]");
 
 /** A card's icon: one line icon in a soft accent circle, Sapil's own (never the imported page's pictures). */
 const ICON_RING = "grid size-[44px] shrink-0 place-items-center rounded-full bg-sapil-accent-soft text-sapil-accent";
 
-/**
- * The icon a part of the text gets, from what it holds, in any language: a way to reach the shop
- * (an email or phone link), else an address (it has numbers), else plain words.
- */
-function blockIcon(html: string): LucideIcon {
-  if (/href="(?:mailto:|tel:|https?:\/\/(?:wa\.me|api\.whatsapp))/i.test(html)) return Headset;
-  if (/\d/.test(html.replace(/<[^>]+>/g, ""))) return MapPin;
-  return MessageCircle;
-}
 
 /** The market's customer-care channels (its settings), worded by the shop's messages on the server. */
 export type SapilContactChannels = {
@@ -67,17 +58,20 @@ export function SapilContactPage({
   lede,
   channels,
   content,
+  form,
 }: {
   title: string;
   /** The shop's own one-line intro, shown before the text's intro. */
   lede?: string;
   channels?: SapilContactChannels;
   content: ContactBlocks;
+  /** The "Contact us" form while staff have it on, under the contact cards. */
+  form?: ReactNode;
 }) {
   const { intro, blocks } = content;
   const count = blocks.length + (channels ? 1 : 0);
   // An odd count: the first card spans the row.
-  const span = (i: number) => (count % 2 === 1 && i === 0 ? "col-span-2 max-1100:col-span-1" : undefined);
+  const span = (i: number) => (count % 2 === 1 && i === 0 ? "col-span-2 max-760:col-span-1" : undefined);
   return (
     <div className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
       <Wrap className="pb-[48px] max-900:pb-[32px]">
@@ -89,11 +83,11 @@ export function SapilContactPage({
             <div className={cx(SAPIL_PROSE, "mt-[10px] max-w-[60ch] !text-[13px] !leading-[1.6]")} dangerouslySetInnerHTML={{ __html: intro }} />
           ) : null}
         </header>
-        <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
-          <div className="grid grid-cols-2 gap-[clamp(16px,2vw,24px)] max-1100:grid-cols-[minmax(0,1fr)]">
+        <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-1280:grid-cols-[minmax(0,1fr)]">
+          <div className="grid min-w-0 grid-cols-2 gap-[clamp(16px,2vw,24px)] max-760:grid-cols-[minmax(0,1fr)]">
             {channels ? <ChannelsCard channels={channels} className={span(0)} /> : null}
             {blocks.map((block, i) => {
-              const Icon = blockIcon(block.html);
+              const Icon = contactBlockIcon(block.html);
               return (
                 <AccountPanel
                   key={`${i}-${block.title}`}
@@ -110,6 +104,7 @@ export function SapilContactPage({
                 </AccountPanel>
               );
             })}
+            {form ? <div className={cx("col-span-2 max-760:col-span-1 [&_form]:!rounded-sapil [&_form]:!border [&_form]:!border-sapil-line", SAPIL_FORM_THEME)}>{form}</div> : null}
           </div>
           <HelpLinksPanel id="contact-help" links={HELP_LINKS} note={false} />
         </div>

@@ -5,19 +5,9 @@ import { formatMoney } from "@/lib/format/money";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { deliveryFeeText } from "@/lib/format/deliveryFee";
+import { clockTime } from "@/lib/format/clockTime";
 import type { D2EstimatorMethod } from "./estimatorMethod";
 
-/** "15:00" in the page's language and clock style. */
-function clockTime(time: string, locale: string): string {
-  const [hours, minutes] = time.split(":").map(Number);
-  try {
-    return new Intl.DateTimeFormat(locale, { hour: "numeric", minute: "2-digit", timeZone: "UTC" }).format(
-      new Date(Date.UTC(2000, 0, 1, hours, minutes)),
-    );
-  } catch {
-    return time;
-  }
-}
 
 const pillBase =
   "inline-flex cursor-pointer items-center justify-center rounded-full border border-d2-line-strong bg-white text-center text-d2-espresso hover:border-d2-espresso focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-d2-copper aria-pressed:border-d2-espresso aria-pressed:bg-d2-espresso aria-pressed:text-white";
@@ -84,7 +74,8 @@ export function D2DeliveryEstimator({
     <section className="d2-gutter">
       <div className="relative -mt-7 grid grid-cols-1 overflow-hidden d2-card md:-mt-14 lg:grid-cols-[1.5fr_1fr]">
         <div className={`flex flex-col justify-center ${dense ? "gap-4 p-4 md:p-5" : "gap-6 p-6 md:p-8"}`}>
-          {methods.length ? (
+          {/* One way to deliver: nothing to choose, no question (owner 2027-01-01). */}
+          {methods.length > 1 ? (
             <fieldset className="flex flex-col gap-3">
               <legend className={`mb-3 ${dense ? "text-body-sm leading-5 font-normal" : "text-title-sm leading-6.5 font-medium"}`}>{methodHeading}</legend>
               <div className="flex flex-wrap gap-2.5">

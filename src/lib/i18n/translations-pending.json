@@ -16,7 +16,11 @@
       "search.empty.explore",
       "search.empty.help",
       "search.empty.contact",
-      "search.drop.shopBy"
+      "search.drop.shopBy",
+      "forms.railTitle.contact",
+      "forms.submit.contact",
+      "forms.sent.title.contact",
+      "forms.sent.body.contact"
     ],
     "sapil:account": [
       "profileDetails"
@@ -724,7 +728,11 @@
       "forms.short.missing",
       "forms.short.kinds",
       "forms.short.kindsPhoto",
-      "search.drop.shopBy"
+      "search.drop.shopBy",
+      "forms.railTitle.contact",
+      "forms.submit.contact",
+      "forms.sent.title.contact",
+      "forms.sent.body.contact"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",

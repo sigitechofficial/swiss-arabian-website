@@ -7,10 +7,10 @@ import {
   groupQuestionSections,
   isQuestionList,
   splitHtmlSections,
-} from "../../components/content/htmlSections";
+} from "@/features/site-pages/contactText/htmlSections";
 import { SAPIL_PROSE } from "../../components/content/prose";
 import { SapilContentCrumbs } from "../../components/content/SapilContentCrumbs";
-import { contactBlocks, isContactPage, linkContactDetails } from "../../components/content/contactBlocks";
+import { contactBlocks, isContactPage, linkContactDetails } from "@/features/site-pages/contactText/contactBlocks";
 import { SapilContactPage } from "./SapilContactPage";
 
 /**
