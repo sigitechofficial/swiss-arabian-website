@@ -114,12 +114,13 @@ export const pdpFormat = "m-0 text-body text-[#6f6152]";
 export const pdpRating =
   "mb-[0.7rem] max-[767px]:mb-0 [@media_(min-width:1024px)_and_(max-height:700px)]:mb-0 inline-flex items-center gap-2 text-caption text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
 
-export const pdpChips = "m-0 flex list-none flex-wrap gap-2 p-0";
+export const pdpChips = "m-0 flex list-none flex-wrap gap-1.5 p-0";
 
+/** Smaller note pills (owner 2026-12-31): caption text, tighter padding. */
 export const pdpChip =
-  "inline-flex items-center gap-[0.4375rem] rounded-full border border-[var(--line,#d9ccb4)] bg-white px-[0.875rem] py-[0.4375rem] text-label text-[#2a201a]";
+  "inline-flex items-center gap-[0.3125rem] rounded-full border border-[var(--line,#d9ccb4)] bg-white px-[0.625rem] py-[0.25rem] text-caption leading-[1.3] text-[#2a201a]";
 
-export const pdpDot = "size-[9px] flex-none rounded-full";
+export const pdpDot = "size-[7px] flex-none rounded-full";
 
 export const pdpPromises = "m-0 max-[767px]:-my-1 list-none p-0";
 
