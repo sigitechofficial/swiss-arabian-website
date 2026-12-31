@@ -41,11 +41,10 @@ function isCollectionHref(href: string | null | undefined): href is string {
   return Boolean(href && /^\/collections\/[^/?#]+/.test(href));
 }
 
-/** The collection whose products the panel shows: the item's own, else its first collection link. */
-function showcaseHref(item: MenuItem): string | null {
-  if (isCollectionHref(item.href)) return item.href;
-  const links = [...item.options, ...item.columns.flatMap((col) => col.links)];
-  return links.find((link) => isCollectionHref(link.href))?.href ?? null;
+/** The collections whose products the panel may show, in order: the item's own, then its collection links. */
+function showcaseHrefs(item: MenuItem): string[] {
+  const links = [item.href, ...item.options.map((o) => o.href), ...item.columns.flatMap((col) => col.links.map((l) => l.href))];
+  return [...new Set(links.filter(isCollectionHref))];
 }
 
 const MENU_LINK =
@@ -57,8 +56,17 @@ const SHOWCASE_COUNT = 4;
  * The panel's product tiles, as Swiss Arabian's menus (owner 2026-12-31): the collection's best
  * sellers whose pictures load (the shared `useMenuShowcase`), on Sapil's beige tile.
  */
-function MegaProducts({ href }: { href: string }) {
-  const { products, waiting } = useMenuShowcase(href, SHOWCASE_COUNT);
+function MegaProducts({ hrefs }: { hrefs: string[] }) {
+  // A collection with nothing on sale in this market passes to the next one (owner 2026-12-31: a
+  // collection whose products were all switched off left the panel without products).
+  const [at, setAt] = useState(0);
+  const { products, waiting } = useMenuShowcase(hrefs[at] ?? "", SHOWCASE_COUNT);
+  const empty = !waiting && !products.length;
+  // Adjusting state while rendering (as the menu's page-change reset below): no effect, no flash.
+  if (empty && at < hrefs.length - 1) {
+    setAt(at + 1);
+    return null;
+  }
   if (waiting) {
     return (
       <div aria-busy="true" className="grid grid-cols-[repeat(4,152px)] gap-[16px] max-1100:grid-cols-[repeat(3,152px)] max-1100:[&>*:nth-child(4)]:hidden">
@@ -95,7 +103,7 @@ function MegaProducts({ href }: { href: string }) {
 /** A dropdown: the menu's links on the start side, the collection's products on the end side (as Swiss Arabian). */
 function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNavigate: () => void }) {
   const t = useSapilCopy();
-  const productsHref = showcaseHref(item);
+  const productsHrefs = showcaseHrefs(item);
   return (
     <div
       id={id}
@@ -143,7 +151,7 @@ function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNav
             </SapilLink>
           ) : null}
         </div>
-        {productsHref ? <MegaProducts href={productsHref} /> : null}
+        {productsHrefs.length ? <MegaProducts hrefs={productsHrefs} /> : null}
       </div>
     </div>
   );
