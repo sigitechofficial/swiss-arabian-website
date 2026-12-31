@@ -2,7 +2,6 @@
 
 import {
   m,
-  useAnimationControls,
   useInView,
   useReducedMotion,
   type HTMLMotionProps,
@@ -11,6 +10,7 @@ import {
 } from "framer-motion";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useMotionReady } from "@/lib/motion/motionReady";
 import {
   fadeUpVariants,
   revealTransition,
@@ -29,50 +29,61 @@ type RevealProps = {
   "children" | "initial" | "animate" | "variants"
 >;
 
-const REVEAL_VIEW: UseInViewOptions = { once: true, amount: 0.12 };
+// Any part of it: a share could never be in view of a block many screens tall (a long order list).
+const REVEAL_VIEW: UseInViewOptions = { once: true, amount: "some" };
 const REVEAL_HIDDEN: TargetAndTransition = { opacity: 0, y: 22 };
+const AT_ONCE = { duration: 0 };
 const REVEAL_SHOWN: TargetAndTransition = { opacity: 1, y: 0 };
 const REVEAL_FADE_HIDDEN: TargetAndTransition = { opacity: 0 };
 const REVEAL_FADE_SHOWN: TargetAndTransition = { opacity: 1 };
-const STAGGER_VIEW: UseInViewOptions = { once: true, amount: 0.05 };
+const REVEAL_HIDDEN_AT_ONCE: TargetAndTransition = { ...REVEAL_HIDDEN, transition: AT_ONCE };
+const REVEAL_FADE_HIDDEN_AT_ONCE: TargetAndTransition = { ...REVEAL_FADE_HIDDEN, transition: AT_ONCE };
+const STAGGER_VIEW: UseInViewOptions = { once: true, amount: "some" };
 const ITEM_VIEW: UseInViewOptions = { once: true, amount: 0.15, margin: "0px 0px -40px 0px" };
 const ITEM_HIDDEN: TargetAndTransition = { opacity: 0, y: 20 };
+const ITEM_HIDDEN_AT_ONCE: TargetAndTransition = { ...ITEM_HIDDEN, transition: AT_ONCE };
 const ITEM_SHOWN: TargetAndTransition = { opacity: 1, y: 0 };
 
 /**
- * Scroll reveal that never hides server-rendered content (UAE-G376). Content that is part of the
- * server HTML starts visible (`initial: false`), so the store-locator heading, blog hero and account
- * content are readable before (and without) JavaScript. After hydration, only content that is still
- * below the fold is hidden, instantly and out of sight, and revealed when it scrolls in. Content
- * that mounts after hydration (client navigation, async lists) animates in as before.
+ * Scroll reveal that never hides server-rendered content (UAE-G376) and never leaves content hidden
+ * while the animation features are missing (798). Whether a block is shown is a value held here and
+ * given to `animate`, not a command sent once: features that arrive late find it, and nothing is lost.
+ *
+ * - Part of the server HTML: starts visible (`initial: false`). Once the features are there, a block
+ *   that is still below the fold is hidden, instantly and out of sight, and revealed when it scrolls in.
+ * - Mounted after hydration (client navigation, async lists): animates in, but only when the features
+ *   are already there. Without them it is drawn visible and stays so.
  */
 function useScrollReveal(
   ref: RefObject<HTMLDivElement | null>,
   view: UseInViewOptions,
   hidden: TargetAndTransition | string,
+  hiddenAtOnce: TargetAndTransition | string,
   shown: TargetAndTransition | string,
   /** False: show as soon as it mounts, wherever it is (`Stagger` mode `mount`). */
   waitForView = true,
 ) {
-  const controls = useAnimationControls();
   const hydrated = useHydrated();
-  // Whether this block was first drawn after hydration (not part of the server HTML).
-  const [mountedOnClient] = useState(hydrated);
+  const ready = useMotionReady();
+  /** Drawn after hydration with the features there: the only blocks that start hidden. */
+  const [startsHidden] = useState(hydrated && ready);
+  /** Drawn after hydration without them: already on screen, never hidden again. */
+  const [staysShown] = useState(hydrated && !ready);
+  const [belowFold, setBelowFold] = useState(false);
   const isInView = useInView(ref, view);
 
   useEffect(() => {
-    if (mountedOnClient) return;
+    if (!ready || startsHidden || staysShown || !waitForView) return;
     const box = ref.current?.getBoundingClientRect();
-    if (box && box.top >= window.innerHeight) controls.set(hidden);
-    // Only once, on mount: later layout changes never hide content again.
+    if (!box || box.top < window.innerHeight) return;
+    // Measured once, when the features are there: later layout changes never hide content again.
+    setBelowFold(true);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [ready]);
 
-  useEffect(() => {
-    if (isInView || !waitForView) void controls.start(shown);
-  }, [controls, isInView, waitForView, shown]);
-
-  return { controls, initial: mountedOnClient ? hidden : (false as const) };
+  const show = isInView || !waitForView;
+  if (startsHidden) return { initial: hidden, animate: show ? shown : hidden };
+  return { initial: false as const, animate: belowFold && !show ? hiddenAtOnce : shown };
 }
 
 /** Scroll-triggered fade-up — use once per section block */
@@ -89,6 +100,7 @@ export function Reveal({
     ref,
     REVEAL_VIEW,
     fade ? REVEAL_FADE_HIDDEN : REVEAL_HIDDEN,
+    fade ? REVEAL_FADE_HIDDEN_AT_ONCE : REVEAL_HIDDEN_AT_ONCE,
     fade ? REVEAL_FADE_SHOWN : REVEAL_SHOWN,
   );
 
@@ -101,7 +113,7 @@ export function Reveal({
       ref={ref}
       className={className}
       initial={reveal.initial}
-      animate={reveal.controls}
+      animate={reveal.animate}
       transition={{ ...revealTransition, delay }}
       {...rest}
     >
@@ -131,7 +143,7 @@ export function Stagger({
 }: StaggerProps) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement | null>(null);
-  const reveal = useScrollReveal(ref, STAGGER_VIEW, "hidden", "show", mode === "scroll");
+  const reveal = useScrollReveal(ref, STAGGER_VIEW, "hidden", "hiddenAtOnce", "show", mode === "scroll");
 
   if (reduce) {
     return <div className={className}>{children}</div>;
@@ -143,7 +155,7 @@ export function Stagger({
       className={className}
       variants={staggerContainerVariants}
       initial={reveal.initial}
-      animate={reveal.controls}
+      animate={reveal.animate}
     >
       {children}
     </m.div>
@@ -209,7 +221,7 @@ export function InViewItem({
 }) {
   const reduce = useReducedMotion();
   const ref = useRef<HTMLDivElement | null>(null);
-  const reveal = useScrollReveal(ref, ITEM_VIEW, ITEM_HIDDEN, ITEM_SHOWN);
+  const reveal = useScrollReveal(ref, ITEM_VIEW, ITEM_HIDDEN, ITEM_HIDDEN_AT_ONCE, ITEM_SHOWN);
 
   if (reduce) {
     return <div className={className}>{children}</div>;
@@ -220,7 +232,7 @@ export function InViewItem({
       ref={ref}
       className={className}
       initial={reveal.initial}
-      animate={reveal.controls}
+      animate={reveal.animate}
       transition={revealTransition}
     >
       {children}

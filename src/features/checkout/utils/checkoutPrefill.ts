@@ -119,7 +119,7 @@ export function holdsSavedAddress(form: AddressFields, saved: AddressFields): bo
   return Boolean(saved.address1.trim()) && same(form.address1, saved.address1) && same(form.city, saved.city);
 }
 
-/** How a saved address reads in the chooser: name, street, city (D146). */
+/** How a saved address reads in the chooser: name, street, city (D146), and the country where they differ. */
 export function savedAddressChoiceLabel(address: {
   label?: string | null;
   fullName?: string | null;
@@ -127,7 +127,7 @@ export function savedAddressChoiceLabel(address: {
   lastName?: string | null;
   address1?: string | null;
   city?: string | null;
-}): string {
+}, country?: string | null): string {
   const name = address.fullName || [address.firstName, address.lastName].filter(Boolean).join(" ");
-  return [address.label, name, address.address1, address.city].filter((part) => part && part.trim()).join(", ");
+  return [address.label, name, address.address1, address.city, country].filter((part) => part && part.trim()).join(", ");
 }

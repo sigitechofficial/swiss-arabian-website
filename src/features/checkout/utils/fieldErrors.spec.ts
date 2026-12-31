@@ -65,6 +65,16 @@ describe("checkout field problems (UAE-G883)", () => {
     ]);
   });
 
+  it("in Arabic the sentence agrees with the field, not with its name (796)", async () => {
+    const t = createTranslator("ar", await loadMessages("ar"));
+    const f = form(`<input name="delEmirate" required aria-label="الإمارة"><input name="delPart-building" required aria-label="المبنى"><input name="delPostal" pattern="[0-9]+" value="x" aria-label="الرمز البريدي">`);
+    expect(formFieldProblems(f).map((problem) => problemText(f, problem, t, () => true).text)).toEqual([
+      "هذا الحقل مطلوب: الإمارة",
+      "هذا الحقل مطلوب: المبنى",
+      "تحقّق من هذا الحقل: الرمز البريدي",
+    ]);
+  });
+
   it("never puts a translated field name inside a sentence still in English", async () => {
     const t = createTranslator("ar", await loadMessages("ar"));
     const f = form(`<label><span>المبنى</span><input name="delPart-building" required></label><input name="delCity" required aria-label="المدينة">`);

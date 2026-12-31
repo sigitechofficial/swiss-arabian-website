@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { AnimatePresence, m } from "framer-motion";
+import { useMotionReady } from "@/lib/motion/motionReady";
 import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 import { useAnnouncementBar } from "@/features/cms/hooks/useCmsGlobalRegion";
 import { resolveCmsLink } from "@/features/cms/utils/resolveCmsLink";
@@ -93,6 +94,8 @@ export function TopbarTicker() {
 
   // Restart from the first message when the list changes size.
   const [messageCount, setMessageCount] = useState(messages.length);
+  // Hidden first only when the animation features are there to show it (798).
+  const motionReady = useMotionReady();
   if (messageCount !== messages.length) {
     setMessageCount(messages.length);
     setIndex(0);
@@ -148,7 +151,7 @@ export function TopbarTicker() {
           lang={announcement.otherLanguage ?? undefined}
           key={messages[index]}
           title={announcementPlainText(messages[index])}
-          initial={{ opacity: 0 }}
+          initial={motionReady ? { opacity: 0 } : false}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.4, ease: [0.4, 0, 0.2, 1] }}
