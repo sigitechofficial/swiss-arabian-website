@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { getTranslator } from "@/lib/i18n/messages";
 import { deliveryDaysText } from "@/lib/format/deliveryDays";
 import type { StorefrontMarketDelivery } from "@/features/markets/types/market";
-import { fillContentData, fillContentHtml, fillContentMessage, fillContentText, splitSentences } from "./contentTokens";
+import { fillContentData, fillContentHtml, fillContentMessage, fillContentText, namesToken, splitSentences } from "./contentTokens";
 import { contentTokenValues } from "./contentTokenValues";
 
 /** B13-4: delivery days come only from the delivery method; `{deliveryDays}` never reaches a shopper. */
@@ -189,5 +189,13 @@ describe("return window tokens", () => {
     expect(
       fillContentData([{ type: "p", text: "Exchanges within {exchangeWindowDays} days." }], v),
     ).toEqual([{ type: "p", text: "Exchanges within 7 days." }]);
+  });
+
+  it("{offer:AED 100}, a special offer's own amount, reads as staff wrote it", () => {
+    const bar = "Free delivery over {offer:AED 100}";
+    expect(namesToken([bar])).toBe(true);
+    expect(fillContentMessage(bar, {})).toBe("Free delivery over AED 100");
+    expect(fillContentText("Free over {offer:د.إ. 100} now. Free over {freeDeliveryThreshold}.", {})).toBe("Free over د.إ. 100 now.");
+    expect(fillContentData({ html: "<p>Free over <b>{offer:AED 100}</b></p>" }, {})).toEqual({ html: "<p>Free over <b>AED 100</b></p>" });
   });
 });
