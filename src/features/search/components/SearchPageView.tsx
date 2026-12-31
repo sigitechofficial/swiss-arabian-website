@@ -6,9 +6,7 @@ import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { usePathname, useRouter } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
-import { useEffect, useRef } from "react";
-import { trackSearchResultClicked, trackSearchResultsViewed } from "@/lib/analytics/siteEvents";
-import { uuidv4 } from "@/lib/analytics/tracker";
+import { useEffect } from "react";
 import { recommendationIndexForClick } from "@/lib/analytics/useRecommendationTracking";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { CatalogInfiniteSentinel } from "@/features/catalog/components/CatalogInfiniteSentinel";
@@ -21,6 +19,7 @@ import {
   SEARCH_SORT_OPTIONS,
 } from "../constants";
 import { useCatalogSearch } from "../hooks/useCatalogSearch";
+import { useSearchResultsReport } from "../hooks/useSearchResultsReport";
 import { useNewLaunchesPreview } from "../hooks/useNewLaunchesPreview";
 import { useSearchShortcuts } from "../hooks/useSearchShortcuts";
 import { rememberSearchQuery } from "../utils/recentSearches";
@@ -37,7 +36,6 @@ import { CatalogSortMenu } from "@/features/catalog/components/catalog/CatalogSo
 import { crumbs, crumbsList, searchProductGrid } from "@/styles/shopChrome";
 import { tapArea } from "@/styles/tapArea";
 import { pageContainer } from "@/styles/siteChrome";
-import { useAdSearch } from "@/lib/analytics/useAdEvents";
 import { SearchX } from "lucide-react";
 import { StateIcon } from "@/components/ui/StateIcon";
 import type { SearchReading } from "../api/searchReading";
@@ -72,6 +70,7 @@ export function SearchPageView({
     reading,
     total,
     isLoading,
+    isSettled,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -89,15 +88,7 @@ export function SearchPageView({
     if (trimmed.length >= SEARCH_MIN_QUERY_LENGTH) rememberSearchQuery(trimmed);
   }, [trimmed]);
 
-  // Search reports: one search per query shown, with its result count; clicks on its results carry its id.
-  const searchRef = useRef<{ query: string; id: string } | null>(null);
-  useEffect(() => {
-    if (!hasQuery || tooShortQuery || isLoading || isError) return;
-    if (searchRef.current?.query === trimmed) return;
-    searchRef.current = { query: trimmed, id: uuidv4() };
-    trackSearchResultsViewed(searchRef.current.id, trimmed, total);
-  }, [trimmed, hasQuery, tooShortQuery, isLoading, isError, total]);
-  useAdSearch(hasQuery && !tooShortQuery && !isLoading && !isError ? trimmed : null);
+  const reportClick = useSearchResultsReport(trimmed, { isSettled, total });
 
   const noMatch = hasQuery && !tooShortQuery && !isError && !isLoading && !products.length;
 
@@ -187,11 +178,10 @@ export function SearchPageView({
           <section
             aria-labelledby="search-heading"
             onClickCapture={(event) => {
-              const search = searchRef.current;
               const target = event.target instanceof Element ? event.target : null;
-              if (!search || !target) return;
+              if (!target) return;
               const index = recommendationIndexForClick(target, event.currentTarget, cards);
-              if (index >= 0) trackSearchResultClicked(search.id, cards[index], index + 1);
+              if (index >= 0) reportClick(cards[index], index + 1);
             }}
           >
             <WishlistStatusScope>

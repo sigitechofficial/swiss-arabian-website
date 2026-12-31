@@ -1,14 +1,8 @@
 import { env } from "@/lib/config/env";
 import { endSession } from "@/lib/auth/endSession";
 import { promotionPreviewHeaders } from "@/features/promotions/utils/promotionPreview";
-import {
-  accessTokenGeneration,
-  getAccessToken,
-  hasStoredSession,
-  legacyRefreshToken,
-  removeLegacyTokens,
-  setAccessToken,
-} from "@/lib/auth/token";
+import { awaitSessionReady, refreshAccessToken } from "@/lib/auth/sessionRefresh";
+import { getAccessToken, hasStoredSession } from "@/lib/auth/token";
 import {
   isShopUnavailablePath,
   SHOP_UNAVAILABLE_CODES,
@@ -19,6 +13,14 @@ import { resolveStorefrontHost } from "./storefrontHost";
 import { sitePagesTag } from "@/lib/site/siteIntegrations.types";
 import { behaviorIdentityHeaders } from "@/lib/analytics/tracker";
 import { getOrCreateGuestToken } from "@/features/cart/utils/guestToken";
+
+// The session's one refresh, for the callers that import it from here.
+export {
+  awaitSessionReady,
+  refreshAccessToken,
+  resetSessionRestoreForTests,
+  type RefreshOutcome,
+} from "@/lib/auth/sessionRefresh";
 
 type ApiEnvelope<T> = {
   success: boolean;
@@ -48,17 +50,6 @@ type RequestOptions = {
 };
 
 /**
- * How a session refresh ended: a new token, the refresh token refused (the
- * session is over), or the server not reached / failing (the session may still
- * be good: never sign the shopper out for that).
- */
-export type RefreshOutcome = "refreshed" | "rejected" | "unreachable";
-
-let refreshInFlight: Promise<RefreshOutcome> | null = null;
-/** True once this page's first session refresh has ended, whatever its outcome. */
-let sessionRestoreSettled = false;
-
-/**
  * The page's language (`<html lang>`), sent as `x-storefront-language` so the
  * backend writes emails (sign-in codes, welcome) in the language the shopper
  * is reading. Server-side calls send none; the backend then uses the brand default.
@@ -71,80 +62,6 @@ export function pageLanguage(): string | null {
 
 const PUBLIC_AUTH_PATH =
   /^\/storefront\/auth\/(login|register|refresh|verify-|forgot-password|reset-password|otp\/|oauth\/(google|apple|code))/;
-
-/**
- * One refresh at a time across all tabs of this address (Web Locks, where the
- * browser has them): the refresh token rotates, so two tabs refreshing with the same
- * cookie at once could leave the browser holding the replaced one.
- */
-async function withRefreshLock<T>(work: () => Promise<T>): Promise<T> {
-  const locks = typeof navigator !== "undefined" ? navigator.locks : undefined;
-  if (!locks?.request) return work();
-  return locks.request("sa-storefront-refresh", work) as Promise<T>;
-}
-
-/**
- * A new access token from the website's refresh route. The refresh token is the
- * httpOnly cookie the website's server reads (UAE-G369): the page sends none, except
- * once to move a session an older version of the website kept in localStorage.
- */
-async function tryRefresh(): Promise<RefreshOutcome> {
-  if (refreshInFlight) return refreshInFlight;
-
-  const seen = accessTokenGeneration();
-  refreshInFlight = withRefreshLock(async (): Promise<RefreshOutcome> => {
-    // Another tab refreshed, signed in or signed out while this one waited: use that.
-    if (accessTokenGeneration() !== seen) return getAccessToken() ? "refreshed" : "rejected";
-    const legacy = legacyRefreshToken();
-    if (!legacy && !hasStoredSession()) return "rejected";
-
-    try {
-      const headers: Record<string, string> = { "Content-Type": "application/json" };
-      const storefrontHost = await resolveStorefrontHost();
-      if (storefrontHost) headers["x-storefront-host"] = storefrontHost;
-      const res = await fetch(`${env.apiBaseUrl}/storefront/auth/refresh`, {
-        method: "POST",
-        headers,
-        credentials: "same-origin",
-        body: JSON.stringify(legacy ? { refreshToken: legacy } : {}),
-      });
-      // 5xx and rate limits say nothing about the session.
-      if (res.status >= 500 || res.status === 429) return "unreachable";
-      // Exchanged or refused: either way the old localStorage copy is done with.
-      removeLegacyTokens();
-      if (!res.ok) return "rejected";
-      const json = (await res.json()) as ApiEnvelope<{
-        token?: { accessToken: string };
-        accessToken?: string;
-      }>;
-      const access = json.data?.token?.accessToken ?? json.data?.accessToken;
-      if (!json.success || !access) return "rejected";
-      setAccessToken(access);
-      return "refreshed";
-    } catch {
-      // Offline, connection reset, unreadable reply.
-      return "unreachable";
-    }
-  }).finally(() => {
-    refreshInFlight = null;
-    sessionRestoreSettled = true;
-  });
-
-  return refreshInFlight;
-}
-
-/**
- * Waits, on a new page, until the session this browser holds has been restored (the access token
- * is in memory only, so a new page has none until the refresh route answers). Immediate when there
- * is no stored session, a token is already here, on the server, or once the first restore ended
- * (signed in, refused, or the server not reached: then the call goes as it is). Shares the
- * single refresh the session bootstrap (AuthSessionProvider) starts.
- */
-export async function awaitSessionReady(): Promise<void> {
-  if (typeof window === "undefined" || sessionRestoreSettled || getAccessToken()) return;
-  if (!hasStoredSession() && !legacyRefreshToken()) return;
-  await tryRefresh();
-}
 
 /** `path` with the guest token on its query, when the shopper call goes without a session. */
 function withShopperIdentity(path: string, options: RequestOptions): string {
@@ -245,7 +162,7 @@ async function request<T>(
     !PUBLIC_AUTH_PATH.test(path);
 
   if (canRefresh) {
-    const outcome = await tryRefresh();
+    const outcome = await refreshAccessToken();
     if (outcome === "refreshed") {
       return request<T>(method, path, body, options, true);
     }
@@ -268,7 +185,7 @@ async function request<T>(
     typeof window !== "undefined" &&
     hasStoredSession()
   ) {
-    if (getAccessToken() || (await tryRefresh()) === "refreshed") {
+    if (getAccessToken() || (await refreshAccessToken()) === "refreshed") {
       return request<T>(method, path, body, options, true);
     }
   }
@@ -366,7 +283,7 @@ export async function apiPostStream(
 
   if (!(res.headers.get("content-type") ?? "").includes("text/event-stream") || !res.body) {
     if (res.status === 401 && !options.skipAuth && !retried) {
-      const outcome = await tryRefresh();
+      const outcome = await refreshAccessToken();
       if (outcome === "refreshed") return apiPostStream(path, body, onEvent, options, true);
       if (outcome === "unreachable") throw new ApiClientError(503, { code: CLIENT_ERROR_CODES.unreachable });
       endSession();
@@ -454,15 +371,4 @@ function dispatchStreamEvent(block: string, onEvent: (event: string, data: unkno
     return;
   }
   onEvent(event || "message", parsed);
-}
-
-/** Expose refresh for session bootstrap (single-flight). */
-export function refreshAccessToken(): Promise<RefreshOutcome> {
-  return tryRefresh();
-}
-
-/** Tests only: a new page (no session restore has run yet). */
-export function resetSessionRestoreForTests(): void {
-  sessionRestoreSettled = false;
-  refreshInFlight = null;
 }

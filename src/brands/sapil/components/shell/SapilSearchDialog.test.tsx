@@ -22,12 +22,13 @@ const answer = vi.hoisted(() => ({
 // The search sheet reads the server's suggestions (SEARCH-ENT): the same answer, as the suggest hook gives it.
 vi.mock("@/features/search/hooks/useSearchSuggest", () => ({
   useSearchSuggest: (q: string) => {
-    const state = answer.state as { products?: unknown[]; total?: number; isSearching?: boolean; isSettled?: boolean; isError?: boolean; completions?: unknown[]; named?: unknown[]; explore?: unknown[] };
+    const state = answer.state as { query?: string; products?: unknown[]; total?: number; isSearching?: boolean; isSettled?: boolean; isError?: boolean; completions?: unknown[]; named?: unknown[]; explore?: unknown[] };
     const typed = q.trim().length >= 2;
     return {
       data:
         typed && state.products
           ? {
+              query: state.query ?? q.trim(),
               products: state.products,
               total: state.total ?? state.products.length,
               completions: state.completions ?? [],
@@ -39,6 +40,12 @@ vi.mock("@/features/search/hooks/useSearchSuggest", () => ({
       isError: typed && Boolean(state.isError),
     };
   },
+}));
+const tracked = vi.hoisted(() => ({ viewed: vi.fn(), clicked: vi.fn() }));
+vi.mock("@/lib/analytics/siteEvents", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/analytics/siteEvents")>()),
+  trackSearchResultsViewed: tracked.viewed,
+  trackSearchResultClicked: tracked.clicked,
 }));
 // Prices without the shopper's discount query (no query client here): the list price, as a card shows it.
 vi.mock("@/features/promotions/hooks/useProductDisplayPrice", () => ({
@@ -207,6 +214,26 @@ describe("Sapil search: typing (owner 2026-12-30, as capable as Swiss Arabian's)
     expect(push).toHaveBeenCalledWith(expect.stringContaining("/products/oud-al-lail"));
     expect(JSON.parse(window.localStorage.getItem("sa-recent-searches") ?? "[]")).toEqual(["oud"]);
     expect(useUiStore.getState().searchOpen).toBe(false);
+  });
+
+  it("a place picked before the next answer came reports the answer on screen; with none, nothing", () => {
+    tracked.viewed.mockReset();
+    const pickPlace = () => {
+      const link = within(screen.getByRole("region", { name: "Shop by" })).getAllByRole("link")[0];
+      link.addEventListener("click", (event) => event.preventDefault());
+      fireEvent.click(link);
+    };
+    answer.state = { ...settled(oud, 9), query: "ou", isSearching: true, isSettled: false };
+    render(<SapilSearchDialog quickLinks={chips} menu={menu} />);
+    typeQuery("oud");
+    pickPlace();
+    expect(tracked.viewed).toHaveBeenCalledExactlyOnceWith(expect.any(String), "ou", 9);
+    // Still searching for the first words: their number is not known, and it is not 0.
+    act(() => useUiStore.getState().setSearchOpen(true));
+    answer.state = { isSearching: true };
+    typeQuery("oud");
+    pickPlace();
+    expect(tracked.viewed).toHaveBeenCalledTimes(1);
   });
 
   it("while the answer for what is typed is on its way it says so, never 'nothing found' (UAE-G830)", () => {

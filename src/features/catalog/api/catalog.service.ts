@@ -657,6 +657,11 @@ export async function fetchCatalogSearch(
 }
 
 export type SearchSuggestResult = {
+  /**
+   * The words this answers, as typed. The field keeps the previous answer on screen while the next is
+   * on its way, so what is typed by then may be other words.
+   */
+  query: string;
   reading: SearchReading;
   completions: SearchCompletion[];
   products: ProductSummary[];
@@ -690,6 +695,7 @@ export async function fetchSearchSuggest(
     explore: [],
   };
   return {
+    query: options.q.trim(),
     reading,
     completions: parseSearchCompletions(data.completions),
     products,

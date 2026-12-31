@@ -3,14 +3,13 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { SearchX } from "lucide-react";
 import { StateIcon } from "@/components/ui/StateIcon";
-import { trackSearchResultClicked, trackSearchResultsViewed } from "@/lib/analytics/siteEvents";
-import { uuidv4 } from "@/lib/analytics/tracker";
 import { groupSearchNamed, searchNamedHref, type SearchNamed } from "@/features/search/api/searchReading";
 import { NAMED_ON_PAGE } from "@/features/search/components/SearchReadingNotice";
 import { usePathname, useRouter } from "next/navigation";
 import { DEFAULT_SEARCH_SORT, type CatalogSearchSort } from "@/features/catalog/api/catalog.service";
 import { SEARCH_MIN_QUERY_LENGTH, useCatalogSearch } from "@/features/search";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
+import { useSearchResultsReport } from "@/features/search/hooks/useSearchResultsReport";
 import { rememberSearchQuery } from "@/features/search/utils/recentSearches";
 import { searchHref } from "@/features/search/utils/searchUrl";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
@@ -23,7 +22,6 @@ import { ListingToolbar } from "../../components/catalog/ListingToolbar";
 import { GridMessage, ProductGrid } from "../../components/catalog/ProductGrid";
 import { ShopHero } from "../../components/catalog/ShopHero";
 import { SapilLocaleLink } from "../../components/product/SapilLocaleLink";
-import { useAdSearch } from "@/lib/analytics/useAdEvents";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 
 function SearchIcon() {
@@ -54,28 +52,18 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
   const search = useCatalogSearch(trimmed, { sort, immediate: true, infinite: true });
   const nothing = !hasQuery || tooShort || (!search.isLoading && !search.isError && !search.products.length);
   const newest = useNewLaunchesPreview(nothing, 4);
-  useAdSearch(hasQuery && !tooShort && !search.isLoading && !search.isError ? trimmed : null);
 
   useEffect(() => {
     if (trimmed.length >= SEARCH_MIN_QUERY_LENGTH) rememberSearchQuery(trimmed);
   }, [trimmed]);
 
-  // Search reports, as on Swiss Arabian: one search per query shown, with its result count (searches
-  // without a result included); clicks on its results carry its id.
-  const searchRef = useRef<{ query: string; id: string } | null>(null);
-  useEffect(() => {
-    if (!hasQuery || tooShort || search.isLoading || search.isError) return;
-    if (searchRef.current?.query === trimmed) return;
-    searchRef.current = { query: trimmed, id: uuidv4() };
-    trackSearchResultsViewed(searchRef.current.id, trimmed, search.total);
-  }, [trimmed, hasQuery, tooShort, search.isLoading, search.isError, search.total]);
+  const reportClick = useSearchResultsReport(trimmed, search);
   const onResultClick = (event: MouseEvent<HTMLElement>) => {
-    const current = searchRef.current;
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-    if (!current || !link) return;
+    if (!link) return;
     const href = link.getAttribute("href") ?? "";
     const index = search.products.findIndex((product) => product.slug && href.endsWith(`/products/${product.slug}`));
-    if (index >= 0) trackSearchResultClicked(current.id, search.products[index], index + 1);
+    if (index >= 0) reportClick(search.products[index], index + 1);
   };
   const reading = search.reading;
 

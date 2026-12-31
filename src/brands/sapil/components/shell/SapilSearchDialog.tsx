@@ -10,7 +10,7 @@ import { CardRating } from "@/features/catalog/components/CardRating";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useProductDisplayPrice, useProductOffer } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { offerLineForCard } from "@/features/promotions/types/discovery";
-import { trackSuggestionPick, useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
+import { useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
 import { groupSearchNamed, SHOP_BY_LIMIT, searchNamedHref, shopByNamed, type SearchNamed } from "@/features/search/api/searchReading";
 import { SearchSuggestionText } from "@/features/search/components/SearchSuggestionText";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
@@ -99,6 +99,7 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
     failed,
     goToResults,
     goToHit,
+    trackPlacePick,
     completions,
     named,
     reading,
@@ -185,8 +186,8 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
   // A link inside the sheet leaves it.
   const closeOnLink = (event: MouseEvent) => {
     if (!(event.target as HTMLElement).closest("a")) return;
-    // A place picked for what is typed counts as a search of it (products count in `goToHit`).
-    if (hasQuery) trackSuggestionPick(typed, search.total);
+    // A place picked for what is typed counts as a search (products count in `goToHit`).
+    if (hasQuery) trackPlacePick();
     close();
   };
   const total = Math.max(search.total, hits.length);
