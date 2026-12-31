@@ -12,6 +12,7 @@ import { ACCOUNT_PHONES_ID, useCustomerPhones } from "@/features/account/hooks/u
 import { usePhoneVerification } from "@/features/account/hooks/usePhoneVerification";
 import { COMMUNICATION_PREFERENCES_ID, useCommunicationPreferences } from "@/features/account/hooks/useCommunicationPreferences";
 import { useStoreCreditAccounts } from "@/features/storeCredit/hooks/useStoreCreditAccounts";
+import { useSearchAlerts } from "@/features/account/hooks/useSearchAlerts";
 import { useStockAlerts } from "@/features/account/hooks/useStockAlerts";
 import { useUpdateCustomerMe } from "@/features/account/hooks/useUpdateCustomerMe";
 import { DATE_OF_BIRTH_ID, useDateOfBirthOnFile } from "@/features/account/components/AccountDateOfBirthRow";
@@ -567,6 +568,7 @@ export function SapilAccountProfilePage() {
           </div>
         </Card>
         <SapilStockAlertsCard />
+        <SapilSearchAlertsCard />
         <SapilAccountDeleteCard />
       </div>
     </AccountPage>
@@ -649,6 +651,31 @@ function SapilStockAlertsCard() {
           ))}
         </ul>
       )}
+    </Card>
+  );
+}
+
+/** "Search alerts": the searches the shopper asked to be emailed about. No card without one. */
+function SapilSearchAlertsCard() {
+  const shop = useShopTranslator();
+  const { rows, stopping, stop } = useSearchAlerts();
+  if (rows.length === 0) return null;
+  return (
+    <Card title={shop("searchAlertsTitle")} headingLevel="h3">
+      <p className="text-[14px] text-sapil-ink-2">{shop("searchAlertsBody")}</p>
+      <ul className="list-none" data-testid="account-search-alerts">
+        {rows.map((row) => (
+          <li key={row.id} className="flex items-center justify-between gap-[12px] py-[10px] border-b border-sapil-line last:border-b-0">
+            <span>
+              <span className="block font-[500]">{row.asked}</span>
+              <span className="block text-[14px] text-sapil-ink-2">{row.state}</span>
+            </span>
+            <button type="button" className={linkBtn} disabled={stopping} onClick={() => stop(row.id)} aria-label={row.stopLabel}>
+              {shop("searchAlertsStop")}
+            </button>
+          </li>
+        ))}
+      </ul>
     </Card>
   );
 }

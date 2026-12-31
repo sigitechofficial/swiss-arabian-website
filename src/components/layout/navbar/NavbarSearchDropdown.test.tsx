@@ -13,6 +13,8 @@ type SuggestState = {
   completions?: unknown[];
   named?: unknown[];
   correctedQuery?: string | null;
+  /** The words answered, when not yet what is typed. */
+  query?: string;
 };
 const search = vi.hoisted(() => ({ state: { products: [], isSearching: false, isSettled: false, isError: false } as SuggestState }));
 const push = vi.hoisted(() => vi.fn());
@@ -22,6 +24,7 @@ vi.mock("@/features/search/hooks/useSearchSuggest", () => ({
     data:
       q.trim().length >= 2
         ? {
+            query: search.state.query ?? q.trim(),
             products: search.state.products,
             total: search.state.products.length,
             completions: search.state.completions ?? [],
@@ -40,7 +43,8 @@ vi.mock("@/features/search/hooks/useSearchSuggest", () => ({
     isError: search.state.isError,
   }),
 }));
-vi.mock("@/lib/analytics/siteEvents", () => ({ trackSearchResultsViewed: vi.fn(), trackSearchResultClicked: vi.fn() }));
+const tracked = vi.hoisted(() => ({ viewed: vi.fn(), clicked: vi.fn() }));
+vi.mock("@/lib/analytics/siteEvents", () => ({ trackSearchResultsViewed: tracked.viewed, trackSearchResultClicked: tracked.clicked }));
 vi.mock("@/features/search/hooks/useSearchShortcuts", () => ({ useSearchShortcuts: () => [] }));
 vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunchesPreview: () => [] }));
 vi.mock("@/features/search/hooks/useRecentSearches", () => ({
@@ -143,6 +147,31 @@ describe("NavbarSearchDropdown", () => {
     expect(box).toHaveAttribute("aria-activedescendant", "nav-search-n-family-gourmand");
     fireEvent.keyDown(box, { key: "Enter" });
     expect(push).toHaveBeenCalledWith("/products?fragranceFamily=gourmand");
+  });
+
+  it.each([
+    ["Enter", (box: HTMLElement) => {
+      fireEvent.keyDown(box, { key: "ArrowDown" });
+      fireEvent.keyDown(box, { key: "Enter" });
+    }],
+    ["a click", () => fireEvent.click(screen.getByRole("option", { name: /Vanilla 01/ }))],
+  ])("a product picked by %s before the next answer came reports the words and count it was picked from", (_how, pick) => {
+    tracked.viewed.mockReset();
+    tracked.clicked.mockReset();
+    search.state = {
+      query: "vanilla",
+      products: [{ id: "p1", slug: "vanilla-01", title: "Vanilla 01" }],
+      isSearching: true,
+      isSettled: false,
+      isError: false,
+    };
+    render(<NavbarSearchDropdown />);
+    const box = screen.getByRole("combobox");
+    fireEvent.focus(box);
+    fireEvent.change(box, { target: { value: "vanilla toffee" } });
+    pick(box);
+    expect(tracked.viewed).toHaveBeenCalledExactlyOnceWith(expect.any(String), "vanilla", 1);
+    expect(tracked.clicked).toHaveBeenCalledExactlyOnceWith(tracked.viewed.mock.calls[0][0], expect.objectContaining({ id: "p1" }), 1);
   });
 
   it("Shop by: a family and a note named alike are one chip to the family; families, collections, notes", () => {

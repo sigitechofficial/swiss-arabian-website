@@ -1,4 +1,6 @@
+import { awaitSessionReady, refreshAccessToken } from "@/lib/auth/sessionRefresh";
 import { getAccessToken } from "@/lib/auth/token";
+import { tokenCustomer } from "@/lib/auth/tokenCustomer";
 import { withoutMarketSegment } from "@/lib/site/marketLink";
 import { pagePathWithoutKeys } from "./pageWithoutKeys";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
@@ -25,6 +27,11 @@ import { readAcquisition, type AcquisitionContext } from "./acquisition";
  *   the visit with a visitor id that lasts one store day, never linked to a customer, no plain search
  *   words; or drops it when the market says so);
  * - analytics refused: nothing is sent, and what was waiting is dropped.
+ *
+ * Sign-in: events go with the shopper's access token, so the backend knows whose they are. The first
+ * send waits (shortly) for the page's session restore, and an expired token is refreshed once. An
+ * event is never sent as another shopper than the one signed in when it happened: it then goes
+ * without a token.
  */
 /** NOT_REQUIRED: no choice made in a market that does not ask for consent (as Shopify there). */
 export type TrackingConsent = "GRANTED" | "DENIED" | "UNKNOWN" | "NOT_REQUIRED";
@@ -51,6 +58,8 @@ const BATCH_SIZE = 20;
 const MAX_QUEUE = 200;
 const DEDUPE_WINDOW_MS = 3_000;
 const MAX_PROPERTIES = 20;
+/** The longest a send waits for the session (its restore on a new page, a refresh): then it goes without. */
+const SESSION_WAIT_MS = 3_000;
 
 let queue: BehaviorEventV1[] = [];
 let sequence = 0;
@@ -62,6 +71,15 @@ const recentSignatures = new Map<string, number>();
  * the shopper allows analytics before they leave: consent is not given backwards.
  */
 const anonymousEvents = new WeakSet<BehaviorEventV1>();
+/**
+ * The customer signed in when the event happened, or it was first sent as. None: nobody yet (a guest,
+ * or a new page whose session is still being restored), so it may go with the shopper signed in by then.
+ */
+const eventShopper = new WeakMap<BehaviorEventV1, string>();
+/** This page's one wait for the session restore. */
+let sessionRestored: Promise<unknown> | null = null;
+/** An expired token whose refresh was refused: the session is over, so it is not tried again. */
+let refusedToken: string | null = null;
 
 /**
  * The landing address's acquisition, read when the page loads (the address still has its campaign
@@ -366,6 +384,8 @@ export function track(
     ...(acquisition ? { acquisition } : {}),
   };
   if (mode === "ANONYMOUS") anonymousEvents.add(event);
+  const token = getAccessToken();
+  if (token) eventShopper.set(event, tokenCustomer(token));
   queue.push(event);
   if (queue.length > MAX_QUEUE) queue = queue.slice(queue.length - MAX_QUEUE);
   bindListeners();
@@ -396,35 +416,67 @@ function bindListeners(): void {
     if (document.visibilityState === "hidden") void flushNow();
   });
   window.addEventListener("pagehide", () => {
-    void flushNow();
+    // Some browsers still call the page visible here.
+    void flushNow(true);
   });
 }
 
-/** Send everything queued, in batches. Failed batches are put back (bounded) and retried later. */
-export async function flushNow(): Promise<void> {
+/**
+ * Whether what is queued may be sent now: the switch is on and analytics was not refused. Checked at
+ * send time, as either may have changed since the events were queued (the banner, another tab). When
+ * they may never be sent they are dropped; while the switch is not known yet they wait.
+ */
+function maySendQueue(): boolean {
+  if (firstPartyTracking === null) return false;
+  if (firstPartyTracking && trackingMode() !== "OFF") return true;
+  queue = [];
+  return false;
+}
+
+/** `work`'s answer, or `fallback` when it takes longer than a send may wait for the session. */
+function withinSessionWait<T>(work: Promise<T>, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), SESSION_WAIT_MS);
+    const finish = (value: T) => {
+      clearTimeout(timer);
+      resolve(value);
+    };
+    work.then(finish, () => finish(fallback));
+  });
+}
+
+/**
+ * Send everything queued, in batches. Failed batches are put back (bounded) and retried later.
+ * `leaving`: the page may not come back, so nothing is waited for.
+ */
+export async function flushNow(leaving = pageHidden()): Promise<void> {
   if (flushTimer !== null) {
     clearTimeout(flushTimer);
     flushTimer = null;
   }
-  // Checked again at send time: the switch may be unknown or off by now, or analytics refused
-  // since the events were queued (the banner, another tab). Nothing leaves unless the switch is on
-  // and analytics was not refused.
-  if (firstPartyTracking !== true) {
-    if (firstPartyTracking === false) queue = [];
-    return;
+  if (!maySendQueue() || queue.length === 0) return;
+  if (!leaving) {
+    // A new page has no access token until its session is restored: a signed-in shopper's first events
+    // would arrive as nobody's. They stay queued meanwhile, so a page left now still sends them.
+    sessionRestored ??= withinSessionWait(awaitSessionReady(), undefined);
+    await sessionRestored;
+    if (!maySendQueue()) return;
   }
-  if (trackingMode() === "OFF") {
-    queue = [];
-    return;
-  }
-  // A batch holds events of one kind: anonymous (recorded before a choice) or with consent.
+  // A batch holds events of one kind (anonymous, recorded before a choice, or with consent) and of
+  // one shopper at most.
   const nextBatch = () => {
     const anonymous = anonymousEvents.has(queue[0]);
+    let shopper: string | undefined;
     let size = 0;
-    while (size < queue.length && size < BATCH_SIZE && anonymousEvents.has(queue[size]) === anonymous) size += 1;
+    while (size < queue.length && size < BATCH_SIZE && anonymousEvents.has(queue[size]) === anonymous) {
+      const owner = eventShopper.get(queue[size]);
+      if (owner && shopper && owner !== shopper) break;
+      shopper ??= owner;
+      size += 1;
+    }
     return { batch: queue.splice(0, size), anonymous };
   };
-  if (pageHidden()) {
+  if (leaving || pageHidden()) {
     // Leaving the page: every batch starts now (keepalive), none waits for another's answer, which
     // an unloading page never gets. What fails is kept for a page that comes back (bfcache).
     const batches: Array<{ batch: BehaviorEventV1[]; anonymous: boolean }> = [];
@@ -465,23 +517,58 @@ export function requestBody(
   return anonymous || consent === "UNKNOWN" ? { events } : { events, consentStatus: consent };
 }
 
+/** The access token a batch may go with: the signed-in shopper's, unless its events are another's. */
+function tokenForBatch(events: BehaviorEventV1[]): string | null {
+  const token = getAccessToken();
+  if (!token || token === refusedToken) return null;
+  const customer = tokenCustomer(token);
+  return events.every((event) => (eventShopper.get(event) ?? customer) === customer) ? token : null;
+}
+
+/**
+ * The token to send again with after the backend refused `token` (expired): the refreshed one, from
+ * the session's one refresh, or none when it could not be refreshed or belongs to someone else now.
+ * The tracker never ends the session itself; the shopper's next API call does that.
+ */
+async function tokenAfterRefusal(events: BehaviorEventV1[], token: string): Promise<string | null> {
+  // Unless another call or tab has refreshed it already.
+  if (getAccessToken() === token) {
+    const outcome = await withinSessionWait(refreshAccessToken(), "unreachable");
+    if (outcome === "rejected") refusedToken = token;
+  }
+  const next = tokenForBatch(events);
+  return next === token ? null : next;
+}
+
+async function postBatch(events: BehaviorEventV1[], anonymous: boolean, token: string | null): Promise<Response> {
+  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const host = await resolveStorefrontHost();
+  if (host) headers["x-storefront-host"] = host;
+  const query = storefrontContextQuery();
+  return fetch(`${env.apiBaseUrl}/storefront/analytics/events${query ? `?${query}` : ""}`, {
+    method: "POST",
+    headers,
+    keepalive: true,
+    body: JSON.stringify(requestBody(events, anonymous)),
+  });
+}
+
 async function sendBatch(events: BehaviorEventV1[], anonymous: boolean): Promise<"sent" | "retry"> {
   try {
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    const token = getAccessToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const host = await resolveStorefrontHost();
-    if (host) headers["x-storefront-host"] = host;
-    const query = storefrontContextQuery();
-    const response = await fetch(
-      `${env.apiBaseUrl}/storefront/analytics/events${query ? `?${query}` : ""}`,
-      {
-        method: "POST",
-        headers,
-        keepalive: true,
-        body: JSON.stringify(requestBody(events, anonymous)),
-      },
-    );
+    const token = tokenForBatch(events);
+    if (token) {
+      // From here on theirs, also when the batch has to be sent again.
+      const customer = tokenCustomer(token);
+      for (const event of events) eventShopper.set(event, customer);
+    }
+    let response = await postBatch(events, anonymous, token);
+    if (response.status === 401 && token) {
+      const next = await tokenAfterRefusal(events, token);
+      // Analytics refused, or tracking switched off, while the session was refreshed: dropped.
+      if (!maySendQueue()) return "sent";
+      response = await postBatch(events, anonymous, next);
+    }
     // 4xx means the batch is invalid or refused; retrying cannot help.
     if (response.status >= 500) return "retry";
     return "sent";
@@ -498,6 +585,8 @@ export function resetTrackerForTests(): void {
   // A fresh page: read the test's address again.
   landingAcquisition = undefined;
   acquisitionSentAs.clear();
+  sessionRestored = null;
+  refusedToken = null;
   captureLandingAcquisition();
   queue = [];
   sequence = 0;

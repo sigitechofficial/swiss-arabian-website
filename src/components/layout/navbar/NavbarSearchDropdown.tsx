@@ -218,8 +218,8 @@ export function NavbarSearchDropdown({
       return;
     }
     remember(trimmed);
-    if (option.kind === "product") trackSuggestionPick(trimmed, total, { item: option.product, position: option.position });
-    else trackSuggestionPick(trimmed, total);
+    if (option.kind === "product") trackSuggestionPick(suggest.data, { item: option.product, position: option.position });
+    else trackSuggestionPick(suggest.data);
     close();
     router.push(
       localizeHref(option.kind === "named" ? searchNamedHref(option.named) : `/products/${option.product.slug}`, pathname),
@@ -410,7 +410,7 @@ export function NavbarSearchDropdown({
                               onHover={() => setActiveIndex(options.indexOf(option))}
                               onPick={() => {
                                 remember(trimmed);
-                                trackSuggestionPick(trimmed, total, { item: option.product, position: option.position });
+                                trackSuggestionPick(suggest.data, { item: option.product, position: option.position });
                                 close();
                               }}
                             />

@@ -17,3 +17,7 @@ export const accountLinkBtn =
 
 export const accountBtnGhost =
   "inline-flex h-11 items-center justify-center rounded-md border border-sa-border px-4 text-label font-semibold text-sa-primary hover:border-terra disabled:opacity-50";
+
+/** "Stop alert": the outlined button of the account page, compact at the end of a row. */
+export const accountStopBtn =
+  "inline-flex min-h-10 shrink-0 items-center justify-center rounded-md border border-sa-border bg-white px-3.5 text-caption font-semibold text-sa-primary transition-colors hover:border-terra hover:text-terra focus-visible:border-terra disabled:opacity-60 dark:bg-page";

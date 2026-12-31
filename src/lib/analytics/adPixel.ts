@@ -30,6 +30,7 @@ const PRIVATE_SEGMENTS = new Set([
   "register",
   "reset-password",
   "review",
+  "search-alerts",
   "stock-alerts",
   "track",
   "unsubscribe",
