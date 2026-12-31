@@ -30,7 +30,7 @@ export function ShopHero({
     <header
       className={cx(
         // Compact still (owner 2026-12-30: the products come into the first view).
-        "relative grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-[32px] bg-black text-white rounded-[24px] min-h-[312px] py-[32px] ps-[56px] pe-[40px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:min-h-[200px] max-900:py-[24px] max-900:px-[20px] max-900:rounded-[20px] max-900:gap-[8px]",
+        "relative grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-[32px] bg-black text-white rounded-[24px] min-h-[312px] py-[32px] ps-[56px] pe-[40px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-[minmax(0,1fr)_auto] max-900:min-h-[180px] max-900:py-[20px] max-900:ps-[20px] max-900:pe-[12px] max-900:rounded-[20px] max-900:gap-[8px]",
         className,
       )}
     >
@@ -45,7 +45,7 @@ export function ShopHero({
         eager
         sizes="(max-width: 900px) 40vw, 360px"
         shadow="drop-shadow(0 24px 24px rgba(0,0,0,.55))"
-        className="relative h-[250px] w-[460px] max-1100:w-[380px] max-1100:h-[220px] max-900:hidden"
+        className="relative h-[250px] w-[460px] max-1100:w-[380px] max-1100:h-[220px] max-900:h-[150px] max-900:w-[170px] max-480:h-[120px] max-480:w-[130px]"
       />
     </header>
   );

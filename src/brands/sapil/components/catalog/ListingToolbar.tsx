@@ -51,7 +51,7 @@ function Tick() {
 const SORT_KEY = "__sort";
 
 const FDD =
-  "inline-flex items-center gap-[8px] h-[44px] ps-[18px] pe-[14px] rounded-full bg-sapil-card border border-sapil-line-2 text-[14px] font-[500] whitespace-nowrap [transition:border-color_.18s,background_.18s,color_.18s] hover:border-sapil-accent aria-expanded:border-sapil-accent [&_svg]:w-[16px] [&_svg]:h-[16px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)] max-900:flex-none max-900:h-[40px] max-900:text-[14px]";
+  "inline-flex items-center gap-[6px] h-[38px] ps-[14px] pe-[10px] rounded-full bg-sapil-card border border-sapil-line-2 text-[13px] font-[500] whitespace-nowrap [transition:border-color_.18s,background_.18s,color_.18s] hover:border-sapil-accent aria-expanded:border-sapil-accent [&_svg]:w-[14px] [&_svg]:h-[14px] [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)] max-900:flex-none max-900:h-[38px] max-900:text-[13px]";
 const OPT =
   "flex items-center gap-[12px] py-[11px] px-[12px] rounded-[12px] text-[14px] text-start [transition:background_.15s] hover:bg-sapil-sand [&>i]:w-[20px] [&>i]:h-[20px] [&>i]:border-[1.5px] [&>i]:border-sapil-line-2 [&>i]:grid [&>i]:place-items-center [&>i]:flex-none [&>i]:[transition:all_.15s] [&>i_svg]:w-[13px] [&>i_svg]:h-[13px] [&>i_svg]:text-sapil-white [&>i_svg]:opacity-0 aria-pressed:[&>i]:bg-sapil-accent aria-pressed:[&>i]:border-sapil-accent aria-pressed:[&>i_svg]:opacity-100";
 
@@ -217,20 +217,21 @@ export function ListingToolbar({
         <span
           aria-live="polite"
           // Phones: under the filter chips when there are filters; beside the sort otherwise (search).
-          className={cx("ms-auto text-[14px] tabular-nums [transition:color_.2s]", stuck ? "text-white/80" : "text-sapil-muted", shown.length > 0 && "max-900:ms-0 max-900:w-full max-900:order-3")}
+          className={cx("order-2 ms-auto text-[13px] tabular-nums [transition:color_.2s]", stuck ? "text-white/80" : "text-sapil-muted", shown.length > 0 && "max-900:ms-0 max-900:w-full max-900:order-3")}
         >
           {countLabel}
         </span>
       ) : null}
       {active.length ? (
-        <div className="flex flex-wrap gap-[8px] items-center w-full">
+        // On the filters' line (owner 2026-12-31: a second line looked bad), before the count; phones: own line.
+        <div className="order-1 flex flex-wrap gap-[6px] items-center max-900:w-full max-900:order-4">
           {active.map((a) => (
             <button
               key={`${a.key}:${a.value}`}
               type="button"
               aria-label={t("catalog.removeFilter", { label: a.label })}
               onClick={() => onToggle(a.key, a.value)}
-              className="inline-flex items-center gap-[8px] h-[34px] ps-[14px] pe-[12px] rounded-full bg-sapil-accent-soft text-sapil-accent text-[14px] font-[500] hover:bg-sapil-accent hover:text-sapil-white"
+              className="inline-flex items-center gap-[6px] h-[30px] ps-[12px] pe-[10px] rounded-full bg-sapil-accent-soft text-sapil-accent text-[13px] font-[500] hover:bg-sapil-accent hover:text-sapil-white"
             >
               {a.label}
               <span aria-hidden="true" className="text-[15px] opacity-70">
@@ -241,7 +242,7 @@ export function ListingToolbar({
           <button
             type="button"
             onClick={onClearAll}
-            className="font-[500] text-[14px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
+            className="font-[500] text-[13px] border-b border-current pb-[1px] [transition:color_.18s] hover:text-sapil-accent"
           >
             {t("catalog.clearAll")}
           </button>
