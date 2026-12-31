@@ -28,6 +28,26 @@ export function cardFacts({ formatLabel, targetGender }: Pick<ProductSummary, "f
   };
 }
 
+/** The message for who a bottle is for, as the cards say it. */
+export const CARD_WHO_KEY = { MEN: "card.for.men", WOMEN: "card.for.women", UNISEX: "card.for.unisex" } as const;
+
+/**
+ * The product page's line under the name, built as the cards build theirs: "EDP · Men · 100ML" (owner,
+ * 2026-12-31: one source, not the typed "EDP - For Him - 100ML"). Null when the fields cannot say it: a set
+ * of several bottles ("50 ML + 12 ML") or a label with nothing to read; the page then shows the typed text.
+ */
+export function productFactsLine(
+  product: Pick<ProductSummary, "formatLabel" | "targetGender">,
+  translate: (key: (typeof CARD_WHO_KEY)[CardWho]) => string,
+  locale: string | null | undefined,
+): string | null {
+  if (/\+/.test(product.formatLabel ?? "")) return null;
+  const { type, who, size } = cardFacts(product);
+  if (!type && !size) return null;
+  const words = [type, who && translate(CARD_WHO_KEY[who]), size && sizeInPageLanguage(size, locale)];
+  return words.filter(Boolean).join(" · ");
+}
+
 /** As the shop itself writes it, where that is not the platform's word (the server's `size-in-language`). */
 const HOUSE_STYLE: Record<string, Partial<Record<"milliliter" | "gram", string>>> = { ar: { milliliter: "مل" } };
 
