@@ -78,8 +78,8 @@ export function ListingToolbar({
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const toolbarRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
-  // Stuck to the top of the window: the bar gets a white band across the page and a line under it
-  // (owner 2026-12-31: on the beige cards it faded away). At rest it stays without lines (2026-12-30).
+  // Stuck to the top of the window: the bar gets a black band across the page and floats (owner
+  // 2026-12-31: on the beige cards it faded away). At rest it keeps its own look (2026-12-30).
   const [stuck, setStuck] = useState(false);
   useEffect(() => {
     const el = toolbarRef.current;
@@ -158,9 +158,10 @@ export function ListingToolbar({
       data-sapil-toolbar=""
       className={cx(
         // No divider line at rest and a small gap to the grid (owner 2026-12-30: "too much unnecessary spacing
-        // and hard lines"). Stuck under the header: a white band the page's width with a line under it.
+        // and hard lines"). Stuck under the header: a black band the page's width that floats over the
+        // page with a shadow (owner 2026-12-31); on landing it keeps its own look.
         "sticky top-[var(--sapil-sticky-h,76px)] z-[20] flex items-center gap-[12px] flex-wrap py-[12px] mb-[16px]",
-        "before:content-[''] before:absolute before:inset-y-0 before:inset-x-[calc(50%-50vw)] before:z-[-1] before:bg-sapil-white before:border-b before:border-sapil-line before:shadow-[0_8px_16px_-12px_rgba(0,0,0,.18)] before:opacity-0 before:[transition:opacity_.2s]",
+        "before:content-[''] before:absolute before:inset-y-0 before:inset-x-[calc(50%-50vw)] before:z-[-1] before:bg-black before:shadow-[0_14px_28px_-12px_rgba(0,0,0,.45)] before:opacity-0 before:[transition:opacity_.2s]",
         stuck && "before:opacity-100",
         className,
       )}
@@ -216,7 +217,7 @@ export function ListingToolbar({
         <span
           aria-live="polite"
           // Phones: under the filter chips when there are filters; beside the sort otherwise (search).
-          className={cx("ms-auto text-[14px] text-sapil-muted tabular-nums", shown.length > 0 && "max-900:ms-0 max-900:w-full max-900:order-3")}
+          className={cx("ms-auto text-[14px] tabular-nums [transition:color_.2s]", stuck ? "text-white/80" : "text-sapil-muted", shown.length > 0 && "max-900:ms-0 max-900:w-full max-900:order-3")}
         >
           {countLabel}
         </span>

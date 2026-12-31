@@ -30,22 +30,22 @@ export function ShopHero({
     <header
       className={cx(
         // Compact still (owner 2026-12-30: the products come into the first view).
-        "relative grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-[32px] bg-black text-white rounded-[24px] py-[24px] ps-[40px] pe-[32px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:py-[22px] max-900:px-[20px] max-900:rounded-[20px] max-900:gap-[8px]",
+        "relative grid grid-cols-[minmax(0,1fr)_minmax(0,auto)] items-center gap-[32px] bg-black text-white rounded-[24px] min-h-[312px] py-[32px] ps-[56px] pe-[40px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:min-h-[200px] max-900:py-[24px] max-900:px-[20px] max-900:rounded-[20px] max-900:gap-[8px]",
         className,
       )}
     >
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-0 w-[60%] bg-[radial-gradient(closest-side,rgba(255,246,239,.30),rgba(255,246,239,.08)_60%,transparent)] max-900:hidden" />
       <div className="relative">
-        <h1 className="font-sapil-display font-[400] text-[clamp(28px,3vw,44px)] !leading-[1.05] mt-[4px] mb-[8px] text-white max-900:text-[28px]">{title}</h1>
-        {sub ? <p className="text-[15px] text-white/70 max-w-[60ch]">{sub}</p> : null}
+        <h1 className="font-sapil-display font-[400] text-[clamp(32px,3.6vw,52px)] !leading-[1.05] mt-[4px] mb-[12px] text-white max-900:text-[30px]">{title}</h1>
+        {sub ? <p className="text-[16px] text-white/70 max-w-[52ch] max-900:text-[15px]">{sub}</p> : null}
         {/* No bottle count or from-price (owner 2026-12-30, Sapil team). */}
       </div>
       <BottleTrio
         images={images}
         eager
-        sizes="(max-width: 900px) 40vw, 280px"
+        sizes="(max-width: 900px) 40vw, 360px"
         shadow="drop-shadow(0 24px 24px rgba(0,0,0,.55))"
-        className="relative h-[176px] w-[340px] max-900:hidden"
+        className="relative h-[250px] w-[460px] max-1100:w-[380px] max-1100:h-[220px] max-900:hidden"
       />
     </header>
   );
