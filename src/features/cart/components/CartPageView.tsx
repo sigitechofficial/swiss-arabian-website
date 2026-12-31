@@ -88,7 +88,7 @@ import { CartStickyCheckout } from "./CartStickyCheckout";
 import { CartSummaryActions } from "./CartSummaryActions";
 import { ReturnTermsNote } from "@/features/afterSales/components/ReturnTermsNote";
 import { CartPaymentConfirmingNotice } from "./CartPaymentConfirmingNotice";
-import { CartUnavailableItems } from "./CartUnavailableItems";
+import { BagLineNotices } from "./BagLineNotices";
 import { PopperBurstLayer, useBundleCelebration } from "./BundleCelebration";
 import { listedCouponSaving, listedDeliveryOfferSaving, listedOfferSaving } from "@/features/promotions/utils/appliedOffers";
 import { LineOfferTags, linesSaving } from "@/features/promotions/components/LineOfferTags";
@@ -228,7 +228,7 @@ export function CartPageView() {
           </header>
 
           <CartPaymentConfirmingNotice />
-          <CartUnavailableItems />
+          <BagLineNotices className="mb-6" />
 
           {!ready ? (
             <PageLoading shape="bag" lines={bagLineCount} label={copy("loadingLabel.bag")} />

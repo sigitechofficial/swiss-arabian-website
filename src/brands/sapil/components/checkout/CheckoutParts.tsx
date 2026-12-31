@@ -653,8 +653,8 @@ export function CheckoutEmptyCard({
 }) {
   return (
     <div className="bg-sapil-white rounded-[8px] py-[56px] px-[40px] text-center max-900:py-[40px] max-900:px-[20px]">
-      <h1 className="text-[24px] mb-[10px]">{title}</h1>
-      <p className="text-sapil-ink-2 mb-[24px]">{body}</p>
+      <h1 className={body ? "text-[24px] mb-[10px]" : "text-[24px] mb-[24px]"}>{title}</h1>
+      {body ? <p className="text-sapil-ink-2 mb-[24px]">{body}</p> : null}
       <div className="flex gap-[10px] justify-center flex-wrap">{actions}</div>
     </div>
   );

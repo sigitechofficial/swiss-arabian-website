@@ -5,7 +5,9 @@ import { SavedAddressPicker } from "./SavedAddressPicker";
 import { SavedAddressSummary } from "./SavedAddressSummary";
 import { fldSelectLabel, fldSelectRoot, fldSelectTrigger } from "@/styles/checkoutChrome";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
+import { BagLineNotices } from "@/features/cart/components/BagLineNotices";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useCartStore } from "@/stores/useCartStore";
 import { MissThisSlot, MissThisSwiper } from "@/features/cart/components/MissThisSwiper";
 import { FieldErrorsProvider, fieldErrorId } from "./checkout/FieldErrors";
 import {
@@ -51,6 +53,8 @@ import { StoreCreditOption } from "@/features/storeCredit/components/StoreCredit
 
 export function CheckoutPageView() {
   const t = useShopCopy();
+  // Every item is held: the bag is not empty, but there is nothing to order.
+  const noneOrderable = useCartStore((s) => s.lines.length === 0 && s.unavailableLines.length > 0);
   const router = useLocaleRouter();
   const {
     checkout,
@@ -174,6 +178,9 @@ export function CheckoutPageView() {
               {t("pages.title.checkout")}
             </h1>
           </header>
+
+          {/* Which items are left out, and why: from the bag as it is now (821, 828). */}
+          <BagLineNotices className="mb-6" />
 
           {showLayout ? (
             <div className={checkoutLayout}>
@@ -434,8 +441,8 @@ export function CheckoutPageView() {
 
           {isEmpty ? (
             <section className={checkoutEmpty} id="checkout-empty">
-              <p className={stateEyebrow}>{t("checkout.empty.eyebrow")}</p>
-              <h2 className={doneTitle}>{t("checkout.empty.title")}</h2>
+              <p className={stateEyebrow}>{t(noneOrderable ? "checkout.blocked.eyebrow" : "checkout.empty.eyebrow")}</p>
+              <h2 className={doneTitle}>{t(noneOrderable ? "checkout.orderChanged.nothingOrderable" : "checkout.empty.title")}</h2>
               <LocaleLink
                 className={`${checkoutCta} ${checkoutCtaInline}`}
                 href="/products"
