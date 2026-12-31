@@ -1477,9 +1477,29 @@ export interface paths {
         };
         /**
          * Search products
-         * @description Public DB-backed search within zone-visible products. Second layer `newIn` is the merch collection `new-in` (same pattern as you-may-also-like). Hide the rail when `newIn.products` is empty. No JWT required.
+         * @description Public search within the products the market lists (SEARCH-ENT): names in every language, codes, collections, scent families, notes, formats, tags and text, with plurals, other spellings, typing mistakes and the admin's synonyms. `search` says how the query was read: `correctedQuery` (a typing mistake corrected), `relaxed` with `unmatchedWords` (no product holds every word: those with most of them), and `named` (collections, families and notes the query names). Second layer `newIn` is the merch collection `new-in`. No JWT required.
          */
         get: operations["StorefrontCatalogController_search"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/catalog/search/suggest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search suggestions while typing
+         * @description What the search field offers while a shopper types (SEARCH-ENT): the best products (buyable first) with the results page's count, ways to finish the words (`completions`, each finding products), and the collections, scent families and notes the text names. The last word may be the start of a longer one. Not counted as a search. No JWT required.
+         */
+        get: operations["StorefrontCatalogController_suggest"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4887,6 +4907,78 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/search/wishes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My waiting search alerts
+         * @description Without the words: they are never kept.
+         */
+        get: operations["StorefrontSearchWishesController_list"];
+        put?: never;
+        /** Ask to be emailed when the shop has what a search did not find */
+        post: operations["StorefrontSearchWishesController_ask"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/search/wishes/offered": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Whether this market offers "Tell me when you have it" */
+        get: operations["StorefrontSearchWishesController_offered"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/search/wishes/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Stop a search alert from the link in its email */
+        post: operations["StorefrontSearchWishesController_stop"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/search/wishes/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Stop one of my search alerts */
+        delete: operations["StorefrontSearchWishesController_cancel"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/site": {
         parameters: {
             query?: never;
@@ -6018,6 +6110,10 @@ export interface components {
             /** @example AB3K7N2PQ9XM */
             code: string;
         };
+        AskSearchWishDto: {
+            /** @description What was searched for. Kept as codes only, never as words. */
+            words: string;
+        };
         AssistantChatBodyDto: Record<string, never>;
         AssistantHandoffBodyDto: {
             /**
@@ -7004,6 +7100,33 @@ export interface components {
             /** @description False when nothing was written. */
             saved: boolean;
         };
+        SearchWishAskedDto: {
+            /**
+             * @description CONSENT_NEEDED: the customer has not agreed to marketing emails here; ask, save that, then send this again. HAS_RESULTS: the shop has it by now.
+             * @enum {string}
+             */
+            status: "SAVED" | "CONSENT_NEEDED" | "HAS_RESULTS" | "NOT_AVAILABLE";
+        };
+        SearchWishDto: {
+            /** Format: date-time */
+            askedAt: string;
+            /** Format: date-time */
+            expiresAt: string;
+            /** @description The shop has it; the email follows. */
+            found: boolean;
+            /** Format: uuid */
+            id: string;
+        };
+        SearchWishListDto: {
+            items: components["schemas"]["SearchWishDto"][];
+        };
+        SearchWishStoppedDto: {
+            ok: boolean;
+        };
+        SearchWishesOfferedDto: {
+            /** @description This market shows "Tell me when you have it". */
+            offered: boolean;
+        };
         SelectCartGiftDto: {
             /**
              * @description Promotion code of the gift offer, or the `code` of one of its `giftChoices` (a spend ladder step). Optional when only one offer lists the SKU.
@@ -7214,6 +7337,10 @@ export interface components {
             returnUrl?: string;
             /** @example URD1 */
             zoneCode: string;
+        };
+        StopSearchWishDto: {
+            /** @description The token of the email link. */
+            token: string;
         };
         StorefrontAcceptedCardDto: {
             /** @description Scheme code (VISA, MASTERCARD, AMEX, …). */
@@ -13409,8 +13536,47 @@ export interface operations {
                 featuredNote?: "oud" | "rose" | "vanilla" | "patchouli" | "tobacco" | "incense";
                 /** @description PLP Filter-by fragrance family token from fragrance_family_text (e.g. woody). Same codes as Shop by Fragrance Notes tiles. */
                 fragranceFamily?: string;
-                /** @description Search query (alias of search) */
+                /** @description Search query (alias of search). Read up to 100 characters; longer text is cut. */
                 q?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontCatalogController_suggest: {
+        parameters: {
+            query: {
+                zoneId?: string;
+                /** @description Preferred: resolve market context from zone code */
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                /** @description Locale / language code (e.g. en-AE) */
+                languageCode?: string;
+                /** @description Display currency override when allowed */
+                currencyCode?: string;
+                /** @description Optional shop domain for channel resolution (not Shopify-root) */
+                shopDomain?: string;
+                /** @description What is typed so far. The last word may be the start of a longer one. Read up to 100 characters. */
+                q: string;
+                /** @description Products wanted (1–12). */
+                limit?: number;
             };
             header?: {
                 /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
@@ -20501,6 +20667,164 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontSearchWishesController_list: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchWishListDto"];
+                };
+            };
+        };
+    };
+    StorefrontSearchWishesController_ask: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AskSearchWishDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchWishAskedDto"];
+                };
+            };
+        };
+    };
+    StorefrontSearchWishesController_offered: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchWishesOfferedDto"];
+                };
+            };
+        };
+    };
+    StorefrontSearchWishesController_stop: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StopSearchWishDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchWishStoppedDto"];
+                };
+            };
+        };
+    };
+    StorefrontSearchWishesController_cancel: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchWishStoppedDto"];
+                };
             };
         };
     };

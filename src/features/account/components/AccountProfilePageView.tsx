@@ -2,7 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "@/components/ui/Toaster";
@@ -29,10 +29,10 @@ import { AccountDeleteSection } from "./AccountDeleteSection";
 import { AccountStockAlertsSection } from "./AccountStockAlertsSection";
 import { AccountPageShell } from "./AccountPageShell";
 import { AccountPhonesSection } from "./AccountPhonesSection";
+import { AccountPrefBlock, PROFILE_MEASURE } from "./AccountPrefBlock";
+import { AccountSearchAlertsSection } from "./AccountSearchAlertsSection";
 import { tapArea } from "@/styles/tapArea";
 import { BusyLabel } from "@/components/ui/BusyContent";
-
-const MEASURE = "w-full max-w-[860px]";
 
 function DetailRow({
   label,
@@ -68,31 +68,6 @@ function DetailRow({
         </button>
       ) : null}
     </div>
-  );
-}
-
-function PrefBlock({
-  title,
-  children,
-  soft,
-}: {
-  title: string;
-  children: ReactNode;
-  soft?: boolean;
-}) {
-  return (
-    <section
-      className={`border-b border-sa-border py-4 ${
-        soft ? "bg-section-soft" : "bg-page"
-      }`}
-    >
-      <div className={accountContainer}>
-        <div className={MEASURE}>
-          <h3 className="text-label font-semibold text-sa-primary">{title}</h3>
-          <div className="mt-3 border-t border-sa-border pt-3">{children}</div>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -193,7 +168,7 @@ function ProfileContent() {
       </header>
 
       <section className={`${accountContainer} py-8`}>
-        <div className={MEASURE}>
+        <div className={PROFILE_MEASURE}>
           <h2 className="text-body font-semibold text-sa-primary">
             {t("account.details")}
           </h2>
@@ -231,7 +206,7 @@ function ProfileContent() {
 
       <section className="bg-section-soft py-8">
         <div className={accountContainer}>
-          <div className={MEASURE}>
+          <div className={PROFILE_MEASURE}>
             <h2 className="text-body font-semibold text-sa-primary">
               {t("account.passkeys")}
             </h2>
@@ -257,27 +232,29 @@ function ProfileContent() {
         </h2>
       </section>
 
-      <PrefBlock title={t("account.shippingAddresses")}>
+      <AccountPrefBlock title={t("account.shippingAddresses")}>
         <LocaleLink href="/account/addresses" className={accountLinkBtn}>
           {t("account.manageAddresses")}
           <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
         </LocaleLink>
-      </PrefBlock>
+      </AccountPrefBlock>
 
-      <PrefBlock title={t("account.paymentMethods")}>
+      <AccountPrefBlock title={t("account.paymentMethods")}>
         <LocaleLink href="/account/payments" className={accountLinkBtn}>
           {t("account.viewPayments")}
           <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
         </LocaleLink>
-      </PrefBlock>
+      </AccountPrefBlock>
 
-      <PrefBlock title={t("account.commsPrefs")} soft>
+      <AccountPrefBlock title={t("account.commsPrefs")} soft>
         <AccountConsentsSection />
-      </PrefBlock>
+      </AccountPrefBlock>
 
-      <PrefBlock title={t("stockAlertsTitle")}>
+      <AccountPrefBlock title={t("stockAlertsTitle")}>
         <AccountStockAlertsSection />
-      </PrefBlock>
+      </AccountPrefBlock>
+
+      <AccountSearchAlertsSection />
 
       <AccountDeleteSection />
     </>

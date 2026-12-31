@@ -20,6 +20,7 @@ import { CatalogRoot } from "../../components/catalog/CatalogRoot";
 import { InfiniteMore } from "../../components/catalog/InfiniteMore";
 import { ListingToolbar } from "../../components/catalog/ListingToolbar";
 import { GridMessage, ProductGrid } from "../../components/catalog/ProductGrid";
+import { SapilSearchWish } from "../../components/catalog/SapilSearchWish";
 import { ShopHero } from "../../components/catalog/ShopHero";
 import { SapilLocaleLink } from "../../components/product/SapilLocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
@@ -66,6 +67,12 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
     if (index >= 0) reportClick(search.products[index], index + 1);
   };
   const reading = search.reading;
+  const results = useRef<HTMLElement>(null);
+  /** The empty state goes when products arrive: the focus moves to the section that then holds them. */
+  const searchAgain = () => {
+    results.current?.focus({ preventScroll: true });
+    search.refetch();
+  };
 
   const go = (q: string, nextSort: CatalogSearchSort = sort) =>
     router.push(localizeHref(searchHref({ q, sort: nextSort }), pathname));
@@ -170,7 +177,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
             onSort={(value) => go(trimmed, value as CatalogSearchSort)}
           />
         ) : null}
-        <section aria-label={t("catalog.productsLabel")} className="pb-[104px]" onClickCapture={onResultClick}>
+        <section ref={results} tabIndex={-1} aria-label={t("catalog.productsLabel")} className="pb-[104px] outline-none" onClickCapture={onResultClick}>
           {hasQuery && !tooShort && (search.isLoading || search.isError || search.products.length) ? (
             <>
               {reading && search.products.length ? (
@@ -205,12 +212,16 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
           ) : (
             <>
               {hasQuery && !tooShort ? (
-                <div className="flex flex-col items-center px-[16px] pt-[24px] pb-[8px] text-center" role="status">
-                  <StateIcon icon={SearchX} className="mb-[14px] grid size-14 place-items-center rounded-full bg-sapil-white text-sapil-ink shadow-[inset_0_0_0_1px_var(--sapil-line)]" />
-                  <h2 className="m-0 text-[20px] leading-[1.25] !font-[400] text-sapil-ink wrap-anywhere">
-                    {t("catalog.searchNoMatchTitle", { query: trimmed })}
-                  </h2>
-                  <p className="m-0 mt-[8px] max-w-[460px] text-[14px] leading-[1.6] text-sapil-ink-2">{t("catalog.searchNoMatchTips")}</p>
+                <div className="flex flex-col items-center px-[16px] pt-[24px] pb-[8px] text-center">
+                  <div className="flex flex-col items-center" role="status">
+                    <StateIcon icon={SearchX} className="mb-[14px] grid size-14 place-items-center rounded-full bg-sapil-white text-sapil-ink shadow-[inset_0_0_0_1px_var(--sapil-line)]" />
+                    <h2 className="m-0 text-[20px] leading-[1.25] !font-[400] text-sapil-ink wrap-anywhere">
+                      {t("catalog.searchNoMatchTitle", { query: trimmed })}
+                    </h2>
+                    <p className="m-0 mt-[8px] max-w-[460px] text-[14px] leading-[1.6] text-sapil-ink-2">{t("catalog.searchNoMatchTips")}</p>
+                  </div>
+                  {/* Only for the server's answer to these words, not the previous search's still on screen. */}
+                  {search.isSettled ? <SapilSearchWish key={trimmed} words={trimmed} onHasResults={searchAgain} /> : null}
                   {reading?.explore.length ? (
                     <div className="mt-[22px] grid justify-items-center gap-[10px]">
                       <p className="m-0 text-[14px] font-[500] text-sapil-ink-2">{t("shell.searchExplore")}</p>

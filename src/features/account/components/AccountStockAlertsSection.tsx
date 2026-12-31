@@ -10,13 +10,9 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 
 import type { StorefrontStockAlertView } from "../api/customerAccount.service";
-import { accountLinkBtn } from "../constants/accountForm";
+import { accountLinkBtn, accountStopBtn } from "../constants/accountForm";
 import { useStockAlerts } from "../hooks/useStockAlerts";
 import { tileGround, photoCorner } from "@/styles/productCard";
-
-/** "Stop alert": the outlined button of the account page, compact beside a product. */
-const stopBtn =
-  "inline-flex min-h-10 shrink-0 items-center justify-center rounded-md border border-sa-border bg-white px-3.5 text-caption font-semibold text-sa-primary transition-colors hover:border-terra hover:text-terra focus-visible:border-terra disabled:opacity-60 dark:bg-page";
 
 /**
  * "Back-in-stock alerts": the products the shopper asked to be emailed about, each as a small
@@ -110,7 +106,7 @@ function StockAlertRow({
       </div>
       <button
         type="button"
-        className={stopBtn}
+        className={accountStopBtn}
         disabled={stopping}
         onClick={onStop}
         aria-label={t("stockAlertsStopNamed", { name: item.productName })}

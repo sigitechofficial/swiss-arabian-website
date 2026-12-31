@@ -4,17 +4,23 @@ import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CatalogSearchSort, ProductListResult } from "@/features/catalog/api/catalog.service";
 import { SapilSearchPage } from "@/brands/sapil/pages/catalog/SapilSearchPage";
+import { useAuthStore } from "@/stores/useAuthStore";
 import { SearchPageView } from "../components/SearchPageView";
 
 /**
  * The search reports of both brands' results pages, with the real search hook: only the server's
  * answers are given here, so what stays on screen between two searches is as in the shop.
  */
-const h = vi.hoisted(() => ({ search: vi.fn(), viewed: vi.fn(), clicked: vi.fn(), adTerms: [] as Array<string | null> }));
+const h = vi.hoisted(() => ({ search: vi.fn(), viewed: vi.fn(), clicked: vi.fn(), offered: vi.fn(), saveWish: vi.fn(), adTerms: [] as Array<string | null> }));
 
 vi.mock("@/features/catalog/api/catalog.service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/features/catalog/api/catalog.service")>()),
   fetchCatalogSearch: h.search,
+}));
+vi.mock("../api/searchWishes.service", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../api/searchWishes.service")>()),
+  getSearchWishesOffered: h.offered,
+  saveSearchWish: h.saveWish,
 }));
 vi.mock("@/lib/analytics/siteEvents", () => ({ trackSearchResultsViewed: h.viewed, trackSearchResultClicked: h.clicked }));
 vi.mock("@/lib/analytics/useAdEvents", () => ({ useAdSearch: (term: string | null) => void h.adTerms.push(term) }));
@@ -94,6 +100,8 @@ beforeEach(() => {
   h.viewed.mockReset();
   h.clicked.mockReset();
   h.search.mockReset();
+  h.offered.mockReset().mockResolvedValue({ offered: false });
+  h.saveWish.mockReset();
   h.search.mockImplementation(
     (_zone: string, asked: Asked) => new Promise((resolve, reject) => open.push({ asked, resolve, reject })),
   );
@@ -126,6 +134,28 @@ describe.each([
     await answer("zzqx", 0);
     expect(reports()).toEqual([["oud", 46], ["zzqx", 0]]);
     expect(h.adTerms.at(-1)).toBe("zzqx");
+  });
+
+  it("asks whether we can tell the shopper later only when a search found nothing", async () => {
+    const view = show("oud");
+    await answer("oud", 46);
+    view.search("zzqx");
+    expect(h.offered).not.toHaveBeenCalled();
+    await answer("zzqx", 0);
+    expect(h.offered).toHaveBeenCalledTimes(1);
+  });
+
+  it("searches again when the shop has it by now, and the keyboard's focus stays on the page", async () => {
+    useAuthStore.setState({ bootstrapped: true, isAuthenticated: true });
+    h.offered.mockResolvedValue({ offered: true });
+    h.saveWish.mockResolvedValue({ status: "HAS_RESULTS" });
+    show("zzqx");
+    await answer("zzqx", 0);
+    fireEvent.click(await screen.findByRole("button", { name: "Tell me when you have it" }));
+    await answer("zzqx", 3);
+    expect(screen.getByRole("link", { name: "zzqx-1" })).toBeInTheDocument();
+    expect(screen.queryByTestId("search-wish")).toBeNull();
+    expect(document.activeElement).not.toBe(document.body);
   });
 
   it("a click while the next search is on its way belongs to the search whose products are shown", async () => {
