@@ -18,7 +18,7 @@ export function CollectionHero({
   story,
   meta: _meta,
   ctas: _ctas,
-  color,
+  color: _color,
   photo,
   photoAlt,
   photoSlides,
@@ -47,19 +47,20 @@ export function CollectionHero({
 }) {
   return (
     <header
-      // Brand beige for every listing banner (guidelines 2026-12-30).
-      style={tintStyle("--hc", color ? "var(--sapil-beige)" : undefined)}
+      // Black, as the shop's banner (owner 2026-12-31: "too simple"); `--hc` also frames the hero bottle.
+      style={tintStyle("--hc", "black")}
       // Compact, every part kept (owner 2026-12-30: the products come into the first view; v9 was 460px+).
-      className="grid grid-cols-[minmax(0,7fr)_minmax(0,4fr)] short:grid-cols-1 gap-[32px] items-center bg-[var(--hc)] rounded-[24px] py-[24px] pe-[24px] ps-[32px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:pt-[18px] max-900:px-[18px] max-900:pb-[18px] max-900:gap-[16px] max-900:rounded-[20px]"
+      className="relative grid grid-cols-[minmax(0,7fr)_minmax(0,4fr)] short:grid-cols-1 gap-[32px] items-center bg-[var(--hc)] text-white rounded-[24px] py-[24px] pe-[24px] ps-[40px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:pt-[20px] max-900:px-[20px] max-900:pb-[20px] max-900:gap-[16px] max-900:rounded-[20px]"
     >
-      <div>
-        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,36px)] leading-[1.05] mt-[6px] mb-[6px] max-900:text-[24px]">
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-0 w-[60%] bg-[radial-gradient(closest-side,rgba(255,246,239,.30),rgba(255,246,239,.08)_60%,transparent)] max-900:hidden" />
+      <div className="relative">
+        <h1 className="font-sapil-display font-[400] text-[clamp(28px,3vw,44px)] leading-[1.05] mt-[4px] mb-[8px] text-white max-900:text-[28px]">
           {title}
         </h1>
         {tagline ? (
-          <p className="font-sapil-serif text-[15px] text-sapil-ink-2 mb-[8px] max-900:text-[15px]">{tagline}</p>
+          <p className="font-sapil-serif text-[16px] text-white/80 mb-[8px] max-900:text-[15px]">{tagline}</p>
         ) : null}
-        {story ? <div className="text-[14px] text-sapil-ink-2 max-w-[70ch]">{story}</div> : null}
+        {story ? <div className="text-[14px] text-white/70 max-w-[70ch] [&_a]:text-white">{story}</div> : null}
         {/* No counts, from-prices or buttons in the banner (owner 2026-12-30, Sapil team): its title, line
             and story only. */}
       </div>
@@ -107,7 +108,7 @@ export function CollectionHero({
           eager
           bottom="4%"
           height="86%"
-          shadow="drop-shadow(0 20px 20px rgba(22,20,15,.2))"
+          shadow="drop-shadow(0 24px 24px rgba(0,0,0,.55))"
           sizes="(max-width: 900px) 50vw, 300px"
           className={cx("relative h-full min-h-[150px] flex items-end justify-center max-900:min-h-[140px] short:hidden")}
         />

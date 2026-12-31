@@ -78,6 +78,23 @@ export function ListingToolbar({
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const toolbarRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
+  // Stuck to the top of the window: the bar gets a white band across the page and a line under it
+  // (owner 2026-12-31: on the beige cards it faded away). At rest it stays without lines (2026-12-30).
+  const [stuck, setStuck] = useState(false);
+  useEffect(() => {
+    const el = toolbarRef.current;
+    if (!el) return;
+    const check = () => {
+      const top = parseFloat(getComputedStyle(el).top) || 0;
+      setStuck(window.scrollY > 0 && el.getBoundingClientRect().top <= top + 1);
+    };
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, []);
   const menuRef = useRef<HTMLDivElement>(null);
   const shown = facets.filter((f) => f.options.length || f.selected.length);
   const sortLabel = sorts.find((s) => s.value === sort)?.label ?? sorts[0]?.label ?? "";
@@ -140,9 +157,11 @@ export function ListingToolbar({
       ref={toolbarRef}
       data-sapil-toolbar=""
       className={cx(
-        // No divider line and a small gap to the grid (owner 2026-12-30: "too much unnecessary spacing and
-        // hard lines"); the bar's own paper colour separates it from the cards when it sticks.
-        "sticky top-[76px] z-[20] bg-[rgba(247,243,238,.95)] backdrop-blur-[8px] flex items-center gap-[12px] flex-wrap py-[12px] mb-[16px] max-900:top-[64px]",
+        // No divider line at rest and a small gap to the grid (owner 2026-12-30: "too much unnecessary spacing
+        // and hard lines"). Stuck under the header: a white band the page's width with a line under it.
+        "sticky top-[var(--sapil-sticky-h,76px)] z-[20] flex items-center gap-[12px] flex-wrap py-[12px] mb-[16px]",
+        "before:content-[''] before:absolute before:inset-y-0 before:inset-x-[calc(50%-50vw)] before:z-[-1] before:bg-sapil-white before:border-b before:border-sapil-line before:shadow-[0_8px_16px_-12px_rgba(0,0,0,.18)] before:opacity-0 before:[transition:opacity_.2s]",
+        stuck && "before:opacity-100",
         className,
       )}
     >

@@ -169,7 +169,12 @@ export function SapilProductCard({
     <div
       role="group"
       aria-label={t("product.inBagCount", { count: inBag })}
-      className={cx(QUICK_PILL, "!start-0 !end-0 mx-auto w-[148px] !justify-between px-[4px]")}
+      className={cx(
+        QUICK_PILL,
+        "!start-0 !end-0 mx-auto w-[148px] !justify-between px-[4px]",
+        // Phones have no hover: the pill always shows, filled, a little smaller (owner 2026-12-31).
+        "max-749:!flex max-749:!opacity-100 max-749:![transform:none] max-749:!text-sapil-white max-749:before:![transform:translateY(0)_rotate(-4deg)] max-749:w-[128px] max-749:min-h-[40px] max-749:!bottom-[12px]",
+      )}
     >
       <button
         type="button"
@@ -295,7 +300,8 @@ export function SapilProductCard({
         tags={highlightTags?.length ? highlightTags.slice(0, 2) : undefined}
         tagsHighlighted={Boolean(highlightTags?.length)}
         shape={model.shape}
-        onAdd={add}
+        // Phones: the round + adds; once the bag holds it, the − n + pill takes its place.
+        onAdd={inBag > 0 && line ? undefined : add}
         added={added}
         quickLabel={t("product.shopNow")}
         quick={quick}
