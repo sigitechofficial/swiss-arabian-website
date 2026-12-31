@@ -41,7 +41,6 @@ import {
   FieldGrid,
   RadioCardGroup,
   SelectField,
-  Wrap,
   fieldControlClass,
   type RadioCardOption,
 } from "../../ui";
@@ -64,11 +63,11 @@ import { deliveryDaysParts } from "@/lib/format/deliveryDays";
 export function CheckoutTop() {
   const t = useSapilCopy();
   return (
-    <Wrap as="section" className="pb-[8px]" aria-labelledby="checkout-heading">
-      <header className="pt-[28px] mb-[24px] max-900:pt-[20px] max-900:mb-[16px]">
+    <section className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut pb-[4px]" aria-labelledby="checkout-heading">
+      <header className="pt-[24px] mb-[16px] max-900:pt-[16px] max-900:mb-[12px]">
         <h1
           id="checkout-heading"
-          className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] leading-[1] max-900:text-[24px]"
+          className="font-sapil-display font-[400] text-[clamp(23px,2.2vw,30px)] leading-[1.1] max-900:text-[23px]"
         >
           {t("checkout.title")}
         </h1>
@@ -84,7 +83,7 @@ export function CheckoutTop() {
           </li>
         </ol>
       </header>
-    </Wrap>
+    </section>
   );
 }
 
@@ -106,12 +105,13 @@ export function CheckoutBox({
     <section
       id={id}
       aria-labelledby={headingId}
-      className="bg-sapil-white rounded-[24px] pt-[24px] px-[24px] pb-[26px] max-900:py-[20px] max-900:px-[16px] max-900:rounded-[20px]"
+      // Swiss Arabian's `.cbox` (owner 2026-12-31): white, 8px corners, 16px inside (8px on phones).
+      className="bg-sapil-white rounded-[8px] p-[16px] max-[767px]:p-[8px]"
     >
-      <header className="mb-[18px] pb-[14px] border-b border-sapil-line">
+      <header className="mb-[12px]">
         <h2
           id={headingId}
-          className="font-sapil-sans font-[500] text-[18px] leading-[1.2]"
+          className="font-sapil-sans font-[500] text-[16px] leading-[1.25]"
         >
           {title}
         </h2>

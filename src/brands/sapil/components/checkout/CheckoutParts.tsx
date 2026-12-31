@@ -440,14 +440,15 @@ export function OrderSummary({
       className={cx(
         // Desktop: the column stays in view and fits the screen; only the item list scrolls, so the
         // total is always visible (Azure QA-100, as Swiss Arabian's QA-73). Phones: the page scrolls.
-        sticky && "sticky top-[100px] flex flex-col max-h-[calc(100dvh-120px)] overflow-y-auto max-900:block max-900:max-h-none max-900:overflow-visible",
-        "bg-sapil-white rounded-[28px] p-[28px] shadow-[0_1px_2px_rgba(60,45,30,.04),0_24px_48px_-32px_rgba(60,45,30,.3)]",
-        "max-900:static max-900:p-[20px] max-900:rounded-[20px]",
+        // As Swiss Arabian's summary (owner 2026-12-31): 24px under the header, white, 8px corners, 16px inside.
+        sticky && "sticky top-[calc(var(--sapil-sticky-h,0px)+24px)] flex flex-col max-h-[calc(100dvh-var(--sapil-sticky-h,0px)-48px)] overflow-y-auto max-900:block max-900:max-h-none max-900:overflow-visible",
+        "bg-sapil-white rounded-[8px] p-[16px] shadow-[0_8px_28px_rgba(0,0,0,0.04)]",
+        "max-900:static max-[767px]:p-[8px]",
         phoneFirst && "max-900:order-[-1]",
         open ? "max-900:block" : "max-900:hidden",
       )}
     >
-      <h2 className="font-sapil-sans font-[500] text-[18px] leading-[normal] mb-[12px] max-900:hidden">{title ?? t("checkout.summary")}</h2>
+      <h2 className="font-sapil-sans font-[500] text-[16px] leading-[normal] mb-[12px] max-900:hidden">{title ?? t("checkout.summary")}</h2>
       {lines.length ? (
         // Only the items scroll (fade + "more" button while some are below), never shorter than
         // two lines; phones show the whole list (the page scrolls).
@@ -603,7 +604,7 @@ function PromoForm({ value, onChange, onSubmit, disabled, busy, submitLabel, mes
           value={value}
           disabled={disabled}
           onChange={(event) => onChange(event.target.value)}
-          className="h-[46px] rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[14px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
+          className="h-[46px] rounded-[10px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[14px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
         />
         <Button type="submit" variant="line" disabled={disabled || busy || !value.trim()} className="!h-[46px] !px-[18px] shrink-0">
           {submitLabel}
