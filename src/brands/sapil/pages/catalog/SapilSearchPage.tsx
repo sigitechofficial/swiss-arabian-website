@@ -16,7 +16,7 @@ import { searchHref } from "@/features/search/utils/searchUrl";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
 import { localizeHref } from "@/lib/i18n/localePath";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Breadcrumbs, Button, Eyebrow, SearchClearButton, Wrap } from "../../ui";
+import { Breadcrumbs, Button, Eyebrow, SearchClearButton, Wrap, cx } from "../../ui";
 import { CatalogRoot } from "../../components/catalog/CatalogRoot";
 import { InfiniteMore } from "../../components/catalog/InfiniteMore";
 import { ListingToolbar } from "../../components/catalog/ListingToolbar";
@@ -284,7 +284,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
 function NamedChips({ label, items, centered = false }: { label: string; items: readonly SearchNamed[]; centered?: boolean }) {
   const t = useSapilCopy();
   const kindKey = { collection: "shell.searchKindCollection", family: "shell.searchKindFamily", note: "shell.searchKindNote" } as const;
-  const row = `flex flex-wrap items-center gap-[8px]${centered ? " justify-center" : ""}`;
+  const row = cx("flex flex-wrap items-center gap-[8px]", centered && "justify-center");
   return (
     <nav aria-label={label} className="grid gap-[8px]">
       {groupSearchNamed(items).map((group) => {
@@ -292,7 +292,7 @@ function NamedChips({ label, items, centered = false }: { label: string; items: 
         return (
           <div key={group.kind} className={row}>
             <span className="text-[13px] font-[500] text-sapil-ink-2">{groupLabel}</span>
-            <ul className={`m-0 list-none p-0 ${row}`} aria-label={groupLabel}>
+            <ul className={cx("m-0 list-none p-0", row)} aria-label={groupLabel}>
               {group.items.map((item) => (
                 <li key={`${item.kind}:${item.key}`}>
                   <SapilLocaleLink
