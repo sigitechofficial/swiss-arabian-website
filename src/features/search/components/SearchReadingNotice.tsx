@@ -6,6 +6,9 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { searchNamedHref, type SearchNamed, type SearchReading } from "../api/searchReading";
 import { searchHref } from "../utils/searchUrl";
 
+/** Named places over the results: a few, so the products stay in the first view on a phone. */
+export const NAMED_ON_PAGE = 4;
+
 const link = "font-medium text-copper underline! underline-offset-[3px]";
 const chip =
   "inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-caption font-medium no-underline border-[var(--line)] bg-white text-[var(--ink)] hover:border-copper hover:text-copper";
@@ -34,7 +37,7 @@ export function SearchReadingNotice({ reading }: { reading: SearchReading | null
           {t("search.relaxed", { words: reading.unmatchedWords.join(" ") })}
         </p>
       ) : null}
-      {reading.named.length ? <SearchNamedLinks title={t("search.named.title")} items={reading.named} /> : null}
+      {reading.named.length ? <SearchNamedLinks title={t("search.named.title")} items={reading.named.slice(0, NAMED_ON_PAGE)} /> : null}
     </div>
   );
 }

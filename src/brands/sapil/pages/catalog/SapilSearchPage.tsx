@@ -6,6 +6,7 @@ import { StateIcon } from "@/components/ui/StateIcon";
 import { trackSearchResultClicked, trackSearchResultsViewed } from "@/lib/analytics/siteEvents";
 import { uuidv4 } from "@/lib/analytics/tracker";
 import { searchNamedHref, type SearchNamed } from "@/features/search/api/searchReading";
+import { NAMED_ON_PAGE } from "@/features/search/components/SearchReadingNotice";
 import { usePathname, useRouter } from "next/navigation";
 import { DEFAULT_SEARCH_SORT, type CatalogSearchSort } from "@/features/catalog/api/catalog.service";
 import { SEARCH_MIN_QUERY_LENGTH, useCatalogSearch } from "@/features/search";
@@ -187,7 +188,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
                       {t("catalog.searchRelaxedLine", { words: reading.unmatchedWords.join(" ") })}
                     </p>
                   ) : null}
-                  {reading.named.length ? <NamedChips label={t("shell.searchPlaces")} items={reading.named} /> : null}
+                  {reading.named.length ? <NamedChips label={t("shell.searchPlaces")} items={reading.named.slice(0, NAMED_ON_PAGE)} /> : null}
                 </div>
               ) : null}
               <ProductGrid
@@ -209,14 +210,14 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
               {hasQuery && !tooShort ? (
                 <div className="flex flex-col items-center px-[16px] pt-[24px] pb-[8px] text-center" role="status">
                   <StateIcon icon={SearchX} className="mb-[14px] grid size-14 place-items-center rounded-full bg-sapil-white text-sapil-ink shadow-[inset_0_0_0_1px_var(--sapil-line)]" />
-                  <h2 className="m-0 text-[20px] leading-[1.25] font-[400] text-sapil-ink wrap-anywhere">
+                  <h2 className="m-0 text-[20px] leading-[1.25] !font-[400] text-sapil-ink wrap-anywhere">
                     {t("catalog.searchNoMatchTitle", { query: trimmed })}
                   </h2>
                   <p className="m-0 mt-[8px] max-w-[460px] text-[14px] leading-[1.6] text-sapil-ink-2">{t("catalog.searchNoMatchTips")}</p>
                   {reading?.explore.length ? (
                     <div className="mt-[22px] grid justify-items-center gap-[10px]">
                       <p className="m-0 text-[14px] font-[500] text-sapil-ink-2">{t("shell.searchExplore")}</p>
-                      <NamedChips label={t("shell.searchExplore")} items={reading.explore} />
+                      <NamedChips label={t("shell.searchExplore")} items={reading.explore} centered />
                     </div>
                   ) : null}
                   <div className="mt-[22px] flex flex-wrap items-center justify-center gap-[12px]">
@@ -266,12 +267,12 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
 }
 
 /** Collections, scent families and notes as Sapil chips, each saying what it is. */
-function NamedChips({ label, items }: { label: string; items: readonly SearchNamed[] }) {
+function NamedChips({ label, items, centered = false }: { label: string; items: readonly SearchNamed[]; centered?: boolean }) {
   const t = useSapilCopy();
   const kind = { collection: t("shell.searchKindCollection"), family: t("shell.searchKindFamily"), note: t("shell.searchKindNote") };
   return (
     <nav aria-label={label}>
-      <ul className="m-0 flex list-none flex-wrap justify-center gap-[8px] p-0">
+      <ul className={`m-0 flex list-none flex-wrap gap-[8px] p-0${centered ? " justify-center" : ""}`}>
         {items.map((item) => (
           <li key={`${item.kind}:${item.key}`}>
             <SapilLocaleLink

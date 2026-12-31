@@ -35,6 +35,9 @@ export function useSearchSuggest(rawQuery: string, options: { limit?: number; en
     queryFn: ({ signal }) => fetchSearchSuggest(zoneCode, { q: query, limit, context: market, signal }),
     enabled,
     staleTime: 60_000,
+    // A server restarting or a dropped connection: tried again quickly, so the same text is not left on an error.
+    retry: 2,
+    retryDelay: (attempt) => 300 * (attempt + 1),
     // The last answer stays while the next text is on its way (same market only: the key holds it).
     placeholderData: (previous, previousQuery) => {
       const key = previousQuery?.queryKey ?? [];
