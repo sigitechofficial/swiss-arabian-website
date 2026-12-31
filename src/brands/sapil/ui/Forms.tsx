@@ -48,8 +48,12 @@ export function FieldGrid({ className, ...rest }: HTMLAttributes<HTMLDivElement>
   );
 }
 
+/**
+ * Field size settings a page may set for its own fields (the checkout sets Swiss Arabian's, owner
+ * 2026-12-31): `--sapil-field-h` height, `--sapil-field-r` corners, `--sapil-label-*` the label.
+ */
 const CONTROL =
-  "h-[44px] border bg-sapil-card px-[14px] font-sapil-sans font-[400] text-[14px] leading-[normal] text-sapil-ink placeholder:text-[#757575] w-full [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
+  "h-[var(--sapil-field-h,44px)] border bg-sapil-card px-[14px] font-sapil-sans font-[400] text-[14px] leading-[normal] text-sapil-ink placeholder:text-[#757575] w-full [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
 
 type FieldShell = {
   label: ReactNode;
@@ -66,7 +70,7 @@ type FieldShell = {
 
 /** v9 `.fld` input look for a control built elsewhere (e.g. an address autocomplete). */
 export function fieldControlClass(invalid?: boolean): string {
-  return cx(CONTROL, "rounded-[14px]", invalid ? "border-sapil-sale" : "border-sapil-line-2");
+  return cx(CONTROL, "rounded-[var(--sapil-field-r,14px)]", invalid ? "border-sapil-sale" : "border-sapil-line-2");
 }
 
 /** The control's `aria-describedby`: its hint, its error, then any ids the caller gave. */
@@ -91,7 +95,7 @@ function Shell({
   children,
 }: FieldShell & { id: string; errorId: string; children: ReactNode }) {
   return (
-    <div className={cx("flex flex-col gap-[6px] text-[14px] font-[500]", wide && "col-span-full", className)}>
+    <div className={cx("flex flex-col gap-[var(--sapil-label-gap,6px)] text-[length:var(--sapil-label-size,14px)] font-[var(--sapil-label-weight,500)] text-[color:var(--sapil-label-color,inherit)]", wide && "col-span-full", className)}>
       <label id={`${id}-label`} htmlFor={id}>
         {label}
         {optional && (
@@ -145,7 +149,7 @@ export function Field({ label, optional, error, help, wide, className, prefix, e
       className={cx(
         CONTROL,
         error ? "border-sapil-sale" : "border-sapil-line-2",
-        prefix ? "rounded-e-[14px] rounded-s-none" : "rounded-[14px]",
+        prefix ? "rounded-e-[var(--sapil-field-r,14px)] rounded-s-none" : "rounded-[var(--sapil-field-r,14px)]",
         // iPhone Safari draws its own date control, which ignores the field's width and height
         // (squeezed, date centred): its drawing off, full width, the date at the start (owner, 2026-12-21).
         type === "date" && "block w-full min-w-0 appearance-none [-webkit-appearance:none] text-start [&::-webkit-date-and-time-value]:min-h-[1.5em] [&::-webkit-date-and-time-value]:text-start",
@@ -158,7 +162,7 @@ export function Field({ label, optional, error, help, wide, className, prefix, e
     <Shell id={fid} errorId={errorId} label={label} optional={optional} error={error} help={help} wide={wide} className={className}>
       {prefix ? (
         <span className="flex items-stretch">
-          <b className="grid place-items-center px-[12px] border border-sapil-line-2 border-e-0 rounded-s-[14px] bg-sapil-sand text-[14px] font-[500]">
+          <b className="grid place-items-center px-[12px] border border-sapil-line-2 border-e-0 rounded-s-[var(--sapil-field-r,14px)] bg-sapil-sand text-[14px] font-[500]">
             {prefix}
           </b>
           {control}
@@ -194,7 +198,7 @@ export function TextAreaField({ label, optional, error, help, wide, className, i
         rows={rows}
         aria-invalid={error ? true : undefined}
         aria-describedby={fieldDescribedBy(fid, help, error, area["aria-describedby"])}
-        className={cx(CONTROL, "h-auto py-[12px] rounded-[14px] resize-y", error ? "border-sapil-sale" : "border-sapil-line-2")}
+        className={cx(CONTROL, "h-auto py-[12px] rounded-[var(--sapil-field-r,14px)] resize-y", error ? "border-sapil-sale" : "border-sapil-line-2")}
       />
     </Shell>
   );
@@ -242,7 +246,7 @@ export function SelectField({
     describedBy: fieldDescribedBy(fid, help, error, undefined),
     triggerClassName: cx(
       CONTROL,
-      "flex cursor-pointer items-center justify-between gap-2 rounded-[14px] text-start aria-expanded:border-sapil-accent",
+      "flex cursor-pointer items-center justify-between gap-2 rounded-[var(--sapil-field-r,14px)] text-start aria-expanded:border-sapil-accent",
       error ? "border-sapil-sale" : "border-sapil-line-2",
     ),
   };

@@ -4,7 +4,7 @@ import { CartSideSheet } from "@/features/cart/components/CartSideSheet";
 import { useBrandSocialLinks } from "@/lib/social/brandSocialLinks";
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { useAnnouncementBar, useCmsGlobalRegion, useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
+import { useFooterContent } from "@/features/cms/hooks/useCmsGlobalRegion";
 import { useMarketSettings } from "@/features/markets/hooks/useMarketSettings";
 import { useNavigation } from "@/features/navigation";
 import { useSignInLink } from "@/features/auth/hooks/useSignInLink";
@@ -22,12 +22,11 @@ import { SapilFooterView } from "./SapilFooter";
 import { SapilCheckoutHeader } from "./SapilCheckoutHeader";
 import { SapilHeader, type SapilLogo } from "./SapilHeader";
 import { SapilLocaleSwitcher } from "./SapilLocaleSwitcher";
-import { SapilMarketMenu } from "./SapilMarketMenu";
 import { SapilPhoneMenu } from "./SapilPhoneMenu";
 import { SapilSearchDialog } from "./SapilSearchDialog";
 import { priceEditChip } from "./SapilShopBy";
 import { SapilToastHost } from "./SapilToastHost";
-import { SapilTopBar } from "./SapilTopBar";
+import { SapilStoreTopBar } from "./SapilStoreTopBar";
 import { useChromeHeights } from "./useChromeHeights";
 import { footerColumnsFromNav, menuItemsFromNav, shopByChips } from "./shellData";
 import { useSapilPrice } from "../shared/useSapilPrice";
@@ -63,12 +62,6 @@ export function SapilChrome({
   const { marketId } = useMarket();
   const { headerNav, shopByNav, footerItems, isLoading } = useNavigation(marketId || undefined);
   const settings = useMarketSettings();
-  const announcement = useAnnouncementBar();
-  // Both rows load in the browser once the market is known. Until their data
-  // arrives, hold their height (server HTML included) so the page doesn't jump
-  // (CLS); a market without them collapses the space once the answer is in.
-  const announcementRegion = useCmsGlobalRegion("announcement-bar");
-  const announcementPending = !announcementRegion.data && !announcementRegion.isError;
   const footer = useFooterContent();
   const socialLinks = useBrandSocialLinks();
   const hydrated = useHydrated();
@@ -149,13 +142,7 @@ export function SapilChrome({
       ) : (
         // `data-sapil-chrome`: the shop chrome a page with its own (the v2 landing page) can hide.
         <div data-sapil-chrome="" className="contents">
-          <SapilTopBar
-            items={announcementPending ? [] : announcement.items}
-            intervalMs={announcement.rotationIntervalMs}
-            lang={announcement.otherLanguage}
-            pending={announcementPending}
-            tools={<SapilMarketMenu compact />}
-          />
+          <SapilStoreTopBar />
           {storeHeader}
           {/* No "Shop by" row under the header (owner 2026-12-30): its links stay in the phone menu and
               the search panel. */}

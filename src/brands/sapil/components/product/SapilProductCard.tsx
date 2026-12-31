@@ -164,12 +164,23 @@ export function SapilProductCard({
   const removeLine = useRemoveBagLine();
   const inBag = line?.quantity ?? 0;
   const quick = !add ? undefined : inBag > 0 && line ? (
-    <div role="group" aria-label={t("product.inBagCount", { count: inBag })} className={cx(QUICK_PILL, "!justify-between px-[6px]")}>
+    // A narrow pill centred where "Add to bag" was (owner 2026-12-31): − and + sit by the cursor, not at
+    // the card's edges. Centred by both insets with a fixed width (the pill's transform runs its rise).
+    <div
+      role="group"
+      aria-label={t("product.inBagCount", { count: inBag })}
+      className={cx(
+        QUICK_PILL,
+        "!start-0 !end-0 mx-auto w-[148px] !justify-between px-[4px]",
+        // Phones have no hover: the pill always shows, filled, a little smaller (owner 2026-12-31).
+        "max-749:!flex max-749:!opacity-100 max-749:![transform:none] max-749:!text-sapil-white max-749:before:![transform:translateY(0)_rotate(-4deg)] max-749:w-[128px] max-749:min-h-[40px] max-749:!bottom-[12px]",
+      )}
+    >
       <button
         type="button"
         aria-label={t("bag.decrease", { name: model.name })}
         onClick={() => (inBag <= 1 ? removeLine(line) : setLineQuantity(line, inBag - 1))}
-        className="grid place-items-center w-[36px] h-[36px] rounded-full [&_svg]:w-[16px] [&_svg]:h-[16px] hover:bg-[rgba(255,255,255,.16)]"
+        className="grid place-items-center w-[40px] h-[40px] rounded-full [&_svg]:w-[16px] [&_svg]:h-[16px] hover:bg-[rgba(255,255,255,.16)]"
       >
         <MinusIcon />
       </button>
@@ -181,7 +192,7 @@ export function SapilProductCard({
         aria-label={room.full && room.limit != null ? fullLineText : t("bag.increase", { name: model.name })}
         disabled={room.full}
         onClick={() => setLineQuantity(line, inBag + 1)}
-        className="grid place-items-center w-[36px] h-[36px] rounded-full [&_svg]:w-[16px] [&_svg]:h-[16px] hover:bg-[rgba(255,255,255,.16)] disabled:opacity-40 disabled:cursor-not-allowed"
+        className="grid place-items-center w-[40px] h-[40px] rounded-full [&_svg]:w-[16px] [&_svg]:h-[16px] hover:bg-[rgba(255,255,255,.16)] disabled:opacity-40 disabled:cursor-not-allowed"
       >
         <PlusIcon />
       </button>
@@ -289,7 +300,8 @@ export function SapilProductCard({
         tags={highlightTags?.length ? highlightTags.slice(0, 2) : undefined}
         tagsHighlighted={Boolean(highlightTags?.length)}
         shape={model.shape}
-        onAdd={add}
+        // Phones: the round + adds; once the bag holds it, the − n + pill takes its place.
+        onAdd={inBag > 0 && line ? undefined : add}
         added={added}
         quickLabel={t("product.shopNow")}
         quick={quick}

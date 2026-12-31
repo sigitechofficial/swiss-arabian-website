@@ -41,15 +41,17 @@ function isCollectionHref(href: string | null | undefined): href is string {
   return Boolean(href && /^\/collections\/[^/?#]+/.test(href));
 }
 
-/** The collection whose products the panel shows: the item's own, else its first collection link. */
-function showcaseHref(item: MenuItem): string | null {
-  if (isCollectionHref(item.href)) return item.href;
-  const links = [...item.options, ...item.columns.flatMap((col) => col.links)];
-  return links.find((link) => isCollectionHref(link.href))?.href ?? null;
+/** The collections whose products the panel may show, in order: the item's own, then its collection links. */
+function showcaseHrefs(item: MenuItem): string[] {
+  const links = [item.href, ...item.options.map((o) => o.href), ...item.columns.flatMap((col) => col.links.map((l) => l.href))];
+  return [...new Set(links.filter(isCollectionHref))];
 }
 
 const MENU_LINK =
   "block py-[6px] text-[14px] text-sapil-ink-2 whitespace-nowrap [transition:color_.18s,transform_.18s] hover:text-sapil-ink hover:[transform:translateX(3px)] rtl:hover:[transform:translateX(-3px)]";
+
+/** A heading over a dropdown's links (the tab's name, or a column's own), with a line under it. */
+const MENU_HEADING = "m-0 mb-[8px] pb-[10px] border-b border-sapil-line text-[15px] font-[600] text-sapil-ink";
 
 const SHOWCASE_COUNT = 4;
 
@@ -57,8 +59,17 @@ const SHOWCASE_COUNT = 4;
  * The panel's product tiles, as Swiss Arabian's menus (owner 2026-12-31): the collection's best
  * sellers whose pictures load (the shared `useMenuShowcase`), on Sapil's beige tile.
  */
-function MegaProducts({ href }: { href: string }) {
-  const { products, waiting } = useMenuShowcase(href, SHOWCASE_COUNT);
+function MegaProducts({ hrefs }: { hrefs: string[] }) {
+  // A collection with nothing on sale in this market passes to the next one (owner 2026-12-31: a
+  // collection whose products were all switched off left the panel without products).
+  const [at, setAt] = useState(0);
+  const { products, waiting } = useMenuShowcase(hrefs[at] ?? "", SHOWCASE_COUNT);
+  const empty = !waiting && !products.length;
+  // Adjusting state while rendering (as the menu's page-change reset below): no effect, no flash.
+  if (empty && at < hrefs.length - 1) {
+    setAt(at + 1);
+    return null;
+  }
   if (waiting) {
     return (
       <div aria-busy="true" className="grid grid-cols-[repeat(4,152px)] gap-[16px] max-1100:grid-cols-[repeat(3,152px)] max-1100:[&>*:nth-child(4)]:hidden">
@@ -95,20 +106,32 @@ function MegaProducts({ href }: { href: string }) {
 /** A dropdown: the menu's links on the start side, the collection's products on the end side (as Swiss Arabian). */
 function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNavigate: () => void }) {
   const t = useSapilCopy();
-  const productsHref = showcaseHref(item);
+  const productsHrefs = showcaseHrefs(item);
   return (
     <div
       id={id}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a")) onNavigate();
       }}
-      className="absolute top-[calc(100%-4px)] left-1/2 [transform:translateX(-50%)] w-[min(1180px,calc(100vw-48px))] bg-sapil-white rounded-[24px] p-[28px] z-[45] border border-sapil-line shadow-[0_30px_60px_-24px_rgba(0,0,0,.25)]"
+      className="absolute top-[calc(100%-4px)] left-1/2 [transform:translateX(-50%)] w-max max-w-[calc(100vw-48px)] bg-sapil-white rounded-[24px] p-[28px] z-[45] border border-sapil-line shadow-[0_30px_60px_-24px_rgba(0,0,0,.25)]"
     >
-      <div className="flex items-start justify-between gap-[48px]">
+      {/* The panel is as wide as its links and products (owner 2026-12-31: no empty middle). */}
+      <div className="flex items-start gap-[48px]">
         <div className="flex flex-col gap-[18px] min-w-0">
           <div className="flex flex-wrap gap-x-[48px] gap-y-[18px]">
             {item.options.length ? (
-              // Up to six links in one column; more are shared evenly between two.
+              <div className="min-w-[180px]">
+              {/* The tab's name heads its links, as Swiss Arabian's menus (owner 2026-12-31). */}
+              <p className={MENU_HEADING}>
+                {item.href ? (
+                  <SapilLink href={item.href} className="hover:text-sapil-accent">
+                    {item.label}
+                  </SapilLink>
+                ) : (
+                  item.label
+                )}
+              </p>
+              {/* Up to six links in one column; more are shared evenly between two. */}
               <ul role="list" className={cx("m-0 p-0 list-none gap-x-[40px]", item.options.length > 6 && "columns-2")}>
                 {item.options.map((o) => (
                   <li key={o.id} className="break-inside-avoid">
@@ -118,10 +141,11 @@ function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNav
                   </li>
                 ))}
               </ul>
+              </div>
             ) : null}
             {item.columns.map((col) => (
               <div key={col.id} className="min-w-[140px]">
-                <p className="m-0 mb-[6px] pb-[8px] border-b border-sapil-line text-[13px] font-[600] text-sapil-ink">{col.heading}</p>
+                <p className={MENU_HEADING}>{col.heading}</p>
                 <ul role="list" className="m-0 p-0 list-none">
                   {col.links.map((o) => (
                     <li key={o.id}>
@@ -143,7 +167,7 @@ function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNav
             </SapilLink>
           ) : null}
         </div>
-        {productsHref ? <MegaProducts href={productsHref} /> : null}
+        {productsHrefs.length ? <MegaProducts hrefs={productsHrefs} /> : null}
       </div>
     </div>
   );

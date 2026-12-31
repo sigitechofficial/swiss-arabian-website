@@ -106,35 +106,35 @@ function OfferVoucher({
       aria-controls="pdp-offers-dialog"
       onClick={(event) => onOpen(event.currentTarget)}
     >
-      <span className="grid w-[5.25rem] shrink-0 place-items-center bg-[#8A4332] px-1 py-2 text-center text-[#FFF8EC] max-[420px]:w-[4.25rem]">
+      <span className="grid w-[4.5rem] shrink-0 place-items-center bg-[#8A4332] px-1 py-1.5 text-center text-[#FFF8EC] max-[420px]:w-[4.25rem]">
         <span className="grid justify-items-center gap-0.5 whitespace-nowrap">
           {stamp?.upTo ? (
-            <span className="text-caption leading-tight font-semibold tracking-[0.06em] uppercase">
+            <span className="text-caption leading-tight font-medium tracking-[0.06em] uppercase">
               {t("promo.upTo")}
             </span>
           ) : null}
-          <span className="font-[family-name:var(--font-display)] text-title leading-none max-[420px]:text-title-sm [&_svg]:size-8">
+          <span className="font-[family-name:var(--font-display)] text-body-lg leading-none max-[420px]:text-body [&_svg]:size-6">
             {stamp ? `${stamp.percent}%` : <OfferGlyph icon={first.icon} />}
           </span>
-          {stamp ? <span className="text-caption leading-tight font-semibold tracking-[0.06em] uppercase">{t("promo.off")}</span> : null}
+          {stamp ? <span className="text-caption leading-tight font-medium tracking-[0.06em] uppercase">{t("promo.off")}</span> : null}
         </span>
       </span>
-      <span className="flex min-w-0 flex-1 flex-col justify-center gap-1 border-s border-dashed border-[#E8D5B0] px-4 py-3">
-        <span className="font-[family-name:var(--font-display)] text-body leading-tight font-semibold text-[#211B17] capitalize">
+      <span className="flex min-w-0 flex-1 flex-col justify-center gap-0.5 border-s border-dashed border-[#E8D5B0] px-3.5 py-2.5">
+        <span className="font-[family-name:var(--font-display)] text-label leading-tight font-medium text-[#211B17] capitalize">
           {only ? t("promo.forYouOne") : t("promo.exclusiveOffers", { count: offers.length })}
         </span>
         {only && headline ? (
-          <span className="text-label leading-snug text-[#5F534A] [overflow-wrap:anywhere]">
+          <span className="text-caption leading-snug text-[#5F534A] [overflow-wrap:anywhere]">
             {/* The whole name, wrapped (QA-92 at 375), in its own direction (QA-97). */}
             <bdi>{headline}</bdi>
           </span>
         ) : null}
         {only && rule ? (
-          <span className="text-label leading-snug text-[var(--ink,inherit)] [overflow-wrap:anywhere]">
+          <span className="text-caption leading-snug text-[var(--ink,inherit)] [overflow-wrap:anywhere]">
             <bdi>{rule}</bdi>
           </span>
         ) : null}
-        <span className="inline-flex items-center gap-1 text-label font-medium text-[#8A4332]">
+        <span className="inline-flex items-center gap-1 text-caption font-medium text-[#8A4332]">
           {t(only ? "promo.viewOne" : "promo.viewAll")}
           <svg
             viewBox="0 0 20 20"

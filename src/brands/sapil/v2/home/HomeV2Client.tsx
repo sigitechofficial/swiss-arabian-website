@@ -129,6 +129,12 @@ export function HomeV2Client({ products }: Props) {
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const TOUCH = matchMedia("(hover:none)").matches;
     const $ = (id: string) => el.querySelector<HTMLElement>(`#${id}`);
+    // The landing page always opens on its first section (owner 2026-12-31): a reload never brings back the last
+    // scroll spot (the pinned scenes' spacers would land it mid-scene); a #section link still goes there.
+    // ScrollTrigger writes the browser's setting back on every refresh, so it is told through its own call.
+    const restore = history.scrollRestoration;
+    ScrollTrigger.clearScrollMemory("manual");
+    if (!location.hash) scrollTo(0, 0);
     let lenis: Lenis | null = null;
     const raf = (time: number) => lenis?.raf(time * 1000);
     if (!RM) {
@@ -399,6 +405,7 @@ export function HomeV2Client({ products }: Props) {
     addEventListener("load", onLoad);
 
     return () => {
+      ScrollTrigger.clearScrollMemory(restore);
       fin = true;
       imgs.forEach((i) => {
         i.onload = null;
