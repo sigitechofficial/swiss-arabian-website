@@ -16,24 +16,11 @@ import { useUiStore } from "@/stores/useUiStore";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../../components/shared/SapilLink";
-import { useSapilPrice } from "../../components/shared/useSapilPrice";
+import { SapilStoreTopBar } from "../../components/shell/SapilStoreTopBar";
 import { V2_ASSETS } from "../home/homeV2Data";
 import { V2Footer, useV2MarketName } from "../shared/V2Footer";
 import { V2CollectionsNav } from "./V2CollectionsNav";
-
-/** The v2 announcement line: the market's own delivery and return promises (Markets, After-sales), never typed. */
-export function useV2Announcement(): string | null {
-  const t = useSapilCopy();
-  const money = useSapilPrice();
-  const settings = useMarketSettings();
-  const { marketId } = useMarket();
-  const markets = useStorefrontMarkets().data?.markets ?? [];
-  const current = markets.find((m) => m.zoneCode === marketId) ?? null;
-  const threshold = settings.freeDeliveryThreshold != null && settings.currencyCode ? money(settings.freeDeliveryThreshold, settings.currencyCode) : null;
-  const days = current?.returnWindows?.returnWindowDays ?? null;
-  if (!threshold) return null;
-  return days ? t("homeV2.announcement", { threshold, days }) : t("homeV2.announcementNoReturn", { threshold });
-}
+import { useV2Chrome } from "./useV2Chrome";
 
 export const V2Icon = {
   search: (
@@ -79,7 +66,6 @@ export function V2ShopHeader({ checkout = false, tone = "light", overlay = false
   const marketName = useV2MarketName();
   const current = markets.find((m) => m.zoneCode === marketId) ?? null;
   const marketPill = current ? tk("marketPill", { market: marketName(current), currency: settings.currencyCode ?? "" }) : null;
-  const announcement = useV2Announcement();
   const pathname = usePathname();
   const [menu, setMenu] = useState(false);
   const [path, setPath] = useState(pathname);
@@ -100,6 +86,16 @@ export function V2ShopHeader({ checkout = false, tone = "light", overlay = false
     addEventListener("scroll", check, { passive: true });
     return () => removeEventListener("scroll", check);
   }, [tone]);
+
+  // The top bar folds away once the page scrolls, as Design 1's scrolls off above its sticky header.
+  useEffect(() => {
+    const el = bar.current;
+    if (!el) return;
+    const fold = () => el.classList.toggle("folded", scrollY > 8);
+    fold();
+    addEventListener("scroll", fold, { passive: true });
+    return () => removeEventListener("scroll", fold);
+  }, []);
 
   const logoSrc = tone === "dark" ? `${V2_ASSETS}/society/logo-white.svg` : `${V2_ASSETS}/logo.svg`;
   const logo = (
@@ -136,7 +132,6 @@ export function V2ShopHeader({ checkout = false, tone = "light", overlay = false
           {V2Icon.bag}
           {hydrated && bagCount > 0 ? <b className="cnt">{bagCount}</b> : null}
         </button>
-        {marketPill ? <span className="pill rg">{marketPill}</span> : null}
         <SapilLink className="pill cp" href="/products">{tk("shopNow")}</SapilLink>
       </div>
     </header>
@@ -144,7 +139,12 @@ export function V2ShopHeader({ checkout = false, tone = "light", overlay = false
 
   return (
     <div ref={bar} className={`sv2 sv2s-top ${tone}${overlay ? " ovl" : ""}${checkout ? " co" : ""}`}>
-      {announcement && !checkout ? <div className="ann">{announcement}</div> : null}
+      {/* Design 1's top bar with the market and language dropdowns (owner 2026-12-31); it folds away on scroll. */}
+      {checkout ? null : (
+        <div className="v2-topbar">
+          <SapilStoreTopBar />
+        </div>
+      )}
       {checkout ? (
         <>
           <div className="co-wide">{full}</div>
@@ -169,7 +169,10 @@ export function V2ShopHeader({ checkout = false, tone = "light", overlay = false
  */
 export function V2ShopFrame({ children, checkout = false, className = "" }: { children: ReactNode; checkout?: boolean; className?: string }) {
   const hydrated = useHydrated();
+  const chrome = useV2Chrome();
   const footSlot = hydrated ? document.getElementById("sapil-v2-footer-slot") : null;
+  // Home on Design 1: the v2 page in the site's own header and footer, the landing page's (useV2Chrome).
+  if (!chrome) return <div className={`sv2s ${className}`}>{children}</div>;
   return (
     <div className={`sv2-page sv2s-page${checkout ? " sv2s-co" : ""}`}>
       <V2ShopHeader checkout={checkout} />
