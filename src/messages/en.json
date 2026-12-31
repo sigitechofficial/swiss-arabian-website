@@ -4023,8 +4023,8 @@
     "one": "One answer missing",
     "other": "{count} answers missing"
   },
-  "forms.short.kinds": "PDF or Word, {size} MB",
-  "forms.short.kindsPhoto": "PDF, Word, JPG or PNG, {size} MB",
+  "forms.short.kinds": "PDF or Word, {size}\u00a0MB",
+  "forms.short.kindsPhoto": "PDF, Word, JPG or PNG, {size}\u00a0MB",
   "forms.problems": {
     "one": "One Answer Needs Your Attention",
     "other": "{count} Answers Need Your Attention"

@@ -241,11 +241,12 @@ describe("the one card's few words", () => {
     expect(document.activeElement?.textContent).toBe("Optional details");
   });
 
-  it("show an optional question beside the answer that brings it up, and say so in it", () => {
+  it("show an optional question beside the answer that brings it up, and say so under it", () => {
     render(<OneCardFormPage {...more} />);
     fireEvent.click(screen.getByRole("combobox", { name: /Do you sell perfume/ }));
     option(/Yes/);
-    expect(screen.getByLabelText(/Which brands/).getAttribute("placeholder")).toBe("Optional");
+    expect(screen.getByLabelText(/Which brands/).getAttribute("placeholder")).toBe("The main ones");
+    expect(screen.getByText("Optional")).toBeTruthy();
     expect(link()).toBeTruthy();
   });
 
@@ -269,9 +270,10 @@ describe("the one card's few words", () => {
     expect(width([field("one", "TEXT", "One"), field("two", "TEXT", "Two"), long])).toBe("whole");
   });
 
-  it("say inside the number of stores what to type for none", () => {
+  it("say under the number of stores what to type for none, not in the light placeholder", () => {
     render(<OneCardFormPage {...more} />);
-    expect(screen.getByLabelText(/Number of stores/).getAttribute("placeholder")).toBe("0 if none");
+    expect(screen.getByLabelText(/Number of stores/).getAttribute("placeholder")).toBeNull();
+    expect(screen.getByText("0 if none")).toBeTruthy();
   });
 
   it("open what was answered earlier", async () => {

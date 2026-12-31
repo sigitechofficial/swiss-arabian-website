@@ -8,7 +8,7 @@ import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { useShopCopy, type ShopCopyKey } from "@/lib/i18n/useShopCopy";
 import type { AnswerProblem, FormField } from "../types";
 import { LONG_TEXT_MAX } from "../utils/formAnswers";
-import { fpDrop, fpError, fpField, fpFieldWide, fpLabel, fpPlainLabel, fpSelect } from "@/styles/formPageChrome";
+import { fpDrop, fpError, fpField, fpFieldWide, fpLabel, fpNote, fpPlainDrop, fpPlainLabel, fpSelect } from "@/styles/formPageChrome";
 import {
   wfArea,
   wfCard,
@@ -69,8 +69,8 @@ const AUTOCOMPLETE: Record<string, string> = {
   job_title: "organization-title",
 };
 
-/** With `plain`, where the help is not seen: what to type when the answer is "none" (unless staff typed an example). */
-const PLAIN_PLACEHOLDER: Record<string, ShopCopyKey> = { stores_count: "forms.short.noneYet" };
+/** With `plain`, where the help is not seen: the few words that must be, under the field (an answer nobody would guess). */
+const PLAIN_NOTE: Record<string, ShopCopyKey> = { stores_count: "forms.short.noneYet" };
 
 export function fileSize(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
@@ -113,7 +113,7 @@ export function FormFieldControl({
    * are only read out, and what is wrong is said in a word where a word is enough.
    */
   plain?: boolean;
-  /** With `plain`: an optional field among the required ones says so inside, while it is empty. */
+  /** With `plain`: an optional field among the required ones says so under it. */
   sayOptional?: boolean;
   /** With `compact`: a long text beside the question before it, not on a line of its own. */
   halfText?: boolean;
@@ -123,7 +123,6 @@ export function FormFieldControl({
   const text = typeof value === "string" ? value : "";
   const helpId = field.help ? `${id}-help` : null;
   const errorId = problem ? `${id}-error` : null;
-  const describedBy = [helpId, errorId].filter(Boolean).join(" ") || undefined;
   const wide = field.half ? "" : "md:col-span-2";
   // Text staff typed may still be in another language than the page: each keeps its own direction.
   const label = (
@@ -146,12 +145,13 @@ export function FormFieldControl({
     </p>
   ) : null;
 
-  // Among required questions an optional one says so in place of the example staff typed.
-  const ownWords = plain ? PLAIN_PLACEHOLDER[field.key] : undefined;
-  const placeholder =
-    plain && sayOptional && !field.required
-      ? t("forms.short.optional")
-      : (field.placeholder ?? (ownWords ? t(ownWords) : undefined));
+  // Never in the placeholder: that is too light to carry something people need.
+  const noteKey = plain ? (sayOptional && !field.required ? "forms.short.optional" : PLAIN_NOTE[field.key]) : undefined;
+  // The label ("(optional)") or staff's help already says it aloud.
+  const noteHeard = !field.required || Boolean(field.help);
+  const noteId = noteKey && !noteHeard ? `${id}-note` : null;
+  const describedBy = [helpId, noteId, errorId].filter(Boolean).join(" ") || undefined;
+  const placeholder = field.placeholder ?? undefined;
   const empty = t(plain ? (field.type === "MULTI" ? "forms.short.chooseMany" : "forms.short.choose") : "forms.choose");
 
   if (field.type === "CONSENT") {
@@ -419,7 +419,17 @@ export function FormFieldControl({
           {help}
         </div>
         <div className="min-w-0">{control}</div>
-        {error}
+        {noteKey ? (
+          // On one line with "Required", so the note stays where it is when that appears.
+          <div className="flex flex-wrap gap-x-3">
+            <p id={noteId ?? undefined} aria-hidden={noteHeard || undefined} className={`mt-1 ${fpNote}`}>
+              {t(noteKey)}
+            </p>
+            {error}
+          </div>
+        ) : (
+          error
+        )}
       </div>
     );
   return (
@@ -460,7 +470,7 @@ function FileControl({
   const input = useRef<HTMLInputElement>(null);
   if (file) {
     return (
-      <div className={`${wfFile} bg-white ${plain ? "border-[var(--sa-border-input)]!" : ""}`}>
+      <div className={`${wfFile} bg-white ${plain ? "min-h-18.5 border-[var(--sa-border-input)]!" : ""}`}>
         <FormIcon name="file" className="size-7 text-copper" />
         <span className="min-w-0">
           <bdi className={`block truncate ${plain ? "" : "font-medium"} ${compact ? "text-body-sm" : "text-body"}`} title={file.name}>
@@ -494,7 +504,7 @@ function FileControl({
   };
   return (
     <div
-      className={`${compact ? fpDrop : wfDrop} ${invalid ? "border-[var(--sa-action-danger)]" : ""}`}
+      className={`${compact ? fpDrop : wfDrop} ${plain ? fpPlainDrop : ""} ${invalid ? (plain ? "border-[var(--sa-action-danger)]!" : "border-[var(--sa-action-danger)]") : ""}`}
       data-over={over || undefined}
       onDragOver={(event) => {
         event.preventDefault();

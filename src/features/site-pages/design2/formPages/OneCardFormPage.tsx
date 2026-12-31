@@ -17,13 +17,15 @@ import type { FormField, FormSection } from "@/features/website-forms/types";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
-  fpFieldsTwo,
   fpLink,
   fpMissing,
   fpPartTitle,
+  fpPlainBlocks,
+  fpPlainFields,
+  fpPlainGroup,
   fpPlainPage,
+  fpPlainSheet,
   fpPlainTitle,
-  fpSheet,
 } from "@/styles/formPageChrome";
 import { firstSentence } from "./firstSentence";
 import { FormPagePhoto, FormPageTrail, type FormPageProps } from "./FormPageParts";
@@ -36,12 +38,6 @@ import { useFitsScreen, useUnderChat } from "./useFormPlace";
 const isExtra = (field: FormField, part: FormSection) =>
   !field.required &&
   !(field.showWhen && !field.showWhen.in.includes("*") && part.fields.some((other) => other.key === field.showWhen?.field));
-
-/**
- * One list, two questions a line: the groups draw no box of their own (`contents`), so a line may hold the
- * last question of one and the first of the next, and no half line stays empty between them.
- */
-const groupLook = "contents [&>div]:pb-2";
 
 /** The long texts that come after a question with a free half line beside it: they take that half. */
 function halfLineTexts(fields: readonly FormField[]): string[] {
@@ -109,25 +105,25 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
   return (
     <div className={`${fpPlainPage} tracking-normal`} data-quiet-form data-plain-form data-form-under-chat={underChat || undefined}>
       <div className="d2-gutter">
-        <FormPageTrail title={hero.title} />
-        <div className="grid grid-cols-1 items-start gap-x-8 gap-y-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
+        <FormPageTrail title={hero.title} className="mb-2.5" />
+        <div className="grid grid-cols-1 items-start gap-x-8 gap-y-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
           <header
             ref={side}
             data-fits={fits || undefined}
-            className="top-[calc(var(--site-header-h,9.25rem)+1rem)] grid gap-3 lg:data-fits:sticky"
+            className="top-[calc(var(--site-header-h,9.25rem)+1rem)] grid gap-5 lg:data-fits:sticky"
           >
             <FormPagePhoto
               hero={hero}
               width={352}
               sizes="(min-width: 1024px) 352px, 100vw"
-              className="h-32 w-full rounded-2xl object-[50%_40%] md:h-48 lg:h-[clamp(8rem,calc(75vh-22rem),16.5rem)]"
+              className="h-32 w-full rounded-2xl object-[50%_40%] md:h-48 lg:h-[clamp(8rem,calc(75vh-23rem),16.5rem)]"
             />
             <div>
               <h1 className={fpPlainTitle}>
                 <bdi>{hero.title}</bdi>
               </h1>
               {hero.intro ? (
-                <p className="mt-0.5 text-d2-cocoa">
+                <p className="mt-2 text-d2-cocoa">
                   <bdi>{firstSentence(hero.intro, language)}</bdi>
                 </p>
               ) : null}
@@ -136,7 +132,7 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
 
           <div ref={panel} className="min-w-0">
             {state.reference ? (
-              <div className={fpSheet}>
+              <div className={fpPlainSheet}>
                 <FormThanks form={form} state={state} headingRef={heading} />
               </div>
             ) : (
@@ -144,7 +140,7 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
                 noValidate
                 aria-label={t(`forms.railTitle.${form.key}`)}
                 // The page is held still by useSteadyPage; the browser's own way would move it twice.
-                className={`grid grid-cols-1 gap-3 [overflow-anchor:none] ${fpSheet}`}
+                className={`${fpPlainBlocks} [overflow-anchor:none] ${fpPlainSheet}`}
                 onSubmit={(event) => {
                   event.preventDefault();
                   state.sendAll();
@@ -153,7 +149,7 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
               >
                 {/* Answers that are back speak for themselves; a file that is not must be said. */}
                 {state.kept === "noFiles" ? <FormKept state={state} /> : null}
-                <div className={fpFieldsTwo}>
+                <div className={fpPlainFields}>
                   {parts.map((part) => (
                     // The groups' titles are heard, not seen: the questions say the same again (owner, 2026-12-31).
                     <div key={part.key} role="group" aria-labelledby={`form-part-${part.key}`} className="contents">
@@ -164,7 +160,7 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
                         form={form}
                         state={state}
                         fields={part.fields}
-                        className={groupLook}
+                        className={fpPlainGroup}
                         plain
                         sayOptional
                         halfTexts={halfTexts}
@@ -175,17 +171,17 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
                 {extras.length ? (
                   more ? (
                     <section>
-                      <h2 className={`${fpPartTitle} mb-1.5`} tabIndex={-1} ref={moreTitle}>
+                      <h2 className={`${fpPartTitle} mb-4`} tabIndex={-1} ref={moreTitle}>
                         {t("forms.short.extras")}
                       </h2>
-                      <div className={fpFieldsTwo}>
-                        <FormQuestions form={form} state={state} fields={extras} className={groupLook} plain halfTexts={halfTexts} />
+                      <div className={fpPlainFields}>
+                        <FormQuestions form={form} state={state} fields={extras} className={fpPlainGroup} plain halfTexts={halfTexts} />
                       </div>
                     </section>
                   ) : (
                     <button
                       type="button"
-                      className={`${fpLink} -my-2 min-h-11 justify-self-start`}
+                      className={`${fpLink} -my-3 min-h-11 justify-self-start`}
                       aria-expanded={false}
                       onClick={() => setAskedForMore(true)}
                     >
@@ -193,10 +189,10 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
                     </button>
                   )
                 ) : null}
-                <section aria-label={t("forms.review.consent")}>
+                <section aria-label={t("forms.review.consent")} className="-mt-2.75">
                   <FormQuestions form={form} state={state} fields={consents} className="grid" plain />
                   <FormTrap state={state} />
-                  <div className="mt-1 grid gap-1.5">
+                  <div className="mt-5 grid gap-4">
                     {missingText ? (
                       <button type="button" className={fpMissing} onClick={goToFirst}>
                         <FormIcon name="alert" className="size-4.5" />

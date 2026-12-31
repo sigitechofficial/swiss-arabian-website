@@ -25,10 +25,10 @@ export type FormPageProps = {
   others: ReactNode;
 };
 
-export function FormPageTrail({ title }: { title: string }) {
+export function FormPageTrail({ title, className = "" }: { title: string; className?: string }) {
   const t = useShopCopy();
   return (
-    <nav aria-label={t("designPages.breadcrumb")} className={`flex gap-2 py-3 ${fpNote}`}>
+    <nav aria-label={t("designPages.breadcrumb")} className={`flex gap-2 py-3 ${fpNote} ${className}`}>
       <LocaleLink className={`${tapArea} underline underline-offset-2 hover:text-d2-copper`} href="/">
         {t("home")}
       </LocaleLink>

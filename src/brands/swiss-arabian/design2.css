@@ -92,8 +92,8 @@ body:has([data-quiet-form]) :is([role="option"][aria-selected="true"], :has(> [r
  * lighter than the usual contrast rules by the owner's choice (2026-12-31):
  * - the line of a field at rest, and of its dropdown's panel, is under 3:1. The lines of hover, focus and
  *   errors stay strong.
- * - an empty field (a placeholder, "Please choose") is 3:1 on white. So nothing people need may stand in a
- *   placeholder alone: the label says what to enter, and the help is read out.
+ * - an empty field (a placeholder, "Please choose") is about 2:1 on white. So nothing people need may
+ *   stand in a placeholder alone: the label says what to enter, a needed hint stands under the field.
  */
 [data-plain-form] {
   --sa-border-input: var(--quiet-line);

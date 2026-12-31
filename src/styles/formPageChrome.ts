@@ -20,6 +20,17 @@ export const fpHeading = "text-title-sm leading-6.5 font-normal outline-none";
  * placeholders are set in design2.css (`data-plain-form`).
  */
 export const fpPlainPage = page;
+/*
+ * Its room (owner, 2026-12-31: "too congested"), one value for each kind of gap: 8px from a label to its
+ * field, 22px (24 from tablets) to the next question, 30px between the questions, the optional ones, the
+ * consent and Send. A question's own gap stays under it, so an error message pushes the next label down.
+ */
+export const fpPlainSheet = "rounded-2xl bg-white p-5 md:p-8";
+export const fpPlainBlocks = "grid grid-cols-1 gap-7.5";
+/** The list of questions; the last row gives its gap back, so the gap between blocks is the same everywhere. */
+export const fpPlainFields = "-mb-5.5 grid grid-cols-1 gap-x-6 md:-mb-6 md:grid-cols-2";
+/** A group in the list draws no box of its own: a line may hold the last question of one and the first of the next. */
+export const fpPlainGroup = "contents [&>div]:pb-5.5 md:[&>div]:pb-6";
 export const fpPlainTitle = "text-title-sm leading-6.5 font-normal text-balance";
 /** "Optional details", the only title between the plain form's questions. */
 export const fpPartTitle = "text-body leading-5.5 font-normal outline-none";
@@ -37,11 +48,13 @@ export const fpFieldsTwo = `${fpFields} md:grid-cols-2`;
 export const fpField = "row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 pb-3";
 export const fpFieldWide = `${fpField} md:col-span-full`;
 export const fpLabel = "mb-1 block text-label leading-5 font-medium text-d2-espresso";
-export const fpPlainLabel = "mb-1 block text-label leading-5 font-normal text-d2-espresso";
+export const fpPlainLabel = "mb-2 block text-label leading-5 font-normal text-d2-espresso";
 export const fpError = "mt-1 flex gap-1.5 text-label leading-5 text-[var(--sa-action-danger)]";
 /** A dropdown's button looks like the text fields beside it. */
 export const fpSelect =
   "flex w-full cursor-pointer items-center justify-between gap-2 field-box field-text! text-start";
+/** In the plain form: the same air above and under the words, and one height before and after a file is chosen. */
+export const fpPlainDrop = "min-h-18.5 py-3.5!";
 export const fpDrop =
   "relative flex min-h-13 items-center gap-3 rounded-[10px] border border-dashed border-[var(--sa-border-input)] bg-white px-3.5 py-1.5 transition-colors hover:border-d2-espresso data-over:border-solid data-over:border-copper data-over:bg-d2-linen has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-copper";
 

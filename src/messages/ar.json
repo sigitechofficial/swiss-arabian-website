@@ -4403,8 +4403,8 @@
     "many": "{count} إجابة ناقصة",
     "other": "{count} إجابة ناقصة"
   },
-  "forms.short.kinds": "PDF أو Word، حتى {size} ميغابايت",
-  "forms.short.kindsPhoto": "PDF أو Word أو JPG أو PNG، حتى {size} ميغابايت",
+  "forms.short.kinds": "PDF أو Word، حتى {size}\u00a0ميغابايت",
+  "forms.short.kindsPhoto": "PDF أو Word أو JPG أو PNG، حتى {size}\u00a0ميغابايت",
   "forms.problems": {
     "zero": "لا توجد إجابات تحتاج إلى انتباهك",
     "one": "إجابة واحدة تحتاج إلى انتباهك",
