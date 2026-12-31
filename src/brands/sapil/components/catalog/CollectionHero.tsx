@@ -74,7 +74,7 @@ export function CollectionHero({
       // Black, as the shop's banner (owner 2026-12-31: "too simple"); `--hc` also frames the hero bottle.
       style={tintStyle("--hc", "black")}
       // Compact, every part kept (owner 2026-12-30: the products come into the first view; v9 was 460px+).
-      className="relative grid grid-cols-[minmax(0,7fr)_minmax(0,5fr)] short:grid-cols-1 gap-[32px] items-center bg-[var(--hc)] text-white rounded-[24px] min-h-[312px] py-[32px] pe-[32px] ps-[56px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-[minmax(0,1fr)_auto] max-900:min-h-[180px] max-900:pt-[20px] max-900:ps-[20px] max-900:pe-[12px] max-900:pb-[20px] max-900:gap-[8px] max-900:rounded-[20px]"
+      className="relative grid grid-cols-[minmax(0,1fr)_auto] gap-[32px] items-center bg-[var(--hc)] text-white rounded-[24px] min-h-[312px] py-[32px] pe-[32px] ps-[56px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-[minmax(0,1fr)_auto] max-900:min-h-[180px] max-900:pt-[20px] max-900:ps-[20px] max-900:pe-[12px] max-900:pb-[20px] max-900:gap-[8px] max-900:rounded-[20px]"
     >
       <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-0 w-[60%] bg-[radial-gradient(closest-side,rgba(255,246,239,.30),rgba(255,246,239,.08)_60%,transparent)] max-900:hidden" />
       <div className="relative">
@@ -89,7 +89,7 @@ export function CollectionHero({
             and story only. */}
       </div>
       {photo ? (
-        <div className="relative h-full min-h-[248px] max-900:min-h-[140px] short:hidden">
+        <div className="relative h-full min-h-[248px] w-[420px] max-1100:w-[340px] max-900:min-h-[150px] max-900:w-[170px] max-480:min-h-[120px] max-480:w-[130px]">
           <MediaImage
             src={photo}
             alt={photoAlt ?? ""}
@@ -123,7 +123,8 @@ export function CollectionHero({
           height="86%"
           shadow="drop-shadow(0 24px 24px rgba(0,0,0,.55))"
           sizes="(max-width: 900px) 50vw, 360px"
-          className={cx("relative h-full min-h-[248px] flex items-end justify-center max-900:min-h-[150px] max-900:w-[170px] max-480:min-h-[120px] max-480:w-[130px]")}
+          // The bottles at the banner's end, as the shop banner (owner 2026-12-31: on the far right, never in the middle).
+          className={cx("relative block h-[250px] w-[460px] max-1100:w-[380px] max-1100:h-[220px] max-900:h-[150px] max-900:w-[170px] max-480:h-[120px] max-480:w-[130px]")}
         />
       )}
     </header>
