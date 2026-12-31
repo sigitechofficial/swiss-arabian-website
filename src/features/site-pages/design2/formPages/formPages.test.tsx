@@ -249,6 +249,26 @@ describe("the one card's few words", () => {
     expect(link()).toBeTruthy();
   });
 
+  it("name the groups for a screen reader only, around their own questions", () => {
+    render(<OneCardFormPage {...more} />);
+    const work = screen.getByRole("group", { name: "Your work" });
+    expect(work.contains(screen.getByLabelText(/Number of stores/))).toBe(true);
+    expect(work.contains(screen.getByRole("combobox", { name: /Team/ }))).toBe(false);
+    expect(screen.getByRole("heading", { name: "Your work" }).className).toBe("sr-only");
+  });
+
+  it("put a long text in the half line left free beside the question before it", () => {
+    const long = field("note", "LONG_TEXT", "Anything else?");
+    const width = (fields: FormField[]) => {
+      const { unmount } = render(<OneCardFormPage {...page} form={{ ...form, sections: [{ key: "a", title: "A", intro: null, fields }] }} />);
+      const look = screen.getByLabelText(/Anything else/).closest(".grid")?.className ?? "";
+      unmount();
+      return look.includes("col-span-full") ? "whole" : "half";
+    };
+    expect(width([field("one", "TEXT", "One"), long])).toBe("half");
+    expect(width([field("one", "TEXT", "One"), field("two", "TEXT", "Two"), long])).toBe("whole");
+  });
+
   it("say inside the number of stores what to type for none", () => {
     render(<OneCardFormPage {...more} />);
     expect(screen.getByLabelText(/Number of stores/).getAttribute("placeholder")).toBe("0 if none");

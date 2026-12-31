@@ -31,7 +31,15 @@ export function FormQuestions({
   className,
   plain,
   sayOptional,
-}: Shared & { fields: readonly FormField[]; className?: string; plain?: boolean; sayOptional?: boolean }) {
+  halfTexts,
+}: Shared & {
+  fields: readonly FormField[];
+  className?: string;
+  plain?: boolean;
+  sayOptional?: boolean;
+  /** The long texts that share a line with the question before them. */
+  halfTexts?: ReadonlySet<string>;
+}) {
   return (
     <div className={className} inert={state.busy}>
       {fields.map((field) => (
@@ -40,6 +48,7 @@ export function FormQuestions({
           compact
           plain={plain}
           sayOptional={sayOptional}
+          halfText={halfTexts?.has(field.key)}
           field={field}
           value={state.answers[field.key]}
           file={state.files[field.key]}
@@ -82,11 +91,14 @@ export function FormTrouble({
   state,
   wrong,
   failureRef,
+  plain = false,
 }: {
   state: WebsiteFormState;
   /** How many answers to look at; or which ones, then named (the page says them aloud itself). */
   wrong: number | readonly FormField[];
   failureRef: RefObject<HTMLDivElement | null>;
+  /** Nothing heavier than regular. */
+  plain?: boolean;
 }) {
   const t = useShopCopy();
   const icon = <FormIcon name="alert" className="size-5 text-[var(--sa-action-danger)]" />;
@@ -119,7 +131,7 @@ export function FormTrouble({
         <div ref={failureRef} tabIndex={-1} role="alert" className={fpAlert}>
           {icon}
           <div>
-            <p className="font-medium">{t("forms.failed.title")}</p>
+            <p className={plain ? undefined : "font-medium"}>{t("forms.failed.title")}</p>
             <p>
               {t(
                 state.failure === "tooMany"

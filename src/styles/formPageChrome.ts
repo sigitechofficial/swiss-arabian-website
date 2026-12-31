@@ -5,24 +5,24 @@ import { pillOutline, pillSolid } from "./siteChrome";
  * nothing heavier than medium, no lines around cards, tight spacing, every choice a dropdown.
  */
 
+const page = "bg-d2-ivory pb-8 text-body-sm leading-5.5 text-d2-espresso md:pb-12";
 /**
- * The page. Fields keep a line people can see (3:1 on white and cream), darker than the site's sand
- * line, which is too faint once the cards around them have none.
+ * The page. Fields keep a line of 3:1 on white and cream, darker than the site's sand line, which is too
+ * faint once the cards around them have none. The plain form (`fpPlainPage`) has a lighter one.
  */
-export const fpPage =
-  "bg-d2-ivory pb-8 text-body-sm leading-5.5 text-d2-espresso [--sa-border-input:color-mix(in_srgb,var(--ink-2)_68%,white)] md:pb-12";
+export const fpPage = `${page} [--sa-border-input:color-mix(in_srgb,var(--ink-2)_68%,white)]`;
 
 export const fpEyebrow = "text-label leading-5 font-medium text-copper";
 export const fpPageTitle = "text-title leading-7 font-normal text-balance md:text-title-lg md:leading-8";
 export const fpHeading = "text-title-sm leading-6.5 font-normal outline-none";
 /**
- * The plain form (owner, 2026-12-31: less text, smaller headings): the page's title, a group's title, and
- * the one colour of an empty field: a placeholder or "Please choose", lighter than a typed or chosen answer
- * and still 4.5:1 on white. The text fields and the dropdowns read it from `--field-empty`.
+ * The plain form (owner, 2026-12-31: less text, smaller headings). The light greys of its lines and
+ * placeholders are set in design2.css (`data-plain-form`).
  */
-export const fpPlainPage = "[--field-empty:color-mix(in_srgb,var(--ink-2)_80%,white)]";
+export const fpPlainPage = page;
 export const fpPlainTitle = "text-title-sm leading-6.5 font-normal text-balance";
-export const fpPartTitle = "text-body leading-5.5 font-medium outline-none";
+/** "Optional details", the only title between the plain form's questions. */
+export const fpPartTitle = "text-body leading-5.5 font-normal outline-none";
 /** One line above Send: how many answers are missing; it leads to the first. */
 export const fpMissing =
   "inline-flex min-h-11 cursor-pointer items-center gap-1.5 justify-self-start border-0 bg-transparent p-0 text-start text-label leading-5 text-[var(--sa-action-danger)] underline underline-offset-3";
@@ -37,6 +37,7 @@ export const fpFieldsTwo = `${fpFields} md:grid-cols-2`;
 export const fpField = "row-span-3 grid min-w-0 grid-rows-subgrid gap-y-0 pb-3";
 export const fpFieldWide = `${fpField} md:col-span-full`;
 export const fpLabel = "mb-1 block text-label leading-5 font-medium text-d2-espresso";
+export const fpPlainLabel = "mb-1 block text-label leading-5 font-normal text-d2-espresso";
 export const fpError = "mt-1 flex gap-1.5 text-label leading-5 text-[var(--sa-action-danger)]";
 /** A dropdown's button looks like the text fields beside it. */
 export const fpSelect =

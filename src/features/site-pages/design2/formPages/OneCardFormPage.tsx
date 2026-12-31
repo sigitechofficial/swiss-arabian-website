@@ -20,7 +20,6 @@ import {
   fpFieldsTwo,
   fpLink,
   fpMissing,
-  fpPage,
   fpPartTitle,
   fpPlainPage,
   fpPlainTitle,
@@ -38,7 +37,22 @@ const isExtra = (field: FormField, part: FormSection) =>
   !field.required &&
   !(field.showWhen && !field.showWhen.in.includes("*") && part.fields.some((other) => other.key === field.showWhen?.field));
 
-const fieldsLook = `${fpFieldsTwo} [&>div]:pb-2`;
+/**
+ * One list, two questions a line: the groups draw no box of their own (`contents`), so a line may hold the
+ * last question of one and the first of the next, and no half line stays empty between them.
+ */
+const groupLook = "contents [&>div]:pb-2";
+
+/** The long texts that come after a question with a free half line beside it: they take that half. */
+function halfLineTexts(fields: readonly FormField[]): string[] {
+  const found: string[] = [];
+  let beside = false;
+  for (const field of fields) {
+    if (field.type === "LONG_TEXT" && beside) found.push(field.key);
+    beside = field.type === "LONG_TEXT" ? false : !beside;
+  }
+  return found;
+}
 
 /**
  * Option 1B: the whole form in one white card, with as few words as it can do with (owner, 2026-12-31:
@@ -72,6 +86,10 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
     () => [...parts.flatMap((part) => part.fields), ...(more ? extras : []), ...consents],
     [parts, extras, more, consents],
   );
+  const halfTexts = useMemo(
+    () => new Set([...halfLineTexts(parts.flatMap((part) => part.fields)), ...halfLineTexts(extras)]),
+    [parts, extras],
+  );
   const wrong = fields.filter((field) => problems[field.key]);
   const missingText = wrong.length
     ? t(wrong.every((field) => problems[field.key] === "REQUIRED") ? "forms.short.missing" : "forms.problems", {
@@ -89,7 +107,7 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
   };
 
   return (
-    <div className={`${fpPage} ${fpPlainPage} tracking-normal`} data-quiet-form data-form-under-chat={underChat || undefined}>
+    <div className={`${fpPlainPage} tracking-normal`} data-quiet-form data-plain-form data-form-under-chat={underChat || undefined}>
       <div className="d2-gutter">
         <FormPageTrail title={hero.title} />
         <div className="grid grid-cols-1 items-start gap-x-8 gap-y-4 lg:grid-cols-[22rem_minmax(0,1fr)]">
@@ -135,21 +153,34 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
               >
                 {/* Answers that are back speak for themselves; a file that is not must be said. */}
                 {state.kept === "noFiles" ? <FormKept state={state} /> : null}
-                {parts.map((part) => (
-                  <section key={part.key}>
-                    <h2 className={`${fpPartTitle} mb-1.5`} dir="auto">
-                      {part.title}
-                    </h2>
-                    <FormQuestions form={form} state={state} fields={part.fields} className={fieldsLook} plain sayOptional />
-                  </section>
-                ))}
+                <div className={fpFieldsTwo}>
+                  {parts.map((part) => (
+                    // The groups' titles are heard, not seen: the questions say the same again (owner, 2026-12-31).
+                    <div key={part.key} role="group" aria-labelledby={`form-part-${part.key}`} className="contents">
+                      <h2 id={`form-part-${part.key}`} className="sr-only" dir="auto">
+                        {part.title}
+                      </h2>
+                      <FormQuestions
+                        form={form}
+                        state={state}
+                        fields={part.fields}
+                        className={groupLook}
+                        plain
+                        sayOptional
+                        halfTexts={halfTexts}
+                      />
+                    </div>
+                  ))}
+                </div>
                 {extras.length ? (
                   more ? (
                     <section>
                       <h2 className={`${fpPartTitle} mb-1.5`} tabIndex={-1} ref={moreTitle}>
                         {t("forms.short.extras")}
                       </h2>
-                      <FormQuestions form={form} state={state} fields={extras} className={fieldsLook} plain />
+                      <div className={fpFieldsTwo}>
+                        <FormQuestions form={form} state={state} fields={extras} className={groupLook} plain halfTexts={halfTexts} />
+                      </div>
                     </section>
                   ) : (
                     <button
@@ -172,7 +203,7 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
                         {missingText}
                       </button>
                     ) : null}
-                    <FormTrouble state={state} wrong={0} failureRef={failure} />
+                    <FormTrouble state={state} wrong={0} failureRef={failure} plain />
                     <div className="flex flex-wrap items-center gap-x-5 gap-y-1">
                       <FormNextButton form={form} state={state} whole className="max-md:w-full md:min-w-52" />
                       <FormKeptHere state={state} plain onCleared={() => setAskedForMore(false)} />

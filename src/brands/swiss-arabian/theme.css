@@ -52,6 +52,9 @@
   --sa-text-gold: #8a682f;
   --sa-border-default: #dfd3bf;
   --sa-border-input: #dfd3bf;
+  /* The plain form's own neutral greys (design2.css, `data-plain-form`): a field's line, an empty field's words. */
+  --quiet-line: #c4c4c4;
+  --quiet-empty: #949494;
   --sa-border-strong: #d4cec4;
   /* Terra: white text on it meets AA (4.5:1). The one source for terra (--color-terra, --brand-accent). */
   --sa-action-primary: #a76651;

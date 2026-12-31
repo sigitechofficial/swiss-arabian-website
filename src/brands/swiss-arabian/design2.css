@@ -87,6 +87,31 @@ body:has([data-quiet-form]) :is([role="option"][aria-selected="true"], :has(> [r
   min-height: 2.75rem;
   font-weight: 500;
 }
+/*
+ * The plain form (option 1B), with nothing heavier than regular but its buttons. Two neutral greys, both
+ * lighter than the usual contrast rules by the owner's choice (2026-12-31):
+ * - the line of a field at rest, and of its dropdown's panel, is under 3:1. The lines of hover, focus and
+ *   errors stay strong.
+ * - an empty field (a placeholder, "Please choose") is 3:1 on white. So nothing people need may stand in a
+ *   placeholder alone: the label says what to enter, and the help is read out.
+ */
+[data-plain-form] {
+  --sa-border-input: var(--quiet-line);
+  --brand-line: var(--sa-border-input);
+  --field-empty: var(--quiet-empty);
+}
+body:has([data-plain-form]) [role="option"][aria-selected="true"] {
+  font-weight: 400;
+}
+/* Not on touch screens, where the last field touched would keep it. */
+@media (hover: hover) {
+  [data-plain-form] .field-box:hover:not(:focus-within, [aria-expanded="true"], [aria-invalid="true"]) {
+    border-color: var(--ink-2);
+  }
+}
+[data-plain-form] input[type="checkbox"][aria-invalid="true"] + span {
+  border-color: var(--sa-action-danger);
+}
 /* The chat button steps aside while a field or Send lies under its corner (useUnderChat). */
 body:has([data-form-under-chat]) [data-assistant-launcher] {
   display: none;

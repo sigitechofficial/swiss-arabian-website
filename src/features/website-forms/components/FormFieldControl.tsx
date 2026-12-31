@@ -8,7 +8,7 @@ import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { useShopCopy, type ShopCopyKey } from "@/lib/i18n/useShopCopy";
 import type { AnswerProblem, FormField } from "../types";
 import { LONG_TEXT_MAX } from "../utils/formAnswers";
-import { fpDrop, fpError, fpField, fpFieldWide, fpLabel, fpSelect } from "@/styles/formPageChrome";
+import { fpDrop, fpError, fpField, fpFieldWide, fpLabel, fpPlainLabel, fpSelect } from "@/styles/formPageChrome";
 import {
   wfArea,
   wfCard,
@@ -90,6 +90,7 @@ export function FormFieldControl({
   compact = false,
   plain = false,
   sayOptional = false,
+  halfText = false,
 }: {
   field: FormField;
   value: string | string[] | undefined;
@@ -114,6 +115,8 @@ export function FormFieldControl({
   plain?: boolean;
   /** With `plain`: an optional field among the required ones says so inside, while it is empty. */
   sayOptional?: boolean;
+  /** With `compact`: a long text beside the question before it, not on a line of its own. */
+  halfText?: boolean;
 }) {
   const t = useShopCopy();
   const id = fieldId(field.key);
@@ -337,7 +340,7 @@ export function FormFieldControl({
       return (
         <div className={fpField}>
           <div className="self-end">
-            <label htmlFor={id} className={fpLabel}>
+            <label htmlFor={id} className={plain ? fpPlainLabel : fpLabel}>
               {label}
             </label>
             {help}
@@ -408,9 +411,9 @@ export function FormFieldControl({
   }
   if (compact)
     return (
-      <div className={field.type === "LONG_TEXT" ? fpFieldWide : fpField}>
+      <div className={field.type === "LONG_TEXT" && !halfText ? fpFieldWide : fpField}>
         <div className="self-end">
-          <label id={`${id}-label`} htmlFor={id} className={fpLabel}>
+          <label id={`${id}-label`} htmlFor={id} className={plain ? fpPlainLabel : fpLabel}>
             {label}
           </label>
           {help}
@@ -457,10 +460,10 @@ function FileControl({
   const input = useRef<HTMLInputElement>(null);
   if (file) {
     return (
-      <div className={`${wfFile} bg-white`}>
+      <div className={`${wfFile} bg-white ${plain ? "border-[var(--sa-border-input)]!" : ""}`}>
         <FormIcon name="file" className="size-7 text-copper" />
         <span className="min-w-0">
-          <bdi className={`block truncate font-medium ${compact ? "text-body-sm" : "text-body"}`} title={file.name}>
+          <bdi className={`block truncate ${plain ? "" : "font-medium"} ${compact ? "text-body-sm" : "text-body"}`} title={file.name}>
             {file.name}
           </bdi>
           <bdi className="text-label text-d2-cocoa" dir="ltr">
