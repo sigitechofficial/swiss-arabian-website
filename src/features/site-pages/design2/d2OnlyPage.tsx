@@ -16,8 +16,8 @@ import { marketTrackingCouriers } from "./courierTracking";
 import { D2SectionList } from "./D2Sections";
 import { D2SitePage } from "./D2SitePage";
 import { OneCardFormPage } from "./formPages/OneCardFormPage";
+import { sectionsBesideForm } from "./formPages/sectionsBesideForm";
 import { loadD2Page } from "./loadD2Page";
-import type { D2Section } from "./sitePageSections";
 
 /**
  * Pages that exist only in Design 2 (Track with courier, Join our team, Become a sales partner):
@@ -29,12 +29,6 @@ const PAGE_FORMS: Partial<Record<PageKey, BuiltInFormKey>> = {
   "join-our-team": "join-our-team",
   "sales-partner": "sales-partner",
 };
-
-/**
- * With a form of our own the page keeps to as few words as it can (owner, 2026-12-31): the facts, steps and
- * links staff published around it are not shown. Any other section stands under the form.
- */
-const LEFT_OUT: ReadonlySet<D2Section["type"]> = new Set(["FACT_CARDS", "STEPS", "LINK_CARDS"]);
 
 /** Kept outside the calls: the page's loader is remembered per picker. */
 const textFormPagePickers = {
@@ -73,11 +67,7 @@ export async function D2OnlyPage({ pageKey, path }: { pageKey: PageKey; path: st
   const form = formKey ? await fetchWebsiteForm(formKey, zoneCode, locale) : null;
   const contact = await fetchSupportContact(zoneCode, locale).catch(() => null);
   const whatsappUrl = contact?.whatsappUrl ?? null;
-  // The card that sent people to the form used before is not shown beside the form itself.
-  const others = sections.filter(
-    (section, index) =>
-      section !== hero && !LEFT_OUT.has(section.type) && !(section.type === "CTA_BAND" && sections[index - 1] === hero),
-  );
+  const others = sectionsBesideForm(sections);
   return (
     <>
       <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: title, path })} />

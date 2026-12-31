@@ -23,6 +23,7 @@ vi.mock("@/features/catalog/components/CatalogJsonLd", () => ({
   CatalogJsonLd: () => null,
 }));
 vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");
   },
@@ -31,6 +32,16 @@ vi.mock("next/navigation", () => ({
   },
 }));
 vi.mock("./api/sitePages.service", () => api);
+const { loadD2Page } = vi.hoisted(() => ({ loadD2Page: vi.fn() }));
+vi.mock("./design2/loadD2Page", () => ({ loadD2Page }));
+vi.mock("./design2/formPages/OneCardFormPage", () => ({
+  OneCardFormPage: ({ form, hero, others }: { form: { key: string }; hero: { title: string }; others: React.ReactNode }) => (
+    <div data-testid="one-card">
+      {hero.title} / {form.key}
+      {others}
+    </div>
+  ),
+}));
 
 import { SitePageRouteBase, type SitePageFormViewProps, type SitePageViewProps } from "./sitePageRouteBase";
 
@@ -65,6 +76,7 @@ beforeEach(() => {
   api.fetchSitePages.mockReset().mockResolvedValue([]);
   api.fetchMarketPolicies.mockReset().mockResolvedValue({});
   fetchWebsiteForm.mockReset().mockResolvedValue(null);
+  loadD2Page.mockReset().mockResolvedValue(null);
 });
 
 describe("SitePageRouteBase", () => {
@@ -82,6 +94,33 @@ describe("SitePageRouteBase", () => {
     expect(fetchWebsiteForm).toHaveBeenCalledWith("wholesale", "UAE", "en");
     expect(screen.getByTestId("form-view")).toHaveTextContent("Wholesale / wholesale / UAE");
     expect(screen.queryByTestId("view")).toBeNull();
+  });
+
+  describe("the product catalogue in its own design", () => {
+    const pdf = "https://files.example/catalogue.pdf";
+    beforeEach(() => {
+      api.fetchSitePage.mockResolvedValue({ ...page, title: "Catalogue", bodyHtml: `<a href="${pdf}">PDF</a>`, formKey: "catalogue" });
+      loadD2Page.mockResolvedValue([
+        { id: "1", type: "PAGE_HERO", config: { title: "Product Catalogue", image: "/hero.jpg" } },
+        { id: "2", type: "CTA_BAND", config: { heading: "Keep the whole range", ctaLabel: "Download the catalogue", link: { type: "url", url: "/x" } } },
+      ]);
+    });
+    const show = async () =>
+      render(await SitePageRouteBase({ kind: "PAGE", handle: "download-product-catalogue", View, FormView, PreviewNotice: Notice }));
+
+    it("shows the form staff put on the page, and no button that opens the file without it", async () => {
+      fetchWebsiteForm.mockResolvedValue({ key: "catalogue", version: 1, maxFileBytes: 1, sections: [] });
+      await show();
+      expect(screen.getByTestId("one-card")).toHaveTextContent("Product Catalogue / catalogue");
+      expect(document.body.innerHTML).not.toContain(pdf);
+      expect(screen.queryByText("Download the catalogue")).toBeNull();
+    });
+
+    it("keeps its button to the file while the form is off", async () => {
+      await show();
+      expect(screen.queryByTestId("one-card")).toBeNull();
+      expect(screen.getByText("Download the catalogue").closest("a")).toHaveAttribute("href", pdf);
+    });
   });
 
   it("shows a page at its fixed address without going there again", async () => {

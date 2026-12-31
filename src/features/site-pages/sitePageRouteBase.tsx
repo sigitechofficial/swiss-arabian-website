@@ -32,6 +32,9 @@ import { loadD2Page } from "./design2/loadD2Page";
 import { pageDesign } from "@/lib/site/pageDesigns";
 import { fixedPathForPage, isCatalogueHandle, isContactHandle } from "./utils/pickMarketPage";
 import { D2SitePage } from "./design2/D2SitePage";
+import { D2SectionList } from "./design2/D2Sections";
+import { OneCardFormPage } from "./design2/formPages/OneCardFormPage";
+import { sectionsBesideForm } from "./design2/formPages/sectionsBesideForm";
 import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
 import { fetchFilledSitePage, withContentTokens } from "./api/sitePageContent";
 import { fetchWebsiteForm } from "@/features/website-forms/api/websiteForm.service";
@@ -198,9 +201,11 @@ export async function SitePageRouteBase({
   // The product catalogue page in Design 2; its download button opens the file its own text links.
   const catalogue =
     !preview && !isPolicy && isCatalogueHandle(handle) ? await loadD2Page("product-catalogue", locale, zoneCode) : null;
+  const catalogueHero = catalogue?.find((section) => section.type === "PAGE_HERO");
   const catalogueFile = catalogue ? /href="(https:\/\/[^"]+\.pdf[^"]*)"/i.exec(page.bodyHtml)?.[1] ?? null : null;
   // Off: the page shows its text only. A failed read fails the page (it is stored), as "Join our team" does.
   const form = page.formKey && zoneCode && !isPolicy ? await fetchWebsiteForm(page.formKey, zoneCode, locale) : null;
+  const besideForm = catalogue && form ? sectionsBesideForm(catalogue) : [];
   const t = await getTranslator(locale);
   const policyData = design2 && zoneCode ? await loadD2PolicyData({ zoneCode, locale, t, path: page.path, marketPolicies }) : null;
   return (
@@ -215,7 +220,15 @@ export async function SitePageRouteBase({
           { name: page.title, url: withLocalePrefix(address ?? page.path, locale, localeConfig) },
         ])}
       />
-      {catalogue ? (
+      {catalogue && form && zoneCode && catalogueHero?.type === "PAGE_HERO" ? (
+        // The form gives the file after sending: the button that opens it at once is not shown beside it.
+        <OneCardFormPage
+          form={form}
+          zoneCode={zoneCode}
+          hero={{ ...catalogueHero.config, title: catalogueHero.config.title || page.title }}
+          others={besideForm.length ? <D2SectionList sections={besideForm} t={t} whatsappUrl={null} /> : null}
+        />
+      ) : catalogue ? (
         <D2SitePage t={t} sections={catalogue} fallbackTitle={page.title} primaryHref={catalogueFile} />
       ) : brandDesign2 && D2PolicyView && policyType ? (
         <D2PolicyView page={page} policyType={policyType} policyPaths={marketPolicies} locale={locale} />
