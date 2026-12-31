@@ -437,7 +437,7 @@ export const footerNewsletter =
   "mb-[clamp(1.75rem,3vw,2.5rem)] flex flex-col items-center gap-5 text-center";
 
 export const footerNewsletterTitle =
-  "m-0 text-caption font-semibold tracking-[0.18em] text-white capitalize";
+  "m-0 text-caption font-medium text-white capitalize";
 
 export const footerNewsletterRow =
   "flex w-[min(100%,26rem)] items-end justify-center gap-2 max-[767px]:w-full";
@@ -452,15 +452,15 @@ export const footerCols =
   "grid grid-cols-4 items-start gap-x-10 gap-y-6 max-[1023px]:grid-cols-2 max-[1023px]:gap-x-6 max-[1023px]:gap-y-5 max-[767px]:grid-cols-1 max-[767px]:gap-0 [&_ul]:m-0 [&_ul]:list-none [&_ul]:p-0";
 
 export const footerColTitle =
-  "mb-[0.6rem] text-label font-semibold tracking-[0.02em] text-white max-[1023px]:text-label";
+  "mb-[0.6rem] text-label font-medium text-white max-[1023px]:text-label";
 
-export const footerColTitleCaps = "tracking-[0.12em] capitalize";
+export const footerColTitleCaps = "capitalize";
 
 /** A group of footer links that folds on phones (FooterSection): a line under each, closed at first. */
 export const footerFold = "min-w-0 max-[767px]:border-b max-[767px]:border-white/20";
 
 export const footerFoldButton =
-  "flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent p-0 text-start text-label font-semibold tracking-[0.12em] text-white capitalize min-[768px]:hidden";
+  "flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent p-0 text-start text-label font-medium text-white capitalize min-[768px]:hidden";
 
 export const footerFoldSign =
   "size-4 shrink-0 transition-transform duration-200 motion-reduce:transition-none";

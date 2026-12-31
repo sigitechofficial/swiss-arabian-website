@@ -149,7 +149,7 @@ function FooterNewsletter() {
             </button>
           </div>
           {errorKey ? (
-            <p id="footer-email-error" role="alert" className="text-label font-semibold text-white">
+            <p id="footer-email-error" role="alert" className="text-label font-medium text-white">
               {copy(errorKey)}
             </p>
           ) : null}
