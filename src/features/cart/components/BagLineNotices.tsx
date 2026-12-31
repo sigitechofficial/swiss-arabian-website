@@ -101,7 +101,8 @@ export function BagLineNotices({
     }
   }
 
-  const waiting = held.some((line) => !STAYS_AWAY.has(reasonOf(line)));
+  // Only when it is true of every item listed.
+  const allReturn = held.every((line) => !STAYS_AWAY.has(reasonOf(line)));
   const empty = held.length === 0 && lowered.length === 0;
 
   return (
@@ -132,7 +133,7 @@ export function BagLineNotices({
         <section aria-label={copy("cart.unavailable.title")} className={look.box} data-cart-unavailable>
           <h2 className={look.title}>{copy("cart.unavailable.title")}</h2>
           <p className={`mt-1 mb-3 ${look.text}`}>
-            {copy(waiting ? "cart.unavailable.body" : "cart.unavailable.bodyStaysAway")}
+            {copy(allReturn ? "cart.unavailable.body" : "cart.unavailable.bodyStaysAway")}
           </p>
           <ul className="m-0 list-none space-y-3 p-0">
             {held.map((line, index) => (

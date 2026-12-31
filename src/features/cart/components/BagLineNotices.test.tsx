@@ -58,6 +58,8 @@ describe("what the bag says about single items (821, 828)", () => {
     const { container } = render(<BagLineNotices />);
     expect(container.textContent).not.toContain("return to your bag");
     bag([held("a", "NO_LONGER_SOLD"), held("b", "OUT_OF_STOCK")]);
+    expect(container.textContent).not.toContain("return to your bag");
+    bag([held("b", "OUT_OF_STOCK")]);
     expect(container.textContent).toContain("return to your bag");
   });
 
@@ -80,6 +82,13 @@ describe("what the bag says about single items (821, 828)", () => {
     expect(api.toast).toHaveBeenCalledWith(expect.stringContaining("Perfume a"), "success");
     fireEvent.click(screen.getByRole("button", { name: "Remove Perfume b" }));
     await waitFor(() => expect(document.activeElement).toBe(container.querySelector("[data-bag-notices]")));
+  });
+
+  it("closing a note hands the focus to the next notice", async () => {
+    bag([held("b", "OUT_OF_STOCK")], [line("a", { quantity: 3, askedQuantity: 5 })]);
+    render(<BagLineNotices />);
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove Perfume b" })));
   });
 
   it("says what a quantity was changed to, until it is closed; a new lowering speaks again", () => {
