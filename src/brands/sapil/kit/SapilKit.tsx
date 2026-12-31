@@ -82,7 +82,7 @@ export function SapilKit({ only }: { only?: string }) {
   const [toast, setToast] = useState(false);
 
   return (
-    <div className={only ? undefined : "pb-[120px]"}>
+    <div className={only ? undefined : "pb-[48px]"}>
       <Kit id="announce" only={only}>
         <AnnouncementBar href="#scent-society">
           New: <b>The Scent Society</b> · Four expressions, one signature →

@@ -16,6 +16,9 @@
  *   terms say (UAE-G1233: the bar said "Easy 7-day returns" by hand while the policy said 14). The
  *   backend refuses a typed window on save, so the token is the only way to state one.
  *
+ * - `{orderCutoff}`: the standard delivery method's order cut-off time ("3:00 PM"), from Markets →
+ *   shipping, in the page's clock style: "Order before {orderCutoff} for same-day dispatch" always says
+ *   the time the product page and the shipping page count with (owner 2027-01-01).
  * - `{refundDays}`: working days until the customer's bank shows a refund, from when we send it
  *   ("5–10"); `{cancelWindow}`: how long customers can cancel an order themselves, with its unit
  *   ("30 minutes"). Both from the same policy (ST-56).
@@ -33,6 +36,7 @@ export const CONTENT_TOKENS = [
   "freeDeliveryThreshold",
   "deliveryFee",
   "deliveryDays",
+  "orderCutoff",
   "returnWindowDays",
   "exchangeWindowDays",
   "refundDays",

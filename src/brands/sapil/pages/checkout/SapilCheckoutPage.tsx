@@ -89,6 +89,8 @@ import { CodBlockNote } from "@/features/checkout/components/checkout/CodBlockNo
 import { OrderLimitNote } from "@/features/checkout/components/checkout/OrderLimitNote";
 import { leavesOnText } from "@/lib/format/closedDays";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { BagLineNotices } from "@/features/cart/components/BagLineNotices";
+import { SAPIL_CHECKOUT_NOTICES } from "../../components/bag/bagNotices";
 import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -184,6 +186,8 @@ export function SapilCheckoutPage() {
   // The market's published policies (UAE-G457); one it does not publish is named, not linked.
   const policies = usePolicyLinks();
   const cartLoyalty = useCartStore((s) => s.loyaltyRedemption);
+  // Every item is held: the bag is not empty, but there is nothing to order.
+  const noneOrderable = useCartStore((s) => s.lines.length === 0 && s.unavailableLines.length > 0);
   const { checkout, session, currency } = f;
   // U115: a failed action is also a toast (the line on the page stays).
   // "Your order has changed" is a decision (the dialog below), never only a toast (owner 2026-12-12).
@@ -319,7 +323,7 @@ export function SapilCheckoutPage() {
   /* ——— states before the form ——— */
   if (!f.hydrated) {
     return (
-      <Wrap className="w-full !max-w-[calc(1200px+2*var(--sapil-gut))] pt-[40px] pb-[88px] min-h-[70vh]" aria-busy="true">
+      <Wrap className="w-full !max-w-[calc(1200px+2*var(--sapil-gut))] pt-[40px] pb-[48px] min-h-[70vh]" aria-busy="true">
         <p className="sr-only" role="status">
           {t("checkout.loading")}
         </p>
@@ -334,7 +338,9 @@ export function SapilCheckoutPage() {
   }
 
   if (f.isEmpty || f.hasUnavailable || f.nothingOrderable) {
-    const [title, body, cta, href] = f.isEmpty
+    const [title, body, cta, href] = f.isEmpty && noneOrderable
+      ? [shared("checkout.orderChanged.nothingOrderable"), "", t("checkout.emptyCta"), "/products"]
+      : f.isEmpty
       ? [t("checkout.emptyTitle"), t("checkout.emptyBody"), t("checkout.emptyCta"), "/products"]
       : f.hasUnavailable
         ? [t("checkout.unavailableTitle"), t("checkout.unavailableBody"), t("checkout.backToBag"), "/cart"]
@@ -342,7 +348,10 @@ export function SapilCheckoutPage() {
     return (
       <>
         <CheckoutTop />
-        <Wrap className="w-full pb-[88px] max-900:pb-[56px] min-h-[50vh]">
+        <div className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut">
+          <BagLineNotices look={SAPIL_CHECKOUT_NOTICES} className="mb-[20px]" />
+        </div>
+        <Wrap className="w-full pb-[48px] max-900:pb-[56px] min-h-[50vh]">
           <CheckoutEmptyCard title={title} body={body} actions={<Button href={href} LinkComponent={SapilLink}>{cta}</Button>} />
         </Wrap>
       </>
@@ -554,7 +563,7 @@ export function SapilCheckoutPage() {
           cards, the order summary 420px on the right, its fields 46px with 10px corners and 12px labels. */}
       <div data-sapil-checkout="" className="bg-sapil-sand flex-1 [--sapil-field-h:46px] [--sapil-field-r:10px] [--sapil-label-size:12px] [--sapil-label-weight:400] [--sapil-label-gap:4px] [--sapil-label-color:var(--sapil-ink-2)]">
       <CheckoutTop />
-      <div className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut grid grid-cols-[minmax(0,1.4fr)_minmax(280px,420px)] gap-[clamp(28px,4vw,48px)] items-start pb-[80px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[8px] max-900:pb-[56px]">
+      <div className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut grid grid-cols-[minmax(0,1.4fr)_minmax(280px,420px)] gap-[clamp(28px,4vw,48px)] items-start pb-[48px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[8px] max-900:pb-[56px]">
         <SummaryToggle open={f.summaryOpen} onToggle={() => f.setSummaryOpen((open) => !open)} total={payableText} />
         {!f.summaryOpen && giftToChoose ? (
           <div className="hidden max-900:block order-[-1]" data-summary-gift="">
@@ -562,6 +571,7 @@ export function SapilCheckoutPage() {
           </div>
         ) : null}
         <div className="min-w-0 max-900:order-3">
+          <BagLineNotices look={SAPIL_CHECKOUT_NOTICES} className="mb-[12px]" />
           <GooglePlacesProvider>
             <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} onBlur={f.onFieldLeft} className="flex flex-col gap-[8px]">
               <OrderLimitNote session={session} className="m-0 rounded-[14px] bg-sapil-p-peach px-[16px] py-[12px] text-[14px] text-sapil-ink" />

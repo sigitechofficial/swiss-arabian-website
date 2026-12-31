@@ -76,3 +76,16 @@ describe("checkoutWarningMessages", () => {
     ).toEqual(["Prices have been updated since you added these items."]);
   });
 });
+
+describe("a line left out of the order (821, 828)", () => {
+  const leftOut = { issueType: "INSUFFICIENT_INVENTORY", severity: "WARNING", code: "ITEM_LEFT_OUT", message: "raw", sku: "A1" };
+
+  it("is told by name from the bag, not as a general sentence here", () => {
+    expect(checkoutWarningMessages([leftOut] as never)).toEqual([]);
+  });
+
+  it("never stands in for what really stops the order", () => {
+    const stops = { issueType: "ADDRESS_INVALID", severity: null, message: "raw" };
+    expect(checkoutIssueMessage([leftOut, stops] as never, arabic)).toBe(ar["checkout.issue.ADDRESS_INVALID"]);
+  });
+});

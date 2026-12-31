@@ -14,12 +14,15 @@ const V9: Record<string, string> = {
   "p-lilac": "#eee6fb", "p-sand": "#f4ece1", "p-sage": "#e9efe1", "p-lime": "#f0f7d4",
   ok: "#1f7a4d", "ok-2": "#2bb58a", "ok-soft": "#d9f2e6", star: "#b8790f", rose: "#a8476f",
   "rose-2": "#f2a7c4", sale: "#9a3b2a", "on-dark": "#cfc8bd",
-  r: "16px", "r-sm": "10px", wrap: "1440px", gut: "24px",
+  r: "16px", "r-sm": "10px", wrap: "1440px",
+  // v9 had 24px; the owner set at least 5% of the screen each side (2027-01-01).
+  gut: "max(24px, 5vw)",
 };
 
 describe("Sapil theme tokens", () => {
   it.each(Object.entries(V9))("--sapil-%s matches v9", (name, value) => {
-    expect(css).toMatch(new RegExp(`--sapil-${name}:\\s*${value};`));
+    const literal = value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    expect(css).toMatch(new RegExp(`--sapil-${name}:\\s*${literal};`));
   });
 
   it("keeps muted text at WCAG AA (4.5:1) on paper, sand and every pastel", () => {

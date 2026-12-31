@@ -26,8 +26,6 @@ function useReducedMotion() {
   return reduce;
 }
 
-/* .d-intro start padding: the page gutter, aligned with the 1440px wrap on wide screens */
-const INTRO_START = "min(clamp(28px,3.4vw,56px),max(var(--sapil-gut),calc((100vw - var(--sapil-wrap))/2 + var(--sapil-gut))))";
 const RISE = "animate-sapil-rise";
 
 /**
@@ -66,11 +64,11 @@ export function HeroGallery({ hero }: { hero: HeroGalleryData }) {
     >
       {/* The bottle's box leaves the same space (24px) under the room's title (28px padding, 21px line) and
           above its card (26px padding, 146px card), so the bottle sits evenly between them (owner 2026-12-30). */}
-      <div className="[--bottle-top:73px] [--bottle-bottom:196px] grid grid-cols-[minmax(320px,31%)_minmax(0,1fr)] h-[var(--sapil-hero-h)] max-1100:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] max-900:grid-cols-1 max-900:h-auto">
+      {/* Inside the page's side spacing, at least 5% each side (owner 2027-01-01); only the ground runs full width. */}
+      <div className="[--bottle-top:73px] [--bottle-bottom:196px] min-[901px]:px-sapil-gut grid grid-cols-[minmax(320px,31%)_minmax(0,1fr)] h-[var(--sapil-hero-h)] max-1100:grid-cols-[minmax(300px,36%)_minmax(0,1fr)] max-900:grid-cols-1 max-900:h-auto">
         <div
           data-hero-intro=""
-          style={{ "--intro-ps": INTRO_START } as CSSProperties}
-          className="flex flex-col justify-center py-[48px] short:py-[24px] pe-[clamp(28px,3.4vw,56px)] ps-[var(--intro-ps)] max-900:pt-[40px] max-900:pb-[34px] max-900:px-sapil-gut"
+          className="flex flex-col justify-center py-[48px] short:py-[24px] pe-[clamp(28px,3.4vw,56px)] ps-0 max-900:pt-[40px] max-900:pb-[34px] max-900:px-sapil-gut"
         >
           {/* Not a heading: the page's one H1 is the SEO title (see app/[site]/[locale]/(shop)/page.tsx). */}
           <p

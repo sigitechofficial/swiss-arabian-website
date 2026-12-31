@@ -20,7 +20,7 @@ export function SapilReturnTermsPage() {
   const title = t("returnsPolicy.termsPage.title");
 
   return (
-    <div className="pb-[88px]">
+    <div className="pb-[48px]">
       <Wrap>
         <SapilContentCrumbs current={title} />
       </Wrap>

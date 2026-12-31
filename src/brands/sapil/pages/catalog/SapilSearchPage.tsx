@@ -177,7 +177,7 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
             onSort={(value) => go(trimmed, value as CatalogSearchSort)}
           />
         ) : null}
-        <section ref={results} tabIndex={-1} aria-label={t("catalog.productsLabel")} className="pb-[104px] outline-none" onClickCapture={onResultClick}>
+        <section ref={results} tabIndex={-1} aria-label={t("catalog.productsLabel")} className="pb-[48px] outline-none" onClickCapture={onResultClick}>
           {hasQuery && !tooShort && (search.isLoading || search.isError || search.products.length) ? (
             <>
               {reading && search.products.length ? (

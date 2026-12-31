@@ -9276,6 +9276,36 @@ export interface components {
         };
         /** @enum {string} */
         StorefrontSavedPaymentStatus: "ACTIVE" | "PENDING_SETUP" | "EXPIRED" | "REVOKED" | "FAILED_VERIFICATION";
+        StorefrontSearchCompletionDto: {
+            /** @description Products it finds */
+            count: number;
+            query: string;
+        };
+        StorefrontSearchNamedDto: {
+            /** @description The shop's note filter code, when the note is one */
+            filterCode?: string | null;
+            /** @description Collection slug, family code or note key */
+            key: string;
+            /** @enum {string} */
+            kind: "collection" | "family" | "note";
+            label: string;
+            productCount: number;
+        };
+        StorefrontSearchSuggestDto: {
+            completions: components["schemas"]["StorefrontSearchCompletionDto"][];
+            correctedQuery: string | null;
+            /** @description Nothing found: families and collections to look at instead */
+            explore: components["schemas"]["StorefrontSearchNamedDto"][];
+            named: components["schemas"]["StorefrontSearchNamedDto"][];
+            products: components["schemas"]["StorefrontProductCardDto"][];
+            /** @description The text as read (normalized) */
+            query: string;
+            /** @description No product holds every word */
+            relaxed: boolean;
+            /** @description As the results page counts them */
+            total: number;
+            unmatchedWords: string[];
+        };
         StorefrontSeoCustomFieldDto: {
             /** @example short_text */
             fieldType?: string;
@@ -10184,7 +10214,7 @@ export interface components {
         };
         StorefrontWebsiteFormDto: {
             /** @enum {string} */
-            key: "join-our-team" | "sales-partner";
+            key: "join-our-team" | "sales-partner" | "contact";
             /** @description Largest file, in bytes. */
             maxFileBytes: number;
             sections: components["schemas"]["StorefrontWebsiteFormSectionDto"][];
@@ -13593,7 +13623,9 @@ export interface operations {
                 headers: {
                     [name: string]: unknown;
                 };
-                content?: never;
+                content: {
+                    "application/json": components["schemas"]["StorefrontSearchSuggestDto"];
+                };
             };
         };
     };

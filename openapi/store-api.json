@@ -10777,6 +10777,119 @@
         ],
         "type": "string"
       },
+      "StorefrontSearchCompletionDto": {
+        "properties": {
+          "count": {
+            "description": "Products it finds",
+            "type": "number"
+          },
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query",
+          "count"
+        ],
+        "type": "object"
+      },
+      "StorefrontSearchNamedDto": {
+        "properties": {
+          "filterCode": {
+            "description": "The shop's note filter code, when the note is one",
+            "nullable": true,
+            "type": "string"
+          },
+          "key": {
+            "description": "Collection slug, family code or note key",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "collection",
+              "family",
+              "note"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "productCount": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "kind",
+          "key",
+          "label",
+          "productCount"
+        ],
+        "type": "object"
+      },
+      "StorefrontSearchSuggestDto": {
+        "properties": {
+          "completions": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSearchCompletionDto"
+            },
+            "type": "array"
+          },
+          "correctedQuery": {
+            "nullable": true,
+            "type": "string"
+          },
+          "explore": {
+            "description": "Nothing found: families and collections to look at instead",
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSearchNamedDto"
+            },
+            "type": "array"
+          },
+          "named": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontSearchNamedDto"
+            },
+            "type": "array"
+          },
+          "products": {
+            "items": {
+              "$ref": "#/components/schemas/StorefrontProductCardDto"
+            },
+            "type": "array"
+          },
+          "query": {
+            "description": "The text as read (normalized)",
+            "type": "string"
+          },
+          "relaxed": {
+            "description": "No product holds every word",
+            "type": "boolean"
+          },
+          "total": {
+            "description": "As the results page counts them",
+            "type": "number"
+          },
+          "unmatchedWords": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "query",
+          "correctedQuery",
+          "relaxed",
+          "unmatchedWords",
+          "completions",
+          "named",
+          "explore",
+          "products",
+          "total"
+        ],
+        "type": "object"
+      },
       "StorefrontSeoCustomFieldDto": {
         "properties": {
           "fieldType": {
@@ -13703,7 +13816,8 @@
           "key": {
             "enum": [
               "join-our-team",
-              "sales-partner"
+              "sales-partner",
+              "contact"
             ],
             "type": "string"
           },
@@ -23194,6 +23308,13 @@
         ],
         "responses": {
           "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StorefrontSearchSuggestDto"
+                }
+              }
+            },
             "description": ""
           }
         },

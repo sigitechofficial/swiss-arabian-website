@@ -2,6 +2,7 @@ import { closedDaysWait } from "@/lib/format/closedDays";
 import { deliveryDaysText, formatDayCount, minutesText } from "@/lib/format/deliveryDays";
 import { deliveryFeeText } from "@/lib/format/deliveryFee";
 import { formatMoney, parseMoney } from "@/lib/format/money";
+import { clockTime } from "@/lib/format/clockTime";
 import type { Translator } from "@/lib/i18n/messages";
 import type { StorefrontMarketDelivery, StorefrontMarketReturnWindows } from "@/features/markets/types/market";
 import type { ContentTokenValues } from "./contentTokens";
@@ -36,6 +37,7 @@ export function contentTokenValues(
     deliveryDays: standard
       ? deliveryDaysText({ min: plus(standard.estimatedMinDays), max: plus(standard.estimatedMaxDays) }, locale, t)
       : null,
+    orderCutoff: standard?.orderCutoff?.time ? clockTime(standard.orderCutoff.time, locale) : null,
     returnWindowDays: days(returnWindows?.returnWindowDays),
     exchangeWindowDays: days(returnWindows?.exchangeWindowDays),
     refundDays: returnWindows?.refundDays ? deliveryDaysText(returnWindows.refundDays, locale, t) : null,

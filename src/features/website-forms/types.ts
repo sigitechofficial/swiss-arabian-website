@@ -1,5 +1,5 @@
-/** The forms staff set in the admin (Website → Forms): "Join our team", "Become a sales partner". */
-export const WEBSITE_FORM_KEYS = ["join-our-team", "sales-partner"] as const;
+/** The forms staff set in the admin (Website → Forms): "Join our team", "Become a sales partner", "Contact us". */
+export const WEBSITE_FORM_KEYS = ["join-our-team", "sales-partner", "contact"] as const;
 export type WebsiteFormKey = (typeof WEBSITE_FORM_KEYS)[number];
 
 export type FormFieldType =

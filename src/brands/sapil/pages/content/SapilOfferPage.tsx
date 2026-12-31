@@ -21,7 +21,7 @@ import { sapilMoneyOptions } from "../../components/shared/money";
 
 function OfferSkeleton({ label }: { label: string }) {
   return (
-    <Wrap as="section" className="w-full pt-[40px] pb-[88px]" aria-busy="true" aria-label={label}>
+    <Wrap as="section" className="w-full pt-[40px] pb-[48px]" aria-busy="true" aria-label={label}>
       <SapilSkeleton className="h-[14px] w-[140px]" />
       <SapilSkeleton className="mt-[18px] h-[72px] w-[60%]" />
       <SapilSkeleton className="mt-[32px] h-[160px] w-full !rounded-[24px]" />
@@ -93,7 +93,7 @@ export function SapilOfferPage({ code }: { code: string }) {
   // Nothing to choose (a spend ladder, an order-wide discount): the offer explained, not a builder.
   if (!offerHasPiecesToChoose(shop.groups)) {
     return (
-      <Wrap as="section" className="w-full pt-[40px] pb-[88px]">
+      <Wrap as="section" className="w-full pt-[40px] pb-[48px]">
         <OfferDetailsView
           offer={shop.offer}
           headingClassName="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1]"
@@ -129,7 +129,7 @@ export function SapilOfferPage({ code }: { code: string }) {
   const tiles = offer.trayPlaces;
 
   return (
-    <Wrap as="section" className="w-full pt-[40px] pb-[88px] max-900:pt-[24px]">
+    <Wrap as="section" className="w-full pt-[40px] pb-[48px] max-900:pt-[24px]">
       <header className="max-w-[760px]">
         <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.6vw,36px)] !leading-[1] mt-[14px] mb-[16px]">
           {shop.offer.publicTitle ? (
