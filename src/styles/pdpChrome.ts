@@ -260,7 +260,8 @@ export const compPanelClosed = "max-[767px]:hidden";
 /** Tabs: a panel that is not chosen keeps its height, out of sight and out of the keyboard's reach. */
 export const compPanelInactive = "min-[768px]:invisible";
 
-export const compText = "m-0 text-base leading-[1.6] text-[var(--ink-2)]";
+/** The description at 14px (owner 2026-12-31; was 16px): five lines are 7rem, so "Read more" sits at 5.6rem. */
+export const compText = "m-0 text-body-sm leading-[1.6] text-[var(--ink-2)]";
 
 /**
  * "Read more" on the last visible line, never on one of its own (owner, 2026-12-27). Five lines of
@@ -274,10 +275,10 @@ export const compMoreTextInner = "block";
 export const compMoreTextOpen = "m-0 inline";
 
 export const compMoreSpace =
-  "invisible float-end h-32 ps-3 text-label font-semibold whitespace-nowrap [shape-outside:inset(6.5rem_0_0)] before:content-[attr(data-label)]";
+  "invisible float-end h-28 ps-3 text-label font-semibold whitespace-nowrap [shape-outside:inset(5.6rem_0_0)] before:content-[attr(data-label)]";
 
 export const compMoreButton =
-  `${tapAreaOverlay} cursor-pointer appearance-none border-0 bg-transparent p-0 text-label! leading-[1.6rem]! font-medium! whitespace-nowrap text-copper! underline underline-offset-[3px] hover:text-copper-deep! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`;
+  `${tapAreaOverlay} cursor-pointer appearance-none border-0 bg-transparent p-0 text-label! leading-[1.4rem]! font-medium! whitespace-nowrap text-copper! underline underline-offset-[3px] hover:text-copper-deep! focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`;
 
 export const compMoreButtonEnd = "absolute! end-0";
 
