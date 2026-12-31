@@ -114,7 +114,8 @@ export function SummaryToggle({ open, onToggle, total }: { open: boolean; onTogg
       aria-expanded={open}
       aria-controls="checkout-summary"
       onClick={onToggle}
-      className="hidden max-900:flex justify-between items-center h-[54px] px-[16px] bg-sapil-white rounded-[8px] font-[500] text-[14px] text-sapil-accent order-[-2]"
+      // Black so the order summary isn't missed on phones (owner 2026-12-31).
+      className="hidden max-900:flex justify-between items-center h-[54px] px-[16px] bg-black text-white rounded-[8px] font-[500] text-[14px] order-[-2]"
     >
       <span className="flex items-center gap-[6px] [&_svg]:w-[18px] [&_svg]:h-[18px] [&_svg]:[transition:transform_.2s]">
         {open ? t("checkout.hideSummary") : t("checkout.showSummary")}
@@ -122,7 +123,7 @@ export function SummaryToggle({ open, onToggle, total }: { open: boolean; onTogg
           <ChevronIcon />
         </span>
       </span>
-      <b className="text-sapil-ink text-[15px] tabular-nums">{total}</b>
+      <b className="text-white text-[15px] tabular-nums">{total}</b>
     </button>
   );
 }
