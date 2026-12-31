@@ -317,6 +317,7 @@
   "odFailedAccent": "عملية الدفع.",
   "odStatusTitle": "الطلب {number}",
   "odOrder": "الطلب",
+  "odReplacementFor": "هذا هو الطلب البديل لطلبك {order}.",
   "odReceipt": "أرسلنا الإيصال إلى {email}.",
   "odReceiptNotEmailed": "احتفظ برقم طلبك: به تتابع هذا الطلب.",
   "odReceiptNoEmail": "تأكيد طلبك في طريقه إلى بريدك.",

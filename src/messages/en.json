@@ -584,6 +584,7 @@
   "orders.loadingOne": "Loading your order…",
   "orders.backToHistory": "Back to Purchase History",
   "orders.placedOn": "Placed on {date}",
+  "orders.replacementFor": "This is the replacement for your order {order}.",
   "orders.completePayment": "Complete payment",
   "orders.subBox.chip": "Subscription box",
   "orders.subBox.line": "{plan} · {month} box",

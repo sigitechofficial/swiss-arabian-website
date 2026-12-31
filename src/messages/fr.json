@@ -585,6 +585,7 @@
   "orders.loadingOne": "Chargement de votre commande…",
   "orders.backToHistory": "Retour à l’historique d’achats",
   "orders.placedOn": "Passée le {date}",
+  "orders.replacementFor": "Ceci est la commande de remplacement de votre commande {order}.",
   "orders.completePayment": "Finaliser le paiement",
   "orders.subBox.chip": "Box d’abonnement",
   "orders.subBox.line": "{plan} · box de {month}",

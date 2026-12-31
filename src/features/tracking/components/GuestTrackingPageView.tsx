@@ -1,6 +1,8 @@
 "use client";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { linkSlots } from "@/lib/i18n/TextWithLinks";
+import { ReplacementForLine } from "@/features/orders/components/ReplacementForLine";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AccountStatusPill } from "@/features/account/components/AccountStatus";
@@ -103,6 +105,11 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
               {t("account.itemCount", { count: units })} ·{" "}
               {formatMoney(Number(summary.total), summary.currency)}
             </p>
+            <ReplacementForLine
+              replacementFor={summary.replacementFor}
+              text={t("orders.replacementFor", linkSlots(["order"]))}
+              className={trackIntro}
+            />
             <div className="mt-3 flex flex-wrap justify-center gap-1.5">
               <AccountStatusPill label={label} tone={tone} />
               {note ? <AccountStatusPill {...note} /> : null}
