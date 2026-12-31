@@ -27,7 +27,7 @@ export type FormField = {
   help: string | null;
   placeholder: string | null;
   required: boolean;
-  /** Two half fields share a line on tablets and laptops. */
+  /** Set in the admin, not used by the page: there every field but a long text takes half a line. */
   half: boolean;
   /** FILE: photos of a document are accepted next to PDF and Word. */
   photos: boolean;

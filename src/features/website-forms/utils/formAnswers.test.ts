@@ -7,7 +7,7 @@ import {
   askedFields,
   clearDraft,
   fileProblem,
-  formSteps,
+  formParts,
   readDraft,
   saveDraft,
 } from "./formAnswers";
@@ -55,9 +55,9 @@ describe("the questions asked", () => {
     expect([...askedFields(form, { team: "office", city: "other", where: "Al Ain" })]).toEqual(["team", "shops", "agree"]);
   });
 
-  it("leaves out a section with nothing to ask and keeps consent for the last page", () => {
-    const { steps, consents } = formSteps(form, askedFields(form, {}));
-    expect(steps.map((step) => step.key)).toEqual(["team"]);
+  it("leaves out a section with nothing to ask and keeps consent for the end", () => {
+    const { parts, consents } = formParts(form, askedFields(form, {}));
+    expect(parts.map((part) => part.key)).toEqual(["team"]);
     expect(consents.map((item) => item.key)).toEqual(["agree"]);
   });
 

@@ -10,6 +10,7 @@ import { rankComboboxOptions } from "./comboboxSearch";
 import {
   dropdownList,
   dropdownPanel,
+  EMPTY_TEXT,
   nextEnabled,
   optionActive,
   optionBase,
@@ -300,7 +301,7 @@ export function Combobox<T extends string = string>({
         {renderTrigger ? (
           renderTrigger(current)
         ) : (
-          <span className={`flex min-w-0 items-center gap-2 truncate ${current ? "" : MUTED_TEXT}`}>
+          <span className={`flex min-w-0 items-center gap-2 truncate ${current ? "" : EMPTY_TEXT}`}>
             {current?.leading}
             <span className="truncate">{current ? current.label : (placeholder ?? "")}</span>
           </span>

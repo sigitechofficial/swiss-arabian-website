@@ -96,3 +96,40 @@ html[data-script="Arab"] .d2-reading {
 .d2-reading :is(h1, h2, h3, summary, button, .d2-btn, [data-house-type]) {
   font-family: var(--font-site);
 }
+/*
+ * The form pages (Join our team, Become a sales partner). Two neutral greys, both lighter than the usual
+ * contrast rules by the owner's choice (2026-12-31):
+ * - the line of a field at rest, and of its dropdown's panel, is under 3:1. The lines of hover, focus and
+ *   errors stay strong.
+ * - an empty field (a placeholder, "Please choose") is about 2:1 on white. So nothing people need may
+ *   stand in a placeholder alone: the label says what to enter, a needed hint stands under the field.
+ */
+[data-plain-form] {
+  --sa-border-input: var(--quiet-line);
+  --brand-line: var(--sa-border-input);
+  --field-empty: var(--quiet-empty);
+}
+/*
+ * Nothing heavier than regular but the buttons, and 44px for a finger: also in the lists of the dropdowns,
+ * which on a phone open in a sheet outside the page.
+ */
+body:has([data-plain-form]) :is([role="option"][aria-selected="true"], :has(> [role="listbox"]) ~ div > button, [role="listbox"] ~ div > button) {
+  min-height: 2.75rem;
+  font-weight: 500;
+}
+body:has([data-plain-form]) [role="option"][aria-selected="true"] {
+  font-weight: 400;
+}
+/* Not on touch screens, where the last field touched would keep it. */
+@media (hover: hover) {
+  [data-plain-form] .field-box:hover:not(:focus-within, [aria-expanded="true"], [aria-invalid="true"]) {
+    border-color: var(--ink-2);
+  }
+}
+[data-plain-form] input[type="checkbox"][aria-invalid="true"] + span {
+  border-color: var(--sa-action-danger);
+}
+/* The chat button steps aside while a field or Send lies under its corner (useUnderChat). */
+body:has([data-form-under-chat]) [data-assistant-launcher] {
+  display: none;
+}

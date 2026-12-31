@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { isValidMobile } from "@/components/ui/phone/usePhoneNumberField";
 import { sendFailure, sendWebsiteForm, type SendFailure } from "../api/websiteForm.service";
 import type { AnswerProblem, FormAnswers, FormField, FormFiles, FormProblems, WebsiteForm } from "../types";
@@ -10,7 +10,7 @@ import {
   askedFields,
   clearDraft,
   fileProblem,
-  formSteps,
+  formParts,
   isBlank,
   problemsOf,
   readDraft,
@@ -27,11 +27,6 @@ function newRequestId(): string {
   return [hex.slice(0, 8), hex.slice(8, 12), hex.slice(12, 16), hex.slice(16, 20), hex.slice(20)].join("-");
 }
 
-/** The last page: read the answers through, agree, send. */
-export const REVIEW_STEP = "review";
-
-type HistoryStep = { websiteFormStep?: string };
-
 function without<T>(record: Record<string, T>, key: string): Record<string, T> {
   if (!(key in record)) return record;
   const { [key]: _dropped, ...rest } = record;
@@ -39,35 +34,27 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
 }
 
 /**
- * A website form as the person fills it in: one section a page, a last page to check and send. The
- * browser's Back goes to the page before; answers (never files) stay in this tab until they are sent.
+ * A website form as the person fills it in: every part open at once and one button that checks everything,
+ * then sends. Answers (never files) stay in this tab until they are sent.
  */
 export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm; zoneCode: string; language: string }) {
   const router = useRouter();
   const [answers, setAnswers] = useState<FormAnswers>({});
   const [files, setFiles] = useState<FormFiles>({});
   const [problems, setProblems] = useState<FormProblems>({});
-  const [chosenStep, setChosenStep] = useState<string | null>(null);
-  const [reached, setReached] = useState<ReadonlySet<string>>(new Set());
   const [kept, setKept] = useState<"answers" | "noFiles" | null>(null);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<SendFailure["kind"] | null>(null);
   const [reference, setReference] = useState<string | null>(null);
-  /** Goes up when the page or its problems must be brought into view (and focused). */
-  const [attention, setAttention] = useState<{ to: "step" | "problems" | "failure"; turn: number } | null>(null);
+  /** Goes up when the form or its problems must be brought into view (and focused). */
+  const [attention, setAttention] = useState<{ to: "start" | "problems" | "failure"; turn: number } | null>(null);
   const requestId = useRef<string | null>(null);
   const extra = useRef("");
 
   const asked = useMemo(() => askedFields(form, answers), [form, answers]);
-  const { steps, consents } = useMemo(() => formSteps(form, asked), [form, asked]);
-  const stepKeys = useMemo(() => [...steps.map((step) => step.key), REVIEW_STEP], [steps]);
-  const stepKey = chosenStep && stepKeys.includes(chosenStep) ? chosenStep : stepKeys[0];
-  const step = steps.find((item) => item.key === stepKey) ?? null;
-  const editing = Boolean(step) && reached.has(REVIEW_STEP);
+  const { parts, consents } = useMemo(() => formParts(form, asked), [form, asked]);
 
-  const look = useCallback((to: "step" | "problems" | "failure") => {
-    setAttention((now) => ({ to, turn: (now?.turn ?? 0) + 1 }));
-  }, []);
+  const look = (to: "start" | "problems" | "failure") => setAttention((now) => ({ to, turn: (now?.turn ?? 0) + 1 }));
   const check = (fields: readonly FormField[]) => problemsOf(fields, answers, files, isValidMobile);
 
   // Answers of this tab from before a reload or a visit to another page. After the first paint: the
@@ -77,9 +64,6 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
   useEffect(() => {
     if (restored.current) return;
     restored.current = true;
-    // A reload starts at the first page: the browser's place must say so too, or Back goes wrong.
-    if ((window.history.state as HistoryStep | null)?.websiteFormStep)
-      window.history.replaceState({ ...window.history.state, websiteFormStep: undefined }, "");
     const draft = readDraft(form);
     if (!draft) return;
     // eslint-disable-next-line react-hooks/set-state-in-effect -- read once from this tab's storage
@@ -102,56 +86,6 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
     clearDraft(form);
   };
 
-  const goTo = useCallback(
-    (key: string, { remember = true } = {}) => {
-      if (remember) {
-        // Each page is a place the browser's Back returns to; the address stays the same. The form brings
-        // the page's heading into view itself: the browser's old scroll position would hide it.
-        window.history.scrollRestoration = "manual";
-        if (!(window.history.state as HistoryStep | null)?.websiteFormStep)
-          window.history.replaceState({ ...window.history.state, websiteFormStep: stepKey }, "");
-        window.history.pushState({ ...window.history.state, websiteFormStep: key }, "");
-      }
-      setChosenStep(key);
-      setReached((now) => new Set([...now, stepKey, key]));
-      setFailure(null);
-      setKept(null);
-      look("step");
-    },
-    [look, stepKey],
-  );
-
-  // Other pages of the shop keep the browser's own scroll position.
-  useEffect(
-    () => () => {
-      window.history.scrollRestoration = "auto";
-    },
-    [],
-  );
-
-  const sent = Boolean(reference);
-  useEffect(() => {
-    if (sent) return;
-    const onBack = (event: PopStateEvent) => {
-      const key = (event.state as HistoryStep | null)?.websiteFormStep;
-      if (!key) return;
-      // On its way to the server: stay on this page.
-      if (busy) window.history.pushState({ ...window.history.state, websiteFormStep: stepKey }, "");
-      else goTo(key, { remember: false });
-    };
-    window.addEventListener("popstate", onBack);
-    return () => window.removeEventListener("popstate", onBack);
-  }, [busy, goTo, sent, stepKey]);
-
-  /** The first page with a question still open or wrong. */
-  const firstOpenStep = () => steps.find((item) => Object.keys(check(item.fields)).length > 0);
-
-  const refuse = (key: string, found: FormProblems) => {
-    if (key !== stepKey) goTo(key);
-    setProblems(found);
-    look("problems");
-  };
-
   async function send() {
     if (busy) return;
     setBusy(true);
@@ -170,21 +104,17 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       });
       forgetDraft();
       setReference(result.reference);
-      look("step");
+      look("start");
     } catch (error) {
       const why = sendFailure(error);
       setFailure(why.kind);
       look("failure");
       if (why.kind === "answers") {
         setProblems(why.problems);
-        // About a question this page does not have: staff changed the form since. Read it again; the
+        // About a question this form does not have: staff changed the form since. Read it again; the
         // answers stay.
         if (Object.keys(why.problems).some((key) => !asked.has(key))) router.refresh();
-        const at = steps.find((item) => item.fields.some((field) => why.problems[field.key]));
-        if (at) {
-          setChosenStep(at.key);
-          look("problems");
-        }
+        if (Object.keys(why.problems).some((key) => asked.has(key))) look("problems");
       }
     } finally {
       setBusy(false);
@@ -195,13 +125,8 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
     answers,
     files,
     problems,
-    steps,
+    parts,
     consents,
-    stepKey,
-    /** The page's section; null on the last page. */
-    step,
-    stepKeys,
-    editing,
     busy,
     failure,
     reference,
@@ -209,12 +134,6 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
     attention,
     hasAnswers: Object.keys(answers).length > 0 || Object.keys(files).length > 0,
     dismissKept: () => setKept(null),
-    /** Pages already seen can be opened again from the list of steps. */
-    canOpen: (key: string) => key !== stepKey && reached.has(key),
-    isDone: (key: string) => {
-      const item = steps.find((s) => s.key === key);
-      return Boolean(item) && key !== stepKey && reached.has(key) && Object.keys(check(item!.fields)).length === 0;
-    },
     isBlank: (field: FormField) => isBlank(field, answers, files),
     setExtra: (value: string) => {
       extra.current = value;
@@ -240,36 +159,18 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       setFiles((now) => (file ? { ...now, [field.key]: file } : without(now, field.key)));
       return null;
     },
-    /** Leaving a field that has something in it: say at once when it is not right. */
+    /** Leaving a field that was filled in, also when it was emptied again: say at once when it is not right. */
     checkOne(field: FormField) {
-      if (isBlank(field, answers, files)) return;
+      if (isBlank(field, answers, files) && !(field.key in answers)) return;
       const problem = check([field])[field.key];
       if (problem) setProblems((now) => ({ ...now, [field.key]: problem }));
     },
-    openStep(key: string) {
-      if (!busy) goTo(key);
-    },
-    back() {
-      const at = stepKeys.indexOf(stepKey);
-      if (!busy && at > 0) goTo(stepKeys[at - 1]);
-    },
-    /** The page's main button: check this page, then the next one, the last one, or send. */
-    proceed() {
+    /** The form's one button. */
+    checkAndSend() {
       if (busy) return;
-      const found = check(step ? step.fields : consents);
-      if (Object.keys(found).length) {
-        refuse(stepKey, found);
-        return;
-      }
-      setProblems({});
-      const at = stepKeys.indexOf(stepKey);
-      const open = firstOpenStep();
-      // A changed answer can open a question on another page.
-      if (open && (editing || !step)) {
-        refuse(open.key, check(open.fields));
-        return;
-      }
-      if (step) goTo(editing ? REVIEW_STEP : stepKeys[at + 1]);
+      const found = check([...parts.flatMap((part) => part.fields), ...consents]);
+      setProblems(found);
+      if (Object.keys(found).length) look("problems");
       else void send();
     },
     clear() {
@@ -279,12 +180,10 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       setAnswers({});
       setFiles({});
       setProblems({});
-      setReached(new Set());
       setKept(null);
       setFailure(null);
       setReference(null);
-      setChosenStep(null);
-      look("step");
+      look("start");
     },
   };
 }

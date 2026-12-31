@@ -6,14 +6,16 @@ import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import { pageMetadata } from "@/lib/seo/pageSeo";
 import type { PageKey } from "@/lib/site/pageDesigns.core";
 import { fetchWebsiteForm } from "@/features/website-forms/api/websiteForm.service";
-import { WebsiteForm } from "@/features/website-forms/components/WebsiteForm";
 import type { WebsiteFormKey } from "@/features/website-forms/types";
 import { fetchSupportContact } from "@/features/support/api/supportContact.service";
 import { CatalogJsonLd } from "@brand-ui";
 import { D2CourierLookup } from "./D2CourierLookup";
 import { marketTrackingCouriers } from "./courierTracking";
+import { D2SectionList } from "./D2Sections";
 import { D2SitePage } from "./D2SitePage";
+import { OneCardFormPage } from "./formPages/OneCardFormPage";
 import { loadD2Page } from "./loadD2Page";
+import type { D2Section } from "./sitePageSections";
 
 /**
  * Pages that exist only in Design 2 (Track with courier, Join our team, Become a sales partner):
@@ -25,6 +27,12 @@ const PAGE_FORMS: Partial<Record<PageKey, WebsiteFormKey>> = {
   "join-our-team": "join-our-team",
   "sales-partner": "sales-partner",
 };
+
+/**
+ * With a form of our own the page keeps to as few words as it can (owner, 2026-12-31): the facts, steps and
+ * links staff published around it are not shown. Any other section stands under the form.
+ */
+const LEFT_OUT: ReadonlySet<D2Section["type"]> = new Set(["FACT_CARDS", "STEPS", "LINK_CARDS"]);
 
 async function load(pageKey: PageKey) {
   const { locale, zoneCode } = await resolveRequestCatalogMarket();
@@ -45,23 +53,30 @@ export async function D2OnlyPage({ pageKey, path }: { pageKey: PageKey; path: st
   const t = await getTranslator(locale);
   const hero = sections.find((section) => section.type === "PAGE_HERO");
   const title = hero && hero.type === "PAGE_HERO" ? hero.config.title : "";
-  let lead = null;
-  let leadReplacesCta = false;
-  if (pageKey === "track-courier") {
-    lead = <D2CourierLookup couriers={await marketTrackingCouriers(zoneCode)} />;
-  }
+  const lead = pageKey === "track-courier" ? <D2CourierLookup couriers={await marketTrackingCouriers(zoneCode)} /> : null;
   const formKey = PAGE_FORMS[pageKey];
   // Off, or the backend did not answer: the page keeps the button to the form used before.
   const form = formKey ? await fetchWebsiteForm(formKey, zoneCode, locale).catch(() => null) : null;
-  if (form) {
-    lead = <WebsiteForm form={form} zoneCode={zoneCode} />;
-    leadReplacesCta = true;
-  }
   const contact = await fetchSupportContact(zoneCode, locale).catch(() => null);
+  const whatsappUrl = contact?.whatsappUrl ?? null;
+  // The card that sent people to the form used before is not shown beside the form itself.
+  const others = sections.filter(
+    (section, index) =>
+      section !== hero && !LEFT_OUT.has(section.type) && !(section.type === "CTA_BAND" && sections[index - 1] === hero),
+  );
   return (
     <>
       <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: title, path })} />
-      <D2SitePage t={t} sections={sections} lead={lead} leadReplacesCta={leadReplacesCta} whatsappUrl={contact?.whatsappUrl ?? null} />
+      {form && hero && hero.type === "PAGE_HERO" ? (
+        <OneCardFormPage
+          form={form}
+          zoneCode={zoneCode}
+          hero={hero.config}
+          others={others.length ? <D2SectionList sections={others} t={t} whatsappUrl={whatsappUrl} /> : null}
+        />
+      ) : (
+        <D2SitePage t={t} sections={sections} lead={lead} whatsappUrl={whatsappUrl} />
+      )}
     </>
   );
 }

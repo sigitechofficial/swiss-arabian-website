@@ -50,7 +50,6 @@ export function D2SitePage({
   sections,
   fallbackTitle,
   lead,
-  leadReplacesCta = false,
   primaryHref,
   whatsappUrl = null,
 }: {
@@ -59,15 +58,13 @@ export function D2SitePage({
   /** The banner title when staff left it empty (the page's own title). */
   fallbackTitle?: string;
   lead?: ReactNode;
-  /** `lead` does what the call-to-action card after the banner did (a form in place of its button). */
-  leadReplacesCta?: boolean;
   primaryHref?: string | null;
   whatsappUrl?: string | null;
 }) {
   const hero = sections.find((section) => section.type === "PAGE_HERO");
   if (!hero || hero.type !== "PAGE_HERO") return null;
   const next = sections[sections.indexOf(hero) + 1];
-  const ctaLead = (!lead || leadReplacesCta) && next?.type === "CTA_BAND" ? next : null;
+  const ctaLead = !lead && next?.type === "CTA_BAND" ? next : null;
   const rest = sections.filter((section) => section !== hero && section !== ctaLead);
   const title = hero.config.title || fallbackTitle || "";
   return (
@@ -75,10 +72,9 @@ export function D2SitePage({
       <D2Hero
         config={{ ...hero.config, title }}
         breadcrumb={{ homeLabel: t("home"), label: title, ariaLabel: t("designPages.breadcrumb") }}
-        compact={leadReplacesCta}
       />
       {lead ?? (ctaLead && ctaLead.type === "CTA_BAND" ? <D2LeadCard config={ctaLead.config} primaryHref={primaryHref} /> : null)}
-      <div className={leadReplacesCta ? "[&>section]:py-10 md:[&>section]:py-14" : "pt-4"}>
+      <div className="pt-4">
         <D2SectionList sections={rest} t={t} whatsappUrl={whatsappUrl} />
       </div>
     </div>
