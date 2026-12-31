@@ -50,6 +50,9 @@ function showcaseHrefs(item: MenuItem): string[] {
 const MENU_LINK =
   "block py-[6px] text-[14px] text-sapil-ink-2 whitespace-nowrap [transition:color_.18s,transform_.18s] hover:text-sapil-ink hover:[transform:translateX(3px)] rtl:hover:[transform:translateX(-3px)]";
 
+/** A heading over a dropdown's links (the tab's name, or a column's own), with a line under it. */
+const MENU_HEADING = "m-0 mb-[8px] pb-[10px] border-b border-sapil-line text-[15px] font-[600] text-sapil-ink";
+
 const SHOWCASE_COUNT = 4;
 
 /**
@@ -117,7 +120,18 @@ function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNav
         <div className="flex flex-col gap-[18px] min-w-0">
           <div className="flex flex-wrap gap-x-[48px] gap-y-[18px]">
             {item.options.length ? (
-              // Up to six links in one column; more are shared evenly between two.
+              <div className="min-w-[180px]">
+              {/* The tab's name heads its links, as Swiss Arabian's menus (owner 2026-12-31). */}
+              <p className={MENU_HEADING}>
+                {item.href ? (
+                  <SapilLink href={item.href} className="hover:text-sapil-accent">
+                    {item.label}
+                  </SapilLink>
+                ) : (
+                  item.label
+                )}
+              </p>
+              {/* Up to six links in one column; more are shared evenly between two. */}
               <ul role="list" className={cx("m-0 p-0 list-none gap-x-[40px]", item.options.length > 6 && "columns-2")}>
                 {item.options.map((o) => (
                   <li key={o.id} className="break-inside-avoid">
@@ -127,10 +141,11 @@ function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNav
                   </li>
                 ))}
               </ul>
+              </div>
             ) : null}
             {item.columns.map((col) => (
               <div key={col.id} className="min-w-[140px]">
-                <p className="m-0 mb-[6px] pb-[8px] border-b border-sapil-line text-[13px] font-[600] text-sapil-ink">{col.heading}</p>
+                <p className={MENU_HEADING}>{col.heading}</p>
                 <ul role="list" className="m-0 p-0 list-none">
                   {col.links.map((o) => (
                     <li key={o.id}>
