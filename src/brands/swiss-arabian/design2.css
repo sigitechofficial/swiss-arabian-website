@@ -71,12 +71,12 @@
   padding: 0;
 }
 /*
- * The policy pages, Contact us and the Journal with its articles (owner 2026-12-31: "no bold anywhere,
+ * All Design 2 pages and the articles (owner 2026-12-31: "no bold anywhere,
  * only medium"): nothing heavier than medium, the bold set inside the admin's own text included.
  * Important, so it also wins over the weights of the shared button and eyebrow and of a text's own
  * headings; a part that sets itself lighter with an important utility stays lighter.
  */
-.medium-only :is(.d2-btn, .d2-eyebrow),
+.medium-only :is(.d2-btn, .d2-eyebrow, strong, b),
 .medium-only .site-page-body :is(h1, h2, h3, h4, h5, h6, strong, b, th, dt) {
   font-weight: 500 !important;
 }

@@ -25,7 +25,7 @@ export default async function TrackLookupPage() {
   const hero = design2?.find((section) => section.type === "PAGE_HERO");
   if (!design2 || !hero || hero.type !== "PAGE_HERO") return <TrackLookupView />;
   return (
-    <div className="bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
+    <div className="medium-only bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
       <D2Hero
         config={hero.config}
         breadcrumb={{ homeLabel: t("home"), label: hero.config.title, ariaLabel: t("designPages.breadcrumb") }}

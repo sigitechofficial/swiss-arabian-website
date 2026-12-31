@@ -68,7 +68,7 @@ export function D2TrackLookup() {
                     className="flex items-center justify-between gap-3 py-3 text-body text-d2-espresso no-underline hover:text-d2-copper"
                   >
                     <span>
-                      <bdi className="font-semibold">
+                      <bdi className="font-medium">
                         {orderDisplayNumber(order)}
                       </bdi>
                       <span className="block text-label text-d2-cocoa">

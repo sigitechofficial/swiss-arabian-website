@@ -9,7 +9,7 @@ export async function BlogRelatedArticles({ items }: { items: BlogRelated[] }) {
 
   return (
     <section
-      className="border-t border-sa-border px-4 pb-10 pt-8 sm:px-6 sm:pb-12 sm:pt-10 lg:px-10"
+      className="px-4 pb-10 pt-2 sm:px-6 sm:pb-12 sm:pt-4 lg:px-10"
       aria-label={t("blog.related.label")}
     >
       <p className="text-center text-caption font-medium uppercase tracking-[0.16em] text-gold-text">

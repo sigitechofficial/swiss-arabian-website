@@ -25,7 +25,7 @@ export function D2StoryPage({
   );
 
   return (
-    <div className="bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
+    <div className="medium-only bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
       <D2Hero
         config={hero.config}
         breadcrumb={{

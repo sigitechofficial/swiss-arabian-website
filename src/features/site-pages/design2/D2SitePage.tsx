@@ -71,7 +71,7 @@ export function D2SitePage({
   const rest = sections.filter((section) => section !== hero && section !== ctaLead);
   const title = hero.config.title || fallbackTitle || "";
   return (
-    <div className="bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
+    <div className="medium-only bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
       <D2Hero
         config={{ ...hero.config, title }}
         breadcrumb={{ homeLabel: t("home"), label: title, ariaLabel: t("designPages.breadcrumb") }}

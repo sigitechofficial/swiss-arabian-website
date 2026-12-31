@@ -456,8 +456,8 @@ export const footerColTitle =
 
 export const footerColTitleCaps = "capitalize";
 
-/** A group of footer links that folds on phones (FooterSection): a line under each, closed at first. */
-export const footerFold = "min-w-0 max-[767px]:border-b max-[767px]:border-white/20";
+/** A group of footer links that folds on phones (FooterSection), closed at first; no lines between (owner, 2026-12-31). */
+export const footerFold = "min-w-0";
 
 export const footerFoldButton =
   "flex min-h-13 w-full cursor-pointer items-center justify-between gap-4 border-0 bg-transparent p-0 text-start text-label font-medium text-white capitalize min-[768px]:hidden";
