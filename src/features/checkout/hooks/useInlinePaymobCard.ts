@@ -8,6 +8,7 @@ import {
   disposePaymobPixel,
   loadPaymobPixel,
   paymobPixelError,
+  readPlacedOrder,
   resetPaymobPixel,
 } from "../utils/paymobPixel";
 import { finishPaidCheckout } from "../utils/paymobThreeDs";
@@ -171,7 +172,22 @@ export function useInlinePaymobCard({
     };
   }, [clientSecret, publicKey, elementId, round, autoRetries]);
 
+  // The form is on the page, and it is reading the order it is about to pay.
+  const onPage = useRef(false);
+  const readingOrder = useRef(false);
   useEffect(() => {
+    onPage.current = true;
+    return () => {
+      onPage.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    function send(id: string) {
+      notePaymentTry(id);
+      window.dispatchEvent(new Event("payFromOutside"));
+      if (!cardValid.current) unlockBag("card");
+    }
     function pay(event: Event) {
       const id =
         (event as CustomEvent<{ orderId?: string }>).detail?.orderId || orderId;
@@ -180,13 +196,24 @@ export function useInlinePaymobCard({
         unlockBag("card");
         return;
       }
-      notePaymentTry(id);
-      window.dispatchEvent(new Event("payFromOutside"));
-      if (!cardValid.current) unlockBag("card");
+      // Nothing is sent with the card not filled in: Pixel says what is missing.
+      if (!cardValid.current || !window.Pixel?.updateIntentionData) {
+        send(id);
+        return;
+      }
+      // Pressed again meanwhile: the first press pays.
+      if (readingOrder.current) return;
+      readingOrder.current = true;
+      void readPlacedOrder(elementId).then(() => {
+        readingOrder.current = false;
+        // The shopper left the form meanwhile: nobody is paying.
+        if (onPage.current) send(id);
+        else unlockBag("card");
+      });
     }
     window.addEventListener("sa-inline-pay", pay);
     return () => window.removeEventListener("sa-inline-pay", pay);
-  }, [orderId]);
+  }, [orderId, elementId]);
 
   const ready = readyKey === formKey;
   const currentFailure = !ready && failure?.key === formKey ? failure : null;
@@ -357,6 +384,27 @@ function frameShown(frame: Element): boolean {
 }
 
 /**
+ * Pixel hides its card frame with `display: none` while it loads, and Chrome gives a hidden frame of
+ * another site so little time that on a busy device it is ready late or never (2026-12-31: 1 s when
+ * drawn; 2 to 8 s, or not within 11 s, when hidden). So it is drawn, but see-through and out of
+ * reach, until Pixel shows it. Its own `style` stays as Pixel set it: that is how we know.
+ */
+const HIDDEN_FRAME_LOADS_CSS =
+  'iframe[style*="display: none"]{display:block!important;position:absolute!important;opacity:0!important;pointer-events:none!important}';
+
+function letHiddenFrameLoad(frame: Element): void {
+  const root = frame.getRootNode();
+  if (!(root instanceof ShadowRoot)) return;
+  try {
+    const sheet = new CSSStyleSheet();
+    sheet.replaceSync(HIDDEN_FRAME_LOADS_CSS);
+    root.adoptedStyleSheets = [...root.adoptedStyleSheets, sheet];
+  } catch {
+    // An older browser: the frame loads hidden, as Pixel has it.
+  }
+}
+
+/**
  * Calls `onReady` once Pixel **shows** its card form in `host`. Pixel (1.2.x) draws inside an open
  * shadow root (neither `host.querySelector` nor a MutationObserver on `host` sees it), first its
  * own grey bars, with the card frame added but kept `display: none` until the frame posts
@@ -375,6 +423,7 @@ export function watchPixelForm(
   },
 ): { disconnect: () => void } {
   let done = false;
+  let helped: Element | null = null;
   const finish = (then: () => void) => {
     if (done) return;
     done = true;
@@ -390,6 +439,10 @@ export function watchPixelForm(
     }
     const frame = findDeep(host, "iframe");
     if (frame) {
+      if (frame !== helped) {
+        helped = frame;
+        letHiddenFrameLoad(frame);
+      }
       if (frameShown(frame)) finish(handlers.onReady);
       return;
     }

@@ -7,39 +7,49 @@ export type ParsedStreetAddress = {
   postalCode: string;
 };
 
+/** The parts of an address as Places API (New) returns them (`Place.addressComponents`). */
+export type PlaceAddressComponent = Pick<
+  google.maps.places.AddressComponent,
+  "longText" | "shortText" | "types"
+>;
+
 function component(
-  place: google.maps.places.PlaceResult,
+  components: readonly PlaceAddressComponent[],
   type: string,
   short = false,
 ): string {
-  const entry = place.address_components?.find((item) => item.types.includes(type));
+  const entry = components.find((item) => item.types.includes(type));
   if (!entry) return "";
-  return (short ? entry.short_name : entry.long_name)?.trim() || "";
+  return (short ? entry.shortText : entry.longText)?.trim() || "";
 }
 
-/** Map a Google Place into storefront address fields (street vs city vs region). */
+/**
+ * Map a Google Place into storefront address fields (street vs city vs region).
+ * `name` is the place's own name, for an address without a street or a building.
+ */
 export function parseGooglePlace(
-  place: google.maps.places.PlaceResult,
+  components: readonly PlaceAddressComponent[],
+  name = "",
 ): ParsedStreetAddress {
-  const streetNumber = component(place, "street_number");
-  const route = component(place, "route");
-  const premise = component(place, "premise");
-  const subpremise = component(place, "subpremise");
+  const streetNumber = component(components, "street_number");
+  const route = component(components, "route");
+  const premise = component(components, "premise");
+  const subpremise = component(components, "subpremise");
   const street = [streetNumber, route].filter(Boolean).join(" ");
 
   return {
-    address1: street || premise || place.name?.trim() || "",
+    address1: street || premise || name.trim(),
     address2: subpremise,
     city:
-      component(place, "locality") ||
-      component(place, "postal_town") ||
-      component(place, "sublocality_level_1") ||
-      component(place, "administrative_area_level_2"),
+      component(components, "locality") ||
+      component(components, "postal_town") ||
+      component(components, "sublocality_level_1") ||
+      component(components, "administrative_area_level_2"),
     province:
-      component(place, "administrative_area_level_1") ||
-      component(place, "administrative_area_level_2") ||
-      component(place, "locality"),
-    countryCode: component(place, "country", true).toUpperCase(),
-    postalCode: component(place, "postal_code"),
+      component(components, "administrative_area_level_1") ||
+      component(components, "administrative_area_level_2") ||
+      component(components, "locality"),
+    countryCode: component(components, "country", true).toUpperCase(),
+    postalCode: component(components, "postal_code"),
   };
 }
