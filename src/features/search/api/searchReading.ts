@@ -34,6 +34,29 @@ export type SearchReading = {
 
 export type SearchCompletion = { query: string; count: number };
 
+/** The "Shop by" chips' order: a family before a collection before a note. */
+const SHOP_BY_ORDER: Record<SearchNamed["kind"], number> = { family: 0, collection: 1, note: 2 };
+/** At most this many "Shop by" chips (one line, two at most). */
+export const SHOP_BY_LIMIT = 6;
+
+/**
+ * The live search's one "Shop by" row (owner 2026-12-31): families, then collections, then notes,
+ * each shown name once. A family and a note named alike ("Oud") are one chip to the family (the
+ * richer page); a collection named as a family loses to the family too.
+ */
+export function shopByNamed(items: readonly SearchNamed[], limit = SHOP_BY_LIMIT): SearchNamed[] {
+  const byName = new Map<string, { item: SearchNamed; at: number }>();
+  items.forEach((item, at) => {
+    const name = item.label.normalize("NFKC").toLocaleLowerCase().replace(/\s+/g, " ").trim();
+    const known = byName.get(name);
+    if (!known || SHOP_BY_ORDER[item.kind] < SHOP_BY_ORDER[known.item.kind]) byName.set(name, { item, at: known?.at ?? at });
+  });
+  return [...byName.values()]
+    .sort((a, b) => SHOP_BY_ORDER[a.item.kind] - SHOP_BY_ORDER[b.item.kind] || a.at - b.at)
+    .slice(0, limit)
+    .map((entry) => entry.item);
+}
+
 /** Named places of one kind, under one small label ("Scent families", "Collections", "Notes"). */
 export type SearchNamedGroup = { kind: SearchNamed["kind"]; items: SearchNamed[] };
 

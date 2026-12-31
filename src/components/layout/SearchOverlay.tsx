@@ -21,7 +21,7 @@ import { productTile, photoCorner } from "@/styles/productCard";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { SizedImage } from "@/components/ui/SizedImage";
 import { SearchSuggestionText } from "@/features/search/components/SearchSuggestionText";
-import { groupSearchNamed, searchNamedHref } from "@/features/search/api/searchReading";
+import { searchNamedHref, shopByNamed } from "@/features/search/api/searchReading";
 
 // Same eased, no-slam entrance language as the mega menu (`SiteHeader`'s
 // `megaPanelVariants`) — scrim fades while the dock scales/drops in from a
@@ -47,7 +47,10 @@ const dockVariants: Variants = {
   },
 };
 
-const OVERLAY_LIMIT = 8;
+/** The corrected spelling and ways to finish the words: three rows at most (owner 2026-12-31). */
+const MAX_QUERY_ROWS = 3;
+/** Products shown while typing: the best four, before "Shop by" (owner 2026-12-31). */
+const OVERLAY_LIMIT = 4;
 
 /** Header search — live predictive hits (name-first, typo-tolerant) over a
  *  translucent scrim. Submit opens `/search?q=` so the same matcher runs on
@@ -75,35 +78,33 @@ export function SearchOverlay() {
     named,
     reading,
   } = useHeaderSearch({ limit: OVERLAY_LIMIT });
-  // Above the products: the corrected spelling and ways to finish the words, then the collections,
-  // families and notes they name (SEARCH-ENT). The arrow keys move through all of them.
+  // In the order shown (owner 2026-12-31), which the arrow keys follow: the corrected spelling and
+  // ways to finish the words (three rows at most), the products, then one "Shop by" row of the
+  // families, collections and notes the words name.
   const typed = query.trim();
   const queryRows = [
     ...(reading?.correctedQuery && !completions.some((c) => c.query === reading.correctedQuery)
       ? [{ id: "ai-search-q-corrected", query: reading.correctedQuery, corrected: true }]
       : []),
-    ...completions.slice(0, 3).map((c, i) => ({ id: `ai-search-q-${i}`, query: c.query, corrected: false })),
-  ];
-  // Grouped by kind, in the order shown (the arrows follow it).
-  const namedGroups = groupSearchNamed(named.slice(0, 4));
-  const namedRows = namedGroups.flatMap((group) => group.items).map((n) => ({ id: `ai-search-n-${n.kind}-${n.key}`, named: n }));
-  const extraCount = queryRows.length + namedRows.length;
-  const optionCount = extraCount + hits.length;
+    ...completions.map((c, i) => ({ id: `ai-search-q-${i}`, query: c.query, corrected: false })),
+  ].slice(0, MAX_QUERY_ROWS);
+  const namedRows = shopByNamed(named).map((n) => ({ id: `ai-search-n-${n.kind}-${n.key}`, named: n }));
+  const extraCount = queryRows.length;
+  const firstNamed = extraCount + hits.length;
+  const optionCount = firstNamed + namedRows.length;
   const activeId =
     activeIndex < 0
       ? undefined
-      : activeIndex < queryRows.length
+      : activeIndex < extraCount
         ? queryRows[activeIndex]?.id
-        : activeIndex < extraCount
-          ? namedRows[activeIndex - queryRows.length]?.id
-          : hits[activeIndex - extraCount]
-            ? `ai-search-hit-${hits[activeIndex - extraCount].id}`
-            : undefined;
+        : activeIndex < firstNamed
+          ? `ai-search-hit-${hits[activeIndex - extraCount].id}`
+          : namedRows[activeIndex - firstNamed]?.id;
   const pickActive = () => {
     if (activeIndex < 0) return false;
-    if (activeIndex < queryRows.length) goToResults(queryRows[activeIndex].query);
-    else if (activeIndex < extraCount) goToNamed(namedRows[activeIndex - queryRows.length].named);
-    else if (hits[activeIndex - extraCount]) goToHit(activeIndex - extraCount);
+    if (activeIndex < extraCount) goToResults(queryRows[activeIndex].query);
+    else if (activeIndex < firstNamed) goToHit(activeIndex - extraCount);
+    else if (namedRows[activeIndex - firstNamed]) goToNamed(namedRows[activeIndex - firstNamed].named);
     else return false;
     return true;
   };
@@ -279,42 +280,6 @@ export function SearchOverlay() {
                   ))}
                 </ul>
               ) : null}
-              {hasQuery
-                ? namedGroups.map((group) => {
-                    const label = t(`search.named.${group.kind}`, { count: group.items.length });
-                    return (
-                      <div key={group.kind} className="px-2 max-[640px]:px-4">
-                        <p className="m-0 px-3 pt-2 pb-0.5 text-label font-medium text-[var(--ink-2)] max-[640px]:px-0" aria-hidden="true">
-                          {label}
-                        </p>
-                        <ul className="m-0 list-none p-0" role="group" aria-label={label}>
-                          {namedRows
-                            .map((row, index) => ({ row, index }))
-                            .filter(({ row }) => row.named.kind === group.kind)
-                            .map(({ row, index }) => (
-                              <li key={row.id} role="presentation">
-                                <LocaleLink
-                                  id={row.id}
-                                  role="option"
-                                  aria-selected={activeIndex === queryRows.length + index}
-                                  href={searchNamedHref(row.named)}
-                                  onMouseEnter={() => setActiveIndex(queryRows.length + index)}
-                                  onClick={(event) => {
-                                    event.preventDefault();
-                                    goToNamed(row.named);
-                                  }}
-                                  className="flex min-h-11 w-full items-center justify-between gap-3 rounded-[14px] px-3 text-start text-body-sm text-[var(--ink)] no-underline hover:bg-[var(--cream-2)] aria-selected:bg-[var(--cream-2)] max-[640px]:px-0"
-                                >
-                                  <span className="min-w-0 truncate">{row.named.label}</span>
-                                  <ForwardArrow />
-                                </LocaleLink>
-                              </li>
-                            ))}
-                        </ul>
-                      </div>
-                    );
-                  })
-                : null}
               <p className="m-0 px-[18px] pt-4 pb-2 text-caption tracking-[0.08em] text-[var(--ink-2)] capitalize" hidden={!hasQuery || hits.length === 0}>
                 {reading?.relaxed && reading.unmatchedWords.length
                   ? t("search.relaxedShort", { words: reading.unmatchedWords.join(" ") })
@@ -368,6 +333,33 @@ export function SearchOverlay() {
                   );
                 })}
               </ul>
+              {hasQuery && namedRows.length ? (
+                <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-5 pb-3 max-[640px]:px-4">
+                  <p className="m-0 text-label font-medium text-[var(--ink-2)]" aria-hidden="true">
+                    {t("search.drop.shopBy")}
+                  </p>
+                  <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0" role="group" aria-label={t("search.drop.shopBy")}>
+                    {namedRows.map((row, index) => (
+                      <li key={row.id} role="presentation">
+                        <LocaleLink
+                          id={row.id}
+                          role="option"
+                          aria-selected={activeIndex === firstNamed + index}
+                          href={searchNamedHref(row.named)}
+                          onMouseEnter={() => setActiveIndex(firstNamed + index)}
+                          onClick={(event) => {
+                            event.preventDefault();
+                            goToNamed(row.named);
+                          }}
+                          className="inline-flex min-h-9 items-center rounded-full border border-[var(--line)] bg-[var(--white)] px-3.5 text-label font-medium text-[var(--ink)] no-underline hover:border-copper hover:text-copper aria-selected:border-copper aria-selected:text-copper"
+                        >
+                          {row.named.label}
+                        </LocaleLink>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
               </div>
               {hasQuery && hits.length ? (
                 <div className="border-t border-[var(--line)] px-2 py-2">
@@ -396,7 +388,7 @@ export function SearchOverlay() {
                 </div>
               ) : null}
               <p className="m-0 px-[18px] pt-2 pb-[18px] text-body-sm text-[var(--ink-2)]" role="status" hidden={!hasQuery || !(noMatches || failed)}>
-                {failed ? t("search.unreachable") : extraCount ? t("search.drop.noProductsTry") : t("search.overlay.empty")}
+                {failed ? t("search.unreachable") : extraCount || namedRows.length ? t("search.drop.noProductsTry") : t("search.overlay.empty")}
               </p>
             </div>
           </m.div>

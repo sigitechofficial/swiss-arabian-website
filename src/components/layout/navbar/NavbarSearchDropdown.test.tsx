@@ -107,7 +107,7 @@ describe("NavbarSearchDropdown", () => {
     expect(document.querySelector("[data-search-drop-scroll]")).toBeNull();
   });
 
-  it("offers the corrected spelling, completions and named places; the arrows pick them and Enter opens one (SEARCH-ENT)", () => {
+  it("shows the corrected spelling and completions, then the products, then one Shop by row; the arrows follow that order (owner 2026-12-31)", () => {
     push.mockReset();
     search.state = {
       products: [{ id: "p1", slug: "vanilla-01", title: "Vanilla 01", formatLabel: "EDP - 50ML" }],
@@ -115,56 +115,60 @@ describe("NavbarSearchDropdown", () => {
       isSettled: true,
       isError: false,
       correctedQuery: "vanilla",
-      completions: [{ query: "vanilla toffee", count: 2 }],
+      completions: [
+        { query: "vanilla toffee", count: 2 },
+        { query: "vanilla oud", count: 2 },
+        { query: "vanilla musk", count: 1 },
+      ],
       named: [{ kind: "family", key: "gourmand", label: "Gourmand", productCount: 8, filterCode: null }],
     };
     render(<NavbarSearchDropdown />);
     const box = screen.getByRole("combobox");
     fireEvent.focus(box);
     fireEvent.change(box, { target: { value: "vanila" } });
-    const options = screen.getAllByRole("option");
-    expect(options.map((o) => o.textContent)).toEqual([
+    // Three rows of words at most, then the product, then the chips.
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
       "search.didYouMean",
       "vanilla toffee",
-      "Gourmand",
+      "vanilla oud",
       "Vanilla 01EDP - 50ML",
+      "Gourmand",
     ]);
-    // The kind is said once, over its group, never on the row.
-    expect(screen.getByRole("group", { name: "search.named.family" })).toHaveTextContent("Gourmand");
+    expect(screen.getByRole("group", { name: "search.drop.shopBy" })).toHaveTextContent("Gourmand");
     // Two sizes of one name are told apart by the bottle's type and size.
     expect(screen.getByText("EDP - 50ML")).toBeInTheDocument();
-    fireEvent.keyDown(box, { key: "ArrowDown" });
-    fireEvent.keyDown(box, { key: "ArrowDown" });
+    for (let i = 0; i < 4; i += 1) fireEvent.keyDown(box, { key: "ArrowDown" });
+    expect(box).toHaveAttribute("aria-activedescendant", "nav-search-p-p1");
     fireEvent.keyDown(box, { key: "ArrowDown" });
     expect(box).toHaveAttribute("aria-activedescendant", "nav-search-n-family-gourmand");
     fireEvent.keyDown(box, { key: "Enter" });
     expect(push).toHaveBeenCalledWith("/products?fragranceFamily=gourmand");
   });
 
-  it("shows a word naming a family and a note under each group, the arrows in the order shown", () => {
+  it("Shop by: a family and a note named alike are one chip to the family; families, collections, notes", () => {
     search.state = {
       products: [],
       isSearching: false,
       isSettled: true,
       isError: false,
       named: [
-        { kind: "family", key: "woody", label: "Woody", productCount: 9, filterCode: null },
         { kind: "note", key: "oud", label: "Oud", productCount: 4, filterCode: null },
+        // Casing is read by parseSearchReading (searchReading.test.ts); this mock hands the label as shown.
+        { kind: "collection", key: "oriental-oud", label: "Oriental Oud", productCount: 3, filterCode: null },
         { kind: "family", key: "oud", label: "Oud", productCount: 7, filterCode: null },
-        { kind: "note", key: "woody", label: "Woody", productCount: 3, filterCode: null },
+        { kind: "collection", key: "oud", label: "Oud", productCount: 5, filterCode: null },
+        { kind: "note", key: "rose", label: "Rose", productCount: 2, filterCode: null },
       ],
     };
     render(<NavbarSearchDropdown />);
     const box = screen.getByRole("combobox");
     fireEvent.focus(box);
-    fireEvent.change(box, { target: { value: "woody oud" } });
-    const families = screen.getByRole("group", { name: "search.named.family" });
-    const notes = screen.getByRole("group", { name: "search.named.note" });
-    expect([...families.querySelectorAll("[role=option]")].map((o) => o.textContent)).toEqual(["Woody", "Oud"]);
-    expect([...notes.querySelectorAll("[role=option]")].map((o) => o.textContent)).toEqual(["Oud", "Woody"]);
-    fireEvent.keyDown(box, { key: "ArrowDown" });
-    fireEvent.keyDown(box, { key: "ArrowDown" });
-    fireEvent.keyDown(box, { key: "ArrowDown" });
-    expect(box).toHaveAttribute("aria-activedescendant", "nav-search-n-note-oud");
+    fireEvent.change(box, { target: { value: "oud" } });
+    const row = screen.getByRole("group", { name: "search.drop.shopBy" });
+    expect([...row.querySelectorAll("[role=option]")].map((o) => [o.textContent, o.getAttribute("href")])).toEqual([
+      ["Oud", "/products?fragranceFamily=oud"],
+      ["Oriental Oud", "/collections/oriental-oud"],
+      ["Rose", "/search?q=Rose"],
+    ]);
   });
 });

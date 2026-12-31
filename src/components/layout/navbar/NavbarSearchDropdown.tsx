@@ -12,7 +12,7 @@ import { localizeHref } from "@/lib/i18n/localePath";
 import { SEARCH_MIN_QUERY_LENGTH } from "@/features/search";
 import { useSearchSuggest } from "@/features/search/hooks/useSearchSuggest";
 import { trackSuggestionPick } from "@/features/search/hooks/useHeaderSearch";
-import { groupSearchNamed, searchNamedHref, type SearchNamed } from "@/features/search/api/searchReading";
+import { searchNamedHref, shopByNamed, type SearchNamed } from "@/features/search/api/searchReading";
 import { SearchSuggestionText } from "@/features/search/components/SearchSuggestionText";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { useRecentSearches } from "@/features/search/hooks/useRecentSearches";
@@ -29,6 +29,10 @@ import {
   navSearchDropHits,
   navSearchDropKicker,
   navSearchDropGroupLabel,
+  navSearchDropShopBy,
+  navSearchDropChips,
+  navSearchDropChip,
+  navSearchDropChipActive,
   navSearchDropMeta,
   navSearchDropName,
   navSearchDropNewHead,
@@ -124,6 +128,11 @@ function ProductRow({
   );
 }
 
+/** Products shown while typing: the best four, with picture, size and price (owner 2026-12-31). */
+const LIVE_PRODUCTS = 4;
+/** The corrected spelling and ways to finish the words: three rows at most. */
+const MAX_QUERY_ROWS = 3;
+
 /** One pickable row of the panel, in the order the arrow keys move through them. */
 type DropOption =
   | { kind: "query"; id: string; query: string }
@@ -149,7 +158,7 @@ export function NavbarSearchDropdown({
 
   const trimmed = query.trim();
   const isIdle = trimmed.length < SEARCH_MIN_QUERY_LENGTH;
-  const suggest = useSearchSuggest(query, { limit: 6, enabled: open });
+  const suggest = useSearchSuggest(query, { limit: LIVE_PRODUCTS, enabled: open });
   const hits = suggest.data?.products ?? [];
   const total = Math.max(suggest.data?.total ?? 0, hits.length);
   const reading = suggest.data?.reading ?? null;
@@ -159,20 +168,21 @@ export function NavbarSearchDropdown({
   const shortcuts = useSearchShortcuts();
   const [activeIndex, setActiveIndex] = useState(-1);
 
-  // The rows the arrow keys move through: completions (the corrected spelling first), what the words
-  // name, then the products.
+  // The rows the arrow keys move through, in the order shown (owner 2026-12-31): the corrected
+  // spelling and ways to finish the words (three rows at most), the products, then one "Shop by" row
+  // of the families, collections and notes the words name.
+  const queryOptions = [
+    ...(reading?.correctedQuery && !completions.some((c) => c.query === reading.correctedQuery)
+      ? [{ kind: "query" as const, id: "nav-search-q-corrected", query: reading.correctedQuery }]
+      : []),
+    ...completions.map((c, i) => ({ kind: "query" as const, id: `nav-search-q-${i}`, query: c.query })),
+  ].slice(0, MAX_QUERY_ROWS);
   const options: DropOption[] = isIdle
     ? []
     : [
-        ...(reading?.correctedQuery && !completions.some((c) => c.query === reading.correctedQuery)
-          ? [{ kind: "query" as const, id: "nav-search-q-corrected", query: reading.correctedQuery }]
-          : []),
-        ...completions.slice(0, 4).map((c, i) => ({ kind: "query" as const, id: `nav-search-q-${i}`, query: c.query })),
-        // In the order they are shown: grouped by kind.
-        ...groupSearchNamed(named.slice(0, 4))
-          .flatMap((group) => group.items)
-          .map((n) => ({ kind: "named" as const, id: `nav-search-n-${n.kind}-${n.key}`, named: n })),
-        ...hits.map((product, i) => ({ kind: "product" as const, id: `nav-search-p-${product.id}`, product, position: i + 1 })),
+        ...queryOptions,
+        ...hits.slice(0, LIVE_PRODUCTS).map((product, i) => ({ kind: "product" as const, id: `nav-search-p-${product.id}`, product, position: i + 1 })),
+        ...shopByNamed(named).map((n) => ({ kind: "named" as const, id: `nav-search-n-${n.kind}-${n.key}`, named: n })),
       ];
   const active = activeIndex >= 0 ? options[activeIndex] : undefined;
   const queries = options.filter((o): o is Extract<DropOption, { kind: "query" }> => o.kind === "query");
@@ -384,38 +394,6 @@ export function NavbarSearchDropdown({
                       ))}
                     </ul>
                   ) : null}
-                  {groupSearchNamed(places.map((option) => option.named)).map((group) => {
-                    const label = t(`search.named.${group.kind}`, { count: group.items.length });
-                    const rows = places.filter((option) => option.named.kind === group.kind);
-                    return (
-                      <div key={group.kind}>
-                        <p className={navSearchDropGroupLabel} aria-hidden="true">
-                          {label}
-                        </p>
-                        <ul className={navSearchDropQueries} role="group" aria-label={label}>
-                          {rows.map((option) => (
-                            <li key={option.id} role="presentation">
-                              <LocaleLink
-                                href={searchNamedHref(option.named)}
-                                id={option.id}
-                                role="option"
-                                aria-selected={active?.id === option.id}
-                                className={active?.id === option.id ? navSearchDropActive : undefined}
-                                onMouseEnter={() => setActiveIndex(options.indexOf(option))}
-                                onClick={(event) => {
-                                  event.preventDefault();
-                                  pick(option);
-                                }}
-                              >
-                                <span className="min-w-0 truncate">{option.named.label}</span>
-                                <ChevronGlyph />
-                              </LocaleLink>
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    );
-                  })}
                   {hits.length ? (
                     <>
                       {reading?.relaxed && reading.unmatchedWords.length ? (
@@ -452,6 +430,33 @@ export function NavbarSearchDropdown({
                           : t("search.searching")}
                     </p>
                   )}
+                  {places.length ? (
+                    <div className={navSearchDropShopBy}>
+                      <p className={navSearchDropGroupLabel} aria-hidden="true">
+                        {t("search.drop.shopBy")}
+                      </p>
+                      <ul className={navSearchDropChips} role="group" aria-label={t("search.drop.shopBy")}>
+                        {places.map((option) => (
+                          <li key={option.id} role="presentation">
+                            <LocaleLink
+                              href={searchNamedHref(option.named)}
+                              id={option.id}
+                              role="option"
+                              aria-selected={active?.id === option.id}
+                              className={active?.id === option.id ? `${navSearchDropChip} ${navSearchDropChipActive}` : navSearchDropChip}
+                              onMouseEnter={() => setActiveIndex(options.indexOf(option))}
+                              onClick={(event) => {
+                                event.preventDefault();
+                                pick(option);
+                              }}
+                            >
+                              {option.named.label}
+                            </LocaleLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
                 </div>
               )}
               {isIdle ? null : (

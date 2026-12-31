@@ -15,7 +15,8 @@
       "search.empty.tips",
       "search.empty.explore",
       "search.empty.help",
-      "search.empty.contact"
+      "search.empty.contact",
+      "search.drop.shopBy"
     ],
     "sapil:account": [
       "profileDetails"
@@ -726,7 +727,8 @@
       "forms.short.extras",
       "forms.short.missing",
       "forms.short.kinds",
-      "forms.short.kindsPhoto"
+      "forms.short.kindsPhoto",
+      "search.drop.shopBy"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",

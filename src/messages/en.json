@@ -3297,6 +3297,7 @@
   "search.named.collection": {"one": "Collection", "other": "Collections"},
   "search.named.family": {"one": "Scent family", "other": "Scent families"},
   "search.named.note": {"one": "Note", "other": "Notes"},
+  "search.drop.shopBy": "Shop by",
   "search.relaxedShort": "No product has “{words}”. Closest matches:",
   "search.relaxed": "No product matches every word. Showing products without “{words}”.",
   "search.drop.noProductsTry": "No products match yet. Try one of these.",

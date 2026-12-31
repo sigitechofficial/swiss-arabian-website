@@ -36,15 +36,25 @@ function piece(text: string): string {
 }
 const PIECES_INSIDE = /[\p{L}\p{M}\d]+(?:['’][\p{L}\p{M}\d]+)*/gu;
 
+/** A word written all in capitals inside text with small letters ("ORIENTAL Oud"): four letters or more, not a short form. */
+const SHOUTED_WORD = /^\p{Lu}{4,}(?:['’]\p{Lu}+)?$/u;
+
+/** Text with small letters: only its words written all in capitals change ("ORIENTAL Oud" → "Oriental Oud"; owner 2026-12-31). */
+function mixedWords(text: string): string {
+  return text.replace(PIECES, (word) => (SHOUTED_WORD.test(word) && !SHORT_FORMS.has(word) && !ROMAN.test(word) ? capital(word) : word));
+}
+
 /**
  * Text typed all in capitals in the admin, Shopify or D365, with only the first letter of each word
  * kept in capitals ("SHAGHAF OUD" → "Shaghaf Oud"; Swiss Arabian, 2026-12-24). CSS cannot do it:
- * `capitalize` never lowers a letter. Text with any lower-case letter is shown as typed, so names
- * written on purpose keep their form; a script without capitals (Arabic) has nothing to change. The server writes product
+ * `capitalize` never lowers a letter. In text with lower-case letters only the words written all in
+ * capitals (four letters or more, not a short form such as UAE or EDP) change ("ORIENTAL Oud" →
+ * "Oriental Oud"), so names written on purpose keep their form; a script without capitals (Arabic) has nothing to change. The server writes product
  * names in emails and in the chat by the same rules (src/common/product-name/product-name.ts): change both.
  */
 export function titleWords(text: string): string {
-  if (!/\p{Lu}/u.test(text) || /\p{Ll}/u.test(text.replace(SMALL_AMOUNT, ""))) return text;
+  if (!/\p{Lu}/u.test(text)) return text;
+  if (/\p{Ll}/u.test(text.replace(SMALL_AMOUNT, ""))) return mixedWords(text);
   // A stock code ("SA-OUD-12") shown where a product has no name is not words.
   if (/\d/.test(text) && !/\s/.test(text.trim()) && !WORD_AND_AMOUNT.test(text.trim())) return text;
   return text.replace(PIECES, piece);

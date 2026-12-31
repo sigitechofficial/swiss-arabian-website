@@ -237,7 +237,7 @@ describe("Sapil search: typing (owner 2026-12-30, as capable as Swiss Arabian's)
     answer.state = settled(oud);
     render(<SapilSearchDialog quickLinks={chips} menu={menu} />);
     typeQuery("oud");
-    const places = screen.getByRole("region", { name: "Collections, families and notes" });
+    const places = screen.getByRole("region", { name: "Shop by" });
     expect(within(places).getAllByRole("link").map((a) => a.textContent)).toEqual(["Oudelicious", "Royale Oud"]);
   });
 
@@ -252,19 +252,16 @@ describe("Sapil search: typing (owner 2026-12-30, as capable as Swiss Arabian's)
     };
     render(<SapilSearchDialog quickLinks={chips} menu={menu} />);
     typeQuery("oud");
-    const places = screen.getByRole("region", { name: "Collections, families and notes" });
-    // The server's places first; the menu's same collection is not offered twice.
+    const places = screen.getByRole("region", { name: "Shop by" });
+    // One row after the products (owner 2026-12-31): the server's places first (a family before a
+    // collection), then the menu's matching places; each place once, the name only.
     expect(within(places).getAllByRole("link").map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
       ["Woody", "/~UAE/products?fragranceFamily=woody"],
       ["Oudelicious", "/~UAE/collections/oudelicious"],
       ["Royale Oud", "/~UAE/collections/royale"],
     ]);
-    // Grouped by kind, the kind said once per group (the menu's places join the collections).
-    expect(within(within(places).getByRole("group", { name: "Scent family" })).getAllByRole("link").map((a) => a.textContent)).toEqual(["Woody"]);
-    expect(within(within(places).getByRole("group", { name: "Collections" })).getAllByRole("link").map((a) => a.textContent)).toEqual([
-      "Oudelicious",
-      "Royale Oud",
-    ]);
+    const products = screen.getByRole("listbox", { name: "Products" });
+    expect(products.compareDocumentPosition(places) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const completion = screen.getAllByRole("button").find((button) => button.textContent === "oud royale");
     fireEvent.click(completion as HTMLElement);
     expect(push).toHaveBeenCalledWith("/~UAE/search?q=oud%20royale");

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupSearchNamed, parseSearchReading, searchNamedHref } from "./searchReading";
+import { groupSearchNamed, parseSearchReading, searchNamedHref, shopByNamed } from "./searchReading";
 
 describe("parseSearchReading", () => {
   it("shows names typed in capitals as the site shows every name, and keeps names written on purpose", () => {
@@ -30,6 +30,27 @@ describe("parseSearchReading", () => {
       ["family", ["Woody", "Oud"]],
       ["note", ["Woody"]],
       ["collection", ["Heritage"]],
+    ]);
+  });
+
+  it("Shop by: each shown name once (a family wins), families then collections then notes, six at most", () => {
+    const named = parseSearchReading({
+      named: [
+        { kind: "note", key: "oud", label: "Oud", productCount: 4 },
+        { kind: "collection", key: "oud-col", label: "OUD", productCount: 5 },
+        { kind: "family", key: "oud", label: "Oud", productCount: 7 },
+        { kind: "collection", key: "oriental-oud", label: "ORIENTAL Oud", productCount: 3 },
+        ...["a", "b", "c", "d", "e"].map((key) => ({ kind: "note", key, label: key.toUpperCase() + "mber", productCount: 1 })),
+      ],
+    })!.named;
+    const chips = shopByNamed(named);
+    expect(chips.map((n) => `${n.kind}:${n.label}`)).toEqual([
+      "family:Oud",
+      "collection:Oriental Oud",
+      "note:Amber",
+      "note:Bmber",
+      "note:Cmber",
+      "note:Dmber",
     ]);
   });
 });
