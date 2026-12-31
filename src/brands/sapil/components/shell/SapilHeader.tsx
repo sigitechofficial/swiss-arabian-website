@@ -110,9 +110,10 @@ function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNav
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a")) onNavigate();
       }}
-      className="absolute top-[calc(100%-4px)] left-1/2 [transform:translateX(-50%)] w-[min(1180px,calc(100vw-48px))] bg-sapil-white rounded-[24px] p-[28px] z-[45] border border-sapil-line shadow-[0_30px_60px_-24px_rgba(0,0,0,.25)]"
+      className="absolute top-[calc(100%-4px)] left-1/2 [transform:translateX(-50%)] w-max max-w-[calc(100vw-48px)] bg-sapil-white rounded-[24px] p-[28px] z-[45] border border-sapil-line shadow-[0_30px_60px_-24px_rgba(0,0,0,.25)]"
     >
-      <div className="flex items-start justify-between gap-[48px]">
+      {/* The panel is as wide as its links and products (owner 2026-12-31: no empty middle). */}
+      <div className="flex items-start gap-[48px]">
         <div className="flex flex-col gap-[18px] min-w-0">
           <div className="flex flex-wrap gap-x-[48px] gap-y-[18px]">
             {item.options.length ? (
