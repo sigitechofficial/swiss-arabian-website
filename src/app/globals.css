@@ -915,16 +915,26 @@ html[data-script="Arab"] {
 @utility field-text {
   padding-inline: 0.875rem;
   font-family: inherit;
-  font-size: var(--text-body-sm);
+  font-size: var(--field-size, var(--text-body-sm));
   font-weight: 400;
   color: var(--ink);
-  /* A form may set one colour for everything empty in it (`--field-empty`), dropdowns included. */
+  /* A form may set one colour and size for everything empty in it (`--field-empty`, `--field-empty-size`), dropdowns included. */
   &::placeholder {
+    font-size: var(--field-empty-size, inherit);
     color: var(--field-empty, var(--sa-text-muted));
   }
   /* Phones: 16px, so iOS does not zoom in on focus. */
   @media (width < 768px) {
     font-size: var(--text-body-lg);
+  }
+}
+
+/* An empty date box draws its "mm/dd/yyyy" as text, not a placeholder: it gets the placeholder's
+   light colour, not the ink (owner 2026-12-31: "why it is so dark"). `data-empty` is set while empty. */
+@layer components {
+  input[type="date"][data-empty],
+  input[type="date"][data-empty]::-webkit-datetime-edit {
+    color: var(--field-empty, var(--sa-text-muted));
   }
 }
 

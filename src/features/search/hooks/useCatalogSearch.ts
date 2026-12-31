@@ -12,6 +12,7 @@ import {
   DEFAULT_SEARCH_SORT,
 } from "@/features/catalog/api/catalog.service";
 import { useDebounce } from "@/hooks/useDebounce";
+import type { SearchReading } from "../api/searchReading";
 import { useSelectedCatalogMarket } from "@/features/markets/hooks/useSelectedCatalogMarket";
 import { SEARCH_DEBOUNCE_MS, SEARCH_MIN_QUERY_LENGTH, SEARCH_PAGE_SIZE } from "../constants";
 
@@ -33,6 +34,8 @@ type UseCatalogSearchOptions = {
 
 export type CatalogSearchState = {
   products: ProductListResult["products"];
+  /** How the shop read the search (corrected words, partial matches, what it names); null before the answer. */
+  reading: SearchReading | null;
   total: number;
   totalPages: number;
   /** Query is below the minimum length — nothing was requested. */
@@ -158,8 +161,13 @@ export function useCatalogSearch(
     typed.length >= SEARCH_MIN_QUERY_LENGTH &&
     (typed !== query || !market || activePending.isFetching || activePending.isPending);
 
+  const reading = isPreview
+    ? null
+    : ((infinite ? infiniteSearch.data?.pages[0]?.search : search.data?.search) ?? null);
+
   return {
     products,
+    reading: tooShort ? null : reading,
     total: pagination?.total ?? 0,
     totalPages: pagination?.totalPages ?? 1,
     tooShort: tooShort && !previewWhenEmpty,

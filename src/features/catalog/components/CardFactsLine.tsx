@@ -20,10 +20,10 @@ import {
 } from "@/styles/productCard";
 import type { CardBottlesChoice } from "../hooks/useCardBottles";
 import type { ProductSummary } from "../types/product";
-import { cardFacts, sizeInPageLanguage } from "../utils/cardFacts";
+import { CARD_WHO_KEY, cardFacts, sizeInPageLanguage } from "../utils/cardFacts";
 import { ShopperPrice } from "./ShopperPrice";
 
-const WHO = { MEN: "card.for.men", WOMEN: "card.for.women", UNISEX: "card.for.unisex" } as const;
+const WHO = CARD_WHO_KEY;
 
 /**
  * Phones: "EDP · Unisex · 75ML" on the photo, above the Add button (owner, 2026-12-28). A scent sold in

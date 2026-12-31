@@ -408,6 +408,22 @@ export const navSearchDropThumb =
 
 export const navSearchDropName = "line-clamp-2 leading-[1.35]";
 
+/** The bottle's type and size under a result's name ("EDP - 75ML"): two sizes of one name are told apart. */
+export const navSearchDropMeta = "mt-0.5 block text-label leading-[1.3] text-[var(--ink-2)]";
+
+/** One small label over a group of named places ("Scent families", "Collections", "Notes"). */
+export const navSearchDropGroupLabel = "m-0 text-label font-medium text-[var(--ink-2)]";
+
+/** The live search's one "Shop by" row: a small label and chips with the name only (owner 2026-12-31). */
+export const navSearchDropShopBy = "flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-3";
+export const navSearchDropChips = "m-0 flex list-none flex-wrap gap-1.5 p-0";
+export const navSearchDropChip =
+  "inline-flex min-h-8 items-center rounded-full border border-[var(--line)] bg-white px-3 text-label font-medium text-[var(--ink)] no-underline hover:border-copper hover:text-copper";
+export const navSearchDropChipActive = "border-copper! text-copper!";
+
+/** The row the arrow keys picked. */
+export const navSearchDropActive = "text-copper! bg-[var(--cream-2)]";
+
 export const navSearchDropEmpty =
   "mt-[0.15rem] mb-[0.35rem] text-caption leading-[1.4] text-[#8a7d70]";
 

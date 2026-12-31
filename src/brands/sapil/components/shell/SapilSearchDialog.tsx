@@ -10,12 +10,14 @@ import { CardRating } from "@/features/catalog/components/CardRating";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { useProductDisplayPrice, useProductOffer } from "@/features/promotions/hooks/useProductDisplayPrice";
 import { offerLineForCard } from "@/features/promotions/types/discovery";
-import { useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
+import { trackSuggestionPick, useHeaderSearch } from "@/features/search/hooks/useHeaderSearch";
+import { groupSearchNamed, SHOP_BY_LIMIT, searchNamedHref, shopByNamed, type SearchNamed } from "@/features/search/api/searchReading";
+import { SearchSuggestionText } from "@/features/search/components/SearchSuggestionText";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { clearRecentSearches, readRecentSearches } from "@/features/search/utils/recentSearches";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Price, cx } from "../../ui";
+import { Price, SearchClearButton, cx } from "../../ui";
 import { CloseIcon, tintValue } from "../../ui/shared";
 import { SearchIcon } from "../shared/icons";
 import { SapilLink } from "../shared/SapilLink";
@@ -24,11 +26,13 @@ import { matchShopLinks, searchShopLinks, type SearchShopLink } from "./searchSh
 import type { MenuItem } from "./shellData";
 
 /** Live results asked for while typing (the sheet shows them all; Enter or "See all" opens the rest). */
-const LIMIT = 8;
+/** The best four products while typing, before "Shop by" (owner 2026-12-31). */
+const LIMIT = 4;
+/** The corrected spelling and ways to finish the words: three at most. */
+const MAX_QUERY_CHIPS = 3;
 const NEW_IN = 4;
-/** Places offered while the field is empty, and matched while typing. */
+/** Places offered while the field is empty. */
 const IDLE_LINKS = 10;
-const MATCHED_LINKS = 6;
 
 export type SapilSearchDialogProps = {
   /**
@@ -41,6 +45,27 @@ export type SapilSearchDialogProps = {
 };
 
 const KICKER = "m-0 mb-[12px] text-[12px] font-[500] tracking-[.08em] uppercase text-sapil-ink-2";
+/** A small label over one group of places ("Scent families"), under a section title. */
+const GROUP_LABEL = "m-0 mb-[8px] text-[13px] font-[500] text-sapil-ink-2";
+
+type PlaceGroup = { kind: SearchNamed["kind"]; links: SearchShopLink[] };
+
+function namedLink(item: SearchNamed): SearchShopLink {
+  return { id: `named-${item.kind}-${item.key}`, label: item.label, href: searchNamedHref(item) };
+}
+
+/** The live search's one "Shop by" row: a small label and chips with the name only (owner 2026-12-31). */
+function ShopByRow({ links }: { links: readonly SearchShopLink[] }) {
+  const t = useSapilCopy();
+  return (
+    <section aria-label={t("shell.shopBy")} className="flex flex-wrap items-center gap-x-[12px] gap-y-[8px]">
+      <p className="m-0 text-[13px] font-[500] text-sapil-ink-2" aria-hidden="true">
+        {t("shell.shopBy")}
+      </p>
+      <PlaceChips links={links} />
+    </section>
+  );
+}
 
 /**
  * Sapil's search, as capable as Swiss Arabian's overlay and in Sapil's own look (owner 2026-12-30:
@@ -74,6 +99,9 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
     failed,
     goToResults,
     goToHit,
+    completions,
+    named,
+    reading,
   } = useHeaderSearch({ limit: LIMIT });
   const inputRef = useRef<HTMLInputElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -89,7 +117,35 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
   const newest = useNewLaunchesPreview(open, NEW_IN);
   const newInHref = `/collections/${getBrand().catalog.newInCollection}`;
   const places = useMemo(() => searchShopLinks(quickLinks, menu), [quickLinks, menu]);
-  const matchedPlaces = useMemo(() => matchShopLinks(places, typed, MATCHED_LINKS), [places, typed]);
+  // One "Shop by" row (owner 2026-12-31): the families, collections and notes the words name (a
+  // family before a collection or note of the same name), then the market's own menu places whose name
+  // matches; each place once, six at most.
+  const shopByLinks = useMemo(() => {
+    const seenHref = new Set<string>();
+    const seenName = new Set<string>();
+    const fresh = (link: SearchShopLink) => {
+      const href = link.href.trim().toLowerCase();
+      const name = link.label.toLocaleLowerCase().trim();
+      if (seenHref.has(href) || seenName.has(name)) return false;
+      seenHref.add(href);
+      seenName.add(name);
+      return true;
+    };
+    return [...shopByNamed(named).map(namedLink), ...matchShopLinks(places, typed, SHOP_BY_LIMIT)]
+      .filter(fresh)
+      .slice(0, SHOP_BY_LIMIT);
+  }, [named, places, typed]);
+  const exploreGroups = useMemo(
+    () => groupSearchNamed(reading?.explore ?? []).map((group) => ({ kind: group.kind, links: group.items.map(namedLink) })),
+    [reading],
+  );
+  // The corrected spelling, then ways to finish the words: each opens its results.
+  const queryChips = [
+    ...(reading?.correctedQuery && !completions.some((c) => c.query === reading.correctedQuery)
+      ? [{ query: reading.correctedQuery, corrected: true }]
+      : []),
+    ...completions.map((c) => ({ query: c.query, corrected: false })),
+  ].slice(0, MAX_QUERY_CHIPS);
 
   // Laptops: the panel sits just under the header, wherever the page is scrolled (the header is
   // sticky; above it the top bar may still show). Phones: the height above the keyboard.
@@ -128,7 +184,10 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
   const close = () => setOpen(false);
   // A link inside the sheet leaves it.
   const closeOnLink = (event: MouseEvent) => {
-    if ((event.target as HTMLElement).closest("a")) close();
+    if (!(event.target as HTMLElement).closest("a")) return;
+    // A place picked for what is typed counts as a search of it (products count in `goToHit`).
+    if (hasQuery) trackSuggestionPick(typed, search.total);
+    close();
   };
   const total = Math.max(search.total, hits.length);
   const status = !hasQuery
@@ -147,9 +206,7 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
   // Nothing found, or the search could not be done: the places to start from stay offered.
   const showIdle = !hasQuery || noMatches || failed;
   // Results fill the panel's width: three columns of rows, two beside matched collections.
-  const hitColumns = matchedPlaces.length
-    ? "grid-cols-2 max-1100:grid-cols-1"
-    : "grid-cols-3 max-1100:grid-cols-2 max-900:grid-cols-1";
+  const hitColumns = "grid-cols-2 max-900:grid-cols-1";
 
   return open ? (
     <ModalDialog open onClose={close} label={t("shell.search")} initialFocus={inputRef} className="z-[200]">
@@ -209,17 +266,14 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
               className="h-[44px] flex-1 min-w-0 border-0 bg-transparent text-[20px] font-[400] text-sapil-ink outline-none placeholder:text-sapil-muted max-900:text-[16px] max-600:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query ? (
-              <button
-                type="button"
-                onClick={() => {
+              <SearchClearButton
+                label={t("shell.searchClear")}
+                onClear={() => {
                   setQuery("");
                   setActiveIndex(-1);
                   inputRef.current?.focus();
                 }}
-                className="shrink-0 cursor-pointer rounded-full border-0 bg-transparent px-[10px] py-[8px] text-[14px] font-[500] text-sapil-ink-2 underline underline-offset-[3px] hover:text-sapil-ink"
-              >
-                {t("shell.searchClear")}
-              </button>
+              />
             ) : null}
             <button
               type="button"
@@ -249,16 +303,36 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
             ) : null}
 
             {hasQuery && !showIdle ? (
-              <div
-                className={cx(
-                  "grid gap-[40px] max-1100:gap-[28px] max-900:grid-cols-1 max-900:gap-[24px]",
-                  matchedPlaces.length > 0 && "grid-cols-[minmax(0,1fr)_260px] max-1100:grid-cols-[minmax(0,1fr)_220px]",
-                )}
-              >
+              <div className="grid gap-[20px]">
                 <section aria-labelledby="sapil-search-products" className="min-w-0">
+                  {queryChips.length ? (
+                    <div className="mb-[20px]">
+                      <h2 className={KICKER} id="sapil-search-suggestions">
+                        {t("shell.searchSuggestions")}
+                      </h2>
+                      <div className="flex flex-wrap gap-[8px]" role="group" aria-labelledby="sapil-search-suggestions">
+                        {queryChips.map((chip) => (
+                          <button
+                            key={chip.query}
+                            type="button"
+                            onClick={() => goToResults(chip.query)}
+                            className="inline-flex max-w-full items-center gap-[8px] rounded-full border border-sapil-line-2 bg-sapil-white py-[8px] px-[14px] text-[14px] font-[400] text-sapil-ink cursor-pointer hover:border-sapil-ink [&>svg]:w-[14px] [&>svg]:h-[14px] [&>svg]:flex-none"
+                          >
+                            <SearchIcon />
+                            <span className="truncate">
+                              {chip.corrected ? t("shell.searchDidYouMean", { query: chip.query }) : <SearchSuggestionText text={chip.query} typed={typed} />}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  ) : null}
                   <h2 className={KICKER} id="sapil-search-products">
                     {t("shell.searchProducts")}
                   </h2>
+                  {reading?.relaxed && reading.unmatchedWords.length ? (
+                    <p className="m-0 mb-[12px] text-[14px] text-sapil-muted">{t("shell.searchRelaxed", { words: reading.unmatchedWords.join(" ") })}</p>
+                  ) : null}
                   {showSkeleton ? <HitSkeleton className={hitColumns} /> : null}
                   <ul
                     id="sapil-search-results"
@@ -277,14 +351,7 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
                     ))}
                   </ul>
                 </section>
-                {matchedPlaces.length ? (
-                  <section aria-labelledby="sapil-search-places" className="min-w-0 max-900:order-first">
-                    <h2 className={KICKER} id="sapil-search-places">
-                      {t("shell.searchCollections")}
-                    </h2>
-                    <PlaceChips links={matchedPlaces} />
-                  </section>
-                ) : null}
+                {shopByLinks.length ? <ShopByRow links={shopByLinks} /> : null}
               </div>
             ) : null}
 
@@ -322,6 +389,41 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
                           </button>
                         ))}
                       </div>
+                    </section>
+                  ) : null}
+                  {hasQuery && (queryChips.length || shopByLinks.length) ? (
+                    <section aria-labelledby="sapil-search-try">
+                      <h2 className={KICKER} id="sapil-search-try">
+                        {t("shell.searchSuggestions")}
+                      </h2>
+                      <div className="flex flex-wrap gap-[8px]">
+                        {queryChips.map((chip) => (
+                          <button
+                            key={chip.query}
+                            type="button"
+                            onClick={() => goToResults(chip.query)}
+                            className="inline-flex max-w-full items-center gap-[8px] rounded-full border border-sapil-line-2 bg-sapil-white py-[8px] px-[14px] text-[14px] font-[400] text-sapil-ink cursor-pointer hover:border-sapil-ink [&>svg]:w-[14px] [&>svg]:h-[14px] [&>svg]:flex-none"
+                          >
+                            <SearchIcon />
+                            <span className="truncate">
+                              {chip.corrected ? t("shell.searchDidYouMean", { query: chip.query }) : <SearchSuggestionText text={chip.query} typed={typed} />}
+                            </span>
+                          </button>
+                        ))}
+                      </div>
+                      {shopByLinks.length ? (
+                        <div className="mt-[16px]">
+                          <ShopByRow links={shopByLinks} />
+                        </div>
+                      ) : null}
+                    </section>
+                  ) : null}
+                  {hasQuery && exploreGroups.length ? (
+                    <section aria-labelledby="sapil-search-explore">
+                      <h2 className={KICKER} id="sapil-search-explore">
+                        {t("shell.searchExplore")}
+                      </h2>
+                      <PlaceGroups groups={exploreGroups} labelClassName={GROUP_LABEL} />
                     </section>
                   ) : null}
                   {places.length ? (
@@ -392,6 +494,27 @@ function PlaceChips({ links }: { links: readonly SearchShopLink[] }) {
           {link.label}
         </SapilLink>
       ))}
+    </div>
+  );
+}
+
+/** Places grouped by kind: one small label per group ("Collections"), chips with the name only. */
+function PlaceGroups({ groups, labelClassName }: { groups: readonly PlaceGroup[]; labelClassName: string }) {
+  const t = useSapilCopy();
+  const kindKey = { collection: "shell.searchKindCollection", family: "shell.searchKindFamily", note: "shell.searchKindNote" } as const;
+  return (
+    <div className="grid gap-[16px]">
+      {groups.map((group) => {
+        const label = t(kindKey[group.kind], { count: group.links.length });
+        return (
+          <div key={group.kind} role="group" aria-label={label}>
+            <p className={labelClassName} aria-hidden="true">
+              {label}
+            </p>
+            <PlaceChips links={group.links} />
+          </div>
+        );
+      })}
     </div>
   );
 }

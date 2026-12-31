@@ -124,6 +124,7 @@ export function AccountDateOfBirthRow() {
           className={`${accountInputClass} pointer-coarse:appearance-none pointer-coarse:pe-11 pointer-coarse:[&::-webkit-calendar-picker-indicator]:opacity-0 [&::-webkit-date-and-time-value]:text-start ${
             value ? "" : "pointer-coarse:text-transparent"
           }`}
+          data-empty={value ? undefined : ""}
           value={value}
           max={latestDateOfBirth()}
           aria-invalid={error ? true : undefined}

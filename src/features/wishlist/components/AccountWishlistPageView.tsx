@@ -1,5 +1,6 @@
 "use client";
 
+import { Heart } from "lucide-react";
 import { PageLoading } from "@/components/ui";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
@@ -57,6 +58,7 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
           </div>
         ) : !items?.length && total === 0 ? (
           <CatalogEmptyState
+            icon={Heart}
             title={t("wishlist.empty")}
             description={t("wishlist.emptyText")}
             backLabel={t("wishlist.backHome")}

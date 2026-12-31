@@ -251,15 +251,14 @@ describe("the page's few words", () => {
       ],
     },
   };
-  const link = () => screen.queryByRole("button", { name: /^Optional details$/ });
 
-  it("leave out the eyebrow, the second sentence, the introductions and the notes on optional", () => {
+  it("leave out the eyebrow, the second sentence, the introductions and a way to clear the answers", () => {
     render(<OneCardFormPage {...more} />);
     expect(screen.getByText("Tell us about you.")).toBeTruthy();
     for (const gone of [/Careers/, /We will be in touch/, /A rough picture/, /Every question needs/, /Your answers stay/])
       expect(screen.queryByText(gone)).toBeNull();
-    expect(screen.queryByRole("button", { name: /clear my answers/i })).toBeNull();
-    press(/^Optional details$/);
+    email();
+    expect(screen.queryByRole("button", { name: /clear/i })).toBeNull();
     // The help is still read out with the field.
     const site = screen.getByLabelText(/Website/);
     const help = document.getElementById(site.getAttribute("aria-describedby") ?? "");
@@ -267,21 +266,15 @@ describe("the page's few words", () => {
     expect(help?.className).toBe("sr-only");
   });
 
-  it("keep optional questions behind one link, which gives its place to them", () => {
+  it("show every question at once, in the order staff gave them; an optional one says so in its label", () => {
     render(<OneCardFormPage {...more} />);
-    expect(screen.queryByLabelText(/Website/)).toBeNull();
-    press(/^Optional details$/);
-    expect(link()).toBeNull();
-    expect(document.activeElement?.textContent).toBe("Optional details");
-  });
-
-  it("show an optional question beside the answer that brings it up, and say so under it", () => {
-    render(<OneCardFormPage {...more} />);
+    expect(screen.queryByText(/Optional details/)).toBeNull();
+    const labels = () => [...document.querySelectorAll("label[id]")].map((label) => label.textContent);
+    expect(labels()).toEqual(["Team", "Email address", "Number of stores", "Do you sell perfume?", "Website (Optional)"]);
     fireEvent.click(screen.getByRole("combobox", { name: /Do you sell perfume/ }));
     option(/Yes/);
+    expect(labels().slice(3)).toEqual(["Do you sell perfume?", "Which brands? (Optional)", "Website (Optional)"]);
     expect(screen.getByLabelText(/Which brands/).getAttribute("placeholder")).toBe("The main ones");
-    expect(screen.getByText("Optional")).toBeTruthy();
-    expect(link()).toBeTruthy();
   });
 
   it("name the groups for a screen reader only, around their own questions", () => {
@@ -310,9 +303,8 @@ describe("the page's few words", () => {
     expect(screen.getByText("0 if none")).toBeTruthy();
   });
 
-  it("open what was answered earlier", async () => {
+  it("bring back what was answered earlier", async () => {
     const { unmount } = render(<OneCardFormPage {...more} />);
-    press(/^Optional details$/);
     fireEvent.change(screen.getByLabelText(/Website/), { target: { value: "example.com" } });
     await new Promise((done) => setTimeout(done, 250));
     unmount();

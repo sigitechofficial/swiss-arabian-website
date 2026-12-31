@@ -97,8 +97,17 @@ export const pageHeadSpace = "mt-2 mb-3 min-[768px]:mt-3 min-[768px]:mb-4";
 export const pageTitle =
   "capitalize m-0 font-[family-name:var(--font-display)] text-[clamp(1.45rem,2.2vw,1.85rem)] leading-[1.08] font-normal tracking-[-0.015em]";
 
+/**
+ * Every "nothing here" message (empty bag, no results, page not found, a payment's outcome): 20px
+ * everywhere (owner 2026-12-31: "why so big"; they were 24-36px).
+ */
+export const stateTitleSize = "text-title leading-[1.25]";
+
+/** The icon above an empty message: a brand-tinted circle (owner 2026-12-31: matching icons on every empty page). */
+export const stateIcon = "mb-3 grid size-14 place-items-center rounded-full bg-copper/8 text-copper";
+
 export const doneTitle =
-  "m-0 mb-3 font-[family-name:var(--font-display)] text-[clamp(1.45rem,3vw,2rem)] leading-[1.08] font-normal tracking-[-0.015em] text-[var(--ink,#241f1b)]";
+  `m-0 mb-4 font-[family-name:var(--font-display)] ${stateTitleSize} font-normal tracking-[-0.015em] text-[var(--ink,#241f1b)]`;
 
 export const ocTitle =
   "m-0 mb-3 font-[family-name:var(--font-display)] text-[clamp(1.35rem,2vw,1.6rem)] leading-[1.1] font-normal tracking-[-0.01em] text-[var(--ink,#241f1b)]";

@@ -1,5 +1,5 @@
 import { tileGround, photoCorner } from "./productCard";
-import { contentModalFooterButton, surfaceCard, surfaceCardPad } from "./shopChrome";
+import { contentModalFooterButton, stateIcon, stateTitleSize, surfaceCard, surfaceCardPad } from "./shopChrome";
 
 /** Tailwind stand-ins for the bag drawer, bag page, and shared summary chrome. */
 
@@ -44,11 +44,11 @@ export const drawerEmpty = "flex flex-col pb-2";
 export const drawerEmptyHero =
   "mx-4 mt-2 mb-1 flex flex-col items-center border-b border-[rgb(33_33_33/0.08)] pt-6 pb-7 text-center";
 
-export const drawerEmptyIcon =
-  "mb-3 grid size-14 place-items-center rounded-full bg-[rgb(140_68_53/0.08)] text-[var(--copper,#8c4435)]";
+export const drawerEmptyIcon = stateIcon;
 
+/** "Your bag is empty": the same 20px regular as every other empty message (owner 2026-12-31). */
 export const drawerEmptyTitle =
-  "m-0 font-[family-name:var(--font-display)] text-body-lg font-semibold text-[var(--ink,#1a1512)]";
+  `m-0 font-[family-name:var(--font-display)] ${stateTitleSize} font-normal text-[var(--ink,#1a1512)]`;
 
 export const drawerEmptyCopy = "mt-1.5 mb-5 max-w-measure-30 text-label leading-snug text-[rgb(33_33_33/0.6)]";
 
@@ -125,8 +125,9 @@ export const drawerLinePrice =
 
 export const cartRecs = "px-0 pt-4";
 
+/** The bag's rails ("Recently viewed", "New arrivals"): 13px, medium at most (owner 2026-12-31; was 12px semibold). */
 export const cartRecsTitle =
-  "mx-4 mt-0 mb-3 text-caption font-semibold tracking-[0.04em] text-[var(--ink,#241f1b)] capitalize";
+  "mx-4 mt-0 mb-3 text-label font-medium tracking-[0.04em] text-[var(--ink,#241f1b)] capitalize";
 
 export const cartRecsSwiper =
   "flex gap-2.5 overflow-x-auto scroll-px-4 px-4 [scrollbar-width:none] snap-x snap-mandatory [&::-webkit-scrollbar]:hidden";
@@ -150,7 +151,7 @@ export const emptyBagMedia =
 export const emptyBagPh = `block size-[72px] self-center ${photoCorner} bg-[#f3ebe0]`;
 
 export const emptyBagName =
-  "m-0 line-clamp-2 text-caption leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] capitalize";
+  "m-0 line-clamp-2 text-label leading-[1.3] font-medium tracking-[0.04em] text-[var(--ink,#1a1512)] capitalize";
 
 /** 32px to see, 44px to tap (the invisible ring, UAE-G837). */
 export const emptyBagAdd =

@@ -9,10 +9,11 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { productTile } from "@/styles/productCard";
 import { usePathname, useRouter } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
-import {
-  useCatalogSearch,
-  SEARCH_MIN_QUERY_LENGTH,
-} from "@/features/search";
+import { SEARCH_MIN_QUERY_LENGTH } from "@/features/search";
+import { useSearchSuggest } from "@/features/search/hooks/useSearchSuggest";
+import { trackSuggestionPick } from "@/features/search/hooks/useHeaderSearch";
+import { searchNamedHref, shopByNamed, type SearchNamed } from "@/features/search/api/searchReading";
+import { SearchSuggestionText } from "@/features/search/components/SearchSuggestionText";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { useRecentSearches } from "@/features/search/hooks/useRecentSearches";
 import { useSearchShortcuts } from "@/features/search/hooks/useSearchShortcuts";
@@ -20,12 +21,19 @@ import type { ProductSummary } from "@/features/catalog/types/product";
 import {
   navSearch,
   navSearchDrop,
+  navSearchDropActive,
   navSearchDropAll,
   navSearchDropBlock,
   navSearchDropCards,
   navSearchDropEmpty,
   navSearchDropHits,
   navSearchDropKicker,
+  navSearchDropGroupLabel,
+  navSearchDropShopBy,
+  navSearchDropChips,
+  navSearchDropChip,
+  navSearchDropChipActive,
+  navSearchDropMeta,
   navSearchDropName,
   navSearchDropNewHead,
   navSearchDropQueries,
@@ -73,14 +81,28 @@ function ChevronGlyph() {
 
 function ProductRow({
   product,
+  id,
+  active,
+  onHover,
   onPick,
 }: {
   product: ProductSummary;
+  id: string;
+  active: boolean;
+  onHover: () => void;
   onPick: () => void;
 }) {
   return (
-    <li>
-      <LocaleLink href={`/products/${product.slug}`} onClick={onPick}>
+    <li role="presentation">
+      <LocaleLink
+        href={`/products/${product.slug}`}
+        onClick={onPick}
+        id={id}
+        role="option"
+        aria-selected={active}
+        onMouseEnter={onHover}
+        className={active ? navSearchDropActive : undefined}
+      >
         <span className={navSearchDropThumb} aria-hidden="true">
           {product.imageUrl ? (
             <SizedImage
@@ -95,12 +117,27 @@ function ProductRow({
             />
           ) : null}
         </span>
-        <span className={navSearchDropName}>{titleWords(product.title)}</span>
+        <span className="min-w-0">
+          <span className={navSearchDropName}>{titleWords(product.title)}</span>
+          {/* Its type and size ("EDP - 75ML"): two bottles of one name are told apart. */}
+          {product.formatLabel ? <span className={navSearchDropMeta}><bdi>{product.formatLabel}</bdi></span> : null}
+        </span>
         <ChevronGlyph />
       </LocaleLink>
     </li>
   );
 }
+
+/** Products shown while typing: the best four, with picture, size and price (owner 2026-12-31). */
+const LIVE_PRODUCTS = 4;
+/** The corrected spelling and ways to finish the words: three rows at most. */
+const MAX_QUERY_ROWS = 3;
+
+/** One pickable row of the panel, in the order the arrow keys move through them. */
+type DropOption =
+  | { kind: "query"; id: string; query: string }
+  | { kind: "named"; id: string; named: SearchNamed }
+  | { kind: "product"; id: string; product: ProductSummary; position: number };
 
 export function NavbarSearchDropdown({
   placeholder: placeholderProp,
@@ -121,10 +158,42 @@ export function NavbarSearchDropdown({
 
   const trimmed = query.trim();
   const isIdle = trimmed.length < SEARCH_MIN_QUERY_LENGTH;
-  const search = useCatalogSearch(query, { limit: 6 });
-  const hits = search.products;
+  const suggest = useSearchSuggest(query, { limit: LIVE_PRODUCTS, enabled: open });
+  const hits = suggest.data?.products ?? [];
+  const total = Math.max(suggest.data?.total ?? 0, hits.length);
+  const reading = suggest.data?.reading ?? null;
+  const completions = suggest.data?.completions ?? [];
+  const named = reading?.named ?? [];
   const newest = useNewLaunchesPreview(open);
   const shortcuts = useSearchShortcuts();
+  const [activeIndex, setActiveIndex] = useState(-1);
+
+  // The rows the arrow keys move through, in the order shown (owner 2026-12-31): the corrected
+  // spelling and ways to finish the words (three rows at most), the products, then one "Shop by" row
+  // of the families, collections and notes the words name.
+  const queryOptions = [
+    ...(reading?.correctedQuery && !completions.some((c) => c.query === reading.correctedQuery)
+      ? [{ kind: "query" as const, id: "nav-search-q-corrected", query: reading.correctedQuery }]
+      : []),
+    ...completions.map((c, i) => ({ kind: "query" as const, id: `nav-search-q-${i}`, query: c.query })),
+  ].slice(0, MAX_QUERY_ROWS);
+  const options: DropOption[] = isIdle
+    ? []
+    : [
+        ...queryOptions,
+        ...hits.slice(0, LIVE_PRODUCTS).map((product, i) => ({ kind: "product" as const, id: `nav-search-p-${product.id}`, product, position: i + 1 })),
+        ...shopByNamed(named).map((n) => ({ kind: "named" as const, id: `nav-search-n-${n.kind}-${n.key}`, named: n })),
+      ];
+  const active = activeIndex >= 0 ? options[activeIndex] : undefined;
+  const queries = options.filter((o): o is Extract<DropOption, { kind: "query" }> => o.kind === "query");
+  const places = options.filter((o): o is Extract<DropOption, { kind: "named" }> => o.kind === "named");
+
+  // A new text starts with nothing picked (adjusted while rendering, not in an effect).
+  const [pickedFor, setPickedFor] = useState(trimmed);
+  if (pickedFor !== trimmed) {
+    setPickedFor(trimmed);
+    setActiveIndex(-1);
+  }
 
   const close = () => {
     setOpen(false);
@@ -141,6 +210,20 @@ export function NavbarSearchDropdown({
 
   function submit() {
     goToSearch(trimmed);
+  }
+
+  function pick(option: DropOption) {
+    if (option.kind === "query") {
+      goToSearch(option.query);
+      return;
+    }
+    remember(trimmed);
+    if (option.kind === "product") trackSuggestionPick(trimmed, total, { item: option.product, position: option.position });
+    else trackSuggestionPick(trimmed, total);
+    close();
+    router.push(
+      localizeHref(option.kind === "named" ? searchNamedHref(option.named) : `/products/${option.product.slug}`, pathname),
+    );
   }
 
   useEffect(() => {
@@ -213,18 +296,30 @@ export function NavbarSearchDropdown({
           value={query}
           // ARIA 1.2 combobox: the field opens a suggestions dialog.
           role="combobox"
-          aria-haspopup="dialog"
-          aria-expanded={open}
-          aria-controls="nav-search-drop"
+          aria-haspopup="listbox"
+          aria-autocomplete="list"
+          aria-expanded={open && !isIdle}
+          aria-controls={isIdle ? "nav-search-drop" : "nav-search-listbox"}
+          aria-activedescendant={active?.id}
+          enterKeyHint="search"
+          maxLength={140}
           onChange={(event) => {
             setQuery(event.target.value);
             setOpen(true);
           }}
           onFocus={() => setOpen(true)}
           onKeyDown={(event) => {
-            if (event.key === "Enter") {
+            if (event.key === "ArrowDown" && options.length) {
               event.preventDefault();
-              submit();
+              setOpen(true);
+              setActiveIndex((i) => (i + 1) % options.length);
+            } else if (event.key === "ArrowUp" && options.length) {
+              event.preventDefault();
+              setActiveIndex((i) => (i <= 0 ? options.length - 1 : i - 1));
+            } else if (event.key === "Enter") {
+              event.preventDefault();
+              if (active) pick(active);
+              else submit();
             }
           }}
         />
@@ -271,28 +366,98 @@ export function NavbarSearchDropdown({
                     ))}
                   </ul>
                 )
-              ) : hits.length ? (
-                <ul className={navSearchDropHits} role="list">
-                  {hits.map((product) => (
-                    <ProductRow
-                      key={product.id}
-                      product={product}
-                      onPick={() => {
-                        remember(trimmed);
-                        close();
-                      }}
-                    />
-                  ))}
-                </ul>
               ) : (
-                // "No matches" only once the server answered exactly what is typed.
-                <p className={navSearchDropEmpty} role="status">
-                  {search.isSettled
-                    ? t("search.drop.empty")
-                    : search.isError && !search.isSearching
-                      ? t("search.unreachable")
-                      : t("search.searching")}
-                </p>
+                <div role="listbox" id="nav-search-listbox" aria-label={t("search.drop.suggestions")}>
+                  {queries.length ? (
+                    <ul className={navSearchDropQueries} role="group" aria-label={t("search.drop.suggestions")}>
+                      {queries.map((option) => (
+                        <li key={option.id} role="presentation">
+                          <button
+                            type="button"
+                            id={option.id}
+                            role="option"
+                            aria-selected={active?.id === option.id}
+                            className={active?.id === option.id ? navSearchDropActive : undefined}
+                            onMouseEnter={() => setActiveIndex(options.indexOf(option))}
+                            onClick={() => pick(option)}
+                          >
+                            <span className="min-w-0 truncate">
+                              {option.id === "nav-search-q-corrected" ? (
+                                t("search.didYouMean", { query: option.query })
+                              ) : (
+                                <SearchSuggestionText text={option.query} typed={trimmed} />
+                              )}
+                            </span>
+                            <ChevronGlyph />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  {hits.length ? (
+                    <>
+                      {reading?.relaxed && reading.unmatchedWords.length ? (
+                        <p className={navSearchDropEmpty}>{t("search.relaxedShort", { words: reading.unmatchedWords.join(" ") })}</p>
+                      ) : null}
+                      <ul className={navSearchDropHits} role="group" aria-label={t("search.drop.results")}>
+                        {options.map((option) =>
+                          option.kind === "product" ? (
+                            <ProductRow
+                              key={option.id}
+                              id={option.id}
+                              product={option.product}
+                              active={active?.id === option.id}
+                              onHover={() => setActiveIndex(options.indexOf(option))}
+                              onPick={() => {
+                                remember(trimmed);
+                                trackSuggestionPick(trimmed, total, { item: option.product, position: option.position });
+                                close();
+                              }}
+                            />
+                          ) : null,
+                        )}
+                      </ul>
+                    </>
+                  ) : (
+                    // "No matches" only once the server answered exactly what is typed.
+                    <p className={navSearchDropEmpty} role="status">
+                      {suggest.isSettled
+                        ? queries.length || places.length
+                          ? t("search.drop.noProductsTry")
+                          : t("search.drop.empty")
+                        : suggest.isError
+                          ? t("search.unreachable")
+                          : t("search.searching")}
+                    </p>
+                  )}
+                  {places.length ? (
+                    <div className={navSearchDropShopBy}>
+                      <p className={navSearchDropGroupLabel} aria-hidden="true">
+                        {t("search.drop.shopBy")}
+                      </p>
+                      <ul className={navSearchDropChips} role="group" aria-label={t("search.drop.shopBy")}>
+                        {places.map((option) => (
+                          <li key={option.id} role="presentation">
+                            <LocaleLink
+                              href={searchNamedHref(option.named)}
+                              id={option.id}
+                              role="option"
+                              aria-selected={active?.id === option.id}
+                              className={active?.id === option.id ? `${navSearchDropChip} ${navSearchDropChipActive}` : navSearchDropChip}
+                              onMouseEnter={() => setActiveIndex(options.indexOf(option))}
+                              onClick={(event) => {
+                                event.preventDefault();
+                                pick(option);
+                              }}
+                            >
+                              {option.named.label}
+                            </LocaleLink>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
               )}
               {isIdle ? null : (
                 <button
@@ -300,7 +465,7 @@ export function NavbarSearchDropdown({
                   className={navSearchDropAll}
                   onClick={submit}
                 >
-                  {t("search.drop.allResults")}
+                  {total > hits.length ? t("search.drop.allResultsCount", { count: total }) : t("search.drop.allResults")}
                 </button>
               )}
             </div>
