@@ -246,8 +246,9 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       return null;
     },
     /** Leaving a field that has something in it: say at once when it is not right. */
-    checkOne(field: FormField) {
-      if (isBlank(field, answers, files)) return;
+    checkOne(field: FormField, { emptied = false } = {}) {
+      // `emptied`: also when it was filled in and is empty again. One nobody touched yet is left alone.
+      if (isBlank(field, answers, files) && !(emptied && field.key in answers)) return;
       const problem = check([field])[field.key];
       if (problem) setProblems((now) => ({ ...now, [field.key]: problem }));
     },

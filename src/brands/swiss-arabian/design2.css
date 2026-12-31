@@ -87,3 +87,7 @@ body:has([data-quiet-form]) :is([role="option"][aria-selected="true"], :has(> [r
   min-height: 2.75rem;
   font-weight: 500;
 }
+/* The chat button steps aside while a field or Send lies under its corner (useUnderChat). */
+body:has([data-form-under-chat]) [data-assistant-launcher] {
+  display: none;
+}

@@ -38,7 +38,7 @@ export function FormQuestions({ form, state, fields, className }: Shared & { fie
           maxFileBytes={form.maxFileBytes}
           onAnswer={(value) => state.answer(field, value)}
           onFile={(file) => state.addFile(field, file)}
-          onLeave={() => state.checkOne(field)}
+          onLeave={() => state.checkOne(field, { emptied: true })}
           link={field.type === "CONSENT" ? <PrivacyLink /> : undefined}
         />
       ))}
@@ -75,14 +75,32 @@ export function FormTrouble({
   failureRef,
 }: {
   state: WebsiteFormState;
-  wrong: number;
+  /** How many answers to look at; or which ones, then named (the page says them aloud itself). */
+  wrong: number | readonly FormField[];
   failureRef: RefObject<HTMLDivElement | null>;
 }) {
   const t = useShopCopy();
   const icon = <FormIcon name="alert" className="size-5 text-[var(--sa-action-danger)]" />;
   return (
     <>
-      {wrong ? (
+      {typeof wrong !== "number" ? (
+        wrong.length ? (
+          <div className={fpAlert}>
+            {icon}
+            <div>
+              <p className="font-medium">{t("forms.problems", { count: wrong.length })}</p>
+              <p>
+                {wrong.map((field, index) => (
+                  <span key={field.key}>
+                    {index ? <span aria-hidden="true"> · </span> : null}
+                    <bdi>{field.type === "CONSENT" ? t("forms.review.consent") : field.label}</bdi>
+                  </span>
+                ))}
+              </p>
+            </div>
+          </div>
+        ) : null
+      ) : wrong ? (
         <p role="alert" className={fpAlert}>
           {icon}
           {t("forms.problems", { count: wrong })}
@@ -135,7 +153,7 @@ export function FormNextButton({ form, state, whole = false, className = "" }: S
 }
 
 /** Where the answers are kept, and the way to empty the form. */
-export function FormKeptHere({ state, className = "" }: { state: WebsiteFormState; className?: string }) {
+export function FormKeptHere({ state, className = "", onCleared }: { state: WebsiteFormState; className?: string; onCleared?: () => void }) {
   const t = useShopCopy();
   const [clearing, setClearing] = useState(false);
   return (
@@ -154,6 +172,7 @@ export function FormKeptHere({ state, className = "" }: { state: WebsiteFormStat
           onClick: () => {
             setClearing(false);
             state.clear();
+            onCleared?.();
           },
         }}
         secondary={{ label: t("forms.close"), onClick: () => setClearing(false) }}

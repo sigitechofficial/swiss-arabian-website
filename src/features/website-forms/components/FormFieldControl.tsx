@@ -295,19 +295,21 @@ export function FormFieldControl({
       />
     );
   } else if (field.type === "PHONE") {
-    // The one field that draws its own error: the number box points at it.
+    // On the page with large fields this one draws its own error: the number box points at it. In the
+    // compact form it stands on the shared line, level with the field beside it.
     const phone = (
-        <PhoneNumberField
-          id={id}
-          label={field.label}
-          renderLabel={false}
-          value={text}
-          onChange={onAnswer}
-          onBlur={onLeave}
-          required={field.required}
-          describedBy={helpId ?? undefined}
-          error={problem ? t(problemKey(field, problem)) : undefined}
-        />
+      <PhoneNumberField
+        id={id}
+        label={field.label}
+        renderLabel={false}
+        value={text}
+        onChange={onAnswer}
+        onBlur={onLeave}
+        required={field.required}
+        describedBy={helpId ?? undefined}
+        error={problem && !compact ? t(problemKey(field, problem)) : undefined}
+        errorId={compact ? (errorId ?? undefined) : undefined}
+      />
     );
     if (compact)
       return (
@@ -319,6 +321,7 @@ export function FormFieldControl({
             {help}
           </div>
           {phone}
+          {error}
         </div>
       );
     return (

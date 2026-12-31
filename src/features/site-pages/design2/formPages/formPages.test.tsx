@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { FormField, WebsiteForm } from "@/features/website-forms/types";
 import { FoldingFormPage } from "./FoldingFormPage";
 import { FormPageOptions } from "./FormPageOptions";
+import { OneCardFormPage, OpenCardsFormPage } from "./OpenFormPage";
 import { StepFormPage } from "./StepFormPage";
 import { WholeFormPage } from "./WholeFormPage";
 
@@ -145,6 +146,72 @@ describe("the whole form on one page", () => {
     press(/^Send application/i);
     expect(await screen.findByText("JOB-ABC234")).toBeTruthy();
     expect(sendWebsiteForm.mock.calls[0][0].answers).toEqual(sent);
+  });
+});
+
+describe.each([
+  ["cards", OpenCardsFormPage],
+  ["one card", OneCardFormPage],
+])("the open form page (%s)", (_name, Page) => {
+  it("has no steps: one button names what is missing, goes there, then sends", async () => {
+    render(<Page {...page} />);
+    expect(screen.queryByRole("button", { name: /^Continue|review/i })).toBeNull();
+    press(/^Send application/i);
+    expect(screen.getByRole("alert").textContent).toMatch(/3 answers need .*: Team, Email address, Before you send/i);
+    expect(document.activeElement?.id).toBe("form-team");
+    fireEvent.click(screen.getByRole("combobox", { name: /Team/ }));
+    option(/Retail stores/);
+    expect(screen.getAllByRole("status").map((note) => note.textContent)).toContain("Languages");
+    choose();
+    email();
+    fireEvent.click(screen.getByRole("checkbox", { name: /I agree/ }));
+    press(/^Send application/i);
+    expect(await screen.findByText("JOB-ABC234")).toBeTruthy();
+    expect(sendWebsiteForm.mock.calls[0][0].answers).toEqual(sent);
+  });
+
+  it("checks a field when it is left, but not one nobody touched", () => {
+    render(<Page {...page} />);
+    const box = screen.getByLabelText(/Email address/);
+    fireEvent.blur(box);
+    expect(box.getAttribute("aria-invalid")).toBeNull();
+    fireEvent.change(box, { target: { value: "name@" } });
+    fireEvent.blur(box);
+    expect(box.getAttribute("aria-invalid")).toBe("true");
+    email();
+    expect(box.getAttribute("aria-invalid")).toBeNull();
+    fireEvent.change(box, { target: { value: "" } });
+    fireEvent.blur(box);
+    expect(screen.getByText("Please answer this question.")).toBeTruthy();
+  });
+});
+
+it("ticks a card once its answers are complete", () => {
+  render(<OpenCardsFormPage {...page} />);
+  expect(screen.queryByRole("heading", { name: /Choose your team, done/ })).toBeNull();
+  choose();
+  expect(screen.getByRole("heading", { name: /Choose your team, done/ })).toBeTruthy();
+});
+
+describe("optional questions in the one card", () => {
+  const more = { ...page, form: { ...form, sections: [...form.sections, { key: "more", title: "More", intro: null, fields: [field("site", "URL", "Website", { required: false })] }] } };
+
+  it("stand behind one link, which gives its place to them", () => {
+    render(<OneCardFormPage {...more} />);
+    expect(screen.queryByLabelText(/Website/)).toBeNull();
+    press(/^More details$/);
+    expect(screen.getByLabelText(/Website/)).toBeTruthy();
+    expect(document.activeElement?.textContent).toBe("More details");
+  });
+
+  it("are open when they were answered earlier", async () => {
+    const { unmount } = render(<OneCardFormPage {...more} />);
+    press(/^More details$/);
+    fireEvent.change(screen.getByLabelText(/Website/), { target: { value: "example.com" } });
+    await new Promise((done) => setTimeout(done, 250));
+    unmount();
+    render(<OneCardFormPage {...more} />);
+    expect((screen.getByLabelText(/Website/) as HTMLInputElement).value).toBe("example.com");
   });
 });
 

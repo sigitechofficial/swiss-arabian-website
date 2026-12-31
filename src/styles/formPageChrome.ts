@@ -15,6 +15,8 @@ export const fpPage =
 export const fpEyebrow = "text-label leading-5 font-medium text-copper";
 export const fpPageTitle = "text-title leading-7 font-normal text-balance md:text-title-lg md:leading-8";
 export const fpHeading = "text-title-sm leading-6.5 font-normal outline-none";
+/** The title of a part inside one card that holds the whole form. */
+export const fpPartTitle = "text-body-lg leading-6 font-normal outline-none";
 export const fpSmallHeading = "text-body-sm leading-5.5 font-medium";
 export const fpNote = "text-label leading-5 text-d2-cocoa";
 export const fpSheet = "rounded-2xl bg-white p-4 md:p-6";
