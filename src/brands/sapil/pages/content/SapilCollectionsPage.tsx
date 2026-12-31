@@ -7,6 +7,7 @@ import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { useCollectionsList } from "@/features/collections/hooks/useCollectionsList";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { Button, Serif, Wrap } from "../../ui";
+import { BottleTrio } from "../../components/catalog/BottleTrio";
 import { SapilContentCrumbs } from "../../components/content/SapilContentCrumbs";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { SapilStatePanel } from "../../components/states/SapilStatePanel";
@@ -39,7 +40,7 @@ export function SapilCollectionsPage({
       {loading ? (
         <div className={GRID} aria-busy="true" aria-label={t("common.loading")}>
           {Array.from({ length: 6 }, (_, i) => (
-            <span key={i} className="h-[320px] rounded-[32px] loading-shape" />
+            <span key={i} className="h-[360px] rounded-[32px] loading-shape" />
           ))}
         </div>
       ) : loadFailed ? (
@@ -64,13 +65,20 @@ export function SapilCollectionsPage({
                 key={c.slug}
                 href={`/collections/${c.slug}`}
                 style={{ "--c": "var(--sapil-beige)" } as CSSProperties}
-                className="group/col relative flex flex-col justify-between min-h-[320px] rounded-[32px] bg-[var(--c)] p-[26px] overflow-hidden [transition:transform_.5s_var(--sapil-ease)] hover:[transform:translateY(-6px)] max-900:rounded-[24px] max-900:p-[22px]"
+                className="group group/col relative flex flex-col justify-between min-h-[360px] rounded-[32px] bg-[var(--c)] p-[26px] overflow-hidden [transition:transform_.5s_var(--sapil-ease)] hover:[transform:translateY(-6px)] max-900:rounded-[24px] max-900:p-[22px]"
               >
                 {c.image ? (
                   <span aria-hidden="true" className="absolute inset-0 opacity-[.9]">
                     <MediaImage src={c.image} alt={c.heading || c.name} fill sizes="(max-width: 760px) 100vw, (max-width: 1100px) 50vw, 33vw" className="object-cover" />
                     <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,253,250,0)_30%,rgba(255,253,250,.92)_75%)]" />
                   </span>
+                ) : c.photos?.length ? (
+                  <BottleTrio
+                    images={c.photos}
+                    spread
+                    sizes="(max-width: 760px) 50vw, 200px"
+                    className="absolute inset-x-[26px] bottom-[24px] h-[190px]"
+                  />
                 ) : null}
                 {/* No "N fragrances" (owner 2026-12-30: no stats). */}
                 <span className="relative">
