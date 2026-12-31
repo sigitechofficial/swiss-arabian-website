@@ -130,7 +130,7 @@ export function KeepExploring({
   const railRef = useRef<HTMLDivElement>(null);
   if (!collections.length && !promos.length) return null;
   return (
-    <section aria-label={label} className="bg-sapil-white pt-[96px] pb-[104px] max-900:pt-[64px] max-900:pb-[72px]">
+    <section aria-label={label} className="bg-sapil-white pt-[48px] pb-[56px] max-900:pt-[32px] max-900:pb-[40px]">
       {collections.length ? (
         <>
           <Wrap>

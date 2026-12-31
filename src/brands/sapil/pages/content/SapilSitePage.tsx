@@ -43,7 +43,7 @@ export function SapilSitePage({
   const split = splitHtmlSections(body);
   const folded = isQuestionList(split);
   return (
-    <div className="pb-[88px]">
+    <div className="pb-[48px]">
       <Wrap>
         <SapilContentCrumbs current={page.title} />
       </Wrap>

@@ -309,7 +309,7 @@ export function OrderSideCard({ title, children, help }: { title: ReactNode; chi
 /** Loading / polling / error card on the order pages. */
 export function OrderStateCard({ title, body, actions, busy }: { title: ReactNode; body?: ReactNode; actions?: ReactNode; busy?: boolean }) {
   return (
-    <Wrap className="pt-[32px] pb-[88px]">
+    <Wrap className="pt-[32px] pb-[48px]">
       <div className="bg-sapil-white rounded-[28px] py-[56px] px-[40px] text-center max-900:py-[40px] max-900:px-[20px]" aria-busy={busy || undefined}>
         {busy ? (
           <span aria-hidden="true" className="block mx-auto mb-[18px] w-[36px] h-[36px] rounded-full border-[3px] border-sapil-line border-t-sapil-accent motion-safe:animate-spin" />

@@ -67,7 +67,7 @@ export function SapilProductPage({
   if (!product) {
     return (
       <CatalogRoot>
-        <Wrap className="py-[clamp(56px,8vw,112px)]">
+        <Wrap className="py-[clamp(40px,4vw,56px)]">
           {page.clientStillLoading ? (
             <div aria-busy="true" role="status" aria-label={t("common.loading")} className="min-h-[50vh]" />
           ) : page.loadFailed ? (

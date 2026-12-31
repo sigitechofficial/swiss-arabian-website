@@ -122,7 +122,7 @@ function ListingBody({
   return (
     <>
       <ListingToolbar {...listing.toolbar} />
-      <section aria-label={t("catalog.productsLabel")} id="products" className="pb-[104px] scroll-mt-[150px]">
+      <section aria-label={t("catalog.productsLabel")} id="products" className="pb-[48px] scroll-mt-[150px]">
         <ProductGrid
           products={listing.products}
           loading={listing.loading}

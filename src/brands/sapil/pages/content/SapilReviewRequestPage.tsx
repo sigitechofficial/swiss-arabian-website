@@ -54,7 +54,7 @@ export function SapilReviewRequestPage({ token }: { token: string }) {
   }
 
   return (
-    <Wrap as="section" className="w-full pt-[40px] pb-[88px] max-900:pt-[24px]">
+    <Wrap as="section" className="w-full pt-[40px] pb-[48px] max-900:pt-[24px]">
       <div className="max-w-[760px] mx-auto">
         {request.wantsUnsubscribe ? (
           <p role="status" className="mb-[24px] rounded-[16px] bg-sapil-p-butter px-[20px] py-[14px] text-[14px]">

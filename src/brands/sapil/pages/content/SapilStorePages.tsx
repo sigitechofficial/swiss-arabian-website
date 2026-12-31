@@ -56,7 +56,7 @@ export function SapilStoreLocatorPage({ data }: { data: StoreLocatorData }) {
   const t = useShopTranslator();
   const brand = useBrandName();
   return (
-    <Wrap className="pb-[88px]">
+    <Wrap className="pb-[48px]">
       <Breadcrumbs label={t("stores.breadcrumb")} items={[{ label: t("home"), href: "/" }, { label: t("pages.stores.title") }]} LinkComponent={SapilLink} />
       <header className="max-w-[760px] mt-[24px] mb-[32px]">
         <h1 className={H1}>{t("stores.title", { brand })}</h1>
@@ -73,7 +73,7 @@ export function SapilStoreAreaPage({ data }: { data: StoreAreaData }) {
   const t = useShopTranslator();
   const brand = useBrandName();
   return (
-    <Wrap className="pb-[88px]">
+    <Wrap className="pb-[48px]">
       <Breadcrumbs
         label={t("stores.breadcrumb")}
         items={[{ label: t("home"), href: "/" }, { label: t("pages.stores.title"), href: storesPath() }, { label: data.area.name }]}
@@ -105,7 +105,7 @@ export function SapilStorePage({ store }: { store: StoreDetail }) {
   const days = now ? weekAhead(store, now) : STORE_DAYS.map((day) => hoursOn({ ...store, specialHours: [] }, "", day));
 
   return (
-    <Wrap className="pb-[88px]">
+    <Wrap className="pb-[48px]">
       <Breadcrumbs
         label={t("stores.breadcrumb")}
         items={[
