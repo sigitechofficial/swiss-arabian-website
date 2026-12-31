@@ -19,6 +19,8 @@ import { orderSteps } from "../../components/orders/orderParts";
 import { readCustomerRefunds } from "@/features/orders/utils/orderRefunds";
 import { customerOrderNoteText, trackingUnitCount } from "@/features/orders/utils/orderStatus";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { linkSlots } from "@/lib/i18n/TextWithLinks";
+import { ReplacementForLine } from "@/features/orders/components/ReplacementForLine";
 import { TrackingDetails, stoppedText, trackingStep, useDeliveryHighlight } from "../../components/orders/TrackingDetails";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 
@@ -184,6 +186,11 @@ export function SapilGuestTrackingPage({ orderNumber }: { orderNumber: string })
             <span className="block mt-[10px]">
               <OrderStatusPills state={summary.customerState} />
             </span>
+            <ReplacementForLine
+              replacementFor={summary.replacementFor}
+              text={t("account.odReplacementFor", linkSlots(["order"]))}
+              className="mt-[10px]"
+            />
           </>
         }
         highlight={deliveryHighlight(summary) ?? undefined}

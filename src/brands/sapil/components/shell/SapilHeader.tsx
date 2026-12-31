@@ -2,13 +2,15 @@
 
 import type { SignInLink } from "@/features/auth/hooks/useSignInLink";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { useEffect, useId, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { SessionSwitch, type SessionView } from "@/features/auth/components/SessionSwitch";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { IconButton, Wrap, cx, tintValue } from "../../ui";
+import { IconButton, Wrap, cx } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import { AccountIcon, BagIcon, ChevronDownIcon, MenuIcon, SearchIcon } from "../shared/icons";
-import { isCurrentHref, pastelAt, type MenuItem, type MenuLink } from "./shellData";
+import { isCurrentHref, type MenuItem } from "./shellData";
+import { MENU_SHOWCASE_IMAGE_WIDTH, useMenuShowcase } from "@/components/layout/useMenuShowcase";
+import { SapilShopperPrice } from "../shared/SapilShopperPrice";
 import { SizedImage } from "@/components/ui/SizedImage";
 
 /** `footerSrc`: the white logo for the black footer (brand config), when there is one. */
@@ -34,76 +36,139 @@ export type SapilHeaderProps = {
 const NAV_ITEM =
   "inline-flex items-center gap-[4px] h-[44px] px-[11px] rounded-[10px] text-[14px] font-[500] text-sapil-ink whitespace-nowrap [transition:background_.18s] hover:bg-sapil-sand aria-[current=page]:bg-sapil-sand";
 
-function MegaTile({ option, index }: { option: MenuLink; index: number }) {
+/** A collection address of the menu (`/collections/<slug>`), the source of the panel's products. */
+function isCollectionHref(href: string | null | undefined): href is string {
+  return Boolean(href && /^\/collections\/[^/?#]+/.test(href));
+}
+
+/** The collections whose products the panel may show, in order: the item's own, then its collection links. */
+function showcaseHrefs(item: MenuItem): string[] {
+  const links = [item.href, ...item.options.map((o) => o.href), ...item.columns.flatMap((col) => col.links.map((l) => l.href))];
+  return [...new Set(links.filter(isCollectionHref))];
+}
+
+const MENU_LINK =
+  "block py-[6px] text-[14px] text-sapil-ink-2 whitespace-nowrap [transition:color_.18s,transform_.18s] hover:text-sapil-ink hover:[transform:translateX(3px)] rtl:hover:[transform:translateX(-3px)]";
+
+/** A heading over a dropdown's links (the tab's name, or a column's own), with a line under it. */
+const MENU_HEADING = "m-0 mb-[8px] pb-[10px] border-b border-sapil-line text-[15px] font-[600] text-sapil-ink";
+
+const SHOWCASE_COUNT = 4;
+
+/**
+ * The panel's product tiles, as Swiss Arabian's menus (owner 2026-12-31): the collection's best
+ * sellers whose pictures load (the shared `useMenuShowcase`), on Sapil's beige tile.
+ */
+function MegaProducts({ hrefs }: { hrefs: string[] }) {
+  // A collection with nothing on sale in this market passes to the next one (owner 2026-12-31: a
+  // collection whose products were all switched off left the panel without products).
+  const [at, setAt] = useState(0);
+  const { products, waiting } = useMenuShowcase(hrefs[at] ?? "", SHOWCASE_COUNT);
+  const empty = !waiting && !products.length;
+  // Adjusting state while rendering (as the menu's page-change reset below): no effect, no flash.
+  if (empty && at < hrefs.length - 1) {
+    setAt(at + 1);
+    return null;
+  }
+  if (waiting) {
+    return (
+      <div aria-busy="true" className="grid grid-cols-[repeat(4,152px)] gap-[16px] max-1100:grid-cols-[repeat(3,152px)] max-1100:[&>*:nth-child(4)]:hidden">
+        {Array.from({ length: SHOWCASE_COUNT }, (_, i) => (
+          <span key={i} aria-hidden="true" className="block aspect-[4/5] rounded-[16px] bg-sapil-sand" />
+        ))}
+      </div>
+    );
+  }
+  if (!products.length) return null;
   return (
-    <SapilLink
-      href={option.href}
-      style={{ "--c": tintValue(pastelAt(index)) } as CSSProperties}
-      className="flex flex-col items-center bg-[var(--c)] rounded-[18px] pt-[12px] px-[8px] pb-[14px] text-center [transition:transform_.3s_var(--sapil-ease)] hover:[transform:translateY(-3px)]"
-    >
-      {option.image ? (
-        <SizedImage
-          width={120}
-          src={option.image}
-          alt=""
-          loading="lazy"
-          className="h-[84px] w-auto object-contain [filter:drop-shadow(0_10px_10px_rgba(22,20,15,.16))]"
-        />
-      ) : null}
-      <b className={cx("text-[14px] font-[500] leading-[1.2]", option.image && "mt-[10px]")}>{option.label}</b>
-    </SapilLink>
+    <ul role="list" className="grid grid-cols-[repeat(4,152px)] gap-[16px] m-0 p-0 list-none max-1100:grid-cols-[repeat(3,152px)] max-1100:[&>*:nth-child(4)]:hidden">
+      {products.map((product) => (
+        <li key={product.id} className="min-w-0">
+          <SapilLink href={`/products/${product.slug}`} className="group flex flex-col">
+            <span className="grid place-items-center aspect-[4/5] rounded-[16px] bg-sapil-sand overflow-hidden">
+              <SizedImage
+                width={MENU_SHOWCASE_IMAGE_WIDTH}
+                src={product.image}
+                alt=""
+                decoding="async"
+                className="h-[82%] w-auto object-contain [transition:transform_.35s_var(--sapil-ease)] group-hover:[transform:translateY(-4px)]"
+              />
+            </span>
+            <span className="mt-[10px] text-[13px] font-[500] leading-[1.3] text-sapil-ink line-clamp-2">{product.name}</span>
+            <SapilShopperPrice product={product} className="mt-[2px] text-[13px] tabular-nums text-sapil-ink-2" />
+          </SapilLink>
+        </li>
+      ))}
+    </ul>
   );
 }
 
+/** A dropdown: the menu's links on the start side, the collection's products on the end side (as Swiss Arabian). */
 function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNavigate: () => void }) {
   const t = useSapilCopy();
-  const wide = item.columns.length > 0;
+  const productsHrefs = showcaseHrefs(item);
   return (
     <div
       id={id}
       onClick={(e) => {
         if ((e.target as HTMLElement).closest("a")) onNavigate();
       }}
-      className={cx(
-        "absolute top-[calc(100%-4px)] left-1/2 [transform:translateX(-50%)] bg-sapil-white rounded-[24px] pt-[20px] px-[20px] pb-[22px] z-[45] shadow-[0_2px_4px_rgba(60,45,30,.06),0_30px_60px_-24px_rgba(60,45,30,.35)]",
-        wide ? "w-[min(1180px,calc(100vw-48px))]" : "w-[min(940px,calc(100vw-48px))]",
-      )}
+      className="absolute top-[calc(100%-4px)] left-1/2 [transform:translateX(-50%)] w-max max-w-[calc(100vw-48px)] bg-sapil-white rounded-[24px] p-[28px] z-[45] border border-sapil-line shadow-[0_30px_60px_-24px_rgba(0,0,0,.25)]"
     >
-      {wide ? (
-        <div className="grid grid-cols-[minmax(0,4fr)_minmax(0,5fr)] gap-[20px] mb-[18px] max-900:grid-cols-1">
-          {item.options.length ? (
-            <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-[10px]">
-              {item.options.map((o, i) => (
-                <MegaTile key={o.id} option={o} index={i} />
-              ))}
-            </div>
-          ) : null}
-          {item.columns.map((col) => (
-            <div key={col.id}>
-              <p className="text-[12px] font-[500] tracking-[.1em] uppercase text-sapil-muted mt-0 mb-[10px] ms-[4px]">{col.heading}</p>
-              <div className="grid grid-cols-[repeat(auto-fill,minmax(150px,1fr))] gap-[10px]">
-                {col.links.map((o, i) => (
-                  <MegaTile key={o.id} option={o} index={i + 3} />
+      {/* The panel is as wide as its links and products (owner 2026-12-31: no empty middle). */}
+      <div className="flex items-start gap-[48px]">
+        <div className="flex flex-col gap-[18px] min-w-0">
+          <div className="flex flex-wrap gap-x-[48px] gap-y-[18px]">
+            {item.options.length ? (
+              <div className="min-w-[180px]">
+              {/* The tab's name heads its links, as Swiss Arabian's menus (owner 2026-12-31). */}
+              <p className={MENU_HEADING}>
+                {item.href ? (
+                  <SapilLink href={item.href} className="hover:text-sapil-accent">
+                    {item.label}
+                  </SapilLink>
+                ) : (
+                  item.label
+                )}
+              </p>
+              {/* Up to six links in one column; more are shared evenly between two. */}
+              <ul role="list" className={cx("m-0 p-0 list-none gap-x-[40px]", item.options.length > 6 && "columns-2")}>
+                {item.options.map((o) => (
+                  <li key={o.id} className="break-inside-avoid">
+                    <SapilLink href={o.href} className={MENU_LINK}>
+                      {o.label}
+                    </SapilLink>
+                  </li>
                 ))}
+              </ul>
               </div>
-            </div>
-          ))}
+            ) : null}
+            {item.columns.map((col) => (
+              <div key={col.id} className="min-w-[140px]">
+                <p className={MENU_HEADING}>{col.heading}</p>
+                <ul role="list" className="m-0 p-0 list-none">
+                  {col.links.map((o) => (
+                    <li key={o.id}>
+                      <SapilLink href={o.href} className={MENU_LINK}>
+                        {o.label}
+                      </SapilLink>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+          {item.href ? (
+            <SapilLink
+              href={item.href}
+              className="self-start font-[500] text-[14px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
+            >
+              {t("shell.menuSeeAll", { label: item.label })}
+            </SapilLink>
+          ) : null}
         </div>
-      ) : (
-        <div className="grid grid-cols-5 gap-[10px] mb-[18px]">
-          {item.options.map((o, i) => (
-            <MegaTile key={o.id} option={o} index={i} />
-          ))}
-        </div>
-      )}
-      {item.href ? (
-        <SapilLink
-          href={item.href}
-          className="font-[500] text-[14px] ms-[4px] border-b border-current pb-[2px] [transition:color_.18s] hover:text-sapil-accent"
-        >
-          {t("shell.menuSeeAll", { label: item.label })}
-        </SapilLink>
-      ) : null}
+        {productsHrefs.length ? <MegaProducts hrefs={productsHrefs} /> : null}
+      </div>
     </div>
   );
 }

@@ -18,7 +18,7 @@ export function CollectionHero({
   story,
   meta: _meta,
   ctas: _ctas,
-  color,
+  color: _color,
   photo,
   photoAlt,
   photoSlides,
@@ -45,37 +45,51 @@ export function CollectionHero({
   /** Bottles when there's no photo. */
   trio: string[];
 }) {
-  return (
-    <header
-      // Brand beige for every listing banner (guidelines 2026-12-30).
-      style={tintStyle("--hc", color ? "var(--sapil-beige)" : undefined)}
-      // Compact, every part kept (owner 2026-12-30: the products come into the first view; v9 was 460px+).
-      className="grid grid-cols-[minmax(0,7fr)_minmax(0,4fr)] short:grid-cols-1 gap-[32px] items-center bg-[var(--hc)] rounded-[24px] py-[24px] pe-[24px] ps-[32px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-1 max-900:pt-[18px] max-900:px-[18px] max-900:pb-[18px] max-900:gap-[16px] max-900:rounded-[20px]"
-    >
-      <div>
-        <h1 className="font-sapil-display font-[400] text-[clamp(24px,2.56vw,36px)] leading-[1.05] mt-[6px] mb-[6px] max-900:text-[24px]">
-          {title}
-        </h1>
-        {tagline ? (
-          <p className="font-sapil-serif text-[15px] text-sapil-ink-2 mb-[8px] max-900:text-[15px]">{tagline}</p>
-        ) : null}
-        {story ? <div className="text-[14px] text-sapil-ink-2 max-w-[70ch]">{story}</div> : null}
-        {/* No counts, from-prices or buttons in the banner (owner 2026-12-30, Sapil team): its title, line
-            and story only. */}
-      </div>
-      {photoSlides?.length ? (
-        <div className="relative h-full min-h-[150px] max-900:min-h-[140px] short:hidden">
+  // The collection's own banner photos (admin "Banners": phone, tablet and desktop art), full width as
+  // Swiss Arabian's collection banners, about 312px tall at 1200px; the title and line under it.
+  if (photoSlides?.length) {
+    return (
+      <header className="mt-[16px] mb-[12px]">
+        <div className="relative w-full aspect-[3840/1000] max-900:aspect-[535/690] overflow-hidden rounded-[24px] bg-sapil-sand max-900:rounded-[20px]">
           <BannerSlideshow
             slides={photoSlides}
             fallbackAlt={photoAlt ?? ""}
-            sizes="(max-width: 900px) 100vw, 600px"
+            sizes="(max-width: 900px) 100vw, 1200px"
             className="absolute inset-0 h-full"
             pictureClassName="block h-full w-full"
-            imgClassName="h-full w-full rounded-[24px] object-cover"
+            imgClassName="h-full w-full object-cover"
           />
         </div>
-      ) : photo ? (
-        <div className="relative h-full min-h-[150px] max-900:min-h-[140px] short:hidden">
+        <div className="text-center mt-[20px] max-900:mt-[14px]">
+          <h1 className="font-sapil-display font-[400] text-[clamp(26px,2.6vw,38px)] leading-[1.1] max-900:text-[26px]">{title}</h1>
+          {tagline ? <p className="font-sapil-serif text-[16px] text-sapil-ink-2 mt-[6px] max-900:text-[15px]">{tagline}</p> : null}
+          {story ? <div className="text-[14px] text-sapil-ink-2 max-w-[70ch] mx-auto mt-[6px]">{story}</div> : null}
+        </div>
+      </header>
+    );
+  }
+
+  return (
+    <header
+      // Black, as the shop's banner (owner 2026-12-31: "too simple"); `--hc` also frames the hero bottle.
+      style={tintStyle("--hc", "black")}
+      // Compact, every part kept (owner 2026-12-30: the products come into the first view; v9 was 460px+).
+      className="relative grid grid-cols-[minmax(0,1fr)_auto] gap-[32px] items-center bg-[var(--hc)] text-white rounded-[24px] min-h-[312px] py-[32px] pe-[32px] ps-[56px] mt-[16px] mb-[12px] overflow-hidden max-900:grid-cols-[minmax(0,1fr)_auto] max-900:min-h-[180px] max-900:pt-[20px] max-900:ps-[20px] max-900:pe-[12px] max-900:pb-[20px] max-900:gap-[8px] max-900:rounded-[20px]"
+    >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-y-0 end-0 w-[60%] bg-[radial-gradient(closest-side,rgba(255,246,239,.30),rgba(255,246,239,.08)_60%,transparent)] max-900:hidden" />
+      <div className="relative">
+        <h1 className="font-sapil-display font-[400] text-[clamp(32px,3.6vw,52px)] leading-[1.05] mt-[4px] mb-[12px] text-white max-900:text-[30px]">
+          {title}
+        </h1>
+        {tagline ? (
+          <p className="font-sapil-serif text-[16px] text-white/80 mb-[8px] max-900:text-[15px]">{tagline}</p>
+        ) : null}
+        {story ? <div className="text-[14px] text-white/70 max-w-[70ch] [&_a]:text-white">{story}</div> : null}
+        {/* No counts, from-prices or buttons in the banner (owner 2026-12-30, Sapil team): its title, line
+            and story only. */}
+      </div>
+      {photo ? (
+        <div className="relative h-full min-h-[248px] w-[420px] max-1100:w-[340px] max-900:min-h-[150px] max-900:w-[170px] max-480:min-h-[120px] max-480:w-[130px]">
           <MediaImage
             src={photo}
             alt={photoAlt ?? ""}
@@ -107,9 +121,10 @@ export function CollectionHero({
           eager
           bottom="4%"
           height="86%"
-          shadow="drop-shadow(0 20px 20px rgba(22,20,15,.2))"
-          sizes="(max-width: 900px) 50vw, 300px"
-          className={cx("relative h-full min-h-[150px] flex items-end justify-center max-900:min-h-[140px] short:hidden")}
+          shadow="drop-shadow(0 24px 24px rgba(0,0,0,.55))"
+          sizes="(max-width: 900px) 50vw, 360px"
+          // The bottles at the banner's end, as the shop banner (owner 2026-12-31: on the far right, never in the middle).
+          className={cx("relative block h-[250px] w-[460px] max-1100:w-[380px] max-1100:h-[220px] max-900:h-[150px] max-900:w-[170px] max-480:h-[120px] max-480:w-[130px]")}
         />
       )}
     </header>

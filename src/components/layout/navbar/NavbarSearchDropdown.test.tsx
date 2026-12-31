@@ -8,9 +8,9 @@ vi.mock("@/lib/brand", () => ({ getBrand: () => ({ catalog: { newInCollection: "
 const search = vi.hoisted(() => ({ state: { products: [], isSearching: false, isSettled: false, isError: false } }));
 vi.mock("@/features/search", () => ({
   useCatalogSearch: () => search.state,
-  SEARCH_IDLE_SHORTCUTS: [],
   SEARCH_MIN_QUERY_LENGTH: 2,
 }));
+vi.mock("@/features/search/hooks/useSearchShortcuts", () => ({ useSearchShortcuts: () => [] }));
 vi.mock("@/features/search/hooks/useNewLaunchesPreview", () => ({ useNewLaunchesPreview: () => [] }));
 vi.mock("@/features/search/hooks/useRecentSearches", () => ({
   useRecentSearches: () => ({ items: [], remember: vi.fn() }),

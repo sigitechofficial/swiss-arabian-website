@@ -319,15 +319,15 @@ export function SapilCheckoutPage() {
   /* ——— states before the form ——— */
   if (!f.hydrated) {
     return (
-      <Wrap className="w-full pt-[40px] pb-[88px] min-h-[70vh]" aria-busy="true">
+      <Wrap className="w-full !max-w-[calc(1200px+2*var(--sapil-gut))] pt-[40px] pb-[88px] min-h-[70vh]" aria-busy="true">
         <p className="sr-only" role="status">
           {t("checkout.loading")}
         </p>
         <SapilSkeleton className="h-[18px] w-[180px] mb-[18px]" />
         <SapilSkeleton className="h-[52px] w-[260px] mb-[28px]" />
-        <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(280px,440px)] gap-[48px] max-900:grid-cols-[minmax(0,1fr)]">
-          <SapilSkeleton className="h-[480px] !rounded-[24px] max-900:h-[320px]" />
-          <SapilSkeleton className="h-[420px] !rounded-[28px] max-900:hidden" />
+        <div className="grid grid-cols-[minmax(0,1.4fr)_minmax(280px,420px)] gap-[48px] max-900:grid-cols-[minmax(0,1fr)]">
+          <SapilSkeleton className="h-[480px] !rounded-[8px] max-900:h-[320px]" />
+          <SapilSkeleton className="h-[420px] !rounded-[8px] max-900:hidden" />
         </div>
       </Wrap>
     );
@@ -550,8 +550,11 @@ export function SapilCheckoutPage() {
     // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
     <WalletOrderPlacementProvider value={placeOrderForWallet}>
     <WalletFieldsCheckProvider value={walletFieldsCheck}>
+      {/* As Swiss Arabian's checkout (owner 2026-12-31): content 1200px wide on a beige page with white
+          cards, the order summary 420px on the right, its fields 46px with 10px corners and 12px labels. */}
+      <div data-sapil-checkout="" className="bg-sapil-sand flex-1 [--sapil-field-h:46px] [--sapil-field-r:10px] [--sapil-label-size:12px] [--sapil-label-weight:400] [--sapil-label-gap:4px] [--sapil-label-color:var(--sapil-ink-2)]">
       <CheckoutTop />
-      <Wrap className="grid grid-cols-[minmax(0,1.4fr)_minmax(280px,440px)] gap-[clamp(28px,4vw,48px)] items-start pb-[88px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[16px] max-900:pb-[56px]">
+      <div className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut grid grid-cols-[minmax(0,1.4fr)_minmax(280px,420px)] gap-[clamp(28px,4vw,48px)] items-start pb-[80px] max-900:flex max-900:flex-col max-900:items-stretch max-900:gap-[8px] max-900:pb-[56px]">
         <SummaryToggle open={f.summaryOpen} onToggle={() => f.setSummaryOpen((open) => !open)} total={payableText} />
         {!f.summaryOpen && giftToChoose ? (
           <div className="hidden max-900:block order-[-1]" data-summary-gift="">
@@ -560,7 +563,7 @@ export function SapilCheckoutPage() {
         ) : null}
         <div className="min-w-0 max-900:order-3">
           <GooglePlacesProvider>
-            <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} onBlur={f.onFieldLeft} className="flex flex-col gap-[20px]">
+            <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} onBlur={f.onFieldLeft} className="flex flex-col gap-[8px]">
               <OrderLimitNote session={session} className="m-0 rounded-[14px] bg-sapil-p-peach px-[16px] py-[12px] text-[14px] text-sapil-ink" />
               <MissThisRow products={f.missThis} canAdd={f.canAddToOrder} onAdd={(product) => f.addFromCheckout(product)} />
               {f.missThisSections.map((section) => (
@@ -789,7 +792,8 @@ export function SapilCheckoutPage() {
             trust={trust}
             LinkComponent={SapilLink}
           />
-      </Wrap>
+      </div>
+      </div>
       {checkout.orderChanges ? (
         // The same decision dialog as Swiss Arabian, in Sapil's look (shared brand tokens).
         <OrderChangedModal

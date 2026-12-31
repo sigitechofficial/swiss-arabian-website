@@ -28,6 +28,7 @@ function summary(overrides: Partial<OrderTrackingSummary> = {}): OrderTrackingSu
     orderId: "o-1",
     orderNumber: "SP-1",
     displayNumber: null,
+    replacementFor: null,
     paymentStatus: "PENDING",
     stopRequest: { canAsk: false, askedAt: null },
     refunds: [],

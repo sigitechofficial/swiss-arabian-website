@@ -116,11 +116,11 @@ function ChecklistCards({
         {shown.map((column) => (
           <div key={column.id} className="flex flex-col gap-5 d2-card p-6 md:p-8">
             {column.heading ? <h3 className="text-title leading-7 font-normal">{column.heading}</h3> : null}
-            <ul className="flex flex-col">
+            <ul className="flex flex-col gap-4">
               {column.items.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-start gap-3 border-t border-d2-line py-3.5 text-body-lg leading-6.75 text-d2-cocoa"
+                  className="flex items-start gap-3 text-body-lg leading-6.75 text-d2-cocoa"
                 >
                   {item.mark === "yes" ? (
                     <Check aria-hidden="true" className="mt-1 size-5 shrink-0 text-d2-copper" />
@@ -159,7 +159,7 @@ export function D2NumberedRows({
   return (
     <section className="d2-rows d2-gutter py-16 md:py-20 [.d2-rows+&]:pt-0 md:[.d2-rows+&]:pt-0">
       <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5 d2-sticky-side">
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 d2-sticky-side">
           {numeral ? (
             <p aria-hidden="true" className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper">
               {numeral}
@@ -171,9 +171,9 @@ export function D2NumberedRows({
           ) : null}
           {intro ? <p className="text-body-lg leading-6.75 text-d2-cocoa">{intro}</p> : null}
         </div>
-        <ul className="m-0 min-w-0 flex-[2_1_560px] list-none border-b border-d2-line p-0">
+        <ul className="m-0 flex min-w-0 flex-[2_1_560px] list-none flex-col gap-8 p-0">
           {rows.map((row) => (
-            <li key={row.id} className="flex flex-wrap gap-x-8 gap-y-1.5 border-t border-d2-line py-6">
+            <li key={row.id} className="flex flex-wrap gap-x-8 gap-y-1.5">
               {row.title ? (
                 <h3 className="flex-[1_1_200px] text-title-sm leading-6.5 font-medium">{row.title}</h3>
               ) : null}
@@ -276,7 +276,7 @@ export function D2PolicyText({
         ) : null}
         <div className="grid grid-cols-1 gap-x-8 gap-y-10 md:grid-cols-2 lg:grid-cols-3">
           {parts.map((part) => (
-            <div key={part.id} className="flex flex-col gap-2 border-t border-d2-line pt-6">
+            <div key={part.id} className="flex flex-col gap-2">
               <h3 className="text-title leading-7 font-medium">{part.title}</h3>
               <div className={policyBodyClass} dangerouslySetInnerHTML={{ __html: part.html }} />
             </div>
@@ -353,7 +353,7 @@ export function D2PolicyText({
             +
           </span>
         </summary>
-        <div className={`${policyBodyClass} border-t border-d2-line px-6 py-8 md:px-12 md:py-10`} dangerouslySetInnerHTML={{ __html: html }} />
+        <div className={`${policyBodyClass} px-6 pb-8 md:px-12 md:pb-10`} dangerouslySetInnerHTML={{ __html: html }} />
       </details>
     </section>
   );

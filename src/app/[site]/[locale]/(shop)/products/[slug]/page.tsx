@@ -14,6 +14,7 @@ import {
   loadCatalogDocument,
 } from "@/lib/seo/catalogPage";
 import { loadBrandIdentityFor } from "@/lib/seo/brandIdentity";
+import { guestProductPrice } from "@/lib/seo/guestProductPrice";
 import { loadMarketReturnTerms } from "@/lib/seo/marketReturnTerms";
 import { loadMarketShippingFacts } from "@/lib/seo/marketShippingFacts";
 import { applySeoOverrides } from "@/lib/seo/pageSeo";
@@ -137,10 +138,12 @@ export default async function ProductDetailPage({
   const name = productPageName(product, slug);
   const seo = effectiveProductSeo(product?.seo, market.zoneId);
   const schemaOverride = parseSchemaOverride(seo?.schemaOverride);
-  const [brand, returnPolicy, shippingFacts] = await Promise.all([
+  const [brand, returnPolicy, shippingFacts, price] = await Promise.all([
     loadBrandIdentityFor(locale, market.zoneCode ?? ""),
     loadMarketReturnTerms(market.zoneCode),
     loadMarketShippingFacts(zoneCode),
+    // What the page shows and the bag charges: an automatic offer included.
+    guestProductPrice(product, market),
   ]);
   // Share buttons point at the same canonical address as the page head.
   const origin = await requestOrigin();
@@ -158,7 +161,7 @@ export default async function ProductDetailPage({
   return (
     <>
       <ProductOpenGraphTags
-        price={product?.price}
+        price={price}
         currency={product?.currency}
         inStock={inStock}
         brand={productBrand}
@@ -180,7 +183,7 @@ export default async function ProductDetailPage({
             image: product?.imageUrl,
             images: product?.imageUrls,
             brand: productBrand,
-            price: product?.price,
+            price,
             currency: product?.currency,
             inStock: product ? inStock : null,
             seller: brand.name,

@@ -62,9 +62,9 @@ export function D2PolicyTopics({
           </select>
         </div>
         <nav aria-label={t("designPages.policyTopics")} className="hidden lg:block">
-          <ol className="flex flex-col border-t border-d2-line">
+          <ol className="flex flex-col">
             {topics.map((topic, position) => (
-              <li key={topic.id} className="border-b border-d2-line">
+              <li key={topic.id}>
                 <button
                   type="button"
                   aria-current={!all && position === index ? "true" : undefined}
@@ -83,14 +83,14 @@ export function D2PolicyTopics({
           <article
             key={topic.id}
             hidden={!all && position !== index}
-            className="border-t border-d2-espresso pt-6 not-first:mt-12"
+            className="not-first:mt-12"
           >
             <h2 className={`${readingHeadingSize} font-normal`}>{topic.title}</h2>
             <div className={`${bodyClassName} mt-5`} dangerouslySetInnerHTML={{ __html: topic.html }} />
           </article>
         ))}
         {all ? null : (
-          <div className="mt-12 flex flex-wrap gap-3 border-t border-d2-line pt-6">
+          <div className="mt-10 flex flex-wrap gap-3">
             {next ? (
               <button type="button" onClick={() => go(index + 1)} className="d2-btn d2-btn-primary">
                 {t("designPages.nextTopic", { title: next.title })}

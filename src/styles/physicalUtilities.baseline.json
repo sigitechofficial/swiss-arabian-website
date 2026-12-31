@@ -15,6 +15,7 @@
   "brands/sapil/ui/Overlays.tsx": 1,
   "brands/sapil/ui/Typography.tsx": 1,
   "components/layout/SearchOverlay.tsx": 1,
+  "features/catalog/components/pdp/PdpPrVideo.tsx": 3,
   "features/promotions/components/PromotionProgressRail.tsx": 3,
   "styles/cartChrome.ts": 4,
   "styles/pdpChrome.ts": 7,

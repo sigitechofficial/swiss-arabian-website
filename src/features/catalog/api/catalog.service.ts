@@ -116,7 +116,7 @@ export const catalogKeys = {
     zoneCode?: string | null,
     page = 1,
     limit = 20,
-    sort = "newest",
+    sort: string = DEFAULT_SEARCH_SORT,
   ) =>
     [
       ...catalogKeys.all,
@@ -591,8 +591,8 @@ export type CatalogSearchSort =
   "relevance" | "newest" | "price_asc" | "price_desc" | "name_asc" | "name_desc";
 
 /**
- * Search results start in "Best match" order (C18). The backend ranks a search by relevance
- * whenever "newest" is asked too, so the old default label "Newest" did not match the order shown.
+ * Search results start in "Best match" order (C18). "Newest" is an order by date (BUG-045): a lookup
+ * of a few results by SKU without an order must not use it, or the exact hit can fall off the list.
  */
 export const DEFAULT_SEARCH_SORT: CatalogSearchSort = "relevance";
 
@@ -620,7 +620,7 @@ export async function fetchCatalogSearch(
   const q = options.q.trim();
   const page = Math.max(1, options.page ?? 1);
   const limit = Math.max(1, options.limit ?? CATALOG_SEARCH_PAGE_SIZE);
-  const sort = options.sort ?? "newest";
+  const sort = options.sort ?? DEFAULT_SEARCH_SORT;
   const onlySellable = options.onlySellable !== false;
 
   const qs = new URLSearchParams(contextQs(zoneCode, options.context));
@@ -924,6 +924,8 @@ export type CatalogCollection = {
   /** Collection banner for the page language (imported from the store's
    *  theme banners); null → the storefront's designed hero. */
   image?: string | null;
+  /** The list only: photos of its best sellers, when the collection has no picture of its own. */
+  photos?: string[];
   imageAlt?: string | null;
   /** Banner version for small screens, when the store has one. */
   imageMobile?: string | null;

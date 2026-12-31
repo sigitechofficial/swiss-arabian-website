@@ -22,6 +22,7 @@ vi.mock("@/features/catalog/components/catalog/CatalogProductCard", () => ({ Cat
 vi.mock("@/features/catalog/components/CatalogInfiniteSentinel", () => ({ CatalogInfiniteSentinel: () => null }));
 vi.mock("@/features/catalog/utils/toCatalogProduct", () => ({ toCatalogProducts: (list: unknown[]) => list }));
 vi.mock("../hooks/useNewLaunchesPreview", () => ({ useNewLaunchesPreview: () => [] }));
+vi.mock("../hooks/useSearchShortcuts", () => ({ useSearchShortcuts: () => [] }));
 vi.mock("../hooks/useCatalogSearch", () => ({ useCatalogSearch: () => search.state }));
 
 const found = (count: number) => Array.from({ length: count }, (_, index) => ({ id: `p${index}` }));

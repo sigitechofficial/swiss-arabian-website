@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { compactButton } from "@/styles/compactButton";
 import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 
 export type D2HelpTopic = {
@@ -36,10 +37,6 @@ export function whatsappWithText(
  * "What do you need help with?": one topic shown at a time, picked with the pills; each shows its
  * line, its button and a WhatsApp chat that starts with the topic's message.
  */
-/** Buttons in the compact form: sentence case, regular weight, no spaced capitals. */
-const denseButton =
-  "min-h-10 text-body-sm! font-normal! tracking-normal! normal-case!";
-
 export function D2HelpTopics({
   heading,
   topics,
@@ -53,7 +50,7 @@ export function D2HelpTopics({
   topicsLabel: string;
   askOnWhatsApp: string;
   whatsappUrl: string | null;
-  /** Smaller type and spacing, no eyebrow: the compact policy pages (owner 2026-12-29). */
+  /** Smaller type and spacing, no eyebrow: Contact and the policy pages (owner 2026-12-29, 2026-12-31). */
   dense?: boolean;
 }) {
   const [current, setCurrent] = useState(topics[0]?.id ?? "");
@@ -63,12 +60,12 @@ export function D2HelpTopics({
   return (
     <section className="d2-gutter">
       <div
-        className={`relative -mt-7 flex flex-col d2-card md:-mt-14 ${dense ? "gap-4 px-4 py-4 md:px-6 md:py-5" : "gap-6 px-5 py-6 md:p-8"}`}
+        className={`relative -mt-7 flex flex-col d2-card md:-mt-14 ${dense ? "gap-3.5 px-4 py-4 md:px-6 md:py-5" : "gap-6 px-5 py-6 md:p-8"}`}
       >
         <h2
           className={
             dense
-              ? "text-body leading-5.5 font-normal"
+              ? "text-body leading-5.5 font-medium"
               : "text-title-sm leading-6.5 font-medium md:text-title md:leading-7"
           }
         >
@@ -85,7 +82,7 @@ export function D2HelpTopics({
               type="button"
               aria-pressed={item.id === topic.id}
               onClick={() => setCurrent(item.id)}
-              className={`inline-flex cursor-pointer items-center justify-center rounded-full border border-d2-line-strong bg-white text-center text-d2-espresso ${dense ? "min-h-9 px-3.5 py-1 text-label leading-4.5" : "min-h-11.5 px-5 py-2 text-body leading-5.5"} hover:border-d2-espresso focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-d2-copper aria-pressed:border-d2-espresso aria-pressed:bg-d2-espresso aria-pressed:text-white`}
+              className={`inline-flex cursor-pointer items-center justify-center rounded-full border border-d2-line-strong bg-white text-center text-d2-espresso ${dense ? "min-h-11 px-4 py-1 text-label leading-4.5" : "min-h-11.5 px-5 py-2 text-body leading-5.5"} hover:border-d2-espresso focus-visible:outline-2 focus-visible:outline-offset-3 focus-visible:outline-d2-copper aria-pressed:border-d2-espresso aria-pressed:bg-d2-espresso aria-pressed:text-white`}
             >
               {item.label}
             </button>
@@ -93,7 +90,7 @@ export function D2HelpTopics({
         </div>
         <div aria-live="polite">
           <div
-            className={`flex flex-wrap items-center justify-between gap-x-10 border-t border-d2-line ${dense ? "gap-y-3 pt-4" : "gap-y-4.5 pt-6"}`}
+            className={`flex flex-wrap items-center justify-between gap-x-10 ${dense ? "gap-y-3" : "gap-y-4.5"}`}
           >
             <div className="flex flex-[1_1_340px] flex-col gap-1.5">
               {topic.eyebrow && !dense ? (
@@ -103,7 +100,7 @@ export function D2HelpTopics({
                 <p
                   className={
                     dense
-                      ? "text-body leading-5.5 font-normal"
+                      ? "text-body leading-5.5 font-medium"
                       : "text-title leading-7 font-medium"
                   }
                 >
@@ -113,7 +110,7 @@ export function D2HelpTopics({
               <p
                 className={
                   dense
-                    ? "text-body-sm leading-5.5 text-d2-cocoa"
+                    ? "text-label leading-5 text-d2-cocoa"
                     : topic.title
                       ? "text-body-lg leading-6.75 text-d2-cocoa"
                       : "text-title-sm leading-7"
@@ -126,14 +123,14 @@ export function D2HelpTopics({
               {topic.href ? (
                 <CmsCtaLink
                   href={topic.href}
-                  className={`d2-btn d2-btn-primary ${dense ? denseButton : ""}`}
+                  className={`d2-btn d2-btn-primary ${dense ? compactButton : ""}`}
                 >
                   {topic.ctaLabel}
                 </CmsCtaLink>
               ) : null}
               {chat ? (
                 <a
-                  className={`d2-btn d2-btn-outline ${dense ? denseButton : ""}`}
+                  className={`d2-btn d2-btn-outline ${dense ? compactButton : ""}`}
                   href={chat}
                   target="_blank"
                   rel="noopener noreferrer"

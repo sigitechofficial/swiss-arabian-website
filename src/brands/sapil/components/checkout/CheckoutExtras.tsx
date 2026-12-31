@@ -96,9 +96,9 @@ function MissThisRail({ products, title, canAdd, onAdd }: MissThisProps) {
     })),
   );
   return (
-    <section ref={ref} onClickCapture={onClickCapture} aria-labelledby={headingId} className="bg-sapil-white rounded-[24px] p-[20px] max-900:rounded-[20px] max-900:p-[16px]">
-      <div className="flex items-center justify-between gap-[12px] mb-[12px]">
-        <h2 id={headingId} className="font-sapil-sans font-[500] text-[15px]">
+    <section ref={ref} onClickCapture={onClickCapture} aria-labelledby={headingId} className="">
+      <div className="flex items-center justify-between gap-[12px] mb-[8px]">
+        <h2 id={headingId} className="font-sapil-sans font-[500] text-[14px]">
           {title ? <bdi>{title}</bdi> : t("checkout.missThis")}
         </h2>
         {/* Phones swipe the row: no arrows there (owner 2026-12-14); tablets and desktops keep them. */}
@@ -118,7 +118,7 @@ function MissThisRail({ products, title, canAdd, onAdd }: MissThisProps) {
             <li
               key={product.id}
               data-rec-index={index}
-              className="snap-start shrink-0 w-[240px] flex items-center gap-[12px] border border-sapil-line rounded-[16px] p-[10px]"
+              className="snap-start shrink-0 w-[220px] flex items-center gap-[10px] bg-sapil-white rounded-[8px] p-[8px]"
             >
               <span className="w-[56px] h-[56px] shrink-0 rounded-[12px] bg-sapil-tile grid place-items-center overflow-hidden">
                 {product.imageUrl ? (
@@ -153,7 +153,7 @@ export function StoreCreditBox(props: StoreCreditOptionProps) {
   const option = useStoreCreditOption(props);
   if (!option) return null;
   return (
-    <div className="mb-[20px] rounded-[16px] border border-sapil-line-2 px-[16px] py-[14px]" data-store-credit="">
+    <div className="mb-[16px] rounded-[8px] border border-sapil-line-2 px-[16px] py-[14px]" data-store-credit="">
       <Checkbox
         className="!mt-0 !items-start [&>span]:min-w-0 [&>span]:flex-1"
         checked={option.selected}
@@ -320,7 +320,7 @@ export function GiftCardBox({
             if (error) setError(null);
             if (note) setNote(null);
           }}
-          className="h-[46px] rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[14px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] text-start [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
+          className="h-[46px] rounded-[10px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[14px] text-sapil-ink w-full min-w-0 placeholder:text-[#757575] text-start [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
         />
         <Button type="submit" variant="line" disabled={busy || !ready || !code.trim()} className="!h-[46px] !px-[18px] shrink-0">
           {apply.isPending ? t("checkout.promoApplying") : t("checkout.promoApply")}

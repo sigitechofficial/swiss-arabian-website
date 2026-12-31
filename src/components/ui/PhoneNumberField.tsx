@@ -25,6 +25,8 @@ type PhoneNumberFieldProps = {
   renderLabel?: boolean;
   hint?: string;
   error?: string;
+  /** Instead of `error`: the id of a message the form draws itself, outside this field. */
+  errorId?: string;
   /** Id of a help text the surrounding form shows, read out with the number box. */
   describedBy?: string;
   required?: boolean;
@@ -50,6 +52,7 @@ export function PhoneNumberField({
   renderLabel = true,
   hint,
   error,
+  errorId = error ? `${id}-error` : undefined,
   describedBy,
   required,
   name,
@@ -76,8 +79,8 @@ export function PhoneNumberField({
       className={fieldPhoneNumber}
       placeholder={phone.example}
       aria-label={renderLabel ? undefined : fieldLabel}
-      aria-invalid={error ? true : undefined}
-      aria-describedby={[describedBy, error ? `${id}-error` : null].filter(Boolean).join(" ") || undefined}
+      aria-invalid={errorId ? true : undefined}
+      aria-describedby={[describedBy, errorId].filter(Boolean).join(" ") || undefined}
       value={national}
       onBlur={onBlur}
       onChange={(event) => phone.type(event.target.value)}
@@ -108,7 +111,7 @@ export function PhoneNumberField({
       </div>
 
       {error ? (
-        <p id={`${id}-error`} className="text-caption leading-normal text-[var(--sa-action-danger)]">{error}</p>
+        <p id={errorId} className="text-caption leading-normal text-[var(--sa-action-danger)]">{error}</p>
       ) : hint ? (
         <p className="text-caption leading-normal text-sa-secondary">{hint}</p>
       ) : null}

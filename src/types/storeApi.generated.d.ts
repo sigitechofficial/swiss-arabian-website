@@ -6508,6 +6508,8 @@ export interface components {
             paymentStatus: string;
             /** @description The order's refunds, newest first. Card digits, wallets and gift card codes are left out unless the owner of the order is signed in. */
             refunds: components["schemas"]["StorefrontCustomerRefundDto"][];
+            /** @description The order this one replaces an item of (an exchange); null for every other order. */
+            replacementFor: components["schemas"]["StorefrontReplacementForDto"] | null;
             shipments: components["schemas"]["GuestShipmentSummaryDto"][];
             stopRequest: components["schemas"]["StorefrontStopRequestDto"];
             timeline: components["schemas"]["GuestTimelineEntryDto"][];
@@ -7655,6 +7657,8 @@ export interface components {
             receiptEmail?: {
                 willSend?: boolean;
             };
+            /** @description The order this one replaces an item of (an exchange); null for every other order. */
+            replacementFor: components["schemas"]["StorefrontReplacementForDto"] | null;
             selectedDeliveryMethod: components["schemas"]["StorefrontOrderDeliveryMethodDto"] | null;
             selectedPaymentMethod: components["schemas"]["StorefrontOrderPaymentMethodDto"] | null;
             shipments: components["schemas"]["StorefrontOrderShipmentDto"][];
@@ -8996,6 +9000,10 @@ export interface components {
         StorefrontRefundPartType: "card" | "gift_card" | "points" | "cash_on_delivery" | "bank_transfer" | "original_order" | "store_credit";
         /** @enum {string} */
         StorefrontRefundState: "processing" | "waiting_for_review" | "manual_payout" | "completed" | "not_approved" | "cancelled";
+        StorefrontReplacementForDto: {
+            orderId: string;
+            orderNumber: string;
+        };
         StorefrontRequestLineDto: {
             /** @description In the shopper's language; the SKU only when the item has no name. */
             name: string;

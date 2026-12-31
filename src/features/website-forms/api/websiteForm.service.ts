@@ -1,5 +1,5 @@
 import { apiGet, apiPost } from "@/lib/api/apiClient";
-import { ApiClientError } from "@/lib/api/apiError";
+import { ApiClientError, isNothingThere } from "@/lib/api/apiError";
 import {
   ANSWER_PROBLEMS,
   type AnswerProblem,
@@ -10,7 +10,7 @@ import {
   type WebsiteFormKey,
 } from "../types";
 
-/** GET /storefront/forms/:key: the form as this market asks it, or null while staff have it off. */
+/** GET /storefront/forms/:key: the form as this market asks it, or null while staff have it off. A failed read is thrown. */
 export async function fetchWebsiteForm(
   key: WebsiteFormKey,
   zoneCode: string,
@@ -19,6 +19,9 @@ export async function fetchWebsiteForm(
   const params = new URLSearchParams({ zoneCode, language });
   const data = await apiGet<{ form: WebsiteForm | null }>(`/storefront/forms/${key}?${params.toString()}`, {
     skipAuth: true,
+  }).catch((error: unknown) => {
+    if (isNothingThere(error)) return null;
+    throw error;
   });
   return data?.form?.sections?.length ? data.form : null;
 }

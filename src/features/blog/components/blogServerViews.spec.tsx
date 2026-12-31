@@ -10,7 +10,11 @@ import { render, screen } from "@testing-library/react";
  * motion wrappers, localised links) ship code to the browser.
  */
 vi.mock("next/navigation", () => ({ usePathname: () => "/ar/blog" }));
-vi.mock("next/image", () => ({ default: () => null }));
+vi.mock("next/image", () => ({
+  default: () => null,
+  // SizedImage (the card's picture) builds its <img> from this.
+  getImageProps: ({ src, alt }: { src: string; alt: string }) => ({ props: { src, alt } }),
+}));
 vi.mock("@/lib/i18n/routeLocale", () => ({
   routeTranslator: async () => ({
     locale: "ar",
@@ -98,6 +102,7 @@ describe("Journal views are server components (UAE-G377)", () => {
     "BlogPageView",
     "BlogArticlePageView",
     "BlogRelatedArticles",
+    "JournalCards",
     "BlogPagination",
   ];
 
@@ -158,11 +163,17 @@ describe("Journal views are server components (UAE-G377)", () => {
     expect(await BlogRelatedArticles({ items: [] })).toBeNull();
     await renderServer(
       BlogRelatedArticles({
-        items: [{ slug: "a", title: "A", excerpt: "x", image: "/a.jpg" }],
+        items: [
+          { slug: "a", title: "A", excerpt: "x", image: "/a.jpg", imageAlt: "", category: "", publishedAt: "2026-03-01T10:00:00Z" },
+        ],
       }),
     );
     expect(screen.getByText("[blog.related.title]")).toBeTruthy();
-    expect(screen.getByRole("link").getAttribute("href")).toBe("/ar/blog/a");
+    // One link per card, over the whole card; the reading time only when the backend sent it.
+    expect(screen.getByRole("link", { name: "A" }).getAttribute("href")).toBe("/ar/blog/a");
+    expect(screen.getAllByRole("link")).toHaveLength(1);
+    expect(screen.getByText(/2026/)).toBeTruthy();
+    expect(screen.queryByText(/blog.readingTime/)).toBeNull();
   });
 
   it("the article renders on the server, with the product share row for its canonical address", async () => {

@@ -55,6 +55,15 @@ describe("planHome", () => {
   it("never throws on malformed data", () => {
     expect(planHome([{ id: "x", type: "HERO_GALLERY", position: 0, data: null as never }, { id: "y", type: "MOOD_PICKER", position: 1, data: { moods: "no" } }])).toEqual([]);
   });
+
+  it("leaves out a bundle whose bottles this market does not sell, and the row when none is left", () => {
+    const bundle = (id: string, position: number, products: unknown[]) => ({ id, type: "BUNDLE_PROMOTION_SHOWCASE", position, data: { heading: "Offer", products } });
+    const other = { id: "a", type: "BRAND_STORY", position: 0, data: { heading: "About" } };
+    const bundlesOf = (sections: Parameters<typeof planHome>[0]) =>
+      planHome([other, ...sections]).flatMap((block) => (block.kind === "bundles" ? [block.bundles.map((b) => b.id)] : []));
+    expect(bundlesOf([bundle("x", 1, []), bundle("y", 2, FIXTURE_PRODUCTS)])).toEqual([["y"]]);
+    expect(bundlesOf([bundle("x", 1, []), bundle("y", 2, [])])).toEqual([]);
+  });
 });
 
 describe("homeProduct", () => {

@@ -8,7 +8,7 @@ import { NEWSLETTER_FAILURE_COPY, useNewsletterSignup, type NewsletterOutcome } 
 import { NewsletterResult } from "@/features/newsletter/components/NewsletterResult";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useSapilCopy } from "../../i18n/SapilCopy";
-import { Button, Wrap } from "../../ui";
+import { Button } from "../../ui";
 import { SapilLink } from "../shared/SapilLink";
 import type { SapilLogo } from "./SapilHeader";
 import type { FooterColumn } from "./shellData";
@@ -143,7 +143,8 @@ export function SapilFooterView({
     // Black, as on uae.sapil.com (owner 2026-12-30): theme.css turns Sapil's colours light inside
     // [data-sapil-footer], so every part of it (links, lines) follows without its own colours.
     <footer data-sapil-footer="" className="bg-black text-sapil-ink pt-[36px] pb-[20px]">
-      <Wrap>
+      {/* Content at most 1200px wide, centred, as Swiss Arabian's footer (owner 2026-12-31): the sides keep margins. */}
+      <div className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut">
         {/* Top row as Swiss Arabian's: the logo, the newsletter in the middle, the social profiles. */}
         <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,460px)_minmax(0,1fr)] items-center gap-[28px] mb-[32px] max-900:grid-cols-1 max-900:justify-items-center max-900:gap-[24px]">
           <MediaImage src={logo.footerSrc ?? logo.src} alt={logo.alt} width={logo.width} height={logo.height} className="h-[84px] w-auto max-749:h-[72px]" />
@@ -234,7 +235,7 @@ export function SapilFooterView({
           className="flex flex-wrap justify-center gap-x-[16px] gap-y-[6px] mt-[12px] text-[13px] text-sapil-muted"
           linkClassName="underline underline-offset-2 hover:text-sapil-ink"
         />
-      </Wrap>
+      </div>
       <FloatingButtonSpace />
     </footer>
   );

@@ -17,12 +17,12 @@ import { DEFAULT_SEARCH_SORT, type CatalogSearchSort } from "@/features/catalog/
 import { WishlistStatusScope } from "@/features/wishlist/components/WishlistStatusScope";
 import { useCardOffers } from "@/features/promotions/hooks/useCardOffers";
 import {
-  SEARCH_IDLE_SHORTCUTS,
   SEARCH_MIN_QUERY_LENGTH,
   SEARCH_SORT_OPTIONS,
 } from "../constants";
 import { useCatalogSearch } from "../hooks/useCatalogSearch";
 import { useNewLaunchesPreview } from "../hooks/useNewLaunchesPreview";
+import { useSearchShortcuts } from "../hooks/useSearchShortcuts";
 import { rememberSearchQuery } from "../utils/recentSearches";
 import {
   catalogStatus,
@@ -218,13 +218,14 @@ function SearchDiscover({
   newest: ReturnType<typeof useNewLaunchesPreview>;
 }) {
   const t = useShopCopy();
+  const shortcuts = useSearchShortcuts();
   const newestCards = toCatalogProducts(newest);
   const cardOffer = useCardOffers(newestCards.map((product) => product.id));
   return (
     <div>
       {/* The page's title and its line already say what happened: here only the ways on. */}
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0 pb-4" role="list">
-        {SEARCH_IDLE_SHORTCUTS.map((item) => (
+        {shortcuts.map((item) => (
           <li key={item.href}>
             <LocaleLink className="inline-flex min-h-10 items-center rounded-full border px-4 text-caption font-medium no-underline border-[var(--line,#d9ccb4)] bg-white text-[var(--ink,#241f1b)] hover:border-[var(--copper,#8c4435)] hover:text-[var(--copper,#8c4435)]" href={item.href}>{t(item.label)}</LocaleLink>
           </li>

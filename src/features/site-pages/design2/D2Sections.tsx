@@ -1,4 +1,5 @@
-import { readingHeadingSize } from "@/styles/headingSize";
+import { compactHeadingSize, readingHeadingSize } from "@/styles/headingSize";
+import { tapArea } from "@/styles/tapArea";
 import { Check, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { SizedImage } from "@/components/ui/SizedImage";
@@ -64,13 +65,19 @@ export type D2HeroProps = {
   children?: ReactNode;
   /** A lower banner, for a page whose form should be in view on arrival. */
   compact?: boolean;
-  /** A smaller title and intro (24px on phones, 30px from tablets): the compact policy pages. */
+  /** A smaller title and intro (20px on phones, 24px from tablets): the policies, Contact and the Journal. */
   smallTitle?: boolean;
   /**
    * The photo on laptops only: on phones and tablets a low strip across the page cuts a tall
    * bottle at both ends, so the banner is title and intro (owner 2026-12-29): the policy pages.
    */
   laptopPhotoOnly?: boolean;
+  /**
+   * With `compact`: a square or upright photo of tall bottles (the Journal). On laptops it takes a
+   * narrower part at the end side with a shorter fade, and it is cut from the top at every size, so
+   * the low banner shows the tallest bottle's cap and label instead of a slice of its middle.
+   */
+  tallPhoto?: boolean;
   /** Nothing overlaps the banner's foot (no figures or tool under it): no room kept for one. */
   flatFoot?: boolean;
 };
@@ -86,16 +93,17 @@ export function D2Hero({
   compact = false,
   smallTitle = false,
   laptopPhotoOnly = false,
+  tallPhoto = false,
   flatFoot = false,
 }: D2HeroProps) {
   return (
     <>
       <nav
         aria-label={breadcrumb.ariaLabel}
-        className="flex gap-2.5 d2-gutter py-4 text-label leading-5 text-d2-cocoa"
+        className={`flex gap-2.5 d2-gutter leading-5 text-d2-cocoa ${smallTitle ? "py-3 text-caption" : "py-4 text-label"}`}
       >
         <LocaleLink
-          className="text-d2-cocoa underline underline-offset-2 hover:text-d2-copper"
+          className={`text-d2-cocoa underline underline-offset-2 hover:text-d2-copper ${tapArea}`}
           href="/"
         >
           {breadcrumb.homeLabel}
@@ -104,7 +112,7 @@ export function D2Hero({
         <span className="text-d2-espresso">{breadcrumb.label}</span>
       </nav>
       <section
-        className={`relative flex flex-col overflow-hidden bg-(--hero) text-white [--hero:var(--color-d2-espresso)] lg:block ${compact ? "[--hero-start:50%] lg:h-70" : "[--hero-start:26%] lg:h-130"}`}
+        className={`relative flex flex-col overflow-hidden bg-(--hero) text-white [--hero:var(--color-d2-espresso)] lg:block ${compact ? `${tallPhoto ? "[--hero-start:62%] [--hero-fade:0.5]" : "[--hero-start:50%]"} ${smallTitle ? "lg:h-62" : "lg:h-70"}` : "[--hero-start:26%] lg:h-130"}`}
       >
         {config.image ? (
           <SizedImage
@@ -114,7 +122,7 @@ export function D2Hero({
             sizes="(min-width: 1024px) 74vw, 100vw"
             loading="eager"
             fetchPriority="high"
-            className={`${laptopPhotoOnly ? "hidden lg:block" : compact ? "h-46 md:h-60" : "h-65 md:h-90"} w-full object-cover object-[50%_45%] lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]`}
+            className={`${laptopPhotoOnly ? "hidden lg:block" : compact ? "h-46 md:h-60" : "h-65 md:h-90"} w-full object-cover ${tallPhoto ? "object-[50%_15%] md:object-[50%_8%] lg:object-[50%_15%]" : "object-[50%_45%]"} lg:absolute lg:inset-y-0 lg:start-(--hero-start) lg:h-full lg:w-[calc(100%-var(--hero-start))]`}
           />
         ) : null}
         <div
@@ -136,7 +144,7 @@ export function D2Hero({
               <h1
                 className={
                   smallTitle
-                    ? "text-title-lg leading-8 font-light md:text-display-sm md:leading-9.5"
+                    ? "text-title leading-7 font-light md:text-title-lg md:leading-8"
                     : "text-d2-heading leading-9.5 font-light md:text-d2-hero md:leading-13"
                 }
               >
@@ -144,7 +152,7 @@ export function D2Hero({
               </h1>
               {config.intro ? (
                 <p
-                  className={`text-d2-on-dark ${smallTitle ? "text-body-sm leading-5.5 md:text-body md:leading-6" : ""}`}
+                  className={`text-d2-on-dark ${smallTitle ? "text-label leading-5 md:text-body-sm md:leading-5.5" : ""}`}
                 >
                   <Lines text={config.intro} />
                 </p>
@@ -200,7 +208,7 @@ function FactCards({
           {config.items.map((fact) => (
             <li
               key={fact.id}
-              className="flex flex-col gap-2 border-t border-d2-espresso pt-5"
+              className="flex flex-col gap-2"
             >
               <p className="text-d2-figure leading-12 font-light whitespace-nowrap text-d2-copper">
                 {fact.figure}
@@ -224,7 +232,7 @@ function FactCards({
         {config.items.map((fact) => (
           <li
             key={fact.id}
-            className="flex flex-col gap-1.5 border-d2-line p-6 not-last:border-b sm:not-last:border-e lg:not-last:border-b-0"
+            className="flex flex-col gap-1.5 p-6"
           >
             <p className="text-d2-figure leading-12 font-light text-d2-copper">
               {fact.figure}
@@ -277,7 +285,7 @@ function InfoList({
   return (
     <section className="d2-gutter py-16 md:py-24">
       <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5 d2-sticky-side">
+        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 d2-sticky-side">
           {config.numeral ? (
             <p
               aria-hidden="true"
@@ -300,11 +308,11 @@ function InfoList({
             </p>
           ) : null}
         </div>
-        <ul className="m-0 min-w-0 flex-[2_1_560px] list-none border-b border-d2-line p-0">
+        <ul className="m-0 flex min-w-0 flex-[2_1_560px] list-none flex-col gap-8 p-0">
           {config.items.map((row) => (
             <li
               key={row.id}
-              className="flex flex-wrap gap-x-8 gap-y-1.5 border-t border-d2-line py-7"
+              className="flex flex-wrap gap-x-8 gap-y-1.5"
             >
               <h3 className="flex-[1_1_220px] text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
                 {row.title}
@@ -411,7 +419,7 @@ function ImageWithText({
   );
 }
 
-/** Open columns under a top rule on the linen band ("Good to know: Before and after we ship"). */
+/** Open columns on the linen band ("Good to know: Before and after we ship"). */
 function InfoGrid({
   config,
 }: {
@@ -438,7 +446,7 @@ function InfoGrid({
         {config.items.map((card) => (
           <li
             key={card.id}
-            className={`flex flex-col gap-2 border-t pt-6 ${config.layout === "columns" ? "border-d2-line" : "border-d2-line-sand"}`}
+            className="flex flex-col gap-2"
           >
             <h3 className="text-title leading-7 font-medium">{card.title}</h3>
             <CardText
@@ -517,7 +525,7 @@ function Steps({
         {config.items.map((step, index) => (
           <li
             key={step.id}
-            className="flex flex-col gap-2 border-t border-d2-espresso pt-6"
+            className="flex flex-col gap-2"
           >
             <span
               aria-hidden="true"
@@ -540,8 +548,11 @@ function Steps({
 
 export function D2LinkList({
   config,
+  dense = false,
 }: {
   config: Extract<D2Section, { type: "LINK_CARDS" }>["config"];
+  /** The list in smaller type and spacing (Contact us). */
+  dense?: boolean;
 }) {
   const links = config.items
     .map((item) => ({ ...item, href: d2Href(item.link) }))
@@ -562,7 +573,7 @@ export function D2LinkList({
             <CmsCtaLink
               key={item.id}
               href={item.href}
-              className="flex items-center justify-between gap-4 border-t border-d2-line py-5 text-title-sm leading-6.5 text-d2-espresso no-underline hover:text-d2-copper"
+              className="flex items-center justify-between gap-4 py-3 text-title-sm leading-6.5 text-d2-espresso no-underline hover:text-d2-copper"
             >
               <span>{item.title}</span>
               <ArrowIcon />
@@ -576,7 +587,7 @@ export function D2LinkList({
     return (
       <section className="bg-d2-linen d2-gutter py-16 md:py-24">
         <div className="flex flex-wrap items-start gap-x-18 gap-y-8">
-          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 border-t border-d2-espresso pt-4.5">
+          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
             {config.numeral ? (
               <p
                 aria-hidden="true"
@@ -607,7 +618,7 @@ export function D2LinkList({
               <CmsCtaLink
                 key={item.id}
                 href={item.href}
-                className="flex items-center justify-between gap-5 border-white/15 py-4 text-white no-underline not-last:border-b hover:text-d2-gold-light"
+                className="flex items-center justify-between gap-5 py-3 text-white no-underline hover:text-d2-gold-light"
               >
                 <span className="flex flex-col gap-0.5">
                   <span className="text-title-sm leading-6.5">
@@ -628,36 +639,50 @@ export function D2LinkList({
     );
   }
   return (
-    <section className="bg-d2-linen d2-gutter py-16 md:py-24">
-      <div className="flex flex-wrap gap-x-18 gap-y-7">
-        <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5">
+    <section
+      className={`bg-d2-linen d2-gutter ${dense ? "py-7 md:py-9" : "py-16 md:py-24"}`}
+    >
+      <div className={`flex flex-wrap gap-x-18 ${dense ? "gap-y-3" : "gap-y-7"}`}>
+        <div
+          className={`flex min-w-0 flex-[1_1_300px] flex-col ${dense ? "gap-1 md:pt-1.5" : "gap-2.5 md:pt-3"}`}
+        >
           {config.eyebrow ? (
             <p className="d2-eyebrow text-d2-copper">{config.eyebrow}</p>
           ) : null}
           {config.heading ? (
-            <h2 className={`${readingHeadingSize} font-normal text-balance`}>
+            <h2
+              className={`${dense ? compactHeadingSize : `${readingHeadingSize} font-normal`} text-balance`}
+            >
               {config.heading}
             </h2>
           ) : null}
           {config.intro ? (
-            <p className="text-body-lg leading-6.75 text-d2-cocoa">
+            <p
+              className={`text-d2-cocoa ${dense ? "text-label leading-5" : "text-body-lg leading-6.75"}`}
+            >
               {config.intro}
             </p>
           ) : null}
         </div>
-        <div className="min-w-0 flex-[2_1_540px] border-b border-d2-line-sand">
+        <div className="min-w-0 flex-[2_1_540px]">
           {links.map((item) => (
             <CmsCtaLink
               key={item.id}
               href={item.href}
-              className="flex items-center justify-between gap-5 border-t border-d2-line-sand py-5.5 text-d2-espresso no-underline hover:text-d2-copper"
+              className={`flex items-center justify-between gap-5 text-d2-espresso no-underline hover:text-d2-copper ${dense ? "min-h-11 py-1.5" : "py-3"}`}
             >
               <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
-                <span className="text-title leading-7 font-medium">
+                <span
+                  className={`font-medium ${dense ? "text-body-sm leading-5" : "text-title leading-7"}`}
+                >
                   {item.title}
                 </span>
                 {item.body ? (
-                  <span className="text-d2-cocoa">{item.body}</span>
+                  <span
+                    className={`text-d2-cocoa ${dense ? "text-label leading-5" : ""}`}
+                  >
+                    {item.body}
+                  </span>
                 ) : null}
               </span>
               <ArrowIcon />
@@ -794,7 +819,7 @@ export function D2SectionList({
   policyHtml?: string;
   /** The page's language (letter case rules for policy titles). */
   locale?: string;
-  /** Tools (help topics, delivery estimator) in their compact form: the policy pages. */
+  /** Help topics, the delivery estimator and link lists in their compact form: policies and Contact. */
   dense?: boolean;
 }) {
   const ruleText = (keys: string[]) =>
@@ -815,7 +840,13 @@ export function D2SectionList({
           case "STEPS":
             return <Steps key={section.id} config={section.config} />;
           case "LINK_CARDS":
-            return <D2LinkList key={section.id} config={section.config} />;
+            return (
+              <D2LinkList
+                key={section.id}
+                config={section.config}
+                dense={dense}
+              />
+            );
           case "CTA_BAND":
             return <CtaBand key={section.id} config={section.config} />;
           case "HELP_TOPICS":
