@@ -57,7 +57,7 @@ export function ContactV2Page({
           <li aria-current="page">{t("contact")}</li>
         </ol>
       </div>
-      <section className="v2-band v2-ctr v2-cl-head">
+      <section className="v2-band v2-ctr v2-cl-head v2-ct-head">
         <h1 className="v2-h1 v2-rv">{t("contact")}</h1>
         <p className="v2-sub v2-rv v2-ct-intro">{t("support.intro")}</p>
       </section>

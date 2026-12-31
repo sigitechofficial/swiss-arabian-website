@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { SitePageListItem } from "../api/sitePages.service";
 import {
   fixedPathForPage,
@@ -6,6 +6,9 @@ import {
   pickStoresPage,
   pickStoryPage,
 } from "./pickMarketPage";
+
+const designs = vi.hoisted(() => ({ of: (): Record<string, number[]> => ({ "join-our-team": [1, 2], "sales-partner": [1, 2] }) }));
+vi.mock("@/lib/site/pageDesigns.core", () => ({ buildPageDesigns: () => designs.of() }));
 
 const page = (
   handle: string,
@@ -62,6 +65,16 @@ describe("fixedPathForPage", () => {
   it("shows the market's contact page at /contact (UAE-G832)", () => {
     expect(fixedPathForPage(pages, "contact")).toBe("/contact");
     expect(fixedPathForPage([page("contact-us"), page("contact")], "contact-us")).toBe("/contact");
+  });
+
+  it("shows the two form pages at their own address only for a brand without a design for them", () => {
+    const own = [page("join-our-team"), page("become-a-sales-partner")];
+    designs.of = () => ({ "join-our-team": [1], "sales-partner": [1] });
+    expect(fixedPathForPage(own, "join-our-team")).toBe("/join-our-team");
+    expect(fixedPathForPage(own, "become-a-sales-partner")).toBe("/become-a-sales-partner");
+    designs.of = () => ({ "join-our-team": [1, 2], "sales-partner": [1, 2] });
+    expect(fixedPathForPage(own, "join-our-team")).toBeNull();
+    expect(fixedPathForPage(own, "become-a-sales-partner")).toBeNull();
   });
 
   it("leaves other pages at their own address", () => {

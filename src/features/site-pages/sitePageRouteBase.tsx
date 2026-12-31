@@ -82,12 +82,15 @@ export type SitePageRouteProps = {
   previewParams?: SitePagePreviewParams | null;
   /** The team's /preview/design-N pages: this design whatever the market chose (a brand's own Design 2 view). */
   design?: number;
+  /** The fixed address this page is being shown at (/join-our-team): it stays there instead of going to it. */
+  address?: string;
 };
 
 async function load(
   kind: SitePageKind,
   handle: string,
   preview?: SitePagePreviewParams | null,
+  address?: string,
 ) {
   const { locale, zoneCode } = await resolveRequestCatalogMarket();
   const localeConfig = await serverLocaleConfig();
@@ -98,7 +101,7 @@ async function load(
     const page = saved ? withContentTokens(saved, await serverContentTokenValues(locale, zoneCode)) : saved;
     return { locale, zoneCode, page, preview: page?.preview ?? null };
   }
-  if (kind === "PAGE" && zoneCode) {
+  if (kind === "PAGE" && zoneCode && !address) {
     // The market's FAQ / story / store page has one address: /faq, /our-story, /stores.
     const pages = await fetchSitePages(zoneCode).catch(() => []);
     const fixedPath = fixedPathForPage(pages, handle);
@@ -110,7 +113,7 @@ async function load(
   if (!page && kind === "PAGE" && isContactHandle(handle)) await temporaryPageRedirect("/contact", locale, localeConfig);
   // Not published in this language (the backend answers with another language's version):
   // the page in the market's default language, at its own address.
-  if (page && !isPublishedIn(page.locale, locale)) await showInDefaultLanguage(page.path, locale, localeConfig);
+  if (page && !isPublishedIn(page.locale, locale)) await showInDefaultLanguage(address ?? page.path, locale, localeConfig);
   return { locale, zoneCode, page, preview: null };
 }
 
@@ -154,6 +157,7 @@ export async function SitePageRouteBase({
   PreviewNotice,
   D2PolicyView,
   design,
+  address,
 }: SitePageRouteProps & {
   View: ComponentType<SitePageViewProps>;
   FormView: ComponentType<SitePageFormViewProps>;
@@ -165,6 +169,7 @@ export async function SitePageRouteBase({
     kind,
     handle,
     previewParams,
+    address,
   );
   const localeConfig = await serverLocaleConfig();
   if (!page) notFound();
@@ -207,7 +212,7 @@ export async function SitePageRouteBase({
             name: (await getTranslator(locale))("home"),
             url: withLocalePrefix("/", locale, localeConfig),
           },
-          { name: page.title, url: withLocalePrefix(page.path, locale, localeConfig) },
+          { name: page.title, url: withLocalePrefix(address ?? page.path, locale, localeConfig) },
         ])}
       />
       {catalogue ? (

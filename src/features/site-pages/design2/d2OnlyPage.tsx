@@ -6,9 +6,11 @@ import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
 import { pageMetadata } from "@/lib/seo/pageSeo";
 import type { PageKey } from "@/lib/site/pageDesigns.core";
 import { fetchWebsiteForm } from "@/features/website-forms/api/websiteForm.service";
-import type { WebsiteFormKey } from "@/features/website-forms/types";
+import type { BuiltInFormKey } from "@/features/website-forms/types";
 import { fetchSupportContact } from "@/features/support/api/supportContact.service";
-import { CatalogJsonLd } from "@brand-ui";
+import { CatalogJsonLd, SitePageRoute } from "@brand-ui";
+import { loadMarketFixedPage, marketFixedPageMetadata } from "../marketFixedPage";
+import { FORM_PAGES, isTextFormPage, pickMarketPage } from "../utils/pickMarketPage";
 import { D2CourierLookup } from "./D2CourierLookup";
 import { marketTrackingCouriers } from "./courierTracking";
 import { D2SectionList } from "./D2Sections";
@@ -23,7 +25,7 @@ import type { D2Section } from "./sitePageSections";
  * chosen and published the address is not a page (404), so nothing half-made is ever shown.
  */
 /** Pages with a form of our own once staff switch it on (admin → Website → Forms). */
-const PAGE_FORMS: Partial<Record<PageKey, WebsiteFormKey>> = {
+const PAGE_FORMS: Partial<Record<PageKey, BuiltInFormKey>> = {
   "join-our-team": "join-our-team",
   "sales-partner": "sales-partner",
 };
@@ -34,6 +36,12 @@ const PAGE_FORMS: Partial<Record<PageKey, WebsiteFormKey>> = {
  */
 const LEFT_OUT: ReadonlySet<D2Section["type"]> = new Set(["FACT_CARDS", "STEPS", "LINK_CARDS"]);
 
+/** Kept outside the calls: the page's loader is remembered per picker. */
+const textFormPagePickers = {
+  "join-our-team": (pages: Parameters<typeof pickMarketPage>[0]) => pickMarketPage(pages, [FORM_PAGES["join-our-team"].handle]),
+  "sales-partner": (pages: Parameters<typeof pickMarketPage>[0]) => pickMarketPage(pages, [FORM_PAGES["sales-partner"].handle]),
+};
+
 async function load(pageKey: PageKey) {
   const { locale, zoneCode } = await resolveRequestCatalogMarket();
   const sections = await loadD2Page(pageKey, locale, zoneCode);
@@ -41,6 +49,10 @@ async function load(pageKey: PageKey) {
 }
 
 export async function d2OnlyMetadata(pageKey: PageKey, path: string): Promise<Metadata> {
+  if (isTextFormPage(pageKey)) {
+    const { locale, page } = await loadMarketFixedPage(path, textFormPagePickers[pageKey]);
+    return page ? marketFixedPageMetadata(path, locale, page) : { robots: { index: false, follow: true } };
+  }
   const { sections } = await load(pageKey);
   const hero = sections?.find((section) => section.type === "PAGE_HERO");
   if (!hero || hero.type !== "PAGE_HERO") return { robots: { index: false, follow: true } };
@@ -48,6 +60,8 @@ export async function d2OnlyMetadata(pageKey: PageKey, path: string): Promise<Me
 }
 
 export async function D2OnlyPage({ pageKey, path }: { pageKey: PageKey; path: string }) {
+  // A brand without this page's design shows its own text page of that name, with the form staff put on it.
+  if (isTextFormPage(pageKey)) return <SitePageRoute kind="PAGE" handle={FORM_PAGES[pageKey].handle} address={path} />;
   const { locale, zoneCode, sections } = await load(pageKey);
   if (!sections || !zoneCode) notFound();
   const t = await getTranslator(locale);

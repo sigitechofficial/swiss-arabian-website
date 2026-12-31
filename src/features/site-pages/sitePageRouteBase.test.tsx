@@ -84,6 +84,16 @@ describe("SitePageRouteBase", () => {
     expect(screen.queryByTestId("view")).toBeNull();
   });
 
+  it("shows a page at its fixed address without going there again", async () => {
+    api.fetchSitePages.mockResolvedValue([{ kind: "PAGE", handle: "faqs", path: "/pages/faqs", locales: ["en"], titles: {} }]);
+    api.fetchSitePage.mockResolvedValue({ ...page, title: "FAQs", locale: "en" });
+    const route = (address?: string) =>
+      SitePageRouteBase({ kind: "PAGE", handle: "faqs", address, View, FormView, PreviewNotice: Notice });
+    render(await route("/faq"));
+    expect(screen.getByTestId("view")).toHaveTextContent("FAQs");
+    await expect(route()).rejects.toThrow("REDIRECT");
+  });
+
   it("shows the page's text only while its form is off", async () => {
     api.fetchSitePage.mockResolvedValue({ ...page, formKey: "wholesale" });
     render(await SitePageRouteBase({ kind: "PAGE", handle: "wholesale", View, FormView, PreviewNotice: Notice }));
