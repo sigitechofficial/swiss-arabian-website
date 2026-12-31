@@ -20,6 +20,8 @@ import { CmsSubscriptionPlans } from "../components/sections/CmsSubscriptionPlan
 import { CmsNewsletterSignup } from "../components/sections/CmsNewsletterSignup";
 import { CmsFragranceNotesShowcase } from "../components/sections/CmsFragranceNotesShowcase";
 import { CmsShopableVideoShowcase } from "../components/sections/CmsShopableVideoShowcase";
+import { FormSection } from "@/features/website-forms/components/FormSection";
+import { formSectionConfig } from "@/features/website-forms/utils/formSectionConfig";
 import type { CmsCategoryItem, CmsLink } from "../types/cmsHome.types";
 
 export type RenderSectionOptions = {
@@ -198,6 +200,10 @@ export function renderCmsSection(
         );
       case "NEWSLETTER_SIGNUP":
         return <CmsNewsletterSignup key={section.id} data={data} />;
+      case "WEBSITE_FORM": {
+        const config = formSectionConfig(data);
+        return config ? <FormSection key={section.id} config={config} /> : null;
+      }
       case "FRAGRANCE_NOTES_SHOWCASE":
         return <CmsFragranceNotesShowcase key={section.id} data={data} />;
       case "SHOPABLE_VIDEO_SHOWCASE":

@@ -170,6 +170,12 @@ export type OnsiteWheelBlock = BlockBase & {
   textColor: string;
 };
 
+/**
+ * A form of Website → Forms: its questions, thank-you and emails are the form's own. The website asks for
+ * it in the shopper's language and leaves the block out while the form is off.
+ */
+export type OnsiteWebsiteFormBlock = BlockBase & { type: "website_form"; formKey: string };
+
 export type OnsiteBlock =
   | OnsiteTextBlock
   | OnsiteImageBlock
@@ -179,7 +185,8 @@ export type OnsiteBlock =
   | OnsiteCountdownBlock
   | OnsiteCouponBlock
   | OnsiteFormBlock
-  | OnsiteWheelBlock;
+  | OnsiteWheelBlock
+  | OnsiteWebsiteFormBlock;
 
 export type OnsiteBlockType = OnsiteBlock["type"];
 
@@ -198,6 +205,7 @@ export type ResolvedBlock =
   | (Omit<OnsiteButtonBlock, "label"> & { label: string })
   | OnsiteSpacerBlock
   | OnsiteDividerBlock
+  | OnsiteWebsiteFormBlock
   | (Omit<OnsiteCountdownBlock, "expiredText"> & { expiredText: string })
   | (Omit<OnsiteCouponBlock, "copyLabel" | "copiedLabel"> & { copyLabel: string; copiedLabel: string })
   | (Omit<

@@ -28,9 +28,9 @@ import {
   fpTick,
   fpTickBox,
 } from "@/styles/formPageChrome";
+import { useFieldId } from "../formScope";
 import { FormIcon } from "./FormIcon";
 
-export const fieldId = (key: string) => `form-${key}`;
 const megabytes = (bytes: number) => Math.floor(bytes / (1024 * 1024));
 
 /** What stands under a field when something is wrong with it: a word where a word is enough. */
@@ -107,7 +107,7 @@ export function FormFieldControl({
   halfText?: boolean;
 }) {
   const t = useShopCopy();
-  const id = fieldId(field.key);
+  const id = useFieldId(field.key);
   const text = typeof value === "string" ? value : "";
   const helpId = field.help ? `${id}-help` : null;
   const errorId = problem ? `${id}-error` : null;

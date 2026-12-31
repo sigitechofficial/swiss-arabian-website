@@ -19,6 +19,7 @@ export const SAPIL_HOME_SECTION_TYPES = [
   "FRAGRANCE_NOTES_SHOWCASE",
   "BRAND_STORY",
   "NEWSLETTER_SIGNUP",
+  "WEBSITE_FORM",
 ] as const;
 
 /** This brand's home section types (`@brand-ui/home-sections`). */

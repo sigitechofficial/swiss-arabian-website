@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { useUnderChat } from "@/features/site-pages/design2/formPages/useFormPlace";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -9,7 +9,8 @@ import { useFormMoment } from "../hooks/useFormMoment";
 import { useOpenForm, useOpenFormVoice } from "../hooks/useOpenForm";
 import type { FormField, WebsiteForm } from "../types";
 import { withOtherAnswers } from "../utils/formAnswers";
-import { fieldId } from "./FormFieldControl";
+import { fieldId, FormScope } from "../formScope";
+import { useFormSeen } from "../hooks/useFormSeen";
 import { FormIcon } from "./FormIcon";
 import { FormFailure, FormFilesGone, FormNotNow, FormQuestions, FormSendButton, FormThanks, FormTrap, useFormWords } from "./FormParts";
 
@@ -37,6 +38,8 @@ export function FormCard({
   title,
   wideTexts = false,
   className = "",
+  among = false,
+  onSent,
 }: {
   form: WebsiteForm;
   zoneCode: string;
@@ -47,7 +50,12 @@ export function FormCard({
   /** A long text always takes the whole line, never the free half beside a question. */
   wideTexts?: boolean;
   className?: string;
+  /** Set among other things (a section, a message): its fields get ids of their own, as the page may hold another form. */
+  among?: boolean;
+  onSent?: () => void;
 }) {
+  const own = useId();
+  const scope = among ? `${own}-` : "";
   const t = useShopCopy();
   const language = useShopLocale();
   const other = t("forms.other");
@@ -55,7 +63,7 @@ export function FormCard({
   const form = useMemo(() => withOtherAnswers(given, { other, which }), [given, other, which]);
   const words = useFormWords(form);
   const moment = useFormMoment(form.availability);
-  const { state, steady } = useOpenForm(form, zoneCode, language);
+  const { state, steady } = useOpenForm(form, zoneCode, language, onSent);
   const { parts, consents, problems } = state;
   const questions = useMemo(() => parts.flatMap((part) => part.fields), [parts]);
   const fields = useMemo(() => [...questions, ...consents], [questions, consents]);
@@ -66,16 +74,18 @@ export function FormCard({
         count: wrong.length,
       })
     : "";
-  const { panel, heading, failure, appeared, missing } = useOpenFormVoice(state, fields, missingText);
+  const { panel, heading, failure, appeared, missing } = useOpenFormVoice(state, fields, missingText, scope);
+  useFormSeen(panel, form.key, zoneCode, moment === "open");
   const underChat = useUnderChat(panel);
   const PartTitle = title ? "h3" : "h2";
   const goToFirst = () => {
-    const field = document.getElementById(fieldId(wrong[0].key));
+    const field = document.getElementById(fieldId(scope, wrong[0].key));
     field?.focus({ preventScroll: true });
     field?.scrollIntoView({ block: "center" });
   };
 
   return (
+    <FormScope value={scope}>
     <div ref={panel} data-plain-form data-form-under-chat={underChat || undefined} className={`min-w-0 tracking-normal ${className}`}>
     {state.reference ? (
       <div className={fpSheet}>
@@ -105,8 +115,8 @@ export function FormCard({
         <div className={fpFields}>
           {parts.map((part) => (
             // The groups' titles are heard, not seen: the questions say the same again (owner, 2026-12-31).
-            <div key={part.key} role="group" aria-labelledby={`form-part-${part.key}`} className="contents">
-              <PartTitle id={`form-part-${part.key}`} className="sr-only" dir="auto">
+            <div key={part.key} role="group" aria-labelledby={`form-part-${scope}${part.key}`} className="contents">
+              <PartTitle id={`form-part-${scope}${part.key}`} className="sr-only" dir="auto">
                 {part.title}
               </PartTitle>
               <FormQuestions form={form} state={state} fields={part.fields} halfTexts={halfTexts} />
@@ -133,5 +143,6 @@ export function FormCard({
       </form>
     )}
     </div>
+    </FormScope>
   );
 }

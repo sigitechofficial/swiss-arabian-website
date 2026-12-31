@@ -27,6 +27,11 @@ export async function fetchWebsiteForm(
   return data?.form?.sections?.length ? data.form : null;
 }
 
+/** Tells staff's numbers that the form was seen. Never a reason to trouble the person: a lost count is lost. */
+export function countFormView(key: string, zoneCode: string): void {
+  void apiPost(`/storefront/forms/${encodeURIComponent(key)}/views`, { zoneCode }, { skipAuth: true }).catch(() => undefined);
+}
+
 export type SendWebsiteForm = {
   key: string;
   /** Made once per filled-in form: a retry after a lost answer keeps one answer on the server. */

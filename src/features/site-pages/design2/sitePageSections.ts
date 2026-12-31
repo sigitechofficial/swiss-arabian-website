@@ -76,6 +76,7 @@ const schemas = {
     image: optionalText,
     imageAlt: optionalText,
   }),
+  WEBSITE_FORM: z.object({ formKey: text, eyebrow: optionalText, heading: optionalText, body: optionalText }),
   PICTURE_PAIR: z.object({
     heading: text,
     body: optionalText,

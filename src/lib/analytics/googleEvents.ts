@@ -13,6 +13,7 @@ export type GoogleItem = AdItem & { name?: string | null };
 
 type GoogleEvent =
   | { name: "search"; params: { search_term: string } }
+  | { name: "generate_lead"; params: { form_id: string } }
   | { name: "view_item" | "add_to_cart" | "begin_checkout" | "purchase"; params: Record<string, unknown> };
 
 /** Events kept until the page's tag is set up; more than a page ever sends. */
@@ -113,6 +114,11 @@ export function googleBeginCheckout(
 export function googleSearch(term: string): boolean {
   const words = searchWords(term);
   return words ? track({ name: "search", params: { search_term: words } }) : false;
+}
+
+/** A website form was sent (`formKey`: which one). Nothing of what was written in it. */
+export function googleFormSent(formKey: string): boolean {
+  return track({ name: "generate_lead", params: { form_id: formKey } });
 }
 
 /** A confirmed order. `orderId` is the transaction id, so Google counts one sale. */

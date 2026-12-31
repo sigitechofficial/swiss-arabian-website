@@ -4,6 +4,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isValidMobile } from "@/components/ui/phone/usePhoneNumberField";
 import { sendFailure, sendWebsiteForm, type SendFailure } from "../api/websiteForm.service";
+import { adFormSent } from "@/lib/analytics/adEvents";
+import { googleFormSent } from "@/lib/analytics/googleEvents";
 import { localizeHref } from "@/lib/i18n/localePath";
 import type { AnswerProblem, FormAnswers, FormField, FormFiles, FormNext, FormProblems, WebsiteForm } from "../types";
 import {
@@ -38,7 +40,17 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
  * A website form as the person fills it in: every part open at once and one button that checks everything,
  * then sends. Answers (never files) stay in this tab until they are sent.
  */
-export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm; zoneCode: string; language: string }) {
+export function useWebsiteForm({
+  form,
+  zoneCode,
+  language,
+  onSent,
+}: {
+  form: WebsiteForm;
+  zoneCode: string;
+  language: string;
+  onSent?: () => void;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [answers, setAnswers] = useState<FormAnswers>({});
@@ -106,7 +118,10 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
         extra: extra.current,
       });
       forgetDraft();
+      adFormSent(form.key);
+      googleFormSent(form.key);
       setReference(result.reference);
+      onSent?.();
       setNext(result.next ?? null);
       look("start");
       // The page staff chose. The thank-you stands here meanwhile, and stays when the page does not open.

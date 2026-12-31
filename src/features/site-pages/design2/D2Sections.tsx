@@ -17,6 +17,7 @@ import {
   type D2Rule,
 } from "./D2PolicySections";
 import type { D2Link, D2Section } from "./sitePageSections";
+import { FormSection } from "@/features/website-forms/components/FormSection";
 
 /**
  * Design 2's sections (Website → Page designs): the designed site pages' photo header, figures,
@@ -874,6 +875,8 @@ export function D2SectionList({
             );
           case "TEXT_BLOCK":
             return <TextBlock key={section.id} config={section.config} />;
+          case "WEBSITE_FORM":
+            return <FormSection key={section.id} config={section.config} />;
           case "PICTURE_PAIR":
             return <PicturePair key={section.id} config={section.config} />;
           case "IMAGE_WITH_TEXT":

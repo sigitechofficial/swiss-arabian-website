@@ -5,6 +5,7 @@
 import type { AdItem } from "./adPixel";
 import {
   metaAddToCart,
+  metaFormSent,
   metaInitiateCheckout,
   metaPageView,
   metaPurchase,
@@ -13,6 +14,7 @@ import {
 } from "./metaPixel";
 import {
   snapAddToCart,
+  snapFormSent,
   snapPageView,
   snapPurchase,
   snapSearch,
@@ -21,6 +23,7 @@ import {
 } from "./snapPixel";
 import {
   tiktokAddToCart,
+  tiktokFormSent,
   tiktokInitiateCheckout,
   tiktokPageView,
   tiktokPurchase,
@@ -65,6 +68,11 @@ export function adInitiateCheckout(
 
 export function adSearch(term: string): boolean {
   return anyTook(metaSearch(term), tiktokSearch(term), snapSearch(term));
+}
+
+/** A website form was sent (`formKey`: which one). Nothing of what was written in it. */
+export function adFormSent(formKey: string): boolean {
+  return anyTook(metaFormSent(formKey), tiktokFormSent(formKey), snapFormSent(formKey));
 }
 
 export function adPurchase(orderId: string, items: AdItem[], value: number, currency: string): boolean {

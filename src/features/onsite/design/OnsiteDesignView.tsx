@@ -110,6 +110,8 @@ export type OnsiteDesignViewProps = {
   page?: "main" | "success";
   /** The drawing's own words in the page's language (English when left out). */
   words?: Partial<OnsiteDesignWords>;
+  /** Draws a form of Website → Forms; without it (the admin preview) its place is shown while editing. */
+  websiteForm?: (formKey: string) => ReactNode;
   /**
    * `frame="viewport"` popup: the site's own modal dialog to draw it in (the storefront passes its
    * one ModalDialog, so Back closes the popup like every other overlay, owner 2026-12-12). Left
@@ -127,6 +129,7 @@ type DrawContext = {
   spinTo: number | null;
   submit: (payload: OnsiteLeadPayload) => Promise<void>;
   words: OnsiteDesignWords;
+  websiteForm?: (formKey: string) => ReactNode;
 };
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -789,6 +792,8 @@ function BlockView({
       return <LeadForm block={block} ctx={ctx} />;
     case "wheel":
       return <Wheel block={block} spinTo={ctx.spinTo} />;
+    case "website_form":
+      return ctx.websiteForm ? ctx.websiteForm(block.formKey) : editing ? <ImagePlaceholder height={180} /> : null;
     default:
       return null;
   }
@@ -885,6 +890,7 @@ export function OnsiteDesignView({
   editing,
   page = "main",
   words: wordsProp,
+  websiteForm,
   modal: Modal,
 }: OnsiteDesignViewProps) {
   const words = { ...ONSITE_DESIGN_WORDS, ...wordsProp };
@@ -900,6 +906,7 @@ export function OnsiteDesignView({
     [design.blocks, design.successBlocks, showSuccess, device],
   );
   const wheel = design.blocks.find((block) => block.type === "wheel");
+  const hasWebsiteForm = design.blocks.some((block) => block.type === "website_form");
   // While editing, the thank-you page shows a sample prize (the first slice) so it reads naturally.
   const samplePrize = wheel && wheel.type === "wheel" ? { label: wheel.segments[0]?.label ?? "", code: "" } : null;
   const ctx: DrawContext = {
@@ -907,6 +914,7 @@ export function OnsiteDesignView({
     prize: isEditing ? samplePrize : (result?.prize ?? null),
     spinTo,
     words,
+    websiteForm,
     submit: async (payload) => {
       if (!onLead) throw new Error(words.unavailable);
       const answer = await onLead(payload);
@@ -920,10 +928,11 @@ export function OnsiteDesignView({
   };
 
   useEffect(() => {
-    if (isEditing || layout.autoCloseSeconds <= 0) return;
+    // Never closed under somebody who is filling in a form.
+    if (isEditing || hasWebsiteForm || layout.autoCloseSeconds <= 0) return;
     const timer = window.setTimeout(onClose, layout.autoCloseSeconds * 1000);
     return () => window.clearTimeout(timer);
-  }, [isEditing, layout.autoCloseSeconds, onClose]);
+  }, [isEditing, hasWebsiteForm, layout.autoCloseSeconds, onClose]);
 
   const position = frame === "viewport" ? "fixed" : "absolute";
   const isBar = layout.type === "bar";
