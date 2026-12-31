@@ -165,7 +165,8 @@ function PayDialog({
 export function PdpInstalments({ price, currency }: { price: number; currency: string }) {
   return (
     <>
-      <TabbyPromoSnippet amount={price} currency={currency} source="product" />
+      {/* Tabby draws its box in its own widget: scaled down whole (owner 2026-12-31: smaller box and text). */}
+      <TabbyPromoSnippet amount={price} currency={currency} source="product" className="[zoom:0.85]" />
       <TamaraLine price={price} currency={currency} />
     </>
   );
