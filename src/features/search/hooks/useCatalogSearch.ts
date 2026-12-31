@@ -50,8 +50,9 @@ export type CatalogSearchState = {
    */
   isSearching: boolean;
   /**
-   * The results are the server's settled answer to exactly what is typed: only then may "no
-   * matches" be said (UAE-G830).
+   * The results on screen are the server's answer to exactly what is typed, not the previous
+   * search's kept while the next is on its way: only then may "no matches" be said (UAE-G830) or the
+   * search be reported with its count. Stays true while the next page loads.
    */
   isSettled: boolean;
   isFetchingNextPage: boolean;
@@ -157,9 +158,14 @@ export function useCatalogSearch(
   const activePending = isPreview ? preview : infinite ? infiniteSearch : search;
   // What is typed has not reached the server's answer yet (debounce, request, or no market yet).
   const typed = rawQuery.trim();
+  // `isFetching` cannot tell: it is also on while the next page loads, and off while a request waits
+  // for the connection with the previous products still shown.
+  const answered =
+    typed === query && Boolean(market) && activePending.isSuccess && !activePending.isPlaceholderData;
   const searching =
     typed.length >= SEARCH_MIN_QUERY_LENGTH &&
-    (typed !== query || !market || activePending.isFetching || activePending.isPending);
+    !answered &&
+    (typed !== query || !market || activePending.isFetching || !activePending.isError);
 
   const reading = isPreview
     ? null
@@ -177,7 +183,7 @@ export function useCatalogSearch(
       (activePending.isLoading && (isPreview || !tooShort)),
     isFetching: activePending.isFetching,
     isSearching: searching,
-    isSettled: !tooShort && !searching && activePending.isSuccess,
+    isSettled: !tooShort && answered,
     isFetchingNextPage: infiniteSearch.isFetchingNextPage,
     hasNextPage: Boolean(infinite && infiniteSearch.hasNextPage),
     fetchNextPage,

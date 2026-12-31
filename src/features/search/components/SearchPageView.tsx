@@ -6,9 +6,7 @@ import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { usePathname, useRouter } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
-import { useEffect, useRef } from "react";
-import { trackSearchResultClicked, trackSearchResultsViewed } from "@/lib/analytics/siteEvents";
-import { uuidv4 } from "@/lib/analytics/tracker";
+import { useEffect, useRef, type ReactNode } from "react";
 import { recommendationIndexForClick } from "@/lib/analytics/useRecommendationTracking";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { CatalogInfiniteSentinel } from "@/features/catalog/components/CatalogInfiniteSentinel";
@@ -21,6 +19,7 @@ import {
   SEARCH_SORT_OPTIONS,
 } from "../constants";
 import { useCatalogSearch } from "../hooks/useCatalogSearch";
+import { useSearchResultsReport } from "../hooks/useSearchResultsReport";
 import { useNewLaunchesPreview } from "../hooks/useNewLaunchesPreview";
 import { useSearchShortcuts } from "../hooks/useSearchShortcuts";
 import { rememberSearchQuery } from "../utils/recentSearches";
@@ -37,11 +36,11 @@ import { CatalogSortMenu } from "@/features/catalog/components/catalog/CatalogSo
 import { crumbs, crumbsList, searchProductGrid } from "@/styles/shopChrome";
 import { tapArea } from "@/styles/tapArea";
 import { pageContainer } from "@/styles/siteChrome";
-import { useAdSearch } from "@/lib/analytics/useAdEvents";
 import { SearchX } from "lucide-react";
 import { StateIcon } from "@/components/ui/StateIcon";
 import type { SearchReading } from "../api/searchReading";
 import { SearchNamedLinks, SearchReadingNotice } from "./SearchReadingNotice";
+import { SearchWishBlock } from "./SearchWishBlock";
 
 function searchHref(input: {
   q: string;
@@ -72,6 +71,7 @@ export function SearchPageView({
     reading,
     total,
     isLoading,
+    isSettled,
     isFetchingNextPage,
     hasNextPage,
     fetchNextPage,
@@ -89,17 +89,16 @@ export function SearchPageView({
     if (trimmed.length >= SEARCH_MIN_QUERY_LENGTH) rememberSearchQuery(trimmed);
   }, [trimmed]);
 
-  // Search reports: one search per query shown, with its result count; clicks on its results carry its id.
-  const searchRef = useRef<{ query: string; id: string } | null>(null);
-  useEffect(() => {
-    if (!hasQuery || tooShortQuery || isLoading || isError) return;
-    if (searchRef.current?.query === trimmed) return;
-    searchRef.current = { query: trimmed, id: uuidv4() };
-    trackSearchResultsViewed(searchRef.current.id, trimmed, total);
-  }, [trimmed, hasQuery, tooShortQuery, isLoading, isError, total]);
-  useAdSearch(hasQuery && !tooShortQuery && !isLoading && !isError ? trimmed : null);
+  const reportClick = useSearchResultsReport(trimmed, { isSettled, total });
 
   const noMatch = hasQuery && !tooShortQuery && !isError && !isLoading && !products.length;
+
+  const statusRef = useRef<HTMLParagraphElement>(null);
+  /** The empty state goes when products arrive: the focus moves to the line that then counts them. */
+  const searchAgain = () => {
+    statusRef.current?.focus({ preventScroll: true });
+    refetch();
+  };
 
   return (
     <div className="bg-[var(--cream,#faf6ee)] pb-[clamp(3rem,6vw,5rem)]">
@@ -145,7 +144,7 @@ export function SearchPageView({
 
         {/* One line for what the search found or is doing, with the sort beside it. */}
         <div className={noMatch ? "sr-only" : toolbarRow}>
-          <p className={catalogStatus} aria-live="polite">
+          <p ref={statusRef} tabIndex={-1} className={`${catalogStatus} outline-none`} aria-live="polite">
             {tooShortQuery ? (
               t("search.tooShort", { count: SEARCH_MIN_QUERY_LENGTH })
             ) : isError ? (
@@ -187,11 +186,10 @@ export function SearchPageView({
           <section
             aria-labelledby="search-heading"
             onClickCapture={(event) => {
-              const search = searchRef.current;
               const target = event.target instanceof Element ? event.target : null;
-              if (!search || !target) return;
+              if (!target) return;
               const index = recommendationIndexForClick(target, event.currentTarget, cards);
-              if (index >= 0) trackSearchResultClicked(search.id, cards[index], index + 1);
+              if (index >= 0) reportClick(cards[index], index + 1);
             }}
           >
             <WishlistStatusScope>
@@ -215,7 +213,12 @@ export function SearchPageView({
           </>
         ) : (
           <>
-            {noMatch ? <SearchNoResults query={trimmed} reading={reading} /> : null}
+            {noMatch ? (
+              <SearchNoResults query={trimmed} reading={reading}>
+                {/* Only for the server's answer to these words, not the previous search's still on screen. */}
+                {isSettled ? <SearchWishBlock key={trimmed} words={trimmed} onHasResults={searchAgain} /> : null}
+              </SearchNoResults>
+            ) : null}
             <SearchDiscover newest={newest} />
           </>
         )}
@@ -229,16 +232,27 @@ export function SearchPageView({
  * scent families and collections the shop holds most of, tips, and a way to ask the shop. Never a
  * dead end.
  */
-function SearchNoResults({ query, reading }: { query: string; reading: SearchReading | null }) {
+function SearchNoResults({
+  query,
+  reading,
+  children,
+}: {
+  query: string;
+  reading: SearchReading | null;
+  children?: ReactNode;
+}) {
   const t = useShopCopy();
   const explore = reading?.explore ?? [];
   return (
-    <div className="flex flex-col items-center px-4 pt-8 pb-6 text-center" role="status">
-      <StateIcon icon={SearchX} />
-      <h1 className={`${emptyTitle} wrap-anywhere`} id="search-heading">
-        {t("search.empty.nothing", { query })}
-      </h1>
-      <p className={`${emptyText} max-w-[460px]`}>{t("search.empty.tips")}</p>
+    <div className="flex flex-col items-center px-4 pt-8 pb-6 text-center">
+      <div className="flex flex-col items-center" role="status">
+        <StateIcon icon={SearchX} />
+        <h1 className={`${emptyTitle} wrap-anywhere`} id="search-heading">
+          {t("search.empty.nothing", { query })}
+        </h1>
+        <p className={`${emptyText} max-w-[460px]`}>{t("search.empty.tips")}</p>
+      </div>
+      {children}
       {explore.length ? (
         <div className="mt-6 grid justify-items-center gap-3">
           <p className="m-0 text-caption font-medium text-[var(--ink-2)]">{t("search.empty.explore")}</p>

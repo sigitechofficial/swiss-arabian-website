@@ -49,7 +49,7 @@ export const SITE_ADDRESSES = [
   "/payments/amwal/return", "/payments/tabby/return", "/payments/tamara/return", "/payments/telr/return", "/policies",
   "/preview/design-2", "/preview/design-2/account", "/preview/design-2/cart", "/preview/design-2/checkout", "/preview/design-2/collections",
   "/preview/design-2/contact", "/preview/design-2/products", "/preview/home", "/products", "/r", "/register", "/reset-password", "/return-terms", "/reviews", "/search",
-  "/shop-unavailable", "/stock-alerts/stop", "/store-locator", "/subscriptions", "/track", "/track-with-courier",
+  "/search-alerts/stop", "/shop-unavailable", "/stock-alerts/stop", "/store-locator", "/subscriptions", "/track", "/track-with-courier",
   "/unsubscribe", "/verify",
 ] as const;
 export const SITE_ADDRESSES_WITH_MORE = [

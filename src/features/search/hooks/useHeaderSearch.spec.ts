@@ -8,7 +8,7 @@ const remember = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/ar" }));
 vi.mock("../utils/recentSearches", () => ({ rememberSearchQuery: remember }));
 /** The search answer per query; `state` says how far the typed query's answer is. */
-const answer = vi.hoisted(() => ({ state: "settled" as "searching" | "settled", hits: true }));
+const answer = vi.hoisted(() => ({ state: "settled" as "searching" | "settled", hits: true, previous: null as string | null }));
 const tracked = vi.hoisted(() => ({ viewed: vi.fn(), clicked: vi.fn() }));
 vi.mock("@/lib/analytics/siteEvents", () => ({
   trackSearchResultsViewed: tracked.viewed,
@@ -19,6 +19,8 @@ vi.mock("./useSearchSuggest", () => ({
     data:
       q.trim().length >= 2
         ? {
+            // The words answered: the previous text's while the next answer is on its way.
+            query: answer.previous ?? q.trim(),
             products: answer.hits ? [{ id: "1", slug: "berry-crush" }] : [],
             total: answer.hits ? 3 : 0,
             completions: [{ query: "oud royale", count: 2 }],
@@ -41,6 +43,7 @@ vi.mock("./useSearchSuggest", () => ({
 beforeEach(() => {
   answer.state = "settled";
   answer.hits = true;
+  answer.previous = null;
   push.mockReset();
   remember.mockReset();
   tracked.viewed.mockReset();
@@ -67,6 +70,26 @@ describe("useHeaderSearch", () => {
     // A pick counts as a search of the typed words with its clicked result.
     expect(tracked.viewed).toHaveBeenCalledWith(expect.any(String), "be", 3);
     expect(tracked.clicked).toHaveBeenCalledWith(expect.any(String), expect.objectContaining({ id: "1" }), 1);
+  });
+
+  it("a pick made before the next answer came reports the answer it was made from, words and count", () => {
+    answer.previous = "oud";
+    answer.state = "searching";
+    const { result } = renderHook(() => useHeaderSearch({ limit: 8 }));
+    act(() => result.current.setQuery("oud royale"));
+    act(() => result.current.goToHit(0));
+    expect(tracked.viewed).toHaveBeenCalledExactlyOnceWith(expect.any(String), "oud", 3);
+    expect(tracked.clicked).toHaveBeenCalledWith(tracked.viewed.mock.calls[0][0], expect.objectContaining({ id: "1" }), 1);
+  });
+
+  it("a place picked with no answer on screen is not a search with 0 results", () => {
+    const { result } = renderHook(() => useHeaderSearch({ limit: 8 }));
+    act(() => result.current.setQuery("o"));
+    act(() => result.current.trackPlacePick());
+    expect(tracked.viewed).not.toHaveBeenCalled();
+    act(() => result.current.setQuery("oud"));
+    act(() => result.current.trackPlacePick());
+    expect(tracked.viewed).toHaveBeenCalledExactlyOnceWith(expect.any(String), "oud", 3);
   });
 
   it("offers completions and named collections, and opens a named one", () => {

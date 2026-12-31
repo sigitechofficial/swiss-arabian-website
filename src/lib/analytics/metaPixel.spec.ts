@@ -92,6 +92,7 @@ describe("Meta Pixel: when it may run", () => {
     expect(metaPageView()).toBe(false);
     expect(events()).toHaveLength(0);
     expect(isPrivatePage("/track/SA-1", "")).toBe(true);
+    expect(isPrivatePage("/search-alerts/stop", "")).toBe(true);
     expect(isPrivatePage("/search", "?email=a@b.com")).toBe(true);
     expect(isPrivatePage("/search", "?q=oud")).toBe(false);
   });

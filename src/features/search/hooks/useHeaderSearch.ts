@@ -6,6 +6,7 @@ import { localizeHref } from "@/lib/i18n/localePath";
 import { trackSearchResultClicked, trackSearchResultsViewed } from "@/lib/analytics/siteEvents";
 import { uuidv4 } from "@/lib/analytics/tracker";
 import { useUiStore } from "@/stores/useUiStore";
+import type { SearchSuggestResult } from "@/features/catalog/api/catalog.service";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { searchNamedHref, type SearchNamed } from "../api/searchReading";
 import { rememberSearchQuery } from "../utils/recentSearches";
@@ -13,14 +14,20 @@ import { SEARCH_MIN_QUERY_LENGTH } from "../constants";
 import { useSearchSuggest } from "./useSearchSuggest";
 
 /**
- * A pick from the suggestions counts as a search of what was typed (the reports' "searches with a
- * click"), with the product picked as its clicked result. Showing suggestions alone counts nothing.
+ * A pick from the suggestions counts as a search (the reports' "searches with a click"), with the
+ * product picked as its clicked result. Showing suggestions alone counts nothing.
+ *
+ * It reports the answer the pick was made from: that answer's words with that answer's count. What is
+ * typed may already be other words, whose count is not known. With no answer on screen (still
+ * searching, or the search failed) there is no search to report, and never one with 0 results.
  */
-export function trackSuggestionPick(query: string, total: number, product?: { item: ProductSummary; position: number }): void {
-  const q = query.trim();
-  if (q.length < SEARCH_MIN_QUERY_LENGTH) return;
+export function trackSuggestionPick(
+  answer: Pick<SearchSuggestResult, "query" | "total"> | null,
+  product?: { item: ProductSummary; position: number },
+): void {
+  if (!answer) return;
   const searchId = uuidv4();
-  trackSearchResultsViewed(searchId, q, total);
+  trackSearchResultsViewed(searchId, answer.query, answer.total);
   if (product) trackSearchResultClicked(searchId, product.item, product.position);
 }
 
@@ -73,7 +80,7 @@ export function useHeaderSearch({ limit }: { limit: number }) {
       goToResults();
       return;
     }
-    trackSuggestionPick(query, total, { item: hit, position: index + 1 });
+    trackSuggestionPick(data, { item: hit, position: index + 1 });
     setOpen(false);
     router.push(localizeHref(`/products/${hit.slug}`, pathname));
   }
@@ -81,7 +88,7 @@ export function useHeaderSearch({ limit }: { limit: number }) {
   /** A collection, family or note the words name. */
   function goToNamed(named: SearchNamed) {
     remember();
-    trackSuggestionPick(query, total);
+    trackSuggestionPick(data);
     setOpen(false);
     router.push(localizeHref(searchNamedHref(named), pathname));
   }
@@ -95,6 +102,8 @@ export function useHeaderSearch({ limit }: { limit: number }) {
     setActiveIndex,
     hits,
     search: { total },
+    /** A place outside this hook (the market's own menu) picked while these suggestions are shown. */
+    trackPlacePick: () => trackSuggestionPick(data),
     /** Ways to finish the words, the corrected spelling and what the words name. */
     completions: data?.completions ?? [],
     named: data?.reading.named ?? [],
