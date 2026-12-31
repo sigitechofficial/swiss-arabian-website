@@ -244,7 +244,8 @@ export type Bundle = {
 
 export function parseBundle(id: string, data: Rec, ctx?: CmsLinkContext): Bundle | null {
   const products = homeProducts(data.products);
-  if (!products.length && !str(data.heading)) return null;
+  // The market sells none of its bottles: no empty "0 bottles" card.
+  if (!products.length) return null;
   return {
     id,
     eyebrow: str(data.eyebrow),

@@ -56,7 +56,7 @@ export default async function FaqPage() {
         <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: page.title, path: "/faq" })} />
         {entries.length ? <CatalogJsonLd data={faqPageJsonLd(entries)} /> : null}
         {content && design2 && hero && hero.type === "PAGE_HERO" ? (
-          <div className="bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
+          <div className="medium-only bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
             <D2Hero
               config={hero.config}
               breadcrumb={{ homeLabel: t("home"), label: hero.config.title, ariaLabel: t("designPages.breadcrumb") }}

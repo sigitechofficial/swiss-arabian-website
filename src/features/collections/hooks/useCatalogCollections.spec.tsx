@@ -36,4 +36,14 @@ describe("useCatalogCollections", () => {
     expect(result.current.loading).toBe(true);
     await waitFor(() => expect(result.current.collections?.[0]?.slug).toBe("royale"));
   });
+
+  it("leaves out a collection with nothing in it", () => {
+    market.value = null;
+    const collections = [
+      { id: "1", slug: "sarab", name: "Sarab", productCount: 3 },
+      { id: "2", slug: "50-off", name: "50% OFF", productCount: 0 },
+    ];
+    const { result } = renderHook(() => useCatalogCollections({ zoneCode: "URD1", collections }), { wrapper });
+    expect(result.current.collections?.map((c) => c.slug)).toEqual(["sarab"]);
+  });
 });

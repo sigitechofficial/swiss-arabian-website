@@ -56,6 +56,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 COPY --from=builder --chown=nextjs:nodejs /app/cache-handler.cjs ./cache-handler.cjs
 # Collapses the doubled Location of render-time redirects (Next.js NEXT-4749; server/location-guard.cjs).
 COPY --from=builder --chown=nextjs:nodejs /app/server/location-guard.cjs ./location-guard.cjs
+# Browsers ask for the newest page instead of showing the one of the last visit (server/page-cache-guard.cjs).
+COPY --from=builder --chown=nextjs:nodejs /app/server/page-cache-guard.cjs ./page-cache-guard.cjs
 # Keeps lines open longer than the ingress does (KEEP_ALIVE_TIMEOUT above: 65 minutes, Envoy 60) and stops without losing requests.
 COPY --from=builder --chown=nextjs:nodejs /app/server/clean-stop.cjs ./clean-stop.cjs
 
@@ -63,4 +65,4 @@ USER nextjs
 
 EXPOSE 3000
 
-CMD ["node", "-r", "./location-guard.cjs", "-r", "./clean-stop.cjs", "server.js"]
+CMD ["node", "-r", "./location-guard.cjs", "-r", "./page-cache-guard.cjs", "-r", "./clean-stop.cjs", "server.js"]

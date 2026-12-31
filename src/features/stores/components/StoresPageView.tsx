@@ -39,7 +39,7 @@ function AreaLinks({ title, areas }: { title: string; areas: Array<{ slug: strin
   if (!areas.length) return null;
   return (
     <section className="mt-16 border-t border-sa-border pt-10" aria-labelledby="store-areas-heading">
-      <h2 id="store-areas-heading" className="text-caption font-semibold uppercase tracking-[0.18em] text-gold-text">
+      <h2 id="store-areas-heading" className="text-caption font-medium uppercase tracking-[0.18em] text-gold-text">
         {title}
       </h2>
       <ul className="mt-4 flex flex-wrap gap-2.5">
@@ -71,7 +71,7 @@ export function StoresPageView({ data }: { data: StoreLocatorData }) {
         <SaBreadcrumbs items={[{ label: t("home"), href: "/" }, { label: t("pages.stores.title") }]} />
         <Reveal fade>
           <header className="mt-6 max-w-[720px]">
-            <p className="text-caption font-semibold uppercase tracking-[0.18em] text-gold-text">{t("stores.eyebrow")}</p>
+            <p className="text-caption font-medium uppercase tracking-[0.18em] text-gold-text">{t("stores.eyebrow")}</p>
             <h1 className="capitalize mt-3 font-sans text-[clamp(2rem,4.5vw,3rem)] font-medium tracking-[-0.02em] text-sa-primary">
               {t("stores.title", { brand })}
             </h1>
@@ -98,7 +98,7 @@ export function StoreAreaPageView({ data }: { data: StoreAreaData }) {
           items={[{ label: t("home"), href: "/" }, { label: t("pages.stores.title"), href: storesPath() }, { label: data.area.name }]}
         />
         <header className="mt-6 max-w-[720px]">
-          <p className="text-caption font-semibold uppercase tracking-[0.18em] text-gold-text">{t("stores.eyebrow")}</p>
+          <p className="text-caption font-medium uppercase tracking-[0.18em] text-gold-text">{t("stores.eyebrow")}</p>
           <h1 className="capitalize mt-3 font-sans text-[clamp(2rem,4.5vw,3rem)] font-medium tracking-[-0.02em] text-sa-primary">
             {t("stores.storesIn", { area: data.area.name })}
           </h1>
@@ -111,7 +111,7 @@ export function StoreAreaPageView({ data }: { data: StoreAreaData }) {
         </div>
         <AreaLinks title={t("stores.otherAreas")} areas={data.otherAreas} />
         <p className="mt-6">
-          <LocaleLink href={storesPath()} className="text-label font-semibold text-terra hover:underline">
+          <LocaleLink href={storesPath()} className="text-label font-medium text-terra hover:underline">
             {t("stores.allStores")}
           </LocaleLink>
         </p>

@@ -924,6 +924,8 @@ export type CatalogCollection = {
   /** Collection banner for the page language (imported from the store's
    *  theme banners); null → the storefront's designed hero. */
   image?: string | null;
+  /** The list only: photos of its best sellers, when the collection has no picture of its own. */
+  photos?: string[];
   imageAlt?: string | null;
   /** Banner version for small screens, when the store has one. */
   imageMobile?: string | null;

@@ -3,7 +3,7 @@
 import { CheckoutStateShell } from "@/features/checkout/components/CheckoutStateShell";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { checkoutNote } from "@/styles/checkoutChrome";
-import { pageTitle, surfaceCard, surfaceCardPad } from "@/styles/shopChrome";
+import { surfaceCard, surfaceCardPad } from "@/styles/shopChrome";
 import { useMarketReturnTerms } from "../hooks/useMarketReturnTerms";
 import { ReturnsPolicyList } from "./ReturnsPolicySummary";
 
@@ -19,9 +19,9 @@ export function ReturnTermsPageView() {
 
   return (
     <CheckoutStateShell current={t("returnsPolicy.termsPage.title")}>
-      <div className="mx-auto w-full max-w-2xl pb-16">
-        <header className="mb-6">
-          <h1 className={pageTitle}>{t("returnsPolicy.termsPage.title")}</h1>
+      <div className="mx-auto w-full max-w-2xl pb-10">
+        <header className="mb-4 flex flex-col gap-1">
+          <h1 className="m-0 text-title leading-7 font-light capitalize md:text-title-lg md:leading-8">{t("returnsPolicy.termsPage.title")}</h1>
           <p className={checkoutNote}>
             {t("returnsPolicy.termsPage.intro", { market })}
           </p>

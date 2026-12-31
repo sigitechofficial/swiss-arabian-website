@@ -130,17 +130,17 @@ export function D2PolicyPage({
   const policies = otherPolicies.length ? (
     <nav
       aria-label={t("designPages.otherPolicies")}
-      className="flex flex-col gap-3"
+      className="flex flex-col gap-1"
     >
-      <p className="text-body-sm leading-5 font-normal text-d2-espresso">
+      <p className="text-label leading-5 font-medium text-d2-espresso">
         {t("designPages.otherPolicies")}
       </p>
-      <ul className="m-0 flex list-none flex-wrap gap-x-6 gap-y-2 p-0 lg:flex-col">
+      <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0 lg:flex-col">
         {otherPolicies.map((policy) => (
           <li key={policy.path}>
             <LocaleLink
               href={policy.path}
-              className="text-body text-d2-copper underline underline-offset-3 hover:text-d2-espresso"
+              className="inline-flex min-h-11 items-center text-label text-d2-copper underline underline-offset-3 hover:text-d2-espresso"
             >
               {readableTitle(policy.title, locale)}
             </LocaleLink>
@@ -154,7 +154,7 @@ export function D2PolicyPage({
     <div
       // Body text in the reading font, headings in the house font (design2.css, d2-reading).
       style={{ "--font-reading": readingFontStack } as CSSProperties}
-      className="d2-reading bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]"
+      className="d2-reading medium-only bg-d2-ivory text-label leading-5 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]"
     >
       <D2Hero
         compact
@@ -176,24 +176,24 @@ export function D2PolicyPage({
       {figures ? (
         <section className="d2-gutter">
           {/* Side by side from tablets; on phones one under the other, each figure beside its words. */}
-          <ul className="relative -mt-8 grid grid-cols-1 overflow-hidden d2-card sm:auto-cols-fr sm:grid-flow-col md:-mt-12">
+          <ul className="relative -mt-8 grid grid-cols-1 overflow-hidden d2-card py-2 sm:auto-cols-fr sm:py-0 sm:grid-flow-col md:-mt-12">
             {figures.type === "FACT_CARDS"
               ? figures.config.items.map((fact) => (
                   <li
                     key={fact.id}
-                    className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-x-4 gap-y-0.5 border-d2-line px-5 py-3 not-last:border-b sm:flex sm:flex-col sm:gap-0.5 sm:not-last:border-e sm:not-last:border-b-0 sm:py-3.5 md:px-7 md:py-4"
+                    className="grid min-w-0 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] items-baseline gap-x-4 gap-y-0.5 px-4 py-1.5 sm:flex sm:flex-col sm:gap-0.5 sm:py-3 md:px-6"
                   >
                     <p
                       data-house-type
-                      className="text-title-sm leading-6.5 font-light text-d2-copper sm:text-title-lg sm:leading-8"
+                      className="text-body-lg leading-6 font-light text-d2-copper sm:text-title sm:leading-7"
                     >
                       {fact.figure}
                     </p>
-                    <p className="text-body-sm leading-5 text-d2-cocoa">
+                    <p className="text-label leading-5 text-d2-cocoa">
                       {fact.label}
                     </p>
                     {fact.text ? (
-                      <p className="col-start-2 text-body-sm leading-5 text-d2-cocoa">
+                      <p className="col-start-2 text-label leading-5 text-d2-cocoa">
                         {fact.text}
                       </p>
                     ) : null}
@@ -203,12 +203,12 @@ export function D2PolicyPage({
                 ? figures.config.items.map((card) => (
                     <li
                       key={card.id}
-                      className="flex flex-col gap-1 border-d2-line px-5 py-3.5 not-last:border-b sm:not-last:border-e sm:not-last:border-b-0 md:px-7 md:py-4"
+                      className="flex flex-col gap-0.5 px-4 py-1.5 sm:py-3 md:px-6"
                     >
-                      <h2 className="text-body leading-5.5 font-normal">
+                      <h2 className="text-body-sm leading-5 font-normal">
                         {card.title}
                       </h2>
-                      <p className="text-body-sm leading-5 text-d2-cocoa">
+                      <p className="text-label leading-5 text-d2-cocoa">
                         {card.body}
                       </p>
                     </li>
@@ -229,15 +229,15 @@ export function D2PolicyPage({
           dense
         />
       ) : null}
-      <div className="grid grid-cols-1 gap-x-14 gap-y-6 d2-gutter pt-8 pb-12 md:pt-10 md:pb-16 lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 gap-x-14 gap-y-6 d2-gutter pt-5 pb-10 md:pt-6 md:pb-12 lg:grid-cols-[13rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
           <div className="d2-sticky-side">{policies}</div>
         </aside>
-        <div className="flex min-w-0 flex-col gap-2">
+        <div className="flex min-w-0 flex-col gap-1.5">
           {folds.map((fold) => (
             <D2FoldCard key={fold.id} fold={fold} open={fold.id === openId} />
           ))}
-          {policies ? <div className="mt-5 lg:hidden">{policies}</div> : null}
+          {policies ? <div className="mt-4 lg:hidden">{policies}</div> : null}
         </div>
       </div>
     </div>

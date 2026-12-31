@@ -52,6 +52,10 @@ export type BlogRelated = {
   imageAlt: string;
   category: string;
   publishedAt: string | null;
+  /** Not sent with an article's related posts yet: shown only when known. */
+  readingMinutes?: number;
+  language?: string;
+  fallback?: boolean;
 };
 
 export type BlogArticleDetail = {

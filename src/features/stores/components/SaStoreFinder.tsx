@@ -29,7 +29,7 @@ export function SaStatusLine({ store, now, className = "" }: { store: StoreCard;
   if (!status) return null;
   return (
     <span className={`text-caption ${className}`}>
-      <span className={`font-semibold ${TONE[status.tone]}`}>{status.text}</span>
+      <span className={`font-medium ${TONE[status.tone]}`}>{status.text}</span>
       {status.detail ? <span className="text-sa-muted"> · {status.detail}</span> : null}
     </span>
   );
@@ -63,11 +63,11 @@ function StoreRow({
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
             <LocaleLink
               href={storePath(store)}
-              className={`${tapArea} text-body font-semibold tracking-[-0.01em] text-sa-primary hover:text-terra`}
+              className={`${tapArea} text-body font-medium tracking-[-0.01em] text-sa-primary hover:text-terra`}
             >
               {store.name}
             </LocaleLink>
-            <span className="text-caption font-semibold uppercase tracking-[0.14em] text-gold-text">
+            <span className="text-caption font-medium uppercase tracking-[0.14em] text-gold-text">
               {t(`stores.type.${store.storeType}`)}
             </span>
             {store.distanceKm != null ? (
@@ -77,7 +77,7 @@ function StoreRow({
           <p className="mt-1 text-caption leading-relaxed text-sa-secondary">{store.address}</p>
           <SaStatusLine store={store} now={now} className="mt-1 block" />
           {/* Directions, call and "show on map" answer a 44px tall tap without moving (UAE-G870: 19px links). */}
-          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-caption font-semibold [&>a]:py-[13px] [&>a]:-my-[13px] [&>button]:py-[13px] [&>button]:-my-[13px]">
+          <div className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2 text-caption font-medium [&>a]:py-[13px] [&>a]:-my-[13px] [&>button]:py-[13px] [&>button]:-my-[13px]">
             <a href={directionsUrl(store)} target="_blank" rel="noreferrer" className="text-terra hover:underline">
               {t("stores.directions")}
             </a>
@@ -207,7 +207,7 @@ export function SaStoreFinder({
           {t("stores.openNow")}
         </label>
         {f.filtered ? (
-          <button type="button" onClick={f.clear} className="text-caption font-semibold text-terra hover:underline">
+          <button type="button" onClick={f.clear} className="text-caption font-medium text-terra hover:underline">
             {t("stores.clearFilters")}
           </button>
         ) : null}
@@ -215,7 +215,7 @@ export function SaStoreFinder({
 
       <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(360px,560px)] lg:gap-12">
         <div className="order-2 min-w-0 lg:order-1">
-          <p aria-live="polite" className="text-caption font-semibold uppercase tracking-[0.14em] text-sa-muted">
+          <p aria-live="polite" className="text-caption font-medium uppercase tracking-[0.14em] text-sa-muted">
             {t("stores.count", { count: f.results.length })}
             {f.sortedByDistance ? ` · ${t("stores.sortedByDistance")}` : ""}
           </p>
