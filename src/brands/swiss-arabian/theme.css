@@ -64,9 +64,6 @@
   /* The free-shipping celebration (ship-whoop-msg in app/globals.css): gold, then green. */
   --sa-celebrate-gold: #c9a227;
   --sa-celebrate-green: #2f7d4a;
-  /* Google Places suggestions are drawn by Google on white, in dark mode too. */
-  --sa-places-hover: #fbf7f0;
-  --sa-places-text: #2c241d;
 }
 
 html.dark {

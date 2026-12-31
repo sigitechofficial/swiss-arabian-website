@@ -25,6 +25,10 @@
   /* Overlays (ContentModal, sheets): the backdrop and the panel shadow (owner 2026-12-12). */
   --brand-overlay-scrim: color-mix(in srgb, var(--sa-text-primary) 46%, transparent);
   --brand-shadow-overlay: 0 16px 48px rgba(44, 36, 29, 0.22);
+  /* Google's address suggestions (lib/google/PlacesAddressInput.tsx), on white in dark mode too: the
+     two greys Google allows for its own name. */
+  --maps-list-text: #1f1f1f;
+  --maps-credit-text: #5e5e5e;
   --brand-font-heading: var(--font-display, var(--font-site));
   /* One character of the Latin design on an Arabic page: Benton Sans Wide's "0" (0.886em), so text
      blocks keep the English layout's width in Arabic (globals.css max-w-measure-*). */

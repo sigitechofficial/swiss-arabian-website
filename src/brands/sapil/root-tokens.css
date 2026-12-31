@@ -33,6 +33,10 @@
   /* Overlays (ContentModal, sheets): the backdrop and the panel shadow (owner 2026-12-12). */
   --brand-overlay-scrim: rgba(30, 27, 24, 0.4);
   --brand-shadow-overlay: 0 24px 64px rgba(30, 27, 24, 0.18);
+  /* Google's address suggestions (lib/google/PlacesAddressInput.tsx), on white in dark mode too: the
+     two greys Google allows for its own name. */
+  --maps-list-text: #1f1f1f;
+  --maps-credit-text: #5e5e5e;
 }
 
 /* Shared widgets still drawn in Swiss Arabian's palette (the chat's product cards: Add button, "% off"
