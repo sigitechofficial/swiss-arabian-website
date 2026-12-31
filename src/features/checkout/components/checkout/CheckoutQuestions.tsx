@@ -156,6 +156,7 @@ function QuestionField({
         maxLength={question.type === "TEXT" ? TEXT_ANSWER_MAX : undefined}
         aria-describedby={describedBy}
         aria-invalid={invalid}
+        data-empty={value ? undefined : ""}
         value={value}
         onChange={(event) => onChange(event.target.value)}
       />

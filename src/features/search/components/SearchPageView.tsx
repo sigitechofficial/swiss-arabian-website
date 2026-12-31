@@ -1,5 +1,6 @@
 "use client";
 
+import { stateTitleSize } from "@/styles/shopChrome";
 import { sectionHeadingSize } from "@/styles/headingSize";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { linkSlots, TextWithLinks } from "@/lib/i18n/TextWithLinks";
@@ -118,7 +119,7 @@ export function SearchPageView({
         </nav>
 
         <header className="flex items-baseline justify-between gap-x-6 pt-1 pb-1 min-[768px]:pt-2 min-[768px]:pb-2">
-          <h1 className="m-0 min-w-0 font-[family-name:var(--font-display,inherit)] text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.2] font-medium wrap-anywhere text-[var(--ink,#241f1b)]" id="search-heading">
+          <h1 className={`m-0 min-w-0 font-[family-name:var(--font-display,inherit)] ${noMatch ? stateTitleSize : "text-[clamp(1.35rem,2.2vw,1.85rem)] leading-[1.2]"} font-medium wrap-anywhere text-[var(--ink,#241f1b)]`} id="search-heading">
             {noMatch ? (
               t("search.empty.nothing", { query: trimmed })
             ) : hasQuery ? (
