@@ -6,6 +6,7 @@ import { MediaImage } from "@/components/ui/MediaImage";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SectionHead, Wrap, cx } from "../../ui";
+import { SCENE_PHOTO, useBottlePhotos } from "../shared/bottlePhotos";
 import { SapilLink } from "../shared/SapilLink";
 import { useSapilPrice } from "../shared/useSapilPrice";
 import type { CollectionCard, TextPart } from "./cmsSections";
@@ -17,6 +18,35 @@ const IMG = [
   "[transform:translateX(-100%)_scale(.72)] origin-bottom-right group-hover/cc:[transform:translateX(-104%)_scale(.74)_rotate(-5deg)]",
   "[transform:translateX(0)_scale(.72)] origin-bottom-left group-hover/cc:[transform:translateX(4%)_scale(.74)_rotate(5deg)]",
 ];
+
+/** Three bottles, or one photo when the store only has photos with a background. */
+function CardPhotos({ images }: { images: CollectionCard["images"] }) {
+  const t = useSapilCopy();
+  const photos = images.flatMap((im) => {
+    const src = resolveCatalogImageUrl(im.url);
+    return src ? [{ src, alt: t("product.imageAlt", { name: im.name }) }] : [];
+  });
+  const { mode, shown, readPhoto } = useBottlePhotos(photos, (photo) => photo.src);
+  if (mode === "scene") {
+    return shown.map(({ src, alt }) => (
+      <span key={src} className={SCENE_PHOTO}>
+        <MediaImage src={src} alt={alt} fill sizes="320px" className="object-cover" />
+      </span>
+    ));
+  }
+  return shown.map(({ src, alt }, i) => (
+    <span
+      key={`${src}-${i}`}
+      className={cx(
+        "absolute bottom-0 left-1/2 h-[92%] aspect-square [filter:drop-shadow(0_20px_20px_rgba(22,20,15,.18))] [transition:transform_.6s_var(--sapil-ease)]",
+        mode === "pending" && "opacity-0",
+        IMG[i],
+      )}
+    >
+      <MediaImage {...readPhoto(src)} src={src} alt={alt} fill sizes="200px" className="!object-contain" />
+    </span>
+  ));
+}
 
 /** v9 collection "scroll story" cards: count, from-price, three bottles, name and line. */
 export function CollectionsStory({
@@ -77,20 +107,7 @@ export function CollectionsStory({
                 <span>{c.fromPrice != null && c.currency ? t("home.fromPrice", { price: price(c.fromPrice, c.currency) }) : null}</span>
               </span>
               <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-[16%] bottom-[30%]">
-                {c.images.map((im, i) => {
-                  const src = resolveCatalogImageUrl(im.url);
-                  return src ? (
-                    <span
-                      key={`${im.url}-${i}`}
-                      className={cx(
-                        "absolute bottom-0 left-1/2 h-[92%] aspect-square [filter:drop-shadow(0_20px_20px_rgba(22,20,15,.18))] [transition:transform_.6s_var(--sapil-ease)]",
-                        IMG[i],
-                      )}
-                    >
-                      <MediaImage src={src} alt={t("product.imageAlt", { name: im.name })} fill sizes="200px" className="!object-contain" />
-                    </span>
-                  ) : null;
-                })}
+                <CardPhotos images={c.images} />
               </span>
               <span className="relative z-[2]">
                 <span className="block font-sapil-display text-[18px] leading-[1.15] font-[500] max-749:text-[16px]"><ContentText>{c.title}</ContentText></span>
