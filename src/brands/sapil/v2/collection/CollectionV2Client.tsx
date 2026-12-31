@@ -17,6 +17,7 @@ import type { SapilCopyKey } from "../../i18n/catalog";
 import { SapilLink } from "../../components/shared/SapilLink";
 import { V2Price } from "../shared/V2Price";
 import { V2ShopHeader } from "../shop/V2ShopFrame";
+import { useV2Chrome } from "../shop/useV2Chrome";
 import { V2CollectionPager } from "../shop/V2CollectionPager";
 import { SOCIETY_BASE } from "./societyData";
 
@@ -125,11 +126,13 @@ export function CollectionV2Client({
       .filter((c) => ["fresh", "fruity", "floral", "woody", "gourmand", "sweet", "oud"].includes(c))
       .map((c) => tk(`colFamily_${c}`));
   const pad = (n: number) => String(n).padStart(2, "0");
-  const footSlot = hydrated ? document.getElementById("sapil-v2-footer-slot") : null;
+  // The v2 header and room footer only where the home page is v2; else the site's own (useV2Chrome).
+  const chrome = useV2Chrome();
+  const footSlot = hydrated && chrome ? document.getElementById("sapil-v2-footer-slot") : null;
 
   return (
     <>
-    <div ref={root} className="ssoc scol sv2-page" style={{ "--bg": first.bg, "--ac": first.ac } as CSSProperties}>
+    <div ref={root} className={`ssoc scol${chrome ? " sv2-page" : ""}`} style={{ "--bg": first.bg, "--ac": first.ac } as CSSProperties}>
       <div id="atmo" aria-hidden="true">
         <i className="a1" />
         <i className="a2" />
@@ -139,7 +142,7 @@ export function CollectionV2Client({
       <div className="vig" aria-hidden="true" />
       <div className="grain" aria-hidden="true" />
       {/* The one v2 header, always on screen, dark over the room (owner 2026-12-30). */}
-      <V2ShopHeader tone="dark" overlay />
+      {chrome ? <V2ShopHeader tone="dark" overlay /> : null}
 
       <section className="cIntro">
         <div className="cIn">

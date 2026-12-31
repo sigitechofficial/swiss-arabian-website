@@ -15,6 +15,7 @@ import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import type { V2Product } from "../home/HomeV2Client";
 import { SOCIETY_BASE, SOCIETY_COLLECTION_SLUG, SOCIETY_PRODUCTS, SOCIETY_SET_SLUG } from "./societyData";
 import { V2ShopHeader } from "../shop/V2ShopFrame";
+import { useV2Chrome } from "../shop/useV2Chrome";
 import { V2CollectionPager } from "../shop/V2CollectionPager";
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -35,7 +36,9 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
   const brandName = useBrandName();
   const root = useRef<HTMLDivElement>(null);
   const set = products[SOCIETY_SET_SLUG] ?? null;
-  const footSlot = hydrated ? document.getElementById("sapil-v2-footer-slot") : null;
+  // The v2 header and room footer only where the home page is v2; else the site's own (useV2Chrome).
+  const chrome = useV2Chrome();
+  const footSlot = hydrated && chrome ? document.getElementById("sapil-v2-footer-slot") : null;
 
   // The design's product list, in its shape, with our names, prices and links.
   const scenePeople = SOCIETY_PRODUCTS.map((s, i) => {
@@ -130,7 +133,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
 
   return (
     <>
-    <div ref={root} className="ssoc sv2-page">
+    <div ref={root} className={`ssoc${chrome ? " sv2-page" : ""}`}>
       <div id="loader">
         <div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -161,7 +164,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
       </div>
 
       {/* The one v2 header, always on screen, dark over the room (owner 2026-12-30). */}
-      <V2ShopHeader tone="dark" overlay />
+      {chrome ? <V2ShopHeader tone="dark" overlay /> : null}
 
       <div id="inBack">
         <div id="inCap" />

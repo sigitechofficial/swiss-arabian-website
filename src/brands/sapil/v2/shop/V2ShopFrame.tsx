@@ -20,6 +20,7 @@ import { useSapilPrice } from "../../components/shared/useSapilPrice";
 import { V2_ASSETS } from "../home/homeV2Data";
 import { V2Footer, useV2MarketName } from "../shared/V2Footer";
 import { V2CollectionsNav } from "./V2CollectionsNav";
+import { useV2Chrome } from "./useV2Chrome";
 
 /** The v2 announcement line: the market's own delivery and return promises (Markets, After-sales), never typed. */
 export function useV2Announcement(): string | null {
@@ -169,7 +170,10 @@ export function V2ShopHeader({ checkout = false, tone = "light", overlay = false
  */
 export function V2ShopFrame({ children, checkout = false, className = "" }: { children: ReactNode; checkout?: boolean; className?: string }) {
   const hydrated = useHydrated();
+  const chrome = useV2Chrome();
   const footSlot = hydrated ? document.getElementById("sapil-v2-footer-slot") : null;
+  // Home on Design 1: the v2 page in the site's own header and footer, the landing page's (useV2Chrome).
+  if (!chrome) return <div className={`sv2s ${className}`}>{children}</div>;
   return (
     <div className={`sv2-page sv2s-page${checkout ? " sv2s-co" : ""}`}>
       <V2ShopHeader checkout={checkout} />
