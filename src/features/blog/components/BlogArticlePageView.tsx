@@ -22,6 +22,7 @@ import type { ArticleShare } from "../data/blogContent";
  * newsletter form run there. Byline, dates and reading time under the title; the topic and tags link
  * to their lists, and Back always leads to the Journal; the author's card closes the article (G1128, G1135). An article shown in another
  * language than the page's (no translation yet) says so and carries its own language (G1139).
+ * Type (owner, 2026-12-31): title 24px (20px on phones), reading text 14px, nothing heavier than medium.
  */
 export async function BlogArticlePageView({
   article,
@@ -44,9 +45,9 @@ export async function BlogArticlePageView({
   const lang = article.language;
 
   return (
-    <div className="bg-page">
+    <div className="medium-only bg-page">
       {article.preview ? (
-        <p role="status" className="bg-terra px-4 py-2 text-center text-caption font-semibold text-white">
+        <p role="status" className="bg-terra px-4 py-2 text-center text-caption font-medium text-white">
           {t("blog.preview.banner")}
         </p>
       ) : null}
@@ -59,16 +60,16 @@ export async function BlogArticlePageView({
         lang={article.fallback ? lang : undefined}
       />
 
-      <article lang={article.fallback ? lang : undefined} className="mx-auto w-full max-w-[720px] px-4 py-10 sm:px-6 sm:py-12 lg:py-14">
+      <article lang={article.fallback ? lang : undefined} className="mx-auto w-full max-w-[720px] px-4 pt-4 pb-10 sm:px-6 sm:pb-12">
         {article.fallback ? (
           <p className="mb-6 border border-sa-border px-4 py-3 text-label text-sa-muted" lang={locale}>
             {t("blog.fallbackNotice", { language: languageNameIn(lang, locale) })}
           </p>
         ) : null}
 
-        <p className="mb-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-label text-sa-muted" lang={locale}>
+        <p className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-caption text-sa-muted" lang={locale}>
           {article.author ? (
-            <LocaleLink href={`/blog/author/${article.author.slug}`} className="font-semibold text-sa-primary hover:text-terra">
+            <LocaleLink href={`/blog/author/${article.author.slug}`} className="font-medium text-sa-primary hover:text-terra">
               {t("blog.byline", { author: article.author.name })}
             </LocaleLink>
           ) : null}
@@ -94,19 +95,19 @@ export async function BlogArticlePageView({
             switch (block.type) {
               case "lead":
                 return (
-                  <p key={key} className="text-title-sm font-medium leading-[1.7] text-sa-primary sm:text-title">
+                  <p key={key} className="text-body font-medium leading-[1.7] text-sa-primary">
                     {block.text}
                   </p>
                 );
               case "p":
                 return (
-                  <p key={key} className={`${index === 0 ? "" : "mt-6"} text-body leading-[1.85] text-sa-primary sm:text-title-sm`}>
+                  <p key={key} className={`${index === 0 ? "" : "mt-4"} text-body-sm leading-[1.75] text-sa-primary`}>
                     {block.text}
                   </p>
                 );
               case "h2":
                 return (
-                  <h2 key={key} className={`${index === 0 ? "" : "mt-11"} font-sans text-[clamp(1.375rem,2.2vw,1.75rem)] font-bold text-sa-primary`}>
+                  <h2 key={key} className={`${index === 0 ? "" : "mt-8"} font-sans text-title-sm font-medium text-sa-primary`}>
                     {block.text}
                   </h2>
                 );
@@ -119,14 +120,14 @@ export async function BlogArticlePageView({
               case "wear":
                 return (
                   <div key={key} className="mt-7">
-                    <p className="text-caption font-bold uppercase tracking-[0.22em] text-gold-text">{t("blog.wearItWhen")}</p>
-                    <p className="mt-2.5 text-body leading-[1.85] text-sa-primary sm:text-title-sm">{block.text}</p>
+                    <p className="text-caption font-medium uppercase tracking-[0.16em] text-gold-text">{t("blog.wearItWhen")}</p>
+                    <p className="mt-2.5 text-body-sm leading-[1.75] text-sa-primary">{block.text}</p>
                   </div>
                 );
               case "quote":
                 return (
-                  <blockquote key={key} className="mt-10 border-s-[3px] border-terra py-1.5 ps-6 sm:ps-7">
-                    <p className="font-sans text-title-sm font-medium italic leading-[1.45] text-sa-primary sm:text-title-lg">
+                  <blockquote key={key} className="mt-8 border-s-[3px] border-terra py-1.5 ps-6 sm:ps-7">
+                    <p className="font-sans text-body-lg font-medium italic leading-[1.45] text-sa-primary">
                       &ldquo;{block.text}&rdquo;
                     </p>
                   </blockquote>
@@ -135,7 +136,7 @@ export async function BlogArticlePageView({
                 return (
                   <div
                     key={key}
-                    className={`${index === 0 ? "" : "mt-6"} site-page-body text-body leading-[1.85] text-sa-primary sm:text-title-sm [&_img]:h-auto [&_img]:max-w-full`}
+                    className={`${index === 0 ? "" : "mt-4"} site-page-body text-body-sm! text-sa-primary [&_h2]:text-title-sm! [&_h3]:text-body-lg! [&_h4]:text-body! [&_img]:h-auto [&_img]:max-w-full`}
                     dangerouslySetInnerHTML={{ __html: responsiveArticleHtml(localizeArticleLinks(block.html, pagePath, config)) }}
                   />
                 );
@@ -145,7 +146,7 @@ export async function BlogArticlePageView({
           })}
         </div>
 
-        <div className="mt-10 border-t border-sa-border pt-5" />
+        <div className="mt-8 border-t border-sa-border pt-5" />
 
         <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between" lang={locale}>
           {article.section || article.tags.length ? (
@@ -175,7 +176,12 @@ export async function BlogArticlePageView({
           ) : (
             <span />
           )}
-          {share ? <PdpShare url={share.url} title={article.heroTitle} image={share.image} /> : null}
+          {share ? (
+            // The product page keeps its own heavier "Share" label; here nothing is above medium.
+            <div className="[&_#pdp-share-label]:font-medium">
+              <PdpShare url={share.url} title={article.heroTitle} image={share.image} />
+            </div>
+          ) : null}
         </div>
 
         {article.author && (article.author.bio || article.author.avatar) ? (
@@ -186,21 +192,21 @@ export async function BlogArticlePageView({
               </span>
             ) : null}
             <div className="min-w-0">
-              <p className="text-caption font-bold uppercase tracking-[0.14em] text-gold-text">{t("blog.author.about")}</p>
-              <p className="mt-1 font-semibold text-sa-primary">{article.author.name}</p>
+              <p className="text-caption font-medium uppercase tracking-[0.14em] text-gold-text">{t("blog.author.about")}</p>
+              <p className="mt-1 font-medium text-sa-primary">{article.author.name}</p>
               {article.author.role ? <p className="text-label text-sa-muted">{article.author.role}</p> : null}
               {article.author.bio ? <p className="mt-2 text-label leading-[1.7] text-sa-muted">{article.author.bio}</p> : null}
-              <LocaleLink href={`/blog/author/${article.author.slug}`} className="mt-3 inline-flex text-caption font-bold uppercase tracking-[0.12em] text-terra hover:opacity-80">
+              <LocaleLink href={`/blog/author/${article.author.slug}`} className="mt-3 inline-flex text-caption font-medium uppercase tracking-[0.12em] text-terra hover:opacity-80">
                 {t("blog.author.allArticles", { name: article.author.name })}
               </LocaleLink>
             </div>
           </aside>
         ) : null}
 
-        <div className="mt-10" lang={locale}>
+        <div className="mt-6" lang={locale}>
           <LocaleLink
             href="/blog"
-            className="inline-flex text-caption font-bold uppercase tracking-[0.12em] text-terra transition-opacity hover:opacity-80"
+            className="inline-flex text-caption font-medium uppercase tracking-[0.12em] text-terra transition-opacity hover:opacity-80"
           >
             {t("blog.back")}
           </LocaleLink>

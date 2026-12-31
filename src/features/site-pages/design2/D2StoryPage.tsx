@@ -40,7 +40,7 @@ export function D2StoryPage({
             {figures.config.items.map((fact) => (
               <li
                 key={fact.id}
-                className="flex flex-col gap-2 border-d2-line p-8 not-last:border-b md:not-last:border-e md:not-last:border-b-0"
+                className="flex flex-col gap-2 px-8 py-5 md:py-8"
               >
                 <p className="text-d2-figure leading-12 font-light text-d2-copper">
                   {fact.figure}

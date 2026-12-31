@@ -132,7 +132,7 @@ export function D2FaqView({
               id={section.id}
               className="flex scroll-mt-40 flex-wrap items-start gap-x-18 gap-y-6"
             >
-              <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1 border-t border-d2-espresso pt-4.5 d2-sticky-side">
+              <div className="flex min-w-0 flex-[1_1_260px] flex-col gap-1 md:pt-2 d2-sticky-side">
                 {section.title ? (
                   <h2 className={`${readingHeadingSize} font-normal text-balance`}>
                     {readableTitle(section.title, locale)}
@@ -142,21 +142,21 @@ export function D2FaqView({
                   {t("designPages.faqCount", { count: section.items.length })}
                 </p>
               </div>
-              <div className="min-w-0 flex-[2.4_1_560px] border-b border-d2-line">
+              <div className="min-w-0 flex-[2.4_1_560px]">
                 {section.introHtml && !needle ? (
                   <div
-                    className="site-page-body border-t border-d2-line py-5 text-d2-cocoa!"
+                    className="site-page-body pb-5 text-d2-cocoa!"
                     dangerouslySetInnerHTML={{ __html: section.introHtml }}
                   />
                 ) : null}
                 {section.items.map((item) => (
                   <details
                     key={needle ? `${item.id}-found` : item.id}
-                    className="group border-t border-d2-line"
+                    className="group"
                     // Searching opens every match; otherwise the first answer is open, as the design shows.
                     open={needle || (section.id === sections[0]?.id && item.id === section.items[0]?.id) ? true : undefined}
                   >
-                    <summary className="flex cursor-pointer list-none items-start justify-between gap-5 py-5.5 marker:hidden [&::-webkit-details-marker]:hidden">
+                    <summary className="flex cursor-pointer list-none items-start justify-between gap-5 py-3 marker:hidden [&::-webkit-details-marker]:hidden">
                       <span
                         dir="auto"
                         className="min-w-0 flex-1 text-start text-title-sm leading-6.5 font-medium"
@@ -190,15 +190,15 @@ export function D2FaqView({
 
       <section className="mt-8 bg-d2-linen d2-gutter py-16 md:py-24">
         <div className="flex flex-wrap gap-x-18 gap-y-7">
-          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5">
+          <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 md:pt-3">
             <p className="d2-eyebrow text-d2-copper">{t("faq.help.eyebrow")}</p>
             <h2 className={`${readingHeadingSize} font-normal text-balance`}>
               {t("faq.help.title")}
             </h2>
           </div>
-          <div className="min-w-0 flex-[2_1_540px] border-b border-d2-line-sand">
+          <div className="min-w-0 flex-[2_1_540px]">
             {helpLinks.map((link) => {
-              const row = "flex items-center justify-between gap-5 border-t border-d2-line-sand py-5.5 text-d2-espresso no-underline hover:text-d2-copper";
+              const row = "flex items-center justify-between gap-5 py-3 text-d2-espresso no-underline hover:text-d2-copper";
               const inner = (
                 <>
                   <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">

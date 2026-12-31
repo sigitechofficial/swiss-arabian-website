@@ -10,10 +10,10 @@ export function BlogNoteTable({ rows }: { rows: NoteRow[] }) {
             index < rows.length - 1 ? "border-b border-sa-border" : ""
           }`}
         >
-          <p className="w-12 shrink-0 text-caption font-bold uppercase tracking-[0.18em] text-gold-text sm:w-[52px] sm:text-caption">
+          <p className="w-12 shrink-0 text-caption font-medium uppercase tracking-[0.18em] text-gold-text sm:w-[52px] sm:text-caption">
             {row.label}
           </p>
-          <p className="flex-1 text-label leading-[1.6] text-sa-primary sm:text-body">
+          <p className="flex-1 text-label leading-[1.6] text-sa-primary sm:text-body-sm">
             {row.notes}
           </p>
         </div>

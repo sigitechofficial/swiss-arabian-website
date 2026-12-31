@@ -49,7 +49,7 @@ export function D2TrackLookup() {
         {recent.orders.length ? (
           <div
             aria-labelledby="d2-track-recent"
-            className="flex flex-col gap-2 border-b border-d2-line pb-5"
+            className="flex flex-col gap-2"
           >
             <h2
               id="d2-track-recent"
@@ -58,7 +58,7 @@ export function D2TrackLookup() {
               {t("track.recentOrders")}
             </h2>
             <ul
-              className="m-0 list-none divide-y divide-d2-line p-0"
+              className="m-0 list-none p-0"
               role="list"
             >
               {recent.orders.map((order) => (

@@ -15,22 +15,23 @@ type BlogArticleHeroProps = {
  * Swiss Arabian covers are brand graphics with the logo and words inside the picture, in 4:3, 3:2
  * and 16:9, so the cover is never cropped or put behind text (decision D26). The frame keeps one
  * shape so nothing moves while the picture loads; the cover is the page's largest picture and
- * loads first.
+ * loads first. On tablets and laptops the picture is 480px wide at most, so the article starts on
+ * the first screen of a laptop (owner, 2026-12-31).
  */
 export function BlogArticleHero({ image, imageAlt, eyebrow, title, subtitle, lang }: BlogArticleHeroProps) {
   return (
     <header lang={lang} className="w-full">
-      <div className="mx-auto flex max-w-[900px] flex-col items-center gap-3 px-4 pt-10 pb-6 text-center sm:gap-4 sm:pt-14 sm:pb-8">
+      <div className="mx-auto flex max-w-[900px] flex-col items-center gap-1.5 px-4 pt-5 pb-4 text-center sm:pt-6">
         {eyebrow ? (
-          <p className="text-caption font-semibold uppercase tracking-[0.36em] text-terra sm:tracking-[0.42em]">{eyebrow}</p>
+          <p className="text-caption font-medium uppercase tracking-[0.16em] text-terra">{eyebrow}</p>
         ) : null}
-        <h1 className="font-sans text-[clamp(1.5rem,4.2vw,2.75rem)] font-normal leading-tight tracking-[0.04em] text-sa-primary">
+        <h1 className="font-sans text-title font-normal leading-7 text-balance text-sa-primary md:text-title-lg md:leading-8">
           {title}
         </h1>
-        {subtitle ? <p className="max-w-[720px] text-label leading-[1.6] text-sa-muted sm:text-body">{subtitle}</p> : null}
+        {subtitle ? <p className="text-balance text-label leading-5.5 text-sa-muted md:text-body-sm">{subtitle}</p> : null}
       </div>
       {image ? (
-        <figure className="mx-auto w-full max-w-[1080px] px-4 sm:px-6">
+        <figure className="mx-auto w-full max-w-120 px-4 sm:px-0">
           <div className="relative aspect-[3/2] w-full overflow-hidden bg-sa-surface">
             <MediaImage
               src={image}
@@ -39,7 +40,7 @@ export function BlogArticleHero({ image, imageAlt, eyebrow, title, subtitle, lan
               preload
               quality={80}
               className="object-contain"
-              sizes="(max-width: 1080px) 100vw, 1080px"
+              sizes="(max-width: 512px) 100vw, 480px"
             />
           </div>
         </figure>
