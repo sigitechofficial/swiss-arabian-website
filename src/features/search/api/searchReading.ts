@@ -1,3 +1,5 @@
+import { titleWords } from "@/lib/i18n/wordCase";
+
 /**
  * How the shop read a search, and what it suggests while a shopper types (SEARCH-ENT). The server
  * decides everything here (matching, corrections, synonyms, what a query names); the website only
@@ -54,7 +56,9 @@ export function parseSearchNamed(value: unknown): SearchNamed[] {
       {
         kind: kind as SearchNamed["kind"],
         key,
-        label,
+        // Names typed all in capitals in the admin ("HERITAGE COLLECTION") are shown as the site shows
+        // every name (`titleWords`, as product names and collection titles): every surface, both brands.
+        label: titleWords(label),
         productCount: Math.max(0, Number(row.productCount) || 0),
         filterCode: text(row.filterCode) || null,
       },

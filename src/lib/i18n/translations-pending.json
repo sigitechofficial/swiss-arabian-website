@@ -1,12 +1,33 @@
 {
   "$comment": "Sapil French: written when French is added to Sapil's languages. Texts waiting for their translation, per language and message file (\"site\" = src/messages/<lang>.json, \"<brand>:<area>\" = src/brands/<brand>/i18n/messages/<lang>/<area>.json). This is the owner's content list: npm run i18n:check fails on a missing translation that is not listed here, and on a listed one that has been translated (remove it). Translations are written with the change that adds or rewords the English (owner, 2026-12-17) and handed to the owner in a review file; a text still waiting is listed here. Go-live gate: a language served by a production market has an empty list.",
   "ar": {
-    "site": [],
+    "site": [
+      "search.didYouMean",
+      "search.named.title",
+      "search.named.collection",
+      "search.named.family",
+      "search.named.note",
+      "search.relaxedShort",
+      "search.relaxed",
+      "search.drop.noProductsTry",
+      "search.correctedTo",
+      "search.empty.count",
+      "search.empty.tips",
+      "search.empty.explore",
+      "search.empty.help",
+      "search.empty.contact"
+    ],
     "sapil:account": [
       "profileDetails"
     ],
     "sapil:bag": [],
-    "sapil:catalog": [],
+    "sapil:catalog": [
+      "searchCorrected",
+      "searchRelaxedLine",
+      "searchNoMatchTips",
+      "searchHelp",
+      "searchContact"
+    ],
     "sapil:checkout": [],
     "sapil:offers": [],
     "sapil:product": [],
@@ -21,7 +42,15 @@
       "previewCheckout",
       "previewContact",
       "previewAccount",
-      "previewPolicy"
+      "previewPolicy",
+      "searchSuggestions",
+      "searchDidYouMean",
+      "searchPlaces",
+      "searchKindCollection",
+      "searchKindFamily",
+      "searchKindNote",
+      "searchRelaxed",
+      "searchExplore"
     ],
     "sapil:home": [],
     "sapil:homeV2": [
