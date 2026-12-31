@@ -14,6 +14,10 @@ import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { toBagGiftData, toBagLineData, toFreeDelivery } from "../../components/bag/bagData";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { useCartStore } from "@/stores/useCartStore";
+import { BagLineNotices } from "@/features/cart/components/BagLineNotices";
+import { SAPIL_BAG_NOTICES } from "../../components/bag/bagNotices";
 import { SapilFreeDeliveryCard } from "../../components/bag/SapilBagDrawerView";
 import { useFreeShippingBar } from "@/features/promotions/hooks/useFreeShippingBar";
 import { useMarketDelivery } from "@/features/markets/hooks/useMarketDelivery";
@@ -58,6 +62,9 @@ export function SapilCartPage() {
   // The last known amount stays (with a sweep) while the bag updates (QA-72).
   const payableKnown = useLastKnown(bag.amountPayable ?? bag.total);
   const coupon = useCouponForm();
+  const shopCopy = useShopCopy();
+  // Every item is held: the bag is not empty, but there is nothing to order.
+  const noneOrderable = useCartStore((s) => s.lines.length === 0 && s.unavailableLines.length > 0);
   const { views } = useGiftAwards(null, bag.currency);
   // Free delivery as the server decided it (UAE-G449), and the market's standard method for the
   // Delivery row: the same as the drawer.
@@ -83,11 +90,12 @@ export function SapilCartPage() {
           <p className="pt-[16px] pb-[20px] text-[11px] font-[500] uppercase tracking-[.18em] text-sapil-accent">{t("bag.pageCrumbBag")}</p>
           <div className="grid grid-cols-[minmax(0,1fr)_minmax(280px,340px)] items-start gap-[clamp(20px,3vw,32px)] max-900:grid-cols-[minmax(0,1fr)]">
             <div className="flex min-w-0 flex-col gap-[clamp(20px,3vw,28px)]">
+              {noneOrderable ? <BagLineNotices look={SAPIL_BAG_NOTICES} /> : null}
               <EmptyStatePanel
                 as="h1"
                 icon={ShoppingBag}
-                title={t("bag.emptyTitle")}
-                body={t("bag.emptyBody")}
+                title={noneOrderable ? shopCopy("checkout.orderChanged.nothingOrderable") : t("bag.emptyTitle")}
+                body={noneOrderable ? undefined : t("bag.emptyBody")}
                 action={
                   <Button href="/products" LinkComponent={SapilLink}>
                     {t("bag.emptyCta")}
@@ -187,6 +195,7 @@ export function SapilCartPage() {
       </header>
       {/* Only while a payment for this bag is being confirmed (as on Swiss Arabian). */}
       <SapilPaymentConfirming className="mb-[20px]" />
+      <BagLineNotices look={SAPIL_BAG_NOTICES} className="mb-[20px]" />
       {/* Free delivery: how far, or unlocked (the drawer's card; the bag page had none). */}
       {freeDelivery ? (
         <div className="mb-[20px] rounded-[20px] bg-sapil-white py-[14px] px-[20px] text-[14px] text-sapil-ink-2">

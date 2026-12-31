@@ -44,7 +44,17 @@ export type CartLine = {
   remote?: boolean;
   /** Set on a held line: OUT_OF_STOCK or UNAVAILABLE. */
   heldStatus?: string;
+  /** Why it is held: OUT_OF_STOCK, NO_LONGER_SOLD, NOT_IN_MARKET or UNAVAILABLE. Absent from older servers. */
+  heldReason?: string;
+  /** What the shopper asked for, while the line holds fewer because fewer are left. */
+  askedQuantity?: number;
 };
+
+/** One lowering of one line ("5 to 3"): closing its note keeps it closed until the line is lowered again. */
+export function loweredNoteKey(line: Pick<CartLine, "cartItemId" | "askedQuantity" | "quantity">): string | null {
+  if (!line.cartItemId || line.askedQuantity == null || line.askedQuantity <= line.quantity) return null;
+  return `${line.cartItemId}:${line.askedQuantity}:${line.quantity}`;
+}
 
 type CartTotals = {
   subtotal: number;
@@ -98,6 +108,9 @@ type CartState = {
    * order and the totals. Never persisted: only the server knows.
    */
   unavailableLines: CartLine[];
+  /** Notes about a lowered quantity the shopper has closed (`loweredNoteKey`), kept over a reload. */
+  closedLoweredNotes: string[];
+  closeLoweredNote: (line: CartLine) => void;
   cartId: string | null;
   totals: CartTotals | null;
   promotions: PromotionSnapshotV1 | null;
@@ -163,6 +176,12 @@ export const useCartStore = create<CartState>()(
       lines: [],
       linesLanguage: null,
       unavailableLines: [],
+      closedLoweredNotes: [],
+      closeLoweredNote: (line) => {
+        const key = loweredNoteKey(line);
+        // The last few are enough: a line that is gone never asks again.
+        if (key) set((state) => ({ closedLoweredNotes: [...state.closedLoweredNotes, key].slice(-20) }));
+      },
       cartId: null,
       totals: null,
       promotions: null,
@@ -287,6 +306,7 @@ export const useCartStore = create<CartState>()(
               quantity,
               maxQuantity: item.maxQuantity ?? undefined,
               limitedBy: item.maxQuantityLimitedBy ?? undefined,
+              askedQuantity: item.askedQuantity ? Number.parseInt(item.askedQuantity, 10) || undefined : undefined,
               // The product page's size ("EDP - 80ML") when the API sends it (C52), else the variant name.
               sizeLabel: item.size ?? item.variantName ?? local?.sizeLabel,
               notes: local?.notes,
@@ -296,7 +316,7 @@ export const useCartStore = create<CartState>()(
           };
           const lines: CartLine[] = cart.items.map(toLine);
           const unavailableLines: CartLine[] = (cart.unavailableItems ?? []).map(
-            (item) => ({ ...toLine(item), isSellable: false, heldStatus: item.status }),
+            (item) => ({ ...toLine(item), isSellable: false, heldStatus: item.status, heldReason: item.reason ?? undefined }),
           );
 
           const totals: CartTotals = {
@@ -385,6 +405,7 @@ export const useCartStore = create<CartState>()(
       storage: createJSONStorage(() => marketScopedStorage(currentCartMarket)),
       partialize: (state) => ({
         lines: state.lines,
+        closedLoweredNotes: state.closedLoweredNotes,
         linesLanguage: state.linesLanguage,
         quoted: state.quoted,
       }),
