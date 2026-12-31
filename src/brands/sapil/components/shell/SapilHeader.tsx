@@ -63,7 +63,7 @@ function MegaProducts({ href }: { href: string }) {
     return (
       <div aria-busy="true" className="grid grid-cols-[repeat(4,152px)] gap-[16px] max-1100:grid-cols-[repeat(3,152px)] max-1100:[&>*:nth-child(4)]:hidden">
         {Array.from({ length: SHOWCASE_COUNT }, (_, i) => (
-          <span key={i} aria-hidden="true" className="block aspect-[4/5] rounded-[16px] bg-sapil-beige" />
+          <span key={i} aria-hidden="true" className="block aspect-[4/5] rounded-[16px] bg-sapil-sand" />
         ))}
       </div>
     );
@@ -74,7 +74,7 @@ function MegaProducts({ href }: { href: string }) {
       {products.map((product) => (
         <li key={product.id} className="min-w-0">
           <SapilLink href={`/products/${product.slug}`} className="group flex flex-col">
-            <span className="grid place-items-center aspect-[4/5] rounded-[16px] bg-sapil-beige overflow-hidden">
+            <span className="grid place-items-center aspect-[4/5] rounded-[16px] bg-sapil-sand overflow-hidden">
               <SizedImage
                 width={MENU_SHOWCASE_IMAGE_WIDTH}
                 src={product.image}
@@ -108,9 +108,10 @@ function MegaPanel({ item, id, onNavigate }: { item: MenuItem; id: string; onNav
         <div className="flex flex-col gap-[18px] min-w-0">
           <div className="flex flex-wrap gap-x-[48px] gap-y-[18px]">
             {item.options.length ? (
-              <ul role="list" className="m-0 p-0 list-none grid grid-flow-col grid-rows-[repeat(7,auto)] gap-x-[40px] content-start">
+              // Up to six links in one column; more are shared evenly between two.
+              <ul role="list" className={cx("m-0 p-0 list-none gap-x-[40px]", item.options.length > 6 && "columns-2")}>
                 {item.options.map((o) => (
-                  <li key={o.id}>
+                  <li key={o.id} className="break-inside-avoid">
                     <SapilLink href={o.href} className={MENU_LINK}>
                       {o.label}
                     </SapilLink>
