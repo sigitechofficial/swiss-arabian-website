@@ -1,7 +1,7 @@
 import { FormCard } from "@/features/website-forms/components/FormCard";
 import type { SitePageFormViewProps } from "@/features/site-pages/sitePageRouteBase";
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
-import { dropRepeatedTitle } from "../../components/content/htmlSections";
+import { dropRepeatedTitle } from "@/features/site-pages/contactText/htmlSections";
 import { SAPIL_PROSE } from "../../components/content/prose";
 import { SapilContentCrumbs } from "../../components/content/SapilContentCrumbs";
 import { V2ShopFrame } from "../../v2/shop/V2ShopFrame";
