@@ -90,7 +90,7 @@ import { OrderLimitNote } from "@/features/checkout/components/checkout/OrderLim
 import { leavesOnText } from "@/lib/format/closedDays";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { BagLineNotices } from "@/features/cart/components/BagLineNotices";
-import { SAPIL_BAG_NOTICES } from "../../components/bag/bagNotices";
+import { SAPIL_CHECKOUT_NOTICES } from "../../components/bag/bagNotices";
 import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -348,8 +348,10 @@ export function SapilCheckoutPage() {
     return (
       <>
         <CheckoutTop />
+        <div className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut">
+          <BagLineNotices look={SAPIL_CHECKOUT_NOTICES} className="mb-[20px]" />
+        </div>
         <Wrap className="w-full pb-[88px] max-900:pb-[56px] min-h-[50vh]">
-          <BagLineNotices look={SAPIL_BAG_NOTICES} className="mb-[20px]" />
           <CheckoutEmptyCard title={title} body={body} actions={<Button href={href} LinkComponent={SapilLink}>{cta}</Button>} />
         </Wrap>
       </>
@@ -569,7 +571,7 @@ export function SapilCheckoutPage() {
           </div>
         ) : null}
         <div className="min-w-0 max-900:order-3">
-          <BagLineNotices look={SAPIL_BAG_NOTICES} className="mb-[12px]" />
+          <BagLineNotices look={SAPIL_CHECKOUT_NOTICES} className="mb-[12px]" />
           <GooglePlacesProvider>
             <form id={CHECKOUT_FORM_ID} noValidate onSubmit={onSubmit} onBlur={f.onFieldLeft} className="flex flex-col gap-[8px]">
               <OrderLimitNote session={session} className="m-0 rounded-[14px] bg-sapil-p-peach px-[16px] py-[12px] text-[14px] text-sapil-ink" />

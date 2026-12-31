@@ -21,11 +21,12 @@ const line = (id: string, over: Partial<CartLine> = {}): CartLine => ({
 const held = (id: string, heldReason?: string, over: Partial<CartLine> = {}) =>
   line(id, { isSellable: false, heldStatus: "UNAVAILABLE", heldReason, ...over });
 const bag = (unavailableLines: CartLine[], lines: CartLine[] = [line("ok")]) =>
-  act(() => useCartStore.setState({ cartId: "bag-1", lines, unavailableLines, closedLoweredNotes: [] }));
+  act(() => useCartStore.setState({ cartId: "bag-1", lines, unavailableLines }));
 
 describe("what the bag says about single items (821, 828)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    localStorage.clear();
     bag([]);
   });
   afterEach(cleanup);
@@ -91,11 +92,22 @@ describe("what the bag says about single items (821, 828)", () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole("button", { name: "Remove Perfume b" })));
   });
 
+  it("a note closed in another tab closes here too", () => {
+    bag([], [line("a", { quantity: 3, askedQuantity: 5 })]);
+    render(<BagLineNotices />);
+    localStorage.setItem("bag-lowered-notes-closed", "a:5:3");
+    act(() => void window.dispatchEvent(new StorageEvent("storage", { key: "bag-lowered-notes-closed" })));
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("says what a quantity was changed to, until it is closed; a new lowering speaks again", () => {
     bag([], [line("a", { quantity: 3, askedQuantity: 5 })]);
     render(<BagLineNotices />);
     expect(screen.getByRole("status").textContent).toBe("Perfume a: we changed 5 to 3, because fewer are left.");
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("status")).toBeNull();
+    // Another tab writes its own bag to the storage: the note stays closed.
+    act(() => useCartStore.setState({ lines: [line("a", { quantity: 3, askedQuantity: 5 })] }));
     expect(screen.queryByRole("status")).toBeNull();
     act(() => useCartStore.setState({ lines: [line("a", { quantity: 2, askedQuantity: 5 })] }));
     expect(screen.getByRole("status").textContent).toContain("changed 5 to 2");

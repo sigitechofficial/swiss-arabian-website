@@ -8,7 +8,8 @@ import { removeCartItem } from "@/features/cart/api/cart.service";
 import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { titleWords } from "@/lib/i18n/wordCase";
-import { loweredNoteKey, useCartStore, type CartLine } from "@/stores/useCartStore";
+import { closeLoweredNote, loweredNoteKey, useClosedLoweredNotes } from "../utils/loweredNotes";
+import { useCartStore, type CartLine } from "@/stores/useCartStore";
 import { tileGround, photoCorner } from "@/styles/productCard";
 
 /** What a brand dresses the notices in; the content and the behaviour are the same for every brand. */
@@ -65,8 +66,7 @@ export function BagLineNotices({
   const cartId = useCartStore((s) => s.cartId);
   const held = useCartStore((s) => s.unavailableLines);
   const lines = useCartStore((s) => s.lines);
-  const closed = useCartStore((s) => s.closedLoweredNotes);
-  const closeNote = useCartStore((s) => s.closeLoweredNote);
+  const closed = useClosedLoweredNotes();
   const setCartFromApi = useCartStore((s) => s.setCartFromApi);
   const [removing, setRemoving] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
@@ -121,7 +121,7 @@ export function BagLineNotices({
             className="-m-2 grid size-9 shrink-0 cursor-pointer place-items-center border-0 bg-transparent p-0 text-current"
             aria-label={copy("promo.close")}
             onClick={() => {
-              closeNote(line);
+              closeLoweredNote(line);
               keepFocus(index);
             }}
           >

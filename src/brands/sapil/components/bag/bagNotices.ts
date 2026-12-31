@@ -11,3 +11,9 @@ export const SAPIL_BAG_NOTICES: BagLineNoticesLook = {
   action:
     "cursor-pointer border-0 bg-transparent p-[8px] text-[13px] text-sapil-ink underline underline-offset-2 disabled:cursor-wait disabled:opacity-50",
 };
+
+/** At checkout: the corners and the inset of the checkout's own cards. */
+export const SAPIL_CHECKOUT_NOTICES: BagLineNoticesLook = {
+  ...SAPIL_BAG_NOTICES,
+  box: "rounded-[8px] bg-sapil-white border border-sapil-line-2 py-[14px] px-[16px]",
+};
