@@ -12,8 +12,10 @@ export const SEARCH_IDLE_SHORTCUTS = [
   { label: "search.shortcut.oud", href: "/search?q=oud" },
   { label: "search.shortcut.bestSellers", href: "/collections/best-sellers" },
   { label: "search.shortcut.newLaunches", href: "/collections/new-launches" },
-  { label: "search.shortcut.giftSets", href: "/collections/gift-sets" },
 ] as const satisfies readonly { label: MessageKey; href: string }[];
+
+/** The gift sets shortcut's label; its address is the market's own (`useSearchShortcuts`). */
+export const SEARCH_GIFT_SETS_LABEL = "search.shortcut.giftSets" as const satisfies MessageKey;
 
 /** Sort choices; `label` is a message key. */
 export const SEARCH_SORT_OPTIONS = [

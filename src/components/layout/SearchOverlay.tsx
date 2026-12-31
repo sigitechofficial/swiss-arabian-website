@@ -13,7 +13,7 @@ import { roundCloseButton, visuallyHidden } from "@/styles/siteChrome";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { RoundCloseIcon } from "@/components/ui/RoundCloseIcon";
 import { ForwardArrow } from "@/components/ui/ForwardArrow";
-import { SEARCH_IDLE_SHORTCUTS } from "@/features/search/constants";
+import { useSearchShortcuts } from "@/features/search/hooks/useSearchShortcuts";
 import { readRecentSearches } from "@/features/search/utils/recentSearches";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { ShopperPrice } from "@/features/catalog/components/ShopperPrice";
@@ -316,6 +316,7 @@ function SearchIdle({
   onLeave: () => void;
 }) {
   const t = useShopCopy();
+  const shortcuts = useSearchShortcuts();
   const kicker = "m-0 px-[18px] pt-4 pb-1 text-caption tracking-[0.08em] text-[var(--ink-2)] capitalize";
   const row =
     "flex min-h-11 w-full cursor-pointer items-center justify-between gap-3 rounded-[14px] border-0 bg-transparent px-3 text-start text-body-sm text-[var(--ink)] no-underline hover:bg-[var(--cream-2)]";
@@ -343,7 +344,7 @@ function SearchIdle({
           {t("search.drop.popular")}
         </h2>
         <ul className="m-0 list-none px-2 pt-1 pb-3" role="list">
-          {SEARCH_IDLE_SHORTCUTS.map((item) => (
+          {shortcuts.map((item) => (
             <li key={item.href}>
               <LocaleLink href={item.href} className={row} onClick={onLeave}>
                 <span className="min-w-0 truncate">{t(item.label)}</span>

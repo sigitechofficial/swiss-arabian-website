@@ -247,6 +247,8 @@ export function WebsiteForm({ form, zoneCode }: { form: WebsiteFormDefinition; z
             <div ref={actions} className={wfActions}>
               {at > 0 ? (
                 <button type="button" className={wfBack} disabled={state.busy} onClick={state.back}>
+                  {/* A phone shows the arrow alone; its name stays for screen readers (BUG-080). */}
+                  <FormIcon name="arrow" className="size-5 rotate-180 md:hidden rtl:rotate-0" />
                   <span className="max-md:sr-only">{t("forms.back")}</span>
                 </button>
               ) : null}

@@ -84,7 +84,7 @@ export function useGiftCatalogMap(
 
   const results = useQueries({
     queries: unique.map((sku) => ({
-      queryKey: [...catalogKeys.search(sku, zoneCode, 1, 5, "newest"), "gift-display"],
+      queryKey: [...catalogKeys.search(sku, zoneCode, 1, 5), "gift-display"],
       queryFn: () => lookupGiftProduct(zoneCode, sku),
       staleTime: 5 * 60 * 1000,
     })),

@@ -11,11 +11,11 @@ import { usePathname, useRouter } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
 import {
   useCatalogSearch,
-  SEARCH_IDLE_SHORTCUTS,
   SEARCH_MIN_QUERY_LENGTH,
 } from "@/features/search";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
 import { useRecentSearches } from "@/features/search/hooks/useRecentSearches";
+import { useSearchShortcuts } from "@/features/search/hooks/useSearchShortcuts";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import {
   navSearch,
@@ -124,6 +124,7 @@ export function NavbarSearchDropdown({
   const search = useCatalogSearch(query, { limit: 6 });
   const hits = search.products;
   const newest = useNewLaunchesPreview(open);
+  const shortcuts = useSearchShortcuts();
 
   const close = () => {
     setOpen(false);
@@ -260,7 +261,7 @@ export function NavbarSearchDropdown({
                   </ul>
                 ) : (
                   <ul className={navSearchDropQueries} role="list">
-                    {SEARCH_IDLE_SHORTCUTS.map((item) => (
+                    {shortcuts.map((item) => (
                       <li key={item.href}>
                         <LocaleLink href={item.href} onClick={close}>
                           <span>{t(item.label)}</span>

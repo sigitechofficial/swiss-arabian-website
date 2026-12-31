@@ -164,6 +164,25 @@ export function parseD2Sections(raw: unknown): D2Section[] {
   return out;
 }
 
+/**
+ * Sections whose text was filled from the market (`fillContentData`): a card that lost its title,
+ * figure or text because the market has no such value is left out whole, never half ("Orders above
+ * {freeDeliveryThreshold}" gone, "Free shipping." left as a promise to everyone). So is a section
+ * that lost its own required text or too many of its cards. The page's header always stays.
+ */
+export function withoutEmptiedParts(sections: readonly D2Section[]): D2Section[] {
+  return sections.flatMap((section): D2Section[] => {
+    if (section.type === "PAGE_HERO") return [section];
+    const schema = schemas[section.type];
+    const list = "items" in schema.shape ? schema.shape.items : null;
+    const config =
+      list && "items" in section.config
+        ? { ...section.config, items: section.config.items.filter((entry) => list.element.safeParse(entry).success) }
+        : section.config;
+    return schema.safeParse(config).success ? [{ ...section, config } as D2Section] : [];
+  });
+}
+
 /** The published sections of a site page for a market and language; none when unpublished or down. */
 export async function fetchD2Sections(input: {
   pageKey: PageKey;
