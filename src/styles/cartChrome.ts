@@ -1,5 +1,5 @@
 import { tileGround, photoCorner } from "./productCard";
-import { contentModalFooterButton, stateTitleSize, surfaceCard, surfaceCardPad } from "./shopChrome";
+import { contentModalFooterButton, stateIcon, stateTitleSize, surfaceCard, surfaceCardPad } from "./shopChrome";
 
 /** Tailwind stand-ins for the bag drawer, bag page, and shared summary chrome. */
 
@@ -44,8 +44,7 @@ export const drawerEmpty = "flex flex-col pb-2";
 export const drawerEmptyHero =
   "mx-4 mt-2 mb-1 flex flex-col items-center border-b border-[rgb(33_33_33/0.08)] pt-6 pb-7 text-center";
 
-export const drawerEmptyIcon =
-  "mb-3 grid size-14 place-items-center rounded-full bg-[rgb(140_68_53/0.08)] text-[var(--copper,#8c4435)]";
+export const drawerEmptyIcon = stateIcon;
 
 /** "Your bag is empty": the same 20px regular as every other empty message (owner 2026-12-31). */
 export const drawerEmptyTitle =

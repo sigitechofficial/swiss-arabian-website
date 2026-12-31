@@ -103,6 +103,9 @@ export const pageTitle =
  */
 export const stateTitleSize = "text-title leading-[1.25]";
 
+/** The icon above an empty message: a brand-tinted circle (owner 2026-12-31: matching icons on every empty page). */
+export const stateIcon = "mb-3 grid size-14 place-items-center rounded-full bg-copper/8 text-copper";
+
 export const doneTitle =
   `m-0 mb-4 font-[family-name:var(--font-display)] ${stateTitleSize} font-normal tracking-[-0.015em] text-[var(--ink,#241f1b)]`;
 

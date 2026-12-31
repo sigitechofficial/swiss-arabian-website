@@ -167,7 +167,6 @@ export const catalogSortLabel =
 export const emptyState =
   "mx-auto flex max-w-[460px] flex-col items-center px-4 py-[clamp(2.5rem,6vw,4.5rem)] pb-[clamp(3rem,7vw,5rem)] text-center";
 
-export const emptyArt = "mb-6 h-auto w-[clamp(140px,22vw,180px)] opacity-90";
 
 export const emptyEyebrow =
   "mb-2 text-caption font-semibold tracking-[0.02em] text-copper capitalize";
