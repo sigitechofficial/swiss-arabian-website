@@ -38,7 +38,7 @@ Each deployment's bundle contains only that brand's UI. What still crosses over 
 **Swiss Arabian's `brand-ui.ts`** re-exports the existing components (60 names). It defines the contract.
 
 Contract names that hold a whole route with shared logic take the brand's pieces instead of importing a view:
-- `SitePageRoute` (`/pages/[handle]`, `/policies/[handle]`): each brand binds `SitePageRouteBase` (`features/site-pages/sitePageRouteBase.tsx`: loading, redirect, metadata, breadcrumbs) to its own `SitePageView` and admin preview notice.
+- `SitePageRoute` (`/pages/[handle]`, `/policies/[handle]`): each brand binds `SitePageRouteBase` (`features/site-pages/sitePageRouteBase.tsx`: loading, redirect, metadata, breadcrumbs) to its own `SitePageView`, its view of a page with a form (`FormView`) and its admin preview notice.
 - `CmsPreviewHomeView` (`/preview/home`): shared `loadCmsPreviewHome()`, the brand draws the Draft with its own home sections.
 - `OfferPageView` (`/offers/[code]`, was `OfferShop`) and `ReviewRequestPageView` (`/review/[token]`): shared `useOfferShop`, `useReviewRequest` / `useReviewRequestCard`.
 - `OurStoryFallbackView`: `/our-story` before the market publishes a story page (a brand never shows another brand's history).

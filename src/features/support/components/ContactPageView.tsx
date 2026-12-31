@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { Headset } from "lucide-react";
 import { CheckoutStateShell } from "@/features/checkout/components/CheckoutStateShell";
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
@@ -49,11 +50,14 @@ export function ContactPageView({
   t,
   contact,
   bodyHtml,
+  form,
 }: {
   t: Translator;
   contact: SupportContact | null;
   /** The market's contact page text, or nothing. */
   bodyHtml?: string | null;
+  /** The form staff put on the contact page. */
+  form?: ReactNode;
 }) {
   const clean = sanitizePageHtml(bodyHtml, { demoteH1: true });
   // Text saved flat by the admin editor gets the same sections and blocks as wrapped text.
@@ -82,6 +86,8 @@ export function ContactPageView({
             </p>
           )}
         </section>
+
+        {form}
 
         {body ? <div className={contactBody} dangerouslySetInnerHTML={{ __html: body }} /> : null}
       </div>

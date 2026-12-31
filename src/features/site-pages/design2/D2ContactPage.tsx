@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { SupportContact } from "@/features/support/api/supportContact.service";
 import { contactSections } from "@/features/support/utils/contactSections";
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
@@ -52,12 +53,15 @@ export function D2ContactPage({
   sections,
   contact,
   bodyHtml,
+  form,
 }: {
   t: Translator;
   sections: D2Section[];
   contact: SupportContact | null;
   /** The market's contact page text (Pages & policies), or nothing. */
   bodyHtml?: string | null;
+  /** The form staff put on the contact page, in its card. */
+  form?: ReactNode;
 }) {
   // The page's own contact text repeats customer care's details (WhatsApp, email, head office);
   // once customer care holds all of them they are shown above, so the text is not shown twice.
@@ -170,6 +174,7 @@ export function D2ContactPage({
           ) : null}
         </section>
       ) : null}
+      {form ? <div className="d2-gutter pb-8 md:pb-10">{form}</div> : null}
       {body ? (
         <section className="d2-gutter pb-8 md:pb-10">
           <div

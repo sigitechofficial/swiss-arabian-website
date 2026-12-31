@@ -34,6 +34,8 @@ import { fixedPathForPage, isCatalogueHandle, isContactHandle } from "./utils/pi
 import { D2SitePage } from "./design2/D2SitePage";
 import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
 import { fetchFilledSitePage, withContentTokens } from "./api/sitePageContent";
+import { fetchWebsiteForm } from "@/features/website-forms/api/websiteForm.service";
+import type { WebsiteForm } from "@/features/website-forms/types";
 
 /**
  * Shared by /pages/[handle] and /policies/[handle] for every brand: loading,
@@ -67,6 +69,9 @@ export type D2PolicyViewProps = {
   policyPaths: MarketPolicies;
   locale: ShopLocale;
 };
+
+/** What a brand's view of a page with a form gets (the form staff chose on the page, while it is on). */
+export type SitePageFormViewProps = SitePageViewProps & { form: WebsiteForm; zoneCode: string };
 
 /** The saved version an admin preview link shows. */
 export type SitePagePreviewInfo = SitePagePreview["preview"];
@@ -145,11 +150,13 @@ export async function SitePageRouteBase({
   handle,
   previewParams,
   View,
+  FormView,
   PreviewNotice,
   D2PolicyView,
   design,
 }: SitePageRouteProps & {
   View: ComponentType<SitePageViewProps>;
+  FormView: ComponentType<SitePageFormViewProps>;
   PreviewNotice: ComponentType<{ preview: SitePagePreviewInfo }>;
   /** The brand's own Design 2 policy view (Sapil); Swiss Arabian's `D2PolicyPage` when left out. */
   D2PolicyView?: ComponentType<D2PolicyViewProps>;
@@ -187,6 +194,8 @@ export async function SitePageRouteBase({
   const catalogue =
     !preview && !isPolicy && isCatalogueHandle(handle) ? await loadD2Page("product-catalogue", locale, zoneCode) : null;
   const catalogueFile = catalogue ? /href="(https:\/\/[^"]+\.pdf[^"]*)"/i.exec(page.bodyHtml)?.[1] ?? null : null;
+  // Off: the page shows its text only. A failed read fails the page (it is stored), as "Join our team" does.
+  const form = page.formKey && zoneCode && !isPolicy ? await fetchWebsiteForm(page.formKey, zoneCode, locale) : null;
   const t = await getTranslator(locale);
   const policyData = design2 && zoneCode ? await loadD2PolicyData({ zoneCode, locale, t, path: page.path, marketPolicies }) : null;
   return (
@@ -217,6 +226,15 @@ export async function SitePageRouteBase({
           otherPolicies={policyData?.otherPolicies ?? []}
           whatsappUrl={policyData?.whatsappUrl ?? null}
           locale={locale}
+        />
+      ) : form && zoneCode ? (
+        <FormView
+          page={page}
+          form={form}
+          zoneCode={zoneCode}
+          contactDetails={contactDetails}
+          locale={locale}
+          contactDetailsLabel={t("sitePage.contactDetails")}
         />
       ) : (
         <View

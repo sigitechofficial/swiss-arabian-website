@@ -13592,10 +13592,7 @@
       "StorefrontWebsiteFormDto": {
         "properties": {
           "key": {
-            "enum": [
-              "join-our-team",
-              "sales-partner"
-            ],
+            "example": "contact-us",
             "type": "string"
           },
           "maxFileBytes": {
@@ -13611,12 +13608,21 @@
           "version": {
             "description": "The version of the form the person fills in.",
             "type": "number"
+          },
+          "words": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontWebsiteFormWordsDto"
+              }
+            ],
+            "description": "Staff's own words; null: the website's."
           }
         },
         "required": [
           "key",
           "version",
           "maxFileBytes",
+          "words",
           "sections"
         ],
         "type": "object"
@@ -13786,6 +13792,28 @@
         ],
         "type": "object"
       },
+      "StorefrontWebsiteFormWordsDto": {
+        "properties": {
+          "submit": {
+            "nullable": true,
+            "type": "string"
+          },
+          "thanksBody": {
+            "nullable": true,
+            "type": "string"
+          },
+          "thanksTitle": {
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "submit",
+          "thanksTitle",
+          "thanksBody"
+        ],
+        "type": "object"
+      },
       "SubmitTokenReviewDto": {
         "properties": {
           "body": {
@@ -13830,6 +13858,11 @@
           "requestId": {
             "description": "Made by the browser once per filled-in form; the same one again (a retry) keeps one answer.",
             "format": "uuid",
+            "type": "string"
+          },
+          "source": {
+            "description": "JSON object, all optional: page (the path the form was sent from), utm_source, utm_medium, utm_campaign.",
+            "example": "{\"page\":\"/pages/contact\",\"utm_source\":\"instagram\"}",
             "type": "string"
           },
           "zoneCode": {
@@ -14514,6 +14547,32 @@
         },
         "type": "object"
       },
+      "WebsiteFormNextDto": {
+        "properties": {
+          "kind": {
+            "description": "PAGE: go on to it. FILE: a button under the thank-you.",
+            "enum": [
+              "PAGE",
+              "FILE"
+            ],
+            "type": "string"
+          },
+          "label": {
+            "nullable": true,
+            "type": "string"
+          },
+          "url": {
+            "description": "A path of this website, or an https address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "url",
+          "label"
+        ],
+        "type": "object"
+      },
       "WebsiteFormShowWhenDto": {
         "properties": {
           "field": {
@@ -14536,13 +14595,24 @@
       },
       "WebsiteFormSubmittedDto": {
         "properties": {
+          "next": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/WebsiteFormNextDto"
+              }
+            ],
+            "description": "What opens once it was sent; null: the thank-you only.",
+            "nullable": true,
+            "type": "object"
+          },
           "reference": {
             "example": "JOB-7K3M9Q",
             "type": "string"
           }
         },
         "required": [
-          "reference"
+          "reference",
+          "next"
         ],
         "type": "object"
       },

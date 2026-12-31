@@ -1,6 +1,6 @@
-/** The forms staff set in the admin (Website → Forms): "Join our team", "Become a sales partner". */
-export const WEBSITE_FORM_KEYS = ["join-our-team", "sales-partner"] as const;
-export type WebsiteFormKey = (typeof WEBSITE_FORM_KEYS)[number];
+/** The forms with a page, a name and words of their own; staff make the others (admin → Website → Forms). */
+export const BUILT_IN_FORM_KEYS = ["join-our-team", "sales-partner"] as const;
+export type BuiltInFormKey = (typeof BUILT_IN_FORM_KEYS)[number];
 
 export type FormFieldType =
   | "TEXT"
@@ -39,11 +39,17 @@ export type FormField = {
 export type FormSection = { key: string; title: string; intro: string | null; fields: FormField[] };
 
 export type WebsiteForm = {
-  key: WebsiteFormKey;
+  key: string;
   version: number;
   maxFileBytes: number;
   sections: FormSection[];
+  /** Staff's own words; null, or left out by an older server: the website's. */
+  words?: { submit: string | null; thanksTitle: string | null; thanksBody: string | null };
 };
+
+/** What opens once it was sent. PAGE: go on to it. FILE: a button under the thank-you. */
+export type FormNext = { kind: "PAGE" | "FILE"; url: string; label: string | null };
+export type SentForm = { reference: string; next?: FormNext | null };
 
 /** Typed answers by field key: text, a list (MULTI), "true" for a ticked CONSENT. Files are apart. */
 export type FormAnswers = Record<string, string | string[]>;

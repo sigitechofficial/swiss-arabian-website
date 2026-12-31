@@ -7,6 +7,8 @@ const api = vi.hoisted(() => ({
   fetchSitePages: vi.fn(),
   fetchMarketPolicies: vi.fn(),
 }));
+const { fetchWebsiteForm } = vi.hoisted(() => ({ fetchWebsiteForm: vi.fn() }));
+vi.mock("@/features/website-forms/api/websiteForm.service", () => ({ fetchWebsiteForm }));
 vi.mock("@/features/cms/utils/serverContentTokens", () => ({ serverContentTokenValues: async () => ({}) }));
 
 vi.mock("@/lib/seo/requestMarket", () => ({
@@ -30,7 +32,7 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("./api/sitePages.service", () => api);
 
-import { SitePageRouteBase, type SitePageViewProps } from "./sitePageRouteBase";
+import { SitePageRouteBase, type SitePageFormViewProps, type SitePageViewProps } from "./sitePageRouteBase";
 
 const page = {
   title: "Privacy policy",
@@ -46,6 +48,13 @@ function View({ page: p, locale, contactDetailsLabel, isPolicy }: SitePageViewPr
     </p>
   );
 }
+function FormView({ page: p, form, zoneCode }: SitePageFormViewProps) {
+  return (
+    <p data-testid="form-view">
+      {p.title} / {form.key} / {zoneCode}
+    </p>
+  );
+}
 function Notice({ preview }: { preview: { number: number } }) {
   return <p data-testid="notice">v{preview.number}</p>;
 }
@@ -55,14 +64,31 @@ beforeEach(() => {
   api.fetchSitePagePreview.mockReset();
   api.fetchSitePages.mockReset().mockResolvedValue([]);
   api.fetchMarketPolicies.mockReset().mockResolvedValue({});
+  fetchWebsiteForm.mockReset().mockResolvedValue(null);
 });
 
 describe("SitePageRouteBase", () => {
   it("renders the brand's view (not a fixed one)", async () => {
     api.fetchSitePage.mockResolvedValue(page);
-    render(await SitePageRouteBase({ kind: "POLICY", handle: "privacy-policy", View, PreviewNotice: Notice }));
+    render(await SitePageRouteBase({ kind: "POLICY", handle: "privacy-policy", View, FormView, PreviewNotice: Notice }));
     expect(screen.getByTestId("view")).toHaveTextContent("Privacy policy · en · Contact details");
     expect(screen.queryByTestId("notice")).toBeNull();
+  });
+
+  it("shows the form staff put on a page, in the brand's view for it", async () => {
+    api.fetchSitePage.mockResolvedValue({ ...page, title: "Wholesale", formKey: "wholesale" });
+    fetchWebsiteForm.mockResolvedValue({ key: "wholesale", version: 1, maxFileBytes: 1, sections: [] });
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "wholesale", View, FormView, PreviewNotice: Notice }));
+    expect(fetchWebsiteForm).toHaveBeenCalledWith("wholesale", "UAE", "en");
+    expect(screen.getByTestId("form-view")).toHaveTextContent("Wholesale / wholesale / UAE");
+    expect(screen.queryByTestId("view")).toBeNull();
+  });
+
+  it("shows the page's text only while its form is off", async () => {
+    api.fetchSitePage.mockResolvedValue({ ...page, formKey: "wholesale" });
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "wholesale", View, FormView, PreviewNotice: Notice }));
+    expect(screen.getByTestId("view")).toBeInTheDocument();
+    expect(screen.queryByTestId("form-view")).toBeNull();
   });
 
   it("shows the brand's preview notice for an admin preview link", async () => {
@@ -73,6 +99,7 @@ describe("SitePageRouteBase", () => {
         handle: "about",
         previewParams: { previewVersion: "1", previewExp: "2", previewToken: "t" },
         View,
+        FormView,
         PreviewNotice: Notice,
       }),
     );
@@ -83,7 +110,7 @@ describe("SitePageRouteBase", () => {
     api.fetchSitePage
       .mockResolvedValueOnce({ ...page, title: "Contact", bodyHtml: "<p> </p>", templateSuffix: "contact" })
       .mockResolvedValueOnce({ ...page, title: "Contact information" });
-    render(await SitePageRouteBase({ kind: "PAGE", handle: "contact", View, PreviewNotice: Notice }));
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "contact", View, FormView, PreviewNotice: Notice }));
     expect(api.fetchSitePage).toHaveBeenCalledTimes(2);
     expect(api.fetchSitePage).toHaveBeenLastCalledWith("POLICY", "contact-information", "en", "UAE");
   });
@@ -95,28 +122,28 @@ describe("SitePageRouteBase", () => {
       bodyHtml: "<div><p>WhatsApp us at +9718006177.</p></div>",
       templateSuffix: "new-contact-us-page",
     });
-    render(await SitePageRouteBase({ kind: "PAGE", handle: "contact-us", View, PreviewNotice: Notice }));
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "contact-us", View, FormView, PreviewNotice: Notice }));
     expect(api.fetchSitePage).toHaveBeenCalledTimes(1);
   });
 
   it("a page the market names as one of its policies is shown as a legal text", async () => {
     api.fetchMarketPolicies.mockResolvedValue({ PRIVACY: "/pages/privacy-policy" });
     api.fetchSitePage.mockResolvedValue({ ...page, path: "/pages/privacy-policy" });
-    render(await SitePageRouteBase({ kind: "PAGE", handle: "privacy-policy", View, PreviewNotice: Notice }));
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "privacy-policy", View, FormView, PreviewNotice: Notice }));
     expect(screen.getByTestId("view")).toHaveAttribute("data-policy");
   });
 
   it("a plain page is not a legal text, and a failed policy list changes nothing", async () => {
     api.fetchMarketPolicies.mockRejectedValue(new Error("down"));
     api.fetchSitePage.mockResolvedValue({ ...page, title: "Our story", path: "/pages/our-story" });
-    render(await SitePageRouteBase({ kind: "PAGE", handle: "our-story", View, PreviewNotice: Notice }));
+    render(await SitePageRouteBase({ kind: "PAGE", handle: "our-story", View, FormView, PreviewNotice: Notice }));
     expect(screen.getByTestId("view")).not.toHaveAttribute("data-policy");
   });
 
   it("answers not found for an unknown page", async () => {
     api.fetchSitePage.mockResolvedValue(null);
     await expect(
-      SitePageRouteBase({ kind: "PAGE", handle: "nope", View, PreviewNotice: Notice }),
+      SitePageRouteBase({ kind: "PAGE", handle: "nope", View, FormView, PreviewNotice: Notice }),
     ).rejects.toThrow("NEXT_NOT_FOUND");
   });
 });

@@ -17,6 +17,8 @@ export type SitePage = {
   seoDescription: string | null;
   /** Shopify template, e.g. "contact": the page also shows the market's contact details. */
   templateSuffix: string | null;
+  /** The form staff put on the page (admin → Website → Forms); null, or left out by an older server: none. */
+  formKey?: string | null;
   updatedAt: string;
 };
 

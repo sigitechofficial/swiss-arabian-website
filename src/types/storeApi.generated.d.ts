@@ -10056,13 +10056,15 @@ export interface components {
             variantName: string | null;
         };
         StorefrontWebsiteFormDto: {
-            /** @enum {string} */
-            key: "join-our-team" | "sales-partner";
+            /** @example contact-us */
+            key: string;
             /** @description Largest file, in bytes. */
             maxFileBytes: number;
             sections: components["schemas"]["StorefrontWebsiteFormSectionDto"][];
             /** @description The version of the form the person fills in. */
             version: number;
+            /** @description Staff's own words; null: the website's. */
+            words: components["schemas"]["StorefrontWebsiteFormWordsDto"];
         };
         StorefrontWebsiteFormFieldDto: {
             /** @description Two half fields share a line. */
@@ -10096,6 +10098,11 @@ export interface components {
             key: string;
             title: string;
         };
+        StorefrontWebsiteFormWordsDto: {
+            submit: string | null;
+            thanksBody: string | null;
+            thanksTitle: string | null;
+        };
         SubmitTokenReviewDto: {
             body?: string;
             displayName?: string;
@@ -10118,6 +10125,11 @@ export interface components {
              * @description Made by the browser once per filled-in form; the same one again (a retry) keeps one answer.
              */
             requestId: string;
+            /**
+             * @description JSON object, all optional: page (the path the form was sent from), utm_source, utm_medium, utm_campaign.
+             * @example {"page":"/pages/contact","utm_source":"instagram"}
+             */
+            source?: string;
             /** @description The page's market (else the address the request came to). */
             zoneCode?: string;
         };
@@ -10363,6 +10375,16 @@ export interface components {
         ValidateCheckoutDto: {
             metadata?: Record<string, never>;
         };
+        WebsiteFormNextDto: {
+            /**
+             * @description PAGE: go on to it. FILE: a button under the thank-you.
+             * @enum {string}
+             */
+            kind: "PAGE" | "FILE";
+            label: string | null;
+            /** @description A path of this website, or an https address. */
+            url: string;
+        };
         WebsiteFormShowWhenDto: {
             /** @description The key of the field it depends on. */
             field: string;
@@ -10370,6 +10392,8 @@ export interface components {
             in: string[];
         };
         WebsiteFormSubmittedDto: {
+            /** @description What opens once it was sent; null: the thank-you only. */
+            next: components["schemas"]["WebsiteFormNextDto"] | null;
             /** @example JOB-7K3M9Q */
             reference: string;
         };

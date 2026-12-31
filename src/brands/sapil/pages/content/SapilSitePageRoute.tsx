@@ -5,6 +5,7 @@ import {
 } from "@/features/site-pages/sitePageRouteBase";
 import { intlLocale } from "@/lib/i18n/locales";
 import { sapilTranslator } from "../../i18n/server";
+import { SapilFormPage } from "./SapilFormPage";
 import { SapilSitePage } from "./SapilSitePage";
 import type { D2PolicyViewProps } from "@/features/site-pages/sitePageRouteBase";
 import { SapilPolicyV2 } from "../../components/policies/SapilPolicyV2";
@@ -52,6 +53,7 @@ export function SapilSitePageRoute(props: SitePageRouteProps) {
     <SitePageRouteBase
       {...props}
       View={SapilSitePage}
+      FormView={SapilFormPage}
       PreviewNotice={SapilSitePagePreviewNotice}
       D2PolicyView={SapilPolicyV2Framed}
     />

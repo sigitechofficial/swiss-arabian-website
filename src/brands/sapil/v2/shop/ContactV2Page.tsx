@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { SupportContact } from "@/features/support/api/supportContact.service";
 import { contactSections } from "@/features/support/utils/contactSections";
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
@@ -25,7 +26,18 @@ const Icon = {
  * (Settings → customer care: WhatsApp, phone, email, hours, head office) as the landing's ruled frames, then the
  * market's own contact page text (Pages & policies). Same data as Design 1, nothing typed here; shared wording.
  */
-export function ContactV2Page({ t, contact, bodyHtml }: { t: Translator; contact: SupportContact | null; bodyHtml?: string | null }) {
+export function ContactV2Page({
+  t,
+  contact,
+  bodyHtml,
+  form,
+}: {
+  t: Translator;
+  contact: SupportContact | null;
+  bodyHtml?: string | null;
+  /** The form staff put on the contact page. */
+  form?: ReactNode;
+}) {
   // Customer care that holds every detail already says what the page text repeats (as Design 2 for Swiss Arabian).
   const careComplete = Boolean(contact?.email && (contact.whatsapp || contact.phone) && contact.address);
   const clean = careComplete ? null : sanitizePageHtml(bodyHtml, { demoteH1: true });
@@ -85,6 +97,7 @@ export function ContactV2Page({ t, contact, bodyHtml }: { t: Translator; contact
             {t("support.faq")}
           </LocaleLink>
         </div>
+        {form ? <div className="v2-ct-form">{form}</div> : null}
         {body ? <div className="v2-ct-body" dangerouslySetInnerHTML={{ __html: body }} /> : null}
       </div>
     </V2ShopFrame>

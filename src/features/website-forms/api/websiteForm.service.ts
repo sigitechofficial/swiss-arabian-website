@@ -1,23 +1,24 @@
 import { apiGet, apiPost } from "@/lib/api/apiClient";
 import { ApiClientError, isNothingThere } from "@/lib/api/apiError";
+import { withoutMarketSegment } from "@/lib/site/marketLink";
 import {
   ANSWER_PROBLEMS,
   type AnswerProblem,
   type FormAnswers,
   type FormFiles,
   type FormProblems,
+  type SentForm,
   type WebsiteForm,
-  type WebsiteFormKey,
 } from "../types";
 
 /** GET /storefront/forms/:key: the form as this market asks it, or null while staff have it off. A failed read is thrown. */
 export async function fetchWebsiteForm(
-  key: WebsiteFormKey,
+  key: string,
   zoneCode: string,
   language: string,
 ): Promise<WebsiteForm | null> {
   const params = new URLSearchParams({ zoneCode, language });
-  const data = await apiGet<{ form: WebsiteForm | null }>(`/storefront/forms/${key}?${params.toString()}`, {
+  const data = await apiGet<{ form: WebsiteForm | null }>(`/storefront/forms/${encodeURIComponent(key)}?${params.toString()}`, {
     skipAuth: true,
   }).catch((error: unknown) => {
     if (isNothingThere(error)) return null;
@@ -27,7 +28,7 @@ export async function fetchWebsiteForm(
 }
 
 export type SendWebsiteForm = {
-  key: WebsiteFormKey;
+  key: string;
   /** Made once per filled-in form: a retry after a lost answer keeps one answer on the server. */
   requestId: string;
   zoneCode: string;
@@ -38,15 +39,27 @@ export type SendWebsiteForm = {
   extra: string;
 };
 
-export async function sendWebsiteForm(input: SendWebsiteForm): Promise<{ reference: string }> {
+/** Where it is sent from, for the team that answers: the page, and the campaign its own address names. */
+export function formSource({ pathname, search }: Pick<Location, "pathname" | "search">): Record<string, string> {
+  const params = new URLSearchParams(search);
+  const source: Record<string, string> = { page: withoutMarketSegment(pathname) };
+  for (const name of ["utm_source", "utm_medium", "utm_campaign"]) {
+    const value = params.get(name)?.trim();
+    if (value) source[name] = value.slice(0, 200);
+  }
+  return source;
+}
+
+export async function sendWebsiteForm(input: SendWebsiteForm): Promise<SentForm> {
   const body = new FormData();
   body.append("requestId", input.requestId);
   body.append("zoneCode", input.zoneCode);
   body.append("language", input.language);
   body.append("answers", JSON.stringify(input.answers));
   body.append("extra", input.extra);
+  body.append("source", JSON.stringify(formSource(window.location)));
   for (const [field, file] of Object.entries(input.files)) body.append(field, file, file.name);
-  return apiPost<{ reference: string }>(`/storefront/forms/${input.key}/submissions`, body, { skipAuth: true });
+  return apiPost<SentForm>(`/storefront/forms/${encodeURIComponent(input.key)}/submissions`, body, { skipAuth: true });
 }
 
 /** Why a send did not go through; `answers` names a problem per field. */

@@ -46,4 +46,10 @@ describe("Design 2 Contact", () => {
     expect(screen.getByText("[support.call]")).toBeTruthy();
     expect(screen.getByText("Old contact text")).toBeTruthy();
   });
+
+  it("shows the form staff put on the page, also when customer care replaces the old text", () => {
+    render(<D2ContactPage t={t} sections={[hero]} contact={care} bodyHtml={body} form={<p>The form</p>} />);
+    expect(screen.getByText("The form")).toBeTruthy();
+    expect(screen.queryByText("Old contact text")).toBeNull();
+  });
 });
