@@ -20,6 +20,9 @@
  *   ("5–10"); `{cancelWindow}`: how long customers can cancel an order themselves, with its unit
  *   ("30 minutes"). Both from the same policy (ST-56).
  *
+ * `{offer:AED 100}`: a special offer's own free-delivery amount, marked by staff in the admin; it is
+ * shown as written ("AED 100").
+ *
  * A value the market does not have never shows as "{deliveryDays}":
  * - a short message (announcement bar) naming it is left out (it would promise what the shop
  *   doesn't offer);
@@ -40,8 +43,11 @@ export type ContentToken = (typeof CONTENT_TOKENS)[number];
 export type ContentTokenValues = Partial<Record<ContentToken, string | null>>;
 
 const TOKEN = /\{(\w+)\}/g;
-/** Whether a text names any token (no state, unlike the global TOKEN). */
-const HAS_TOKEN = /\{\w+\}/;
+/** Whether a text names any token or special offer (no state, unlike the global TOKEN). */
+const HAS_TOKEN = /\{(?:\w+|offer:[^{}<>]{1,60})\}/;
+const OFFER_MARK = /\{offer:([^{}<>]{1,60})\}/g;
+/** Before the text is cut into sentences: an amount may hold a full stop ("د.إ. 100"). */
+const showOffers = (text: string) => text.replace(OFFER_MARK, "$1");
 
 function isToken(name: string): name is ContentToken {
   return (CONTENT_TOKENS as readonly string[]).includes(name);
@@ -66,7 +72,7 @@ function fill(text: string, values: ContentTokenValues): string {
  */
 export function fillContentMessage(message: string, values: ContentTokenValues): string | null {
   if (namesMissingToken(message, values)) return null;
-  return fill(message, values);
+  return fill(showOffers(message), values);
 }
 
 /**
@@ -104,7 +110,7 @@ export function splitSentences(text: string): string[] {
 /** Plain text: every sentence naming a missing value is left out, the rest is filled. */
 export function fillContentText(text: string, values: ContentTokenValues): string {
   if (!HAS_TOKEN.test(text)) return text;
-  const kept = splitSentences(text)
+  const kept = splitSentences(showOffers(text))
     .filter((sentence) => !namesMissingToken(sentence, values))
     .map((sentence) => fill(sentence, values));
   return kept.join("").replace(/[ \t]{2,}/g, " ").trim();
@@ -147,7 +153,7 @@ function fillBlock(inner: string, values: ContentTokenValues): string | null {
  */
 export function fillContentHtml(html: string, values: ContentTokenValues): string {
   if (!HAS_TOKEN.test(html)) return html;
-  const filled = html.replace(BLOCK, (whole, tag: string, attrs: string | undefined, inner: string) => {
+  const filled = showOffers(html).replace(BLOCK, (whole, tag: string, attrs: string | undefined, inner: string) => {
     const next = fillBlock(inner, values);
     return next == null ? "" : `<${tag}${attrs ?? ""}>${next}</${tag}>`;
   });
