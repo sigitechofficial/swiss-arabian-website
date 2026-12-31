@@ -108,6 +108,9 @@ html[data-script="Arab"] .d2-reading {
   --sa-border-input: var(--quiet-line);
   --brand-line: var(--sa-border-input);
   --field-empty: var(--quiet-empty);
+  /* 13px (owner). On phones what is typed stays 16px: smaller, and iPhones zoom the page at every tap. */
+  --field-size: var(--text-label);
+  --field-empty-size: var(--text-label);
 }
 /*
  * Nothing heavier than regular but the buttons, and 44px for a finger: also in the lists of the dropdowns,
