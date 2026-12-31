@@ -4017,6 +4017,8 @@
   "forms.short.chooseMany": "Choose one or more",
   "forms.short.optional": "Optional",
   "forms.short.required": "Required",
+  "forms.short.noneYet": "0 if none",
+  "forms.short.extras": "Optional details",
   "forms.short.missing": {
     "one": "One answer missing",
     "other": "{count} answers missing"

@@ -208,6 +208,7 @@ describe("the one card's few words", () => {
           title: "Your work",
           intro: "A rough picture is enough.",
           fields: [
+            field("stores_count", "NUMBER", "Number of stores", { help: "Enter 0 if you have none yet." }),
             field("sells", "PILLS", "Do you sell perfume?", { options: [choice("yes", "Yes"), choice("no", "No")] }),
             field("brands", "TEXT", "Which brands?", { ...optional, placeholder: "The main ones", showWhen: { field: "sells", in: ["yes"] } }),
             field("site", "URL", "Website", { ...optional, help: "Only if you have one." }),
@@ -216,7 +217,7 @@ describe("the one card's few words", () => {
       ],
     },
   };
-  const link = () => screen.queryByRole("button", { name: /^More details$/ });
+  const link = () => screen.queryByRole("button", { name: /^Optional details$/ });
 
   it("leave out the eyebrow, the second sentence, the introductions and the notes on optional", () => {
     render(<OneCardFormPage {...more} />);
@@ -224,7 +225,7 @@ describe("the one card's few words", () => {
     for (const gone of [/Careers/, /We will be in touch/, /A rough picture/, /Every question needs/, /Your answers stay/])
       expect(screen.queryByText(gone)).toBeNull();
     expect(screen.queryByRole("button", { name: /clear my answers/i })).toBeNull();
-    press(/^More details$/);
+    press(/^Optional details$/);
     // The help is still read out with the field.
     const site = screen.getByLabelText(/Website/);
     const help = document.getElementById(site.getAttribute("aria-describedby") ?? "");
@@ -235,9 +236,9 @@ describe("the one card's few words", () => {
   it("keep optional questions behind one link, which gives its place to them", () => {
     render(<OneCardFormPage {...more} />);
     expect(screen.queryByLabelText(/Website/)).toBeNull();
-    press(/^More details$/);
+    press(/^Optional details$/);
     expect(link()).toBeNull();
-    expect(document.activeElement?.textContent).toBe("More details");
+    expect(document.activeElement?.textContent).toBe("Optional details");
   });
 
   it("show an optional question beside the answer that brings it up, and say so in it", () => {
@@ -248,9 +249,14 @@ describe("the one card's few words", () => {
     expect(link()).toBeTruthy();
   });
 
+  it("say inside the number of stores what to type for none", () => {
+    render(<OneCardFormPage {...more} />);
+    expect(screen.getByLabelText(/Number of stores/).getAttribute("placeholder")).toBe("0 if none");
+  });
+
   it("open what was answered earlier", async () => {
     const { unmount } = render(<OneCardFormPage {...more} />);
-    press(/^More details$/);
+    press(/^Optional details$/);
     fireEvent.change(screen.getByLabelText(/Website/), { target: { value: "example.com" } });
     await new Promise((done) => setTimeout(done, 250));
     unmount();

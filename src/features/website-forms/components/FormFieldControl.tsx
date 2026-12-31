@@ -69,6 +69,9 @@ const AUTOCOMPLETE: Record<string, string> = {
   job_title: "organization-title",
 };
 
+/** With `plain`, where the help is not seen: what to type when the answer is "none" (unless staff typed an example). */
+const PLAIN_PLACEHOLDER: Record<string, ShopCopyKey> = { stores_count: "forms.short.noneYet" };
+
 export function fileSize(bytes: number): string {
   return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
@@ -141,7 +144,11 @@ export function FormFieldControl({
   ) : null;
 
   // Among required questions an optional one says so in place of the example staff typed.
-  const placeholder = plain && sayOptional && !field.required ? t("forms.short.optional") : (field.placeholder ?? undefined);
+  const ownWords = plain ? PLAIN_PLACEHOLDER[field.key] : undefined;
+  const placeholder =
+    plain && sayOptional && !field.required
+      ? t("forms.short.optional")
+      : (field.placeholder ?? (ownWords ? t(ownWords) : undefined));
   const empty = t(plain ? (field.type === "MULTI" ? "forms.short.chooseMany" : "forms.short.choose") : "forms.choose");
 
   if (field.type === "CONSENT") {

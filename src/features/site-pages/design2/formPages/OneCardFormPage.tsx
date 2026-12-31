@@ -31,7 +31,7 @@ import { FormPagePhoto, FormPageTrail, type FormPageProps } from "./FormPagePart
 import { useFitsScreen, useUnderChat } from "./useFormPlace";
 
 /**
- * A question nobody has to answer waits behind "More details". Not one that a given answer in the same part
+ * A question nobody has to answer waits behind "Optional details". Not one that a given answer in the same part
  * brings up ("Which brands?" after "Yes"): away from that answer nobody would know what it asks.
  */
 const isExtra = (field: FormField, part: FormSection) =>
@@ -147,7 +147,7 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
                   more ? (
                     <section>
                       <h2 className={`${fpPartTitle} mb-1.5`} tabIndex={-1} ref={moreTitle}>
-                        {t("moreDetails.title")}
+                        {t("forms.short.extras")}
                       </h2>
                       <FormQuestions form={form} state={state} fields={extras} className={fieldsLook} plain />
                     </section>
@@ -158,7 +158,7 @@ export function OneCardFormPage({ form, zoneCode, hero, others }: FormPageProps)
                       aria-expanded={false}
                       onClick={() => setAskedForMore(true)}
                     >
-                      {t("moreDetails.title")}
+                      {t("forms.short.extras")}
                     </button>
                   )
                 ) : null}
