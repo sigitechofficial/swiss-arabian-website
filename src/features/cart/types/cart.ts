@@ -69,6 +69,8 @@ export type ApiCartItem = {
   image?: string | null;
   images?: ApiCartImage[];
   quantity: string;
+  /** What the shopper asked for, while the line holds fewer because fewer are left; absent from older backends. */
+  askedQuantity?: string | null;
   /**
    * Most units the line can hold: the lower of the stock and the market's per-line limit
    * (UAE-G461). Null: no known limit.
@@ -103,6 +105,8 @@ export type CartPendingPayment = {
 export type ApiCartUnavailableItem = ApiCartItem & {
   /** OUT_OF_STOCK or UNAVAILABLE. */
   status: string;
+  /** The true reason: OUT_OF_STOCK, NO_LONGER_SOLD, NOT_IN_MARKET or UNAVAILABLE; absent from older backends. */
+  reason?: string | null;
 };
 
 export type ApiCart = {

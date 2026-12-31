@@ -18,7 +18,7 @@ describe("useBagRefreshOnReturn", () => {
     window.history.replaceState(null, "", "/cart");
     useCartStore.setState({ cartId: "c1", lines: [line], syncing: false, checkedAt: Date.now() - 60_000 });
   });
-  afterEach(() => useCartStore.setState({ cartId: null, lines: [], checkedAt: null }));
+  afterEach(() => useCartStore.setState({ cartId: null, lines: [], unavailableLines: [], checkedAt: null }));
 
   it("reads the bag again when the shopper returns to the tab", async () => {
     renderHook(() => useBagRefreshOnReturn());
@@ -36,6 +36,25 @@ describe("useBagRefreshOnReturn", () => {
     window.history.replaceState(null, "", "/~URD1/ar/checkout");
     back();
     expect(api.getActiveCart).not.toHaveBeenCalled();
+  });
+
+  it("at checkout only lets go of held items that left the bag; lines and quote stay", async () => {
+    const held = (cartItemId: string) => ({ cartItemId, variantId: cartItemId, quantity: 1 }) as never;
+    window.history.replaceState(null, "", "/~URD1/ar/checkout");
+    useCartStore.setState({ unavailableLines: [held("gone"), held("stays"), held("sold-again")] });
+    api.getActiveCart.mockResolvedValue({ cartId: "c1", items: [{ cartItemId: "sold-again" }], unavailableItems: [{ cartItemId: "stays" }] });
+    renderHook(() => useBagRefreshOnReturn());
+    back();
+    await waitFor(() => expect(useCartStore.getState().unavailableLines.map((l) => l.cartItemId)).toEqual(["stays", "sold-again"]));
+    expect(useCartStore.getState().lines).toEqual([line]);
+    expect(api.applyServerCart).not.toHaveBeenCalled();
+  });
+
+  it("reads a bag again in which every item is held", async () => {
+    useCartStore.setState({ lines: [], unavailableLines: [line] });
+    renderHook(() => useBagRefreshOnReturn());
+    back();
+    await waitFor(() => expect(api.applyServerCart).toHaveBeenCalledWith(cart));
   });
 
   it("drops its answer when the bag changed meanwhile", async () => {

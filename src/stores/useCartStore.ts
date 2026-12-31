@@ -44,7 +44,12 @@ export type CartLine = {
   remote?: boolean;
   /** Set on a held line: OUT_OF_STOCK or UNAVAILABLE. */
   heldStatus?: string;
+  /** Why it is held: OUT_OF_STOCK, NO_LONGER_SOLD, NOT_IN_MARKET or UNAVAILABLE. Absent from older servers. */
+  heldReason?: string;
+  /** What the shopper asked for, while the line holds fewer because fewer are left. */
+  askedQuantity?: number;
 };
+
 
 type CartTotals = {
   subtotal: number;
@@ -287,6 +292,7 @@ export const useCartStore = create<CartState>()(
               quantity,
               maxQuantity: item.maxQuantity ?? undefined,
               limitedBy: item.maxQuantityLimitedBy ?? undefined,
+              askedQuantity: item.askedQuantity ? Number.parseInt(item.askedQuantity, 10) || undefined : undefined,
               // The product page's size ("EDP - 80ML") when the API sends it (C52), else the variant name.
               sizeLabel: item.size ?? item.variantName ?? local?.sizeLabel,
               notes: local?.notes,
@@ -296,7 +302,7 @@ export const useCartStore = create<CartState>()(
           };
           const lines: CartLine[] = cart.items.map(toLine);
           const unavailableLines: CartLine[] = (cart.unavailableItems ?? []).map(
-            (item) => ({ ...toLine(item), isSellable: false, heldStatus: item.status }),
+            (item) => ({ ...toLine(item), isSellable: false, heldStatus: item.status, heldReason: item.reason ?? undefined }),
           );
 
           const totals: CartTotals = {
