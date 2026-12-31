@@ -24,7 +24,7 @@ export function SapilFaqPage() {
           <Button href="/track" LinkComponent={SapilLink}>
             {t("content.faqTrack")}
           </Button>
-          <Button href="/pages/contact" variant="line" LinkComponent={SapilLink}>
+          <Button href="/contact" variant="line" LinkComponent={SapilLink}>
             {t("content.faqContact")}
           </Button>
         </>

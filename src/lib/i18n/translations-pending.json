@@ -16,11 +16,7 @@
       "search.empty.explore",
       "search.empty.help",
       "search.empty.contact",
-      "search.drop.shopBy",
-      "forms.railTitle.contact",
-      "forms.submit.contact",
-      "forms.sent.title.contact",
-      "forms.sent.body.contact"
+      "search.drop.shopBy"
     ],
     "sapil:account": [
       "profileDetails"

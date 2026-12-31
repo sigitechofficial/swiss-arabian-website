@@ -45,7 +45,7 @@ import { SapilBundlePill, SapilLineOfferTags, useSapilSavings } from "../../comp
 const BAG_HELP: HelpLink[] = [
   { href: "/track", label: "account.dashTrack", icon: Truck },
   { href: "/faq", label: "account.dashFaq", icon: CircleHelp },
-  { href: "/pages/contact", label: "account.dashContact", icon: MessageCircle },
+  { href: "/contact", label: "account.dashContact", icon: MessageCircle },
 ];
 
 function BagHelpPanel() {
