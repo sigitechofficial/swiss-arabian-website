@@ -946,7 +946,7 @@ export function CheckoutCta({
       aria-describedby={describedBy}
       className={cx(
         buttonClass("dark"),
-        "w-full !h-[58px] !rounded-[18px] !text-[15px]",
+        "w-full !h-[56px] !rounded-full !text-[15px]",
         busy && "inline-flex items-center justify-center gap-2.5",
       )}
     >

@@ -101,7 +101,7 @@ export function SapilPointsBox({ quoteOverride }: { quoteOverride?: unknown }) {
   }
 
   return (
-    <section data-sapil="points" aria-labelledby="co-points-title" className="mt-[18px] rounded-[18px] bg-sapil-sand p-[16px]">
+    <section data-sapil="points" aria-labelledby="co-points-title" className="mt-[16px] rounded-[8px] bg-sapil-sand p-[16px]">
       <h3 id="co-points-title" className="font-sapil-sans font-[500] text-[14px] leading-normal">
         {t("checkout.pointsTitle")}
       </h3>
