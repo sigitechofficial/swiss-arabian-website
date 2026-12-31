@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { formSource } from "../api/websiteForm.service";
 import type { FormField, WebsiteForm } from "../types";
@@ -85,6 +85,72 @@ describe("a form staff made", () => {
     send("Send");
     expect(await screen.findByRole("link", { name: "Our catalogue" })).toHaveAttribute("href", url);
     expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe("when it can be sent", () => {
+  const at = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+  const none = { opensAt: null, closesAt: null, full: false, soonText: null, closedText: null };
+
+  it.each([
+    ["before it opens", { opensAt: at(2) }, /This form opens on/],
+    ["before it opens, in staff's words", { opensAt: at(2), soonText: "Come back in May" }, /Come back in May/],
+    ["once it closed", { closesAt: at(-1) }, /This form is closed/],
+    ["once it took its last answer", { full: true, closedText: "All seats are gone" }, /All seats are gone/],
+  ])("says so %s", (_when, given, text) => {
+    render(<FormCard form={{ ...form, availability: { ...none, ...given } }} zoneCode="UAE" />);
+    expect(screen.getByRole("status")).toHaveTextContent(text);
+    expect(screen.queryByRole("button")).toBeNull();
+  });
+
+  it("is there while it is open", () => {
+    const availability = { ...none, opensAt: at(-1), closesAt: at(60) };
+    render(<FormCard form={{ ...form, availability }} zoneCode="UAE" />);
+    expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
+  });
+
+  it("opens by itself at its moment", () => {
+    vi.useFakeTimers();
+    const opensAt = new Date(Date.now() + 5_000).toISOString();
+    render(<FormCard form={{ ...form, availability: { ...none, opensAt } }} zoneCode="UAE" />);
+    expect(screen.queryByRole("button")).toBeNull();
+    act(() => vi.advanceTimersByTime(5_100));
+    expect(screen.getByRole("button", { name: "Send" })).toBeInTheDocument();
+    vi.useRealTimers();
+  });
+});
+
+describe("the newer questions", () => {
+  it("sends stars, a second file and a ticked newsletter box", async () => {
+    const [section] = form.sections;
+    const asked: WebsiteForm = {
+      ...form,
+      sections: [
+        {
+          ...section,
+          fields: [
+            ...section.fields,
+            field("stars", "RATING", "How was it?"),
+            field("papers", "FILE", "Papers", { maxFiles: 2 }),
+            field("news", "MARKETING", "Send me news", { required: false }),
+          ],
+        },
+      ],
+    };
+    render(<FormCard form={asked} zoneCode="UAE" />);
+    fireEvent.click(screen.getByRole("radio", { name: "4 stars" }));
+    const files = [new File(["a"], "one.pdf"), new File(["b"], "two.pdf")];
+    for (const file of files) fireEvent.change(screen.getByLabelText(/Papers/), { target: { files: [file] } });
+    expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(2);
+    const news = screen.getByRole("checkbox", { name: /Send me news/ });
+    expect(news).not.toBeChecked();
+    fireEvent.click(news);
+    send("Send");
+    await screen.findByText("Thank You");
+    expect(sendWebsiteForm.mock.calls[0][0]).toMatchObject({
+      answers: { stars: "4", news: "true" },
+      files: { papers: files },
+    });
   });
 });
 

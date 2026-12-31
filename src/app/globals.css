@@ -906,7 +906,7 @@ html[data-script="Arab"] {
     min-width: 0;
     text-align: start;
   }
-  &[type="date"]::-webkit-date-and-time-value {
+  &:is([type="date"], [type="time"])::-webkit-date-and-time-value {
     min-height: 1.5em;
     text-align: start;
   }
@@ -929,11 +929,11 @@ html[data-script="Arab"] {
   }
 }
 
-/* An empty date box draws its "mm/dd/yyyy" as text, not a placeholder: it gets the placeholder's
+/* An empty date or time box draws its "mm/dd/yyyy" as text, not a placeholder: it gets the placeholder's
    light colour, not the ink (owner 2026-12-31: "why it is so dark"). `data-empty` is set while empty. */
 @layer components {
-  input[type="date"][data-empty],
-  input[type="date"][data-empty]::-webkit-datetime-edit {
+  input[data-empty],
+  input[data-empty]::-webkit-datetime-edit {
     color: var(--field-empty, var(--sa-text-muted));
   }
 }

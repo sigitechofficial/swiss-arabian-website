@@ -4410,5 +4410,20 @@
   "forms.error.TOO_LONG": "يُرجى اختصار هذه الإجابة.",
   "forms.error.FILE_TOO_LARGE": "حجم هذا الملف كبير جدًا. يُرجى اختيار ملف لا يتجاوز حجمه {size} ميغابايت.",
   "forms.error.FILE_TYPE": "لا يمكن استخدام هذا الملف. يُرجى اختيار ملف PDF أو Word.",
-  "forms.error.FILE_TYPE_PHOTO": "لا يمكن استخدام هذا الملف. يُرجى اختيار ملف PDF أو Word أو JPG أو PNG."
+  "forms.error.FILE_TYPE_PHOTO": "لا يمكن استخدام هذا الملف. يُرجى اختيار ملف PDF أو Word أو JPG أو PNG.",
+  "forms.failed.already": "لدينا بالفعل إجابة بهذه البيانات، لذا لم يتم إرسال هذه الإجابة.",
+  "forms.notNow.soon": "يُفتح هذا النموذج في {date}.",
+  "forms.notNow.closed": "أُغلق هذا النموذج. شكرًا لاهتمامك.",
+  "forms.other": "أخرى",
+  "forms.otherWhich": "يُرجى التوضيح",
+  "forms.file.chooseMore": "إضافة ملف آخر",
+  "forms.rating.stars": {"zero": "بلا نجوم", "one": "نجمة واحدة", "two": "نجمتان", "few": "{count} نجوم", "many": "{count} نجمة", "other": "{count} نجمة"},
+  "forms.score.low": "غير محتمل",
+  "forms.score.high": "محتمل جدًا",
+  "forms.error.INVALID_TIME": "يُرجى اختيار وقت كامل.",
+  "forms.error.TOO_SMALL": "يُرجى إدخال {min} أو أكثر.",
+  "forms.error.TOO_LARGE": "يُرجى إدخال {max} أو أقل.",
+  "forms.error.TOO_MANY_FILES": "الحد الأقصى لعدد الملفات هنا هو {count}.",
+  "forms.error.ALL_FILES_TOO_LARGE": "الحجم الإجمالي لملفاتك كبير جدًا. يُرجى ألا يتجاوز {total} ميغابايت.",
+  "forms.short.upTo": "الحد الأقصى لعدد الملفات: {count}"
 }

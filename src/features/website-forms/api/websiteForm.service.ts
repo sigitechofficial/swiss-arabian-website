@@ -58,14 +58,15 @@ export async function sendWebsiteForm(input: SendWebsiteForm): Promise<SentForm>
   body.append("answers", JSON.stringify(input.answers));
   body.append("extra", input.extra);
   body.append("source", JSON.stringify(formSource(window.location)));
-  for (const [field, file] of Object.entries(input.files)) body.append(field, file, file.name);
+  for (const [field, files] of Object.entries(input.files))
+    for (const file of files) body.append(field, file, file.name);
   return apiPost<SentForm>(`/storefront/forms/${encodeURIComponent(input.key)}/submissions`, body, { skipAuth: true });
 }
 
 /** Why a send did not go through; `answers` names a problem per field. */
 export type SendFailure =
   | { kind: "answers"; problems: FormProblems }
-  | { kind: "tooMany" | "closed" | "failed" };
+  | { kind: "tooMany" | "closed" | "already" | "failed" };
 
 export function sendFailure(error: unknown): SendFailure {
   if (error instanceof ApiClientError) {
@@ -78,6 +79,7 @@ export function sendFailure(error: unknown): SendFailure {
       if (Object.keys(problems).length) return { kind: "answers", problems };
     }
     if (error.code === "WEBSITE_FORM_NOT_OPEN") return { kind: "closed" };
+    if (error.code === "WEBSITE_FORM_ALREADY_SENT") return { kind: "already" };
     if (error.status === 429) return { kind: "tooMany" };
   }
   return { kind: "failed" };

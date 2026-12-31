@@ -10,7 +10,7 @@ import {
   answersToSend,
   askedFields,
   clearDraft,
-  fileProblem,
+  filesProblem,
   formParts,
   isBlank,
   problemsOf,
@@ -154,18 +154,29 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       setProblems((now) => without(now, field.key));
       setFailure(null);
     },
-    addFile(field: FormField, file: File | null): AnswerProblem | null {
+    /** Files chosen for a question, added to those it has. */
+    addFiles(field: FormField, chosen: File[]): AnswerProblem | null {
       touched.current = true;
       requestId.current = null;
       setFailure(null);
-      const problem = file ? fileProblem(field, file, form.maxFileBytes) : null;
+      const problem = filesProblem(form, field, chosen, files);
       if (problem) {
         setProblems((now) => ({ ...now, [field.key]: problem }));
         return problem;
       }
       setProblems((now) => without(now, field.key));
-      setFiles((now) => (file ? { ...now, [field.key]: file } : without(now, field.key)));
+      setFiles((now) => ({ ...now, [field.key]: [...(now[field.key] ?? []), ...chosen] }));
       return null;
+    },
+    removeFile(field: FormField, file: File) {
+      touched.current = true;
+      requestId.current = null;
+      setFailure(null);
+      setProblems((now) => without(now, field.key));
+      setFiles((now) => {
+        const left = (now[field.key] ?? []).filter((other) => other !== file);
+        return left.length ? { ...now, [field.key]: left } : without(now, field.key);
+      });
     },
     /** Leaving a field that was filled in, also when it was emptied again: say at once when it is not right. */
     checkOne(field: FormField) {

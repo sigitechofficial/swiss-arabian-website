@@ -5,11 +5,13 @@ import { useUnderChat } from "@/features/site-pages/design2/formPages/useFormPla
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { fpBlocks, fpFields, fpMissing, fpSheet } from "@/styles/formPageChrome";
+import { useFormMoment } from "../hooks/useFormMoment";
 import { useOpenForm, useOpenFormVoice } from "../hooks/useOpenForm";
 import type { FormField, WebsiteForm } from "../types";
+import { withOtherAnswers } from "../utils/formAnswers";
 import { fieldId } from "./FormFieldControl";
 import { FormIcon } from "./FormIcon";
-import { FormFailure, FormFilesGone, FormQuestions, FormSendButton, FormThanks, FormTrap, useFormWords } from "./FormParts";
+import { FormFailure, FormFilesGone, FormNotNow, FormQuestions, FormSendButton, FormThanks, FormTrap, useFormWords } from "./FormParts";
 
 /** The long texts that come after a question with a free half line beside it: they take that half. */
 function halfLineTexts(fields: readonly FormField[]): string[] {
@@ -29,7 +31,7 @@ function halfLineTexts(fields: readonly FormField[]): string[] {
  * brand's.
  */
 export function FormCard({
-  form,
+  form: given,
   zoneCode,
   name,
   title,
@@ -48,7 +50,11 @@ export function FormCard({
 }) {
   const t = useShopCopy();
   const language = useShopLocale();
+  const other = t("forms.other");
+  const which = t("forms.otherWhich");
+  const form = useMemo(() => withOtherAnswers(given, { other, which }), [given, other, which]);
   const words = useFormWords(form);
+  const moment = useFormMoment(form.availability);
   const { state, steady } = useOpenForm(form, zoneCode, language);
   const { parts, consents, problems } = state;
   const questions = useMemo(() => parts.flatMap((part) => part.fields), [parts]);
@@ -75,12 +81,18 @@ export function FormCard({
       <div className={fpSheet}>
         <FormThanks form={form} state={state} headingRef={heading} />
       </div>
+    ) : moment === "soon" || moment === "closed" ? (
+      <div className={`${fpSheet} grid gap-5`}>
+        {title ? <h2 className="m-0 text-body leading-6 font-medium">{title}</h2> : null}
+        <FormNotNow form={form} moment={moment} />
+      </div>
     ) : (
       <form
         noValidate
         aria-label={title ?? name ?? words.name}
         // The page is held still by useSteadyPage; the browser's own way would move it twice.
-        className={`${fpBlocks} [overflow-anchor:none] ${fpSheet}`}
+        // Not seen until the browser knows that it is open; its room is kept.
+        className={`${fpBlocks} [overflow-anchor:none] ${fpSheet} ${moment ? "" : "invisible"}`}
         onSubmit={(event) => {
           event.preventDefault();
           state.checkAndSend();

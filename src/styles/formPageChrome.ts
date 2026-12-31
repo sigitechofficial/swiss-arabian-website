@@ -41,6 +41,13 @@ export const fpTick = "group/tick relative inline-flex size-11 shrink-0 items-ce
 export const fpTickBox =
   "inline-flex size-5.5 items-center justify-center rounded-[4px] border border-[var(--sa-border-input)] bg-white text-transparent group-hover/tick:border-d2-espresso group-has-checked/tick:border-copper group-has-checked/tick:bg-copper group-has-checked/tick:text-white group-has-focus-visible/tick:outline-2 group-has-focus-visible/tick:outline-offset-3 group-has-focus-visible/tick:outline-copper";
 
+/* A scale: each step is a real radio button under what is drawn. */
+export const fpStar =
+  "relative inline-flex size-11 items-center justify-center rounded-full text-[var(--sa-border-input)] hover:text-copper data-on:text-copper data-on:[&_path]:fill-current has-focus-visible:outline-2 has-focus-visible:outline-copper";
+export const fpScale = "grid grid-cols-6 gap-1.5 sm:grid-cols-11 md:grid-cols-6 lg:grid-cols-11";
+export const fpScaleStep =
+  "relative inline-flex min-h-11 items-center justify-center rounded-[8px] border border-[var(--sa-border-input)] bg-white text-body-sm hover:border-d2-espresso has-checked:border-copper has-checked:bg-copper has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-copper";
+
 /* A file: one height before and after it is chosen. */
 const drop =
   "relative flex min-h-18.5 items-center gap-3 rounded-[10px] border border-dashed bg-white px-3.5 py-3.5 transition-colors data-over:border-solid data-over:border-copper data-over:bg-d2-linen has-focus-visible:outline-2 has-focus-visible:outline-offset-3 has-focus-visible:outline-copper";

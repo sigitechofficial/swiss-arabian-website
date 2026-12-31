@@ -4,6 +4,7 @@ import type { RefObject } from "react";
 import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
   fpAlert,
@@ -20,6 +21,7 @@ import { tapAreaOverlay } from "@/styles/tapArea";
 import type { WebsiteFormState } from "../hooks/useWebsiteForm";
 import { BUILT_IN_FORM_KEYS, type BuiltInFormKey, type FormField, type WebsiteForm } from "../types";
 import { FormFieldControl } from "./FormFieldControl";
+import { isTickBox } from "../utils/formAnswers";
 import { FormIcon } from "./FormIcon";
 
 /** What the form page is made of; the page arranges them. */
@@ -67,13 +69,15 @@ export function FormQuestions({
           halfText={halfTexts?.has(field.key)}
           field={field}
           value={state.answers[field.key]}
-          file={state.files[field.key]}
+          files={state.files[field.key]}
           problem={state.problems[field.key]}
-          maxFileBytes={form.maxFileBytes}
+          maxFileBytes={field.maxFileBytes ?? form.maxFileBytes}
+          maxAllFilesBytes={form.maxAllFilesBytes}
           onAnswer={(value) => state.answer(field, value)}
-          onFile={(file) => state.addFile(field, file)}
+          onFiles={(chosen) => state.addFiles(field, chosen)}
+          onRemoveFile={(file) => state.removeFile(field, file)}
           onLeave={() => state.checkOne(field)}
-          link={field.type === "CONSENT" ? <PrivacyLink /> : undefined}
+          link={isTickBox(field) ? <PrivacyLink /> : undefined}
         />
       ))}
     </div>
@@ -116,7 +120,9 @@ export function FormFailure({ state, failureRef }: { state: WebsiteFormState; fa
               ? "forms.failed.tooMany"
               : state.failure === "closed"
                 ? "forms.failed.closed"
-                : state.failure === "answers"
+                : state.failure === "already"
+                  ? "forms.failed.already"
+                  : state.failure === "answers"
                   ? "forms.failed.changed"
                   : "forms.failed.body",
           )}
@@ -135,6 +141,25 @@ export function FormSendButton({ form, state, className = "" }: Shared & { class
         {state.failure ? t("forms.retry") : words.submit}
       </BusyLabel>
     </button>
+  );
+}
+
+/** In the form's place before it opens, and once it is closed or took its last answer. */
+export function FormNotNow({ form, moment }: { form: WebsiteForm; moment: "soon" | "closed" }) {
+  const t = useShopCopy();
+  const language = useShopLocale();
+  const { opensAt, soonText, closedText } = form.availability ?? {};
+  const date = opensAt
+    ? new Intl.DateTimeFormat(language, { dateStyle: "long", timeStyle: "short" }).format(new Date(opensAt))
+    : "";
+  const text = moment === "soon" ? (soonText ?? t("forms.notNow.soon", { date })) : (closedText ?? t("forms.notNow.closed"));
+  return (
+    <div role="status" className="flex items-start gap-3">
+      <FormIcon name="alert" className="mt-0.25 size-5 text-copper" />
+      <p className="whitespace-pre-line" dir="auto">
+        {text}
+      </p>
+    </div>
   );
 }
 

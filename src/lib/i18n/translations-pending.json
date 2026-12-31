@@ -733,7 +733,22 @@
       "forms.railTitle.contact",
       "forms.submit.contact",
       "forms.sent.title.contact",
-      "forms.sent.body.contact"
+      "forms.sent.body.contact",
+      "forms.failed.already",
+      "forms.notNow.soon",
+      "forms.notNow.closed",
+      "forms.other",
+      "forms.otherWhich",
+      "forms.file.chooseMore",
+      "forms.rating.stars",
+      "forms.score.low",
+      "forms.score.high",
+      "forms.error.INVALID_TIME",
+      "forms.error.TOO_SMALL",
+      "forms.error.TOO_LARGE",
+      "forms.error.TOO_MANY_FILES",
+      "forms.error.ALL_FILES_TOO_LARGE",
+      "forms.short.upTo"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",

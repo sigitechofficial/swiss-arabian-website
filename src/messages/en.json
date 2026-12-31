@@ -4041,5 +4041,20 @@
   "forms.error.TOO_LONG": "Please shorten this answer.",
   "forms.error.FILE_TOO_LARGE": "This file is too large. Please choose a file of {size} MB or less.",
   "forms.error.FILE_TYPE": "This file cannot be used. Please choose a PDF or Word file.",
-  "forms.error.FILE_TYPE_PHOTO": "This file cannot be used. Please choose a PDF, Word, JPG or PNG file."
+  "forms.error.FILE_TYPE_PHOTO": "This file cannot be used. Please choose a PDF, Word, JPG or PNG file.",
+  "forms.failed.already": "We already have an answer with these details, so this one was not sent.",
+  "forms.notNow.soon": "This form opens on {date}.",
+  "forms.notNow.closed": "This form is closed. Thank you for your interest.",
+  "forms.other": "Other",
+  "forms.otherWhich": "Please tell us which",
+  "forms.file.chooseMore": "Add Another File",
+  "forms.rating.stars": {"one": "1 star", "other": "{count} stars"},
+  "forms.score.low": "Not likely",
+  "forms.score.high": "Very likely",
+  "forms.error.INVALID_TIME": "Please choose a full time.",
+  "forms.error.TOO_SMALL": "Please enter {min} or more.",
+  "forms.error.TOO_LARGE": "Please enter {max} or less.",
+  "forms.error.TOO_MANY_FILES": "You can add up to {count} files here.",
+  "forms.error.ALL_FILES_TOO_LARGE": "Your files are too large together. Please keep them to {total} MB in all.",
+  "forms.short.upTo": "Up to {count} files"
 }
