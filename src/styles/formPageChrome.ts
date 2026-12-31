@@ -9,8 +9,6 @@ export const fpPage = "bg-d2-ivory pb-8 text-body-sm leading-5.5 text-d2-espress
 export const fpTitle = "text-title-sm leading-6.5 font-normal text-balance";
 /** The heading of the thanks after sending. */
 export const fpHeading = "text-title-sm leading-6.5 font-normal outline-none";
-/** "Optional details", the only title between the questions. */
-export const fpPartTitle = "text-body leading-5.5 font-normal outline-none";
 export const fpNote = "text-label leading-5 text-d2-cocoa";
 
 /*
@@ -29,7 +27,7 @@ export const fpGroup = "contents [&>div]:pb-5.5 md:[&>div]:pb-6";
    box's own cell, right under it, also beside a taller box (the CV). */
 export const fpField = "row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0";
 export const fpFieldWide = `${fpField} md:col-span-full`;
-export const fpLabel = "mb-2 block text-label leading-5 font-normal text-d2-espresso";
+export const fpLabel = "mb-2 block text-caption leading-5 font-normal text-d2-espresso";
 export const fpError = "mt-1 flex gap-1.5 text-label leading-5 text-[var(--sa-action-danger)]";
 export const fpInput = "block w-full field-box field-text";
 export const fpArea = `${fpInput} min-h-20 resize-y py-2.5 leading-normal`;

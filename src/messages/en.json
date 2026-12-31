@@ -3999,8 +3999,6 @@
   "forms.review.consent": "Before You Send",
   "forms.sending": "Sending…",
   "forms.retry": "Try Again",
-  "forms.clear": "Clear My Answers",
-  "forms.clearConfirm": "Clear all your answers and start again?",
   "forms.keptNoFiles": "We kept your answers from earlier in this tab. Files are not kept, so please add them again.",
   "forms.close": "Close",
   "forms.optional": "(Optional)",
@@ -4010,10 +4008,8 @@
   "forms.characters": "{count} of {max} characters",
   "forms.short.choose": "Please choose",
   "forms.short.chooseMany": "Choose one or more",
-  "forms.short.optional": "Optional",
   "forms.short.required": "Required",
   "forms.short.noneYet": "0 if none",
-  "forms.short.extras": "Optional details",
   "forms.short.missing": {
     "one": "One answer missing",
     "other": "{count} answers missing"

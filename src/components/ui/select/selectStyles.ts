@@ -12,8 +12,8 @@ export const selectTriggers: Record<SelectVariant, string> = {
   compact: "inline-flex min-h-9 cursor-pointer items-center justify-between gap-2 rounded-full border border-[var(--brand-line)] bg-white px-3 text-label font-medium text-brand-ink transition-[border-color,box-shadow] hover:border-[color-mix(in_srgb,var(--brand-accent)_45%,transparent)] focus-visible:border-brand-accent focus-visible:shadow-[0_0_0_3px_color-mix(in_srgb,var(--brand-accent)_14%,transparent)] focus-visible:outline-none aria-expanded:border-brand-accent",
 };
 
-/** What an empty dropdown says; a form may give it the colour of its placeholders (`--field-empty`). */
-export const EMPTY_TEXT = "text-[var(--field-empty,var(--brand-muted))]";
+/** What an empty dropdown says; a form may give it the colour and size of its placeholders (`--field-empty`, `--field-empty-size`). */
+export const EMPTY_TEXT = "text-[var(--field-empty,var(--brand-muted))] text-[length:var(--field-empty-size,inherit)]";
 
 export const dropdownPanel =
   "absolute end-0 top-[calc(100%+6px)] z-[1300] w-max min-w-full max-w-[min(20rem,calc(100vw-2rem))] overflow-hidden rounded-xl border border-[var(--brand-line)] bg-white shadow-[0_18px_40px_-12px_rgba(36,31,27,0.28)]";

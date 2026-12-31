@@ -69,7 +69,7 @@ function fileSize(bytes: number): string {
 
 /**
  * One question of a website form: a label, the field and what is wrong with it (owner, 2026-12-31: less
- * text). The help and "(optional)" are only read out; every choice is a dropdown, one of several answers
+ * text). The help is only read out; every choice is a dropdown, one of several answers
  * with ticks; each field is short enough to share a line, only a long text takes the whole of it.
  */
 export function FormFieldControl({
@@ -82,7 +82,6 @@ export function FormFieldControl({
   onFile,
   onLeave,
   link,
-  sayOptional = false,
   halfText = false,
 }: {
   field: FormField;
@@ -95,8 +94,6 @@ export function FormFieldControl({
   onLeave: () => void;
   /** CONSENT: a link after the sentence (the privacy policy). */
   link?: ReactNode;
-  /** An optional field among the required ones says so under it. */
-  sayOptional?: boolean;
   /** A long text beside the question before it, not on a line of its own. */
   halfText?: boolean;
 }) {
@@ -109,7 +106,7 @@ export function FormFieldControl({
   const label = (
     <>
       <bdi>{field.label}</bdi>
-      {field.required ? null : <span className="sr-only"> {t("forms.optional")}</span>}
+      {field.required ? null : <span className="text-d2-cocoa"> {t("forms.optional")}</span>}
     </>
   );
   const help = field.help ? (
@@ -125,9 +122,9 @@ export function FormFieldControl({
   ) : null;
 
   // Never in the placeholder: that is too light to carry something people need.
-  const noteKey = sayOptional && !field.required ? "forms.short.optional" : NOTE[field.key];
-  // The label ("(optional)") or staff's help already says it aloud.
-  const noteHeard = !field.required || Boolean(field.help);
+  const noteKey = NOTE[field.key];
+  // Staff's help already says it aloud.
+  const noteHeard = Boolean(field.help);
   const noteId = noteKey && !noteHeard ? `${id}-note` : null;
   const describedBy = [helpId, noteId, errorId].filter(Boolean).join(" ") || undefined;
   const placeholder = field.placeholder ?? undefined;

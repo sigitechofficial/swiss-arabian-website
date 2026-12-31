@@ -1,8 +1,7 @@
 "use client";
 
-import { useState, type RefObject } from "react";
+import type { RefObject } from "react";
 import { BusyLabel, busyButtonProps } from "@/components/ui/BusyContent";
-import { DecisionDialog } from "@/components/ui/DecisionDialog";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -41,12 +40,10 @@ export function FormQuestions({
   state,
   fields,
   className = fpGroup,
-  sayOptional,
   halfTexts,
 }: Shared & {
   fields: readonly FormField[];
   className?: string;
-  sayOptional?: boolean;
   /** The long texts that share a line with the question before them. */
   halfTexts?: ReadonlySet<string>;
 }) {
@@ -55,7 +52,6 @@ export function FormQuestions({
       {fields.map((field) => (
         <FormFieldControl
           key={field.key}
-          sayOptional={sayOptional}
           halfText={halfTexts?.has(field.key)}
           field={field}
           value={state.answers[field.key]}
@@ -126,35 +122,6 @@ export function FormSendButton({ form, state, className = "" }: Shared & { class
         {state.failure ? t("forms.retry") : t(`forms.submit.${form.key}`)}
       </BusyLabel>
     </button>
-  );
-}
-
-/** Empties the form, once there is something to empty. */
-export function FormClear({ state, onCleared }: { state: WebsiteFormState; onCleared: () => void }) {
-  const t = useShopCopy();
-  const [clearing, setClearing] = useState(false);
-  return (
-    <div>
-      {state.hasAnswers ? (
-        <button type="button" className={`${fpLink} min-h-11`} onClick={() => setClearing(true)}>
-          {t("forms.clear")}
-        </button>
-      ) : null}
-      <DecisionDialog
-        open={clearing}
-        title={t("forms.clearConfirm")}
-        primary={{
-          label: t("forms.clear"),
-          onClick: () => {
-            setClearing(false);
-            state.clear();
-            onCleared();
-          },
-        }}
-        secondary={{ label: t("forms.close"), onClick: () => setClearing(false) }}
-        onDismiss={() => setClearing(false)}
-      />
-    </div>
   );
 }
 
