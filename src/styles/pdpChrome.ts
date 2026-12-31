@@ -103,8 +103,9 @@ export const thumbsNext =
 export const pdpPanel =
   "relative z-[3] flex max-w-[34rem] flex-col gap-4 max-[767px]:gap-3 [@media_(min-width:1024px)_and_(max-height:700px)]:gap-3 text-[#2a201a] max-[1023px]:max-w-none";
 
+/** Smaller name and price (owner, 2026-12-31): at most 24px on laptops, 18px on phones. */
 const pdpNameSize =
-  "m-0 text-[clamp(1.5rem,2.4vw,2rem)] leading-[1.08] font-normal tracking-[-0.01em] text-[#2a201a] max-[767px]:text-title max-[767px]:font-medium";
+  "m-0 text-[clamp(1.25rem,1.8vw,1.5rem)] leading-[1.15] font-normal tracking-[-0.01em] text-[#2a201a] max-[767px]:text-title-sm max-[767px]:font-medium";
 
 export const pdpName = `${pdpNameSize} font-[family-name:var(--font-display)]`;
 
@@ -113,12 +114,13 @@ export const pdpFormat = "m-0 text-body text-[#6f6152]";
 export const pdpRating =
   "mb-[0.7rem] max-[767px]:mb-0 [@media_(min-width:1024px)_and_(max-height:700px)]:mb-0 inline-flex items-center gap-2 text-caption text-[#6f6152] no-underline hover:text-copper [&_strong]:font-semibold [&_strong]:text-[#2a201a]";
 
-export const pdpChips = "m-0 flex list-none flex-wrap gap-2 p-0";
+export const pdpChips = "m-0 flex list-none flex-wrap gap-1.5 p-0";
 
+/** Smaller note pills (owner 2026-12-31): caption text, tighter padding. */
 export const pdpChip =
-  "inline-flex items-center gap-[0.4375rem] rounded-full border border-[var(--line,#d9ccb4)] bg-white px-[0.875rem] py-[0.4375rem] text-label text-[#2a201a]";
+  "inline-flex items-center gap-[0.3125rem] rounded-full border border-[var(--line,#d9ccb4)] bg-white px-[0.625rem] py-[0.25rem] text-caption leading-[1.3] text-[#2a201a]";
 
-export const pdpDot = "size-[9px] flex-none rounded-full";
+export const pdpDot = "size-[7px] flex-none rounded-full";
 
 export const pdpPromises = "m-0 max-[767px]:-my-1 list-none p-0";
 
@@ -128,11 +130,12 @@ export const pdpPromises = "m-0 max-[767px]:-my-1 list-none p-0";
  * kind of price, so nothing below moves when this shopper's price arrives.
  */
 export const pdpPrice =
-  "m-0 flex min-h-[1.1em] flex-wrap items-center gap-x-2 text-display-sm leading-[1.1] font-medium tracking-[-0.01em] max-[767px]:text-title";
+  "m-0 flex min-h-[1.1em] flex-wrap items-center gap-x-2 text-title leading-[1.1] font-normal tracking-[-0.01em] max-[767px]:text-body-lg max-[767px]:font-medium";
+/* The price weighs as the name and sits a step under it (owner 2026-12-31): 20px laptops, 16px phones. */
 
 /** A reduced price: 24px, the price before it 16px beside it (owner, 2026-12-26: it was 16px, half a full price) and lighter (owner, 2026-12-28).
  * On phones the name and every kind of price are 20px, medium (owner, 2026-12-28). */
-export const pdpPriceReduced = "text-body-lg data-[promo-price-pair]:text-title-lg max-[767px]:data-[promo-price-pair]:text-title [&_s]:text-body-lg [&_s]:font-normal!";
+export const pdpPriceReduced = "text-body-lg data-[promo-price-pair]:text-title max-[767px]:data-[promo-price-pair]:text-body-lg [&_s]:text-body [&_s]:font-normal! [&_span]:font-normal! max-[767px]:[&_span]:font-medium!";
 
 export const pdpPromise =
   "flex items-start gap-[0.625rem] py-[0.45rem] [@media_(min-width:1024px)_and_(max-height:700px)]:py-1 text-label text-[#6f6152] [&_strong]:text-[#2a201a] [&_svg]:size-5 [&_svg]:shrink-0 [&_svg]:text-copper";
@@ -170,16 +173,17 @@ export const pdpQty =
   "inline-flex flex-none items-center rounded-full border border-[var(--line,#d9ccb4)] bg-white max-[767px]:flex-none";
 
 export const pdpQtyBtn =
-  "inline-flex h-12 w-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#2a201a]! disabled:cursor-not-allowed disabled:text-[rgba(42,32,26,0.35)]! max-[767px]:h-11 max-[767px]:w-[38px] [&_svg]:size-[18px]";
+  "inline-flex h-11 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#2a201a]! disabled:cursor-not-allowed disabled:text-[rgba(42,32,26,0.35)]! max-[767px]:h-10 max-[767px]:w-[36px] [&_svg]:size-4";
 
 export const pdpQtyValue =
-  "min-w-[2ch] text-center text-base font-medium text-[#2a201a]";
+  "min-w-[2ch] text-center text-body font-medium text-[#2a201a]";
 
 export const pdpAdd =
-  "inline-flex min-h-12 flex-[1_1_12rem] flex-wrap items-center justify-center gap-x-1.5 cursor-pointer rounded-full border border-copper! bg-copper! px-6 text-label! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-[min(100%,9rem)] max-[767px]:flex-[1_1_auto] max-[767px]:flex-col max-[767px]:gap-0 max-[767px]:px-3 max-[767px]:leading-[1.25] max-[767px]:text-caption! max-[767px]:tracking-[0.04em]";
+  /* Smaller buy row (owner 2026-12-31): 44px, 12px text; phones 40px. */
+  "inline-flex min-h-11 flex-[1_1_12rem] flex-wrap items-center justify-center gap-x-1.5 cursor-pointer rounded-full border border-copper! bg-copper! px-5 text-caption! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-[min(100%,9rem)] max-[767px]:flex-[1_1_auto] max-[767px]:flex-col max-[767px]:gap-0 max-[767px]:min-h-10 max-[767px]:px-3 max-[767px]:leading-[1.25] max-[767px]:text-caption! max-[767px]:tracking-[0.04em]";
 
 export const pdpWish =
-  "inline-flex size-12 flex-none cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-white text-[#2a201a]! transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-[#2a201a] aria-pressed:border-[#d4576f]! aria-pressed:text-[#d4576f]! max-[767px]:size-11 [&_svg]:size-[22px] aria-pressed:[&_svg]:fill-current";
+  "inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-white text-[#2a201a]! transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-[#2a201a] aria-pressed:border-[#d4576f]! aria-pressed:text-[#d4576f]! max-[767px]:size-10 [&_svg]:size-5 aria-pressed:[&_svg]:fill-current";
 
 /**
  * The space above and below every product page section: the home page's own (owner, 2026-12-25; was
