@@ -26,7 +26,10 @@ export function D2StoryPage({
 
   return (
     <div className="medium-only bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
+      {/* The short banner the policy pages use (owner, 2027-01-01: shorter hero, smaller type). */}
       <D2Hero
+        compact
+        smallTitle
         config={hero.config}
         breadcrumb={{
           homeLabel: t("home"),
@@ -36,16 +39,16 @@ export function D2StoryPage({
       />
       {figures && figures.type === "FACT_CARDS" ? (
         <section className="d2-gutter">
-          <ul className="relative -mt-7 grid grid-cols-1 overflow-hidden d2-card md:-mt-14 md:auto-cols-fr md:grid-flow-col">
+          <ul className="relative -mt-6 grid grid-cols-1 overflow-hidden d2-card md:-mt-10 md:auto-cols-fr md:grid-flow-col">
             {figures.config.items.map((fact) => (
               <li
                 key={fact.id}
-                className="flex flex-col gap-2 px-8 py-5 md:py-8"
+                className="flex flex-col gap-1 px-6 py-4 md:py-5"
               >
-                <p className="text-d2-figure leading-12 font-light text-d2-copper">
+                <p className="text-display-sm leading-tight font-light text-d2-copper">
                   {fact.figure}
                 </p>
-                <p className="text-body-lg leading-6.75 text-d2-cocoa">
+                <p className="text-body leading-6 text-d2-cocoa">
                   {fact.label}
                 </p>
                 {fact.text ? (
@@ -59,7 +62,7 @@ export function D2StoryPage({
         </section>
       ) : null}
 
-      <div className="pt-4 md:pt-8">
+      <div className="pt-2 md:pt-4">
         <D2SectionList sections={rest} t={t} whatsappUrl={null} />
       </div>
     </div>

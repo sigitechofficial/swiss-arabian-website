@@ -124,7 +124,7 @@ export function D2FaqView({
         </section>
       ) : null}
 
-      <section className="flex flex-col gap-18 d2-gutter py-16 md:py-24">
+      <section className="flex flex-col gap-10 d2-gutter py-10 md:py-14">
         {sections.length ? (
           sections.map((section) => (
             <div
@@ -188,7 +188,7 @@ export function D2FaqView({
         )}
       </section>
 
-      <section className="mt-8 bg-d2-linen d2-gutter py-16 md:py-24">
+      <section className="mt-8 bg-d2-linen d2-gutter py-10 md:py-14">
         <div className="flex flex-wrap gap-x-18 gap-y-7">
           <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 md:pt-3">
             <p className="d2-eyebrow text-d2-copper">{t("faq.help.eyebrow")}</p>
