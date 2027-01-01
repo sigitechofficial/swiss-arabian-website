@@ -3499,6 +3499,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/forms/{key}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Somebody saw the form: one more in the count of the day, nothing else kept */
+        post: operations["StorefrontWebsiteFormsController_seen"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/gift-cards/balance": {
         parameters: {
             query?: never;
@@ -7127,6 +7144,10 @@ export interface components {
             /** @description This market shows "Tell me when you have it". */
             offered: boolean;
         };
+        SeenWebsiteFormDto: {
+            /** @description The page's market (else the address the request came to). */
+            zoneCode?: string;
+        };
         SelectCartGiftDto: {
             /**
              * @description Promotion code of the gift offer, or the `code` of one of its `giftChoices` (a spend ladder step). Optional when only one offer lists the SKU.
@@ -7646,7 +7667,7 @@ export interface components {
             id: string;
             position: number;
             /** @enum {string} */
-            type: "HERO_BANNER" | "IMAGE_BANNER" | "TEXT_BLOCK" | "CATEGORY_GRID" | "CATEGORY_CAROUSEL" | "PRODUCT_CAROUSEL" | "TRENDING_PRODUCTS" | "FEATURED_COLLECTION" | "IMAGE_WITH_TEXT" | "HERO_SLIDER" | "TRUST_INDICATORS" | "COLLECTION_SHOWCASE" | "TESTIMONIALS" | "BRAND_STORY" | "BUNDLE_PROMOTION_SHOWCASE" | "SUBSCRIPTION_PLANS_SHOWCASE" | "NEWSLETTER_SIGNUP" | "ANNOUNCEMENT_BAR" | "FOOTER" | "FRAGRANCE_NOTES_SHOWCASE" | "SHOPABLE_VIDEO_SHOWCASE" | "HERO_GALLERY" | "MOOD_PICKER" | "PAGE_HERO" | "FACT_CARDS" | "INFO_CARDS" | "STEPS" | "LINK_CARDS" | "CTA_BAND" | "HELP_TOPICS" | "PICTURE_PAIR" | "DELIVERY_ESTIMATOR" | "POLICY_TEXT" | "AFTER_SALES_RULES";
+            type: "HERO_BANNER" | "IMAGE_BANNER" | "TEXT_BLOCK" | "CATEGORY_GRID" | "CATEGORY_CAROUSEL" | "PRODUCT_CAROUSEL" | "TRENDING_PRODUCTS" | "FEATURED_COLLECTION" | "IMAGE_WITH_TEXT" | "HERO_SLIDER" | "TRUST_INDICATORS" | "COLLECTION_SHOWCASE" | "TESTIMONIALS" | "BRAND_STORY" | "BUNDLE_PROMOTION_SHOWCASE" | "SUBSCRIPTION_PLANS_SHOWCASE" | "NEWSLETTER_SIGNUP" | "ANNOUNCEMENT_BAR" | "FOOTER" | "FRAGRANCE_NOTES_SHOWCASE" | "SHOPABLE_VIDEO_SHOWCASE" | "HERO_GALLERY" | "MOOD_PICKER" | "PAGE_HERO" | "FACT_CARDS" | "INFO_CARDS" | "STEPS" | "LINK_CARDS" | "CTA_BAND" | "HELP_TOPICS" | "PICTURE_PAIR" | "DELIVERY_ESTIMATOR" | "POLICY_TEXT" | "AFTER_SALES_RULES" | "WEBSITE_FORM";
         };
         StorefrontCreateExchangeItemDto: {
             orderLineId: string;
@@ -9572,6 +9593,13 @@ export interface components {
              */
             paymentBadges: string[];
             paymentPromos: components["schemas"]["SitePaymentPromosDto"];
+            /** @description Which promise lines the product page shows (admin Settings → Product page). Off: the line is hidden; its value stays in use elsewhere. */
+            pdpPromises: {
+                deliveryDays?: boolean;
+                dispatchCountdown?: boolean;
+                freeDelivery?: boolean;
+                returns?: boolean;
+            };
             signIn: components["schemas"]["SiteSignInDto"];
             /** @description The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it; both mobile ways are false in a market without an SMS or WhatsApp service. */
             signInWays: components["schemas"]["SiteSignInWaysDto"];
@@ -10212,9 +10240,25 @@ export interface components {
             variantId: string;
             variantName: string | null;
         };
+        StorefrontWebsiteFormAvailabilityDto: {
+            /** @description Closed or full; null: the website's own words. */
+            closedText: string | null;
+            /** Format: date-time */
+            closesAt: string | null;
+            /** @description It took as many answers as staff allow. */
+            full: boolean;
+            /** Format: date-time */
+            opensAt: string | null;
+            /** @description Before it opens; null: the website's own words. */
+            soonText: string | null;
+        };
         StorefrontWebsiteFormDto: {
+            /** @description Null: it can always be sent. */
+            availability: components["schemas"]["StorefrontWebsiteFormAvailabilityDto"] | null;
             /** @example contact-us */
             key: string;
+            /** @description All files of one answer together, in bytes. */
+            maxAllFilesBytes: number;
             /** @description Largest file, in bytes. */
             maxFileBytes: number;
             sections: components["schemas"]["StorefrontWebsiteFormSectionDto"][];
@@ -10229,14 +10273,24 @@ export interface components {
             help: string | null;
             key: string;
             label: string;
+            /** @description NUMBER only. */
+            max: number | null;
+            /** @description FILE: the largest file, in bytes. */
+            maxFileBytes: number;
+            /** @description FILE: how many files it takes. */
+            maxFiles: number;
+            /** @description NUMBER only. */
+            min: number | null;
             options: components["schemas"]["StorefrontWebsiteFormOptionDto"][] | null;
+            /** @description Options: "_other" is offered too; its words are sent as "<key>._other". */
+            other: boolean;
             /** @description FILE: photos are accepted too. */
             photos: boolean;
             placeholder: string | null;
             required: boolean;
             showWhen: components["schemas"]["WebsiteFormShowWhenDto"] | null;
             /** @enum {string} */
-            type: "TEXT" | "LONG_TEXT" | "EMAIL" | "PHONE" | "NUMBER" | "DATE" | "CARDS" | "PILLS" | "SELECT" | "MULTI" | "COUNTRY" | "URL" | "FILE" | "CONSENT";
+            type: "TEXT" | "LONG_TEXT" | "EMAIL" | "PHONE" | "NUMBER" | "DATE" | "TIME" | "RATING" | "SCORE" | "CARDS" | "PILLS" | "SELECT" | "MULTI" | "COUNTRY" | "URL" | "FILE" | "CONSENT" | "MARKETING";
         };
         StorefrontWebsiteFormOpenDto: {
             /** @description Null while the form is off. */
@@ -18028,6 +18082,34 @@ export interface operations {
             };
             /** @description Too many forms sent */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontWebsiteFormsController_seen: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeenWebsiteFormDto"];
+            };
+        };
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

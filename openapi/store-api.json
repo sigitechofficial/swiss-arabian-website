@@ -3339,6 +3339,15 @@
         ],
         "type": "object"
       },
+      "SeenWebsiteFormDto": {
+        "properties": {
+          "zoneCode": {
+            "description": "The page's market (else the address the request came to).",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      },
       "SelectCartGiftDto": {
         "properties": {
           "promotionCode": {
@@ -5000,7 +5009,8 @@
               "PICTURE_PAIR",
               "DELIVERY_ESTIMATOR",
               "POLICY_TEXT",
-              "AFTER_SALES_RULES"
+              "AFTER_SALES_RULES",
+              "WEBSITE_FORM"
             ],
             "type": "string"
           }
@@ -11534,6 +11544,24 @@
           "paymentPromos": {
             "$ref": "#/components/schemas/SitePaymentPromosDto"
           },
+          "pdpPromises": {
+            "description": "Which promise lines the product page shows (admin Settings → Product page). Off: the line is hidden; its value stays in use elsewhere.",
+            "properties": {
+              "deliveryDays": {
+                "type": "boolean"
+              },
+              "dispatchCountdown": {
+                "type": "boolean"
+              },
+              "freeDelivery": {
+                "type": "boolean"
+              },
+              "returns": {
+                "type": "boolean"
+              }
+            },
+            "type": "object"
+          },
           "signIn": {
             "$ref": "#/components/schemas/SiteSignInDto"
           },
@@ -11588,6 +11616,7 @@
           "firstPartyTracking",
           "consentRequired",
           "cookieBanner",
+          "pdpPromises",
           "whatsappMarketing",
           "pageDesigns",
           "fragranceFamilies"
@@ -13811,11 +13840,61 @@
         ],
         "type": "object"
       },
+      "StorefrontWebsiteFormAvailabilityDto": {
+        "properties": {
+          "closedText": {
+            "description": "Closed or full; null: the website's own words.",
+            "nullable": true,
+            "type": "string"
+          },
+          "closesAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "full": {
+            "description": "It took as many answers as staff allow.",
+            "type": "boolean"
+          },
+          "opensAt": {
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
+          "soonText": {
+            "description": "Before it opens; null: the website's own words.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "opensAt",
+          "closesAt",
+          "full",
+          "soonText",
+          "closedText"
+        ],
+        "type": "object"
+      },
       "StorefrontWebsiteFormDto": {
         "properties": {
+          "availability": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/StorefrontWebsiteFormAvailabilityDto"
+              }
+            ],
+            "description": "Null: it can always be sent.",
+            "nullable": true,
+            "type": "object"
+          },
           "key": {
             "example": "contact-us",
             "type": "string"
+          },
+          "maxAllFilesBytes": {
+            "description": "All files of one answer together, in bytes.",
+            "type": "number"
           },
           "maxFileBytes": {
             "description": "Largest file, in bytes.",
@@ -13844,6 +13923,8 @@
           "key",
           "version",
           "maxFileBytes",
+          "maxAllFilesBytes",
+          "availability",
           "words",
           "sections"
         ],
@@ -13865,12 +13946,34 @@
           "label": {
             "type": "string"
           },
+          "max": {
+            "description": "NUMBER only.",
+            "nullable": true,
+            "type": "number"
+          },
+          "maxFileBytes": {
+            "description": "FILE: the largest file, in bytes.",
+            "type": "number"
+          },
+          "maxFiles": {
+            "description": "FILE: how many files it takes.",
+            "type": "number"
+          },
+          "min": {
+            "description": "NUMBER only.",
+            "nullable": true,
+            "type": "number"
+          },
           "options": {
             "items": {
               "$ref": "#/components/schemas/StorefrontWebsiteFormOptionDto"
             },
             "nullable": true,
             "type": "array"
+          },
+          "other": {
+            "description": "Options: \"_other\" is offered too; its words are sent as \"<key>._other\".",
+            "type": "boolean"
           },
           "photos": {
             "description": "FILE: photos are accepted too.",
@@ -13900,6 +14003,9 @@
               "PHONE",
               "NUMBER",
               "DATE",
+              "TIME",
+              "RATING",
+              "SCORE",
               "CARDS",
               "PILLS",
               "SELECT",
@@ -13907,7 +14013,8 @@
               "COUNTRY",
               "URL",
               "FILE",
-              "CONSENT"
+              "CONSENT",
+              "MARKETING"
             ],
             "type": "string"
           }
@@ -13921,6 +14028,11 @@
           "required",
           "half",
           "photos",
+          "maxFiles",
+          "maxFileBytes",
+          "other",
+          "min",
+          "max",
           "options",
           "showWhen"
         ],
@@ -33756,6 +33868,59 @@
           }
         },
         "summary": "Send a filled-in form (multipart; each file under its field key)",
+        "tags": [
+          "Storefront Forms"
+        ]
+      }
+    },
+    "/storefront/forms/{key}/views": {
+      "post": {
+        "operationId": "StorefrontWebsiteFormsController_seen",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeenWebsiteFormDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": ""
+          }
+        },
+        "summary": "Somebody saw the form: one more in the count of the day, nothing else kept",
         "tags": [
           "Storefront Forms"
         ]
