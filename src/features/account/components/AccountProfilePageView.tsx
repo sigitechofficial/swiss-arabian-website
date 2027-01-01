@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountPageTitle } from "./AccountPageTitle";
 import { ChevronRight } from "lucide-react";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useState } from "react";
@@ -32,6 +33,8 @@ import { AccountPhonesSection } from "./AccountPhonesSection";
 import { AccountPrefBlock, PROFILE_MEASURE } from "./AccountPrefBlock";
 import { AccountSearchAlertsSection } from "./AccountSearchAlertsSection";
 import { tapArea } from "@/styles/tapArea";
+import { accountBlock, accountBlockRows, accountSectionTitle } from "@/styles/accountChrome";
+import { brandLinkEnabled } from "@/lib/brand/features";
 import { BusyLabel } from "@/components/ui/BusyContent";
 
 function DetailRow({
@@ -161,102 +164,94 @@ function ProfileContent() {
 
   return (
     <>
-      <header className="border-b border-sa-border py-6">
-        <div className={accountContainer}>
-          <h1 className="text-title-lg font-bold text-sa-primary">{t("account.tab.profile")}</h1>
-        </div>
-      </header>
+      <AccountPageTitle title={t("account.tab.profile")} />
 
-      <section className={`${accountContainer} py-8`}>
-        <div className={PROFILE_MEASURE}>
-          <h2 className="text-body font-semibold text-sa-primary">
-            {t("account.details")}
-          </h2>
-          <div className="mt-2">
-            {editingName ? (
-              <NameEditor onDone={() => setEditingName(false)} />
-            ) : (
+      {/* Every section a white block in one column (owner, 2027-01-01), 20px apart. */}
+      <div className={`${accountContainer} pb-[clamp(2rem,4vw,3rem)]`}>
+        <div className={`${PROFILE_MEASURE} flex flex-col gap-5`}>
+          <section className={accountBlock}>
+            <h2 className={accountSectionTitle}>{t("account.details")}</h2>
+            <div className={`mt-2 ${accountBlockRows}`}>
+              {editingName ? (
+                <NameEditor onDone={() => setEditingName(false)} />
+              ) : (
+                <DetailRow
+                  label={t("account.name")}
+                  value={displayName}
+                  onEdit={() => setEditingName(true)}
+                />
+              )}
+              <DetailRow label={t("account.email")} value={email} />
+              <AccountDateOfBirthRow />
               <DetailRow
-                label={t("account.name")}
-                value={displayName}
-                onEdit={() => setEditingName(true)}
+                label={t("account.password")}
+                value="••••••••••••"
+                editHref="/account/security"
               />
-            )}
-            <DetailRow label={t("account.email")} value={email} />
-            <AccountDateOfBirthRow />
-            <DetailRow
-              label={t("account.password")}
-              value="••••••••••••"
-              editHref="/account/security"
-            />
-          </div>
-          <AccountPhonesSection />
-          <div className="border-b border-sa-border py-5">
-            <p className="text-caption font-semibold text-sa-primary">{t("pages.title.reviews")}</p>
-            <p className="mt-1 text-label text-sa-secondary">
-              {t("account.reviewsText")}
-            </p>
+            </div>
+          </section>
+
+          <section className={accountBlock}>
+            <AccountPhonesSection />
+          </section>
+
+          <section className={accountBlock}>
+            <h2 className={accountSectionTitle}>{t("pages.title.reviews")}</h2>
+            <p className="mt-1 text-label text-sa-secondary">{t("account.reviewsText")}</p>
             <LocaleLink href="/account/reviews" className={`${accountLinkBtn} mt-3`}>
               {t("account.manageReviews")}
               <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
             </LocaleLink>
-          </div>
-        </div>
-      </section>
+          </section>
 
-      <section className="bg-section-soft py-8">
-        <div className={accountContainer}>
-          <div className={PROFILE_MEASURE}>
-            <h2 className="text-body font-semibold text-sa-primary">
-              {t("account.passkeys")}
-            </h2>
-            <p className="mt-3 text-label leading-normal text-sa-secondary">
-              {t("account.passkeysText")}
-            </p>
-            <div className="mt-8 border-t border-sa-border pt-3">
-              <button
-                type="button"
-                onClick={() => soon(t, t("account.passkeys"))}
-                className={`${tapArea} text-label font-semibold text-terra hover:underline`}
-              >
-                {t("account.addPasskey")}
-              </button>
+          <section className={accountBlock}>
+            <h2 className={accountSectionTitle}>{t("account.passkeys")}</h2>
+            <p className="mt-1 text-label leading-normal text-sa-secondary">{t("account.passkeysText")}</p>
+            <button
+              type="button"
+              onClick={() => soon(t, t("account.passkeys"))}
+              className={`${tapArea} mt-3 text-label font-semibold text-terra hover:underline`}
+            >
+              {t("account.addPasskey")}
+            </button>
+          </section>
+
+          {/* Checkout preferences: where orders go and how they are paid, in one block. */}
+          <section className={accountBlock}>
+            <h2 className={accountSectionTitle}>{t("account.checkoutPrefs")}</h2>
+            <div className="mt-3 flex flex-col divide-y divide-sa-border">
+              <div className="flex flex-wrap items-center justify-between gap-3 [&:not(:last-child)]:pb-4">
+                <h3 className="m-0 text-body-sm font-medium text-sa-primary">{t("account.shippingAddresses")}</h3>
+                <LocaleLink href="/account/addresses" className={accountLinkBtn}>
+                  {t("account.manageAddresses")}
+                  <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
+                </LocaleLink>
+              </div>
+              {brandLinkEnabled("/account/payments") ? (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
+                <h3 className="m-0 text-body-sm font-medium text-sa-primary">{t("account.paymentMethods")}</h3>
+                <LocaleLink href="/account/payments" className={accountLinkBtn}>
+                  {t("account.viewPayments")}
+                  <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
+                </LocaleLink>
+              </div>
+              ) : null}
             </div>
-          </div>
+          </section>
+
+          <AccountPrefBlock title={t("account.commsPrefs")}>
+            <AccountConsentsSection />
+          </AccountPrefBlock>
+
+          <AccountPrefBlock title={t("stockAlertsTitle")}>
+            <AccountStockAlertsSection />
+          </AccountPrefBlock>
+
+          <AccountSearchAlertsSection />
+
+          <AccountDeleteSection />
         </div>
-      </section>
-
-      <section className={`${accountContainer} py-6`}>
-        <h2 className="text-title font-bold text-sa-primary">
-          {t("account.checkoutPrefs")}
-        </h2>
-      </section>
-
-      <AccountPrefBlock title={t("account.shippingAddresses")}>
-        <LocaleLink href="/account/addresses" className={accountLinkBtn}>
-          {t("account.manageAddresses")}
-          <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
-        </LocaleLink>
-      </AccountPrefBlock>
-
-      <AccountPrefBlock title={t("account.paymentMethods")}>
-        <LocaleLink href="/account/payments" className={accountLinkBtn}>
-          {t("account.viewPayments")}
-          <ChevronRight size={16} className="rtl:rotate-180" aria-hidden="true" />
-        </LocaleLink>
-      </AccountPrefBlock>
-
-      <AccountPrefBlock title={t("account.commsPrefs")} soft>
-        <AccountConsentsSection />
-      </AccountPrefBlock>
-
-      <AccountPrefBlock title={t("stockAlertsTitle")}>
-        <AccountStockAlertsSection />
-      </AccountPrefBlock>
-
-      <AccountSearchAlertsSection />
-
-      <AccountDeleteSection />
+      </div>
     </>
   );
 }

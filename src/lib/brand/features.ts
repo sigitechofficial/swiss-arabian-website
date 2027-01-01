@@ -26,7 +26,31 @@ export const FEATURE_ROUTES: Readonly<Record<BrandFeature, readonly string[]>> =
   giftBox: ["/gift-box"],
   employeeBenefits: ["/account/employee-benefits"],
   reviews: ["/reviews"],
+  accountPayments: ["/account/payments"],
 };
+
+/**
+ * Where a switched-off section sends its old addresses instead of "not found" (an account page a
+ * shopper may have bookmarked). A section not listed answers not found.
+ */
+export const FEATURE_OFF_REDIRECTS: Readonly<Partial<Record<BrandFeature, string>>> = {
+  accountPayments: "/account",
+};
+
+/**
+ * The address to send a switched-off section's path to (`/ar/account/payments` → `/ar/account`),
+ * keeping its language prefix; null when the section is on or has no such address.
+ */
+export function switchedOffRedirect(href: string, features: BrandFeatures = brandFeatures()): string | null {
+  const feature = featureForPath(href);
+  if (!feature || brandFeatureEnabled(feature, features)) return null;
+  const target = FEATURE_OFF_REDIRECTS[feature];
+  if (!target) return null;
+  const path = href.split(/[?#]/)[0] || "/";
+  const bare = stripLocalePrefix(path);
+  const languagePrefix = bare === "/" ? path.replace(/\/+$/, "") : path.slice(0, path.length - bare.length);
+  return `${languagePrefix}${target}`;
+}
 
 /** The deployment's brand config (build-time brand code, else the default brand). */
 function deploymentBrand(): BrandConfig {

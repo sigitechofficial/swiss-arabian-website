@@ -156,7 +156,8 @@ export function CheckoutPageView() {
     // Apple Pay / Google Pay (Stripe) inside the payment step ask the checkout for their order.
     <WalletOrderPlacementProvider value={placeOrderForWallet}>
     <WalletFieldsCheckProvider value={walletFieldsCheck}>
-    <div>
+    {/* Nothing heavier than medium at checkout (owner's rule, app/globals.css). */}
+    <div data-weight-cap="">
       <section
         className={collectionHeadFlush}
         aria-labelledby="checkout-heading"
@@ -182,7 +183,7 @@ export function CheckoutPageView() {
           </header>
 
           {/* Which items are left out, and why: from the bag as it is now (821, 828). */}
-          <BagLineNotices className="mb-6" />
+          <BagLineNotices className="mb-6" heldInDialog={{ active: true }} />
 
           {showLayout ? (
             <div className={checkoutLayout}>

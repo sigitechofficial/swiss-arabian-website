@@ -120,7 +120,7 @@ describe("rewards account", () => {
     renderRewards();
     expect(await screen.findByText("5,420")).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "My rewards" }),
+      screen.getByRole("heading", { name: "Rewards" }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "Available points" }),

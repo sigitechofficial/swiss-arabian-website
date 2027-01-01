@@ -257,7 +257,9 @@ describe("staff discount summary", () => {
 
   it("does not invent a discount for an authorized employee without one", () => {
     render(<StaffDiscountSummary checkout={noDiscountView} currency="AED" surface="checkout" />);
-    expect(screen.getByText("Staff discount is not available on this order.")).toBeInTheDocument();
+    // No staff price on this bag: no staff box at all (owner, 2027-01-01).
+    expect(screen.queryByText("Staff discount is not available on this order.")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Staff discount")).not.toBeInTheDocument();
     expect(screen.queryByText("Staff Discount (preview)")).not.toBeInTheDocument();
     expect(screen.queryByText("Amount limit")).not.toBeInTheDocument();
     expect(screen.queryByText(`${aed("100.00")}`)).not.toBeInTheDocument();

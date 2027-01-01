@@ -28,4 +28,9 @@ describe("distinctSize (bag and order lines)", () => {
     expect(distinctSize("Violet & Peach", "- 300ml")).toBe("300ml");
     expect(distinctSize("Violet & Peach", "EDP -")).toBe("EDP");
   });
+
+  it("does not count a full stop at the end as another name", () => {
+    expect(distinctSize("Shaghaf Vanilla Toffee Mini - 25 ML", "SHAGHAF VANILLA TOFFEE MINI - 25 ML.")).toBeNull();
+    expect(distinctSize("Shaghaf Oud", "EDP - 75ML.")).toBe("EDP - 75ML");
+  });
 });

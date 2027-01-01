@@ -201,7 +201,8 @@ export function CartPageView() {
   }
 
   return (
-    <div>
+    // Nothing heavier than medium on the bag page (owner's rule, app/globals.css).
+    <div data-weight-cap="">
       <section className={collectionHeadFlush} aria-labelledby="cart-heading">
         <div className={pageContainer}>
           <nav
@@ -228,7 +229,8 @@ export function CartPageView() {
           </header>
 
           <CartPaymentConfirmingNotice />
-          <BagLineNotices className="mb-6" />
+          {/* Nothing orderable left: the notices are all the bag has, so they lead. */}
+          {isEmpty ? <BagLineNotices className="mb-6" heldInDialog={{ active: true }} /> : null}
 
           {!ready ? (
             <PageLoading shape="bag" lines={bagLineCount} label={copy("loadingLabel.bag")} />
@@ -351,6 +353,8 @@ export function CartPageView() {
                     <GiftWithPurchase snapshot={promotions} currency={currency} surface="page" chooser={false} />
                   )}
                 </div>
+                {/* Items left out of the order, under the ones in it (owner, 2027-01-01). */}
+                <BagLineNotices heldInDialog={{ active: true }} />
                 {/* The products that complete an offer; the 22px inset keeps the first pick off the card's edge. */}
                 <div className={`${cartLinesCard} ${surfaceCardPad} empty:hidden`}>
                   <PromotionQuickAdd surface="cart" />

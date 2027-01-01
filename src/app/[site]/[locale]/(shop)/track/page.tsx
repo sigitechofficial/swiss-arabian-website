@@ -26,14 +26,15 @@ export default async function TrackLookupPage() {
   if (!design2 || !hero || hero.type !== "PAGE_HERO") return <TrackLookupView />;
   return (
     <div className="medium-only bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
+      {/* The small header of the contact page (owner 2027-01-01). */}
       <D2Hero
+        compact
+        smallTitle
         config={hero.config}
         breadcrumb={{ homeLabel: t("home"), label: hero.config.title, ariaLabel: t("designPages.breadcrumb") }}
       />
       <D2TrackLookup />
-      <div className="pt-8 md:pt-12">
-        <D2SectionList sections={design2.filter((section) => section !== hero)} t={t} whatsappUrl={null} />
-      </div>
+      <D2SectionList dense sections={design2.filter((section) => section !== hero)} t={t} whatsappUrl={null} />
     </div>
   );
 }

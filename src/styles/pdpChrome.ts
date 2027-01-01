@@ -170,7 +170,7 @@ export const pdpBuyDocked =
   "max-[767px]:pb-[calc(0.625rem+env(safe-area-inset-bottom,0px))] max-[767px]:border-[var(--line,#d9ccb4)] max-[767px]:bg-[var(--cream,#faf6ee)] max-[767px]:below-bar-fill max-[767px]:fixed max-[767px]:inset-x-0 max-[767px]:bottom-0 max-[767px]:m-0 max-[767px]:box-border max-[767px]:w-full";
 
 export const pdpQty =
-  "inline-flex flex-none items-center rounded-full border border-[var(--line,#d9ccb4)] bg-white max-[767px]:flex-none";
+  "inline-flex flex-none items-center rounded-full bg-white shadow-[0_1px_2px_rgba(36,31,27,0.05)] max-[767px]:flex-none";
 
 export const pdpQtyBtn =
   "inline-flex h-11 w-10 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[#2a201a]! disabled:cursor-not-allowed disabled:text-[rgba(42,32,26,0.35)]! max-[767px]:h-10 max-[767px]:w-[36px] [&_svg]:size-4";
@@ -183,7 +183,7 @@ export const pdpAdd =
   "inline-flex min-h-11 flex-[1_1_12rem] flex-wrap items-center justify-center gap-x-1.5 cursor-pointer rounded-full border border-copper! bg-copper! px-5 text-caption! font-medium! tracking-[var(--tracking-mid,0.08em)] text-white! uppercase transition-[background-color,border-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-copper-deep! hover:bg-copper-deep! disabled:cursor-not-allowed disabled:opacity-55 max-[767px]:min-w-[min(100%,9rem)] max-[767px]:flex-[1_1_auto] max-[767px]:flex-col max-[767px]:gap-0 max-[767px]:min-h-10 max-[767px]:px-3 max-[767px]:leading-[1.25] max-[767px]:text-caption! max-[767px]:tracking-[0.04em]";
 
 export const pdpWish =
-  "inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-full border border-[var(--line,#d9ccb4)] bg-white text-[#2a201a]! transition-[border-color,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:border-[#2a201a] aria-pressed:border-[#d4576f]! aria-pressed:text-[#d4576f]! max-[767px]:size-10 [&_svg]:size-5 aria-pressed:[&_svg]:fill-current";
+  "inline-flex size-11 flex-none cursor-pointer items-center justify-center rounded-full bg-white text-[#2a201a]! shadow-[0_1px_2px_rgba(36,31,27,0.05)] transition-[box-shadow,color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:shadow-[0_6px_18px_rgba(36,31,27,0.12)] aria-pressed:text-[#d4576f]! max-[767px]:size-10 [&_svg]:size-5 aria-pressed:[&_svg]:fill-current";
 
 /**
  * The space above and below every product page section: the home page's own (owner, 2026-12-25; was
@@ -217,13 +217,13 @@ export const compositionTitle =
 
 /** The composition's tabs, from tablets up. */
 export const compTabs =
-  "mt-2 mb-3 flex flex-wrap gap-x-[0.4rem] gap-y-[0.35rem] border-b border-[var(--line)] max-[767px]:hidden";
+  "mt-2 mb-3 flex flex-wrap gap-x-[0.4rem] gap-y-[0.35rem] border-b border-[var(--line-soft,var(--line))] max-[767px]:hidden";
 
 export const compTab =
-  "mb-[-1px] cursor-pointer appearance-none rounded-t-[6px] border-0 border-b-[3px] border-transparent bg-transparent px-[0.95rem] pt-[0.7rem] pb-[0.75rem] text-label! font-semibold! text-[var(--ink-2)]! transition-[color,border-color,background-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:text-copper!";
+  "mb-[-1px] cursor-pointer appearance-none rounded-t-[6px] border-0 border-b-[3px] border-transparent bg-transparent px-[0.95rem] pt-[0.7rem] pb-[0.75rem] text-label! font-medium! text-[var(--ink-2)]! transition-[color,border-color,background-color] duration-[var(--dur,0.4s)] ease-[var(--ease,ease)] hover:text-copper!";
 
 export const compTabActive =
-  "border-b-copper bg-[rgb(140_68_53/0.1)] font-bold! text-copper!";
+  "border-b-copper bg-[rgb(140_68_53/0.1)] font-medium! text-copper!";
 
 /**
  * One table look for Notes, Details, More details and Shipping (owner, 2026-12-27): every value
@@ -238,10 +238,10 @@ export const compLabelColumn =
  * nothing below moves when they switch (owner, 2026-12-27). Phones: one accordion under a line.
  */
 export const compPanels =
-  `${compLabelColumn} min-[768px]:grid max-[767px]:border-t max-[767px]:border-[var(--line)]`;
+  `${compLabelColumn} min-[768px]:grid max-[767px]:border-t max-[767px]:border-[var(--line-soft,var(--line))]`;
 
 export const compItem =
-  "min-w-0 min-[768px]:[grid-area:1/1] max-[767px]:border-b max-[767px]:border-[var(--line)]";
+  "min-w-0 min-[768px]:[grid-area:1/1] max-[767px]:border-b max-[767px]:border-[var(--line-soft,var(--line))]";
 
 export const compHeading = "m-0 min-[768px]:hidden";
 
@@ -296,7 +296,7 @@ export const compCode = "mt-3 text-caption text-[var(--ink-2)]";
 export const compRows = "m-0 list-none p-0";
 
 export const compRow =
-  "grid grid-cols-[var(--comp-label)_minmax(0,1fr)] items-baseline gap-x-3 border-t border-[var(--line)] py-2 first:border-t-0 first:pt-0";
+  "grid grid-cols-[var(--comp-label)_minmax(0,1fr)] items-baseline gap-x-3 border-t border-[var(--line-soft,var(--line))] py-2 first:border-t-0 first:pt-0";
 
 /** In normal letters, as the values beside it (owner, 2026-12-28; capitals before). */
 export const compLabel = "m-0 text-label font-medium text-copper";
@@ -366,7 +366,7 @@ export const reviewsList =
 export const reviewsItem =
   "flex min-h-[8.5rem] w-[16.5rem] flex-none snap-start flex-col gap-[0.45rem] rounded-lg bg-[#f3f0ea] px-4 py-[0.9rem] max-[767px]:w-[14.5rem]";
 
-export const reviewsCardTitle = "m-0 mb-[0.35rem] text-body font-semibold";
+export const reviewsCardTitle = "m-0 mb-[0.35rem] text-body font-medium";
 
 export const reviewsBody =
   "m-0 line-clamp-3 text-caption leading-[1.45] font-normal text-[var(--ink,#241f1b)]";

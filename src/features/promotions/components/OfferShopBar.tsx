@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState, type RefObject } from "react";
-import { useMediaQuery } from "@/hooks/useMediaQuery";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { setPinnedBottomBarHeight } from "@/lib/layout/bottomBar";
 
 /** The offer page's tray and summary stop being sticky below this width (globals.css .bundle-dock). */
-const STACKED = "(max-width: 899px)";
 
 /**
  * QA-108: on a phone the bundle box sits at the top of the page, so after scrolling to the products
@@ -40,7 +38,6 @@ export function OfferShopBar({
   statusId: string;
   onAdd: () => void;
 }) {
-  const stacked = useMediaQuery(STACKED);
   const [buttonInView, setButtonInView] = useState(true);
 
   useEffect(() => {
@@ -51,7 +48,9 @@ export function OfferShopBar({
     return () => observer.disconnect();
   }, [summaryButtonRef]);
 
-  const shown = stacked && !buttonInView;
+  // Every screen size now (owner, 2027-01-01): the summary above is no longer pinned, so once its
+  // button scrolls away this slim bar carries the picks, the total and the button.
+  const shown = !buttonInView;
   useEffect(() => {
     setPinnedBottomBarHeight(shown ? 72 : 0);
     return () => setPinnedBottomBarHeight(0);
@@ -61,20 +60,20 @@ export function OfferShopBar({
   return (
     <div
       data-offer-shop-bar
-      className="below-bar-fill [--below-bar:white] fixed inset-x-0 bottom-0 z-[200] flex items-center gap-3 border-t border-black/10 bg-white/95 px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur"
+      className="below-bar-fill [--below-bar:white] fixed inset-x-0 bottom-0 z-[200] flex items-center gap-3 bg-white/95 px-[max(1rem,calc((100vw-72rem)/2))] pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur"
     >
       <p className="m-0 flex min-w-0 shrink-0 flex-col leading-tight">
         {/* Re-mounted on each add, so the count pulses once (reduced motion: no pulse). */}
-        <span key={pickedCount} className="text-caption font-semibold tracking-[0.06em] text-copper uppercase offer-row">
+        <span key={pickedCount} className="text-label font-medium text-copper offer-row">
           {picked}
         </span>
         {total != null && currency ? (
-          <BusyAmount className="text-body font-semibold" amount={total} currency={currency} busy={busy} />
+          <BusyAmount className="text-body font-medium" amount={total} currency={currency} busy={busy} />
         ) : null}
       </p>
       <button
         type="button"
-        className={`flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full border-0 px-3 text-label font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-copper/45"}`}
+        className={`flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-full border-0 px-3 text-body-sm font-medium whitespace-nowrap text-white ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-black/[0.08] text-black/40!"}`}
         disabled={!ready}
         aria-describedby={statusId}
         onClick={onAdd}

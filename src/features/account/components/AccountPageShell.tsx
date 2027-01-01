@@ -15,7 +15,8 @@ type AccountPageShellProps = {
  */
 export function AccountPageShell({ children }: AccountPageShellProps) {
   return (
-    <div className="bg-page">
+    // data-weight-cap: nothing heavier than medium on account pages (brands/swiss-arabian/account.css).
+    <div className="bg-page" data-weight-cap="">
       <AccountTabNav />
       <Reveal fade>{children}</Reveal>
     </div>

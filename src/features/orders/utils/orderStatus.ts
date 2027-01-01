@@ -280,13 +280,12 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
       if (t.includes("partially refunded")) return "orders.event.partlyRefunded";
       if (t.includes("refund")) return "orders.event.refundUpdate";
       if (t.includes("fail") || t.includes("declin")) return "orders.event.paymentFailed";
-      if (t.includes("confirm") || t.includes("paid") || t.includes("captur")) return "orders.event.paymentConfirmed";
-      if (t.includes("authoriz")) return "orders.event.paymentAuthorized";
-      if (t.includes("initiat")) return "orders.event.paymentStarted";
-      if (t.includes("pending")) return null;
-      return "orders.event.paymentUpdated";
+      // Payment started, authorized, confirmed, updated: the shop's own steps, not news for the
+      // shopper, whose progress already says "Confirmed" (owner, 2027-01-01).
+      return null;
     case "CANCELLATION_WINDOW_STARTED":
-      return "orders.event.processing";
+      // "Order being processed": internal, the same (owner, 2027-01-01).
+      return null;
     case "CANCELLATION_WINDOW_ENDED":
       return "orders.event.confirmed";
     case "FULFILLMENT_STATUS_CHANGED":
@@ -321,7 +320,7 @@ function orderEventLabel(eventType: string, title: string | null, translate: Tra
   if (key) return translate(key);
   // These titles are written for staff ("Order status changed to IN_TRANSIT", "Bag returned to the
   // shopper"), and the milestone has its own entry. Unknown events carry the backend's own title.
-  if (["STATUS_CHANGED", "PAYMENT_STATUS_CHANGED", "FULFILLMENT_STATUS_CHANGED"].includes(eventType)) return null;
+  if (["STATUS_CHANGED", "PAYMENT_STATUS_CHANGED", "FULFILLMENT_STATUS_CHANGED", "CANCELLATION_WINDOW_STARTED"].includes(eventType)) return null;
   return title ? sentenceCase(title) : null;
 }
 

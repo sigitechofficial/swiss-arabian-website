@@ -12,9 +12,14 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { formatPriceText } from "@/lib/format/money";
 import { BusyAmount } from "@/components/ui/BusyContent";
 import { MediaImage } from "@/components/ui/MediaImage";
-import { useTakeOneFromBag } from "@/features/cart/hooks/useRemoveBagLine";
+import { useRemoveBagLine, useSetBagLineQuantity } from "@/features/cart/hooks/useRemoveBagLine";
+import { toast } from "@/components/ui/Toaster";
+import { CardFactsLine } from "@/features/catalog/components/CardFactsLine";
+import type { CardBottlesChoice } from "@/features/catalog/hooks/useCardBottles";
+import type { ProductSummary } from "@/features/catalog/types/product";
+import { CardScent } from "@/features/home/components/landing/CardScent";
 import { useCartStore } from "@/stores/useCartStore";
-import { cardImg, cardMedia, productTile, photoCorner } from "@/styles/productCard";
+import { cardImg, cardMedia, cardName, productTile, photoCorner } from "@/styles/productCard";
 import { useOfferProductPrice, useOfferShop, type OfferShopProduct } from "../hooks/useOfferShop";
 import { OfferShopBar } from "./OfferShopBar";
 import { OfferDetailsView, offerHasPiecesToChoose } from "./OfferDetailsView";
@@ -22,6 +27,24 @@ import { OfferDetailsView, offerHasPiecesToChoose } from "./OfferDetailsView";
 /** Swiss Arabian's offer link page (/offers/[code]); logic in `useOfferShop`. */
 /** A product card's pick button, unavailable and available (one style for both card layouts). */
 const PICK_UNAVAILABLE = "cursor-not-allowed border-0 bg-[#efe6dc] text-[#b3a496]";
+/** The offer's pieces never switch bottles on their face. */
+const NO_BOTTLES: CardBottlesChoice = { choices: [], choose: () => {} };
+
+/** An offer piece as the shop's own card reads a product, so the two draw the same lines from one code path. */
+function shopCardProduct(product: OfferShopProduct, currency: string | null): ProductSummary {
+  return {
+    id: product.productId,
+    slug: product.slug ?? "",
+    title: product.title,
+    price: product.amount != null ? Number(product.amount) : null,
+    currency,
+    formatLabel: product.formatLabel ?? null,
+    targetGender: product.targetGender ?? null,
+    fragranceFamilyCodes: product.fragranceFamilyCodes ?? [],
+    rating: product.rating ?? null,
+  };
+}
+
 const PICK_AVAILABLE = "cursor-pointer border-0 bg-copper text-white hover:bg-copper-deep";
 
 export function OfferShop({ code }: { code: string }) {
@@ -29,7 +52,8 @@ export function OfferShop({ code }: { code: string }) {
   const offer = useOfferShop(code);
   const summaryButtonRef = useRef<HTMLButtonElement | null>(null);
   const bagLines = useCartStore((state) => state.lines);
-  const takeOneFromBag = useTakeOneFromBag();
+  const removeBagLine = useRemoveBagLine();
+  const setBagLineQuantity = useSetBagLineQuantity();
   // U115: a failed "add to bag" is also a toast (the line on the page stays). Before the early returns.
   useFailureToast(offer.status === "ready" && offer.addFailed ? offer.shop?.copy.add : null, { inline: true });
   if (offer.status === "loading") return <PageLoading shape="grid" />;
@@ -41,8 +65,8 @@ export function OfferShop({ code }: { code: string }) {
     return (
       <OfferDetailsView
         offer={shop.offer}
-        headingClassName="[overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[var(--ink)]"
-        buttonClassName="inline-flex min-h-11 items-center justify-center rounded-full bg-copper px-6 text-label font-semibold tracking-[0.04em] text-white uppercase no-underline hover:bg-copper-deep"
+        headingClassName="[overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-title-lg leading-[1.15] font-normal tracking-[-0.01em] text-[var(--ink)] max-[599px]:text-title"
+        buttonClassName="inline-flex min-h-11 items-center justify-center rounded-full bg-copper px-6 text-body-sm font-medium text-white no-underline hover:bg-copper-deep"
       />
     );
   }
@@ -81,19 +105,22 @@ export function OfferShop({ code }: { code: string }) {
   const progress =
     unfilled.length === 0
       ? (!pending && preview?.message) || t("bundle.ready")
-      : t("bundle.addMore", {
-          count: Math.max(required - picked, 1),
-          offer: shop.offer.badge || shop.offer.publicTitle,
-        });
+      : // The saving is already in the title and subtitle: here only what is left (owner, 2027-01-01).
+        t("bundle.moreToGo", { count: String(Math.max(required - picked, 1)) });
   const statusId = `offer-status-${code}`;
+  // Nothing picked and nothing in the bag: no "0.00" rows.
+  const nothingYet = picked === 0 && !preview?.includesBag && !Number(total ?? 0);
 
   return (
-    <article className="flex w-full min-w-0 flex-col pb-16 max-[899px]:pb-28">
-      <div className="bundle-dock sticky z-30 -mx-[var(--chrome-edge,1rem)] bg-[var(--cream,#faf6ee)] px-[var(--chrome-edge,1rem)] py-3 min-[1200px]:mx-0 min-[1200px]:px-0">
+    // Nothing heavier than medium on the offer page (owner's rule, app/globals.css).
+    <article className="flex w-full min-w-0 flex-col pb-16 max-[899px]:pb-28" data-weight-cap="">
+      {/* Not pinned (owner, 2027-01-01: it covered the products): once its button scrolls away, the slim
+          bar at the foot of the screen (OfferShopBar) carries the picks, the total and the button. */}
+      <div className="py-3">
         <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_272px]">
-          <div className="min-w-0 rounded-2xl bg-[#f3ece4] px-5 py-4">
+          <div className="min-w-0 rounded-[8px] bg-white p-5 shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)]">
             <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-              <h1 className="m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-display leading-none font-medium tracking-[-0.03em] text-[#1a1a1a]">
+              <h1 className="m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-title-lg leading-[1.15] font-normal tracking-[-0.01em] text-[#1a1a1a] max-[599px]:text-title">
                 {shop.offer.publicTitle || t("bundle.title")}
               </h1>
               <p className="m-0 text-body text-[#5e5852]">
@@ -122,9 +149,6 @@ export function OfferShop({ code }: { code: string }) {
                               <MediaImage className="h-full w-full object-contain" src={bagPiece.imageUrl} alt="" width={96} height={96} />
                             ) : null}
                           </span>
-                          <span className="absolute inset-x-1 bottom-1 rounded-full bg-white/90 px-1.5 py-0.5 text-center text-caption leading-tight font-semibold text-[var(--ink)]">
-                            {t("bundle.inYourBag")}
-                          </span>
                         </button>
                         {/* A piece already in the bag counts towards the set; it can be taken out here too,
                             like a chosen piece (owner, 2026-12-18: "no way to remove it"). */}
@@ -135,7 +159,20 @@ export function OfferShop({ code }: { code: string }) {
                             aria-label={t("bundle.removeOne", { name: bagPiece.name ?? bagPiece.sku })}
                             onClick={() => {
                               const line = bagLineOf(bagLines, bagPiece);
-                              if (line) takeOneFromBag(line);
+                              if (!line) return;
+                              // The place empties, as the shopper expects: with more of this bottle in the bag
+                              // than the set uses, taking one out changed nothing here (owner, 2027-01-01).
+                              const inSet = offer.trayPlaces.filter((place) => place.bagPiece?.sku === bagPiece.sku).length;
+                              const left = Math.max(0, Math.min(line.quantity, inSet) - 1);
+                              const name = titleWords(bagPiece.name ?? bagPiece.sku);
+                              if (left === 0) removeBagLine(line);
+                              else setBagLineQuantity(line, left);
+                              toast(
+                                left === 0
+                                  ? t("cart.unavailable.removed", { name })
+                                  : t("bundle.leftInBag", { name, count: String(left) }),
+                                "success",
+                              );
                             }}
                           >
                             <svg viewBox="0 0 20 20" className="size-2.5" fill="none" aria-hidden="true">
@@ -144,7 +181,7 @@ export function OfferShop({ code }: { code: string }) {
                           </button>
                         ) : null}
                         <p className="m-0 mt-2 line-clamp-2 min-h-[2lh] text-center text-caption leading-snug text-[var(--ink)]">
-                          {bagPiece.name ?? bagPiece.sku}
+                          {bagPiece.name ? titleWords(bagPiece.name) : bagPiece.sku}
                         </p>
                       </li>
                     );
@@ -192,7 +229,7 @@ export function OfferShop({ code }: { code: string }) {
                           className="block text-inherit no-underline"
                         >
                           <span
-                            className={`grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem] ${photoCorner} border border-dashed bg-[#faf7f2] text-[#b9aea2] ${current ? "border-[#c4b5a6]" : "border-[#ddd2c6]"}`}
+                            className={`grid size-[5.75rem] place-items-center min-[560px]:size-[7.25rem] ${photoCorner} text-[var(--copper)] transition-colors ${current ? "bg-[var(--cream-2)]" : "bg-[var(--cream)]"}`}
                           >
                             <svg
                               viewBox="0 0 20 20"
@@ -223,7 +260,7 @@ export function OfferShop({ code }: { code: string }) {
                   {t("bundle.bagPieceGone", { name: line.name ?? line.sku })}{" "}
                   <button
                     type="button"
-                    className="cursor-pointer border-0 bg-transparent p-0 font-semibold text-inherit underline underline-offset-2"
+                    className="cursor-pointer border-0 bg-transparent p-0 font-medium text-inherit underline underline-offset-2"
                     onClick={offer.openBag}
                   >
                     {t("bundle.changeInBag")}
@@ -232,14 +269,16 @@ export function OfferShop({ code }: { code: string }) {
               ))}
             </section>
           </div>
-          <aside className="flex flex-col rounded-2xl bg-[#f6f1eb] px-4 pt-4 pb-3.5">
+          <aside className="flex flex-col rounded-[8px] bg-white p-5 shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)]">
             {/* QA-116b: the box keeps one shape from the first load (rows with placeholder bars until
                 the first quote, the saving row's place kept, a two-line status), so a pick never changes
                 its height and moves the products under it. */}
             <div className="flex items-baseline justify-between gap-3 text-label text-[#6a625b]">
               {/* O1: with pieces already in the bag, the amounts are the bag plus the picks. */}
-              <span>{preview?.includesBag ? t("bundle.yourBagRow") : t("bundle.initialPrice")}</span>
-              <BusyAmount amount={subtotal} currency={currency} busy={pending} />
+              <span className={nothingYet ? "invisible" : undefined}>{preview?.includesBag ? t("bundle.yourBagRow") : t("bundle.initialPrice")}</span>
+              <span className={nothingYet ? "invisible" : undefined} aria-hidden={nothingYet || undefined}>
+                <BusyAmount amount={subtotal} currency={currency} busy={pending} />
+              </span>
             </div>
             {savingRows.length > 0 ? (
               savingRows.map((row) => (
@@ -265,9 +304,11 @@ export function OfferShop({ code }: { code: string }) {
             <p id={statusId} className="m-0 mt-2 min-h-[2lh] text-label leading-snug text-[#6f675f]" aria-live="polite" aria-busy={pending}>
               {progress}
             </p>
-            <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#e6dcd2] pt-3 text-body font-semibold tracking-[0.04em] text-[#1c1917] uppercase">
-              <span>{t("bundle.total")}</span>
-              <BusyAmount amount={total} currency={currency} busy={pending} />
+            <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#e6dcd2] pt-3 text-body font-medium text-[#1c1917]">
+              <span className={nothingYet ? "invisible" : undefined}>{t("bundle.total")}</span>
+              <span className={nothingYet ? "invisible" : undefined} aria-hidden={nothingYet || undefined}>
+                <BusyAmount amount={total} currency={currency} busy={pending} />
+              </span>
             </div>
             {addError ? (
               <p className="m-0 mt-2 text-label text-copper" role="alert">
@@ -275,7 +316,7 @@ export function OfferShop({ code }: { code: string }) {
               </p>
             ) : null}
             <button
-              className={`mt-3 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-3 text-label font-semibold tracking-[0.04em] whitespace-nowrap text-white uppercase ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-[#e7b2a8]"}`}
+              className={`mt-3 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-3 text-body-sm font-medium whitespace-nowrap text-white ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-black/[0.08] text-black/40!"}`}
               ref={summaryButtonRef}
               type="button"
               disabled={!ready}
@@ -296,7 +337,7 @@ export function OfferShop({ code }: { code: string }) {
               key={group.id}
               id={`offer-group-${group.id}`}
               aria-label={group.name}
-              className="scroll-mt-[calc(var(--site-header-h,9.25rem)+260px)]"
+              className="scroll-mt-[calc(var(--site-header-h,9.25rem)+1rem)]"
             >
               <h2 className="m-0 font-[family-name:var(--font-display)] text-title-lg font-normal text-[#2a201a]">
                 {group.name}
@@ -325,7 +366,7 @@ export function OfferShop({ code }: { code: string }) {
                           className="text-inherit no-underline"
                           href={`/products/${product.slug}`}
                         >
-                          <span className={`${cardMedia} block`}>
+                          <span className={`${cardMedia} relative block`}>
                             {product.image ? (
                               <MediaImage
                                 className={cardImg}
@@ -335,14 +376,17 @@ export function OfferShop({ code }: { code: string }) {
                                 height={240}
                               />
                             ) : null}
+                            {/* The shop card's own line at the photo's foot: "EDP · Men · 100ML". */}
+                            <CardFactsLine product={shopCardProduct(product, currency)} bottles={NO_BOTTLES} />
                           </span>
-                          <span className="mt-2.5 line-clamp-2 text-label leading-snug text-[#2a201a]">
-                            {titleWords(product.title)}
+                          <span className="mt-2.5 block">
+                            <CardScent codes={product.fragranceFamilyCodes} rating={product.rating} />
                           </span>
+                          <span className={`block ${cardName}`}>{titleWords(product.title)}</span>
                         </LocaleLink>
                       ) : (
                         <div>
-                          <span className={`${cardMedia} block`}>
+                          <span className={`${cardMedia} relative block`}>
                             {product.image ? (
                               <MediaImage
                                 className={cardImg}
@@ -352,10 +396,13 @@ export function OfferShop({ code }: { code: string }) {
                                 height={240}
                               />
                             ) : null}
+                            {/* The shop card's own line at the photo's foot: "EDP · Men · 100ML". */}
+                            <CardFactsLine product={shopCardProduct(product, currency)} bottles={NO_BOTTLES} />
                           </span>
-                          <span className="mt-2.5 line-clamp-2 block text-label leading-snug text-[#2a201a]">
-                            {titleWords(product.title)}
+                          <span className="mt-2.5 block">
+                            <CardScent codes={product.fragranceFamilyCodes} rating={product.rating} />
                           </span>
+                          <span className={`block ${cardName}`}>{titleWords(product.title)}</span>
                         </div>
                       )}
                       <div className="mt-auto">
@@ -365,7 +412,7 @@ export function OfferShop({ code }: { code: string }) {
                           // that becomes the stepper's "+" after the first pick, so focus and the reader's
                           // place stay on it (it was swapped for a new stepper and focus fell to <body>).
                           <div
-                            className={`mt-3 flex min-h-11 w-full items-center rounded-full ${
+                            className={`mt-3 flex min-h-9 w-full items-center rounded-full ${
                               selected ? "justify-between border border-copper bg-white text-copper" : ""
                             }`}
                           >
@@ -373,7 +420,7 @@ export function OfferShop({ code }: { code: string }) {
                               <button
                                 key="minus"
                                 type="button"
-                                className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper"
+                                className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper"
                                 aria-label={t("bundle.removeOne", { name: product.title })}
                                 onClick={() => removeSelection(group.id, product.sku)}
                               >
@@ -381,7 +428,7 @@ export function OfferShop({ code }: { code: string }) {
                               </button>
                             ) : null}
                             {selected ? (
-                              <span key="count" className="min-w-0 truncate text-caption font-semibold tracking-[0.06em] uppercase" aria-live="polite">
+                              <span key="count" className="min-w-0 truncate text-label font-medium" aria-live="polite">
                                 {t("bundle.inBundle", { count })}
                               </span>
                             ) : null}
@@ -390,8 +437,8 @@ export function OfferShop({ code }: { code: string }) {
                               type="button"
                               className={
                                 selected
-                                  ? "grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper aria-disabled:cursor-not-allowed aria-disabled:opacity-35"
-                                  : `inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-caption font-semibold tracking-[0.06em] uppercase ${
+                                  ? "grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border-0 bg-transparent p-0 text-body text-copper aria-disabled:cursor-not-allowed aria-disabled:opacity-35"
+                                  : `inline-flex min-h-9 w-full items-center justify-center rounded-full px-3 text-label font-medium ${
                                       disabled
                                         ? PICK_UNAVAILABLE
                                         : PICK_AVAILABLE
@@ -414,7 +461,7 @@ export function OfferShop({ code }: { code: string }) {
                         ) : (
                           <button
                             type="button"
-                            className={`mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-full px-3 text-caption font-semibold tracking-[0.06em] uppercase ${
+                            className={`mt-3 inline-flex min-h-9 w-full items-center justify-center rounded-full px-3 text-label font-medium ${
                               selected
                                 ? "cursor-pointer border border-copper bg-white text-copper"
                                 : disabled
@@ -465,10 +512,10 @@ function OfferPiecePrice({ product, currency }: { product: OfferShopProduct; cur
   const t = useShopCopy();
   const price = useOfferProductPrice(product, currency);
   if ("text" in price) {
-    return price.text ? <p className="m-0 mt-2 text-label font-semibold text-copper">{price.text}</p> : null;
+    return price.text ? <p className="m-0 mt-2 text-label font-medium text-copper">{price.text}</p> : null;
   }
   return (
-    <p className="m-0 mt-2 text-label font-semibold text-copper" data-offer-piece-price>
+    <p className="m-0 mt-2 text-label font-medium text-copper" data-offer-piece-price>
       {price.pending ? <PendingPrice text={formatMoney(price.now, price.currency)} /> : <bdi dir="ltr">{formatMoney(price.now, price.currency)}</bdi>}
       {price.was != null && !price.pending ? (
         <s className="ms-[6px] font-medium text-[var(--ink-2)]">

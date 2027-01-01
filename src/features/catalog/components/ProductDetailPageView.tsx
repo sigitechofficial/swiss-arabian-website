@@ -163,7 +163,8 @@ export function ProductDetailPageView({
   const set = setForVariant(apiProduct?.sets, product.variantId);
 
   return (
-    <div>
+    // Nothing heavier than medium on the product page (owner's rule, app/globals.css).
+    <div data-weight-cap="">
       <section className={pdpHero} aria-labelledby="product-name" data-reveal={reveal ? "play" : undefined}>
         <div className={pageContainer}>
           <nav className={pdpCrumbs} aria-label={copy("account.breadcrumbNav")}>

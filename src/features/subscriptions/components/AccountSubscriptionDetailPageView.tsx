@@ -18,7 +18,7 @@ import { listCustomerAddresses } from "@/features/account/api/customerAccount.se
 import { customerAccountKeys } from "@/features/account/api/customerAccount.keys";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
-import { accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
+import { accountPageHeading, accountPrimaryCta, orderNotice, orderNoticeTone } from "@/styles/accountChrome";
 import { boxRefunded, boxStatus, boxSteps, boxStillComing, monthNameOf, monthsFromAgreement, TRACKER_PAYMENT_LABEL, withBoxLabels, type SubscriptionMonthRow } from "../utils/subscriptionMonthlyTracker";
 import { FragranceChoiceSheet } from "./FragranceChoiceSheet";
 import { FragrancePicksSheet } from "./FragrancePicksSheet";
@@ -274,7 +274,7 @@ function SubscriptionDetailPage({ id, zoneCode, brandCode }: { id: string; zoneC
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-wrap items-center gap-3">
-                    <h1 className="m-0 text-display font-semibold tracking-[-0.01em]">
+                    <h1 className={`${accountPageHeading} in-[[data-brand=sapil]]:text-display in-[[data-brand=sapil]]:font-semibold in-[[data-brand=sapil]]:tracking-[-0.01em]`}>
                       {detail.data.planName?.trim() ||
                         (detail.data.audience === "WOMEN"
                           ? t("subs.detail.titleWomen")

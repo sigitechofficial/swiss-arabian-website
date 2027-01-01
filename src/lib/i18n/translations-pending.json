@@ -16,7 +16,21 @@
       "search.empty.explore",
       "search.empty.help",
       "search.empty.contact",
-      "search.drop.shopBy"
+      "search.drop.shopBy",
+      "account.tile.subscriptionsText",
+      "account.tile.employeeBenefitsText",
+      "employee.account.title",
+      "employee.account.name",
+      "employee.account.number",
+      "employee.account.role",
+      "employee.account.discountActive",
+      "employee.account.discountNotSet",
+      "assistant.offers.seePieces",
+      "cart.unavailable.ok",
+      "cart.unavailable.removeAll",
+      "cart.unavailable.bodyRemoved",
+      "bundle.leftInBag",
+      "bundle.moreToGo"
     ],
     "sapil:account": [
       "profileDetails"
@@ -748,7 +762,24 @@
       "forms.error.TOO_LARGE",
       "forms.error.TOO_MANY_FILES",
       "forms.error.ALL_FILES_TOO_LARGE",
-      "forms.short.upTo"
+      "forms.short.upTo",
+      "account.tile.subscriptionsText",
+      "account.tile.employeeBenefitsText",
+      "subs.ov.active",
+      "subs.ov.monthly",
+      "subs.ov.waiting",
+      "employee.account.title",
+      "employee.account.name",
+      "employee.account.number",
+      "employee.account.role",
+      "employee.account.discountActive",
+      "employee.account.discountNotSet",
+      "assistant.offers.seePieces",
+      "cart.unavailable.ok",
+      "cart.unavailable.removeAll",
+      "cart.unavailable.bodyRemoved",
+      "bundle.leftInBag",
+      "bundle.moreToGo"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",

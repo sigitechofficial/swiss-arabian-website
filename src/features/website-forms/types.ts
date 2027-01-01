@@ -22,7 +22,16 @@ export type FormFieldType =
   | "CONSENT"
   | "MARKETING";
 
-export type FormOption = { value: string; label: string; note: string | null; icon: string | null };
+export type FormOption = {
+  value: string;
+  label: string;
+  note: string | null;
+  icon: string | null;
+  /** COUNTRY: other words that find it (code, nationality words such as "Emirati", short forms). */
+  keywords?: string[];
+  /** COUNTRY: suggested at the top (the market's own country). */
+  pinned?: boolean;
+};
 
 export type FormField = {
   key: string;

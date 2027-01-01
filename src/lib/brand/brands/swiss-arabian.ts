@@ -89,5 +89,8 @@ export const swissArabian = defineBrand({
     giftBox: false,
     employeeBenefits: true,
     reviews: true,
+    // Payments is only "saved cards · coming soon" until saving cards is built (owner, 2027-01-01):
+    // hidden, and its address goes to the dashboard. Switch on again when saved cards ship.
+    accountPayments: false,
   },
 });

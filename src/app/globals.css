@@ -746,9 +746,13 @@ html:has([data-navbar][data-topbar-hidden="true"]) .bundle-dock {
   font-family: inherit;
   letter-spacing: 0;
 }
-/* The chat's reading font (Outfit, src/features/assistant/assistantFont.ts) for the messages, the comparison
-   and the message box; the house font after it for anything Outfit has no letters for (Arabic). */
-.sa-assistant-font .sa-assistant-text {
+/* The chat's font (Outfit, src/features/assistant/assistantFont.ts) for everything in the panel: messages,
+   product and offer cards, buttons (owner, 2027-01-01: one font in the chat); the house font after it for
+   anything Outfit has no letters for (Arabic). */
+.sa-assistant-font,
+.sa-assistant-font * {
+  /* Every element, so a shared piece that names its own font (the shop card's name) is Outfit here
+     too; the site stack after it still supplies the dirham sign and Arabic. */
   font-family: var(--font-assistant), var(--font-site);
 }
 
@@ -943,4 +947,30 @@ html[data-script="Arab"] {
   font-weight: 400;
   line-height: normal;
   color: var(--sa-text-secondary);
+}
+
+/*
+ * Swiss Arabian's account, order, tracking and order-success pages (owner, 2027-01-01: "no bolds,
+ * only medium"): nothing heavier than medium (500), text and buttons alike. Tailwind's weight
+ * utilities read these variables, so every font-semibold / font-bold under a page root marked
+ * data-weight-cap is medium; the elements the browser makes bold by default follow. The same rule
+ * gives one hairline colour: --line is the account's own pale line, and every divider that reads the
+ * shop's border colour takes it too (the rest of the shop keeps its --line).
+ * Here, not in a brand entry, because next dev loads one entry for every brand; a Sapil page (under
+ * data-brand="sapil") keeps its own type and lines.
+ */
+[data-weight-cap]:not([data-brand="sapil"] [data-weight-cap]) {
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 500;
+  --font-weight-black: 500;
+  /* The account's one hairline (owner's pick, 2027-01-01): every divider, tile line and card rule. */
+  --line: var(--line-soft);
+  /* border-sa-border / divide-sa-border read --sa-border-default directly (theme inline). */
+  --sa-border-default: var(--line);
+  --color-sa-border: var(--line);
+}
+
+[data-weight-cap]:not([data-brand="sapil"] [data-weight-cap]) :is(b, strong, th) {
+  font-weight: 500;
 }

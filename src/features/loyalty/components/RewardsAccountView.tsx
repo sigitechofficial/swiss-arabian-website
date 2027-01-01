@@ -1,5 +1,6 @@
 "use client";
 
+import { accountPageHeading } from "@/styles/accountChrome";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { accountContainer } from "@/features/account/constants/accountLayout";
@@ -38,7 +39,7 @@ function BirthdayBonusNote({ wallet }: { wallet: LoyaltyWalletView }) {
   const bonus = wallet.birthdayBonus;
   if (!bonus) return null;
   return (
-    <div className="mt-4 min-w-0 rounded-lg border border-sa-border px-4 py-3" data-testid="rewards-birthday-bonus">
+    <div className="mt-4 min-w-0 border-t border-[var(--line)] pt-4" data-testid="rewards-birthday-bonus">
       <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
         {t("loyalty.birthdayBonus")}
       </p>
@@ -109,7 +110,7 @@ function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
         <RewardsTierSection wallet={wallet} />
       )}
       <dl className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="min-w-0 rounded-lg border border-sa-border px-4 py-3">
+        <div className="min-w-0">
           <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
             {t("loyalty.pending")}
           </dt>
@@ -117,7 +118,7 @@ function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
             {t("loyalty.points", { points: formatPoints(wallet.pendingPoints) })}
           </dd>
         </div>
-        <div className="min-w-0 rounded-lg border border-sa-border px-4 py-3">
+        <div className="min-w-0">
           <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
             {t("loyalty.reserved")}
           </dt>
@@ -127,7 +128,7 @@ function RewardsSummary({ wallet }: { wallet: LoyaltyWalletView }) {
         </div>
       </dl>
       {wallet.debtPoints > 0 ? (
-        <div className="mt-4 min-w-0 rounded-lg border border-sa-border px-4 py-3">
+        <div className="mt-4 min-w-0 border-t border-[var(--line)] pt-4">
           <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">
             {t("loyalty.adjustment")}
           </p>
@@ -198,7 +199,7 @@ export function RewardsAccountView() {
     body = <PageLoading shape="list" label={t("loyalty.loading")} />;
   } else if (wallet.isError || !wallet.data) {
     body = (
-      <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">
+      <div className="rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] px-6 py-8">
         <p className="text-body-sm text-sa-primary">
           {t("loyalty.loadFailed")}
         </p>
@@ -224,7 +225,7 @@ export function RewardsAccountView() {
         {wallet.data.hasServerWallet ? (
           <div className="flex flex-col gap-6">
             <MembershipTiers wallet={wallet.data} />
-            <div className="rounded-lg border border-sa-border bg-page px-5 py-6 sm:px-7 sm:py-7">
+            <div className="rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] px-5 py-5 sm:px-6">
               <RewardsSummary wallet={wallet.data} />
               {wallet.data.unavailableMessage ? (
                 <p className="mt-5 max-w-[520px] text-label leading-relaxed text-sa-secondary">
@@ -252,7 +253,7 @@ export function RewardsAccountView() {
       </div>
     ) : (
       <div className="flex flex-col gap-10">
-        <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">
+        <div className="rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] px-6 py-8">
           <p className="max-w-[520px] text-body-sm leading-relaxed text-sa-primary">
             {wallet.data.unavailableMessage ? wordingText(t, wallet.data.unavailableMessage) : null}
           </p>
@@ -268,7 +269,7 @@ export function RewardsAccountView() {
       <div className="flex flex-col gap-10">
         <div className="flex flex-col gap-6">
           <MembershipTiers wallet={wallet.data} />
-          <div className="rounded-lg border border-sa-border bg-page px-5 py-6 sm:px-7 sm:py-7">
+          <div className="rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] px-5 py-5 sm:px-6">
             <RewardsSummary wallet={wallet.data} />
           </div>
         </div>
@@ -291,8 +292,9 @@ export function RewardsAccountView() {
     <AccountPageShell>
       <AccountBreadcrumb label={t("account.tab.rewards")} />
       <div className={`${accountContainer} pb-2 pt-7 sm:pt-8`}>
-        <h1 className="text-title-lg font-bold leading-tight text-sa-primary sm:text-display-sm lg:text-display-sm">
-          {t("pages.title.rewards")}
+        {/* The tab's own name (owner, 2027-01-01: page titles match the tabs). */}
+        <h1 className={accountPageHeading}>
+          {t("account.tab.rewards")}
         </h1>
       </div>
       <div className={`${accountContainer} pb-16 pt-4`}>{body}</div>
