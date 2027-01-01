@@ -31,7 +31,12 @@ import {
   withHoverPicture,
   railTagStack,
   stripCard,
+  cardOfferTagEnd,
+  cardRibbon,
+  cardRibbonEnd,
+  cardTags,
 } from "@/styles/productCard";
+import type { OfferCardCorner, OfferCardStyle } from "@/features/promotions/types/discovery";
 import type { ProductSummary } from "../../types/product";
 import { useLoadedImages } from "../../hooks/useLoadedImages";
 import { ProductCardTags } from "../ProductCardTags";
@@ -82,6 +87,8 @@ function BottleCard({
   promotionBadge,
   promotionLabel,
   promotionPercent,
+  promotionStyle = "LINE",
+  promotionCorner = "START",
   rail = false,
   reserveScent = true,
   imagePriority = "lazy",
@@ -108,6 +115,10 @@ function BottleCard({
   promotionBadge?: string | null;
   promotionLabel?: string | null;
   promotionPercent?: number | null;
+  /** Where the offer shows (admin "On product cards"): the line under the price, a tag or a ribbon on the photo. */
+  promotionStyle?: OfferCardStyle;
+  /** The photo corner for a tag or ribbon (admin "Corner"). */
+  promotionCorner?: OfferCardCorner;
   /** In a sideways rail: whole cards and a peek of the next. */
   rail?: boolean;
   /** A rail's cards all keep the scent line, empty where a product has none; false when none of them has one. */
@@ -131,6 +142,14 @@ function BottleCard({
   const loadedImages = useLoadedImages([hover], { hoverOnly: true });
   const hasIngredientsHover = !imageFailed && Boolean(hover && loadedImages.has(hover));
   const waiting = product.price == null || product.isSellable === false || product.inStock === false;
+  // On the photo (a tag or a ribbon) the words are short: "20% off" when the offer names a
+  // percentage, else its own line. Never when the corner already says it, or while out of stock.
+  const photoOffer =
+    promotionStyle !== "LINE" && promotionBadge && !waiting && !inCorner
+      ? promotionPercent != null
+        ? t("promo.percentOff", { percent: String(promotionPercent) })
+        : promotionBadge
+      : null;
   return (
     <li
       className={withHoverPicture(rail ? stripCard : gridRowCard, hasIngredientsHover)}
@@ -160,6 +179,15 @@ function BottleCard({
             <span className={`${bottle} ${cardBottle}`} aria-hidden="true" />
           )}
         </LocaleLink>
+        {photoOffer && promotionStyle === "RIBBON" ? (
+          <span
+            className={promotionCorner === "END" ? cardRibbonEnd : cardRibbon}
+            title={promotionLabel || undefined}
+            data-card-offer-ribbon
+          >
+            <bdi>{photoOffer}</bdi>
+          </span>
+        ) : null}
       </div>
       <CardCorner
         product={product}
@@ -183,7 +211,19 @@ function BottleCard({
           </p>
         ) : null}
         <ProductCardTags badge={product.merchBadge} />
+        {photoOffer && promotionStyle === "TAG" && promotionCorner === "START" ? (
+          <p className={cardTags} title={promotionLabel || undefined} data-card-offer-tag>
+            <span dir="auto">{photoOffer}</span>
+          </p>
+        ) : null}
       </div>
+      {photoOffer && promotionStyle === "TAG" && promotionCorner === "END" ? (
+        <div className={cardOfferTagEnd}>
+          <p className={cardTags} title={promotionLabel || undefined} data-card-offer-tag>
+            <span dir="auto">{photoOffer}</span>
+          </p>
+        </div>
+      ) : null}
       <div className={`${reserveScent ? cardText : cardTextNoScent} ${rail ? "" : gridCardText}`}>
         {/* The scent's main families and the stars above the name (owner, 2026-12-18 and 2026-12-29). */}
         <CardScent codes={product.fragranceFamilyCodes} rating={product.rating} keepLine={rail && reserveScent} />
@@ -201,7 +241,7 @@ function BottleCard({
             />
           </p>
           {sizes}
-          {promotionBadge && !waiting && !inCorner ? (
+          {promotionBadge && !waiting && !inCorner && promotionStyle === "LINE" ? (
             <p className={cardOfferLine} title={promotionLabel || undefined} data-card-offer-line>
               <OfferLineMark />
               <span dir="auto">{promotionBadge}</span>

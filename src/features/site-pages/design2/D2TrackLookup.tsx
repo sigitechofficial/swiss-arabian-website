@@ -44,8 +44,9 @@ export function D2TrackLookup() {
         : null;
 
   return (
-    <section className="d2-gutter">
-      <div className="relative -mt-7 flex flex-col gap-6 d2-card px-5 py-6 md:-mt-14 md:p-8">
+    // Under the small header, as the contact page's content (owner 2027-01-01): no overlap, 32px at most.
+    <section className="d2-gutter py-7 md:py-8">
+      <div className="flex flex-col gap-6 d2-card px-5 py-6 md:p-8">
         {recent.orders.length ? (
           <div
             aria-labelledby="d2-track-recent"

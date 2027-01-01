@@ -69,7 +69,7 @@ export function D2FaqView({
     <>
       <section className="d2-gutter">
         <div className="relative -mt-7 flex flex-col gap-6 d2-card px-5 py-6 md:-mt-14 md:p-8">
-          <h2 className="text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
+          <h2 className="text-title-sm leading-6.5 font-normal md:text-title md:leading-7">
             {t("designPages.faqHeading")}
           </h2>
           <label className="relative block">
@@ -124,7 +124,7 @@ export function D2FaqView({
         </section>
       ) : null}
 
-      <section className="flex flex-col gap-18 d2-gutter py-16 md:py-24">
+      <section className="flex flex-col gap-10 d2-gutter py-10 md:py-14">
         {sections.length ? (
           sections.map((section) => (
             <div
@@ -159,7 +159,7 @@ export function D2FaqView({
                     <summary className="flex cursor-pointer list-none items-start justify-between gap-5 py-3 marker:hidden [&::-webkit-details-marker]:hidden">
                       <span
                         dir="auto"
-                        className="min-w-0 flex-1 text-start text-title-sm leading-6.5 font-medium"
+                        className="min-w-0 flex-1 text-start text-body-lg leading-6 font-normal"
                         dangerouslySetInnerHTML={{ __html: item.questionHtml }}
                       />
                       <Plus
@@ -188,7 +188,7 @@ export function D2FaqView({
         )}
       </section>
 
-      <section className="mt-8 bg-d2-linen d2-gutter py-16 md:py-24">
+      <section className="mt-8 bg-d2-linen d2-gutter py-10 md:py-14">
         <div className="flex flex-wrap gap-x-18 gap-y-7">
           <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2.5 md:pt-3">
             <p className="d2-eyebrow text-d2-copper">{t("faq.help.eyebrow")}</p>
@@ -202,7 +202,7 @@ export function D2FaqView({
               const inner = (
                 <>
                   <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
-                    <span className="text-title leading-7 font-medium">{link.title}</span>
+                    <span className="text-body-lg leading-6 font-medium">{link.title}</span>
                     {link.note ? <span className="text-d2-cocoa">{link.note}</span> : null}
                   </span>
                   <ArrowIcon />

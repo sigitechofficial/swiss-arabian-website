@@ -733,13 +733,13 @@ export function PromotionCampaignTile({ offer }: { offer: DiscoveryOffer & { ima
       )}
       <span className="relative flex h-full flex-col justify-end gap-2 p-5 text-white">
         {offer.publicTitle ? (
-          <span className="line-clamp-2 text-caption font-medium tracking-[0.06em] uppercase opacity-90">{offer.publicTitle}</span>
+          <span className="text-label font-medium opacity-90">{offer.publicTitle}</span>
         ) : null}
         <strong className="font-[family-name:var(--font-display)] text-[clamp(2rem,5vw,2.75rem)] leading-none font-medium">{benefit}</strong>
         {rule ? <span className="line-clamp-2 text-body-sm">{rule}</span> : null}
         {automatic ? <span className="text-caption opacity-85">{t("promotions.tile.applied")}</span> : null}
         {href ? (
-          <span className="mt-2 inline-flex min-h-11 w-fit items-center rounded-full bg-white px-5 text-label font-semibold tracking-[0.04em] text-[var(--ink)] uppercase">
+          <span className="mt-2 inline-flex min-h-10 w-fit items-center rounded-full bg-white px-5 text-body-sm font-medium text-[var(--ink)]">
             {offerButtonLabel(offer.destination, offer.details.ctaLabel, t)}
           </span>
         ) : null}

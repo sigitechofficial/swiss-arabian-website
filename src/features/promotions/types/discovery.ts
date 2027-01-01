@@ -99,6 +99,10 @@ export type PromotionDiscovery = {
     badge: string;
     percent: number | null;
     publicTitle: string;
+    /** How the card shows it (admin "On product cards"): the line under the price, a tag or a ribbon. Older servers: the line. */
+    cardStyle?: OfferCardStyle;
+    /** The photo corner for a tag or ribbon: the reading start (default) or end. */
+    cardCorner?: OfferCardCorner;
     /**
      * Contract C5 (optional): the price after the best automatic product discount with no
      * condition (decimal, market currency); null when there is none. Older servers leave it out.
@@ -238,6 +242,8 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
           badge,
           percent: positiveNumber(row.percent),
           publicTitle: text(row.publicTitle),
+          cardStyle: (["LINE", "TAG", "RIBBON"] as const).find((style) => style === row.cardStyle) ?? "LINE",
+          cardCorner: (["START", "END"] as const).find((corner) => corner === row.cardCorner) ?? "START",
           promoPrice,
         }];
       })
@@ -297,8 +303,15 @@ export function readPromotionDiscovery(raw: unknown): PromotionDiscovery {
 }
 
 /** The offer line of one product card: the shop's words, the percentage they name, the title. */
+/** How a product card shows an offer (admin "On product cards", owner 2027-01-01). */
+export type OfferCardStyle = "LINE" | "TAG" | "RIBBON";
+/** Which top corner of the photo a tag or ribbon takes (admin "Corner"). */
+export type OfferCardCorner = "START" | "END";
+
 export type ProductOfferLine = {
   badge: string;
+  style?: OfferCardStyle;
+  corner?: OfferCardCorner;
   title: string;
   percent: number | null;
   /** Contract C5: the price after an unconditional automatic discount, or null. */
@@ -331,7 +344,14 @@ export function badgeForProduct(
   if (!discovery || !productId) return null;
   const row = discovery.productBadges.find((item) => item.productId === productId);
   if (!row) return null;
-  return { badge: row.badge, title: row.publicTitle, percent: row.percent, promoPrice: promoPriceForProduct(discovery, productId) };
+  return {
+    badge: row.badge,
+    style: row.cardStyle ?? "LINE",
+    corner: row.cardCorner ?? "START",
+    title: row.publicTitle,
+    percent: row.percent,
+    promoPrice: promoPriceForProduct(discovery, productId),
+  };
 }
 
 /**
@@ -384,6 +404,10 @@ export type CardOffer = {
   promotionLabel: string | null;
   /** The percentage the line names; the card leaves the line off when its corner already says it. */
   promotionPercent?: number | null;
+  /** Where the card shows it: the line under the price (default), a tag or a ribbon on the photo. */
+  promotionStyle?: OfferCardStyle;
+  /** The photo corner for a tag or ribbon. */
+  promotionCorner?: OfferCardCorner;
 };
 
 /** A card's offer facts; empty badge rows (a promo price only) give no offer line. */
@@ -396,6 +420,8 @@ export function cardOfferFor(
     promotionBadge: line?.badge || null,
     promotionLabel: line?.title || null,
     promotionPercent: line?.percent ?? null,
+    promotionStyle: line?.style ?? "LINE",
+    promotionCorner: line?.corner ?? "START",
   };
 }
 

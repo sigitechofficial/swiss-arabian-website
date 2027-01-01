@@ -53,6 +53,10 @@ import type {
   AssistantHistory,
 } from "../types";
 import { readMarkdown, readSellingMoney, type Markdown } from "@/features/catalog/utils/priceSummary";
+import { CardFactsLine } from "@/features/catalog/components/CardFactsLine";
+import type { CardBottlesChoice } from "@/features/catalog/hooks/useCardBottles";
+import type { ProductSummary } from "@/features/catalog/types/product";
+import { CardScent } from "@/features/home/components/landing/CardScent";
 import { CardCorner } from "@/features/catalog/components/CardCorner";
 import { DisplayPriceText } from "@/features/catalog/components/MarkdownPrice";
 import {
@@ -276,6 +280,20 @@ function fitInput(el: HTMLTextAreaElement) {
   el.style.height = "auto";
   el.style.height = `${Math.min(el.scrollHeight, 120)}px`;
   el.style.overflowY = el.scrollHeight > 120 ? "auto" : "hidden";
+}
+
+/** An answer's button that shows one offer's pieces: the one naming that offer's own title. */
+function offerPiecesReply(replies: readonly string[] | undefined, title: string): string | undefined {
+  if (!title) return undefined;
+  return replies?.find((label) => label !== title && label.includes(title));
+}
+
+/** The answer's buttons left as chips: an offer's own "show pieces" is on its card instead. */
+function chipReplies(bubble: { quickReplies?: string[]; offers?: { title: string }[]; welcome?: boolean }): string[] {
+  const replies = bubble.quickReplies ?? [];
+  if (bubble.welcome || !bubble.offers?.length) return replies;
+  const onCards = new Set(bubble.offers.map((offer) => offerPiecesReply(replies, offer.title)).filter(Boolean));
+  return replies.filter((label) => !onCards.has(label));
 }
 
 type ProductCardProps = {
@@ -534,6 +552,29 @@ function ProductRow({ card, rank, onAdd, onNotify }: ProductCardProps & { rank: 
  * Add / Notify me button on the photo. The chat keeps what only it does: a size chooser under the
  * card, its own add (which also answers in the chat) and why the product fits the request.
  */
+/** A chat card never switches bottles on its face: its sizes are chosen in the chat (SizeChooser). */
+const NO_BOTTLES: CardBottlesChoice = { choices: [], choose: () => {} };
+
+/**
+ * A chat card as the shop's own product card reads a product, so the two draw the same lines from
+ * one code path ("EDP · Men · 100ML", the families and the stars): a change to the shop card's lines
+ * shows in the chat too.
+ */
+function shopCardProduct(card: AssistantCard): ProductSummary {
+  const selling = readSellingMoney(card.priceSummary);
+  return {
+    id: card.productId,
+    slug: card.slug ?? "",
+    title: card.name,
+    price: selling.price,
+    currency: selling.currency,
+    formatLabel: card.formatLabel ?? null,
+    targetGender: card.targetGender ?? null,
+    fragranceFamilyCodes: card.fragranceFamilyCodes ?? [],
+    rating: card.rating ?? null,
+  };
+}
+
 function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
   const copy = useAssistantCopy();
   const { state, image, hoverImage, markdown, showPrice, soldOut, canAdd, add, sizes, choosing, setChoosing } = useProductView({
@@ -586,6 +627,8 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
             </button>
           </div>
         ) : null}
+        {/* The shop card's own line at the photo's foot: "EDP · Men · 100ML". */}
+        <CardFactsLine product={shopCardProduct(card)} bottles={NO_BOTTLES} />
         <div className={cardTagStack}>
           {soldOut ? (
             <p className={cardStockChip} data-assistant-sold-out>
@@ -602,7 +645,10 @@ function ProductCard({ card, onAdd, onNotify }: ProductCardProps) {
           />
         ) : null}
         <div className={showPrice ? cardTextNoScent : undefined}>
-          <p dir="auto" className={cardName} title={card.name}>
+          {/* The shop card's families and stars above the name; one family, as on a narrow card. */}
+          <CardScent codes={card.fragranceFamilyCodes} rating={card.rating} firstOnly />
+          {/* The chat's cards are narrower than the shop's: its name one step smaller (owner, 2027-01-01). */}
+          <p dir="auto" className={`${cardName} text-label!`} title={card.name}>
             {displayProductName(card.name)}
           </p>
           {showPrice ? (
@@ -1409,6 +1455,8 @@ export function AssistantWidget({
           data-assistant-panel
           // Above the fixed site header (z-200), below on-site pop-ups (z-210/220).
           className={`fixed inset-x-0 bottom-0 z-[205] flex h-[88dvh] flex-col overflow-hidden rounded-t-[1.25rem] border border-black/[0.08] bg-cream text-brand-ink shadow-[0_30px_80px_-20px_rgba(40,20,10,0.35)] sm:inset-x-auto sm:bottom-[calc(4.75rem+var(--sa-bottom-bar,0px)+var(--sa-campaign-bar,0px))] sm:end-4 sm:h-[min(calc(100dvh-11rem),46rem)] sm:w-[26rem] sm:rounded-[1.25rem] sa-assistant-pop sa-assistant-font`}
+          // Nothing heavier than medium in the chat (owner's rule, app/globals.css; Sapil keeps its own).
+          data-weight-cap=""
           style={assistantFontStyle as CSSProperties}
         >
           {/* The one live region: the finished answer, once (the list itself is not live). */}
@@ -1584,7 +1632,17 @@ export function AssistantWidget({
                     {bubble.afterSales ? (
                       <AfterSalesCards view={bubble.afterSales} accent={accent} onStart={flow || flowBusy ? undefined : startFlow} />
                     ) : null}
-                    {bubble.offers?.length ? <OfferCards offers={bubble.offers} accent={accent} /> : null}
+                    {bubble.offers?.length ? (
+                      <OfferCards
+                        offers={bubble.offers}
+                        accent={accent}
+                        // Each offer's "Show pieces for <its title>" goes on its own card (owner, 2027-01-01).
+                        piecesFor={(offer) => {
+                          const label = offerPiecesReply(bubble.quickReplies, offer.title);
+                          return label ? { label, onAsk: () => void submit(label, true), disabled: busy } : undefined;
+                        }}
+                      />
+                    ) : null}
                     {bubble.cards && bubble.cards.length > GRID_MAX ? (
                       <ol className="m-0 list-none divide-y divide-black/[0.06] rounded-2xl border border-black/[0.07] bg-[#fcfaf6] p-1.5" data-assistant-cards data-assistant-ranked>
                         {bubble.cards.map((card, index) => (
@@ -1697,10 +1755,10 @@ export function AssistantWidget({
                     {bubble.welcome && browse && browse.length >= 2 && !pageProductSlug ? (
                       <BrowseTiles tiles={browse} disabled={busy} onAsk={(label) => void submit(copy("assistant.browseAsk", { label }), true)} />
                     ) : null}
-                    {bubble.quickReplies && bubble.quickReplies.length > 0 ? (
+                    {chipReplies(bubble).length > 0 ? (
                       bubble.welcome ? (
                         <div className="overflow-hidden rounded-2xl border border-black/[0.08] bg-white" data-assistant-suggestions>
-                          {bubble.quickReplies.map((label, index) => (
+                          {chipReplies(bubble).map((label, index) => (
                             <button
                               key={label}
                               type="button"
@@ -1720,7 +1778,7 @@ export function AssistantWidget({
                         </div>
                       ) : (
                         <div className="flex flex-wrap gap-1.5" data-assistant-chips>
-                          {bubble.quickReplies.map((label) => (
+                          {chipReplies(bubble).map((label) => (
                             <button
                               key={label}
                               type="button"

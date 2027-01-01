@@ -83,7 +83,8 @@ export function AfterSalesRequestsPanel({
           </p>
         ))}
         {hasRequests ? (
-          <div className="flex flex-col gap-3">
+          // Inside the white panel the request cards are cream tiles, not white on white.
+          <div className="flex flex-col gap-3" data-in-panel="">
             <p className="m-0 text-caption font-semibold tracking-[0.1em] text-[var(--ink-2,#5b5148)] uppercase">
               {t("afterSales.flow.entry.requests")}
             </p>

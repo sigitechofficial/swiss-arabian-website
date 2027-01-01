@@ -4,7 +4,7 @@ import { useId, useState, type ReactNode } from "react";
 import { ContentModal } from "@/components/ui/ContentModal";
 import { Select } from "@/components/ui/select/Select";
 import { SizedImage } from "@/components/ui/SizedImage";
-import { VerifiedMark, VerifiedTick } from "@/components/shared/VerifiedTick";
+import { VerifiedTick } from "@/components/shared/VerifiedTick";
 import { intlLocale } from "@/lib/i18n/locales";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { stars } from "@/styles/landingChrome";
@@ -113,17 +113,6 @@ export function ReviewBrowser<T extends StorefrontPublicReview>({
               {t.write}
             </button>
           ) : null}
-          <p className={c.rvNote}>
-            {display.showVerifiedBadge ? (
-              <>
-                <span className="me-1.5 inline-block align-[-0.2em]">
-                  <VerifiedMark />
-                </span>
-                {t.verifiedNote}
-              </>
-            ) : null}
-            {t.honestNote}
-          </p>
         </aside>
 
         <div className={c.rvMain}>

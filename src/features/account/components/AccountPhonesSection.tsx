@@ -24,6 +24,7 @@ import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
 import { AuthOtpField } from "@/features/auth/components/AuthOtpField";
 import { tapArea } from "@/styles/tapArea";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { accountSectionTitle } from "@/styles/accountChrome";
 
 export function AccountPhonesSection() {
   const t = useShopCopy();
@@ -47,8 +48,8 @@ export function AccountPhonesSection() {
   const busy = create.isPending || remove.isPending || setPrimary.isPending;
 
   return (
-    <div id={ACCOUNT_PHONES_ID} className="mt-8 scroll-mt-32">
-      <h2 className="text-body font-semibold text-sa-primary">{t("account.phones")}</h2>
+    <div id={ACCOUNT_PHONES_ID} className="scroll-mt-32">
+      <h2 className={accountSectionTitle}>{t("account.phones")}</h2>
       <p className="mt-1 text-caption text-sa-secondary">
         {user?.phoneE164 ? t("account.phonesNoteNumber", { phone: formatPhoneNumber(user.phoneE164) }) : t("account.phonesNote")}
       </p>

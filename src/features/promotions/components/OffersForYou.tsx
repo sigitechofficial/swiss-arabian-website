@@ -101,7 +101,7 @@ function OfferVoucher({
     <button
       type="button"
       dir={textDirection(locale)}
-      className="offer-voucher group flex w-full cursor-pointer overflow-hidden rounded-xl border border-[#E8D5B0] bg-[#FFF8EC] text-start"
+      className="offer-voucher group flex w-full cursor-pointer overflow-hidden rounded-[8px] bg-[#FFF8EC] text-start"
       aria-haspopup="dialog"
       aria-controls="pdp-offers-dialog"
       onClick={(event) => onOpen(event.currentTarget)}

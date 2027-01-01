@@ -24,30 +24,11 @@ import { formError } from "@/lib/i18n/formErrors";
 
 const noopSubscribe = () => () => {};
 
-/**
- * The account dashboard: the signed-in customer, the "Welcome" vs "Welcome
- * back" greeting, the latest order, the address book (shared cache with the
- * addresses page) and signing out.
- */
-export function useAccountDashboard(options: { onLogoutError?: (error: unknown) => void } = {}) {
-  const user = useCurrentUser();
+/** Signing out (the account tabs' last item): ends the session, goes home and says it worked. */
+export function useAccountSignOut(options: { onLogoutError?: (error: unknown) => void } = {}) {
   const router = useLocaleRouter();
   const copy = useShopCopy();
   const pathname = usePathname() || "/";
-  const firstName = user?.firstName?.trim() || user?.fullName?.trim().split(/\s+/)[0] || "";
-  // Read after hydration so the server and first client render agree.
-  const isNew = useSyncExternalStore(noopSubscribe, () => isNewAccount(user?.id), () => false);
-
-  // Latest real order — shares the "customer-orders" key prefix, so placing an
-  // order or cancelling one refreshes this panel too.
-  const recentQuery = useQuery({
-    queryKey: ["customer-orders", "recent"],
-    queryFn: () => listOrders({ limit: 1, offset: 0 }),
-    staleTime: 60_000,
-  });
-  // Shares the address book's cache, so edits there update this panel.
-  const addresses = useApiQuery(customerAccountKeys.addresses(), listCustomerAddresses);
-
   async function logout() {
     let signedOut = true;
     try {
@@ -62,6 +43,31 @@ export function useAccountDashboard(options: { onLogoutError?: (error: unknown) 
     // Says it worked (UAE-G932: signing out was silent).
     if (signedOut) toast(copy("account.signedOut"), "success");
   }
+
+  return logout;
+}
+
+/**
+ * The account dashboard: the signed-in customer, the "Welcome" vs "Welcome
+ * back" greeting, the latest order, the address book (shared cache with the
+ * addresses page) and signing out.
+ */
+export function useAccountDashboard(options: { onLogoutError?: (error: unknown) => void } = {}) {
+  const user = useCurrentUser();
+  const logout = useAccountSignOut(options);
+  const firstName = user?.firstName?.trim() || user?.fullName?.trim().split(/\s+/)[0] || "";
+  // Read after hydration so the server and first client render agree.
+  const isNew = useSyncExternalStore(noopSubscribe, () => isNewAccount(user?.id), () => false);
+
+  // Latest real order — shares the "customer-orders" key prefix, so placing an
+  // order or cancelling one refreshes this panel too.
+  const recentQuery = useQuery({
+    queryKey: ["customer-orders", "recent"],
+    queryFn: () => listOrders({ limit: 1, offset: 0 }),
+    staleTime: 60_000,
+  });
+  // Shares the address book's cache, so edits there update this panel.
+  const addresses = useApiQuery(customerAccountKeys.addresses(), listCustomerAddresses);
 
   return {
     user,

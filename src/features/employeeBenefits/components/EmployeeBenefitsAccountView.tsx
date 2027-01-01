@@ -1,106 +1,33 @@
 "use client";
 
+import { accountBlock, accountPageHeading, accountSectionTitle, accountText, accountTextMuted } from "@/styles/accountChrome";
+import { titleWords } from "@/lib/i18n/wordCase";
 import type { ReactNode } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
 import { AccountBreadcrumb } from "@/features/account/components/AccountBreadcrumb";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import { accountBtnPrimary } from "@/features/account/constants/accountForm";
-import { useLoyaltyAccount } from "@/features/loyalty/hooks/useLoyaltyAccount";
 import { isPositiveServerMoney, websiteHoldLabel } from "../types/employeeCheckout";
 import { useCartStore } from "@/stores/useCartStore";
-import { formatPoints } from "@/features/loyalty/types/loyalty";
-import { LocaleLink } from "@/lib/i18n/LocaleLink";
-import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AcceptInvitationForm } from "./AcceptInvitationForm";
 import { useEmployeeBenefitsCopy } from "./useEmployeeBenefitsCopy";
 import { ApiClientError } from "@/lib/api/apiError";
 import { useEmployeeBenefitsAccount } from "../hooks/useEmployeeBenefitsAccount";
 import {
-  formatBenefitQuantity,
-  type EmployeeBenefitRowView,
   type EmployeeBenefitsView,
   type EmployeeContextView,
 } from "../types/employeeBenefits";
-import { rewardsSyncedAt } from "@/features/loyalty/utils/loyaltyDates";
-import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
-import { tapArea } from "@/styles/tapArea";
 
 function Card({ children }: { children: ReactNode }) {
   return (
-    <div className="rounded-lg border border-sa-border bg-page px-5 py-6 sm:px-7 sm:py-7">{children}</div>
-  );
-}
-
-function quantity(value: string | null): string {
-  if (!value) return "—";
-  return formatBenefitQuantity(value);
-}
-
-function BenefitCard({ row }: { row: EmployeeBenefitRowView }) {
-  const copy = useEmployeeBenefitsCopy();
-  const t = useShopCopy();
-  const locale = useShopLocale();
-  const timeZone = useMarketTimeZone();
-  const unverified = !row.unitStatus || row.unitStatus.toUpperCase() === "NOT_VERIFIED";
-  const synced = rewardsSyncedAt(row.lastSyncedAt, locale, timeZone);
-  return (
-    <article className="rounded-lg border border-sa-border px-4 py-4 sm:px-5">
-      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.affiliation}</p>
-      <p className="mt-1 text-body-lg font-semibold text-sa-primary">{row.affiliationName ?? t("employee.staffAffiliation")}</p>
-      <dl className="mt-4 grid gap-3 sm:grid-cols-3">
-        <div>
-          <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.limit}</dt>
-          <dd className="mt-1 text-body-sm font-semibold tabular-nums text-sa-primary">{quantity(row.amountLimit)}</dd>
-        </div>
-        <div>
-          <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.used}</dt>
-          <dd className="mt-1 text-body-sm font-semibold tabular-nums text-sa-primary">{quantity(row.amountUsed)}</dd>
-        </div>
-        <div>
-          <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.remaining}</dt>
-          <dd className="mt-1 text-body-sm font-semibold tabular-nums text-sa-primary">
-            {quantity(row.balanceRemaining)}
-          </dd>
-        </div>
-      </dl>
-      {unverified ? <p className="mt-3 text-label text-sa-secondary">{copy.unitsUnverified}</p> : null}
-      {synced ? (
-        <p className="mt-2 text-caption text-sa-muted">
-          {copy.lastSynced}: {synced}
-        </p>
-      ) : null}
-      <p className="mt-3 text-caption leading-relaxed text-sa-secondary">{copy.notSpendable}</p>
-    </article>
+    <div className="rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] p-5 in-[[data-brand=sapil]]:rounded-lg in-[[data-brand=sapil]]:border in-[[data-brand=sapil]]:border-sa-border in-[[data-brand=sapil]]:bg-page in-[[data-brand=sapil]]:shadow-none in-[[data-brand=sapil]]:py-6 in-[[data-brand=sapil]]:sm:px-7 in-[[data-brand=sapil]]:sm:py-7">{children}</div>
   );
 }
 
 function sameLegalEntity(left: string | null | undefined, right: string | null | undefined): boolean {
   return Boolean(left && right && left.trim().toUpperCase() === right.trim().toUpperCase());
-}
-
-function LoyaltyAside() {
-  const copy = useEmployeeBenefitsCopy();
-  const { wallet } = useLoyaltyAccount();
-  const data = wallet.data;
-  const showPoints = Boolean(
-    data?.hasServerWallet && (data.availability === "ACTIVE" || data.availablePoints !== 0),
-  );
-  return (
-    <Card>
-      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.loyaltyBalance}</p>
-      {showPoints && data ? (
-        <p className="mt-2 text-title font-semibold tabular-nums text-sa-primary">{formatPoints(data.availablePoints)}</p>
-      ) : (
-        <p className="mt-2 text-body-sm leading-relaxed text-sa-primary">{copy.loyaltyUnavailable}</p>
-      )}
-      <p className="mt-3 max-w-[560px] text-label leading-relaxed text-sa-secondary">{copy.loyaltyUnchanged}</p>
-      <LocaleLink href="/account/rewards" className={`${tapArea} mt-3 inline-block text-label font-semibold text-terra hover:underline`}>
-        {copy.rewardsSeparate}
-      </LocaleLink>
-    </Card>
-  );
 }
 
 function CartAllowanceNote() {
@@ -114,7 +41,7 @@ function CartAllowanceNote() {
   if (!hold && !showConsumption) return null;
   return (
     <Card>
-      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.provisionalUse}</p>
+      <p className={accountSectionTitle}>{copy.provisionalUse}</p>
       {showConsumption ? <p className="mt-2 text-body-sm text-sa-primary">{allowance?.thisPurchaseConsumption}</p> : null}
       {showConsumption && allowance?.projectedRemaining ? (
         <p className="mt-2 text-label text-sa-secondary">
@@ -135,6 +62,21 @@ function CartAllowanceNote() {
   );
 }
 
+/** A label and its value, one hairline row. */
+function StaffRow({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-[var(--line)] py-3 first:border-t-0 first:pt-0 last:pb-0">
+      <dt className={accountTextMuted}>{label}</dt>
+      <dd className={`m-0 ${accountText}`}>{children}</dd>
+    </div>
+  );
+}
+
+/**
+ * The linked staff account in one block (owner, 2027-01-01): who they are (name and role in normal
+ * case, the staff number exactly as stored) and one plain line on the staff discount. No internal
+ * records or figures.
+ */
 function ConnectedSummary({
   context,
   benefits,
@@ -149,62 +91,31 @@ function ConnectedSummary({
   const scoped = sameRecord ? benefits : undefined;
   const reference = (sameRecord ? benefits?.personnelNumber : null) ?? context.personnelNumber;
   const employeeName = (sameRecord ? benefits?.fullName : null) ?? context.fullName;
+  const role = scoped?.designation ?? null;
+  const discountLine =
+    scoped?.eligible === false
+      ? copy.ineligible
+      : scoped && scoped.benefits.length > 0
+        ? t("employee.account.discountActive")
+        : t("employee.account.discountNotSet");
   return (
-    <div className="flex flex-col gap-6">
-      <Card>
-        <p className="text-caption font-bold uppercase tracking-[0.12em] text-terra">{copy.connected}</p>
-        <p className="mt-2 max-w-[560px] text-label leading-relaxed text-sa-secondary">{copy.connectedHint}</p>
-        <dl className="mt-5 grid gap-4 sm:grid-cols-2">
+    <div className="flex flex-col gap-5">
+      <section className={`${accountBlock} max-w-[720px]`} aria-labelledby="staff-account-title">
+        <h2 id="staff-account-title" className={accountSectionTitle}>
+          {t("employee.account.title")}
+        </h2>
+        <dl className="m-0 mt-4">
+          {employeeName ? <StaffRow label={t("employee.account.name")}>{titleWords(employeeName)}</StaffRow> : null}
           {reference ? (
-            <div>
-              <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.employeeRef}</dt>
-              <dd className="mt-1 text-body-sm text-sa-primary">{reference}</dd>
-            </div>
+            <StaffRow label={t("employee.account.number")}>
+              <bdi dir="ltr">{reference}</bdi>
+            </StaffRow>
           ) : null}
-          {employeeName ? (
-            <div>
-              <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.employeeName}</dt>
-              <dd className="mt-1 text-body-sm text-sa-primary">{employeeName}</dd>
-            </div>
-          ) : null}
-          {scoped?.designation ? (
-            <div>
-              <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.designation}</dt>
-              <dd className="mt-1 text-body-sm text-sa-primary">{scoped.designation}</dd>
-            </div>
-          ) : null}
-          <div>
-            <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.legalEntity}</dt>
-            <dd className="mt-1 text-body-sm text-sa-primary">{context.legalEntityCode ?? "—"}</dd>
-          </div>
-          <div>
-            <dt className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.authority}</dt>
-            <dd className="mt-1 text-body-sm text-sa-primary">{t("employee.authorityValue")}</dd>
-          </div>
+          {role ? <StaffRow label={t("employee.account.role")}>{titleWords(role)}</StaffRow> : null}
         </dl>
-      </Card>
-      <LoyaltyAside />
+        <p className={`m-0 mt-4 border-t border-[var(--line)] pt-4 ${accountText}`}>{discountLine}</p>
+      </section>
       <CartAllowanceNote />
-      {scoped?.eligible === false ? (
-        <Card>
-          <p className="text-body-sm text-sa-primary">{copy.ineligible}</p>
-        </Card>
-      ) : null}
-      {scoped && scoped.eligible !== false && scoped.benefits.length === 0 ? (
-        <Card>
-          <p className="text-body-sm text-sa-primary">{copy.emptyBenefits}</p>
-        </Card>
-      ) : null}
-      {scoped?.benefits.map((row, index) => (
-        <BenefitCard key={`${row.affiliationName ?? "benefit"}-${index}`} row={row} />
-      ))}
-      {scoped?.websiteAccounting?.availability === "UNAVAILABLE_SCHEMA" ? (
-        <Card>
-          <p className="max-w-[560px] text-body-sm leading-relaxed text-sa-primary" role="status">
-            {copy.websiteAccountingUnavailable}
-          </p>
-        </Card>
-      ) : null}
     </div>
   );
 }
@@ -213,7 +124,7 @@ function Unavailable({ status }: { status: string }) {
   const copy = useEmployeeBenefitsCopy();
   return (
     <Card>
-      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{status}</p>
+      <p className={accountTextMuted}>{status}</p>
       <p className="mt-3 max-w-[520px] text-body-sm leading-relaxed text-sa-primary">{copy.unavailable}</p>
       <p className="mt-3 max-w-[520px] text-label leading-relaxed text-sa-secondary">{copy.support}</p>
       <AcceptInvitationForm />
@@ -226,9 +137,6 @@ function AdminLinkNote() {
   return (
     <Card>
       <p className="max-w-[560px] text-body-sm leading-relaxed text-sa-primary">{copy.adminLink}</p>
-      <LocaleLink href="/account/rewards" className={`${tapArea} mt-4 inline-block text-label font-semibold text-terra hover:underline`}>
-        {copy.rewardsSeparate}
-      </LocaleLink>
       <AcceptInvitationForm />
     </Card>
   );
@@ -306,8 +214,7 @@ export function EmployeeBenefitsAccountView() {
     <AccountPageShell>
       <AccountBreadcrumb label={copy.title} />
       <div className={`${accountContainer} pb-2 pt-7 sm:pt-8`}>
-        <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{copy.eyebrow}</p>
-        <h1 className="mt-2 text-title-lg font-bold leading-tight text-sa-primary sm:text-display-sm lg:text-display-sm">
+        <h1 className={`${accountPageHeading} in-[[data-brand=sapil]]:text-title-lg in-[[data-brand=sapil]]:font-bold in-[[data-brand=sapil]]:leading-tight in-[[data-brand=sapil]]:sm:text-display-sm`}>
           {copy.title}
         </h1>
       </div>

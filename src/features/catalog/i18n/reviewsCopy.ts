@@ -26,8 +26,6 @@ function reviewsWording(t: Translator, brand: string) {
     // "1 star: 1 review", "5 stars: 2 reviews" (each part pluralised on its own).
     barLabel: (stars: number, n: number) =>
       r("barLabel", { stars: r("stars", { count: stars }), reviews: r("count", { count: n }) }),
-    verifiedNote: r("verifiedNote"),
-    honestNote: r("honestNote"),
     filter: r("filter"),
     all: (n: number) => r("all", { count: n }),
     verified: (n: number) => r("verified", { count: n }),
