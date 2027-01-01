@@ -4,6 +4,8 @@ import { CheckoutPayment } from "./CheckoutPayment";
 
 // The market's policy pages come from the backend (UAE-G457); none needed for radio names.
 vi.mock("@/features/site-pages/hooks/usePolicyLinks", () => ({ usePolicyLinks: () => ({}) }));
+// The dispatch line under the options reads the market's delivery: none here, so no line.
+vi.mock("@/features/markets/hooks/useMarketDelivery", () => ({ useMarketDelivery: () => ({ delivery: null }) }));
 import { CheckoutShippingMethod } from "./CheckoutShippingMethod";
 
 const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
