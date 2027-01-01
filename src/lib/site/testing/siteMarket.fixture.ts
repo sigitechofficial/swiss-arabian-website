@@ -21,6 +21,7 @@ export function siteMarket(
   return {
     storefrontUrl: null,
     onSharedAddress: false,
+    manyCountries: false,
     languages: ["en"],
     timeZone: null,
     currencyCode: TEST_MARKET_CURRENCY[market.zoneCode] ?? "AED",

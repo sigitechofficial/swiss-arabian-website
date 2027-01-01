@@ -68,7 +68,10 @@ type RegionOption = {
   id: string;
   label: string;
   flag?: string;
+  /** The market's country: phone codes and address forms start from it, nominal or not. */
   countryCode?: string;
+  /** Serves many countries: a globe is shown instead of its country's flag (889). */
+  manyCountries?: boolean;
 };
 
 type MarketContextValue = {
@@ -194,10 +197,8 @@ export function MarketProvider({ children }: { children: ReactNode }) {
         // In the page's language (owner 2026-12-12).
         label: shopperMarketName(market, pathLanguage),
         countryCode,
-        flag: flagForMarket({
-          zoneCode: market.zoneCode,
-          countryCode,
-        }),
+        manyCountries: market.manyCountries === true,
+        flag: market.manyCountries ? undefined : flagForMarket({ zoneCode: market.zoneCode, countryCode }),
       };
     });
   }, [marketsQuery.data, marketsQuery.isError, shoppable, pathLanguage]);
@@ -482,6 +483,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     return {
       name: marketName(id),
       countryCode: regionOptions.find((option) => option.id === id)?.countryCode ?? null,
+      manyCountries: market?.manyCountries === true,
       currency: market?.catalogContext?.currencyCode ?? market?.defaultCurrencyCode ?? null,
     };
   };

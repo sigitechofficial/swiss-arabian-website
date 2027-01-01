@@ -1,6 +1,8 @@
 "use client";
 
 import { useStorefrontMarkets } from "@/features/markets/hooks/useStorefrontMarkets";
+import { marketDisplayName } from "@/features/markets/utils/countryMarketSuggestion";
+import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useBrandName } from "@/lib/storefront/StorefrontHostProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
@@ -8,10 +10,10 @@ import { SapilLink } from "../../components/shared/SapilLink";
 import { V2_ASSETS } from "../home/homeV2Data";
 import { V2PreviewLinks } from "../shop/V2PreviewLinks";
 
-/** A market's name without the brand ("Sapil UAE" → "UAE"), as the v2 design's pills write it. */
+/** A market's name for the v2 design's pills: the one shoppers read everywhere, in the page's language (889). */
 export function useV2MarketName() {
-  const brandName = useBrandName();
-  return (m: { name?: string | null; countryCode?: string | null }) => (m.name ?? "").replace(brandName, "").trim() || m.countryCode || "";
+  const locale = useShopLocale();
+  return (market: Parameters<typeof marketDisplayName>[0]) => marketDisplayName(market, locale);
 }
 
 /**

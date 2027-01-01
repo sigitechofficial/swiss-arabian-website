@@ -8443,10 +8443,15 @@ export interface components {
              * @example 9
              */
             maxQuantityPerLine: number | null;
+            /**
+             * @description The market serves many countries ("Global"): its country is nominal, so its flag is not shown
+             * @example false
+             */
+            manyCountries: boolean;
             /** @example United Arab Emirates */
             name: string;
             /**
-             * @description The country the market is named after: its usual name stands in for a language without a typed name. Null: a name of its own ("Global")
+             * @description The country whose usual name stands in for a language without a typed name. Null: a name of its own ("Global")
              * @example AE
              */
             nameCountryCode: string | null;
@@ -9638,6 +9643,11 @@ export interface components {
              *     ]
              */
             languages: string[];
+            /**
+             * @description The market serves many countries: a market of the visitor's own country comes before it
+             * @example false
+             */
+            manyCountries: boolean;
             /** @example false */
             onSharedAddress: boolean;
             /** @example https://ksa.swissarabian.com */
