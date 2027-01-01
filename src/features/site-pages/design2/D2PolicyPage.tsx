@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import type { CSSProperties } from "react";
+import { D2ReadingFonts } from "./D2ReadingFonts";
 import {
   sanitizePageHtml,
   withoutRepeatedTitle,
@@ -9,7 +9,6 @@ import type { SitePage } from "../api/sitePages.service";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { D2EstimatorMethod } from "./estimatorMethod";
 import { readableTitle, type D2Rule } from "./D2PolicySections";
-import { readingFontStack } from "@/fonts/readingFont";
 import {
   D2FoldCard,
   foldBodyClass,
@@ -152,11 +151,7 @@ export function D2PolicyPage({
   ) : null;
 
   return (
-    <div
-      // The whole page in the reading font, Outfit (design2.css, d2-reading d2-reading-all).
-      style={{ "--font-reading": readingFontStack } as CSSProperties}
-      className="d2-reading d2-reading-all medium-only bg-d2-ivory text-body leading-6 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]"
-    >
+    <D2ReadingFonts className="medium-only bg-d2-ivory text-body leading-6 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]">
       <D2Hero
         compact
         smallTitle
@@ -250,6 +245,6 @@ export function D2PolicyPage({
           {policies ? <div className="mt-4 lg:hidden">{policies}</div> : null}
         </div>
       </div>
-    </div>
+    </D2ReadingFonts>
   );
 }

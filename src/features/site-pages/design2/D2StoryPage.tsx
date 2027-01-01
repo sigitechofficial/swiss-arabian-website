@@ -1,6 +1,5 @@
-import type { CSSProperties } from "react";
-import { readingFontStack } from "@/fonts/readingFont";
 import type { Translator } from "@/lib/i18n/messages";
+import { D2ReadingFonts } from "./D2ReadingFonts";
 import { SizedImage } from "@/components/ui/SizedImage";
 import { CmsCtaLink } from "@/features/cms/components/CmsCtaLink";
 import { CardText, D2Breadcrumb, D2SectionList, Lines, d2Href } from "./D2Sections";
@@ -207,11 +206,7 @@ export function D2StoryPage({
   }
 
   return (
-    <div
-      // The whole page in the reading font, Outfit, as the FAQ and the policies (design2.css, d2-reading d2-reading-all).
-      style={{ "--font-reading": readingFontStack } as CSSProperties}
-      className="d2-reading d2-reading-all medium-only bg-d2-ivory text-body leading-6 text-d2-espresso"
-    >
+    <D2ReadingFonts className="medium-only bg-d2-ivory text-body leading-6 text-d2-espresso">
       <D2Breadcrumb
         small
         breadcrumb={{
@@ -222,6 +217,6 @@ export function D2StoryPage({
       />
       <StoryBanner config={hero.config} />
       {parts}
-    </div>
+    </D2ReadingFonts>
   );
 }

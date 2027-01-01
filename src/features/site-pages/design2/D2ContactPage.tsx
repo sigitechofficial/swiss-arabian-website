@@ -1,6 +1,5 @@
-import type { CSSProperties } from "react";
-import { readingFontStack } from "@/fonts/readingFont";
 import type { SupportContact } from "@/features/support/api/supportContact.service";
+import { D2ReadingFonts } from "./D2ReadingFonts";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ContactTextCards } from "@/features/site-pages/contactText/ContactTextCards";
 import { FormCard } from "@/features/website-forms/components/FormCard";
@@ -87,11 +86,7 @@ export function D2ContactPage({
   );
 
   return (
-    <div
-      // The whole page in the reading font, Outfit, as the FAQ, the policies and Our story (design2.css, d2-reading d2-reading-all).
-      style={{ "--font-reading": readingFontStack } as CSSProperties}
-      className="d2-reading d2-reading-all medium-only bg-d2-ivory text-body leading-6 text-d2-espresso"
-    >
+    <D2ReadingFonts className="medium-only bg-d2-ivory text-body leading-6 text-d2-espresso">
       <D2Hero
         compact
         smallTitle
@@ -164,7 +159,7 @@ export function D2ContactPage({
         whatsappUrl={contact?.whatsappUrl ?? null}
         dense
       />
-    </div>
+    </D2ReadingFonts>
   );
 }
 
