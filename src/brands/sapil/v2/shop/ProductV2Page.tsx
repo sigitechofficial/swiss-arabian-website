@@ -29,7 +29,6 @@ import { DeliveryPerksList } from "../../components/product-page/DeliveryPerksLi
 import { useSapilMoreDetailsWords } from "../../components/product-page/moreDetails";
 import { noteRows } from "../../components/product-page/notes";
 import { PdpCompanions } from "../../components/product-page/PdpCompanions";
-import { PdpDescription, type PdpDescriptionClasses } from "../../components/product-page/PdpDescription";
 import { PdpInstalments } from "../../components/product-page/PdpInstalments";
 import { PdpOffers } from "../../components/product-page/PdpOffers";
 import { PdpPrVideo } from "../../components/product-page/PdpPrVideo";
@@ -40,14 +39,6 @@ import { V2ProductTile } from "./V2ProductTile";
 import { V2ShopFrame } from "./V2ShopFrame";
 
 /** The v2 details rows (Settings → Metafields fields the website shows), in the page's ruled-list look. */
-/** The folded description in v2's own look (v2Shop.css), as the Details row. */
-const V2_DESCRIPTION_CLASSES: PdpDescriptionClasses = {
-  root: "v2-descbox",
-  toggle: "v2-desct",
-  arrow: "v2-desca",
-  text: "v2-desc",
-};
-
 const V2_MORE_DETAILS_CLASSES = {
   list: "v2-dl",
   row: "v2-dl-row",
@@ -324,8 +315,6 @@ function V2BuyBox({
 
   const add = () => {
     const result = purchase.add();
-    // In the bag already: the button opened the bag.
-    if (result.status === "opened") return;
     setQtyFlash(result.status !== "full");
     setStatus(
       result.status === "full"
@@ -346,7 +335,7 @@ function V2BuyBox({
     io.observe(el);
     return () => io.disconnect();
   }, []);
-  const canAdd = !purchase.needsAlert && (purchase.editsLine || !purchase.room.full);
+  const canAdd = !purchase.needsAlert && !purchase.room.full;
 
   return (
     <div className="v2-buy">
@@ -371,6 +360,7 @@ function V2BuyBox({
       {product.fewLeft && product.price != null && product.isSellable !== false ? (
         <p data-few-left className="v2-few">{t("product.fewLeft", { count: product.fewLeft })}</p>
       ) : null}
+      {description ? <p className="v2-desc">{description}</p> : null}
 
       {rows.length ? (
         <dl className="v2-notes" aria-label={t("product.fragranceNotes")}>
@@ -410,10 +400,8 @@ function V2BuyBox({
                 +
               </button>
             </div>
-            <button type="button" className="v2-btn v2-add" onClick={add} disabled={!purchase.editsLine && purchase.room.full}>
-              {purchase.editsLine
-                ? t("product.viewBag")
-                : purchase.room.full && purchase.room.limit != null
+            <button type="button" className="v2-btn v2-add" onClick={add} disabled={purchase.room.full}>
+              {purchase.room.full && purchase.room.limit != null
                 ? purchase.room.limitedBy === "LINE_LIMIT"
                   ? t("product.lineLimitInBag", { count: purchase.room.limit })
                   : t("bag.stockLimit", { count: purchase.room.limit })
@@ -427,14 +415,12 @@ function V2BuyBox({
           <SapilWishlistButton productId={product.id} name={product.title} variant="page" />
         </span>
       </div>
-      <p role="status" className="sr-only">
+      <p role="status" className="v2-status">
         {status}
       </p>
       <div className="v2-offers">
         <PdpOffers product={product} quantity={purchase.displayQty} />
       </div>
-      {/* After Add to bag, folded to its heading (owner 2027-01-01), as on Design 1. */}
-      {description ? <PdpDescription text={description} classes={V2_DESCRIPTION_CLASSES} /> : null}
 
       {leavesLine ? <p data-leaves-on className="v2-line b">{leavesLine}</p> : null}
       {cutoff ? (
@@ -467,7 +453,7 @@ function V2BuyBox({
           <span className="sn">{product.title}</span>
           <span className="price">{displayPrice?.pending ? <PendingPrice text={money(displayPrice.now)} /> : displayPrice ? money(displayPrice.now) : null}</span>
           <button type="button" className="v2-btn" onClick={add}>
-            {purchase.editsLine ? t("product.viewBag") : qtyFlash ? t("shopV2.added") : t("product.addToBag")}
+            {qtyFlash ? t("shopV2.added") : t("product.addToBag")}
           </button>
         </div>
       ) : null}

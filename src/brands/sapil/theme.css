@@ -201,10 +201,6 @@
   --sapil-muted: #6f665b;
   --sapil-line: #e4ddd2;
   --sapil-line-2: #d6cdc0;
-  /* Empty fields' hint text (placeholders, a dropdown's "Choose…"): light, so an empty field never reads as filled in
-     (owner 2027-01-01). One colour for every Sapil field; the shared dropdowns read it as --field-empty. */
-  --sapil-placeholder: color-mix(in srgb, var(--sapil-ink) 38%, white);
-  --field-empty: var(--sapil-placeholder);
   /* one accent: black, like the logo (owner 2026-12-29: "wherever we have blue color of sapil use
      black"; was the logo blue #005696 from 2026-12-14). White on it is 21:1. accent-2 is a softer
      black for gradients, hovers and map pins; accent-soft is its light grey tint. */
@@ -437,11 +433,6 @@
 
 /* 3 · base, scoped to the Sapil subtree (layer base, so utilities always win) */
 @layer base {
-  /* Every Sapil text field's placeholder, whether or not its own classes name one (a utility still wins). */
-  [data-brand="sapil"] :is(input, textarea)::placeholder {
-    color: var(--sapil-placeholder);
-    opacity: 1;
-  }
   html:has([data-brand="sapil"]) {
     scroll-behavior: smooth;
     scroll-padding-top: 88px;
@@ -507,12 +498,12 @@
   }
 }
 
-/* Headings in Poppins Medium: medium is the most any text may have, no bold or semibold (owner 2027-01-01,
-   "no bolds only medium"; it was SemiBold from 2026-12-30). Outside the layers on purpose: one weight for every
-   heading, whatever its own class says. `.sapil-title`: a title drawn as text (no heading tag for SEO), such
-   as the home hero's. */
+/* Headings in Poppins SemiBold, a step above the text's Regular and Medium so they stand out (owner
+   2026-12-30). Outside the layers on purpose: it wins over a heading's own weight class. Product names on
+   cards are not headings and keep their weight. `.sapil-title`: a title drawn as text (no heading tag for
+   SEO), such as the home hero's. */
 [data-brand="sapil"] :is(h1, h2, h3, [role="heading"], .sapil-title) {
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* The black footer (owner 2026-12-30, as uae.sapil.com): Sapil's colours, light on black. The brand's black

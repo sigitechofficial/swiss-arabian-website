@@ -210,10 +210,8 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
               // The bag line already holds its limit: the button is simply off (owner, 2026-12-26; it
               // said "Max 9 in bag"), so a shopper is stopped here instead of by the bag's refusal
               // after more taps. Why is in its tooltip and read out.
-              // In the bag the stepper is the bag line and the button opens the bag (owner 2027-01-01, as the
-              // product cards): never off then.
-              disabled={!purchase.editsLine && purchase.room.full}
-              title={purchase.editsLine ? undefined : (lineFullNote(purchase.room, copy) ?? undefined)}
+              disabled={purchase.room.full}
+              title={lineFullNote(purchase.room, copy) ?? undefined}
               onClick={() => {
                 const result = purchase.add();
                 // Added: the bag's own message says so once the bag accepts it (and is read out),
@@ -222,18 +220,12 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
                 setStatus(result.status === "full" ? fullLineMessage(result, copy) : "");
               }}
             >
-              {purchase.editsLine ? (
-                <span className="whitespace-nowrap">{copy("cart.drawer.viewBag")}</span>
-              ) : (
-                <>
-                  {/* Phones: "Add", as on the product cards; a screen reader still hears the whole name. */}
-                  <span className="whitespace-nowrap max-[767px]:sr-only">{copy("addToBag")}</span>
-                  <span className="hidden max-[767px]:inline" aria-hidden="true">
-                    {copy("addToBagShort")}
-                  </span>
-                </>
-              )}
-              {purchase.room.full && !purchase.editsLine ? <span className="sr-only">{lineFullNote(purchase.room, copy)}</span> : null}
+              {/* Phones: "Add", as on the product cards; a screen reader still hears the whole name. */}
+              <span className="whitespace-nowrap max-[767px]:sr-only">{copy("addToBag")}</span>
+              <span className="hidden max-[767px]:inline" aria-hidden="true">
+                {copy("addToBagShort")}
+              </span>
+              {purchase.room.full ? <span className="sr-only">{lineFullNote(purchase.room, copy)}</span> : null}
               {/* Phones: the price shows just above the bar, so the button stays on one line
                   ("ADD TO BAG · AED 495.00" wrapped onto two at 375 px). */}
               {/* What this tap adds: the unit price times the quantity chosen (Azure dev QA-11:
@@ -241,7 +233,7 @@ export function PdpBuyBar({ product, cartLine, onQuantityChange }: PdpBuyBarProp
               {/* One line when the button has room ("ADD TO BAG · ⃃390.00"); in a narrower button
                   (a container query on the button itself, not the screen) the price is its own,
                   smaller second line, never a "· price" broken across two (seen at 343 px). */}
-              {addPrice && !purchase.room.full && !purchase.editsLine ? (
+              {addPrice && !purchase.room.full ? (
                 <span className={`whitespace-nowrap max-[767px]:hidden ${priceRow.price}`}>
                   <span className={priceRow.dot} aria-hidden="true">
                     {" · "}

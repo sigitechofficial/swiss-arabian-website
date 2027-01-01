@@ -264,7 +264,7 @@ export function SapilSearchDialog({ quickLinks = [], menu = [] }: SapilSearchDia
               // Nothing is picked until the arrows pick it.
               aria-activedescendant={activeIndex >= 0 && hits[activeIndex] ? `sapil-search-hit-${hits[activeIndex].id}` : undefined}
               enterKeyHint="search"
-              className="h-[44px] flex-1 min-w-0 border-0 bg-transparent text-[20px] font-[400] text-sapil-ink outline-none max-900:text-[16px] max-600:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
+              className="h-[44px] flex-1 min-w-0 border-0 bg-transparent text-[20px] font-[400] text-sapil-ink outline-none placeholder:text-sapil-muted max-900:text-[16px] max-600:text-[15px] [&::-webkit-search-cancel-button]:appearance-none"
             />
             {query ? (
               <SearchClearButton

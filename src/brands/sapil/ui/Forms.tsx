@@ -53,7 +53,7 @@ export function FieldGrid({ className, ...rest }: HTMLAttributes<HTMLDivElement>
  * 2026-12-31): `--sapil-field-h` height, `--sapil-field-r` corners, `--sapil-label-*` the label.
  */
 const CONTROL =
-  "h-[var(--sapil-field-h,44px)] border bg-sapil-card px-[14px] font-sapil-sans font-[400] text-[14px] leading-[normal] text-sapil-ink w-full [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
+  "h-[var(--sapil-field-h,44px)] border bg-sapil-card px-[14px] font-sapil-sans font-[400] text-[14px] leading-[normal] text-sapil-ink placeholder:text-[#757575] w-full [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
 
 type FieldShell = {
   label: ReactNode;
