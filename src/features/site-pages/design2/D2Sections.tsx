@@ -158,7 +158,7 @@ export function D2Hero({
               <h1
                 className={
                   smallTitle
-                    ? "text-title leading-7 font-light md:text-title-lg md:leading-8"
+                    ? "text-title leading-7 font-normal md:text-title-lg md:leading-8"
                     : "text-d2-heading leading-9.5 font-light md:text-d2-hero md:leading-13"
                 }
               >
@@ -166,7 +166,7 @@ export function D2Hero({
               </h1>
               {config.intro ? (
                 <p
-                  className={`text-d2-on-dark ${smallTitle ? "text-label leading-5 md:text-body-sm md:leading-5.5" : ""}`}
+                  className={`text-d2-on-dark ${smallTitle ? "text-body leading-6" : ""}`}
                 >
                   <Lines text={config.intro} />
                 </p>

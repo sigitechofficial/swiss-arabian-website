@@ -41,22 +41,22 @@ type Shared = {
   } | null;
 };
 
-const rowText = "text-label leading-5 text-d2-cocoa";
-const rowTitle = "text-label leading-5 font-medium text-d2-espresso";
+const rowText = "text-body leading-6 text-d2-cocoa";
+const rowTitle = "text-body leading-6 font-medium text-d2-espresso";
 
 /**
- * The policy's own text inside a card, in the card's sizes: 13px reading text, its headings 14px and
- * 13px in the house font; nothing heavier than medium (design2.css, medium-only).
+ * The policy's own text inside a card, in the FAQ's sizes (owner 2027-01-01): 15px text on 24px lines,
+ * its headings 15px; nothing heavier than medium (design2.css, medium-only).
  */
 export const foldBodyClass = [
   "site-page-body",
-  "[&_h2]:mt-5! [&_h2]:mb-1.5! [&_h2]:text-body-sm! [&_h2]:leading-5! [&_h2]:font-normal! [&_h2]:text-d2-espresso! first:[&_h2]:mt-0!",
-  "[&_h3]:mt-4! [&_h3]:mb-1! [&_h3]:text-label! [&_h3]:leading-5! [&_h3]:font-medium! [&_h3]:text-d2-espresso! first:[&_h3]:mt-0!",
-  "[&_h4]:text-label! [&_h4]:font-medium!",
-  "[&_p]:text-label! [&_p]:leading-5.5! [&_p]:text-d2-cocoa!",
-  "[&_li]:text-label! [&_li]:leading-5.5! [&_li]:text-d2-cocoa!",
+  "[&_h2]:mt-5! [&_h2]:mb-1.5! [&_h2]:text-body! [&_h2]:leading-6! [&_h2]:font-normal! [&_h2]:text-d2-espresso! first:[&_h2]:mt-0!",
+  "[&_h3]:mt-4! [&_h3]:mb-1! [&_h3]:text-body! [&_h3]:leading-6! [&_h3]:font-medium! [&_h3]:text-d2-espresso! first:[&_h3]:mt-0!",
+  "[&_h4]:text-body! [&_h4]:font-medium!",
+  "[&_p]:text-body! [&_p]:leading-6! [&_p]:text-d2-cocoa!",
+  "[&_li]:text-body! [&_li]:leading-6! [&_li]:text-d2-cocoa!",
   "[&_a]:text-d2-copper! [&_a]:underline! [&_a]:underline-offset-2!",
-  "[&_table]:w-full [&_table]:text-label [&_td]:border-d2-line [&_th]:border-d2-line",
+  "[&_table]:w-full [&_table]:text-body [&_td]:border-d2-line [&_th]:border-d2-line",
 ].join(" ");
 
 function Lines({ text }: { text: string }) {
@@ -71,7 +71,7 @@ function Lines({ text }: { text: string }) {
 
 function Intro({ text }: { text: string | null | undefined }) {
   return text ? (
-    <p className="mb-3 max-w-180 text-label leading-5 text-d2-cocoa">
+    <p className="mb-3 max-w-180 text-body leading-6 text-d2-cocoa">
       <Lines text={text} />
     </p>
   ) : null;
@@ -119,7 +119,7 @@ function RowGrid({
           {numbered ? (
             <span
               aria-hidden="true"
-              className="w-6 shrink-0 text-body leading-5 font-light text-d2-copper"
+              className="w-6 shrink-0 text-body leading-5 font-normal text-d2-copper"
             >
               {String(index + 1).padStart(2, "0")}
             </span>
@@ -186,7 +186,7 @@ function LinkTiles({
           <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
             <span className={rowTitle}>{item.title}</span>
             {item.body ? (
-              <span className="text-label leading-5 text-d2-cocoa">
+              <span className="text-body leading-6 text-d2-cocoa">
                 {item.body}
               </span>
             ) : null}
@@ -245,7 +245,7 @@ function PolicyTopicsFold({
           key={part.id}
           className="group/topic"
         >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 text-label leading-5 font-normal text-d2-espresso hover:text-d2-copper [&::-webkit-details-marker]:hidden">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 text-body leading-6 font-normal text-d2-espresso hover:text-d2-copper [&::-webkit-details-marker]:hidden">
             <span>{part.title}</span>
             <ChevronDown
               aria-hidden="true"
@@ -423,7 +423,7 @@ function policyFold(
               >
                 <p
                   data-house-type
-                  className="text-title leading-7 font-light text-d2-copper"
+                  className="text-title leading-7 font-normal text-d2-copper"
                 >
                   {fact.figure}
                 </p>
@@ -439,7 +439,7 @@ function policyFold(
         id: section.id,
         title: section.config.heading,
         body: (
-          <p className="max-w-180 text-label leading-5.5 text-d2-cocoa">
+          <p className="max-w-180 text-body leading-6.5 text-d2-cocoa">
             <Lines text={section.config.body} />
           </p>
         ),
@@ -510,7 +510,7 @@ export function D2FoldCard({
       className="group d2-card scroll-mt-(--d2-anchor-top)"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-2.5 md:px-5 [&::-webkit-details-marker]:hidden">
-        <h2 className="min-w-0 text-body-sm leading-5 font-normal text-d2-espresso">
+        <h2 className="min-w-0 text-body leading-6 font-normal text-d2-espresso">
           {fold.title}
         </h2>
         <ChevronDown
