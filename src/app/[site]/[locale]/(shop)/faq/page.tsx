@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { faqPageJsonLd, pageBreadcrumbJsonLd } from "@/features/catalog/components/CatalogJsonLd";
-import { D2Hero, D2SectionList } from "@/features/site-pages/design2/D2Sections";
+import { D2Breadcrumb, D2SectionList } from "@/features/site-pages/design2/D2Sections";
 import { D2FaqView } from "@/features/site-pages/design2/D2FaqView";
 import { loadD2Page } from "@/features/site-pages/design2/loadD2Page";
 import { resolveRequestCatalogMarket } from "@/lib/seo/requestMarket";
@@ -56,14 +56,14 @@ export default async function FaqPage() {
         <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: page.title, path: "/faq" })} />
         {entries.length ? <CatalogJsonLd data={faqPageJsonLd(entries)} /> : null}
         {content && design2 && hero && hero.type === "PAGE_HERO" ? (
-          <div className="medium-only bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
-            <D2Hero
-              compact
-              smallTitle
-              config={hero.config}
+          <div className="medium-only bg-d2-ivory text-body leading-6 text-d2-espresso">
+            <D2Breadcrumb
+              small
               breadcrumb={{ homeLabel: t("home"), label: hero.config.title, ariaLabel: t("designPages.breadcrumb") }}
             />
             <D2FaqView
+              title={hero.config.title}
+              intro={hero.config.intro ?? ""}
               content={content}
               contact={zoneCode ? await fetchSupportContact(zoneCode, locale).catch(() => null) : null}
               storeHref="/store-locator"
