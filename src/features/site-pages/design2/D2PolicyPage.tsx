@@ -152,9 +152,9 @@ export function D2PolicyPage({
 
   return (
     <div
-      // Body text in the reading font, headings in the house font (design2.css, d2-reading).
+      // The whole page in the reading font, Outfit (design2.css, d2-reading d2-reading-all).
       style={{ "--font-reading": readingFontStack } as CSSProperties}
-      className="d2-reading medium-only bg-d2-ivory text-label leading-5 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]"
+      className="d2-reading d2-reading-all medium-only bg-d2-ivory text-label leading-5 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]"
     >
       <D2Hero
         compact

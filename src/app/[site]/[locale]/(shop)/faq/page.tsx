@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import type { CSSProperties } from "react";
+import { readingFontStack } from "@/fonts/readingFont";
 import { faqPageJsonLd, pageBreadcrumbJsonLd } from "@/features/catalog/components/CatalogJsonLd";
 import { D2Breadcrumb, D2SectionList } from "@/features/site-pages/design2/D2Sections";
 import { D2FaqView } from "@/features/site-pages/design2/D2FaqView";
@@ -56,7 +58,11 @@ export default async function FaqPage() {
         <CatalogJsonLd data={await pageBreadcrumbJsonLd(locale, { name: page.title, path: "/faq" })} />
         {entries.length ? <CatalogJsonLd data={faqPageJsonLd(entries)} /> : null}
         {content && design2 && hero && hero.type === "PAGE_HERO" ? (
-          <div className="medium-only bg-d2-ivory text-body leading-6 text-d2-espresso">
+          <div
+            // The whole page in the reading font, Outfit (design2.css, d2-reading d2-reading-all).
+            style={{ "--font-reading": readingFontStack } as CSSProperties}
+            className="d2-reading d2-reading-all medium-only bg-d2-ivory text-body leading-6 text-d2-espresso"
+          >
             <D2Breadcrumb
               small
               breadcrumb={{ homeLabel: t("home"), label: hero.config.title, ariaLabel: t("designPages.breadcrumb") }}
