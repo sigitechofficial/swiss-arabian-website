@@ -8439,15 +8439,15 @@ export interface components {
             isCatalogReady: boolean;
             languages: components["schemas"]["StorefrontMarketLanguageDto"][];
             /**
-             * @description Most units of one item a bag line can hold in this market (admin Market → defaults). The cart refuses more (CART_LINE_QUANTITY_LIMIT); quantity pickers stop here. Null = no per-line limit; stock still applies (each bag line sends its own maxQuantity). UAE-G461.
-             * @example 9
-             */
-            maxQuantityPerLine: number | null;
-            /**
              * @description The market serves many countries ("Global"): its country is nominal, so its flag is not shown
              * @example false
              */
             manyCountries: boolean;
+            /**
+             * @description Most units of one item a bag line can hold in this market (admin Market → defaults). The cart refuses more (CART_LINE_QUANTITY_LIMIT); quantity pickers stop here. Null = no per-line limit; stock still applies (each bag line sends its own maxQuantity). UAE-G461.
+             * @example 9
+             */
+            maxQuantityPerLine: number | null;
             /** @example United Arab Emirates */
             name: string;
             /**
