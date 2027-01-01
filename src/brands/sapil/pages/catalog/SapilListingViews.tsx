@@ -26,6 +26,8 @@ import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { metafieldMediaUrl } from "@/features/catalog/utils/collectionMetafields";
 import { moreDetailsFields } from "@/features/catalog/utils/storefrontMetafields";
 import type { StorefrontMetafield } from "@/features/catalog/types/storefrontMetafields";
+import { useProductListEvents } from "@/lib/analytics/useProductListEvents";
+import type { GoogleList } from "@/lib/analytics/googleEvents";
 import { useMarketMerchSettings } from "@/features/markets/hooks/useMarketMerchSettings";
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
 import { firstCurrencyCode } from "@/lib/format/money";
@@ -110,19 +112,30 @@ function EmptyState({ hasFilters, t, collection }: { hasFilters: boolean; t: Sap
   );
 }
 
+const NO_PRODUCTS: ProductSummary[] = [];
+
 /** Toolbar, grid (all states) and infinite scroll of one listing. */
 function ListingBody({
   listing,
+  list,
   collection,
 }: {
   listing: ReturnType<typeof useSapilListing>;
+  /** What Google's list events call this listing. */
+  list: GoogleList;
   collection?: boolean;
 }) {
   const t = useSapilCopy();
+  const onProductClick = useProductListEvents(listing.loading ? null : list, listing.products ?? NO_PRODUCTS);
   return (
     <>
       <ListingToolbar {...listing.toolbar} />
-      <section aria-label={t("catalog.productsLabel")} id="products" className="pb-[48px] scroll-mt-[150px]">
+      <section
+        aria-label={t("catalog.productsLabel")}
+        id="products"
+        className="pb-[48px] scroll-mt-[150px]"
+        onClickCapture={onProductClick}
+      >
         <ProductGrid
           products={listing.products}
           loading={listing.loading}
@@ -272,7 +285,7 @@ export function SapilShopView({
           color={oneCollection ? pastelFor(collectionFacet?.selected[0] ?? "") : "butter"}
           images={imagesOf(listing.products)}
         />
-        <ListingBody listing={listing} />
+        <ListingBody listing={listing} list={{ id: "products", name: offer?.publicTitle || t("catalog.shopTitle") }} />
       </Wrap>
       <KeepExploring
         label={t("catalog.keepExploring")}
@@ -381,7 +394,7 @@ function PriceEditView({
           currencyLabel={currency}
           LinkComponent={SapilLocaleLink}
         />
-        <ListingBody listing={listing} />
+        <ListingBody listing={listing} list={{ id: `under-${ceiling}` }} />
       </Wrap>
     </CatalogRoot>
   );
@@ -528,7 +541,7 @@ function CollectionLikeView({
         />}
         <CollectionMoreDetails fields={moreDetails} />
         <CollectionNotes label={t("catalog.signatureNotes")} notes={notes} LinkComponent={SapilLocaleLink} />
-        <ListingBody listing={listing} collection />
+        <ListingBody listing={listing} list={{ id: slug, name: hero.name }} collection />
       </Wrap>
       <KeepExploring
         label={t("catalog.keepExploring")}

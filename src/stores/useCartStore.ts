@@ -24,6 +24,8 @@ export type CartLine = {
   cartItemId?: string;
   productId?: string;
   variantId: string;
+  /** The SKU, from the server's cart; unknown until it answered. */
+  sku?: string;
   slug: string;
   title: string;
   imageUrl?: string;
@@ -282,6 +284,7 @@ export const useCartStore = create<CartState>()(
               cartItemId: item.cartItemId,
               productId: item.productId ?? undefined,
               variantId: vid ?? item.cartItemId,
+              sku: item.sku,
               slug: item.slug ?? local?.slug ?? "",
               title: item.productName ?? local?.title ?? "",
               imageUrl:
