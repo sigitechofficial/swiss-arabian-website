@@ -49,7 +49,7 @@ export function ArrowIcon() {
 }
 
 /** Text with its line breaks kept (CMS fields are plain text). */
-function Lines({ text }: { text: string }) {
+export function Lines({ text }: { text: string }) {
   return (
     <>
       {text
@@ -83,6 +83,31 @@ export type D2HeroProps = {
   flatFoot?: boolean;
 };
 
+/** Home / page, on the page background above the banner. */
+export function D2Breadcrumb({
+  breadcrumb,
+  small = false,
+}: {
+  breadcrumb: D2HeroProps["breadcrumb"];
+  small?: boolean;
+}) {
+  return (
+    <nav
+      aria-label={breadcrumb.ariaLabel}
+      className={`flex gap-2.5 d2-gutter leading-5 text-d2-cocoa ${small ? "py-3 text-caption" : "py-4 text-label"}`}
+    >
+      <LocaleLink
+        className={`text-d2-cocoa underline underline-offset-2 hover:text-d2-copper ${tapArea}`}
+        href="/"
+      >
+        {breadcrumb.homeLabel}
+      </LocaleLink>
+      <span aria-hidden="true">/</span>
+      <span className="text-d2-espresso">{breadcrumb.label}</span>
+    </nav>
+  );
+}
+
 /**
  * The photo banner: the breadcrumb on the page background above it, then the dark band with the
  * picture on the end side fading in, the eyebrow, title and intro.
@@ -99,19 +124,7 @@ export function D2Hero({
 }: D2HeroProps) {
   return (
     <>
-      <nav
-        aria-label={breadcrumb.ariaLabel}
-        className={`flex gap-2.5 d2-gutter leading-5 text-d2-cocoa ${smallTitle ? "py-3 text-caption" : "py-4 text-label"}`}
-      >
-        <LocaleLink
-          className={`text-d2-cocoa underline underline-offset-2 hover:text-d2-copper ${tapArea}`}
-          href="/"
-        >
-          {breadcrumb.homeLabel}
-        </LocaleLink>
-        <span aria-hidden="true">/</span>
-        <span className="text-d2-espresso">{breadcrumb.label}</span>
-      </nav>
+      <D2Breadcrumb breadcrumb={breadcrumb} small={smallTitle} />
       <section
         className={`relative flex flex-col overflow-hidden bg-(--hero) text-white [--hero:var(--color-d2-espresso)] lg:block ${compact ? `${tallPhoto ? "[--hero-start:62%] [--hero-fade:0.5]" : "[--hero-start:50%]"} ${smallTitle ? "lg:h-62" : "lg:h-70"}` : "[--hero-start:26%] lg:h-130"}`}
       >
@@ -255,7 +268,7 @@ function FactCards({
 }
 
 /** An info card's text, with its link after it when the card has one ("… Track an order"). */
-function CardText({
+export function CardText({
   card,
   className,
 }: {
