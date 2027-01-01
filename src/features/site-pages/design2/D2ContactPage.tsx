@@ -1,4 +1,5 @@
 import type { SupportContact } from "@/features/support/api/supportContact.service";
+import { D2ReadingFonts } from "./D2ReadingFonts";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ContactTextCards } from "@/features/site-pages/contactText/ContactTextCards";
 import { FormCard } from "@/features/website-forms/components/FormCard";
@@ -85,7 +86,7 @@ export function D2ContactPage({
   );
 
   return (
-    <div className="medium-only bg-d2-ivory text-label leading-5 text-d2-espresso">
+    <D2ReadingFonts className="medium-only bg-d2-ivory text-body leading-6 text-d2-espresso">
       <D2Hero
         compact
         smallTitle
@@ -97,7 +98,7 @@ export function D2ContactPage({
         }}
       >
         {contact?.hours ? (
-          <p className="text-label leading-5 text-d2-on-dark md:text-body-sm md:leading-5.5">
+          <p className="text-body leading-6 text-d2-on-dark">
             {t("support.hours", { hours: contact.hours })}
           </p>
         ) : null}
@@ -121,16 +122,16 @@ export function D2ContactPage({
                       <Icon size={18} strokeWidth={1.6} />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <h2 className="m-0 text-label leading-5 font-medium text-d2-espresso">{channel.title}</h2>
+                      <h2 className="m-0 text-body leading-6 font-medium text-d2-espresso">{channel.title}</h2>
                       <a
-                        className="mt-0.5 inline-block text-caption leading-5 wrap-break-word text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark"
+                        className="mt-0.5 inline-block text-body leading-6 wrap-break-word text-d2-copper underline underline-offset-2 hover:text-d2-copper-dark"
                         href={channel.href}
                         {...(channel.key === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {})}
                       >
                         {/* An address too long for its column breaks after the "@", never inside a word. */}
                         <bdi dir="ltr">{breakAfterAt(channel.value)}</bdi>
                       </a>
-                      {channel.note ? <p className="m-0 mt-0.5 text-caption leading-5 text-pretty text-d2-cocoa">{channel.note}</p> : null}
+                      {channel.note ? <p className="m-0 mt-0.5 text-body leading-6 text-pretty text-d2-cocoa">{channel.note}</p> : null}
                     </div>
                   </div>
                 );
@@ -141,8 +142,8 @@ export function D2ContactPage({
                     <MapPin size={18} strokeWidth={1.6} />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <h2 className="m-0 text-label leading-5 font-medium text-d2-espresso">{t("designPages.headOffice")}</h2>
-                    <p className="m-0 mt-0.5 text-caption leading-5 whitespace-pre-line text-d2-cocoa">{contact.address}</p>
+                    <h2 className="m-0 text-body leading-6 font-medium text-d2-espresso">{t("designPages.headOffice")}</h2>
+                    <p className="m-0 mt-0.5 text-body leading-6 whitespace-pre-line text-d2-cocoa">{contact.address}</p>
                   </div>
                 </div>
               ) : null}
@@ -158,7 +159,7 @@ export function D2ContactPage({
         whatsappUrl={contact?.whatsappUrl ?? null}
         dense
       />
-    </div>
+    </D2ReadingFonts>
   );
 }
 

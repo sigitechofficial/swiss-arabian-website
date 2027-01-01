@@ -7,6 +7,7 @@ import {
   SITE_INTEGRATIONS_OFF,
   siteIntegrationsTag,
   PDP_PROMISES_ALL_ON,
+  DEFAULT_PAGE_FONTS,
   type SiteIntegrations,
 } from "./siteIntegrations.types";
 
@@ -105,6 +106,8 @@ const responseSchema = z.object({
   pageDesigns: z
     .record(z.string().regex(/^[a-z][a-z0-9.-]{0,63}$/), z.number().int().min(1).max(99))
     .refine((value) => Object.keys(value).length <= 100),
+  // Website → Page designs → Fonts (2027-01-01); missing from an older backend.
+  pageFonts: z.object({ heading: z.enum(["BRAND", "READING"]), body: z.enum(["BRAND", "READING"]) }),
   // UAE-G1446: missing from an older backend (the codes' own words are then shown).
   fragranceFamilies: z.record(
     z.string().regex(/^[a-z0-9][a-z0-9-]{0,99}$/),
@@ -170,6 +173,8 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
     pdpPromises: pick(shape.pdpPromises, data.pdpPromises, PDP_PROMISES_ALL_ON),
     // Missing or malformed (older backend): every page shows Design 1.
     pageDesigns: pick(shape.pageDesigns, data.pageDesigns, {}),
+    // Missing or malformed (older backend): the reading font for both, as before the setting.
+    pageFonts: pick(shape.pageFonts, data.pageFonts, DEFAULT_PAGE_FONTS),
     fragranceFamilies: pick(shape.fragranceFamilies, data.fragranceFamilies, {}),
     // Fail-closed: missing (older backend) or malformed = not asked.
     whatsappMarketing: pick(shape.whatsappMarketing, data.whatsappMarketing, null),
@@ -219,9 +224,9 @@ export async function readSiteIntegrations(
   const market = marketCode?.trim() || null;
   return unstable_cache(
     () => fetchSiteIntegrations(host, market),
-    // "v10": the answer gained pdpPromises ("v9": whatsappMarketing ("v8": cookieBanner ("v7": fragranceFamilies ("v6": tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns
+    // "v11": the answer gained pageFonts ("v10": pdpPromises ("v9": whatsappMarketing ("v8": cookieBanner ("v7": fragranceFamilies ("v6": tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns
     // ("v3": paymentBadgeNames, UAE-G1230; "v2": paymentBadges)))))); a kept answer without it is never read as the new shape.
-    ["site-integrations", "v10", host, market ?? ""],
+    ["site-integrations", "v11", host, market ?? ""],
     {
       revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
       tags: [siteIntegrationsTag(host)],
