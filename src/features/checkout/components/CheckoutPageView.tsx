@@ -322,6 +322,13 @@ export function CheckoutPageView() {
                     submitting={submitting}
                     currency={currency}
                     onSelect={(id) => void checkout.chooseDelivery(id)}
+                    pickup={{
+                      sessionId: checkout.session?.checkoutSessionId ?? null,
+                      countryCode: checkout.session?.context?.countryCode ?? null,
+                      city: shipping.city || shipping.emirate,
+                      chosen: checkout.session?.selectedDeliveryMethod?.pickupPoint ?? null,
+                      onChoose: checkout.chooseDelivery,
+                    }}
                   />
                   <CheckoutBilling
                     billingSame={billingSame}

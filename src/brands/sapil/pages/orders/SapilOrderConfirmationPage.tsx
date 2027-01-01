@@ -178,7 +178,8 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       side={
         <>
           <OrderSideCard title={t("account.odDeliveryCard")}>
-            {details.shippingAddress ? <AddressLines address={details.shippingAddress} locale={intlLocale(locale)} /> : null}
+            {/* Collected from a pickup point: the parcel does not go to this address. */}
+            {details.shippingAddress && !order.selectedDeliveryMethod?.pickupPoint ? <AddressLines address={details.shippingAddress} locale={intlLocale(locale)} /> : null}
             <p className="mt-[10px] text-sapil-ink-2 text-[14px]">{deliveryLabel}</p>
             {arrival ? (
               <p className="mt-[4px] text-[14px] font-[700]">

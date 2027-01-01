@@ -613,6 +613,7 @@ export function ShippingMethodSection({
   onChange,
   message,
   dispatchMethodCode,
+  children,
 }: {
   options: RadioCardOption[];
   value: string | null;
@@ -621,6 +622,8 @@ export function ShippingMethodSection({
   message: ReactNode;
   /** The chosen method's code: "Order within … for dispatch today" when it has a cut-off. */
   dispatchMethodCode?: string | null;
+  /** More to choose for the chosen method: the point to collect from. */
+  children?: ReactNode;
 }) {
   const t = useSapilCopy();
   return (
@@ -641,6 +644,7 @@ export function ShippingMethodSection({
           {message}
         </div>
       )}
+      {children}
     </CheckoutBox>
   );
 }

@@ -10,6 +10,8 @@ import {
   type StoppedOrderKind,
   type TrackingStatusKey,
 } from "@/features/orders/utils/orderStatus";
+import { pickupPointLine } from "@/features/checkout/utils/pickupPointText";
+import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { OrderTrackingSummary, OrderTrackingTimeline } from "@/features/tracking/api/orderTracking.service";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
@@ -27,8 +29,10 @@ const SHIP_KEY: Record<TrackingStatusKey, SapilCopyKey> = {
   pickedUp: "account.shipPickedUp",
   inTransit: "account.shipInTransit",
   outForDelivery: "account.shipOutForDelivery",
+  readyToCollect: "account.shipReadyToCollect",
   delivered: "account.shipDelivered",
   failedAttempt: "account.shipFailedAttempt",
+  notCollected: "account.shipNotCollected",
   delayed: "account.shipDelayed",
   returning: "account.shipReturning",
   returned: "account.shipReturned",
@@ -37,8 +41,8 @@ const SHIP_KEY: Record<TrackingStatusKey, SapilCopyKey> = {
 };
 
 /** A shipment or carrier status in the shopper's words (never the raw code). */
-export function shipmentStatusText(t: SapilTranslator, status: string | null | undefined): string {
-  return t(SHIP_KEY[trackingStatusKey(status)]);
+export function shipmentStatusText(t: SapilTranslator, status: string | null | undefined, collected = false): string {
+  return t(SHIP_KEY[trackingStatusKey(status, collected)]);
 }
 
 const STOPPED_KEY: Record<StoppedOrderKind, SapilCopyKey> = {
@@ -78,8 +82,10 @@ export function TrackingDetails({
   timeline?: OrderTrackingTimeline | null;
 }) {
   const t = useSapilCopy();
+  const shopT = useShopCopy();
   const date = useSapilDate();
-  const events = timeline?.timeline?.length ? trackingHistory(timeline.timeline) : [];
+  const collected = summary.shipments.some((shipment) => shipment.deliveryMethod?.pickupPoint);
+  const events = timeline?.timeline?.length ? trackingHistory(timeline.timeline, undefined, collected) : [];
   if (!summary.shipments.length && !events.length) return null;
   return (
     <section id="tracking" className="bg-sapil-white rounded-[24px] py-[24px] px-[26px] mb-[20px] max-900:p-[20px]" aria-labelledby="od-tracking">
@@ -93,8 +99,11 @@ export function TrackingDetails({
             <span className="text-sapil-ink-2">
               {" · "}
               {shipment.shippingPartner.displayName ? `${shipment.shippingPartner.displayName} · ` : null}
-              {shipmentStatusText(t, shipment.status)}
+              {shipmentStatusText(t, shipment.status, Boolean(shipment.deliveryMethod?.pickupPoint))}
             </span>
+            {shipment.deliveryMethod?.pickupPoint ? (
+              <small className="block text-[13px] text-sapil-muted">{pickupPointLine(shipment.deliveryMethod.pickupPoint, shopT)}</small>
+            ) : null}
             {shipment.trackingNumber ? (
               <small className="block text-[13px] text-sapil-muted">
                 {t("account.odTrackingNumber", { number: shipment.trackingNumber })}

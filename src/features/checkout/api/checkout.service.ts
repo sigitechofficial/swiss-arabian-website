@@ -11,6 +11,7 @@ import type {
   GuestContact,
   PaymentMethodOption,
 } from "../types/checkout";
+import type { PickupPointSearch, PickupPointsResult } from "../types/pickupPoint";
 
 /**
  * The market context of a checkout call. Who the shopper is (session or guest token) is added by
@@ -65,10 +66,23 @@ export async function listDeliveryMethods(
 export async function selectDeliveryMethod(
   checkoutSessionId: string,
   deliveryMethodId: string,
+  /** The point to collect from; left out, the one chosen before for this method stays. */
+  pickupPointId?: string | null,
 ): Promise<CheckoutSessionResponse> {
   return shopperPost<CheckoutSessionResponse>(
     `/storefront/checkout/${checkoutSessionId}/delivery-method?${buildGuestParam().toString()}`,
-    { deliveryMethodId },
+    { deliveryMethodId, ...(pickupPointId ? { pickupPointId } : {}) },
+  );
+}
+
+/** POST …/pickup-points: the points to collect from (a body, so the shopper's place is in no address log). */
+export async function findPickupPoints(
+  checkoutSessionId: string,
+  search: PickupPointSearch,
+): Promise<PickupPointsResult> {
+  return shopperPost<PickupPointsResult>(
+    `/storefront/checkout/${checkoutSessionId}/pickup-points?${buildGuestParam().toString()}`,
+    search,
   );
 }
 
@@ -81,6 +95,7 @@ export async function selectCheckoutMethods(
   checkoutSessionId: string,
   methods: {
     deliveryMethodId?: string | null;
+    pickupPointId?: string | null;
     paymentMethodId?: string | null;
   },
 ): Promise<CheckoutSessionResponse> {
@@ -89,6 +104,9 @@ export async function selectCheckoutMethods(
     {
       ...(methods.deliveryMethodId
         ? { deliveryMethodId: methods.deliveryMethodId }
+        : {}),
+      ...(methods.pickupPointId
+        ? { pickupPointId: methods.pickupPointId }
         : {}),
       ...(methods.paymentMethodId
         ? { paymentMethodId: methods.paymentMethodId }

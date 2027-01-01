@@ -1,5 +1,6 @@
 "use client";
 
+import { pickupPointLine } from "@/features/checkout/utils/pickupPointText";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
 import type { ReactNode } from "react";
@@ -139,6 +140,7 @@ export function OrderTrackingPanel({
   /** Shown between the progress card and the shipment history (the account page puts the items here). */
   children?: ReactNode;
 }) {
+  const collected = summary.shipments.some((shipment) => shipment.deliveryMethod?.pickupPoint);
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
@@ -175,7 +177,7 @@ export function OrderTrackingPanel({
                   <p className={orderFactLabel}>{t("track.latest")}</p>
                   {summary.latestTrackingStatus ? (
                     <>
-                      <p className={orderFactValue}>{shipmentStatusLabel(summary.latestTrackingStatus, t)}</p>
+                      <p className={orderFactValue}>{shipmentStatusLabel(summary.latestTrackingStatus, t, collected)}</p>
                       {summary.latestTrackingEventTime ? (
                         <p className={orderFactNote}>
                           {formatOrderDate(summary.latestTrackingEventTime, { time: true, locale, timeZone })}
@@ -205,7 +207,8 @@ export function OrderTrackingPanel({
             const events =
               eventsByShipment.get(shipment.shipmentId) ??
               (shipment.latestTrackingEvent ? [shipment.latestTrackingEvent] : []);
-            const history = trackingHistory(events, t);
+            const pickupPoint = shipment.deliveryMethod?.pickupPoint;
+            const history = trackingHistory(events, t, Boolean(pickupPoint));
             const carrierLine = [
               shipment.shippingPartner?.displayName,
               // The delivery method in the page's language.
@@ -216,6 +219,7 @@ export function OrderTrackingPanel({
                     shipment.deliveryMethod.displayName,
                   )
                 : null,
+              pickupPoint ? pickupPointLine(pickupPoint, t) : null,
             ]
               .filter(Boolean)
               .join(" · ");
@@ -224,7 +228,7 @@ export function OrderTrackingPanel({
               <article key={shipment.shipmentId} className={orderShipment}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className={orderLineName}>{shipmentStatusLabel(shipment.status, t)}</p>
+                    <p className={orderLineName}>{shipmentStatusLabel(shipment.status, t, Boolean(pickupPoint))}</p>
                     {carrierLine ? <p className={orderLineMeta}>{carrierLine}</p> : null}
                     {shipment.trackingNumber ? (
                       <p className={orderLineMeta}>
