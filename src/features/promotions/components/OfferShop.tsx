@@ -108,8 +108,8 @@ export function OfferShop({ code }: { code: string }) {
       : // The saving is already in the title and subtitle: here only what is left (owner, 2027-01-01).
         t("bundle.moreToGo", { count: String(Math.max(required - picked, 1)) });
   const statusId = `offer-status-${code}`;
-  // Nothing picked and nothing in the bag: no "0.00" rows.
-  const nothingYet = picked === 0 && !preview?.includesBag && !Number(total ?? 0);
+  // No amount to show yet (nothing new picked; the bag's own pieces are priced in the bag): no "0.00" rows.
+  const nothingYet = !Number(total ?? 0);
 
   return (
     // Nothing heavier than medium on the offer page (owner's rule, app/globals.css).
