@@ -9682,6 +9682,19 @@ export interface components {
             pageDesigns: {
                 [key: string]: number;
             };
+            /**
+             * @description Fonts of the information pages (FAQ, policies, Our story, Contact), admin Website → Page designs: the brand's own font (BRAND) or the reading font (READING), for headings and body text. The market's own choice, else the brand's.
+             * @example {
+             *       "body": "READING",
+             *       "heading": "READING"
+             *     }
+             */
+            pageFonts: {
+                /** @enum {string} */
+                body?: "BRAND" | "READING";
+                /** @enum {string} */
+                heading?: "BRAND" | "READING";
+            };
             paymentBadgeGroups: components["schemas"]["SitePaymentBadgeGroupsDto"];
             /**
              * @description UAE-G1230: each badge's name for its picture's alt text, from the platform's catalogues (cash has none)
@@ -10417,8 +10430,12 @@ export interface components {
         StorefrontWebsiteFormOptionDto: {
             /** @enum {string|null} */
             icon: "store" | "screen" | "chat" | "pencil" | "globe" | "flask" | "box" | "briefcase" | "bottle" | "truck" | "gift" | "plane" | "flower" | "key" | "idea" | "people" | null;
+            /** @description COUNTRY: other words that find it (code, nationality words, short forms, other scripts). */
+            keywords?: string[];
             label: string;
             note: string | null;
+            /** @description COUNTRY: suggested at the top (the market's own country). */
+            pinned?: boolean;
             value: string;
         };
         StorefrontWebsiteFormSectionDto: {
