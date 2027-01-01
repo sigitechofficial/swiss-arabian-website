@@ -1,3 +1,5 @@
+import { destinationCountries } from "./destinationCountries";
+
 /**
  * Whether to suggest the market of the shopper's current country: only when it
  * is one of the markets the picker offers, differs from the market in use, and
@@ -30,17 +32,31 @@ export function countryDisplayName(countryCode: string | undefined, locale: stri
 }
 
 /**
- * A market's name as the shopper reads it (owner 2026-12-12: "localise names"). The names typed
- * in admin are English ("UAE", "Kuwait"): English pages keep them. In another language a market of
- * one country takes that country's name in the language ("الكويت"), as the country prompt does; a
- * market of several countries (Global) or an unknown country keeps the admin name.
+ * A market's name as the shopper reads it (owner 2026-12-12: "localise names"; UAE-G1562). English pages show the
+ * name typed in admin ("UAE"). In another language: the name typed for it (exact, then its base language), else the
+ * usual name of the country the market is named after ("الكويت"), else the English name ("Global"). Which country
+ * that is comes from the backend; one that does not say it yet leaves it to the delivery countries, as before.
  */
-export function marketDisplayName(input: {
-  adminName: string;
-  countryCode: string | null | undefined;
-  locale: string;
-}): string {
-  const language = input.locale.trim().toLowerCase().split(/[-_]/)[0];
-  if (!language || language === "en") return input.adminName;
-  return countryDisplayName(input.countryCode ?? undefined, input.locale) ?? input.adminName;
+export function marketDisplayName(
+  market: {
+    name: string;
+    countryCode?: string | null;
+    nameTranslations?: Record<string, string> | null;
+    nameCountryCode?: string | null;
+    delivery?: { countryCodes?: string[] | null } | null;
+  },
+  locale: string,
+): string {
+  const want = locale.trim().toLowerCase().replace(/_/g, "-");
+  const language = want.split("-")[0];
+  if (!language || language === "en") return market.name;
+  const typed = market.nameTranslations?.[want]?.trim() || market.nameTranslations?.[language]?.trim();
+  if (typed) return typed;
+  const country =
+    market.nameCountryCode !== undefined
+      ? market.nameCountryCode
+      : market.countryCode && destinationCountries(market.delivery?.countryCodes, market.countryCode)
+        ? null
+        : market.countryCode;
+  return countryDisplayName(country ?? undefined, locale) ?? market.name;
 }
