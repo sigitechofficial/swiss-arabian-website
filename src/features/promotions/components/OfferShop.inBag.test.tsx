@@ -117,6 +117,7 @@ vi.mock("../hooks/useOfferShop", async () => {
 });
 vi.mock("@/components/ui/Toaster", () => ({
   useFailureToast: () => undefined,
+  toast: vi.fn(),
 }));
 
 import { OfferShop } from "./OfferShop";
