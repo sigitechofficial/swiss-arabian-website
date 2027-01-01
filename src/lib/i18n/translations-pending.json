@@ -48,7 +48,9 @@
     ],
     "sapil:checkout": [],
     "sapil:offers": [],
-    "sapil:product": [],
+    "sapil:product": [
+      "description"
+    ],
     "sapil:shell": [
       "designPreviews",
       "previewHome",
@@ -2025,7 +2027,8 @@
       "companionsAdd",
       "companionsAdded",
       "companionsView",
-      "lineLimitInBag"
+      "lineLimitInBag",
+      "description"
     ],
     "sapil:review": [
       "eyebrow",
