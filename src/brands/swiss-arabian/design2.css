@@ -96,6 +96,11 @@ html[data-script="Arab"] .d2-reading {
 .d2-reading :is(h1, h2, h3, summary, button, .d2-btn, [data-house-type]) {
   font-family: var(--font-site);
 }
+/* The whole page in the reading font, headings, questions, buttons and figures too (owner 2027-01-01:
+   the FAQ and the policies): they take the page's reading stack, Arabic face first on Arabic pages. */
+.d2-reading.d2-reading-all :is(h1, h2, h3, summary, button, .d2-btn, [data-house-type]) {
+  font-family: inherit;
+}
 /*
  * The form pages (Join our team, Become a sales partner). Two neutral greys, both lighter than the usual
  * contrast rules by the owner's choice (2026-12-31):
