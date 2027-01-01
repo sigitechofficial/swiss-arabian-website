@@ -9643,6 +9643,11 @@ export interface components {
              *     ]
              */
             languages: string[];
+            /**
+             * @description The market serves many countries: a market of the visitor's own country comes before it
+             * @example false
+             */
+            manyCountries: boolean;
             /** @example false */
             onSharedAddress: boolean;
             /** @example https://ksa.swissarabian.com */
