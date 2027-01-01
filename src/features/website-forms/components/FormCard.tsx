@@ -86,10 +86,16 @@ export function FormCard({
 
   return (
     <FormScope value={scope}>
-    <div ref={panel} data-plain-form data-form-under-chat={underChat || undefined} className={`min-w-0 tracking-normal ${className}`}>
+    <div
+      ref={panel}
+      data-plain-form
+      data-form-under-chat={underChat || undefined}
+      // Its columns follow the room it has (a page, a section, a narrow message), not the screen.
+      className={`@container w-full min-w-0 text-start tracking-normal ${className}`}
+    >
     {state.reference ? (
       <div className={fpSheet}>
-        <FormThanks form={form} state={state} headingRef={heading} />
+        <FormThanks form={form} state={state} headingRef={heading} among={among} />
       </div>
     ) : moment === "soon" || moment === "closed" ? (
       <div className={`${fpSheet} grid gap-5`}>
@@ -135,7 +141,7 @@ export function FormCard({
               </button>
             ) : null}
             <FormFailure state={state} failureRef={failure} />
-            <FormSendButton form={form} state={state} className="justify-self-start max-md:w-full md:min-w-52" />
+            <FormSendButton form={form} state={state} className="justify-self-start @max-2xl:w-full @2xl:min-w-52" />
           </div>
         </section>
         <p ref={appeared} role="status" className="sr-only" />

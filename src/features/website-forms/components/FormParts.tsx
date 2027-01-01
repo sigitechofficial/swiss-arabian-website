@@ -164,7 +164,16 @@ export function FormNotNow({ form, moment }: { form: WebsiteForm; moment: "soon"
 }
 
 /** After it was sent: thanks, the reference number, and what comes next. */
-export function FormThanks({ form, state, headingRef }: Shared & { headingRef: RefObject<HTMLHeadingElement | null> }) {
+export function FormThanks({
+  form,
+  state,
+  headingRef,
+  among = false,
+}: Shared & {
+  headingRef: RefObject<HTMLHeadingElement | null>;
+  /** In a section or a message: the page goes on around it, so nothing leads away from it. */
+  among?: boolean;
+}) {
   const t = useShopCopy();
   const words = useFormWords(form);
   const file = state.next?.kind === "FILE" ? state.next : null;
@@ -194,9 +203,11 @@ export function FormThanks({ form, state, headingRef }: Shared & { headingRef: R
             <bdi>{file.label ?? t("forms.sent.openFile")}</bdi>
           </a>
         ) : null}
-        <LocaleLink href="/" className={fpHome}>
-          {t("forms.sent.home")}
-        </LocaleLink>
+        {among ? null : (
+          <LocaleLink href="/" className={fpHome}>
+            {t("forms.sent.home")}
+          </LocaleLink>
+        )}
         <button type="button" className={`${fpLink} min-h-11`} onClick={state.clear}>
           {t("forms.sent.again")}
         </button>

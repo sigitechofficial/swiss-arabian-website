@@ -108,6 +108,9 @@ describe("a form in a page section", () => {
     await vi.waitFor(() => expect(onSent).toHaveBeenCalledTimes(1));
     expect(adFormSent.mock.calls).toEqual([["fairs"]]);
     expect(googleFormSent.mock.calls).toEqual([["fairs"]]);
+    // The page goes on around it: its thank-you leads nowhere else.
+    expect(screen.getByText("GIF-ABC234")).toBeVisible();
+    expect(screen.queryByRole("link")).toBeNull();
   });
 });
 

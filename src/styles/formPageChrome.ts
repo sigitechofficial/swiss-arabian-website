@@ -16,17 +16,17 @@ export const fpNote = "text-label leading-5 text-d2-cocoa";
  * tablets) to the next question, 30px between the questions, the optional ones, the consent and Send.
  * A question's own gap stays under it, so an error message pushes the next label down.
  */
-export const fpSheet = "rounded-2xl bg-white p-5 md:p-8";
+export const fpSheet = "rounded-2xl bg-white p-5 @2xl:p-8";
 export const fpBlocks = "grid grid-cols-1 gap-7.5";
 /** The list of questions; the last row gives its gap back, so the gap between blocks is the same everywhere. */
-export const fpFields = "-mb-5.5 grid grid-cols-1 gap-x-6 md:-mb-6 md:grid-cols-2";
+export const fpFields = "-mb-5.5 grid grid-cols-1 gap-x-6 @2xl:-mb-6 @2xl:grid-cols-2";
 /** A group in the list draws no box of its own: a line may hold the last question of one and the first of the next. */
-export const fpGroup = "contents [&>div]:pb-5.5 md:[&>div]:pb-6";
+export const fpGroup = "contents [&>div]:pb-5.5 @2xl:[&>div]:pb-6";
 
 /* A question: its label shares a line with the one beside it, so the boxes stay level. The message stands in the
    box's own cell, right under it, also beside a taller box (the CV). */
 export const fpField = "row-span-2 grid min-w-0 grid-rows-subgrid gap-y-0";
-export const fpFieldWide = `${fpField} md:col-span-full`;
+export const fpFieldWide = `${fpField} @2xl:col-span-full`;
 export const fpLabel = "mb-2 block text-caption leading-5 font-normal text-d2-espresso";
 export const fpError = "mt-1 flex gap-1.5 text-label leading-5 text-[var(--sa-action-danger)]";
 export const fpInput = "block w-full field-box field-text";
@@ -44,7 +44,7 @@ export const fpTickBox =
 /* A scale: each step is a real radio button under what is drawn. */
 export const fpStar =
   "relative inline-flex size-11 items-center justify-center rounded-full text-[var(--sa-border-input)] hover:text-copper data-on:text-copper data-on:[&_path]:fill-current has-focus-visible:outline-2 has-focus-visible:outline-copper";
-export const fpScale = "grid grid-cols-6 gap-1.5 sm:grid-cols-11 md:grid-cols-6 lg:grid-cols-11";
+export const fpScale = "grid grid-cols-6 gap-1.5 @md:grid-cols-11 @2xl:grid-cols-6";
 export const fpScaleStep =
   "relative inline-flex min-h-11 items-center justify-center rounded-[8px] border border-[var(--sa-border-input)] bg-white text-body-sm hover:border-d2-espresso has-checked:border-copper has-checked:bg-copper has-checked:text-white has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-copper";
 
