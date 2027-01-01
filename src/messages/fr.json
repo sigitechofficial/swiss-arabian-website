@@ -613,6 +613,7 @@
   "orders.tax": "Taxes",
   "orders.total": "Total",
   "orders.exchangeCredit": "Avoir d’échange",
+  "orders.cancelledItemsRefund": "Remboursement des articles annulés",
   "storeCredit.title": "Avoir en boutique",
   "storeCredit.use": "Appliquer l’avoir en boutique",
   "storeCredit.available": "Nous utilisons seulement ce qu’il faut pour cette commande.",

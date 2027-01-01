@@ -74,7 +74,15 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
   const delivery = deliveryHighlight(tracking ?? null);
   const pill = orderStatusPill(t, order.customerState);
   const total = money(Number(order.totals.total), currency);
-  const tenders = orderTenders(t, money, order.totals, currency, orderPaymentText(order, shop, locale));
+  const tenders = orderTenders(
+    t,
+    money,
+    order.totals,
+    currency,
+    orderPaymentText(order, shop, locale),
+    null,
+    order.lines.some((line) => line.cancelled),
+  );
   // What the payment method itself takes: less than the total when a gift card or points paid part.
   const charged = tenders.charged != null ? money(tenders.charged, currency) : total;
   const activeLines = order.lines.filter((line) => !line.cancelled);

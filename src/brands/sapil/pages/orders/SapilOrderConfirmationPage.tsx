@@ -73,7 +73,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const arrival = state === "success" ? orderArrivalDate(order) : null;
   const deliveryLabel = orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale);
   const paymentLabel = orderPaymentText(order, shop, locale);
-  const tenders = orderTenders(t, money, order.totals, currency, paymentLabel);
+  const tenders = orderTenders(t, money, order.totals, currency, paymentLabel, null, order.lines.some((line) => line.cancelled));
   // What the payment method itself takes: less than the total when a gift card or points paid part.
   const charged = tenders.charged != null ? money(tenders.charged, currency) : total;
 

@@ -350,6 +350,7 @@
   "odPaidGiftCard": "Paid by gift card",
   "odPaidStoreCredit": "Paid with store credit",
   "odExchangeCredit": "Exchange credit",
+  "odCancelledRefund": "Refund for cancelled items",
   "odPaidPoints": "Paid with reward points",
   "odRounding": "Rounding",
   "odPayCash": "Have {amount} ready for the courier, in cash or by card.",

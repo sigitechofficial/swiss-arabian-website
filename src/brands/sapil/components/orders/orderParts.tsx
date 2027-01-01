@@ -66,7 +66,7 @@ type OrderTotals = {
 };
 
 /** The order's frozen money through the one rule for every summary (UAE-G1079). */
-export function orderRows(totals: OrderTotals, taxDisplay: OrderTaxDisplay | null | undefined) {
+export function orderRows(totals: OrderTotals, taxDisplay: OrderTaxDisplay | null | undefined, hasCancelledItems = false) {
   const total = Number(totals.total);
   return moneySummaryRows({
     subtotal: Number(totals.subtotal),
@@ -85,6 +85,7 @@ export function orderRows(totals: OrderTotals, taxDisplay: OrderTaxDisplay | nul
     giftCards: Number(totals.giftCardApplied ?? 0) > 0 ? [{ key: "gc", amount: Number(totals.giftCardApplied) }] : [],
     storeCredit: Number(totals.storeCreditApplied ?? 0),
     exchangeCredit: Number(totals.exchangeCreditApplied ?? 0),
+    hasCancelledItems,
     payableRounding: totals.payableRounding != null ? Number(totals.payableRounding) : null,
     amountPayable: totals.amountPayable != null ? Number(totals.amountPayable) : null,
   });
@@ -102,8 +103,10 @@ export function orderTenders(
   currency: string,
   paymentLabel: ReactNode,
   taxDisplay?: OrderTaxDisplay | null,
+  /** Some items were cancelled after the order was placed: what goes back for them gets its own row. */
+  hasCancelledItems = false,
 ): { rows: OrderTotalRow[]; charged: number | null } {
-  const rows = orderRows(totals, taxDisplay);
+  const rows = orderRows(totals, taxDisplay, hasCancelledItems);
   const due = rows.find((row) => row.kind === "amountDue");
   if (!due || due.kind !== "amountDue") return { rows: [], charged: null };
   const mapped = toSapilSummaryRows(rows, { surface: "order", t, money, currency, locale: "en", paymentLabel });

@@ -502,6 +502,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 taxDisplay={order.taxDisplay}
                 currency={currency}
                 paymentLabel={orderPaymentText(order, t, locale)}
+                hasCancelledItems={order.lines.some((line) => line.cancelled)}
                 totalClassName={checkoutTotalsLine}
                 beforeTotal={<HistoricalGiftNote snapshot={order.promotions} lines={order.lines} currency={currency} className={ocLineDiscount} />}
               />

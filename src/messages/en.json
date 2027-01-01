@@ -612,6 +612,7 @@
   "orders.tax": "Tax",
   "orders.total": "Total",
   "orders.exchangeCredit": "Exchange credit",
+  "orders.cancelledItemsRefund": "Refund for cancelled items",
   "storeCredit.title": "Store credit",
   "storeCredit.use": "Apply store credit",
   "storeCredit.available": "We use only what this order needs.",

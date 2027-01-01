@@ -668,6 +668,7 @@
   "orders.tax": "الضريبة",
   "orders.total": "الإجمالي",
   "orders.exchangeCredit": "رصيد الاستبدال",
+  "orders.cancelledItemsRefund": "المبلغ المسترد عن المنتجات الملغاة",
   "storeCredit.title": "رصيد المتجر",
   "storeCredit.use": "تطبيق رصيد المتجر",
   "storeCredit.available": "نستخدم فقط ما يحتاجه هذا الطلب.",

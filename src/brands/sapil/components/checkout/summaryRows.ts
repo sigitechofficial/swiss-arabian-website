@@ -129,9 +129,15 @@ export function toSapilSummaryRows(
       case "rounding":
         push({ key: "rounding", label: word.rounding, value: `−${money(row.amount, currency)}` });
         break;
+      case "cancelledRefund":
+        push({ key: "cancelled-refund", label: t("account.odCancelledRefund"), value: money(row.amount, currency) });
+        break;
       case "amountDue":
-        if (order) push({ key: "charged", label: ctx.paymentLabel ?? word.total, value: money(row.amount, currency) });
-        else grand = row.amount;
+        // A gift card, points or credit paid everything: no payment method took anything, so it gets no
+        // line of its own ("Paid by gift card 0" under "Paid by gift card −230"), as on Swiss Arabian.
+        if (order) {
+          if (row.amount > 0) push({ key: "charged", label: ctx.paymentLabel ?? word.total, value: money(row.amount, currency) });
+        } else grand = row.amount;
         break;
       case "savings":
         if (ctx.savingsLabel) push({ key: "savings", label: ctx.savingsLabel, value: money(row.amount, currency), tone: "save" });

@@ -365,6 +365,7 @@
   "odPaidGiftCard": "المدفوع ببطاقة الهدية",
   "odPaidStoreCredit": "المدفوع برصيد المتجر",
   "odExchangeCredit": "رصيد الاستبدال",
+  "odCancelledRefund": "المبلغ المسترد عن المنتجات الملغاة",
   "odPaidPoints": "المدفوع بنقاط المكافآت",
   "odRounding": "التقريب",
   "odPayCash": "جهّز {amount} للمندوب، نقدًا أو بالبطاقة.",
