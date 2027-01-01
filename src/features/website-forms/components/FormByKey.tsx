@@ -8,6 +8,6 @@ import { FormCard } from "./FormCard";
 export function FormByKey({ formKey, className, onSent }: { formKey: string; className?: string; onSent?: () => void }) {
   const t = useShopCopy();
   const { form, waiting, zoneCode } = useFormByKey(formKey);
-  if (waiting) return <div role="status" aria-label={t("loadingLabel.page")} className="h-60 animate-pulse rounded-2xl bg-black/5 motion-reduce:animate-none" />;
+  if (waiting) return <div role="status" aria-label={t("loadingLabel.page")} className="loading-shape h-60 rounded-2xl" />;
   return form ? <FormCard among wideTexts form={form} zoneCode={zoneCode} className={className} onSent={onSent} /> : null;
 }

@@ -360,8 +360,10 @@ export const TRACKING_STATUS_KEYS = [
   "pickedUp",
   "inTransit",
   "outForDelivery",
+  "readyToCollect",
   "delivered",
   "failedAttempt",
+  "notCollected",
   "delayed",
   "returning",
   "returned",
@@ -387,10 +389,12 @@ const TRACKING_STATUS: Record<string, TrackingStatusKey> = {
   IN_TRANSIT: "inTransit",
   ARRIVED_AT_HUB: "inTransit",
   OUT_FOR_DELIVERY: "outForDelivery",
+  READY_FOR_PICKUP: "readyToCollect",
   DELIVERED: "delivered",
   FAILED_DELIVERY: "failedAttempt",
   FAILED_ATTEMPT: "failedAttempt",
   EXCEPTION: "delayed",
+  DELAYED: "delayed",
   MANUAL_REVIEW: "delayed",
   LOST: "delayed",
   DAMAGED: "delayed",
@@ -404,16 +408,20 @@ const TRACKING_STATUS: Record<string, TrackingStatusKey> = {
   CANCELLED: "cancelled",
 };
 
-/** Never a raw code: an unknown status is a plain "shipment update". */
-export function trackingStatusKey(status?: string | null): TrackingStatusKey {
-  return TRACKING_STATUS[status?.trim().toUpperCase() ?? ""] ?? "update";
+/**
+ * Never a raw code: an unknown status is a plain "shipment update". `collected` = the shopper fetches the parcel
+ * from a pickup point, where nobody attempts a delivery: it was not collected in time.
+ */
+export function trackingStatusKey(status?: string | null, collected = false): TrackingStatusKey {
+  const key = TRACKING_STATUS[status?.trim().toUpperCase() ?? ""] ?? "update";
+  return collected && key === "failedAttempt" ? "notCollected" : key;
 }
 
 const STILL_COMING = new Set<TrackingStatusKey>([
   "preparing", "created", "awaitingPickup", "pickedUp", "inTransit", "outForDelivery", "failedAttempt", "update",
 ]);
 
-/** Whether this parcel can still arrive, so "Arriving by …" is not shown on one that came back, was lost or is late. */
+/** Whether this parcel can still arrive, so "Arriving by …" is not shown on one that is there, came back, was lost or is late. */
 export function shipmentStillComing(status?: string | null): boolean {
   return STILL_COMING.has(trackingStatusKey(status));
 }
@@ -423,9 +431,9 @@ function trackingStatusLabel(key: TrackingStatusKey, t: Translator = englishTran
   return t(`orders.tracking.${key}` as MessageKey);
 }
 
-export function shipmentStatusLabel(status?: string | null, t: Translator = englishTranslator): string {
+export function shipmentStatusLabel(status?: string | null, t: Translator = englishTranslator, collected = false): string {
   if (!status) return "";
-  return trackingStatusLabel(trackingStatusKey(status), t);
+  return trackingStatusLabel(trackingStatusKey(status, collected), t);
 }
 
 /** Operator notes and system codes that shouldn't reach shoppers. */
@@ -446,6 +454,8 @@ const INTERNAL_TEXT = [
   /dummy/i,
   // A bare system code (LOCAL_SIMULATION, SMOKE_CREATED, DELIVERED).
   /^[A-Z0-9]+(?:_[A-Z0-9]+)*$/,
+  // A courier status with its number (RedBox "Delivered:601").
+  /^[\w-]+:\d+$/,
 ];
 
 function isCustomerFacing(text?: string | null): text is string {
@@ -494,6 +504,7 @@ export function trackingHistory(
     location: string | null;
   }>,
   t: Translator = englishTranslator,
+  collected = false,
 ): TrackingHistoryEntry[] {
   // Oldest first (stable), so a repeated status keeps its first occurrence.
   const sorted = events
@@ -503,7 +514,7 @@ export function trackingHistory(
   const seen = new Set<string>();
   const entries: TrackingHistoryEntry[] = [];
   for (const event of sorted) {
-    const status = trackingStatusKey(event.eventStatus);
+    const status = trackingStatusKey(event.eventStatus, collected);
     const staff = isStaffEvent(event.title);
     // Carriers often send "STATUS: note" as the title; keep just the note.
     const carrierNote =

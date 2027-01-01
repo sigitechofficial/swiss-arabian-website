@@ -525,7 +525,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             </Panel>
 
             <Panel title={t("orders.deliveryAndPayment")}>
-              {shippingAddress ? <AddressBlock label={t("orders.shipTo")} address={shippingAddress} /> : null}
+              {shippingAddress ? <AddressBlock label={t(order.selectedDeliveryMethod?.pickupPoint ? "orders.yourAddress" : "orders.shipTo")} address={shippingAddress} /> : null}
               {billingAddress ? <AddressBlock label={t("orders.billTo")} address={billingAddress} /> : null}
               <dl className={`${orderDetailBlock} m-0 grid grid-cols-2 gap-4`}>
                 <div>

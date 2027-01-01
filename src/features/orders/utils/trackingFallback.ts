@@ -40,6 +40,7 @@ export function trackingSummaryFromDetail(
         methodType: null,
         estimatedMinDays: null,
         estimatedMaxDays: null,
+        pickupPoint: order.selectedDeliveryMethod?.pickupPoint ?? null,
       },
       shippingPartner: {
         partnerCode: order.selectedDeliveryMethod?.partnerCode ?? "",

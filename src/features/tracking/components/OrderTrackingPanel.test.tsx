@@ -24,7 +24,7 @@ const delivered: OrderTrackingSummary = {
       shipmentId: "s-1",
       shipmentNumber: "SHP-1",
       status: "CREATE_QUEUED",
-      deliveryMethod: { methodCode: "std", displayName: "Standard", displayNames: {}, methodType: null, estimatedMinDays: 1, estimatedMaxDays: 3 },
+      deliveryMethod: { methodCode: "std", displayName: "Standard", displayNames: {}, methodType: null, estimatedMinDays: 1, estimatedMaxDays: 3, pickupPoint: null },
       shippingPartner: { partnerCode: "demo", displayName: "Demo Courier" },
       trackingNumber: null,
       trackingUrl: null,

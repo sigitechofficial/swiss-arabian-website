@@ -516,7 +516,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
 
           <section className={ocCard} aria-labelledby="order-delivery">
             <h2 id="order-delivery">{t("checkout.confirmation.deliveryPayment")}</h2>
-            {shippingAddress ? <AddressBlock title={t("shipTo")} address={shippingAddress} /> : null}
+            {shippingAddress ? <AddressBlock title={t(order.selectedDeliveryMethod?.pickupPoint ? "orders.yourAddress" : "shipTo")} address={shippingAddress} /> : null}
             {billingAddress ? (
               billingSameAsShipping ? (
                 <div className={ocAddress}>
