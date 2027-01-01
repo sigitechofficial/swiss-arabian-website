@@ -7621,6 +7621,22 @@
             "example": "United Arab Emirates",
             "type": "string"
           },
+          "nameCountryCode": {
+            "description": "The country the market is named after: its usual name stands in for a language without a typed name. Null: a name of its own (\"Global\")",
+            "example": "AE",
+            "nullable": true,
+            "type": "string"
+          },
+          "nameTranslations": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "The name typed for other languages, by language code",
+            "example": {
+              "fr": "Émirats"
+            },
+            "type": "object"
+          },
           "onSharedAddress": {
             "description": "Whether the brand's shared address (sharedSiteUrl) serves this market: it has no live website of its own (and none pending while other markets have websites)",
             "example": false,
@@ -7692,6 +7708,8 @@
           "zoneCode",
           "onSharedAddress",
           "name",
+          "nameTranslations",
+          "nameCountryCode",
           "countryCode",
           "isCatalogReady",
           "currencies",
@@ -28109,7 +28127,48 @@
       "get": {
         "description": "My Account -> Delete account. `canDelete` false while anything of the shopper is still open, with the open kinds and how many: orders, returns, refunds, exchanges, cancellations, subscriptions, employeeLink. The account page words each kind. `storeCredit` is what the shopper would lose, to show before asking.",
         "operationId": "StorefrontCustomerAccountController_accountDeletionCheck",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "Page language tag",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Alias of locale",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Market of the page (not used for scoping)",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sales channel of the page (not used for scoping)",
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "example": "platform_sa_urd1",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -32001,7 +32060,48 @@
     "/storefront/customer/store-credit": {
       "get": {
         "operationId": "StorefrontCustomerAccountController_myStoreCredit",
-        "parameters": [],
+        "parameters": [
+          {
+            "description": "Page language tag",
+            "in": "query",
+            "name": "locale",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Alias of locale",
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "example": "ar",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Market of the page (not used for scoping)",
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "example": "URD1",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Sales channel of the page (not used for scoping)",
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "example": "platform_sa_urd1",
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {

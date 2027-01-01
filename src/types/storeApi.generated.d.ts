@@ -8446,6 +8446,20 @@ export interface components {
             /** @example United Arab Emirates */
             name: string;
             /**
+             * @description The country the market is named after: its usual name stands in for a language without a typed name. Null: a name of its own ("Global")
+             * @example AE
+             */
+            nameCountryCode: string | null;
+            /**
+             * @description The name typed for other languages, by language code
+             * @example {
+             *       "fr": "Émirats"
+             *     }
+             */
+            nameTranslations: {
+                [key: string]: string;
+            };
+            /**
              * @description Whether the brand's shared address (sharedSiteUrl) serves this market: it has no live website of its own (and none pending while other markets have websites)
              * @example false
              */
@@ -15041,7 +15055,16 @@ export interface operations {
     };
     StorefrontCustomerAccountController_accountDeletionCheck: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Page language tag */
+                locale?: string;
+                /** @description Alias of locale */
+                languageCode?: string;
+                /** @description Market of the page (not used for scoping) */
+                zoneCode?: string;
+                /** @description Sales channel of the page (not used for scoping) */
+                salesChannelCode?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -17315,7 +17338,16 @@ export interface operations {
     };
     StorefrontCustomerAccountController_myStoreCredit: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Page language tag */
+                locale?: string;
+                /** @description Alias of locale */
+                languageCode?: string;
+                /** @description Market of the page (not used for scoping) */
+                zoneCode?: string;
+                /** @description Sales channel of the page (not used for scoping) */
+                salesChannelCode?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
