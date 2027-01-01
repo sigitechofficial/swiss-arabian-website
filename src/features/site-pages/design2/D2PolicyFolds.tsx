@@ -202,6 +202,28 @@ function LinkTiles({
  * The policy's own text (Pages & policies) split at its headings, each topic folding on its own,
  * the opening text first as "Introduction". Text without headings is shown whole.
  */
+type PolicyTopic = { id: string; title: string; html: string };
+
+/** The policy text's topics in this part's range, the opening text first as "Introduction"; null when the text has no headings. */
+function policyTopics(
+  config: Extract<D2Section, { type: "POLICY_TEXT" }>["config"],
+  html: string,
+  locale: string,
+  t: Translator,
+): PolicyTopic[] | null {
+  const split = splitPolicy(html);
+  const ranged = Boolean(config.from || config.to);
+  const intro = !config.from || config.from === 1 ? split.intro : "";
+  const parts = split.parts
+    .slice((config.from ?? 1) - 1, config.to ?? undefined)
+    .map((part) => ({ ...part, title: readableTitle(part.title, locale) }));
+  if (ranged && !parts.length) return [];
+  if (!parts.length) return null;
+  return intro
+    ? [{ id: "introduction", title: t("designPages.policyIntroduction"), html: intro }, ...parts]
+    : parts;
+}
+
 function PolicyTopicsFold({
   config,
   html,
@@ -213,51 +235,19 @@ function PolicyTopicsFold({
   locale: string;
   t: Translator;
 }) {
-  const split = splitPolicy(html);
-  const ranged = Boolean(config.from || config.to);
-  const intro = !config.from || config.from === 1 ? split.intro : "";
-  const parts = split.parts
-    .slice((config.from ?? 1) - 1, config.to ?? undefined)
-    .map((part) => ({ ...part, title: readableTitle(part.title, locale) }));
-  if (ranged && !parts.length) return null;
-  if (!parts.length)
-    return (
-      <div
-        className={foldBodyClass}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    );
-  // The opening text folds as the first topic, as on the topics layout.
-  const topics = intro
-    ? [
-        {
-          id: "introduction",
-          title: t("designPages.policyIntroduction"),
-          html: intro,
-        },
-        ...parts,
-      ]
-    : parts;
+  const topics = policyTopics(config, html, locale, t);
+  if (topics === null)
+    return <div className={foldBodyClass} dangerouslySetInnerHTML={{ __html: html }} />;
+  if (!topics.length) return null;
+  // Inside a card that folds under its own heading: headings with their text, never a second level
+  // of folds (owner 2027-01-01: "don't have accordions within accordions").
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-4 pb-2">
       {topics.map((part) => (
-        <details
-          key={part.id}
-          className="group/topic"
-        >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 text-body leading-6 font-normal text-d2-espresso hover:text-d2-copper [&::-webkit-details-marker]:hidden">
-            <span>{part.title}</span>
-            <ChevronDown
-              aria-hidden="true"
-              strokeWidth={1.5}
-              className="size-4 shrink-0 text-d2-copper transition-transform duration-200 group-open/topic:rotate-180 motion-reduce:transition-none"
-            />
-          </summary>
-          <div
-            className={`${foldBodyClass} pb-4`}
-            dangerouslySetInnerHTML={{ __html: part.html }}
-          />
-        </details>
+        <div key={part.id} className="flex flex-col gap-1">
+          <h3 className="text-body leading-6 font-medium text-d2-espresso">{part.title}</h3>
+          <div className={foldBodyClass} dangerouslySetInnerHTML={{ __html: part.html }} />
+        </div>
       ))}
     </div>
   );
@@ -446,20 +436,30 @@ function policyFold(
       };
     case "POLICY_TEXT": {
       if (!policyHtml) return null;
-      const body = (
-        <PolicyTopicsFold
-          config={section.config}
-          html={policyHtml}
-          locale={locale}
-          t={t}
-        />
-      );
       // The whole text under "Read the full policy" when staff set no heading of their own.
       const title =
         section.config.heading ??
         (section.config.layout === "panel"
           ? t("designPages.readFullPolicy")
           : null);
+      if (!title) {
+        // No heading of its own: each topic is a card of its own, one level of folds only.
+        const topics = policyTopics(section.config, policyHtml, locale, t);
+        if (topics === null)
+          return {
+            id: section.id,
+            title: null,
+            body: <div className={foldBodyClass} dangerouslySetInnerHTML={{ __html: policyHtml }} />,
+          };
+        return topics.map((part) => ({
+          id: `${section.id}-${part.id}`,
+          title: part.title,
+          body: <div className={foldBodyClass} dangerouslySetInnerHTML={{ __html: part.html }} />,
+        }));
+      }
+      const body = (
+        <PolicyTopicsFold config={section.config} html={policyHtml} locale={locale} t={t} />
+      );
       return { id: section.id, title, body };
     }
     default:
