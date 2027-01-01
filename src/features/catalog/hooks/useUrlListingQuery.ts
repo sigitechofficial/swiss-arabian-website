@@ -23,8 +23,11 @@ import {
  */
 export function useUrlListingQuery(
   serverPage: number,
-  /** The listing's own order when the address names none (collections: price, high to low). */
-  defaultSort?: CatalogListingSort,
+  /**
+   * The sort the server used when the address names none (collections). The view puts in the sort the
+   * collection opens on, as another market's collection can open on another one.
+   */
+  serverSort?: CatalogListingSort,
 ): {
   listingQuery: CatalogListingQuery;
   useServerListing: boolean;
@@ -32,14 +35,13 @@ export function useUrlListingQuery(
   offerCode: string | null;
 } {
   const params = new URLSearchParams(useSearchParams()?.toString() ?? "");
-  const parsed = parseCatalogListingParams(params);
-  const listingQuery = parsed.sort || !defaultSort ? parsed : { ...parsed, sort: defaultSort };
+  const listingQuery = parseCatalogListingParams(params);
   const offerCode = params.get("offer")?.trim() || null;
   // The server rendered the listing in its default order.
   const useServerListing =
     !offerCode &&
     !catalogListingHasActiveFilters(listingQuery) &&
-    listingQuery.sort === defaultSort &&
+    (!listingQuery.sort || listingQuery.sort === serverSort) &&
     listingQuery.page === serverPage;
   return { listingQuery, useServerListing, offerCode };
 }
