@@ -332,10 +332,13 @@ export const productStrip =
  * ribbon"; owner, 2027-01-01). Mirrored in right-to-left pages.
  */
 const ribbonBase =
-  "pointer-events-none absolute top-[18px] z-[3] w-[168px] bg-copper py-1 text-center text-caption leading-tight font-medium text-white shadow-[0_2px_6px_rgba(36,31,27,0.18)]";
-export const cardRibbon = `${ribbonBase} -start-[46px] -rotate-45 rtl:rotate-45`;
-/** The ribbon in the other top corner (admin "Corner: top right"), under the wishlist heart. */
-export const cardRibbonEnd = `${ribbonBase} -end-[46px] rotate-45 rtl:-rotate-45`;
+  "pointer-events-none absolute z-[3] bg-copper py-1 text-center text-caption leading-tight font-medium text-white shadow-[0_2px_6px_rgba(36,31,27,0.18)]";
+export const cardRibbon = `${ribbonBase} top-[18px] -start-[46px] w-[168px] -rotate-45 rtl:rotate-45`;
+/**
+ * The ribbon in the other top corner (admin "Corner: top right"): further along its diagonal, so it
+ * passes below the wishlist heart that sits in that corner instead of under it.
+ */
+export const cardRibbonEnd = `${ribbonBase} top-[56px] -end-[60px] w-[220px] rotate-45 rtl:-rotate-45`;
 
 /** An offer tag in the other top corner, under the wishlist heart (admin "Corner: top right"). */
 export const cardOfferTagEnd =
