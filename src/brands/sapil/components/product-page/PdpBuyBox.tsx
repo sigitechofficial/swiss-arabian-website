@@ -30,6 +30,7 @@ import { leavesOnText } from "@/lib/format/closedDays";
 import { cutoffParts, useMinutesToCutoff } from "@/features/catalog/hooks/useOrderCutoff";
 import { SAPIL_MORE_DETAILS_CLASSES, useSapilMoreDetailsWords } from "./moreDetails";
 import { noteRows } from "./notes";
+import { PdpDescription } from "./PdpDescription";
 import { PdpInstalments } from "./PdpInstalments";
 import { PdpOffers } from "./PdpOffers";
 import { PdpShare } from "./PdpShare";
@@ -37,8 +38,8 @@ import { SapilStockAlert } from "./SapilStockAlert";
 import { canBuyNow } from "@/features/catalog/utils/productPrice";
 
 /**
- * v9 `.p-info`: name and its facts line, rating, price, description, quantity + Add to
- * bag, pay in 4, notes pyramid, details and delivery notes. Buying runs on
+ * v9 `.p-info`: name and its facts line, rating, price, pay in 4, quantity + Add to bag, offers, the
+ * description (folded), notes pyramid, details and delivery notes. Buying runs on
  * the shared `useProductPurchase` (the bag line is edited once it's in the bag).
  */
 export function PdpBuyBox({
@@ -116,6 +117,8 @@ export function PdpBuyBox({
 
   const add = () => {
     const result = purchase.add();
+    // In the bag already: the button opened the bag, nothing to say.
+    if (result.status === "opened") return;
     setStatus(
       result.status === "full"
         ? t(result.limitedBy === "LINE_LIMIT" ? "product.lineLimit" : "product.fullLine", { count: result.maxQuantity })
@@ -171,7 +174,6 @@ export function PdpBuyBox({
           {t("product.fewLeft", { count: product.fewLeft })}
         </p>
       ) : null}
-      {description ? <p className="text-[15px] leading-[1.6] text-sapil-ink-2 max-w-[56ch] whitespace-pre-line">{description}</p> : null}
       {/* Tabby (instalments) right above the quantity and Add to bag (owner 2026-12-18; it sat under
           them). Instalments split what the bag will charge, not the list price. */}
       {displayPrice && !displayPrice.pending && displayPrice.now > 0 && !purchase.needsAlert ? (
@@ -181,7 +183,7 @@ export function PdpBuyBox({
       {/* No "Quantity to add" label and no in-bag note above the buttons (owner 2026-12-30): the stepper
           and Add to bag say it; the bag's own count is in the header. */}
       {/* The button keeps its label on one line: below ~200px of room it moves to its own row (SE-7). */}
-      <div ref={addRowRef} data-sapil="buy-row" className={cx("flex flex-wrap gap-[12px] items-center", description && "mt-[24px]")}>
+      <div ref={addRowRef} data-sapil="buy-row" className="flex flex-wrap gap-[12px] items-center">
         {purchase.needsAlert && purchase.unavailable ? (
           <button type="button" disabled className={cx(buttonClass("dark"), "flex-[1_1_200px] whitespace-nowrap !h-[48px] !text-[15px] !rounded-[16px] max-900:!text-[14px]")}>
             {t("product.unavailable")}
@@ -211,8 +213,9 @@ export function PdpBuyBox({
             <button
               type="button"
               onClick={add}
-              // The bag already holds the most one order can have: off, and says so (owner, 2026-12-21).
-              disabled={purchase.room.full}
+              // The bag already holds the most one order can have: off, and says so (owner, 2026-12-21). In the
+              // bag the stepper is the line and the button opens the bag (owner 2027-01-01), never off.
+              disabled={!purchase.editsLine && purchase.room.full}
               className={cx(
                 buttonClass("bag"),
                 "flex-[1_1_200px] !h-[48px] !text-[15px] !rounded-[16px] gap-[10px] [&_svg]:w-[20px] [&_svg]:h-[20px] [&_svg]:shrink-0 max-900:!text-[14px] disabled:cursor-not-allowed disabled:opacity-55",
@@ -220,7 +223,9 @@ export function PdpBuyBox({
             >
               <BagIcon />
               <span className="whitespace-nowrap">
-                {purchase.room.full && purchase.room.limit != null
+                {purchase.editsLine
+                  ? t("product.viewBag")
+                  : purchase.room.full && purchase.room.limit != null
                   ? purchase.room.limitedBy === "LINE_LIMIT"
                     ? t("product.lineLimitInBag", { count: purchase.room.limit })
                     : t("bag.stockLimit", { count: purchase.room.limit })
@@ -232,23 +237,27 @@ export function PdpBuyBox({
         {/* Saving matters most when the product can't be bought right now. */}
         <SapilWishlistButton productId={product.id} name={product.title} variant="page" />
       </div>
-      <p role="status" className="text-[14px] text-sapil-ink-2 mt-[8px] empty:hidden">
+      {/* Said to screen readers only (owner 2027-01-01: no "3 × … added to your bag" line on the page; the bag
+          opens and the header's count changes). */}
+      <p role="status" className="sr-only">
         {status}
       </p>
       {/* "Offers for you" right under Add to bag (owner 2026-12-18; it sat under the price). */}
       <PdpOffers product={product} quantity={purchase.displayQty} />
-
+      {/* The description after Add to bag, folded to three lines (owner 2027-01-01): long ones pushed the
+          button off the first screen. */}
+      {description ? <PdpDescription text={description} /> : null}
 
       {rows.length ? (
         <>
-          <h2 className="font-sapil-sans font-[500] text-[15px] leading-normal mt-[22px] mb-[10px]">{t("product.fragranceNotes")}</h2>
+          <h2 className="font-sapil-sans font-[500] text-[15px] leading-normal mt-[14px] mb-[2px]">{t("product.fragranceNotes")}</h2>
           {/* Simply the notes (owner 2026-12-30): each layer's name and its notes as text, no colours, icons or
-              hint lines. */}
-          <dl data-sapil="pyramid" className="bg-sapil-white rounded-[24px] px-[20px] py-[4px]">
+              hint lines. The rows start where the heading starts (owner 2027-01-01): no inset card. */}
+          <dl data-sapil="pyramid" className="m-0">
             {rows.map((row) => (
               <div
                 key={row.layer}
-                className="grid grid-cols-[80px_minmax(0,1fr)] gap-[16px] py-[12px] border-b border-sapil-line last:border-b-0 text-[14px] leading-[1.5]"
+                className="grid grid-cols-[80px_minmax(0,1fr)] gap-[16px] py-[10px] border-b border-sapil-line last:border-b-0 text-[14px] leading-[1.5]"
               >
                 <dt className="font-[500]">{layerLabel[row.layer]}</dt>
                 <dd className="m-0 text-sapil-ink-2">{row.notes.join(", ")}</dd>
@@ -268,7 +277,7 @@ export function PdpBuyBox({
       ) : null}
 
       {leavesLine ? (
-        <p data-leaves-on className="m-0 mt-[16px] text-[15px] font-[600] text-sapil-ink">
+        <p data-leaves-on className="m-0 mt-[16px] text-[15px] font-[500] text-sapil-ink">
           {leavesLine}
         </p>
       ) : null}
@@ -283,7 +292,9 @@ export function PdpBuyBox({
           })}
         </p>
       ) : null}
-      <DeliveryPerksList perks={perks} money={money} className="mt-[16px]" />
+      {/* On the page's own white the perk cards do not show, so their inset only pushed the icons in: they
+          start at the column's edge, as the headings (owner 2027-01-01). */}
+      <DeliveryPerksList perks={perks} money={money} className="mt-[8px] [&>li]:px-0" />
 
       {share ? <PdpShare url={share.url} title={product.title} image={share.image} /> : null}
     </div>
