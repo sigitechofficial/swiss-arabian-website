@@ -854,6 +854,8 @@
   "address.kind.municipalitySelect": "Sélectionnez la municipalité",
   "address.kind.governorate": "Gouvernorat",
   "address.kind.governorateSelect": "Sélectionnez le gouvernorat",
+  "address.kind.state": "État",
+  "address.kind.stateSelect": "Sélectionnez l’État",
   "address.region.AE.Abu Dhabi": "Abou Dabi",
   "address.region.AE.Dubai": "Dubaï",
   "address.region.AE.Sharjah": "Charjah",

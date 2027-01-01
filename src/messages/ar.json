@@ -987,6 +987,8 @@
   "address.kind.municipalitySelect": "اختر البلدية",
   "address.kind.governorate": "المحافظة",
   "address.kind.governorateSelect": "اختر المحافظة",
+  "address.kind.state": "الولاية",
+  "address.kind.stateSelect": "اختر الولاية",
   "address.region.AE.Abu Dhabi": "أبوظبي",
   "address.region.AE.Dubai": "دبي",
   "address.region.AE.Sharjah": "الشارقة",

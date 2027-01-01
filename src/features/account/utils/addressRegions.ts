@@ -8,7 +8,7 @@
 /** A country's regions as the API sends them. */
 export type ApiAddressRegionSet = {
   countryCode: string;
-  /** EMIRATE | REGION | MUNICIPALITY | GOVERNORATE (worded by `regionSetLabels`). */
+  /** EMIRATE | REGION | MUNICIPALITY | GOVERNORATE | STATE (worded by `regionSetLabels`). */
   kind: string;
   regions: Array<{ name: string; aliases?: string[]; areas?: string[] }>;
   /** The country's address format (UAE-G827); null or absent: the classic form. */

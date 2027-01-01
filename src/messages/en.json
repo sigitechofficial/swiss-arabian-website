@@ -907,6 +907,8 @@
   "address.kind.municipalitySelect": "Select municipality",
   "address.kind.governorate": "Governorate",
   "address.kind.governorateSelect": "Select governorate",
+  "address.kind.state": "State",
+  "address.kind.stateSelect": "Select state",
   "address.region.AE.Abu Dhabi": "Abu Dhabi",
   "address.region.AE.Dubai": "Dubai",
   "address.region.AE.Sharjah": "Sharjah",
