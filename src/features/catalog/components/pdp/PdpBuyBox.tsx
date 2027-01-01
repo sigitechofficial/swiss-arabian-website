@@ -37,7 +37,7 @@ import { PdpInstalments } from "./PdpInstalments";
 import { PdpOtherBottles } from "./PdpOtherBottles";
 import { PdpShareMenu } from "./PdpShare";
 import { SaInStoreAvailability } from "@/features/stores/components/SaInStoreAvailability";
-import { cutoffParts, useMinutesToCutoff } from "../../hooks/useOrderCutoff";
+import { orderCutoffText, useMinutesToCutoff } from "../../hooks/useOrderCutoff";
 import type { StorefrontOrderCutoff } from "../../types/pdpShipping";
 
 type PdpBuyBoxProps = {
@@ -91,7 +91,7 @@ export function PdpBuyBox({
   const buyable = canBuyNow(product);
   // Same-day dispatch cut-off of the market's delivery, counted live (UAE-G105).
   const cutoffMinutes = useMinutesToCutoff(buyable ? orderCutoff : null);
-  const cutoffLine = cutoffMinutes == null ? null : orderCutoffLine(cutoffMinutes, t);
+  const cutoffLine = cutoffMinutes == null ? null : orderCutoffText(cutoffMinutes, t);
   // This shopper's unit price (list, markdown, automatic discount: the one rule, D56). The price,
   // the instalments and the points preview all read it, so none names a price the bag won't charge.
   const displayPrice = useProductDisplayPrice(product);
@@ -222,13 +222,3 @@ export function PdpBuyBox({
   );
 }
 
-/** "Order within 2 h 15 min for dispatch today." (UAE-G105). */
-function orderCutoffLine(minutesLeft: number, t: ReturnType<typeof useShopCopy>): string {
-  const { hours, minutes } = cutoffParts(minutesLeft);
-  const time = !hours
-    ? t("pdp.shipping.cutoffMinutes", { minutes: String(minutes) })
-    : !minutes
-      ? t("pdp.shipping.cutoffHours", { hours: String(hours) })
-      : t("pdp.shipping.cutoffHoursMinutes", { hours: String(hours), minutes: String(minutes) });
-  return t("pdp.shipping.cutoff", { time });
-}
