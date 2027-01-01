@@ -96,7 +96,7 @@
   "searchPlaceholder": "ابحث باسم أو نوتة أو مجموعة",
   "searchSubmit": "بحث",
   "searchTooShort": "اكتب {count} أحرف على الأقل.",
-  "searchNoMatchTitle": "لا نتائج لـ «{query}».",
+  "searchNoMatchTitle": "لا نتائج لـ«{query}».",
   "searchNoMatchBody": "جرّب تهجئة أقصر أو نوتة. أو تصفّح كل العبوات.",
   "searchStartTitle": "ابحث في المتجر.",
   "searchStartBody": "جرّب اسمًا، أو نوتة مثل «فانيلا»، أو مجموعة.",

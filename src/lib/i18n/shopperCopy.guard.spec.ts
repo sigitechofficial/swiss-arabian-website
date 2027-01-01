@@ -189,6 +189,8 @@ const ALLOWED: Record<string, string[]> = {
   "features/checkout/utils/stripeCheckoutAppearance.ts": ["Benton Sans Wide"],
   // The local font the text logo is sized from while its own font loads.
   "components/layout/navbar/brandWordmarkFont.ts": ["Times New Roman"],
+  // The name of a font of our own in globals.css.
+  "fonts/readingFont.ts": ["Outfit Latin Stand-in"],
   "features/stores/components/map/LeafletStoreMap.tsx": [
     "<div style=\"width: {} px;height: {} px;border-radius:9999px;background: {} ;color:#fff;font:700 11px/ {} px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35);border:2px solid #fff\"> {} </div>",
     // The map tiles' required attribution (Esri's own wording).

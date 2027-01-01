@@ -1,37 +1,25 @@
 "use client";
 
 import { Select } from "@/components/ui/select/Select";
-import { MediaImage } from "@/components/ui/MediaImage";
-import { flagImageSrc } from "@/features/markets/utils/flagForMarket";
+import { MarketFlag, type FlaggedMarket } from "@/features/markets/components/MarketFlag";
 import { useLanguageSwitch } from "@/hooks/useLanguageSwitch";
 import { useMarket } from "@/providers/MarketProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 
-type Flagged = { flag?: string; countryCode?: string };
-
-/** `inTopBar`: the selected market's flag, seen on load, so not lazy (UAE C92). */
-function Flag({ flag, countryCode, inTopBar = false }: Flagged & { inTopBar?: boolean }) {
-  if (countryCode) {
-    return (
-      <MediaImage
-        src={flagImageSrc(countryCode)}
-        width={20}
-        height={14}
-        loading={inTopBar ? "eager" : "lazy"}
-        alt=""
-        aria-hidden="true"
-        className="w-[20px] h-[14px] rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(30,27,24,.08)] flex-none"
-      />
-    );
-  }
-  return flag ? (
-    <span aria-hidden="true" className="text-[15px] leading-none">
-      {flag}
-    </span>
-  ) : null;
+function Flag({ market, eager }: { market: FlaggedMarket; eager?: boolean }) {
+  return (
+    <MarketFlag
+      market={market}
+      width={20}
+      height={14}
+      className="w-[20px] h-[14px] rounded-[3px] object-cover shadow-[0_0_0_1px_rgba(30,27,24,.08)] flex-none"
+      emojiClassName="text-[15px] leading-none"
+      eager={eager}
+    />
+  );
 }
 
-export type PickerOption = Flagged & { id: string; label: string; lang?: string };
+export type PickerOption = FlaggedMarket & { id: string; label: string; lang?: string };
 
 const TRIGGER_BASE =
   "inline-flex items-center rounded-full border text-sapil-ink whitespace-nowrap [transition:border-color_.18s,background_.18s] hover:border-sapil-ink aria-expanded:border-sapil-ink [&_svg]:[transition:transform_.2s_var(--sapil-ease)] aria-expanded:[&_svg]:[transform:rotate(180deg)]";
@@ -72,13 +60,13 @@ export function SapilHeaderPicker({
         value: o.id,
         label: o.label,
         lang: o.lang,
-        leading: withFlags ? <Flag flag={o.flag} countryCode={o.countryCode} /> : undefined,
+        leading: withFlags ? <Flag market={o} /> : undefined,
       }))}
       onChange={onChange}
       triggerClassName={`${compact ? TRIGGER_COMPACT : TRIGGER} cursor-pointer`}
       renderLabel={() => (
         <span className="inline-flex items-center gap-[8px]" lang={selected.lang}>
-          {withFlags ? <Flag flag={selected.flag} countryCode={selected.countryCode} inTopBar /> : null}
+          {withFlags ? <Flag market={selected} eager /> : null}
           <span>{selected.label}</span>
         </span>
       )}

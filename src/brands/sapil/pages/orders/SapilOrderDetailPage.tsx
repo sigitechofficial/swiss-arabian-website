@@ -130,7 +130,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
           ? { ...delivery, detail: orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale) }
           : { label: t("account.odTotalLabel"), value: total, detail: orderPaymentText(order, shop, locale) }
       }
-      steps={step >= 0 ? orderSteps(t, step, !order.customerState.active) : undefined}
+      steps={step >= 0 ? orderSteps(t, step, order.customerState) : undefined}
       stopped={step < 0 ? stoppedText(t, order.customerState) : undefined}
       notices={
         <>
@@ -170,7 +170,8 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
       side={
         <>
           <OrderSideCard title={t("account.odDeliveryCard")}>
-            {detail.shippingAddress ? <AddressLines address={detail.shippingAddress} locale={intlLocale(locale)} /> : null}
+            {/* Collected from a pickup point: the parcel does not go to this address. */}
+            {detail.shippingAddress && !order.selectedDeliveryMethod?.pickupPoint ? <AddressLines address={detail.shippingAddress} locale={intlLocale(locale)} /> : null}
             <p className="mt-[10px] text-sapil-ink-2 text-[14px]">{orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale)}</p>
           </OrderSideCard>
           <OrderSideCard title={t("account.odPaymentCard")}>

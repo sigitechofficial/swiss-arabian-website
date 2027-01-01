@@ -1910,6 +1910,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/checkout/{checkoutSessionId}/pickup-points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find points to collect the order from
+         * @description For a delivery method with needsPickupPoint: the matching points, nearest first when a place is given, else those of the address city. Changes nothing; choose one with POST …/delivery-method.
+         */
+        post: operations["StorefrontCheckoutController_findPickupPoints"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/checkout/{checkoutSessionId}/store-credit": {
         parameters: {
             query?: never;
@@ -6503,6 +6523,16 @@ export interface components {
             /** Format: date-time */
             publicAt: string;
         };
+        FindCheckoutPickupPointsDto: {
+            /** @description The city typed in the delivery address; the saved one when left out. */
+            city?: string;
+            deliveryMethodId: string;
+            /** @description With longitude: the nearest points first. */
+            latitude?: number;
+            longitude?: number;
+            /** @description Point code, shop, street, district or city, in any language. */
+            query?: string;
+        };
         FlowConfirmDto: Record<string, never>;
         FlowScopeDto: Record<string, never>;
         FlowStartDto: Record<string, never>;
@@ -6541,6 +6571,11 @@ export interface components {
             phone?: string;
         };
         GuestDeliveryMethodDto: {
+            /**
+             * Format: date-time
+             * @description Until when the parcel waits at its pickup point; null while it does not wait.
+             */
+            collectBy: string | null;
             /** @description The name in the order's language. */
             displayName: string | null;
             /** @description The name in every language it can be read in ({ en, ar, … }). */
@@ -6551,6 +6586,10 @@ export interface components {
             estimatedMinDays: number | null;
             methodCode: string;
             methodType: string | null;
+            /** @description Where the customer collects the order; null for delivery to the address. */
+            pickupPoint: components["schemas"]["PickupPointViewDto"] | null;
+            /** @description The courier put the parcel at another point than the customer chose; `pickupPoint` is the real one. */
+            pickupPointChanged: boolean;
         };
         GuestOrderCancelDto: {
             cartId?: string;
@@ -6903,6 +6942,55 @@ export interface components {
             /** @example URD1 */
             zoneCode: string;
         };
+        PickupPointHoursDto: {
+            allDay: boolean;
+            closed: boolean;
+            periods: components["schemas"]["PickupPointPeriodDto"][];
+            /** @description ISO weekday: 1 = Monday … 7 = Sunday. */
+            weekday: number;
+        };
+        PickupPointOptionDto: {
+            address: string | null;
+            city: string | null;
+            directions: string | null;
+            /** @description From the place given in the search; null without one. */
+            distanceKm: number | null;
+            /** @description Days a parcel waits there for free. */
+            freeDays: number | null;
+            /** @description No free box now: shown, not choosable. */
+            full: boolean;
+            host: string | null;
+            hours: components["schemas"]["PickupPointHoursDto"][];
+            id: string;
+            /** @enum {string|null} */
+            kind: "LOCKER" | "COUNTER" | null;
+            latitude: number | null;
+            longitude: number | null;
+            name: string;
+        };
+        PickupPointPeriodDto: {
+            /** @example 08:00 */
+            from: string;
+            /** @example 23:00 */
+            to: string;
+        };
+        PickupPointViewDto: {
+            address: string | null;
+            city: string | null;
+            directions: string | null;
+            host: string | null;
+            id: string;
+            /** @enum {string|null} */
+            kind: "LOCKER" | "COUNTER" | null;
+            latitude: number | null;
+            longitude: number | null;
+            name: string;
+        };
+        PickupPointsResponseDto: {
+            points: components["schemas"]["PickupPointOptionDto"][];
+            /** @description How many points match; `points` has the first. */
+            total: number;
+        };
         PlaceOrderFromCheckoutDto: {
             /** @description For the ad platform's server-side conversion, sent only when the shopper allows marketing cookies: { marketingConsent: true, fbp, fbc, sourceUrl }. */
             adMeasurement?: Record<string, never>;
@@ -7163,11 +7251,15 @@ export interface components {
         SelectCheckoutDeliveryMethodDto: {
             deliveryMethodId: string;
             metadata?: Record<string, never>;
+            /** @description The point to collect from, for a delivery method with needsPickupPoint (ids from POST …/pickup-points). Left out, the point chosen before for the same method stays. */
+            pickupPointId?: string;
         };
         SelectCheckoutMethodsDto: {
             deliveryMethodId?: string;
             metadata?: Record<string, never>;
             paymentMethodId?: string;
+            /** @description The point to collect from, for a delivery method with needsPickupPoint (ids from POST …/pickup-points). Left out, the point chosen before for the same method stays. */
+            pickupPointId?: string;
         };
         SelectCheckoutPaymentMethodDto: {
             metadata?: Record<string, never>;
@@ -7819,7 +7911,7 @@ export interface components {
         StorefrontCustomerOrderStateDto: {
             /** @description Still under way (the orders list "active" group). */
             active: boolean;
-            /** @description What else is going on beside the status (an open return or exchange, a refund); null when nothing. */
+            /** @description What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing. */
             note: components["schemas"]["StorefrontOrderNote"] | null;
             /** @description Placed and waiting for the customer's payment. */
             payable: boolean;
@@ -8439,6 +8531,11 @@ export interface components {
             isCatalogReady: boolean;
             languages: components["schemas"]["StorefrontMarketLanguageDto"][];
             /**
+             * @description The market serves many countries ("Global"): its country is nominal, so its flag is not shown
+             * @example false
+             */
+            manyCountries: boolean;
+            /**
              * @description Most units of one item a bag line can hold in this market (admin Market → defaults). The cart refuses more (CART_LINE_QUANTITY_LIMIT); quantity pickers stop here. Null = no per-line limit; stock still applies (each bag line sends its own maxQuantity). UAE-G461.
              * @example 9
              */
@@ -8446,7 +8543,7 @@ export interface components {
             /** @example United Arab Emirates */
             name: string;
             /**
-             * @description The country the market is named after: its usual name stands in for a language without a typed name. Null: a name of its own ("Global")
+             * @description The country whose usual name stands in for a language without a typed name. Null: a name of its own ("Global")
              * @example AE
              */
             nameCountryCode: string | null;
@@ -8732,6 +8829,8 @@ export interface components {
             };
             methodCode: string | null;
             partnerCode: string | null;
+            /** @description Where the customer collects the order; null for delivery to the address. */
+            pickupPoint: components["schemas"]["PickupPointViewDto"] | null;
         };
         StorefrontOrderGuestTrackingDto: {
             message: string;
@@ -8766,10 +8865,10 @@ export interface components {
             variantName: string | null;
         };
         /**
-         * @description What else is going on beside the status (an open return or exchange, a refund); null when nothing.
+         * @description What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.
          * @enum {string}
          */
-        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "AWAITING_TRANSFER" | "PARTLY_REFUNDED" | "REFUNDED";
+        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "READY_TO_COLLECT" | "AWAITING_TRANSFER" | "PARTLY_REFUNDED" | "REFUNDED";
         StorefrontOrderPaymentMethodDto: {
             /** @description D218: the cards this method takes in the order's market (VISA, MASTERCARD, …). */
             acceptedCardBrands: string[];
@@ -9638,6 +9737,11 @@ export interface components {
              *     ]
              */
             languages: string[];
+            /**
+             * @description The market serves many countries: a market of the visitor's own country comes before it
+             * @example false
+             */
+            manyCountries: boolean;
             /** @example false */
             onSharedAddress: boolean;
             /** @example https://ksa.swissarabian.com */
@@ -14692,6 +14796,50 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontCheckoutController_findPickupPoints: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindCheckoutPickupPointsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickupPointsResponseDto"];
+                };
             };
         };
     };

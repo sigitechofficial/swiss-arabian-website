@@ -24,6 +24,8 @@ export type CountryMarketSuggestion = {
   current: CountryMarketOption;
   /** The country's name in the page's language (falls back to the market name). */
   countryName: string;
+  /** What the shopper switches to: the country's name, or a market of many countries by its own (889). */
+  switchTo: string;
   /** Lines in the current market's bag: a prompt says the bag is kept when there are any. */
   bagLineCount: number;
   /** Switch to the suggested market (no second question: the prompt asked it, QA-42). */
@@ -87,6 +89,8 @@ export function useCountryMarketSuggestion(): CountryMarketSuggestion | null {
     suggested: { id: suggested.id, label: suggested.label, flag: suggested.flag },
     current: { id: current.id, label: current.label, flag: current.flag },
     countryName: countryDisplayName(suggested.countryCode, locale) ?? suggested.label,
+    // "Switch to …" names the market; one of many countries is not its nominal country (889).
+    switchTo: suggested.manyCountries ? suggested.label : (countryDisplayName(suggested.countryCode, locale) ?? suggested.label),
     bagLineCount,
     accept,
     decline,

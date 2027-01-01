@@ -167,6 +167,12 @@ describe("bidi isolation of values", () => {
     expect(formatMessage("ar", messages, "hi", { name: "sara@example.com" })).toBe("Hi \u2068sara@example.com\u2069");
   });
 
+  it("does not wrap a phrase of wrapped parts again: it would read left to right", () => {
+    const parts = "\u20682:00 م\u2069–\u20684:00 م\u2069";
+    expect(formatMessage("ar", messages, "hi", { name: parts })).toBe(`Hi ${parts}`);
+    expect(formatMessage("ar", messages, "hi", { name: `SA-1 ${parts}` })).toBe(`Hi \u2068SA-1 ${parts}\u2069`);
+  });
+
   it("leaves plain numbers and Arabic-only values as they are", () => {
     expect(formatMessage("ar", messages, "n", { count: 3 })).toBe("3 items");
     expect(formatMessage("ar", messages, "hi", { name: "سارة" })).toBe("Hi سارة");

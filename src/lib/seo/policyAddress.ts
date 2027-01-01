@@ -10,6 +10,10 @@ import { readMarketPolicies, type MarketPolicies } from "@/features/site-pages/a
  * answer, one published page per market and kind. A market that publishes none of that kind gets
  * no redirect (the address 404s); a handle is never guessed.
  *
+ * Every brand (897): the same policy has an address of Shopify (`/policies/privacy-policy`) and one of
+ * the store's own pages (`/pages/privacy-policy`), and a market shows one of them. The backend says where
+ * the others go (`oldPolicies`), so this site, its links and the admin's link check agree.
+ *
  * Answers are kept per website address and market for a few minutes, like product addresses.
  */
 
@@ -17,7 +21,21 @@ const TTL_MS = 5 * 60_000;
 const MAX_ENTRIES = 500;
 const FETCH_TIMEOUT_MS = 1_500;
 
-type Entry = { policies: MarketPolicies; until: number };
+type Answer = { policies: MarketPolicies; oldPolicies: Record<string, string> };
+type Entry = Answer & { until: number };
+
+/** Addresses a policy can have: only these are asked about. */
+const MAY_BE_POLICY = /^\/(?:(?:pages|policies)\/)?[^/]*(?:polic|terms|legal-notice|contact-information)[^/]*$/;
+
+const readOldPolicies = (raw: unknown): Record<string, string> =>
+  raw && typeof raw === "object" && !Array.isArray(raw)
+    ? Object.fromEntries(
+        Object.entries(raw).filter(
+          (entry): entry is [string, string] =>
+            typeof entry[1] === "string" && entry[1].startsWith("/") && !entry[1].startsWith("//"),
+        ),
+      )
+    : {};
 const cache = new Map<string, Entry>();
 
 /** Test hook. */
@@ -29,7 +47,7 @@ export function clearPolicyAddressCache() {
 async function lookupPolicies(
   storefrontHost: string,
   zoneCode: string | null,
-): Promise<MarketPolicies | undefined> {
+): Promise<Answer | undefined> {
   const zone = zoneCode ? `?zoneCode=${encodeURIComponent(zoneCode)}` : "";
   try {
     const res = await fetch(`${env.apiBaseUrl}/storefront/website/pages${zone}`, {
@@ -38,9 +56,9 @@ async function lookupPolicies(
       cache: "no-store",
     });
     if (!res.ok) return undefined;
-    const json = (await res.json().catch(() => null)) as { data?: { policies?: unknown } } | null;
+    const json = (await res.json().catch(() => null)) as { data?: { policies?: unknown; oldPolicies?: unknown } } | null;
     if (!json?.data) return undefined;
-    return readMarketPolicies(json.data.policies);
+    return { policies: readMarketPolicies(json.data.policies), oldPolicies: readOldPolicies(json.data.oldPolicies) };
   } catch (error) {
     // Not cached: the address is served as it is this time and asked again on the next request.
     console.error(
@@ -65,19 +83,21 @@ export async function policyAddressRedirect(input: {
   brandCode?: string;
 }): Promise<string | null> {
   const kind = shopifyLegacyPolicy(input.pathname, input.brandCode ?? getBrandConfig().code);
-  if (!kind) return null;
+  const address = barePath(input.pathname);
+  if (!kind && !MAY_BE_POLICY.test(address)) return null;
 
   const key = `${input.storefrontHost}|${input.zoneCode ?? ""}`;
   const now = Date.now();
   let entry = cache.get(key);
   if (!entry || entry.until < now) {
-    const policies = await lookupPolicies(input.storefrontHost, input.zoneCode);
-    if (policies === undefined) return null;
-    entry = { policies, until: now + TTL_MS };
+    const answer = await lookupPolicies(input.storefrontHost, input.zoneCode);
+    if (answer === undefined) return null;
+    entry = { ...answer, until: now + TTL_MS };
     if (cache.size >= MAX_ENTRIES) cache.delete(cache.keys().next().value as string);
     cache.set(key, entry);
   }
-  const target = entry.policies[kind];
+  // The page staff named for the kind, else where the backend sends this very address.
+  const target = (kind && entry.policies[kind]) ?? entry.oldPolicies[address];
   if (!target) return null;
   // The published page lives at the requested address: serve it, never redirect to itself.
   if (sameAddress(target, input.pathname)) return null;
@@ -87,6 +107,10 @@ export async function policyAddressRedirect(input: {
 
 /** Two addresses of the same page, whatever their language prefix or trailing slash. */
 function sameAddress(a: string, b: string): boolean {
-  const bare = (path: string) => stripLocalePrefix(path.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/";
-  return bare(a).toLowerCase() === bare(b).toLowerCase();
+  return barePath(a) === barePath(b);
+}
+
+/** Without language, question mark and last slash, in small letters. */
+function barePath(path: string): string {
+  return (stripLocalePrefix(path.split(/[?#]/)[0] || "/").replace(/\/+$/, "") || "/").toLowerCase();
 }

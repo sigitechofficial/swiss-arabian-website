@@ -72,7 +72,8 @@ export const fldHint =
 
 export const fldSelect = "relative [&_select]:w-full [&_select]:cursor-pointer [&_select]:appearance-none [&_select]:pe-9 [&_b]:pointer-events-none [&_b]:absolute [&_b]:top-1/2 [&_b]:inset-e-3.5 [&_b]:-translate-y-1/2 [&_b]:text-[var(--ink-2,#5b5148)]";
 
-export const payOptions = "mb-4 grid gap-2.5 last:mb-0";
+// The column may not outgrow the box: a long address in a pickup point would widen every option on a phone.
+export const payOptions = "mb-4 grid grid-cols-[minmax(0,1fr)] gap-2.5 last:mb-0";
 
 export const payOpt =
   "grid cursor-pointer grid-cols-[auto_1fr_auto] items-center gap-3 rounded-[10px] border border-[var(--line,#d9ccb4)] bg-white px-4 py-3.5 transition-[border-color,background] duration-300 hover:border-[var(--ink-2,#5b5148)] has-[:checked]:border-copper has-[:checked]:bg-[rgba(140,68,53,0.04)] [&_input]:accent-copper";

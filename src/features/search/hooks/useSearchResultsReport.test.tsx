@@ -87,6 +87,12 @@ async function answer(q: string, total: number, totalPages = 1) {
     request.resolve(page(request.asked, total, totalPages));
     await shown();
   });
+  // A busy computer needs longer than one timer turn: go on only once the page shows this answer.
+  await waitFor(() => {
+    const names = screen.queryAllByRole("link").map((link) => link.textContent ?? "").filter((name) => /^\w+-\d+$/.test(name));
+    if (total) expect(names).toContain(`${q}-${request.asked.page}`);
+    else expect(names).toEqual([]);
+  });
 }
 
 /** React Query tells the page on the next timer turn. */

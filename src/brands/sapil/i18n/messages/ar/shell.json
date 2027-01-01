@@ -58,6 +58,6 @@
   "searchClear": "مسح",
   "searchProducts": "المنتجات",
   "searchCollections": "المجموعات",
-  "searchNoMatch": "لم نجد شيئًا لـ «{query}». جرّب كلمة أخرى، أو ابدأ من هنا.",
+  "searchNoMatch": "لم نجد شيئًا لـ«{query}». جرّب كلمة أخرى، أو ابدأ من هنا.",
   "searchSeeAllCount": { "zero": "عرض النتائج", "one": "عرض النتيجة", "two": "عرض النتيجتين", "few": "عرض كل النتائج ({count})", "many": "عرض كل النتائج ({count})", "other": "عرض كل النتائج ({count})" }
 }

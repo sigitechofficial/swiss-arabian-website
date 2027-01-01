@@ -2,8 +2,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { clearPolicyAddressCache, policyAddressRedirect } from "./policyAddress";
 
 /** The storefront pages answer of one market: its published page per policy kind. */
-function answer(policies: Record<string, string>) {
-  return new Response(JSON.stringify({ data: { items: [], policies } }), { status: 200 });
+function answer(policies: Record<string, string>, oldPolicies?: Record<string, unknown>) {
+  return new Response(JSON.stringify({ data: { items: [], policies, oldPolicies } }), { status: 200 });
 }
 
 const fetchMock = vi.fn();
@@ -46,6 +46,37 @@ describe("policyAddressRedirect (UAE-G457)", () => {
     expect(await ask("/policies/contact-information")).toBeNull();
     expect(await ask("/ar/policies/contact-information")).toBeNull();
     expect(await ask("/policies/contact-information/")).toBeNull();
+  });
+
+  it("every brand: an address the market does not show goes where the backend says (897)", async () => {
+    fetchMock.mockResolvedValue(
+      answer(
+        {},
+        {
+          "/pages/terms-of-service": "/policies/terms-of-service",
+          "/pages/return-policy": "/policies/refund-policy",
+          "/policies/shipping-policy": "/pages/shipping-policy",
+          "/pages/bad-policy": "//elsewhere.example",
+        },
+      ),
+    );
+    const sapil = (pathname: string) =>
+      policyAddressRedirect({ pathname, storefrontHost: "sapil.example.test", zoneCode: "SAPIL_KWT", brandCode: "SAPIL" });
+    expect(await sapil("/pages/terms-of-service")).toBe("/policies/terms-of-service");
+    expect(await sapil("/ar/pages/return-policy/")).toBe("/ar/policies/refund-policy");
+    expect(await sapil("/policies/shipping-policy")).toBe("/pages/shipping-policy");
+    // Shown at its own address, unknown, or not an address of this site: served as it is.
+    expect(await sapil("/policies/refund-policy")).toBeNull();
+    expect(await sapil("/pages/bad-policy")).toBeNull();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("the page staff named for a kind comes before the backend's answer for the address", async () => {
+    fetchMock.mockResolvedValue(
+      answer({ PRIVACY: "/pages/privacy-notice" }, { "/policies/terms-of-service": "/pages/terms-and-conditions" }),
+    );
+    expect(await ask("/policies/privacy-policy")).toBe("/pages/privacy-notice");
+    expect(await ask("/policies/terms-of-service")).toBe("/pages/terms-and-conditions");
   });
 
   it("never asks for an address that is not a policy", async () => {

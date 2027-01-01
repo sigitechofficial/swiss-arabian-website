@@ -3,7 +3,7 @@
 import { giftLineWorth } from "@/features/orders/utils/giftWorth";
 import { taxSummary } from "@/features/cart/utils/taxSummary";
 import type { ReactNode } from "react";
-import { orderProgressStepStates } from "@/features/orders/utils/orderStatus";
+import { orderProgressStepStates, type CustomerOrderState } from "@/features/orders/utils/orderStatus";
 import type { OrderPaymentStage } from "@/features/orders/utils/orderPaymentStage";
 import type { Translator } from "@/lib/i18n/messages";
 import type { SapilTranslator } from "../../i18n/SapilCopy";
@@ -19,18 +19,27 @@ import { toSapilSummaryRows } from "../checkout/summaryRows";
 
 /**
  * The five delivery steps in Sapil's words; which are done, current or ahead is the shared rule.
- * `closed`: the order is over (not active) while it stands at Shipped, so the courier never
- * confirmed delivery; "On its way to you" would promise a parcel that is no longer coming (V25).
+ * At Shipped, "On its way to you" would be wrong for two orders: one that is over (not active), as
+ * the courier never confirmed delivery (V25), and one whose parcel waits at its pickup point.
  */
-export function orderSteps(t: SapilTranslator, currentStep: number, closed = false): OrderStep[] {
-  return orderProgressStepStates(currentStep).map(({ step, state }) => ({
+export function orderSteps(
+  t: SapilTranslator,
+  currentStep: number,
+  state?: Pick<CustomerOrderState, "active" | "note">,
+): OrderStep[] {
+  const shippedHint: SapilCopyKey = !state || (state.active && state.note !== "READY_TO_COLLECT")
+    ? "account.stepShippedHint"
+    : state.active
+      ? "account.stepShippedReadyHint"
+      : "account.stepShippedClosedHint";
+  return orderProgressStepStates(currentStep).map(({ step, state: at }) => ({
     key: step,
     label: t(`account.step${step}` as SapilCopyKey),
     detail:
-      closed && step === "Shipped" && state === "current"
-        ? t("account.stepShippedClosedHint")
+      step === "Shipped" && at === "current"
+        ? t(shippedHint)
         : t(`account.step${step}Hint` as SapilCopyKey),
-    state,
+    state: at,
   }));
 }
 

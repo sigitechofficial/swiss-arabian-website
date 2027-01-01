@@ -1574,6 +1574,32 @@
         ],
         "type": "object"
       },
+      "FindCheckoutPickupPointsDto": {
+        "properties": {
+          "city": {
+            "description": "The city typed in the delivery address; the saved one when left out.",
+            "type": "string"
+          },
+          "deliveryMethodId": {
+            "type": "string"
+          },
+          "latitude": {
+            "description": "With longitude: the nearest points first.",
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          },
+          "query": {
+            "description": "Point code, shop, street, district or city, in any language.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deliveryMethodId"
+        ],
+        "type": "object"
+      },
       "FlowConfirmDto": {
         "properties": {},
         "type": "object"
@@ -1686,6 +1712,12 @@
       },
       "GuestDeliveryMethodDto": {
         "properties": {
+          "collectBy": {
+            "description": "Until when the parcel waits at its pickup point; null while it does not wait.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
           "displayName": {
             "description": "The name in the order's language.",
             "nullable": true,
@@ -1712,6 +1744,20 @@
           "methodType": {
             "nullable": true,
             "type": "string"
+          },
+          "pickupPoint": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PickupPointViewDto"
+              }
+            ],
+            "description": "Where the customer collects the order; null for delivery to the address.",
+            "nullable": true,
+            "type": "object"
+          },
+          "pickupPointChanged": {
+            "description": "The courier put the parcel at another point than the customer chose; `pickupPoint` is the real one.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1720,7 +1766,10 @@
           "displayNames",
           "methodType",
           "estimatedMinDays",
-          "estimatedMaxDays"
+          "estimatedMaxDays",
+          "pickupPoint",
+          "collectBy",
+          "pickupPointChanged"
         ],
         "type": "object"
       },
@@ -2698,6 +2747,201 @@
         ],
         "type": "object"
       },
+      "PickupPointHoursDto": {
+        "properties": {
+          "allDay": {
+            "type": "boolean"
+          },
+          "closed": {
+            "type": "boolean"
+          },
+          "periods": {
+            "items": {
+              "$ref": "#/components/schemas/PickupPointPeriodDto"
+            },
+            "type": "array"
+          },
+          "weekday": {
+            "description": "ISO weekday: 1 = Monday … 7 = Sunday.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "weekday",
+          "closed",
+          "allDay",
+          "periods"
+        ],
+        "type": "object"
+      },
+      "PickupPointOptionDto": {
+        "properties": {
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "city": {
+            "nullable": true,
+            "type": "string"
+          },
+          "directions": {
+            "nullable": true,
+            "type": "string"
+          },
+          "distanceKm": {
+            "description": "From the place given in the search; null without one.",
+            "nullable": true,
+            "type": "number"
+          },
+          "freeDays": {
+            "description": "Days a parcel waits there for free.",
+            "nullable": true,
+            "type": "number"
+          },
+          "full": {
+            "description": "No free box now: shown, not choosable.",
+            "type": "boolean"
+          },
+          "host": {
+            "nullable": true,
+            "type": "string"
+          },
+          "hours": {
+            "items": {
+              "$ref": "#/components/schemas/PickupPointHoursDto"
+            },
+            "type": "array"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "LOCKER",
+              "COUNTER"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "latitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "longitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "host",
+          "address",
+          "city",
+          "directions",
+          "latitude",
+          "longitude",
+          "full",
+          "freeDays",
+          "hours",
+          "distanceKm"
+        ],
+        "type": "object"
+      },
+      "PickupPointPeriodDto": {
+        "properties": {
+          "from": {
+            "example": "08:00",
+            "type": "string"
+          },
+          "to": {
+            "example": "23:00",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "type": "object"
+      },
+      "PickupPointViewDto": {
+        "properties": {
+          "address": {
+            "nullable": true,
+            "type": "string"
+          },
+          "city": {
+            "nullable": true,
+            "type": "string"
+          },
+          "directions": {
+            "nullable": true,
+            "type": "string"
+          },
+          "host": {
+            "nullable": true,
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "LOCKER",
+              "COUNTER"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
+          "latitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "longitude": {
+            "nullable": true,
+            "type": "number"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "host",
+          "address",
+          "city",
+          "directions",
+          "latitude",
+          "longitude"
+        ],
+        "type": "object"
+      },
+      "PickupPointsResponseDto": {
+        "properties": {
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/PickupPointOptionDto"
+            },
+            "type": "array"
+          },
+          "total": {
+            "description": "How many points match; `points` has the first.",
+            "type": "number"
+          }
+        },
+        "required": [
+          "total",
+          "points"
+        ],
+        "type": "object"
+      },
       "PlaceOrderFromCheckoutDto": {
         "properties": {
           "adMeasurement": {
@@ -3373,6 +3617,10 @@
           },
           "metadata": {
             "type": "object"
+          },
+          "pickupPointId": {
+            "description": "The point to collect from, for a delivery method with needsPickupPoint (ids from POST …/pickup-points). Left out, the point chosen before for the same method stays.",
+            "type": "string"
           }
         },
         "required": [
@@ -3389,6 +3637,10 @@
             "type": "object"
           },
           "paymentMethodId": {
+            "type": "string"
+          },
+          "pickupPointId": {
+            "description": "The point to collect from, for a delivery method with needsPickupPoint (ids from POST …/pickup-points). Left out, the point chosen before for the same method stays.",
             "type": "string"
           }
         },
@@ -5592,7 +5844,7 @@
                 "$ref": "#/components/schemas/StorefrontOrderNote"
               }
             ],
-            "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+            "description": "What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.",
             "nullable": true
           },
           "payable": {
@@ -7611,6 +7863,11 @@
             },
             "type": "array"
           },
+          "manyCountries": {
+            "description": "The market serves many countries (\"Global\"): its country is nominal, so its flag is not shown",
+            "example": false,
+            "type": "boolean"
+          },
           "maxQuantityPerLine": {
             "description": "Most units of one item a bag line can hold in this market (admin Market → defaults). The cart refuses more (CART_LINE_QUANTITY_LIMIT); quantity pickers stop here. Null = no per-line limit; stock still applies (each bag line sends its own maxQuantity). UAE-G461.",
             "example": 9,
@@ -7622,7 +7879,7 @@
             "type": "string"
           },
           "nameCountryCode": {
-            "description": "The country the market is named after: its usual name stands in for a language without a typed name. Null: a name of its own (\"Global\")",
+            "description": "The country whose usual name stands in for a language without a typed name. Null: a name of its own (\"Global\")",
             "example": "AE",
             "nullable": true,
             "type": "string"
@@ -7710,6 +7967,7 @@
           "name",
           "nameTranslations",
           "nameCountryCode",
+          "manyCountries",
           "countryCode",
           "isCatalogReady",
           "currencies",
@@ -8485,13 +8743,24 @@
           "partnerCode": {
             "nullable": true,
             "type": "string"
+          },
+          "pickupPoint": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PickupPointViewDto"
+              }
+            ],
+            "description": "Where the customer collects the order; null for delivery to the address.",
+            "nullable": true,
+            "type": "object"
           }
         },
         "required": [
           "partnerCode",
           "methodCode",
           "displayName",
-          "displayNames"
+          "displayNames",
+          "pickupPoint"
         ],
         "type": "object"
       },
@@ -8613,13 +8882,14 @@
         "type": "object"
       },
       "StorefrontOrderNote": {
-        "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+        "description": "What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.",
         "enum": [
           "RETURN_REQUESTED",
           "RETURN_IN_PROGRESS",
           "EXCHANGE_IN_PROGRESS",
           "SEVERAL_REQUESTS",
           "REFUND_IN_PROGRESS",
+          "READY_TO_COLLECT",
           "AWAITING_TRANSFER",
           "PARTLY_REFUNDED",
           "REFUNDED"
@@ -11663,6 +11933,11 @@
             },
             "type": "array"
           },
+          "manyCountries": {
+            "description": "The market serves many countries: a market of the visitor's own country comes before it",
+            "example": false,
+            "type": "boolean"
+          },
           "onSharedAddress": {
             "example": false,
             "type": "boolean"
@@ -11686,6 +11961,7 @@
         "required": [
           "zoneCode",
           "countryCode",
+          "manyCountries",
           "storefrontUrl",
           "onSharedAddress",
           "languages",
@@ -26904,6 +27180,162 @@
           }
         ],
         "summary": "Tamara eligibility pre-check",
+        "tags": [
+          "Storefront — Checkout"
+        ]
+      }
+    },
+    "/storefront/checkout/{checkoutSessionId}/pickup-points": {
+      "post": {
+        "description": "For a delivery method with needsPickupPoint: the matching points, nearest first when a place is given, else those of the address city. Changes nothing; choose one with POST …/delivery-method.",
+        "operationId": "StorefrontCheckoutController_findPickupPoints",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "checkoutSessionId",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "zoneCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "salesChannelCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "countryCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "languageCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "currencyCode",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "shopDomain",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Deprecated when Authorization Bearer is sent — JWT customerId is authoritative",
+            "in": "query",
+            "name": "customerId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Guest cart token (maps to anonymousId)",
+            "in": "query",
+            "name": "guestToken",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cartId",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FindCheckoutPickupPointsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickupPointsResponseDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "security": [
+          {
+            "customer-bearer": []
+          }
+        ],
+        "summary": "Find points to collect the order from",
         "tags": [
           "Storefront — Checkout"
         ]
