@@ -87,7 +87,7 @@ const ALLOWED: Record<string, string[]> = {
   // Wallet names.
   "features/checkout/utils/paymentOptions.ts": ["Apple Pay", "Google Pay"],
   // Google asks for its name beside its suggestions, untranslated.
-  "lib/google/PlacesAddressInput.tsx": ["Google Maps"],
+  "lib/google/SuggestInput.tsx": ["Google Maps"],
   // The Tamara wordmark (a logo drawn as text).
   "features/checkout/components/checkout/CheckoutPayment.tsx": ["tamara"],
   // "Pay" is part of the Apple Pay / Google Pay marks.

@@ -48,6 +48,9 @@ export const cboxBody = "flex flex-col gap-3.5";
 export const cboxGrid =
   "grid grid-cols-2 gap-x-4 gap-y-3.5 max-[767px]:grid-cols-1";
 
+/** The delivery and bill-to fields: 6 columns, each field's share from `fieldWidths`. */
+export const addressGrid = "grid grid-cols-6 gap-x-4 gap-y-3.5";
+
 // The site's one text field, the same as styles/formField.ts (QA-51): colours from --field-line /
 // --field-invalid, a copper outline while typing.
 export const fld =

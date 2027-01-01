@@ -13,6 +13,7 @@ export function AddressPartField({
   value,
   countryCode,
   places,
+  className = "",
   onChange,
 }: {
   prefix: "del" | "bill";
@@ -21,6 +22,8 @@ export function AddressPartField({
   countryCode: string;
   /** Suggested for the area. */
   places: readonly string[];
+  /** Its share of the row. */
+  className?: string;
   onChange: (value: string) => void;
 }) {
   const t = useShopCopy();
@@ -29,7 +32,7 @@ export function AddressPartField({
   const problem = useFieldError(name);
   const level2 = prefix === "bill" ? "billing address-level2" : "address-level2";
   return (
-    <label className={fld}>
+    <label className={`${fld} ${className}`}>
       <span>
         {label}
         {field.required ? null : (

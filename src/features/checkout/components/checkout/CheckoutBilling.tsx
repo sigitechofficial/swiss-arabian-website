@@ -8,10 +8,12 @@ import { regionLabel, regionSetLabels } from "@/features/account/utils/addressDi
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
-import {cbox, cboxBody, cboxGrid, cboxHead, fld, fldCheck, fldFull, fldHint, fldSelectLabel, fldSelectRoot, fldSelectTrigger} from "@/styles/checkoutChrome";
+import { addressGrid, cbox, cboxBody, cboxHead, fld, fldCheck, fldFull, fldHint, fldSelectLabel, fldSelectRoot, fldSelectTrigger } from "@/styles/checkoutChrome";
 import { Select } from "@/components/ui/select/Select";
 import { AddressPartField } from "./AddressPartField";
 import { FieldErrorText, fieldErrorId, fieldErrorProps, useFieldErrorMap } from "./FieldErrors";
+import { FULL_WIDTH, fieldWidths } from "../../utils/fieldWidths";
+import { NameFields } from "./NameFields";
 import type { AddressFields, AddressParts } from "../../utils/addressSnapshot";
 
 type FieldBind = {
@@ -64,6 +66,12 @@ export function CheckoutBilling({
   const formatFields = regionSet?.format && (hasParts || !billing.address1.trim()) ? regionSet.format : null;
   const places = placesOfRegion(regionSet, billing.emirate);
   const postalFormat = postalCodeFormat(countryCode);
+  const widths = fieldWidths(
+    formatFields
+      ? ["region", ...formatFields.map((field) => field.key)]
+      : ["address1", "address2", "city", "region", ...(postalRequired ? ["postalCode"] : [])],
+  );
+  const widthOf = (key: string) => widths[key] ?? FULL_WIDTH;
   const address1Field = (
     <label className={fldFull}>
       <span>{t("checkout.form.billingAddress1")}</span>
@@ -90,7 +98,7 @@ export function CheckoutBilling({
     </label>
   );
   const cityField = (
-    <label className={fld}>
+    <label className={`${fld} ${widthOf("city")}`}>
       <span>{t("address.city")}</span>
       <TownInput
         regionSet={regionSet}
@@ -108,7 +116,7 @@ export function CheckoutBilling({
     </label>
   );
   const regionField = regionSet ? (
-    <div className="flex min-w-0 flex-col gap-1.5">
+    <div className={`flex min-w-0 flex-col gap-1.5 ${widthOf("region")}`}>
     <Select
       label={region?.label ?? t("address.kind.region")}
       placeholder={region?.placeholder ?? t("address.kind.regionSelect")}
@@ -130,7 +138,7 @@ export function CheckoutBilling({
     <FieldErrorText name="billEmirate" />
     </div>
   ) : (
-    <label className={fld}>
+    <label className={`${fld} ${widthOf("region")}`}>
       <span>
         {t("address.kind.region")} <span className={fldHint}>{t("checkout.form.optional")}</span>
       </span>
@@ -138,8 +146,8 @@ export function CheckoutBilling({
     </label>
   );
   const postalLabel = t(countryCode === "US" ? "checkout.form.zip" : "checkout.form.postal");
-  const postalField = (required: boolean, className = fld) => (
-    <label className={className}>
+  const postalField = (required: boolean) => (
+    <label className={`${fld} ${widthOf("postalCode")}`}>
       <span>
         {postalLabel}
         {required ? null : (
@@ -181,12 +189,8 @@ export function CheckoutBilling({
           <span>{t("checkout.form.billingSame")}</span>
         </label>
         {!billingSame ? (
-          <div className={cboxGrid} id="billing-fields" data-address-fields>
-            <label className={fldFull}>
-              <span>{t("checkout.form.billingName")}</span>
-              <input type="text" name="billName" required autoComplete="billing name" {...bind("fullName")} {...err("billName")} />
-              <FieldErrorText name="billName" />
-            </label>
+          <div className={addressGrid} id="billing-fields" data-address-fields>
+            <NameFields prefix="bill" {...bind("fullName")} />
             {formatFields ? (
               <>
                 {regionField}
@@ -207,6 +211,7 @@ export function CheckoutBilling({
                         value={parts?.[field.key] ?? ""}
                         countryCode={countryCode}
                         places={places}
+                        className={widthOf(field.key)}
                         onChange={(value) => onPart?.(field.key, value)}
                       />
                     )}
@@ -219,7 +224,7 @@ export function CheckoutBilling({
                 {address2Field}
                 {cityField}
                 {regionField}
-                {postalRequired ? postalField(true, fldFull) : null}
+                {postalRequired ? postalField(true) : null}
               </>
             )}
           </div>

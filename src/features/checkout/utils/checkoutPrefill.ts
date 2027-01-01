@@ -12,6 +12,8 @@ export type TouchedField = "email" | `shipping.${keyof AddressFields}` | "billin
 
 const SHIPPING_FIELD_NAMES: Record<string, keyof AddressFields> = {
   delName: "fullName",
+  delFirstName: "fullName",
+  delLastName: "fullName",
   delCompany: "company",
   delPhone: "phone",
   delAddr1: "address1",

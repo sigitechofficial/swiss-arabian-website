@@ -184,17 +184,17 @@ describe("subscription checkout", () => {
     );
     const { container } = renderPage();
     const name = await waitFor(() => {
-      const input = container.querySelector<HTMLInputElement>('input[name="delName"]');
+      const input = container.querySelector<HTMLInputElement>('input[name="delFirstName"]');
       expect(input).not.toBeNull();
       return input!;
     });
     fireEvent.focus(name);
-    fireEvent.change(name, { target: { value: "Typed Name" } });
+    fireEvent.change(name, { target: { value: "Typed" } });
     arrive();
     // Offered to choose, not filled in.
     fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
     expect(screen.getByRole("option", { name: /1 Rose Street/ })).toBeInTheDocument();
-    expect(container.querySelector<HTMLInputElement>('input[name="delName"]')?.value).toBe("Typed Name");
+    expect(container.querySelector<HTMLInputElement>('input[name="delFirstName"]')?.value).toBe("Typed");
     expect(container.querySelector("[data-saved-address]")).toBeNull();
   });
 
@@ -332,7 +332,8 @@ describe("subscription checkout", () => {
       type("delPart-area", "Marina");
       type("delPart-block", "3");
       type("delPart-street", "12");
-      type("delName", "New Person");
+      type("delFirstName", "New");
+      type("delLastName", "Person");
       fireEvent.change(container.querySelector('input[name="delPhone"]')!, { target: { value: "501234567" } });
       fireEvent.click(screen.getByRole("combobox", { name: "Emirate" }));
       fireEvent.click(await screen.findByRole("option", { name: "Dubai" }));
@@ -342,6 +343,7 @@ describe("subscription checkout", () => {
       fireEvent.click(submit);
       await waitFor(() => expect(account.createCustomerAddress).toHaveBeenCalled());
       expect(vi.mocked(account.createCustomerAddress).mock.calls.at(-1)![0]).toMatchObject({
+        firstName: "New", lastName: "Person",
         address1: "Block 3, Street 12", city: "Marina", province: "Dubai",
       });
     } finally {
