@@ -13,7 +13,6 @@ const STATIC_IMAGE_FILES: Record<string, string> = {
   "src/brands/sapil/components/home/HomeVideo.tsx": "brand mark from /public",
   "src/brands/sapil/pages/auth/SapilAuthFrame.tsx": "brand logo from /public",
   "src/brands/sapil/pages/auth/SapilAuthSlides.tsx": "brand logo from /public",
-  "src/components/layout/navbar/NavbarMobileFooter.tsx": "country flag",
   "src/components/payments/PaymentBadge.tsx": "local payment SVG",
   "src/components/payments/TabbyLogo.tsx": "Tabby's own file, never re-encoded",
   "src/features/auth/components/AuthShell.tsx": "brand logo",

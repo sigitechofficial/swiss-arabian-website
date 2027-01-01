@@ -7,7 +7,7 @@ import { SavedAddressSummary } from "@/features/checkout/components/SavedAddress
 import { FieldErrorsProvider } from "@/features/checkout/components/checkout/FieldErrors";
 import { deliveryFieldMessages, fieldControl } from "@/features/checkout/utils/fieldErrors";
 import { savedAddressIncomplete } from "@/features/checkout/utils/savedAddressComplete";
-import { NEW_ADDRESS_CHOICE, savedAccountAddressFields, touchedFieldFor } from "@/features/checkout/utils/checkoutPrefill";
+import { NEW_ADDRESS_CHOICE, savedAccountAddressFields, touchedFieldFor, townFields } from "@/features/checkout/utils/checkoutPrefill";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
@@ -25,7 +25,10 @@ import { useRegionSet } from "@/features/account/hooks/useRegionSet";
 import { CheckoutDelivery } from "@/features/checkout/components/checkout/CheckoutDelivery";
 import { CheckoutContact } from "@/features/checkout/components/checkout/CheckoutContact";
 import { CheckoutShippingMethod } from "@/features/checkout/components/checkout/CheckoutShippingMethod";
-import type { AddressFields } from "@/features/checkout/utils/addressSnapshot";
+import { addressLines, type AddressFields } from "@/features/checkout/utils/addressSnapshot";
+import { useAddressParts } from "@/features/checkout/hooks/useAddressParts";
+import { checkoutFieldRules } from "@/features/checkout/utils/checkoutFields";
+import { latinDigits } from "@/features/account/utils/addressFormats";
 import { formatMoney } from "@/lib/format/money";
 import { ApiClientError } from "@/lib/api/apiError";
 import { useApiQuery } from "@/lib/api/queryHooks";
@@ -343,7 +346,15 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   const deliveryMethods = useMemo(() => deliveryQuery.data ?? [], [deliveryQuery.data]);
   const addressLock = lockedCheckoutAddress(savedAgreement.data?.customerAddressId);
   const [selectedAddressId, setSelectedAddressId] = useState("");
-  const [shipping, setShipping] = useState<AddressFields>(EMPTY_ADDRESS);
+  const [shipping, setShippingFields] = useState<AddressFields>(EMPTY_ADDRESS);
+  // The country's address-format parts (UAE-G827), joined into the address lines when it is saved.
+  const addressParts = useAddressParts(shipping, regionSet?.format);
+  const shippingParts = addressParts.parts;
+  const setShipping: typeof setShippingFields = (next) => {
+    // A whole other address: the parts typed for the one before it would be saved instead.
+    if (typeof next !== "function") addressParts.reset();
+    setShippingFields(next);
+  };
   // U76: a customer with saved addresses starts on their default one, not on "Add a new address".
   const [preselectedSaved, setPreselectedSaved] = useState(false);
   // The shopper is in the delivery fields: a saved address arriving late no longer replaces them.
@@ -521,7 +532,8 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
       if (!id) {
         let addressId = selectedAddressId;
         if (!addressId || toCorrect) {
-          if (!shipping.address1 || !shipping.fullName) {
+          const lines = addressLines(shipping, shippingParts);
+          if (!lines.address1 || !shipping.fullName) {
             setFailure({ error: null, fallback: t("subs.checkout.chooseAddress") });
             return;
           }
@@ -529,9 +541,9 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
           const typed = {
             firstName,
             lastName: rest.join(" ") || firstName,
-            address1: shipping.address1,
-            address2: shipping.address2 || null,
-            city: shipping.city,
+            address1: lines.address1,
+            address2: lines.address2 || null,
+            city: lines.city,
             province: shipping.emirate,
             postalCode: shipping.postalCode,
             countryCode,
@@ -655,6 +667,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
   };
 
   function applyPlace(parsed: ParsedStreetAddress) {
+    addressParts.keepLines();
     const set = regionSetFor(regionSet, parsed.countryCode || countryCode);
     setShipping((prev) => ({
       ...prev,
@@ -715,7 +728,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
     setFieldErrors((prev) =>
       Object.fromEntries(said.filter(({ name }) => toCorrect || prev[name]).map(({ name, text }) => [name, text])),
     );
-  }, [toCorrect, hasFieldErrors, shipping, regionSet, t, hasOwnText]);
+  }, [toCorrect, hasFieldErrors, shipping, shippingParts, regionSet, t, hasOwnText]);
 
   async function afterStripe() {
     if (!agreementId) return;
@@ -823,15 +836,26 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   shipping={shipping}
                   bind={(field) => ({
                     value: shipping[field] ?? "",
-                    onChange: (event) => typeAddress({ [field]: event.target.value }),
+                    onChange: (event) => {
+                      if (field === "address2") addressParts.keepLines();
+                      typeAddress({ [field]: field === "postalCode" ? latinDigits(event.target.value) : event.target.value });
+                    },
                   })}
                   onRegion={(emirate) => typeAddress({ emirate })}
                   // Not a sign of typing: the phone field also corrects the account's number by itself.
                   onPhone={(phone) => { if (!toCorrect) setSelectedAddressId(""); setShipping((prev) => ({ ...prev, phone })); }}
-                  onAddress1={(address1) => typeAddress({ address1 })}
+                  onAddress1={(address1) => { addressParts.keepLines(); typeAddress({ address1 }); }}
                   onPlace={applyPlace}
+                  onTown={(town) => typeAddress(townFields(town))}
                   countryCode={countryCode}
                   regionSet={regionSet}
+                  rules={checkoutFieldRules(null, { countryCode, severalCountries: false, format: regionSet?.format })}
+                  parts={shippingParts}
+                  onPart={(key, value) => {
+                    // The parts make the lines from now on, so the old second line goes.
+                    typeAddress(addressParts.fromLines ? { address2: "" } : {});
+                    addressParts.setPart(key, value);
+                  }}
                   savedAddress={shownSaved ? <SavedAddressSummary address={addressFields(shownSaved)} countryCode={countryCode} /> : undefined}
                   addressPicker={!addressLock.locked ? (
                     <SavedAddressPicker

@@ -22,6 +22,8 @@ describe("tracking status wording", () => {
     expect(trackingStatusKey("INFO_RECEIVED")).toBe("created");
     expect(trackingStatusKey("ARRIVED_AT_HUB")).toBe("inTransit");
     expect(trackingStatusKey("RTO_COMPLETED")).toBe("returned");
+    expect(trackingStatusKey("READY_FOR_PICKUP")).toBe("readyToCollect");
+    expect(shipmentStatusLabel("READY_FOR_PICKUP")).toBe("Ready to collect");
     expect(trackingStatusKey("SOMETHING_NEW")).toBe("update");
     expect(trackingStatusKey(null)).toBe("update");
     expect(shipmentStatusLabel("CREATE_QUEUED")).toBe("Preparing your shipment");
@@ -29,9 +31,15 @@ describe("tracking status wording", () => {
     expect(shipmentStatusLabel("SOMETHING_NEW")).toBe("Shipment update");
   });
 
+  it("says a parcel at a pickup point was not collected: nobody attempted a delivery", () => {
+    expect(trackingStatusKey("FAILED_DELIVERY")).toBe("failedAttempt");
+    expect(trackingStatusKey("FAILED_DELIVERY", true)).toBe("notCollected");
+    expect(trackingHistory([event("FAILED_DELIVERY", "2026-11-13T08:00:00.000Z")], undefined, true)[0].label).toBe("Not collected in time");
+  });
+
   it("promises an arrival date only for a parcel that can still arrive", () => {
     expect(["CREATED", "IN_TRANSIT", "OUT_FOR_DELIVERY", "FAILED_ATTEMPT"].map(shipmentStillComing)).toEqual([true, true, true, true]);
-    expect(["DELIVERED", "RTO_IN_TRANSIT", "RTO_COMPLETED", "CANCELLED", "LOST"].map(shipmentStillComing)).toEqual([false, false, false, false, false]);
+    expect(["READY_FOR_PICKUP", "DELIVERED", "RTO_IN_TRANSIT", "RTO_COMPLETED", "CANCELLED", "LOST"].some((status) => shipmentStillComing(status))).toBe(false);
   });
 });
 
@@ -54,8 +62,9 @@ describe("trackingHistory", () => {
         description: "Dev-only smoke shipping — no webhook. Dummy tracking assigned immediately.",
       }),
       event("DELIVERED", "2026-11-13T09:00:00Z", { title: "DELIVERED: 100" }),
+      event("READY_FOR_PICKUP", "2026-11-13T08:30:00Z", { title: "READY_FOR_PICKUP: Deposited:200" }),
     ]);
-    expect(history.map((entry) => entry.detail)).toEqual([null, null, null]);
+    expect(history.map((entry) => entry.detail)).toEqual([null, null, null, null]);
   });
 
   it("never shows the reason staff typed when entering tracking in the admin", () => {
@@ -106,5 +115,11 @@ describe("delivery date", () => {
     expect(deliveryDateFact({ customerState: at(3, true), deliveredAt: "2026-11-13T08:00:00Z", estimatedDeliveryAt: null })).toBeNull();
     expect(deliveryDateFact({ customerState: at(null, false), deliveredAt: "2025-12-01T00:00:00Z", estimatedDeliveryAt: null })).toBeNull();
     expect(deliveryDateFact({ customerState: at(3, false), deliveredAt: null, estimatedDeliveryAt: "2024-01-01T00:00:00Z" })).toBeNull();
+    // Waiting at the pickup point: the last day to collect it, the parcel that goes back first.
+    const shipments = ["2026-11-16T10:00:00Z", null, "2026-11-15T10:00:00Z"].map((collectBy) => ({ deliveryMethod: { collectBy } }));
+    expect(deliveryDateFact({ customerState: at(3, true), deliveredAt: null, estimatedDeliveryAt: null, shipments })).toEqual({
+      kind: "collectBy",
+      at: "2026-11-15T10:00:00Z",
+    });
   });
 });

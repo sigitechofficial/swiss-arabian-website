@@ -5,10 +5,12 @@
  * Saved values stay the English names addresses keep; `regionLabel` words them per language.
  */
 
+import { placeNameFor } from "./placeNames";
+
 /** A country's regions as the API sends them. */
 export type ApiAddressRegionSet = {
   countryCode: string;
-  /** EMIRATE | REGION | MUNICIPALITY | GOVERNORATE (worded by `regionSetLabels`). */
+  /** EMIRATE | REGION | MUNICIPALITY | GOVERNORATE | STATE (worded by `regionSetLabels`). */
   kind: string;
   regions: Array<{ name: string; aliases?: string[]; areas?: string[] }>;
   /** The country's address format (UAE-G827); null or absent: the classic form. */
@@ -18,12 +20,16 @@ export type ApiAddressRegionSet = {
 /** Parts an address format may ask for (the backend's ADDRESS_FORMAT_FIELDS). */
 export const ADDRESS_PART_KEYS = [
   "area",
+  "district",
+  "zone",
   "block",
   "street",
   "avenue",
   "building",
+  "additionalNumber",
   "floor",
   "flat",
+  "shortAddress",
   "address1",
   "address2",
   "city",
@@ -46,21 +52,26 @@ export type CountryRegionSet = {
 };
 
 /** The parts that make the first and second address lines (the backend's addressLinesFromParts). */
-const LINE1: AddressPartKey[] = ["block", "street", "avenue", "address1"];
-const LINE2: AddressPartKey[] = ["building", "floor", "flat", "address2"];
+const LINE1: AddressPartKey[] = ["zone", "district", "block", "street", "avenue", "address1"];
+const LINE2: AddressPartKey[] = ["building", "additionalNumber", "floor", "flat", "shortAddress", "address2"];
 /** Labels written into the stored lines: data for couriers and D365, like the backend writes them. */
 const PART_LABELS: Partial<Record<AddressPartKey, string>> = {
+  zone: "Zone",
+  district: "District",
   block: "Block",
   street: "Street",
   avenue: "Avenue",
   building: "Building",
+  additionalNumber: "Additional number",
   floor: "Floor",
   flat: "Flat",
+  shortAddress: "Short address",
 };
 
 /**
  * A format's parts as the stored address lines: "Block 3, Street 12" / "Building 7, Floor 2,
- * Flat 5", the area as the city. Same rule as the backend (address-regions.core.ts).
+ * Flat 5", the area as the city. A street with a name keeps it alone ("King Fahd Road"); only a
+ * number needs the word before it. Same rule as the backend (address-regions.core.ts).
  */
 export function addressLinesFromParts(parts: Partial<Record<AddressPartKey, string>>): {
   address1: string;
@@ -72,12 +83,122 @@ export function addressLinesFromParts(parts: Partial<Record<AddressPartKey, stri
       .map((key) => {
         const value = parts[key]?.trim();
         if (!value) return "";
-        const label = PART_LABELS[key];
+        const label = key === "street" && !/^\d/.test(value) ? null : PART_LABELS[key];
         return label ? `${label} ${value}` : value;
       })
       .filter(Boolean)
       .join(", ");
   return { address1: join(LINE1), address2: join(LINE2), city: (parts.area ?? parts.city ?? "").trim() };
+}
+
+/** Parts a form keeps in the address's own fields, so they are never read out of its lines. */
+const OWN_FIELDS: ReadonlySet<AddressPartKey> = new Set(["address1", "address2", "city", "postalCode"]);
+
+/** A format's parts that the form asks for one by one (not the lines, city or postcode themselves). */
+export function isJoinedPart(key: AddressPartKey): boolean {
+  return !OWN_FIELDS.has(key);
+}
+
+/**
+ * The parts a saved address was joined from, to edit it field by field again; null when its lines do
+ * not read back exactly (another form, or a courier's text), so nothing of it can be lost. A line
+ * without labels is the street.
+ */
+export function partsFromAddress(
+  format: readonly AddressFormatField[] | null | undefined,
+  address: { address1?: string | null; address2?: string | null; city?: string | null },
+): Partial<Record<AddressPartKey, string>> | null {
+  if (!format) return null;
+  const line1 = address.address1?.trim() ?? "";
+  const line2 = address.address2?.trim() ?? "";
+  const parts: Partial<Record<AddressPartKey, string>> = {};
+  const read = (line: string, keys: AddressPartKey[]): string[] =>
+    line.split(", ").filter((piece) => {
+      const key = keys.find((k) => PART_LABELS[k] && !parts[k] && piece.startsWith(`${PART_LABELS[k]} `));
+      if (key) parts[key] = piece.slice(PART_LABELS[key]!.length + 1);
+      return !key && piece;
+    });
+  const street = read(line1, LINE1);
+  if (street.length) {
+    if (parts.street) return null;
+    parts.street = street.join(", ");
+  }
+  if (read(line2, LINE2).length) return null;
+  const asked = new Set(format.map((field) => field.key));
+  if (Object.keys(parts).some((key) => !asked.has(key as AddressPartKey))) return null;
+  const again = addressLinesFromParts(parts);
+  if (again.address1 !== line1 || again.address2 !== line2) return null;
+  if (asked.has("area") && address.city?.trim()) parts.area = address.city.trim();
+  return parts;
+}
+
+/** Cities or areas to suggest: the chosen region's, else every region's (none without a list). */
+export function placesOfRegion(set: CountryRegionSet | null, region?: string | null): readonly string[] {
+  if (!set?.areas) return [];
+  if (region) return set.areas[region] ?? [];
+  return [...new Set(set.regions.flatMap((name) => set.areas?.[name] ?? []))];
+}
+
+/** A town for the form's City field, and the region it is in: undefined when that is not known. */
+export type TownChoice = { city: string; region?: string };
+
+/** Names of one place in one form, however they are spaced or hyphenated ("Al-Kharj", "AlUla"). */
+const compactName = (value: string) => foldRegionName(value).replace(/ /g, "");
+
+/** Every city of the list with its region, the chosen region's first. */
+function townsOfSet(set: CountryRegionSet, region?: string | null): Array<Required<TownChoice>> {
+  const regions = [...set.regions].sort((a, b) => Number(b === region) - Number(a === region));
+  return regions.flatMap((name) => (set.areas?.[name] ?? []).map((city) => ({ city, region: name })));
+}
+
+/**
+ * The list's cities for what is typed, in English or Arabic, in any region (names that start with it
+ * first); for an empty field the chosen region's, else every one.
+ */
+export function suggestedTowns(
+  set: CountryRegionSet,
+  region: string | null | undefined,
+  typed: string,
+): Array<Required<TownChoice>> {
+  const towns = townsOfSet(set, region);
+  const needle = compactName(typed);
+  if (!needle) return region ? towns.filter((town) => town.region === region) : towns;
+  const at = (town: TownChoice) =>
+    Math.min(
+      ...[town.city, placeNameFor(set.countryCode, town.city, "ar") ?? ""]
+        .map((name) => compactName(name).indexOf(needle))
+        .map((index) => (index < 0 ? Infinity : index)),
+    );
+  return towns
+    .filter((town) => at(town) < Infinity)
+    .sort((a, b) => Number(at(a) > 0) - Number(at(b) > 0));
+}
+
+/** Google's name of a town, when it found the district around it ("Riyadh Principality"). */
+export function googleTownName(name: string): string {
+  return name.replace(/ (principality|governorate)$/i, "").trim();
+}
+
+/**
+ * A town Google found, as the form keeps it: a city of our list in our own spelling, else Google's
+ * English name. A region the list does not know is "", so the shopper is asked for it.
+ */
+export function townFromGoogle(
+  set: CountryRegionSet,
+  found: { name: string; city: string; province: string },
+): TownChoice {
+  const region = found.province ? matchCountryRegion(set, found.province) : undefined;
+  const name = googleTownName(found.name);
+  const city = googleTownName(found.city);
+  const names = [name, city].map(compactName).filter(Boolean);
+  const own = townsOfSet(set, region).find(
+    (town) =>
+      (!region || town.region === region) &&
+      [town.city, placeNameFor(set.countryCode, town.city, "ar") ?? ""].some((own) => names.includes(compactName(own))),
+  );
+  if (own) return own;
+  const latin = /^[^\p{L}]*\p{Script=Latin}/u.test(name);
+  return { city: latin ? name : city || name, region };
 }
 
 function readFormat(raw: ApiAddressRegionSet["format"]): AddressFormatField[] | null {

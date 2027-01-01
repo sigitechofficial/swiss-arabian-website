@@ -4,14 +4,15 @@ import { DecisionDialog } from "@/components/ui/DecisionDialog";
 import { formatMoney } from "@/lib/format/money";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useCartStore } from "@/stores/useCartStore";
-import { MediaImage } from "@/components/ui/MediaImage";
-import { flagImageSrc } from "../utils/flagForMarket";
+import { MarketFlag } from "./MarketFlag";
 
 export type MarketSwitchSide = {
   /** The market's name as the shopper reads it. */
   name: string;
   /** Its country (ISO), for the flag drawn as in the header; null when unknown. */
   countryCode?: string | null;
+  /** Serves many countries: a globe instead of the flag. */
+  manyCountries?: boolean;
   /** The currency its prices are in, when known. */
   currency?: string | null;
 };
@@ -43,16 +44,12 @@ export function MarketSwitchConfirm({
   const amount = totals?.amountPayable ?? totals?.total ?? null;
   const total = amount != null && amount > 0 ? formatMoney(amount, totals?.currency ?? current.currency ?? null) : null;
   // The flag as an image, as in the header: Windows draws flag emoji as two letters ("KW").
-  const flag = target.countryCode ? (
-    <MediaImage
-      src={flagImageSrc(target.countryCode)}
-      width={24}
-      height={18}
-      alt=""
-      aria-hidden="true"
-      className="me-2 inline-block h-[18px] w-6 rounded-[2px] align-[-2px] object-cover"
-    />
-  ) : null;
+  const flag =
+    target.countryCode || target.manyCountries ? (
+      <span className="me-2 inline-block">
+        <MarketFlag market={target} width={24} height={18} className="inline-block h-[18px] w-6 rounded-[2px] align-[-2px] object-cover" eager />
+      </span>
+    ) : null;
   return (
     <DecisionDialog
       open

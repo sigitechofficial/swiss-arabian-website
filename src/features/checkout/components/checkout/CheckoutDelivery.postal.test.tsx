@@ -48,6 +48,6 @@ describe("checkout postal code (UAE-G379)", () => {
       />,
     );
     expect(Boolean(container.querySelector('input[name="delPostal"][required]'))).toBe(shown);
-    expect(container.querySelector('input[name="delName"]')).toBeNull();
+    expect(container.querySelector('input[name="delFirstName"]')).toBeNull();
   });
 });

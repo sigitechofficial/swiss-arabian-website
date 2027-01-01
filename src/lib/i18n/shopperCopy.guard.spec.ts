@@ -87,7 +87,7 @@ const ALLOWED: Record<string, string[]> = {
   // Wallet names.
   "features/checkout/utils/paymentOptions.ts": ["Apple Pay", "Google Pay"],
   // Google asks for its name beside its suggestions, untranslated.
-  "lib/google/PlacesAddressInput.tsx": ["Google Maps"],
+  "lib/google/SuggestInput.tsx": ["Google Maps"],
   // The Tamara wordmark (a logo drawn as text).
   "features/checkout/components/checkout/CheckoutPayment.tsx": ["tamara"],
   // "Pay" is part of the Apple Pay / Google Pay marks.
@@ -148,7 +148,7 @@ const ALLOWED: Record<string, string[]> = {
   "lib/i18n/locales.ts": ["Arab", "Hebr", "Thaa", "Syrc", "Nkoo", "Adlm", "Rohg", "Mand", "Samr", "Mend"],
   // Sent to the backend for staff, D365 and couriers (one language, like the backend writes them).
   "features/checkout/hooks/useCheckout.ts": ["Bag changed during checkout"],
-  "features/account/utils/addressRegions.ts": ["Block", "Street", "Avenue", "Building", "Floor", "Flat"],
+  "features/account/utils/addressRegions.ts": ["Block", "Street", "Avenue", "Building", "Floor", "Flat", "Zone", "District", "Additional number", "Short address"],
   // The QA "Fill test data" button's test-order address (AE/SA test markets; a tester's data, not wording).
   "features/checkout/utils/checkoutTestData.ts": [
     "Test Order UAE",
@@ -189,6 +189,8 @@ const ALLOWED: Record<string, string[]> = {
   "features/checkout/utils/stripeCheckoutAppearance.ts": ["Benton Sans Wide"],
   // The local font the text logo is sized from while its own font loads.
   "components/layout/navbar/brandWordmarkFont.ts": ["Times New Roman"],
+  // The name of a font of our own in globals.css.
+  "fonts/readingFont.ts": ["Outfit Latin Stand-in"],
   "features/stores/components/map/LeafletStoreMap.tsx": [
     "<div style=\"width: {} px;height: {} px;border-radius:9999px;background: {} ;color:#fff;font:700 11px/ {} px system-ui,sans-serif;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.35);border:2px solid #fff\"> {} </div>",
     // The map tiles' required attribution (Esri's own wording).

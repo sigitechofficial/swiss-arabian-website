@@ -502,6 +502,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 taxDisplay={order.taxDisplay}
                 currency={currency}
                 paymentLabel={orderPaymentText(order, t, locale)}
+                hasCancelledItems={order.lines.some((line) => line.cancelled)}
                 totalClassName={checkoutTotalsLine}
                 beforeTotal={<HistoricalGiftNote snapshot={order.promotions} lines={order.lines} currency={currency} className={ocLineDiscount} />}
               />
@@ -516,7 +517,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
 
           <section className={ocCard} aria-labelledby="order-delivery">
             <h2 id="order-delivery">{t("checkout.confirmation.deliveryPayment")}</h2>
-            {shippingAddress ? <AddressBlock title={t("shipTo")} address={shippingAddress} /> : null}
+            {shippingAddress ? <AddressBlock title={t(order.selectedDeliveryMethod?.pickupPoint ? "orders.yourAddress" : "shipTo")} address={shippingAddress} /> : null}
             {billingAddress ? (
               billingSameAsShipping ? (
                 <div className={ocAddress}>

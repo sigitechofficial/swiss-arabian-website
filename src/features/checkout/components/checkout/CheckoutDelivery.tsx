@@ -1,10 +1,11 @@
 "use client";
 
-import { Fragment, type ChangeEvent, type ReactNode } from "react";
+import { Fragment, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import {
   regionChoices,
   type CountryRegionSet,
+  type TownChoice,
 } from "@/features/account/utils/addressRegions";
 import {
   regionLabel,
@@ -16,8 +17,8 @@ import { countryLabel } from "@/features/account/utils/addressDisplay";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import {
+  addressGrid,
   cbox,
-  cboxGrid,
   cboxHead,
   fld,
   fldFull,
@@ -27,11 +28,16 @@ import {
   fldSelectTrigger,
 } from "@/styles/checkoutChrome";
 import { Select } from "@/components/ui/select/Select";
-import { FieldErrorText, fieldErrorId, fieldErrorProps, useFieldError, useFieldErrorMap } from "./FieldErrors";
+import { AddressPartField } from "./AddressPartField";
+import { FieldErrorText, fieldErrorId, fieldErrorProps, useFieldErrorMap } from "./FieldErrors";
 import type { AddressFields, AddressParts } from "../../utils/addressSnapshot";
 import { checkoutFieldRules, type CheckoutFieldRules, type ExtraAddressField } from "../../utils/checkoutFields";
+import { FULL_WIDTH, fieldWidths } from "../../utils/fieldWidths";
+import { NameFields } from "./NameFields";
 import { addressNeedsCity, STREET_MIN_LENGTH } from "../../utils/savedAddressComplete";
-import { addressLinesFromParts, type AddressFormatField, type AddressPartKey } from "@/features/account/utils/addressRegions";
+import { TownInput } from "@/features/account/components/TownInput";
+import { postalCodeFormat } from "@/features/account/utils/addressFormats";
+import { addressLinesFromParts, placesOfRegion, type AddressPartKey } from "@/features/account/utils/addressRegions";
 
 type FieldBind = {
   value: string;
@@ -46,6 +52,8 @@ type CheckoutDeliveryProps = {
   onPhone: (phone: string) => void;
   onAddress1: (value: string) => void;
   onPlace: (parsed: ParsedStreetAddress) => void;
+  /** A town chosen in the City field, with its region. */
+  onTown?: (town: TownChoice) => void;
   countryCode: string;
   regionSet: CountryRegionSet | null;
   /**
@@ -79,6 +87,7 @@ export function CheckoutDelivery({
   onPhone,
   onAddress1,
   onPlace,
+  onTown,
   countryCode,
   regionSet,
   destinations,
@@ -100,11 +109,26 @@ export function CheckoutDelivery({
   const regionError = { error: errorsByName["delEmirate"] ?? null, errorId: fieldErrorId("delEmirate") };
   const countryError = { error: errorsByName["delCountry"] ?? null, errorId: fieldErrorId("delCountry") };
   const phoneError = { error: errorsByName["delPhone"] ?? null };
-  // The country's address format (UAE-G827), for a new address: a prefilled address in the classic
-  // lines (a saved one) stays editable as it is.
-  const hasParts = Object.values(parts ?? {}).some((value) => value?.trim());
+  // The country's address format (UAE-G827): a filled-in address that does not read back into its
+  // parts stays editable in the classic lines.
+  const hasParts = Object.keys(parts ?? {}).length > 0;
   const formatFields = regionSet?.format && (hasParts || !shipping.address1.trim()) ? regionSet.format : null;
-  const areasOfRegion = shipping.emirate ? (regionSet?.areas?.[shipping.emirate] ?? null) : null;
+  const places = placesOfRegion(regionSet, shipping.emirate);
+  // A country's own address format makes the second line from its parts (building, floor, flat). A
+  // required second line is asked for only when those parts can leave it empty, and do.
+  const formatNeedsLine2 =
+    rules.address2 === "REQUIRED" &&
+    Boolean(formatFields) &&
+    !formatFields?.some((field) => field.key === "address2" || (field.key === "building" && field.required)) &&
+    !addressLinesFromParts(parts ?? {}).address2;
+  // A postcode the market requires and the country's own format does not ask for comes last.
+  const addedPostal =
+    rules.postalCode === "REQUIRED" && !formatFields?.some((field) => field.key === "postalCode");
+  const shownKeys = formatFields
+    ? ["region", ...formatFields.map((field) => field.key), ...(formatNeedsLine2 ? ["address2"] : []), ...(addedPostal ? ["postalCode"] : [])]
+    : ["address1", "city", "region", "postalCode"];
+  const widths = fieldWidths(shownKeys.filter((key) => key !== "postalCode" || rules.postalCode !== "HIDDEN"));
+  const widthOf = (key: string) => widths[key] ?? FULL_WIDTH;
   // The fields of the classic form and the region choice, shared by both layouts below.
   const address1Field = (
     <label className={fldFull}>
@@ -142,16 +166,9 @@ export function CheckoutDelivery({
       {...bind("company")}
     />
   );
-  // A country's own address format makes the second line from its parts (building, floor, flat). A
-  // required second line is asked for only when those parts can leave it empty, and do.
-  const formatNeedsLine2 =
-    rules.address2 === "REQUIRED" &&
-    Boolean(formatFields) &&
-    !formatFields?.some((field) => field.key === "address2" || (field.key === "building" && field.required)) &&
-    !addressLinesFromParts(parts ?? {}).address2;
   const cityNeeded = addressNeedsCity(regionSet);
   const cityField = (
-    <label className={fld}>
+    <label className={`${fld} ${widthOf("city")}`}>
               <span>
                 {t("address.city")}
                 {cityNeeded ? null : (
@@ -161,8 +178,11 @@ export function CheckoutDelivery({
                   </>
                 )}
               </span>
-              <input
-                type="text"
+              <TownInput
+                regionSet={regionSet}
+                region={shipping.emirate}
+                onTown={onTown}
+                countryCode={countryCode}
                 name="delCity"
                 aria-label={t("address.city")}
                 required={cityNeeded}
@@ -177,7 +197,7 @@ export function CheckoutDelivery({
   // region as optional text, so its addresses can always be completed.
   const regionField = (
     regionSet ? (
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <div className={`flex min-w-0 flex-col gap-1.5 ${widthOf("region")}`}>
               <Select
                 label={region?.label ?? t("address.kind.region")}
                 placeholder={
@@ -203,7 +223,7 @@ export function CheckoutDelivery({
               <FieldErrorText name="delEmirate" />
               </div>
             ) : (
-              <label className={fld}>
+              <label className={`${fld} ${widthOf("region")}`}>
                 <span>
                   {t("address.kind.region")}{" "}
                   <span className={fldHint}>{t("checkout.form.optional")}</span>
@@ -217,12 +237,17 @@ export function CheckoutDelivery({
               </label>
             )
   );
+  const postalFormat = postalCodeFormat(countryCode);
   const postalField = rules.postalCode === "HIDDEN" ? null : (
     <ExtraField
       name="delPostal"
-      label={t("checkout.form.postal")}
+      className={savedAddress ? FULL_WIDTH : widthOf("postalCode")}
+      label={t(countryCode === "US" ? "checkout.form.zip" : "checkout.form.postal")}
       required={rules.postalCode === "REQUIRED"}
       autoComplete="postal-code"
+      pattern={postalFormat?.pattern}
+      placeholder={postalFormat?.example}
+      inputMode={postalFormat?.numeric ? "numeric" : undefined}
       {...bind("postalCode")}
     />
   );
@@ -236,7 +261,7 @@ export function CheckoutDelivery({
       <header className={cboxHead}>
         <h2>{t("orders.delivery")}</h2>
       </header>
-      <div className={cboxGrid} data-address-fields>
+      <div className={addressGrid} data-address-fields>
         {beforeFields}
         {destinations && destinations.length > 0 ? (
           <Select
@@ -259,19 +284,7 @@ export function CheckoutDelivery({
         {addressPicker}
         {savedAddress ?? (
           <>
-            <label className={fldFull}>
-              <span>{t("auth.fullName")}</span>
-              <input
-                type="text"
-                name="delName"
-                required
-                autoComplete="name"
-                placeholder={t("checkout.form.namePlaceholder")}
-                {...bind("fullName")}
-                {...err("delName")}
-              />
-              <FieldErrorText name="delName" />
-            </label>
+            <NameFields prefix="del" {...bind("fullName")} />
             {companyField}
             {/* Not a <label>: it would name the country button, not the number (U109). */}
             <div className={fldFull}>
@@ -304,14 +317,18 @@ export function CheckoutDelivery({
                           : (
                             <AddressPartField
                               key={field.key}
+                              prefix="del"
                               field={field}
                               value={parts?.[field.key] ?? ""}
-                              areas={field.key === "area" ? areasOfRegion : null}
+                              countryCode={countryCode}
+                              places={places}
+                              className={widthOf(field.key)}
                               onChange={(value) => onPart?.(field.key, value)}
                             />
                           ),
                 )}
                 {formatNeedsLine2 ? address2Field : null}
+                {addedPostal ? postalField : null}
               </>
             ) : (
               <>
@@ -335,18 +352,21 @@ function ExtraField({
   name,
   label,
   required,
+  className = FULL_WIDTH,
   ...input
 }: {
   name: string;
   label: string;
+  /** Its share of the row; a whole one unless said otherwise. */
+  className?: string;
   required: boolean;
   autoComplete: string;
-  placeholder?: string;
-} & FieldBind) {
+} & Pick<InputHTMLAttributes<HTMLInputElement>, "placeholder" | "pattern" | "inputMode"> &
+  FieldBind) {
   const t = useShopCopy();
   const errorsByName = useFieldErrorMap();
   return (
-    <label className={fldFull}>
+    <label className={`${fld} ${className}`}>
       <span>
         {label}
         {required ? null : (
@@ -357,73 +377,6 @@ function ExtraField({
         )}
       </span>
       <input type="text" name={name} required={required} {...input} {...fieldErrorProps(errorsByName, name)} />
-      <FieldErrorText name={name} />
-    </label>
-  );
-}
-
-/** Parts typed as numbers on a phone (Kuwait's block, building, floor and flat are numbers). */
-const NUMERIC_PARTS: ReadonlySet<AddressPartKey> = new Set(["block", "building", "floor", "flat"]);
-
-/** One part of a country's address format (UAE-G827): a list for the area when the region has one. */
-function AddressPartField({
-  field,
-  value,
-  areas,
-  onChange,
-}: {
-  field: AddressFormatField;
-  value: string;
-  areas: readonly string[] | null;
-  onChange: (value: string) => void;
-}) {
-  const t = useShopCopy();
-  const label = t(`address.part.${field.key}` as Parameters<typeof t>[0]);
-  const name = `delPart-${field.key}`;
-  const problem = useFieldError(name);
-  if (areas && areas.length) {
-    return (
-      <>
-      <Select
-        label={label}
-        placeholder={t("address.part.areaSelect")}
-        name={name}
-        required={field.required}
-        autoComplete="address-level2"
-        value={value}
-        options={areas.map((area) => ({ value: area, label: area }))}
-        onChange={onChange}
-        className={fldSelectRoot}
-        labelClassName={fldSelectLabel}
-        triggerClassName={fldSelectTrigger}
-        invalid={Boolean(problem.error)}
-        describedBy={problem.error ? problem.errorId : undefined}
-      />
-      <FieldErrorText name={name} className="-mt-2" />
-      </>
-    );
-  }
-  return (
-    <label className={fld}>
-      <span>
-        {label}
-        {field.required ? null : (
-          <>
-            {" "}
-            <span className={fldHint}>{t("checkout.form.optional")}</span>
-          </>
-        )}
-      </span>
-      <input
-        type="text"
-        name={name}
-        required={field.required}
-        inputMode={NUMERIC_PARTS.has(field.key) ? "numeric" : undefined}
-        autoComplete={field.key === "area" ? "address-level2" : "off"}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        {...problem.props}
-      />
       <FieldErrorText name={name} />
     </label>
   );

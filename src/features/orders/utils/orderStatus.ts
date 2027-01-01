@@ -88,7 +88,12 @@ export function customerOrderStatusDisplay(
   const words = STATUS_WORDS[kind];
   // A closed order that was shipped with no proof of delivery (verification V1): it is not on its
   // way any more, it was shipped.
-  const headline = kind === "Shipped" && !state.active ? "orders.headline.shipped" : words.headline;
+  const headline =
+    state.note === "READY_TO_COLLECT"
+      ? "orders.headline.readyToCollect"
+      : kind === "Shipped" && !state.active
+        ? "orders.headline.shipped"
+        : words.headline;
   return { label: t(words.label), tone, headline: t(headline) };
 }
 
@@ -98,6 +103,7 @@ const NOTE_TONE: Record<NonNullable<CustomerOrderState["note"]>, AccountStatusTo
   EXCHANGE_IN_PROGRESS: "warning",
   SEVERAL_REQUESTS: "warning",
   REFUND_IN_PROGRESS: "warning",
+  READY_TO_COLLECT: "success",
   AWAITING_TRANSFER: "warning",
   PARTLY_REFUNDED: "muted",
   REFUNDED: "muted",
@@ -191,16 +197,21 @@ export function stoppedOrderMessage(
 /**
  * The delivery date to show, from the server's customer state (verification V6): "Delivered on"
  * only for an order at the Delivered step (its date is the order's own delivery fact), the
- * estimate only while the order is still on its way, nothing otherwise. Never the raw status.
+ * estimate only while the order is still on its way, the last day to collect a parcel that waits at
+ * its pickup point, nothing otherwise. Never the raw status.
  */
 export function deliveryDateFact(summary: {
   customerState: Pick<CustomerOrderState, "progressStep" | "active">;
   deliveredAt: string | null;
   estimatedDeliveryAt: string | null;
-}): { kind: "delivered"; at: string } | { kind: "estimate"; at: string } | null {
+  shipments?: ReadonlyArray<{ deliveryMethod?: { collectBy?: string | null } | null }>;
+}): { kind: "delivered" | "estimate" | "collectBy"; at: string } | null {
   const { progressStep, active } = summary.customerState;
   if (progressStep === 4) return summary.deliveredAt ? { kind: "delivered", at: summary.deliveredAt } : null;
   if (active && summary.estimatedDeliveryAt) return { kind: "estimate", at: summary.estimatedDeliveryAt };
+  const lastDays = (summary.shipments ?? []).flatMap((shipment) => shipment.deliveryMethod?.collectBy ?? []);
+  // Several parcels waiting: the one that goes back first.
+  if (active && lastDays.length) return { kind: "collectBy", at: lastDays.reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a)) };
   return null;
 }
 
@@ -299,6 +310,7 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
       if (t.includes("deliver")) return "orders.event.delivered";
       if (t.includes("out for delivery")) return "orders.event.outForDelivery";
       if (t.includes("transit")) return "orders.event.onTheWay";
+      if (t.includes("ready to collect")) return "orders.tracking.readyToCollect";
       return "orders.event.shipmentCreated";
     case "CANCELLED":
       // Some items cancelled by the customer, or removed by us: the order itself goes on.
@@ -360,8 +372,10 @@ export const TRACKING_STATUS_KEYS = [
   "pickedUp",
   "inTransit",
   "outForDelivery",
+  "readyToCollect",
   "delivered",
   "failedAttempt",
+  "notCollected",
   "delayed",
   "returning",
   "returned",
@@ -387,10 +401,12 @@ const TRACKING_STATUS: Record<string, TrackingStatusKey> = {
   IN_TRANSIT: "inTransit",
   ARRIVED_AT_HUB: "inTransit",
   OUT_FOR_DELIVERY: "outForDelivery",
+  READY_FOR_PICKUP: "readyToCollect",
   DELIVERED: "delivered",
   FAILED_DELIVERY: "failedAttempt",
   FAILED_ATTEMPT: "failedAttempt",
   EXCEPTION: "delayed",
+  DELAYED: "delayed",
   MANUAL_REVIEW: "delayed",
   LOST: "delayed",
   DAMAGED: "delayed",
@@ -404,16 +420,20 @@ const TRACKING_STATUS: Record<string, TrackingStatusKey> = {
   CANCELLED: "cancelled",
 };
 
-/** Never a raw code: an unknown status is a plain "shipment update". */
-export function trackingStatusKey(status?: string | null): TrackingStatusKey {
-  return TRACKING_STATUS[status?.trim().toUpperCase() ?? ""] ?? "update";
+/**
+ * Never a raw code: an unknown status is a plain "shipment update". `collected` = the shopper fetches the parcel
+ * from a pickup point, where nobody attempts a delivery: it was not collected in time.
+ */
+export function trackingStatusKey(status?: string | null, collected = false): TrackingStatusKey {
+  const key = TRACKING_STATUS[status?.trim().toUpperCase() ?? ""] ?? "update";
+  return collected && key === "failedAttempt" ? "notCollected" : key;
 }
 
 const STILL_COMING = new Set<TrackingStatusKey>([
   "preparing", "created", "awaitingPickup", "pickedUp", "inTransit", "outForDelivery", "failedAttempt", "update",
 ]);
 
-/** Whether this parcel can still arrive, so "Arriving by …" is not shown on one that came back, was lost or is late. */
+/** Whether this parcel can still arrive, so "Arriving by …" is not shown on one that is there, came back, was lost or is late. */
 export function shipmentStillComing(status?: string | null): boolean {
   return STILL_COMING.has(trackingStatusKey(status));
 }
@@ -423,9 +443,9 @@ function trackingStatusLabel(key: TrackingStatusKey, t: Translator = englishTran
   return t(`orders.tracking.${key}` as MessageKey);
 }
 
-export function shipmentStatusLabel(status?: string | null, t: Translator = englishTranslator): string {
+export function shipmentStatusLabel(status?: string | null, t: Translator = englishTranslator, collected = false): string {
   if (!status) return "";
-  return trackingStatusLabel(trackingStatusKey(status), t);
+  return trackingStatusLabel(trackingStatusKey(status, collected), t);
 }
 
 /** Operator notes and system codes that shouldn't reach shoppers. */
@@ -446,6 +466,8 @@ const INTERNAL_TEXT = [
   /dummy/i,
   // A bare system code (LOCAL_SIMULATION, SMOKE_CREATED, DELIVERED).
   /^[A-Z0-9]+(?:_[A-Z0-9]+)*$/,
+  // A courier status with its number (RedBox "Delivered:601").
+  /^[\w-]+:\d+$/,
 ];
 
 function isCustomerFacing(text?: string | null): text is string {
@@ -494,6 +516,7 @@ export function trackingHistory(
     location: string | null;
   }>,
   t: Translator = englishTranslator,
+  collected = false,
 ): TrackingHistoryEntry[] {
   // Oldest first (stable), so a repeated status keeps its first occurrence.
   const sorted = events
@@ -503,7 +526,7 @@ export function trackingHistory(
   const seen = new Set<string>();
   const entries: TrackingHistoryEntry[] = [];
   for (const event of sorted) {
-    const status = trackingStatusKey(event.eventStatus);
+    const status = trackingStatusKey(event.eventStatus, collected);
     const staff = isStaffEvent(event.title);
     // Carriers often send "STATUS: note" as the title; keep just the note.
     const carrierNote =

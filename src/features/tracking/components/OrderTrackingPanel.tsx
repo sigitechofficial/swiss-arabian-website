@@ -1,5 +1,7 @@
 "use client";
 
+import { ParcelWaitingLines } from "./ParcelWaitingLines";
+import { pickupPointLine } from "@/features/checkout/utils/pickupPointText";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
 import type { ReactNode } from "react";
@@ -114,6 +116,12 @@ function DeliveryEstimate({ summary }: { summary: OrderTrackingSummary }) {
   if (fact?.kind === "estimate") {
     return <p className={orderFactValue}>{t("track.byDate", { date: formatOrderDate(fact.at, { long: true, locale, timeZone }) })}</p>;
   }
+  if (fact?.kind === "collectBy") {
+    return <p className={orderFactValue}>{formatOrderDate(fact.at, { time: true, long: true, locale, timeZone })}</p>;
+  }
+  if (summary.customerState.note === "READY_TO_COLLECT") {
+    return <p className={orderFactValue}>{t("orders.note.READY_TO_COLLECT")}</p>;
+  }
   if (summary.customerState.progressStep === 4) {
     return <p className={orderFactValue}>{t("orders.tracking.delivered")}</p>;
   }
@@ -139,6 +147,7 @@ export function OrderTrackingPanel({
   /** Shown between the progress card and the shipment history (the account page puts the items here). */
   children?: ReactNode;
 }) {
+  const collected = summary.shipments.some((shipment) => shipment.deliveryMethod?.pickupPoint);
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
@@ -159,11 +168,13 @@ export function OrderTrackingPanel({
               <div className={orderFact}>
                 <p className={orderFactLabel}>
                   {/* The same rule as the date below (deliveryDateFact): the server's step, never the raw status. */}
-                  {summary.customerState.progressStep === 4
+                  {deliveryDateFact(summary)?.kind === "collectBy"
+                    ? t("track.collectByLabel")
+                    : summary.customerState.progressStep === 4
                     ? summary.deliveredAt
                       ? t("track.deliveredOn")
                       : t("orders.delivery")
-                    : summary.customerState.active
+                    : summary.customerState.active && summary.customerState.note !== "READY_TO_COLLECT"
                       ? t("track.estimated")
                       : t("orders.delivery")}
                 </p>
@@ -175,7 +186,7 @@ export function OrderTrackingPanel({
                   <p className={orderFactLabel}>{t("track.latest")}</p>
                   {summary.latestTrackingStatus ? (
                     <>
-                      <p className={orderFactValue}>{shipmentStatusLabel(summary.latestTrackingStatus, t)}</p>
+                      <p className={orderFactValue}>{shipmentStatusLabel(summary.latestTrackingStatus, t, collected)}</p>
                       {summary.latestTrackingEventTime ? (
                         <p className={orderFactNote}>
                           {formatOrderDate(summary.latestTrackingEventTime, { time: true, locale, timeZone })}
@@ -205,7 +216,8 @@ export function OrderTrackingPanel({
             const events =
               eventsByShipment.get(shipment.shipmentId) ??
               (shipment.latestTrackingEvent ? [shipment.latestTrackingEvent] : []);
-            const history = trackingHistory(events, t);
+            const pickupPoint = shipment.deliveryMethod?.pickupPoint;
+            const history = trackingHistory(events, t, Boolean(pickupPoint));
             const carrierLine = [
               shipment.shippingPartner?.displayName,
               // The delivery method in the page's language.
@@ -216,6 +228,7 @@ export function OrderTrackingPanel({
                     shipment.deliveryMethod.displayName,
                   )
                 : null,
+              pickupPoint ? pickupPointLine(pickupPoint, t) : null,
             ]
               .filter(Boolean)
               .join(" · ");
@@ -224,8 +237,9 @@ export function OrderTrackingPanel({
               <article key={shipment.shipmentId} className={orderShipment}>
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className={orderLineName}>{shipmentStatusLabel(shipment.status, t)}</p>
+                    <p className={orderLineName}>{shipmentStatusLabel(shipment.status, t, Boolean(pickupPoint))}</p>
                     {carrierLine ? <p className={orderLineMeta}>{carrierLine}</p> : null}
+                    <ParcelWaitingLines deliveryMethod={shipment.deliveryMethod} className={orderLineMeta} />
                     {shipment.trackingNumber ? (
                       <p className={orderLineMeta}>
                         {t("track.trackingNumber")} <b className="font-semibold text-[var(--ink,#241f1b)]">{shipment.trackingNumber}</b>

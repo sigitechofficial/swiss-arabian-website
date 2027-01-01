@@ -161,6 +161,7 @@ import {
   unlockBag,
   useBagLockScope,
 } from "@/features/cart/utils/bagLock";
+import { PICKUP_POINT_ID } from "../utils/pickupPointId";
 import {
   deliveryPricingKey,
   withSelectedDeliveryFee,
@@ -211,6 +212,8 @@ export type CheckoutSubmitValues = {
   shippingParts?: AddressParts | null;
   billingSameAsShipping: boolean;
   billing?: AddressFields;
+  /** The same parts for the bill-to address. */
+  billingParts?: AddressParts | null;
   /** Answers to the market's checkout questions, by question key. */
   answers?: CheckoutAnswers;
   /** The marketing boxes ticked, by channel. */
@@ -530,6 +533,8 @@ export function useCheckout({
   const sessionSigRef = useRef<string | null>(null);
   /** Shopper's choices, re-applied when a session is rebuilt. */
   const deliveryChoiceRef = useRef<string | null>(null);
+  /** The point chosen for it, sent again when the bag's change makes a new session. */
+  const pickupPointRef = useRef<string | null>(null);
   const paymentChoiceRef = useRef<string | null>(null);
   /** The chosen method itself: named when a rule takes it away, chosen again when it comes back. */
   const paymentPickRef = useRef<PaymentMethodOption | null>(null);
@@ -830,6 +835,7 @@ export function useCheckout({
       setSelectedDeliveryId(null);
       setSelectedPaymentId(null);
       deliveryChoiceRef.current = null;
+      pickupPointRef.current = null;
       setErrorMsg(null);
     }
 
@@ -863,12 +869,25 @@ export function useCheckout({
         // where one request after the other rebuilt them twice before the card form could load.
         if (deliveryPick || paymentPick) {
           try {
-            setSession(
-              await selectCheckoutMethods(sessionId, {
-                deliveryMethodId: deliveryPick?.deliveryMethodId,
-                paymentMethodId: paymentPick?.paymentMethodId,
-              }),
-            );
+            const methods = {
+              deliveryMethodId: deliveryPick?.deliveryMethodId,
+              paymentMethodId: paymentPick?.paymentMethodId,
+            };
+            const pickupPointId = deliveryPick?.needsPickupPoint
+              ? pickupPointRef.current
+              : null;
+            const chosen = await selectCheckoutMethods(sessionId, {
+              ...methods,
+              ...(pickupPointId ? { pickupPointId } : {}),
+            }).catch((e: unknown) => {
+              // The point filled up meanwhile: the methods still stand, and the shopper chooses another point.
+              if (!pickupPointId) throw e;
+              pickupPointRef.current = null;
+              return selectCheckoutMethods(sessionId, methods);
+            });
+            pickupPointRef.current =
+              chosen.selectedDeliveryMethod?.pickupPoint?.id ?? null;
+            setSession(chosen);
           } catch {
             // Re-asserted on submit.
           }
@@ -1221,23 +1240,37 @@ export function useCheckout({
   const inlineFormFailed = inlineFormIssueNow !== null;
 
   const chooseDelivery = useCallback(
-    async (zoneDeliveryMethodId: string) => {
+    async (
+      zoneDeliveryMethodId: string,
+      pickupPointId?: string,
+    ): Promise<boolean> => {
       const method = deliveryMethods.find(
         (d) => d.zoneDeliveryMethodId === zoneDeliveryMethodId,
       );
-      if (!method || !sessionId) return;
+      if (!method || !sessionId) return false;
       const previous = deliveryChoiceRef.current;
       deliveryChoiceRef.current = zoneDeliveryMethodId;
       setSelectedDeliveryId(zoneDeliveryMethodId);
       try {
         // The response is the server re-quote, including P6 promotion eligibility.
-        const quoted = await selectDeliveryMethod(sessionId, method.deliveryMethodId);
-        setSession(quoted);
-        reportCheckoutStep("shipping", quoted, method.methodCode);
+        const chosen = await (pickupPointId
+          ? selectDeliveryMethod(
+              sessionId,
+              method.deliveryMethodId,
+              pickupPointId,
+            )
+          : selectDeliveryMethod(sessionId, method.deliveryMethodId));
+        pickupPointRef.current =
+          chosen.selectedDeliveryMethod?.pickupPoint?.id ?? null;
+        setSession(chosen);
+        reportCheckoutStep("shipping", chosen, method.methodCode);
+        if (pickupPointId) setErrorMsg(null);
+        return true;
       } catch (e) {
         deliveryChoiceRef.current = previous;
         setSelectedDeliveryId(previous);
         setErrorMsg(checkoutErrorMessage(e));
+        return false;
       }
     },
     [deliveryMethods, sessionId],
@@ -1371,6 +1404,17 @@ export function useCheckout({
         payableRaw == null || payableRaw === "" ? null : Number(payableRaw);
       const covered = payable === 0;
       if (!delivery) return setErrorMsg(copy("checkout.err.chooseShipping"));
+      if (
+        delivery.needsPickupPoint &&
+        !session.selectedDeliveryMethod?.pickupPoint
+      ) {
+        const picker = document.getElementById(PICKUP_POINT_ID);
+        picker?.scrollIntoView({ block: "center" });
+        picker?.focus({ preventScroll: true });
+        return setErrorMsg(
+          copy("checkout.issue.CHECKOUT_PICKUP_POINT_REQUIRED"),
+        );
+      }
       if (!covered && !payment)
         return setErrorMsg(copy("checkout.err.choosePayment"));
       if (
@@ -1617,6 +1661,7 @@ export function useCheckout({
                   billingAddressSnapshot: buildAddressSnapshot(values.billing, {
                     email: values.email,
                     countryCode,
+                    parts: values.billingParts,
                   }),
                 };
           await placeSendRef.current;

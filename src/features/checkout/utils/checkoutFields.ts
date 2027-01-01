@@ -1,4 +1,5 @@
 import { countryUsesPostalCode } from "@/lib/address/postalCodes";
+import type { AddressFormatField } from "@/features/account/utils/addressRegions";
 import type { CheckoutFieldRule, CheckoutFields } from "../types/checkout";
 
 /** What the checkout form asks for here, after the delivery country is taken into account. */
@@ -17,10 +18,15 @@ export type ExtraAddressField = "company" | "address2" | "postalCode";
  * The market's rules (admin: Settings → Checkout) for this delivery country. Without rules from the
  * backend (an older one) it is the checkout as it always was: email, an optional second address
  * line, no company, and a postcode that is required only where the market delivers to several countries.
+ * A country whose own address format requires the postcode (Saudi Arabia) always requires it.
  */
 export function checkoutFieldRules(
   fields: CheckoutFields | null | undefined,
-  delivery: { countryCode: string; severalCountries: boolean },
+  delivery: {
+    countryCode: string;
+    severalCountries: boolean;
+    format?: readonly AddressFormatField[] | null;
+  },
 ): CheckoutFieldRules {
   const automatic: CheckoutFieldRule = delivery.severalCountries ? "REQUIRED" : "OPTIONAL";
   const postal = fields?.postalCode ?? "AUTOMATIC";
@@ -30,9 +36,11 @@ export function checkoutFieldRules(
     address2: fields?.addressLine2 ?? "OPTIONAL",
     postalCode: !countryUsesPostalCode(delivery.countryCode)
       ? "HIDDEN"
-      : postal === "AUTOMATIC"
-        ? automatic
-        : postal,
+      : delivery.format?.some((field) => field.key === "postalCode" && field.required)
+        ? "REQUIRED"
+        : postal === "AUTOMATIC"
+          ? automatic
+          : postal,
   };
 }
 

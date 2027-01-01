@@ -155,6 +155,31 @@ export function isMainMarketAddress(
 }
 
 /**
+ * The visitor's market among `markets`, which hold only markets this visitor can be taken to (890): the
+ * country's own market; one that serves many countries (Global, whose own country is nominal) only when the
+ * country has no other. Of several alike: the brand's default market, else the lower code. The order the
+ * server sends decides nothing. Undefined: no country, or none of these markets is for it.
+ */
+export function marketOfCountry(
+  markets: readonly SiteMarket[],
+  country: string | null | undefined,
+  defaultMarketCode?: string | null,
+): SiteMarket | undefined {
+  const wanted = country?.trim().toUpperCase();
+  if (!wanted) return undefined;
+  const rank = (market: SiteMarket) =>
+    (market.manyCountries ? 2 : 0) + (sameCode(market.zoneCode, defaultMarketCode) ? 0 : 1);
+  return markets
+    .filter((market) => market.countryCode.trim().toUpperCase() === wanted)
+    .sort((a, b) => rank(a) - rank(b) || (a.zoneCode < b.zoneCode ? -1 : 1))[0];
+}
+
+/** Whether a visitor of this address can be taken to the market: its own website, or `/~CODE` here. */
+function canOpen(site: SiteInfo, market: SiteMarket): boolean {
+  return Boolean(market.storefrontUrl) || servedHere(site, market.zoneCode);
+}
+
+/**
  * The market a root domain (no market of its own) opens for a visitor: the market
  * they chose before (market cookie), else the market of their country, else the
  * brand's default market. Only markets that can be reached count: one with a
@@ -169,15 +194,12 @@ export function marketForVisitor(
   visitor: { zoneCode?: string | null; country?: string | null },
 ): SiteMarket | null {
   if (site.siteMarketCode) return mainAddressVisitorMarket(site, visitor);
-  const reachable = (market: SiteMarket | undefined) =>
-    market && (market.storefrontUrl || servedHere(site, market.zoneCode)) ? market : undefined;
-  const candidates = site.markets.filter((market) => reachable(market));
+  const candidates = site.markets.filter((market) => canOpen(site, market));
   if (!candidates.length) return null;
-  const country = visitor.country?.trim().toUpperCase();
   return (
-    reachable(siteMarketFor(site, visitor.zoneCode)) ??
-    reachable(country ? site.markets.find((m) => m.countryCode.trim().toUpperCase() === country) : undefined) ??
-    reachable(siteMarketFor(site, site.defaultMarketCode)) ??
+    siteMarketFor({ markets: candidates }, visitor.zoneCode) ??
+    marketOfCountry(candidates, visitor.country, site.defaultMarketCode) ??
+    siteMarketFor({ markets: candidates }, site.defaultMarketCode) ??
     candidates.find((market) => market.storefrontUrl) ??
     candidates[0] ??
     null
@@ -196,16 +218,16 @@ function mainAddressVisitorMarket(
   visitor: { zoneCode?: string | null; country?: string | null },
 ): SiteMarket | null {
   if (!isMainMarketAddress(site) || site.mainAddressVisitors !== "REDIRECT") return null;
-  const reachable = (market: SiteMarket | undefined) =>
-    market && (market.storefrontUrl || servedHere(site, market.zoneCode)) ? market : undefined;
-  const country = visitor.country?.trim().toUpperCase();
+  // This address's own market counts too: the visitor is there already.
+  const candidates = site.markets.filter(
+    (market) => market.zoneCode === site.siteMarketCode || canOpen(site, market),
+  );
   const pick =
-    siteMarketFor(site, visitor.zoneCode) ??
-    (country ? site.markets.find((m) => m.countryCode.trim().toUpperCase() === country) : undefined);
+    siteMarketFor({ markets: candidates }, visitor.zoneCode) ??
+    marketOfCountry(candidates, visitor.country, site.defaultMarketCode);
   if (!pick || pick.zoneCode === site.siteMarketCode) return null;
-  const target = reachable(pick);
   // Its own website is this address (a stale address table): stay.
-  return target && hostOf(target.storefrontUrl) !== site.host.trim().toLowerCase() ? target : null;
+  return hostOf(pick.storefrontUrl) !== site.host.trim().toLowerCase() ? pick : null;
 }
 
 /** The market website a root domain sends the visitor to (see marketForVisitor); null keeps them here. */
@@ -225,7 +247,7 @@ export function marketSiteForVisitor(
  */
 export function marketForCountry(
   site: Pick<SiteInfo, "siteMarketCode" | "markets" | "sharedSiteUrl"> &
-    Partial<Pick<SiteInfo, "host" | "brandDomain" | "mainAddressVisitors">>,
+    Partial<Pick<SiteInfo, "host" | "brandDomain" | "mainAddressVisitors" | "defaultMarketCode">>,
   country: string | null,
 ): string | null {
   if (!country) return null;
@@ -247,7 +269,12 @@ export function marketForCountry(
           (m.onSharedAddress && site.sharedSiteUrl),
       )
     : site.markets;
-  return offered.find((m) => m.countryCode.trim().toUpperCase() === country)?.zoneCode ?? null;
+  // A market with no address yet is passed over while the country has another one; its only market is
+  // still offered (the address then draws it itself, e.g. locally).
+  const routed = offered.filter((m) => m.zoneCode === site.siteMarketCode || m.storefrontUrl || m.onSharedAddress);
+  const market =
+    marketOfCountry(routed, country, site.defaultMarketCode) ?? marketOfCountry(offered, country, site.defaultMarketCode);
+  return market?.zoneCode ?? null;
 }
 
 /**

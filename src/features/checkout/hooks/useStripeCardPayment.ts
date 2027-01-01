@@ -16,6 +16,7 @@ import type { StripeFormRounds } from "./useStripeFormRounds";
 import { useCheckoutElements } from "@stripe/react-stripe-js/checkout";
 import { englishTranslator, type MessageKey, type Translator } from "@/lib/i18n/messages";
 import { toE164Phone } from "@/features/auth/api/auth.service";
+import { joinFullName } from "@/lib/format/personName";
 import { clearPaymentState } from "../utils/checkoutSession";
 import { checkoutHref } from "../utils/checkoutLocale";
 
@@ -126,7 +127,7 @@ export type StripeContact = { email?: string | null; name?: string | null; phone
 /** Contact and billing address for Stripe: the order's, else the checkout form's fields. */
 export function resolveStripeContact(explicit: StripeContact) {
   const email = explicit.email?.trim() || readCheckoutControl("email");
-  const name = explicit.name?.trim() || readCheckoutControl("delName");
+  const name = explicit.name?.trim() || joinFullName(readCheckoutControl("delFirstName"), readCheckoutControl("delLastName")) || readCheckoutControl("delName");
   const phone = toStripePhone(explicit.phone);
   // The order's country; unknown → no billing address (Stripe needs a country in one, and asks).
   const country = explicit.country?.trim().toUpperCase() || "";

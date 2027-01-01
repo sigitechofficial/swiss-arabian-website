@@ -511,6 +511,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   currency={currency}
                   paymentLabel={orderPaymentText(order, t, locale)}
                   listedOffers={order.appliedOffers}
+                  hasCancelledItems={activeLines.length < order.lines.length}
                   totalClassName={orderTotalRow}
                   saveClassName={orderSave}
                   beforeTotal={
@@ -525,7 +526,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             </Panel>
 
             <Panel title={t("orders.deliveryAndPayment")}>
-              {shippingAddress ? <AddressBlock label={t("orders.shipTo")} address={shippingAddress} /> : null}
+              {shippingAddress ? <AddressBlock label={t(order.selectedDeliveryMethod?.pickupPoint ? "orders.yourAddress" : "orders.shipTo")} address={shippingAddress} /> : null}
               {billingAddress ? <AddressBlock label={t("orders.billTo")} address={billingAddress} /> : null}
               <dl className={`${orderDetailBlock} m-0 grid grid-cols-2 gap-4`}>
                 <div>
