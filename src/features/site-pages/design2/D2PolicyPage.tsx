@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { CSSProperties } from "react";
 import {
   sanitizePageHtml,
@@ -203,14 +204,23 @@ export function D2PolicyPage({
                 ? figures.config.items.map((card) => (
                     <li
                       key={card.id}
-                      className="flex flex-col gap-0.5 px-4 py-1.5 sm:py-3 md:px-6"
+                      className="flex min-w-0 items-start gap-3 px-4 py-2.5 sm:py-4 md:px-6"
                     >
-                      <h2 className="text-body leading-6 font-normal">
-                        {card.title}
-                      </h2>
-                      <p className="text-body leading-6 text-d2-cocoa">
-                        {card.body}
-                      </p>
+                      {/* Each key point with a small mark, its title as the point and the line under it. */}
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-d2-linen text-d2-copper"
+                      >
+                        <Check className="size-3.5" strokeWidth={2} />
+                      </span>
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <h2 className="text-body leading-6 font-medium text-d2-espresso">
+                          {card.title}
+                        </h2>
+                        <p className="text-body leading-6 text-d2-cocoa">
+                          {card.body}
+                        </p>
+                      </div>
                     </li>
                   ))
                 : null}
