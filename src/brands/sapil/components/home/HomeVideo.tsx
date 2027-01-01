@@ -284,7 +284,17 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
               aria-label={t("home.reelOf", { n: i + 1, total: reels.length, name: slide.name })}
               onClick={(e) => {
                 if ((e.target as HTMLElement).closest("a,button")) return;
-                if (!on) focus(i);
+                if (!on) {
+                  focus(i);
+                  return;
+                }
+                // The playing film answers a click too, not only its button (owner 2027-01-01): play / pause.
+                const v = videos.current[i];
+                if (!v) return;
+                if (v.paused) {
+                  setUserPlay(true);
+                  void v.play().catch(() => {});
+                } else v.pause();
               }}
               // With a mouse, resting on a reel plays it (so reels at the row's end play too).
               onMouseEnter={() => {
@@ -300,7 +310,7 @@ export function HomeReels({ heading: _heading, title, subtitle }: { heading: str
                 // A real iPhone (owner 2026-12-30): a thin dark edge and the Dynamic Island, not a thick white frame.
                 "before:content-[''] before:absolute before:top-[12px] before:left-1/2 before:w-[68px] before:h-[20px] before:-ml-[34px] before:rounded-full before:bg-black before:z-[5]",
                 on
-                  ? "[transform:scale(1.04)] opacity-100 shadow-[0_2px_4px_rgba(90,60,90,.06),0_40px_80px_-30px_rgba(120,70,110,.5)]"
+                  ? "[transform:scale(1.04)] opacity-100 cursor-pointer shadow-[0_2px_4px_rgba(90,60,90,.06),0_40px_80px_-30px_rgba(120,70,110,.5)]"
                   : "[transform:scale(.9)] opacity-[.85] hover:opacity-100 cursor-pointer shadow-[0_2px_4px_rgba(90,60,90,.05),0_24px_50px_-30px_rgba(120,70,110,.4)]",
               )}
             >

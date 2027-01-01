@@ -94,7 +94,7 @@ const reelShift =
 const reelMedia =
   "relative aspect-[9/16] w-full origin-bottom scale-100 overflow-hidden rounded-2xl bg-[#f5f2ec] transition-[scale,border-radius] duration-[450ms] ease-[ease] group-data-[active=true]/card:scale-[1.28] group-data-[jump]/reel:transition-none min-[750px]:rounded-[20px] min-[750px]:group-data-[active=true]/card:rounded-[15.6px] motion-reduce:transition-none";
 
-const reelVideo = "block size-full object-cover";
+const reelVideo = "block size-full cursor-pointer object-cover";
 
 const reelControls =
   "absolute bottom-3 start-3 z-[4] flex translate-y-2 gap-2 opacity-0 transition-[opacity,transform] duration-[250ms] group-hover/card:translate-y-0 group-hover/card:opacity-100 group-data-[active=true]/card:translate-y-0 group-data-[active=true]/card:opacity-100 min-[750px]:translate-y-0 min-[750px]:opacity-100 motion-reduce:transition-none";
@@ -152,6 +152,7 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
   const onScreenRef = useRef(false);
   /** The shopper paused the centre film: coming back to the row does not start it again. */
   const pausedByShopperRef = useRef(false);
+  const previewRef = useRef<{ index: number; resumeCentre: boolean } | null>(null);
   /** The row has been close to the screen: before that no film is downloaded at all. */
   const [loadFilms, setLoadFilms] = useState(false);
   const [active, setActive] = useState(startIndex);
@@ -400,6 +401,34 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
     setPlaying((prev) => ({ ...prev, [index]: false }));
   };
 
+  /**
+   * Hover on laptops (owner 2027-01-01): a side film plays, muted, while the mouse rests on it, and the
+   * centre one waits, so one film plays at a time. Touch screens have no hover: a tap brings it to the centre.
+   */
+  const previewStart = (index: number, pointerType: string) => {
+    if (pointerType !== "mouse" || index === settledRef.current || prefersReducedMotion()) return;
+    const video = videoRefs.current[index];
+    if (!video) return;
+    const centre = playingRef.current === null ? null : videoRefs.current[playingRef.current];
+    previewRef.current = { index, resumeCentre: Boolean(centre && !centre.paused) };
+    centre?.pause();
+    video.muted = true;
+    void video.play().catch(() => undefined);
+  };
+
+  const previewEnd = (index: number) => {
+    const preview = previewRef.current;
+    if (!preview || preview.index !== index) return;
+    previewRef.current = null;
+    // Brought to the centre meanwhile (clicked): it keeps playing there.
+    if (index === settledRef.current) return;
+    videoRefs.current[index]?.pause();
+    const centre = playingRef.current === null ? null : videoRefs.current[playingRef.current];
+    if (preview.resumeCentre && centre && onScreenRef.current && !pausedByShopperRef.current) {
+      void centre.play().catch(() => undefined);
+    }
+  };
+
   const toggleMute = (index: number) => {
     const video = videoRefs.current[index];
     if (!video) return;
@@ -476,6 +505,11 @@ export function LandingReel({ heading }: LandingReelProps = {}) {
                         poster={imageUrl ?? undefined}
                         src={videoUrl}
                         onLoadedMetadata={showOpeningFrame}
+                        // The whole film answers a click, not only the play button (owner 2027-01-01): the centre one
+                        // plays or pauses, a side one comes to the centre and plays. Keyboards use the buttons.
+                        onClick={() => void togglePlay(index)}
+                        onPointerEnter={(event) => previewStart(index, event.pointerType)}
+                        onPointerLeave={() => previewEnd(index)}
                         onPlay={() => setPlaying((prev) => ({ ...prev, [index]: true }))}
                         onPause={() => setPlaying((prev) => ({ ...prev, [index]: false }))}
                       />
