@@ -128,8 +128,20 @@ const PDI = "\u2069";
 const PLAIN_NUMBER = /^[\d.,\u066B\u066C]+$/;
 const RTL_WORDS_ONLY = /^[\s\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]+$/;
 
+/** An isolated part with no other isolate inside it. */
+const ISOLATED_PART = /[\u2066-\u2068][^\u2066-\u2069]*\u2069/g;
+
+/**
+ * Only what stands outside isolated parts counts. A phrase made of them ("12:00 pm – 2:00 pm, 4:00 pm – 11:00 pm") has no
+ * letter of its own, so an isolate around it would read left to right and put the last part first.
+ */
 function needsIsolate(value: string): boolean {
-  return value !== "" && !PLAIN_NUMBER.test(value) && !RTL_WORDS_ONLY.test(value);
+  let own = value;
+  for (let before = ""; before !== own; ) {
+    before = own;
+    own = own.replace(ISOLATED_PART, "");
+  }
+  return /[\p{L}\p{N}\p{S}]/u.test(own) ? !PLAIN_NUMBER.test(own) && !RTL_WORDS_ONLY.test(own) : own === value && value !== "";
 }
 
 /**

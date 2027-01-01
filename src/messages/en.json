@@ -2893,7 +2893,7 @@
   "checkout.pickup.closedToday": "Closed today",
   "checkout.pickup.openToday": "Open today {hours}",
   "checkout.pickup.period": "{from}–{to}",
-  "checkout.pickup.separator": ", ",
+  "checkout.pickup.list": "{first}, {next}",
   "checkout.pickup.orderLine": "{method}: {point}",
   "checkout.issue.CHECKOUT_PICKUP_POINT_REQUIRED": "Please choose the point you will collect your order from.",
   "checkout.issue.CHECKOUT_PICKUP_POINT_UNAVAILABLE": "This pickup point can’t take your order right now. Please choose another one.",

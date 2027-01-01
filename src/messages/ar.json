@@ -3177,7 +3177,7 @@
   "checkout.pickup.closedToday": "مغلقة اليوم",
   "checkout.pickup.openToday": "مفتوحة اليوم {hours}",
   "checkout.pickup.period": "{from}–{to}",
-  "checkout.pickup.separator": "، ",
+  "checkout.pickup.list": "{first}، {next}",
   "checkout.pickup.orderLine": "{method}: {point}",
   "checkout.issue.CHECKOUT_PICKUP_POINT_REQUIRED": "يرجى اختيار النقطة التي ستستلم منها طلبك.",
   "checkout.issue.CHECKOUT_PICKUP_POINT_UNAVAILABLE": "لا يمكن لنقطة الاستلام هذه استقبال طلبك الآن. يرجى اختيار نقطة أخرى.",

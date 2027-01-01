@@ -2,14 +2,19 @@ import type { Translator } from "@/lib/i18n/messages";
 import { STORE_DAYS, dayName, formatTime } from "@/features/stores/utils/openingHours";
 import type { PickupPointHours, PickupPointView } from "../types/pickupPoint";
 
+/** "First, next": each part keeps its own direction on a right-to-left page (codes and streets are often English). */
+export function pickupPointList(parts: readonly (string | null | undefined)[], t: Translator): string {
+  return parts.filter((part): part is string => Boolean(part)).reduce((first, next) => (first ? t("checkout.pickup.list", { first, next }) : next), "");
+}
+
 /** Where a point is, in one line: shop, street, city. The point's own code is its title. */
 export function pickupPointPlace(point: PickupPointView, t: Translator): string {
-  return [point.host, point.address, point.city].filter(Boolean).join(t("checkout.pickup.separator"));
+  return pickupPointList([point.host, point.address, point.city], t);
 }
 
 /** The point with its code, for an order's delivery line. */
 export function pickupPointLine(point: PickupPointView, t: Translator): string {
-  return [point.name, pickupPointPlace(point, t)].filter(Boolean).join(t("checkout.pickup.separator"));
+  return pickupPointList([point.name, point.host, point.address, point.city], t);
 }
 
 /** The point's code and what stands there: a locker, or a counter in a shop. */
@@ -22,9 +27,10 @@ function dayHours(day: PickupPointHours, t: Translator, locale: string): string 
   if (day.closed) return t("checkout.pickup.closed");
   if (day.allDay) return t("checkout.pickup.openAllDay");
   if (!day.periods.length) return null;
-  return day.periods
-    .map(({ from, to }) => t("checkout.pickup.period", { from: formatTime(from, locale), to: formatTime(to, locale) }))
-    .join(t("checkout.pickup.separator"));
+  return pickupPointList(
+    day.periods.map(({ from, to }) => t("checkout.pickup.period", { from: formatTime(from, locale), to: formatTime(to, locale) })),
+    t,
+  );
 }
 
 /** Today's opening hours in words; null when the courier gives none for the day. */

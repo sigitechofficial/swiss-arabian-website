@@ -7,7 +7,7 @@ import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { usePickupPoints } from "../../hooks/usePickupPoints";
 import type { PickupPointOption, PickupPointView } from "../../types/pickupPoint";
 import { PICKUP_POINT_ID } from "../../utils/pickupPointId";
-import { pickupHoursToday, pickupPointKind, pickupPointPlace, pickupWeek } from "../../utils/pickupPointText";
+import { pickupHoursToday, pickupPointKind, pickupPointList, pickupPointPlace, pickupWeek } from "../../utils/pickupPointText";
 
 /** Each brand's own look: the picker itself is the same in every shop. */
 export type PickupPointStyles = {
@@ -171,7 +171,7 @@ function PickupPointList({
                       <span className={styles.name}>{point.host ?? <bdi>{point.name}</bdi>}</span>
                       {point.full ? <span className={styles.tag}>{t("checkout.pickup.full")}</span> : distance ? <span className={styles.tag}>{distance}</span> : null}
                     </span>
-                    <span className={`${styles.text} block`}>{[point.address, point.city].filter(Boolean).join(t("checkout.pickup.separator"))}</span>
+                    <span className={`${styles.text} block`}>{pickupPointList([point.address, point.city], t)}</span>
                     <span className={`${styles.text} block`}>
                       {facts.map((fact, index) => (
                         <span key={fact}>

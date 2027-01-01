@@ -2835,7 +2835,7 @@
   "checkout.pickup.closedToday": "Fermé aujourd’hui",
   "checkout.pickup.openToday": "Ouvert aujourd’hui {hours}",
   "checkout.pickup.period": "{from}–{to}",
-  "checkout.pickup.separator": ", ",
+  "checkout.pickup.list": "{first}, {next}",
   "checkout.pickup.orderLine": "{method} : {point}",
   "checkout.issue.CHECKOUT_PICKUP_POINT_REQUIRED": "Veuillez choisir le point où vous récupérerez votre commande.",
   "checkout.issue.CHECKOUT_PICKUP_POINT_UNAVAILABLE": "Ce point de retrait ne peut pas recevoir votre commande pour le moment. Veuillez en choisir un autre.",
