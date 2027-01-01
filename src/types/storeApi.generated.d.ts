@@ -6571,6 +6571,11 @@ export interface components {
             phone?: string;
         };
         GuestDeliveryMethodDto: {
+            /**
+             * Format: date-time
+             * @description Until when the parcel waits at its pickup point; null while it does not wait.
+             */
+            collectBy: string | null;
             /** @description The name in the order's language. */
             displayName: string | null;
             /** @description The name in every language it can be read in ({ en, ar, … }). */
@@ -6583,6 +6588,8 @@ export interface components {
             methodType: string | null;
             /** @description Where the customer collects the order; null for delivery to the address. */
             pickupPoint: components["schemas"]["PickupPointViewDto"] | null;
+            /** @description The courier put the parcel at another point than the customer chose; `pickupPoint` is the real one. */
+            pickupPointChanged: boolean;
         };
         GuestOrderCancelDto: {
             cartId?: string;

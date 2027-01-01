@@ -152,7 +152,7 @@ function PickupPointList({
             {list.points.map((point) => {
               const hours = pickupHoursToday(point.hours, t, locale);
               const week = pickupWeek(point.hours, t, locale);
-              const facts = [point.host ? point.name : null, pickupPointKind(point, t), hours].filter((fact): fact is string => Boolean(fact));
+              const facts = [point.host ? point.name : null, pickupPointKind(point, t), hours, point.freeDays ? t("checkout.pickup.keptFor", { count: point.freeDays }) : null].filter((fact): fact is string => Boolean(fact));
               const distance =
                 point.distanceKm == null
                   ? null

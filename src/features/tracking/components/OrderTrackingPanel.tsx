@@ -1,5 +1,6 @@
 "use client";
 
+import { ParcelWaitingLines } from "./ParcelWaitingLines";
 import { pickupPointLine } from "@/features/checkout/utils/pickupPointText";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
@@ -230,6 +231,7 @@ export function OrderTrackingPanel({
                   <div className="min-w-0">
                     <p className={orderLineName}>{shipmentStatusLabel(shipment.status, t, Boolean(pickupPoint))}</p>
                     {carrierLine ? <p className={orderLineMeta}>{carrierLine}</p> : null}
+                    <ParcelWaitingLines deliveryMethod={shipment.deliveryMethod} className={orderLineMeta} />
                     {shipment.trackingNumber ? (
                       <p className={orderLineMeta}>
                         {t("track.trackingNumber")} <b className="font-semibold text-[var(--ink,#241f1b)]">{shipment.trackingNumber}</b>

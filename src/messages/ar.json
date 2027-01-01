@@ -733,6 +733,8 @@
   "track.trackingNumber": "رقم التتبع",
   "track.shipment": "الشحنة",
   "track.arrivingBy": "تصل بحلول {date}",
+  "track.collectBy": "استلمه قبل {date}. بعد ذلك يعود إلينا.",
+  "track.pickupPointChanged": "وضعته شركة الشحن في نقطة غير التي اخترتها.",
   "track.carrier": "التتبع لدى شركة الشحن ↗",
   "track.timeline": "مراحل الطلب",
   "track.trackOrder": "تتبّع الطلب",
@@ -3172,6 +3174,14 @@
   },
   "checkout.pickup.countOf": "يظهر {shown} من أصل {count} من نقاط الاستلام. ابحث عن الأقرب إليك.",
   "checkout.pickup.full": "ممتلئة الآن",
+  "checkout.pickup.keptFor": {
+    "zero": "لا يبقى هناك",
+    "one": "يبقى هناك يومًا واحدًا على الأقل",
+    "two": "يبقى هناك يومين على الأقل",
+    "few": "يبقى هناك {count} أيام على الأقل",
+    "many": "يبقى هناك {count} يومًا على الأقل",
+    "other": "يبقى هناك {count} يوم على الأقل"
+  },
   "checkout.pickup.map": "خريطة نقاط الاستلام",
   "checkout.pickup.openAllDay": "مفتوحة على مدار الساعة",
   "checkout.pickup.closedToday": "مغلقة اليوم",

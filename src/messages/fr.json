@@ -677,6 +677,8 @@
   "track.trackingNumber": "Numéro de suivi",
   "track.shipment": "Envoi",
   "track.arrivingBy": "Arrivée prévue d’ici le {date}",
+  "track.collectBy": "À retirer avant le {date}. Passé ce délai, elle nous revient.",
+  "track.pickupPointChanged": "Le transporteur l’a déposée dans un autre point que celui que vous aviez choisi.",
   "track.carrier": "Suivi du transporteur ↗",
   "track.timeline": "Historique de la commande",
   "track.trackOrder": "Suivre la commande",
@@ -2830,6 +2832,11 @@
   },
   "checkout.pickup.countOf": "{shown} points de retrait affichés sur {count}. Recherchez le plus proche de vous.",
   "checkout.pickup.full": "Complet",
+  "checkout.pickup.keptFor": {
+    "one": "Gardée sur place au moins {count} jour",
+    "many": "Gardée sur place au moins {count} jours",
+    "other": "Gardée sur place au moins {count} jours"
+  },
   "checkout.pickup.map": "Carte des points de retrait",
   "checkout.pickup.openAllDay": "Ouvert 24 h/24",
   "checkout.pickup.closedToday": "Fermé aujourd’hui",

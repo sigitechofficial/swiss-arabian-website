@@ -299,6 +299,7 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
       if (t.includes("deliver")) return "orders.event.delivered";
       if (t.includes("out for delivery")) return "orders.event.outForDelivery";
       if (t.includes("transit")) return "orders.event.onTheWay";
+      if (t.includes("ready to collect")) return "orders.tracking.readyToCollect";
       return "orders.event.shipmentCreated";
     case "CANCELLED":
       // Some items cancelled by the customer, or removed by us: the order itself goes on.

@@ -11,6 +11,7 @@ import {
   type TrackingStatusKey,
 } from "@/features/orders/utils/orderStatus";
 import { pickupPointLine } from "@/features/checkout/utils/pickupPointText";
+import { ParcelWaitingLines } from "@/features/tracking/components/ParcelWaitingLines";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { OrderTrackingSummary, OrderTrackingTimeline } from "@/features/tracking/api/orderTracking.service";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
@@ -104,6 +105,7 @@ export function TrackingDetails({
             {shipment.deliveryMethod?.pickupPoint ? (
               <small className="block text-[13px] text-sapil-muted">{pickupPointLine(shipment.deliveryMethod.pickupPoint, shopT)}</small>
             ) : null}
+            <ParcelWaitingLines deliveryMethod={shipment.deliveryMethod} className="text-[13px] text-sapil-muted" />
             {shipment.trackingNumber ? (
               <small className="block text-[13px] text-sapil-muted">
                 {t("account.odTrackingNumber", { number: shipment.trackingNumber })}

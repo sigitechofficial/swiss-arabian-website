@@ -677,6 +677,8 @@
   "track.trackingNumber": "Tracking number",
   "track.shipment": "Shipment",
   "track.arrivingBy": "Arriving by {date}",
+  "track.collectBy": "Collect it by {date}. After that it goes back to us.",
+  "track.pickupPointChanged": "The courier put it at a different point from the one you chose.",
   "track.carrier": "Carrier tracking ↗",
   "track.timeline": "Order timeline",
   "track.trackOrder": "Track order",
@@ -2888,6 +2890,10 @@
   },
   "checkout.pickup.countOf": "Showing {shown} of {count} pickup points. Search to find one near you.",
   "checkout.pickup.full": "Full now",
+  "checkout.pickup.keptFor": {
+    "one": "Kept there for at least {count} day",
+    "other": "Kept there for at least {count} days"
+  },
   "checkout.pickup.map": "Map of the pickup points",
   "checkout.pickup.openAllDay": "Open 24 hours",
   "checkout.pickup.closedToday": "Closed today",
