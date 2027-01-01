@@ -132,7 +132,7 @@ export function D2PolicyPage({
       aria-label={t("designPages.otherPolicies")}
       className="flex flex-col gap-1"
     >
-      <p className="text-label leading-5 font-medium text-d2-espresso">
+      <p className="text-body leading-6 font-medium text-d2-espresso">
         {t("designPages.otherPolicies")}
       </p>
       <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0 lg:flex-col">
@@ -140,7 +140,7 @@ export function D2PolicyPage({
           <li key={policy.path}>
             <LocaleLink
               href={policy.path}
-              className="inline-flex min-h-11 items-center text-label text-d2-copper underline underline-offset-3 hover:text-d2-espresso"
+              className="inline-flex min-h-11 items-center text-body text-d2-copper underline underline-offset-3 hover:text-d2-espresso"
             >
               {readableTitle(policy.title, locale)}
             </LocaleLink>
@@ -154,7 +154,7 @@ export function D2PolicyPage({
     <div
       // The whole page in the reading font, Outfit (design2.css, d2-reading d2-reading-all).
       style={{ "--font-reading": readingFontStack } as CSSProperties}
-      className="d2-reading d2-reading-all medium-only bg-d2-ivory text-label leading-5 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]"
+      className="d2-reading d2-reading-all medium-only bg-d2-ivory text-body leading-6 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]"
     >
       <D2Hero
         compact
@@ -185,15 +185,15 @@ export function D2PolicyPage({
                   >
                     <p
                       data-house-type
-                      className="text-body-lg leading-6 font-light text-d2-copper sm:text-title sm:leading-7"
+                      className="text-body-lg leading-6 font-normal text-d2-copper sm:text-title sm:leading-7"
                     >
                       {fact.figure}
                     </p>
-                    <p className="text-label leading-5 text-d2-cocoa">
+                    <p className="text-body leading-6 text-d2-cocoa">
                       {fact.label}
                     </p>
                     {fact.text ? (
-                      <p className="col-start-2 text-label leading-5 text-d2-cocoa">
+                      <p className="col-start-2 text-body leading-6 text-d2-cocoa">
                         {fact.text}
                       </p>
                     ) : null}
@@ -205,10 +205,10 @@ export function D2PolicyPage({
                       key={card.id}
                       className="flex flex-col gap-0.5 px-4 py-1.5 sm:py-3 md:px-6"
                     >
-                      <h2 className="text-body-sm leading-5 font-normal">
+                      <h2 className="text-body leading-6 font-normal">
                         {card.title}
                       </h2>
-                      <p className="text-label leading-5 text-d2-cocoa">
+                      <p className="text-body leading-6 text-d2-cocoa">
                         {card.body}
                       </p>
                     </li>
