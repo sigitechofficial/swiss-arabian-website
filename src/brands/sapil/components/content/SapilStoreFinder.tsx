@@ -108,7 +108,7 @@ export function SapilStoreFinder({ stores, areas, fixedArea }: { stores: StoreCa
             value={f.query}
             onChange={(e) => f.setQuery(e.target.value)}
             placeholder={t("stores.searchPlaceholder")}
-            className="w-full bg-transparent text-[14px] outline-none placeholder:text-sapil-muted"
+            className="w-full bg-transparent text-[14px] outline-none"
           />
         </label>
         <Button variant="line" onClick={f.locate} disabled={f.geo === "locating"}>

@@ -73,19 +73,17 @@ export function PdpCompanions({
               {/* Cards on wider screens; on phones compact rows, as the mood list (owner 2026-12-30): the photo
                   small at the start, name, price and the product link beside it, the tick at the end. The whole
                   card or row selects; the product page is the link under the price. */}
-              {/* Every card one size (180px), whether the bundle has two pieces or eight: two do not stretch, many do
-                  not shrink; what does not fit slides, with the arrows above (owner 2027-01-01, was five fixed places
-                  a row, 92px each at 926px). Phones: one row a piece, as the mood list. */}
+              {/* Four places a row (three under 900px), whether the bundle has two pieces or eight: two do not stretch,
+                  many do not shrink; what does not fit slides, with the arrows above (owner 2027-01-01, was five fixed
+                  places, 92px each at 926px). Whole cards only: a fixed 180px card was cut in half at the rail's edge
+                  beside the total box (owner 2027-01-01). Phones: one row a piece, as the mood list. */}
               <ul
                 ref={bundleRef}
                 className="list-none p-0 m-0 flex gap-[16px] overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden pb-[4px] max-749:flex-col max-749:overflow-visible max-749:gap-[10px]"
               >
                 {c.pieces.map((product) => {
-                  const current = product.sku === data.current?.sku;
                   const on = c.selected.includes(product.sku);
                   const priced = pricedItem(product, c.currency);
-                  // Only "This product": the tick already says added or not (owner 2027-01-01).
-                  const label = current ? copy.thisProduct : null;
                   // EDP · Women: tells two bottles of one name apart (Bound for Her, Bound for Him).
                   const pills = productTags({ concentration: product.concentration ?? null, tags: product.tags ?? [] }, t);
                   // No gender tag: who the shop says it is for (Bound for Her: "Women" in its details).
@@ -97,7 +95,7 @@ export function PdpCompanions({
                     <li
                       key={product.sku}
                       className={cx(
-                        "relative flex w-[180px] shrink-0 snap-start flex-col rounded-[22px] bg-sapil-sand p-[12px] max-749:w-full max-749:flex-row max-749:items-center max-749:gap-[12px] max-749:rounded-[18px] max-749:p-[10px] max-749:pe-[14px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
+                        "relative flex w-[calc((100%-48px)/4)] max-900:w-[calc((100%-32px)/3)] shrink-0 snap-start flex-col rounded-[22px] bg-sapil-sand p-[12px] max-749:w-full max-749:flex-row max-749:items-center max-749:gap-[12px] max-749:rounded-[18px] max-749:p-[10px] max-749:pe-[14px] border-2 [transition:border-color_.2s] has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-sapil-accent/40",
                         !product.inStock ? "opacity-50 border-transparent" : on ? "border-sapil-accent" : "border-transparent hover:border-sapil-line-2",
                       )}
                     >
@@ -106,17 +104,11 @@ export function PdpCompanions({
                           {product.image ? (
                             <MediaImage src={product.image} alt={t("product.imageAlt", { name: product.title })} fill sizes="(max-width: 749px) 72px, 200px" className="object-contain p-[10px] max-749:p-[6px]" />
                           ) : null}
-                          {/* On the photo, as the shop's other badges, so every card's name starts on one line. */}
-                          {label ? (
-                            <span className="absolute top-[8px] start-[8px] rounded-full bg-sapil-white px-[9px] py-[4px] text-[10px] leading-[1] font-[500] tracking-[.08em] uppercase text-sapil-ink max-749:hidden">
-                              {label}
-                            </span>
-                          ) : null}
+                          {/* No "This product" badge (owner 2027-01-01): the page already is that product, and the tick
+                              says whether it is in the bundle. */}
                         </span>
                         <span className="flex min-w-0 flex-1 flex-col gap-[2px] px-[4px] max-749:px-0">
                           
-                          {/* Phones: one row a piece, no names to line up; the photo is too small for the badge. */}
-                          {label ? <span className="hidden max-749:block text-[11px] font-[500] tracking-[.12em] uppercase text-sapil-muted">{label}</span> : null}
                           <span className="text-[14px] leading-[1.25] font-[500] max-749:truncate">{product.title}</span>
                           {kind ? <span className="text-[11px] leading-[1.4] tracking-[.08em] uppercase text-sapil-muted">{kind}</span> : null}
                           {/* What this shopper pays for it, as its own page says and the box's sum counts. */}
