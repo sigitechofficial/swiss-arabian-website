@@ -135,7 +135,7 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
   it("says until when a parcel waits, in the market's clock, and that the courier used another point (UAE-G1612)", () => {
     const waiting = (collectBy: string | null, pickupPointChanged: boolean) => ({
       ...delivered,
-      customerState: { ...delivered.customerState, progressStep: 3, active: true },
+      customerState: { ...delivered.customerState, progressStep: 3 as const, active: true },
       shipments: delivered.shipments.map((row) => ({
         ...row,
         status: "READY_FOR_PICKUP",
