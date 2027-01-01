@@ -1,13 +1,14 @@
 "use client";
 
-import { useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useState, type DragEvent, type ReactNode } from "react";
 import { Combobox } from "@/components/ui/select/Combobox";
 import { MultiSelect } from "@/components/ui/select/MultiSelect";
 import { Select } from "@/components/ui/select/Select";
 import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { useShopCopy, type ShopCopyKey } from "@/lib/i18n/useShopCopy";
 import type { AnswerProblem, FormField } from "../types";
-import { LONG_TEXT_MAX } from "../utils/formAnswers";
+import { isTickBox, LONG_TEXT_MAX } from "../utils/formAnswers";
+import { countryQuestionOptions } from "@/features/checkout/utils/checkoutQuestions";
 import {
   fpArea,
   fpCover,
@@ -21,13 +22,16 @@ import {
   fpInput,
   fpLabel,
   fpNote,
+  fpScale,
+  fpScaleStep,
   fpSelect,
+  fpStar,
   fpTick,
   fpTickBox,
 } from "@/styles/formPageChrome";
+import { useFieldId } from "../formScope";
 import { FormIcon } from "./FormIcon";
 
-export const fieldId = (key: string) => `form-${key}`;
 const megabytes = (bytes: number) => Math.floor(bytes / (1024 * 1024));
 
 /** What stands under a field when something is wrong with it: a word where a word is enough. */
@@ -44,6 +48,8 @@ function problemKey(field: FormField, problem: AnswerProblem): ShopCopyKey {
         return "forms.error.INVALID_NUMBER";
       case "DATE":
         return "forms.error.INVALID_DATE";
+      case "TIME":
+        return "forms.error.INVALID_TIME";
       case "URL":
         return "forms.error.INVALID_URL";
       default:
@@ -75,30 +81,34 @@ function fileSize(bytes: number): string {
 export function FormFieldControl({
   field,
   value,
-  file,
+  files,
   problem,
   maxFileBytes,
+  maxAllFilesBytes = 0,
   onAnswer,
-  onFile,
+  onFiles,
+  onRemoveFile,
   onLeave,
   link,
   halfText = false,
 }: {
   field: FormField;
   value: string | string[] | undefined;
-  file: File | undefined;
+  files: readonly File[] | undefined;
   problem: AnswerProblem | undefined;
   maxFileBytes: number;
+  maxAllFilesBytes?: number;
   onAnswer: (value: string | string[]) => void;
-  onFile: (file: File | null) => void;
+  onFiles: (files: File[]) => void;
+  onRemoveFile: (file: File) => void;
   onLeave: () => void;
-  /** CONSENT: a link after the sentence (the privacy policy). */
+  /** A box to tick: a link after the sentence (the privacy policy). */
   link?: ReactNode;
   /** A long text beside the question before it, not on a line of its own. */
   halfText?: boolean;
 }) {
   const t = useShopCopy();
-  const id = fieldId(field.key);
+  const id = useFieldId(field.key);
   const text = typeof value === "string" ? value : "";
   const helpId = field.help ? `${id}-help` : null;
   const errorId = problem ? `${id}-error` : null;
@@ -117,7 +127,13 @@ export function FormFieldControl({
   const error = problem ? (
     <p id={errorId ?? undefined} className={fpError}>
       <FormIcon name="alert" className="size-4.5" />
-      <span>{t(problemKey(field, problem), { size: megabytes(maxFileBytes) })}</span>
+      <span>{t(problemKey(field, problem), {
+          size: megabytes(maxFileBytes),
+          total: megabytes(maxAllFilesBytes),
+          count: field.maxFiles ?? 1,
+          min: field.min ?? "",
+          max: field.max ?? "",
+        })}</span>
     </p>
   ) : null;
 
@@ -130,7 +146,7 @@ export function FormFieldControl({
   const placeholder = field.placeholder ?? undefined;
   const empty = t(field.type === "MULTI" ? "forms.short.chooseMany" : "forms.short.choose");
 
-  if (field.type === "CONSENT") {
+  if (isTickBox(field)) {
     return (
       <div className="text-body-sm">
         <div className="flex items-start gap-1">
@@ -201,6 +217,10 @@ export function FormFieldControl({
         describedBy={describedBy}
       />
     );
+  } else if (field.type === "RATING" || field.type === "SCORE") {
+    control = (
+      <ScaleControl id={id} field={field} value={text} invalid={Boolean(problem)} describedBy={describedBy} onAnswer={onAnswer} />
+    );
   } else if (field.type === "COUNTRY") {
     control = (
       <Combobox
@@ -209,11 +229,12 @@ export function FormFieldControl({
         externalLabelId={`${id}-label`}
         buttonId={id}
         value={text}
-        options={(field.options ?? []).map(({ value: option, label: name }) => ({
-          value: option,
-          label: name,
-          keywords: [option],
-        }))}
+        // As checkout's country questions (owner 2027-01-01, Nationality): "Emirati", "UAE" or the code find a
+        // country, and the market's own comes first under "Suggested".
+        options={countryQuestionOptions(field.options ?? [], {
+          suggested: t("checkout.questions.suggestedCountries"),
+          all: t("checkout.questions.allCountries"),
+        })}
         placeholder={placeholder ?? empty}
         searchPlaceholder={t("phone.search")}
         noMatch={t("phone.noMatch")}
@@ -254,11 +275,12 @@ export function FormFieldControl({
       <FileControl
         id={id}
         field={field}
-        file={file}
+        files={files ?? []}
         invalid={Boolean(problem)}
         describedBy={describedBy}
         maxFileBytes={maxFileBytes}
-        onFile={onFile}
+        onFiles={onFiles}
+        onRemoveFile={onRemoveFile}
       />
     );
   } else {
@@ -286,8 +308,8 @@ export function FormFieldControl({
       ) : (
         <input
           {...shared}
-          type={field.type === "EMAIL" ? "email" : field.type === "DATE" ? "date" : "text"}
-          data-empty={field.type === "DATE" && !shared.value ? "" : undefined}
+          type={field.type === "EMAIL" ? "email" : field.type === "DATE" ? "date" : field.type === "TIME" ? "time" : "text"}
+          data-empty={(field.type === "DATE" || field.type === "TIME") && !shared.value ? "" : undefined}
           inputMode={field.type === "NUMBER" ? "numeric" : field.type === "URL" ? "url" : undefined}
           // An address reads left to right in every language; it still starts where the page starts.
           dir={latin ? "ltr" : undefined}
@@ -325,96 +347,160 @@ export function FormFieldControl({
   );
 }
 
-function FileControl({
+/** Stars (1 to 5) or numbers (0 to 10): real radio buttons under what is drawn, so arrows and screen readers work. */
+function ScaleControl({
   id,
   field,
-  file,
+  value,
   invalid,
   describedBy,
-  maxFileBytes,
-  onFile,
+  onAnswer,
 }: {
   id: string;
   field: FormField;
-  file: File | undefined;
+  value: string;
+  invalid: boolean;
+  describedBy: string | undefined;
+  onAnswer: (value: string) => void;
+}) {
+  const t = useShopCopy();
+  const stars = field.type === "RATING";
+  const steps = stars ? [1, 2, 3, 4, 5] : Array.from({ length: 11 }, (_, step) => step);
+  return (
+    <div
+      role="radiogroup"
+      aria-labelledby={`${id}-label`}
+      aria-required={field.required || undefined}
+      aria-invalid={invalid || undefined}
+      aria-describedby={describedBy}
+    >
+      <div className={stars ? "-ms-2 flex" : fpScale}>
+        {steps.map((step, index) => (
+          <span key={step} className={stars ? fpStar : fpScaleStep} data-on={(stars && step <= Number(value)) || undefined}>
+            <input
+              // The question's name and "one answer missing" lead to the first one.
+              id={index ? undefined : id}
+              type="radio"
+              name={id}
+              value={step}
+              checked={value === String(step)}
+              className={fpCover}
+              aria-label={stars ? t("forms.rating.stars", { count: step }) : String(step)}
+              onChange={() => onAnswer(String(step))}
+            />
+            {stars ? <FormIcon name="star" className="size-7" /> : <span aria-hidden="true">{step}</span>}
+          </span>
+        ))}
+      </div>
+      {stars ? null : (
+        <div className={`mt-1 flex justify-between gap-4 ${fpNote}`}>
+          <span>{t("forms.score.low")}</span>
+          <span>{t("forms.score.high")}</span>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FileControl({
+  id,
+  field,
+  files,
+  invalid,
+  describedBy,
+  maxFileBytes,
+  onFiles,
+  onRemoveFile,
+}: {
+  id: string;
+  field: FormField;
+  files: readonly File[];
   invalid: boolean;
   describedBy: string | undefined;
   maxFileBytes: number;
-  onFile: (file: File | null) => void;
+  onFiles: (files: File[]) => void;
+  onRemoveFile: (file: File) => void;
 }) {
   const t = useShopCopy();
   const [over, setOver] = useState(false);
-  const input = useRef<HTMLInputElement>(null);
-  if (file) {
-    return (
-      <div className={fpFile}>
-        <FormIcon name="file" className="size-7 text-copper" />
-        <span className="min-w-0">
-          <bdi className={"block truncate text-body-sm"} title={file.name}>
-            {file.name}
-          </bdi>
-          <bdi className="text-label text-d2-cocoa" dir="ltr">
-            {fileSize(file.size)}
-          </bdi>
-        </span>
-        <button
-          id={id}
-          type="button"
-          className={fpFileRemove}
-          aria-label={t("forms.file.remove", { file: file.name })}
-          onClick={() => {
-            onFile(null);
-            // The box to choose another one takes this button's place.
-            requestAnimationFrame(() => document.getElementById(id)?.focus());
-          }}
-        >
-          <FormIcon name="close" />
-        </button>
-      </div>
-    );
-  }
+  const most = field.maxFiles ?? 1;
   const drop = (event: DragEvent) => {
     event.preventDefault();
     setOver(false);
-    const dropped = event.dataTransfer.files[0];
-    if (dropped) onFile(dropped);
+    // One file only: the first, as before a question could take several.
+    const dropped = [...event.dataTransfer.files].slice(0, most === 1 ? 1 : undefined);
+    if (dropped.length) onFiles(dropped);
   };
   return (
-    <div
-      className={invalid ? fpDropWrong : fpDrop}
-      data-over={over || undefined}
-      onDragOver={(event) => {
-        event.preventDefault();
-        setOver(true);
-      }}
-      onDragLeave={() => setOver(false)}
-      onDrop={drop}
-    >
-      <input
-        ref={input}
-        id={id}
-        type="file"
-        accept={field.photos ? ".pdf,.doc,.docx,.jpg,.jpeg,.png" : ".pdf,.doc,.docx"}
-        className={fpCover}
-        aria-required={field.required || undefined}
-        aria-invalid={invalid || undefined}
-        aria-describedby={[`${id}-kinds`, describedBy].filter(Boolean).join(" ")}
-        onChange={(event) => {
-          const chosen = event.target.files?.[0];
-          // The same file can be chosen again after it was refused.
-          event.target.value = "";
-          if (chosen) onFile(chosen);
-        }}
-      />
-      <FormIcon name="upload" className="size-7 text-copper" />
-      <span>
-        <span className={"block text-body-sm leading-[1.4]"}>
-          <span className="font-medium text-copper underline underline-offset-3">{t("forms.file.choose")}</span>
-        </span>
-        <span id={`${id}-kinds`} className="mt-0.5 block text-label text-d2-cocoa">
-          {t(field.photos ? "forms.short.kindsPhoto" : "forms.short.kinds", { size: megabytes(maxFileBytes) })}
-        </span>
-      </span>
+    <div className="grid gap-2">
+      {files.map((file, index) => (
+        <div key={`${file.name}:${file.lastModified}:${file.size}:${index}`} className={fpFile}>
+          <FormIcon name="file" className="size-7 text-copper" />
+          <span className="min-w-0">
+            <bdi className="block truncate text-body-sm" title={file.name}>
+              {file.name}
+            </bdi>
+            <bdi className="text-label text-d2-cocoa" dir="ltr">
+              {fileSize(file.size)}
+            </bdi>
+          </span>
+          <button
+            // The box to choose a file has the question's own id while it is there.
+            id={files.length >= most && index === 0 ? id : undefined}
+            type="button"
+            className={fpFileRemove}
+            aria-label={t("forms.file.remove", { file: file.name })}
+            onClick={() => {
+              onRemoveFile(file);
+              // The box to choose another one takes this button's place.
+              requestAnimationFrame(() => document.getElementById(id)?.focus());
+            }}
+          >
+            <FormIcon name="close" />
+          </button>
+        </div>
+      ))}
+      {files.length < most ? (
+        <div
+          className={invalid ? fpDropWrong : fpDrop}
+          data-over={over || undefined}
+          onDragOver={(event) => {
+            event.preventDefault();
+            setOver(true);
+          }}
+          onDragLeave={() => setOver(false)}
+          onDrop={drop}
+        >
+          <input
+            id={id}
+            type="file"
+            multiple={most > 1}
+            accept={field.photos ? ".pdf,.doc,.docx,.jpg,.jpeg,.png" : ".pdf,.doc,.docx"}
+            className={fpCover}
+            aria-required={field.required || undefined}
+            aria-invalid={invalid || undefined}
+            aria-describedby={[`${id}-kinds`, describedBy].filter(Boolean).join(" ")}
+            onChange={(event) => {
+              const chosen = [...(event.target.files ?? [])];
+              // The same file can be chosen again after it was refused.
+              event.target.value = "";
+              if (chosen.length) onFiles(chosen);
+            }}
+          />
+          <FormIcon name="upload" className="size-7 text-copper" />
+          <span>
+            <span className="block text-body-sm leading-[1.4]">
+              <span className="font-medium text-copper underline underline-offset-3">
+                {t(files.length ? "forms.file.chooseMore" : "forms.file.choose")}
+              </span>
+            </span>
+            <span id={`${id}-kinds`} className="mt-0.5 block text-label text-d2-cocoa">
+              {t(field.photos ? "forms.short.kindsPhoto" : "forms.short.kinds", { size: megabytes(maxFileBytes) })}
+              {most > 1 ? ` · ${t("forms.short.upTo", { count: most })}` : null}
+            </span>
+          </span>
+        </div>
+      ) : null}
     </div>
   );
 }

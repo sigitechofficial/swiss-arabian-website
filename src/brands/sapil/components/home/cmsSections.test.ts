@@ -11,7 +11,6 @@ import {
   textParts,
 } from "./cmsSections";
 import { FIXTURE_HOME_SECTIONS, FIXTURE_PRODUCTS } from "./fixtures";
-import { spinTarget } from "./MoodWheel";
 
 describe("textParts", () => {
   it("prefers the resolver's parts, else splits around the emphasis", () => {

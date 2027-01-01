@@ -14,6 +14,7 @@ import { AccountPageTitle } from "./AccountPageTitle";
 import { PasswordRevealButton } from "@/components/ui/PasswordRevealButton";
 import { tapArea } from "@/styles/tapArea";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { accountBlock, accountSectionTitle } from "@/styles/accountChrome";
 
 function PasswordField({
   id,
@@ -34,7 +35,7 @@ function PasswordField({
   // The label names the field; the reveal button sits beside the input, outside the label (UAE-G923).
   return (
     <div className="block">
-      <label htmlFor={id} className="mb-1.5 block text-caption font-semibold uppercase tracking-[0.08em] text-sa-muted">
+      <label htmlFor={id} className="mb-1.5 block text-label font-medium text-sa-muted">
         {label}
       </label>
       <span className="relative block">
@@ -86,8 +87,8 @@ export function AccountSecurityPageView() {
       />
 
       <div className={`${accountContainer} pb-20`}>
-        <section className="max-w-[560px] rounded-lg border border-sa-border bg-surface p-5 sm:p-6">
-          <h2 className="text-body font-semibold text-sa-primary">{t("account.security.change")}</h2>
+        <section className={`${accountBlock} max-w-[560px]`}>
+          <h2 className={accountSectionTitle}>{t("account.security.change")}</h2>
           <p className="mt-1 text-caption text-sa-secondary">
             {t("account.security.hint")}
           </p>

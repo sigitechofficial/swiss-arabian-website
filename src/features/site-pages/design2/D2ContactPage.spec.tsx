@@ -3,6 +3,12 @@ import { render, screen } from "@testing-library/react";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/contact" }));
 vi.mock("next/image", () => ({ default: () => null }));
+// The fonts wrapper reads the site settings on the server; here a plain wrapper.
+vi.mock("./D2ReadingFonts", () => ({
+  D2ReadingFonts: ({ className, children }: { className: string; children: React.ReactNode }) => (
+    <div className={className}>{children}</div>
+  ),
+}));
 vi.mock("@/features/website-forms/components/FormCard", () => ({
   FormCard: ({ form, title }: { form: { key: string }; title?: string }) => <p>{`${form.key} ${title}`}</p>,
 }));

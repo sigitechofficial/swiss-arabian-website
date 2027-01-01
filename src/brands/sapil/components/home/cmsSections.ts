@@ -12,6 +12,7 @@ import type { ProductSummary } from "@/features/catalog/types/product";
 import type { CmsLink, CmsProductCard, CmsSection } from "@/features/cms/types/cmsHome.types";
 import { mapCmsProduct } from "@/features/cms/utils/mapCmsProduct";
 import { resolveCmsLink, type CmsLinkContext } from "@/features/cms/utils/resolveCmsLink";
+import { formSectionConfig, type FormSectionConfig } from "@/features/website-forms/utils/formSectionConfig";
 import { SAPIL_PASTELS, type SapilPastel } from "../../ui/shared";
 import { SAPIL_HOME_SECTION_TYPES } from "../../homeSectionTypes";
 
@@ -405,6 +406,7 @@ export type HomeBlock =
   | { kind: "bundles"; id: string; bundles: Bundle[] }
   | ({ kind: "reels"; id: string } & SectionCopy)
   | { kind: "about"; id: string; story: BrandStory }
+  | { kind: "form"; id: string; config: FormSectionConfig }
 
 /**
  * The homepage, in CMS order. The first section is the hero when its type has a
@@ -476,6 +478,11 @@ export function planHome(sections: CmsSection[], ctx?: CmsLinkContext): HomeBloc
         case "BRAND_STORY": {
           const story = parseBrandStory(data, ctx);
           if (story) blocks.push({ kind: "about", id, story });
+          return;
+        }
+        case "WEBSITE_FORM": {
+          const config = formSectionConfig(data);
+          if (config) blocks.push({ kind: "form", id, config });
           return;
         }
         // The newsletter is the band above the footer on every page (owner 2026-12-30), so the home page

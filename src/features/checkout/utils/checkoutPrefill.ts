@@ -1,4 +1,4 @@
-import { matchCountryRegion, type CountryRegionSet } from "@/features/account/utils/addressRegions";
+import { matchCountryRegion, type CountryRegionSet, type TownChoice } from "@/features/account/utils/addressRegions";
 import type { CheckoutSavedAddressFields } from "../types/checkout";
 import type { AddressFields } from "./addressSnapshot";
 
@@ -12,6 +12,8 @@ export type TouchedField = "email" | `shipping.${keyof AddressFields}` | "billin
 
 const SHIPPING_FIELD_NAMES: Record<string, keyof AddressFields> = {
   delName: "fullName",
+  delFirstName: "fullName",
+  delLastName: "fullName",
   delCompany: "company",
   delPhone: "phone",
   delAddr1: "address1",
@@ -27,6 +29,8 @@ export function touchedFieldFor(name: string | null | undefined): TouchedField |
   if (name === "email") return "email";
   const shipping = SHIPPING_FIELD_NAMES[name];
   if (shipping) return `shipping.${shipping}`;
+  // A part of the country's address format is the street line being typed (UAE-G827).
+  if (name.startsWith("delPart-")) return "shipping.address1";
   // Any bill-to field, or the "same as delivery" box: the shopper is handling the bill-to address.
   if (name.startsWith("bill")) return "billing";
   return null;
@@ -80,6 +84,11 @@ export function savedAddressFields(
     emirate: saved.province ? matchCountryRegion(regionSet, saved.province) : "",
     postalCode: saved.postalCode ?? "",
   };
+}
+
+/** A town chosen in the City field: its region too, unless that is not known. */
+export function townFields({ city, region }: TownChoice): Partial<AddressFields> {
+  return region === undefined ? { city } : { city, emirate: region };
 }
 
 /** The saved-address chooser's "a new address" option (D146). */

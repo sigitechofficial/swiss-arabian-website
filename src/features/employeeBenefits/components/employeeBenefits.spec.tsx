@@ -159,7 +159,7 @@ describe("employee benefits account", () => {
       authority: "D365_STAFF_DISCOUNT",
       financialWriteEnabled: false,
       personnelNumber: "000123",
-      designation: "SA-RTL",
+      designation: "SHOP IN CHARGE",
       legalEntityCode: "URD1",
       benefits: [
         {
@@ -181,27 +181,22 @@ describe("employee benefits account", () => {
       ],
     });
     renderView();
-    expect(await screen.findByText("Connected")).toBeInTheDocument();
-    expect(screen.getByText("Personnel number")).toBeInTheDocument();
+    // One plain staff block: who they are and whether the discount is on (owner, 2027-01-01).
+    expect(await screen.findByText("Your staff account")).toBeInTheDocument();
+    expect(screen.getByText("Staff number")).toBeInTheDocument();
     expect(screen.getByText("000123")).toBeInTheDocument();
     expect(screen.queryByText("emp-1")).not.toBeInTheDocument();
     expect(fetchEmployeeBenefits).toHaveBeenCalledWith("UAE");
-    expect(screen.getByText("URD1")).toBeInTheDocument();
-    expect(screen.getAllByText("Amount limit").length).toBe(2);
-    expect(screen.getAllByText("Amount used in D365").length).toBe(2);
-    expect(screen.getAllByText("Balance remaining in D365").length).toBe(2);
-    expect(screen.getAllByText("D365 units — not verified").length).toBeGreaterThan(0);
-    expect(screen.getByText("Staff-UAE")).toBeInTheDocument();
-    expect(screen.getByText("Staff-QA")).toBeInTheDocument();
-    expect(screen.getByText("4,879.50")).toBeInTheDocument();
-    expect(screen.queryByText(/loyalty points/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/gift card/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/checkout discount/i)).not.toBeInTheDocument();
-    expect(screen.queryByText(/AED cash/i)).not.toBeInTheDocument();
-    expect(screen.getByText("Online rewards")).toBeInTheDocument();
-    expect(screen.getByText("250")).toBeInTheDocument();
-    expect(screen.getByText(/not the store loyalty balance/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Customer Rewards" })).toHaveAttribute("href", "/account/rewards");
+    // Stored in capitals, shown in normal case; the staff number stays as stored.
+    expect(screen.getByText(/^shop in charge$/i)).not.toHaveTextContent("SHOP IN CHARGE");
+    expect(screen.getByText("Your staff discount is active.")).toBeInTheDocument();
+    // No internal records, figures or rewards wallet on this page.
+    expect(screen.queryByText("URD1")).not.toBeInTheDocument();
+    expect(screen.queryByText(/D365/)).not.toBeInTheDocument();
+    expect(screen.queryByText("Staff-UAE")).not.toBeInTheDocument();
+    expect(screen.queryByText("4,879.50")).not.toBeInTheDocument();
+    expect(screen.queryByText("Online rewards")).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Customer Rewards" })).not.toBeInTheDocument();
   });
 
   it("shows the linked personnel number E04097 and not the employee id", async () => {
@@ -225,12 +220,12 @@ describe("employee benefits account", () => {
     });
     renderView();
     expect(await screen.findByText("E04097")).toBeInTheDocument();
-    expect(screen.getByText("Personnel number")).toBeInTheDocument();
+    expect(screen.getByText("Staff number")).toBeInTheDocument();
     expect(screen.getByText("Browser fixture")).toBeInTheDocument();
     expect(screen.queryByText("8d6c2c1a-1111-4222-8333-444455556666")).not.toBeInTheDocument();
   });
 
-  it("does not present a disabled platform wallet as a zero loyalty balance", async () => {
+  it("shows no rewards wallet on the staff page", async () => {
     loyaltyAccount.mockReturnValue({
       wallet: {
         data: { availablePoints: 0, availability: "DISABLED", hasServerWallet: false },
@@ -262,17 +257,11 @@ describe("employee benefits account", () => {
     renderView();
     expect(await screen.findByText("E02783")).toBeInTheDocument();
     expect(screen.getByText("Amina Rahman")).toBeInTheDocument();
-    expect(screen.getByText("Staff Discount 50%")).toBeInTheDocument();
-    expect(screen.getByText("5,000")).toBeInTheDocument();
-    expect(screen.getByText("505")).toBeInTheDocument();
-    expect(screen.getByText("4,495")).toBeInTheDocument();
-    expect(screen.getByText("Online rewards")).toBeInTheDocument();
-    expect(screen.getByText(/aren’t available for this account/i)).toBeInTheDocument();
+    expect(screen.queryByText("Online rewards")).not.toBeInTheDocument();
     expect(screen.queryByText("0")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Customer Rewards" })).toHaveAttribute("href", "/account/rewards");
   });
 
-  it("shows D365 benefits and a notice when website allowance tracking is not deployed", async () => {
+  it("keeps internal allowance tracking notices off the staff page", async () => {
     fetchEmployeeLink.mockResolvedValue({ linked: true, status: "ACTIVE", legalEntityCode: "URD1" });
     fetchEmployeeContext.mockResolvedValue(uaeEmployee);
     fetchEmployeeBenefits.mockResolvedValue({
@@ -304,14 +293,12 @@ describe("employee benefits account", () => {
       },
     });
     renderView();
-    expect(await screen.findByText("5,000")).toBeInTheDocument();
-    expect(
-      screen.getByRole("status"),
-    ).toHaveTextContent("Your D365 employee benefit information is available. Website allowance tracking is temporarily unavailable.");
+    expect(await screen.findByText("Your staff discount is active.")).toBeInTheDocument();
+    expect(screen.queryByText(/D365/)).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
   });
 
-  it("shows D365 benefits and a notice when website allowance tracking is not deployed", async () => {
+  it("does not show an error while allowance tracking is down", async () => {
     fetchEmployeeLink.mockResolvedValue({ linked: true, status: "ACTIVE", legalEntityCode: "URD1" });
     fetchEmployeeContext.mockResolvedValue(uaeEmployee);
     fetchEmployeeBenefits.mockResolvedValue({
@@ -343,13 +330,7 @@ describe("employee benefits account", () => {
       },
     });
     renderView();
-    expect(await screen.findByText("Staff Discount 50%")).toBeInTheDocument();
-    expect(screen.getByText("5,000")).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        "Your D365 employee benefit information is available. Website allowance tracking is temporarily unavailable.",
-      ),
-    ).toBeInTheDocument();
+    expect(await screen.findByText("Your staff discount is active.")).toBeInTheDocument();
     expect(screen.queryByText("We couldn’t load Employee Benefits right now.")).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Try again" })).not.toBeInTheDocument();
   });
@@ -368,7 +349,7 @@ describe("employee benefits account", () => {
       benefits: [],
     });
     renderView();
-    expect(await screen.findByText(/No staff benefit record/i)).toBeInTheDocument();
+    expect(await screen.findByText("Your staff discount isn’t set up yet.")).toBeInTheDocument();
   });
 
   it("does not show benefits when the link is revoked or suspended", async () => {
@@ -443,7 +424,6 @@ describe("employee benefits account", () => {
     expect(fetchEmployeeContext).toHaveBeenCalledWith("QA");
     expect(fetchEmployeeBenefits).not.toHaveBeenCalled();
     expect(screen.queryByText("Amount limit")).not.toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Customer Rewards" })).toBeInTheDocument();
   });
 
   it("does not keep UAE staff balances after switching to QA", async () => {
@@ -484,15 +464,14 @@ describe("employee benefits account", () => {
     });
     const client = createClient();
     renderView(client);
-    expect(await screen.findByText("Staff-UAE")).toBeInTheDocument();
+    expect(await screen.findByText("000123")).toBeInTheDocument();
     await act(async () => {
       useUiStore.setState({
         catalogContext: { zoneCode: "QA", legalEntityCode: "QTR1", currencyCode: "QAR", languageCode: "en" },
       });
     });
     expect(await screen.findByText(/Swiss Arabian Admin verification/i)).toBeInTheDocument();
-    expect(screen.queryByText("Staff-UAE")).not.toBeInTheDocument();
-    expect(screen.queryByText("4,879.50")).not.toBeInTheDocument();
+    expect(screen.queryByText("000123")).not.toBeInTheDocument();
     expect(fetchEmployeeContext).toHaveBeenCalledWith("QA");
   });
 
@@ -511,7 +490,7 @@ describe("employee benefits account", () => {
     });
     const client = createClient();
     renderView(client);
-    expect(await screen.findByText(/No staff benefit record/i)).toBeInTheDocument();
+    expect(await screen.findByText("Your staff discount isn’t set up yet.")).toBeInTheDocument();
     fetchEmployeeLink.mockResolvedValue({ linked: false, status: null, legalEntityCode: null });
     fetchEmployeeContext.mockResolvedValue({
       isEmployee: false,
@@ -528,7 +507,7 @@ describe("employee benefits account", () => {
       });
     });
     expect(await screen.findByText(/Swiss Arabian Admin verification/i)).toBeInTheDocument();
-    expect(screen.queryByText(/No staff benefit record/i)).not.toBeInTheDocument();
+    expect(screen.queryByText("Your staff discount isn’t set up yet.")).not.toBeInTheDocument();
     expect(employeeBenefitsKeys.context("customer-1", "UAE")).not.toEqual(
       employeeBenefitsKeys.context("customer-2", "UAE"),
     );

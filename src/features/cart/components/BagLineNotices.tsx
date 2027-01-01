@@ -5,11 +5,11 @@ import { X } from "lucide-react";
 import { toast } from "@/components/ui/Toaster";
 import { SizedImage } from "@/components/ui/SizedImage";
 import { removeCartItem } from "@/features/cart/api/cart.service";
-import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { closeLoweredNote, loweredNoteKey, useClosedLoweredNotes } from "../utils/loweredNotes";
 import { useCartStore, type CartLine } from "@/stores/useCartStore";
+import { HELD_REASON, STAYS_AWAY, UnavailableItemsDialog, heldReasonOf } from "./UnavailableItemsDialog";
 import { tileGround, photoCorner } from "@/styles/productCard";
 
 /** What a brand dresses the notices in; the content and the behaviour are the same for every brand. */
@@ -23,27 +23,21 @@ export type BagLineNoticesLook = {
   action: string;
 };
 
+/**
+ * Quiet, under the bag's items (owner, 2027-01-01): a hairline above it instead of a box, the title in
+ * the section style (14px medium), no text heavier than medium.
+ */
 const DEFAULT_LOOK: BagLineNoticesLook = {
-  box: "rounded-md border border-bone bg-cream/60 p-4",
-  title: "m-0 text-base font-semibold",
-  text: "m-0 text-sm text-ink/70",
+  box: "border-t border-[var(--line)] pt-3",
+  title: "m-0 text-body-sm font-medium",
+  text: "m-0 text-label text-ink/70",
   picture: `${tileGround} ${photoCorner} bg-white`,
-  name: "m-0 text-sm font-semibold",
-  reason: "m-0 text-xs text-ink/70",
+  name: "m-0 text-body-sm font-medium",
+  reason: "m-0 text-label text-ink/70",
   action:
     "cursor-pointer border-0 bg-transparent p-2 text-sm text-ink underline hover:text-copper disabled:cursor-wait disabled:opacity-50",
 };
 
-/** Why a line is left out, in the shopper's words. An older server only sends the state. */
-const REASON: Record<string, MessageKey> = {
-  OUT_OF_STOCK: "cart.unavailable.OUT_OF_STOCK",
-  NO_LONGER_SOLD: "cart.unavailable.NO_LONGER_SOLD",
-  NOT_IN_MARKET: "cart.issue.PRODUCT_NOT_VISIBLE",
-};
-/** These don't come back by themselves, so the shopper is not told to wait for them. */
-const STAYS_AWAY = new Set(["NO_LONGER_SOLD", "NOT_IN_MARKET"]);
-
-const reasonOf = (line: CartLine) => line.heldReason ?? line.heldStatus ?? "UNAVAILABLE";
 
 /**
  * What the shopper must know about single lines of the bag, by name (821, 828): items left out of the
@@ -57,10 +51,17 @@ const reasonOf = (line: CartLine) => line.heldReason ?? line.heldStatus ?? "UNAV
 export function BagLineNotices({
   look = DEFAULT_LOOK,
   className = "",
+  heldInDialog,
 }: {
   look?: BagLineNoticesLook;
   /** Room around the notices; nothing is drawn, and no room taken, when there are none. */
   className?: string;
+  /**
+   * Items left out of the order are said once in a modal (UnavailableItemsDialog) instead of a section
+   * here; true where the bag is in view (the open drawer, the bag page, checkout). Swiss Arabian
+   * (owner, 2027-01-01); a brand without it keeps the section.
+   */
+  heldInDialog?: { active: boolean };
 }) {
   const copy = useShopCopy();
   const cartId = useCartStore((s) => s.cartId);
@@ -102,8 +103,9 @@ export function BagLineNotices({
   }
 
   // Only when it is true of every item listed.
-  const allReturn = held.every((line) => !STAYS_AWAY.has(reasonOf(line)));
-  const empty = held.length === 0 && lowered.length === 0;
+  const allReturn = held.every((line) => !STAYS_AWAY.has(heldReasonOf(line)));
+  const showSection = !heldInDialog && held.length > 0;
+  const empty = !showSection && lowered.length === 0;
 
   return (
     <div ref={root} tabIndex={-1} className={empty ? "outline-none" : `outline-none space-y-3 ${className}`} data-bag-notices>
@@ -129,7 +131,8 @@ export function BagLineNotices({
           </button>
         </div>
       ))}
-      {held.length > 0 ? (
+      {heldInDialog ? <UnavailableItemsDialog active={heldInDialog.active} /> : null}
+      {showSection ? (
         <section aria-label={copy("cart.unavailable.title")} className={look.box} data-cart-unavailable>
           <h2 className={look.title}>{copy("cart.unavailable.title")}</h2>
           <p className={`mt-1 mb-3 ${look.text}`}>
@@ -145,7 +148,7 @@ export function BagLineNotices({
                 ) : null}
                 <div className="min-w-0 flex-1">
                   <p className={`line-clamp-2 ${look.name}`}>{titleWords(line.title)}</p>
-                  <p className={look.reason}>{copy(REASON[reasonOf(line)] ?? "cart.unavailable.UNAVAILABLE")}</p>
+                  <p className={look.reason}>{copy(HELD_REASON[heldReasonOf(line)] ?? "cart.unavailable.UNAVAILABLE")}</p>
                 </div>
                 <button
                   type="button"

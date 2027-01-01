@@ -10,6 +10,8 @@ describe("touchedFieldFor", () => {
   it("names the checkout form's fields", () => {
     expect(touchedFieldFor("email")).toBe("email");
     expect(touchedFieldFor("delName")).toBe("shipping.fullName");
+    expect(touchedFieldFor("delFirstName")).toBe("shipping.fullName");
+    expect(touchedFieldFor("delLastName")).toBe("shipping.fullName");
     expect(touchedFieldFor("delPhone")).toBe("shipping.phone");
     expect(touchedFieldFor("delAddr1")).toBe("shipping.address1");
     expect(touchedFieldFor("delPostal")).toBe("shipping.postalCode");

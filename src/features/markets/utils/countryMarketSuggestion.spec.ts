@@ -76,12 +76,24 @@ describe("firstVisitMarket", () => {
 
 describe("marketDisplayName (owner 2026-12-12: localise names)", () => {
   it("keeps the admin's English name on English pages", () => {
-    expect(marketDisplayName({ adminName: "UAE", countryCode: "AE", locale: "en" })).toBe("UAE");
+    expect(marketDisplayName({ name: "UAE", countryCode: "AE", nameTranslations: { ar: "الإمارات" } }, "en-AE")).toBe("UAE");
   });
   it("names a one-country market in the page's language", () => {
-    expect(marketDisplayName({ adminName: "Kuwait", countryCode: "KW", locale: "ar" })).toBe("الكويت");
+    expect(marketDisplayName({ name: "Kuwait", countryCode: "KW", nameTranslations: {}, nameCountryCode: "KW" }, "ar")).toBe("الكويت");
   });
   it("keeps the admin name for a market of several countries or an unknown one", () => {
-    expect(marketDisplayName({ adminName: "Global", countryCode: null, locale: "ar" })).toBe("Global");
+    expect(marketDisplayName({ name: "Global", countryCode: null }, "ar")).toBe("Global");
+    // Global has a nominal country: only the backend knows it is not named after it.
+    expect(marketDisplayName({ name: "Global", countryCode: "US", nameCountryCode: null }, "ar")).toBe("Global");
+  });
+  it("shows the name typed for the language first, in any language", () => {
+    const uae = { name: "UAE", countryCode: "AE", nameCountryCode: "AE", nameTranslations: { ar: "الإمارات", "pt-br": "Emirados" } };
+    expect(marketDisplayName(uae, "ar-AE")).toBe("الإمارات");
+    expect(marketDisplayName(uae, "pt_BR")).toBe("Emirados");
+    expect(marketDisplayName(uae, "fr")).toBe("Émirats arabes unis");
+  });
+  it("reads the delivery countries while the backend does not say which country it is", () => {
+    expect(marketDisplayName({ name: "Kuwait", countryCode: "KW" }, "ar")).toBe("الكويت");
+    expect(marketDisplayName({ name: "Global", countryCode: "US", delivery: { countryCodes: ["GB", "US"] } }, "ar")).toBe("Global");
   });
 });

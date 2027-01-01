@@ -1,15 +1,18 @@
 "use client";
 
-import { useMemo } from "react";
+import { useId, useMemo } from "react";
 import { useUnderChat } from "@/features/site-pages/design2/formPages/useFormPlace";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { fpBlocks, fpFields, fpMissing, fpSheet } from "@/styles/formPageChrome";
+import { useFormMoment } from "../hooks/useFormMoment";
 import { useOpenForm, useOpenFormVoice } from "../hooks/useOpenForm";
 import type { FormField, WebsiteForm } from "../types";
-import { fieldId } from "./FormFieldControl";
+import { withOtherAnswers } from "../utils/formAnswers";
+import { fieldId, FormScope } from "../formScope";
+import { useFormSeen } from "../hooks/useFormSeen";
 import { FormIcon } from "./FormIcon";
-import { FormFailure, FormFilesGone, FormQuestions, FormSendButton, FormThanks, FormTrap, useFormWords } from "./FormParts";
+import { FormFailure, FormFilesGone, FormNotNow, FormQuestions, FormSendButton, FormThanks, FormTrap, useFormWords } from "./FormParts";
 
 /** The long texts that come after a question with a free half line beside it: they take that half. */
 function halfLineTexts(fields: readonly FormField[]): string[] {
@@ -29,12 +32,14 @@ function halfLineTexts(fields: readonly FormField[]): string[] {
  * brand's.
  */
 export function FormCard({
-  form,
+  form: given,
   zoneCode,
   name,
   title,
   wideTexts = false,
   className = "",
+  among = false,
+  onSent,
 }: {
   form: WebsiteForm;
   zoneCode: string;
@@ -45,11 +50,20 @@ export function FormCard({
   /** A long text always takes the whole line, never the free half beside a question. */
   wideTexts?: boolean;
   className?: string;
+  /** Set among other things (a section, a message): its fields get ids of their own, as the page may hold another form. */
+  among?: boolean;
+  onSent?: () => void;
 }) {
+  const own = useId();
+  const scope = among ? `${own}-` : "";
   const t = useShopCopy();
   const language = useShopLocale();
+  const other = t("forms.other");
+  const which = t("forms.otherWhich");
+  const form = useMemo(() => withOtherAnswers(given, { other, which }), [given, other, which]);
   const words = useFormWords(form);
-  const { state, steady } = useOpenForm(form, zoneCode, language);
+  const moment = useFormMoment(form.availability);
+  const { state, steady } = useOpenForm(form, zoneCode, language, onSent);
   const { parts, consents, problems } = state;
   const questions = useMemo(() => parts.flatMap((part) => part.fields), [parts]);
   const fields = useMemo(() => [...questions, ...consents], [questions, consents]);
@@ -60,27 +74,41 @@ export function FormCard({
         count: wrong.length,
       })
     : "";
-  const { panel, heading, failure, appeared, missing } = useOpenFormVoice(state, fields, missingText);
+  const { panel, heading, failure, appeared, missing } = useOpenFormVoice(state, fields, missingText, scope);
+  useFormSeen(panel, form.key, zoneCode, moment === "open");
   const underChat = useUnderChat(panel);
   const PartTitle = title ? "h3" : "h2";
   const goToFirst = () => {
-    const field = document.getElementById(fieldId(wrong[0].key));
+    const field = document.getElementById(fieldId(scope, wrong[0].key));
     field?.focus({ preventScroll: true });
     field?.scrollIntoView({ block: "center" });
   };
 
   return (
-    <div ref={panel} data-plain-form data-form-under-chat={underChat || undefined} className={`min-w-0 tracking-normal ${className}`}>
+    <FormScope value={scope}>
+    <div
+      ref={panel}
+      data-plain-form
+      data-form-under-chat={underChat || undefined}
+      // Its columns follow the room it has (a page, a section, a narrow message), not the screen.
+      className={`@container w-full min-w-0 text-start tracking-normal ${className}`}
+    >
     {state.reference ? (
       <div className={fpSheet}>
-        <FormThanks form={form} state={state} headingRef={heading} />
+        <FormThanks form={form} state={state} headingRef={heading} among={among} />
+      </div>
+    ) : moment === "soon" || moment === "closed" ? (
+      <div className={`${fpSheet} grid gap-5`}>
+        {title ? <h2 className="m-0 text-body leading-6 font-medium">{title}</h2> : null}
+        <FormNotNow form={form} moment={moment} />
       </div>
     ) : (
       <form
         noValidate
         aria-label={title ?? name ?? words.name}
         // The page is held still by useSteadyPage; the browser's own way would move it twice.
-        className={`${fpBlocks} [overflow-anchor:none] ${fpSheet}`}
+        // Not seen until the browser knows that it is open; its room is kept.
+        className={`${fpBlocks} [overflow-anchor:none] ${fpSheet} ${moment ? "" : "invisible"}`}
         onSubmit={(event) => {
           event.preventDefault();
           state.checkAndSend();
@@ -93,8 +121,8 @@ export function FormCard({
         <div className={fpFields}>
           {parts.map((part) => (
             // The groups' titles are heard, not seen: the questions say the same again (owner, 2026-12-31).
-            <div key={part.key} role="group" aria-labelledby={`form-part-${part.key}`} className="contents">
-              <PartTitle id={`form-part-${part.key}`} className="sr-only" dir="auto">
+            <div key={part.key} role="group" aria-labelledby={`form-part-${scope}${part.key}`} className="contents">
+              <PartTitle id={`form-part-${scope}${part.key}`} className="sr-only" dir="auto">
                 {part.title}
               </PartTitle>
               <FormQuestions form={form} state={state} fields={part.fields} halfTexts={halfTexts} />
@@ -113,7 +141,7 @@ export function FormCard({
               </button>
             ) : null}
             <FormFailure state={state} failureRef={failure} />
-            <FormSendButton form={form} state={state} className="justify-self-start max-md:w-full md:min-w-52" />
+            <FormSendButton form={form} state={state} className="justify-self-start @max-2xl:w-full @2xl:min-w-52" />
           </div>
         </section>
         <p ref={appeared} role="status" className="sr-only" />
@@ -121,5 +149,6 @@ export function FormCard({
       </form>
     )}
     </div>
+    </FormScope>
   );
 }

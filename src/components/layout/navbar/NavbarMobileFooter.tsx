@@ -6,7 +6,7 @@ import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { usePolicyLinks } from "@/features/site-pages/hooks/usePolicyLinks";
 import { policyLinkList } from "@/features/site-pages/policyLinks";
-import { flagImageSrc } from "@/features/markets/utils/flagForMarket";
+import { MarketFlag } from "@/features/markets/components/MarketFlag";
 import { HeartIcon } from "./NavbarIcons";
 
 function TruckIcon() {
@@ -79,9 +79,14 @@ export function NavbarMobileFooter({ chrome }: { chrome: NavbarChrome }) {
       {chrome.regionOptions.length > 0 ? (
         <label className={selectRow}>
           <span className="inline-flex items-center gap-2">
-            {region?.countryCode ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={flagImageSrc(region.countryCode)} alt="" width={20} height={14} className="h-3.5 w-5 rounded-[2px] object-cover" />
+            {region ? (
+              <MarketFlag
+                market={{ countryCode: region.countryCode, manyCountries: region.manyCountries }}
+                width={20}
+                height={14}
+                className="h-3.5 w-5 rounded-[2px] object-cover"
+                eager
+              />
             ) : null}
             {t("shipTo")}
           </span>

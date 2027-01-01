@@ -11,6 +11,12 @@ export type PdpPromises = { dispatchCountdown: boolean; deliveryDays: boolean; f
 /** Every line shown: the default, and what an older backend without the setting means. */
 export const PDP_PROMISES_ALL_ON: PdpPromises = { dispatchCountdown: true, deliveryDays: true, freeDelivery: true, returns: true };
 
+/** BRAND: the brand's own font; READING: the reading font (Outfit). */
+export type PageFont = "BRAND" | "READING";
+export type PageFonts = { heading: PageFont; body: PageFont };
+/** No choice in the admin, or an older backend: the reading font for both (owner 2027-01-01). */
+export const DEFAULT_PAGE_FONTS: PageFonts = { heading: "READING", body: "READING" };
+
 export type SiteIntegrations = {
   /** The market these settings follow; null when the backend could not say (all off). */
   marketCode: string | null;
@@ -96,6 +102,11 @@ export type SiteIntegrations = {
    */
   pageDesigns: Record<string, number>;
   /**
+   * Fonts of the information pages (FAQ, policies, Our story, Contact), admin Website → Page designs:
+   * BRAND (the brand's own font) or READING (the reading font, Outfit), for headings and body text.
+   */
+  pageFonts: PageFonts;
+  /**
    * The brand's scent families by the code products and the filter carry, with their name per language
    * (UAE-G1446; admin → Products → Scent families). Empty: the code's own words are shown.
    */
@@ -151,6 +162,7 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   cookieBanner: {},
   pdpPromises: PDP_PROMISES_ALL_ON,
   pageDesigns: {},
+  pageFonts: DEFAULT_PAGE_FONTS,
   fragranceFamilies: {},
   whatsappMarketing: null,
 };

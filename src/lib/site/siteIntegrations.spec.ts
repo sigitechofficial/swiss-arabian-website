@@ -39,6 +39,7 @@ const full = {
   cookieBanner: { en: { title: "Cookies at our shop" }, ar: { body: "نص" } },
   pdpPromises: { dispatchCountdown: false, deliveryDays: true, freeDelivery: true, returns: false },
   pageDesigns: { contact: 2, "policy.refund": 2 },
+  pageFonts: { heading: "BRAND", body: "READING" },
   fragranceFamilies: { "white-floral": { en: "White Floral", ar: "زهور بيضاء" } },
   whatsappMarketing: { wordingVersion: "2026-12-30", texts: { en: "News on WhatsApp, to {phone}.", ar: "أخبار على {phone}." } },
 };
@@ -187,7 +188,7 @@ describe("loadSiteIntegrations", () => {
     const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/storefront\/site\/integrations\?market=KSA$/);
     const call = cacheCalls[cacheCalls.length - 1];
-    expect(call.keys).toEqual(["site-integrations", "v10", "swissarabian.com", "KSA"]);
+    expect(call.keys).toEqual(["site-integrations", "v11", "swissarabian.com", "KSA"]);
     expect(call.options.tags).toEqual([siteIntegrationsTag("swissarabian.com")]);
   });
 

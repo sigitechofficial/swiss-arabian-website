@@ -85,7 +85,7 @@ function LineRow({
       <li className="border-t border-sa-border py-3 first:border-t-0">
         {nameNode}
         {rate ? (
-          <p className="mt-1 text-caption font-bold uppercase tracking-[0.08em] text-sa-primary">
+          <p className="mt-1 text-label font-medium text-sa-primary in-[[data-brand=sapil]]:text-caption in-[[data-brand=sapil]]:font-bold in-[[data-brand=sapil]]:uppercase in-[[data-brand=sapil]]:tracking-[0.08em]">
             {t("employee.summary.rateTag", { rate })}
           </p>
         ) : null}
@@ -107,7 +107,7 @@ function LineRow({
       <div className="min-w-0">
         {nameNode}
         {rate ? (
-          <p className="mt-1 text-caption font-bold uppercase tracking-[0.08em] text-sa-primary">
+          <p className="mt-1 text-label font-medium text-sa-primary in-[[data-brand=sapil]]:text-caption in-[[data-brand=sapil]]:font-bold in-[[data-brand=sapil]]:uppercase in-[[data-brand=sapil]]:tracking-[0.08em]">
             {t("employee.summary.rateTag", { rate })}
           </p>
         ) : null}
@@ -178,7 +178,7 @@ function StaffDiscountDetails({
 
   const header = (
     <>
-      <p className="text-caption font-bold uppercase tracking-[0.12em] text-sa-muted">{t("employee.summary.title")}</p>
+      <p className="text-body-sm font-medium text-sa-primary in-[[data-brand=sapil]]:text-caption in-[[data-brand=sapil]]:font-bold in-[[data-brand=sapil]]:uppercase in-[[data-brand=sapil]]:tracking-[0.12em] in-[[data-brand=sapil]]:text-sa-muted">{t("employee.summary.title")}</p>
       {checkout.affiliationName ? (
         <p className="mt-1 text-body font-semibold text-sa-primary">{checkout.affiliationName}</p>
       ) : null}
@@ -186,8 +186,11 @@ function StaffDiscountDetails({
   );
 
   if (!hasApplicableDiscount(checkout)) {
+    // Nothing to say to a staff member whose bag has no staff price (owner, 2027-01-01: "is this a
+    // staff order?"): the box shows only when staff pricing is down, or the order holds an allowance.
+    if (!pricingUnavailable && !holdLabel) return null;
     return (
-      <section className="rounded-lg border border-sa-border px-4 py-4" aria-label={t("employee.summary.title")}>
+      <section className="in-[[data-brand=sapil]]:rounded-lg in-[[data-brand=sapil]]:border in-[[data-brand=sapil]]:border-sa-border in-[[data-brand=sapil]]:px-4 in-[[data-brand=sapil]]:py-4 not-in-[[data-brand=sapil]]:border-t not-in-[[data-brand=sapil]]:border-[var(--line)] not-in-[[data-brand=sapil]]:pt-4" aria-label={t("employee.summary.title")}>
         {header}
         <p className="mt-3 text-label text-sa-primary">
           {pricingUnavailable ? unavailableCopy : t("employee.summary.notAvailable")}
@@ -223,7 +226,7 @@ function StaffDiscountDetails({
   else note = t("employee.summary.previewOnly");
 
   return (
-    <section className="rounded-lg border border-sa-border px-4 py-4" aria-label={t("employee.summary.title")}>
+    <section className="in-[[data-brand=sapil]]:rounded-lg in-[[data-brand=sapil]]:border in-[[data-brand=sapil]]:border-sa-border in-[[data-brand=sapil]]:px-4 in-[[data-brand=sapil]]:py-4 not-in-[[data-brand=sapil]]:border-t not-in-[[data-brand=sapil]]:border-[var(--line)] not-in-[[data-brand=sapil]]:pt-4" aria-label={t("employee.summary.title")}>
       {header}
       <p className="mt-3 text-label leading-relaxed text-sa-secondary" role="status">
         {note}

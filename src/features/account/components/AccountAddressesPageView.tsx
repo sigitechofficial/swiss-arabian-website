@@ -1,7 +1,7 @@
 "use client";
 
 import { countryUsesPostalCode } from "@/lib/address/postalCodes";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type FormEvent } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { PageLoading } from "@/components/ui/PageLoading";
@@ -33,7 +33,21 @@ import {
 import { GooglePlacesProvider } from "@/lib/google/GooglePlacesProvider";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
-import { matchCountryRegion, normalizeCountryCode, regionChoices, regionSetFor } from "../utils/addressRegions";
+import {
+  addressLinesFromParts,
+  isJoinedPart,
+  matchCountryRegion,
+  normalizeCountryCode,
+  partsFromAddress,
+  placesOfRegion,
+  regionChoices,
+  regionSetFor,
+  type AddressPartKey,
+  type CountryRegionSet,
+} from "../utils/addressRegions";
+import { addressPartCode, latinDigits, postalCodeFormat, type AddressCode } from "../utils/addressFormats";
+import { AddressPartInput } from "./AddressPartInput";
+import { TownInput } from "./TownInput";
 import { useRegionSet } from "../hooks/useRegionSet";
 import type {
   CreateCustomerAddressDto,
@@ -46,15 +60,21 @@ import { AccountPageTitle } from "./AccountPageTitle";
 import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
 import { tapArea } from "@/styles/tapArea";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { MapPin } from "lucide-react";
+import { AccountEmptyBlock } from "./AccountEmptyBlock";
 
 function Field({
   label,
   error,
+  problem,
   children,
   group = false,
 }: {
   label: string;
+  /** A `formError.*` key. */
   error?: string;
+  /** What is wrong, already in the page's language (the address-format fields). */
+  problem?: string;
   children: React.ReactNode;
   /** A field made of several controls (phone: country + number) names them itself, not by a wrapping label. */
   group?: boolean;
@@ -63,16 +83,33 @@ function Field({
   const Wrapper = group ? "div" : "label";
   return (
     <Wrapper className="block">
-      <span className="mb-1.5 block text-caption font-semibold uppercase tracking-[0.08em] text-sa-muted">
+      <span className="mb-1.5 block text-label font-medium text-sa-muted">
         {label}
       </span>
       {children}
-      {error ? <span className="mt-1 block text-caption text-red-600">{formErrorText(t, error)}</span> : null}
+      {error || problem ? (
+        <span className="mt-1 block text-caption text-red-600">{problem ?? formErrorText(t, error)}</span>
+      ) : null}
     </Wrapper>
   );
 }
 
 const toDto = addressFormToDto;
+
+type AddressPartValues = Partial<Record<AddressPartKey, string>>;
+
+/**
+ * How the form starts for a country: the values of its own address format (UAE-G827), empty for a
+ * new address; null for the two classic lines (no format, or a saved address that does not read back
+ * into it, which stays editable as it is).
+ */
+function startingParts(
+  set: CountryRegionSet | null,
+  address: { address1?: string; address2?: string; city?: string },
+): AddressPartValues | null {
+  if (!set?.format) return null;
+  return address.address1?.trim() ? partsFromAddress(set.format, address) : {};
+}
 
 function AddressForm({
   initial,
@@ -123,7 +160,60 @@ function AddressForm({
   // The country's regions from the backend (admin Settings → Address regions).
   const regionSet = useRegionSet(countryCode);
   const regionText = regionSet ? regionSetLabels(regionSet, t) : null;
-  const address1 = useWatch({ control, name: "address1" });
+  const values = useWatch({ control });
+  const address1 = values.address1 ?? "";
+  // The fields of the country's own address format, decided when its regions arrive, never while typing.
+  const [format, setFormat] = useState(() => ({ set: regionSet, parts: startingParts(regionSet, defaults) }));
+  if (format.set !== regionSet) setFormat({ set: regionSet, parts: startingParts(regionSet, values) });
+  const parts = format.parts;
+  const formatFields = parts ? regionSet?.format : null;
+  const places = placesOfRegion(regionSet, values.province);
+  const setPart = (key: AddressPartKey, value: string) => {
+    const next = { ...parts, [key]: value };
+    setFormat({ set: regionSet, parts: next });
+    const lines = addressLinesFromParts(next);
+    setValue("address1", lines.address1, { shouldDirty: true });
+    setValue("address2", lines.address2, { shouldDirty: true });
+    if (key === "area") setValue("city", lines.city, { shouldDirty: true });
+  };
+  // A country with its own form (and the US, with its states and ZIP codes) needs what its couriers
+  // need; elsewhere the region and postcode stay optional here.
+  const isUs = countryCode === "US";
+  const postalRequired = formatFields
+    ? formatFields.some((field) => field.key === "postalCode" && field.required)
+    : isUs;
+  const showPostal = formatFields
+    ? formatFields.some((field) => field.key === "postalCode")
+    : countryUsesPostalCode(countryCode);
+  const postalLabel = isUs ? t("checkout.form.zip") : t("checkout.form.postal");
+  const partLabel = (key: AddressPartKey) => t(`address.part.${key}` as Parameters<typeof t>[0]);
+  const [checked, setChecked] = useState(false);
+  /** What is missing or has the wrong shape in those fields, in the page's language. */
+  const ownProblems = (): Partial<Record<AddressPartKey | "province", string>> => {
+    const found: Partial<Record<AddressPartKey | "province", string>> = {};
+    const check = (
+      key: AddressPartKey | "province",
+      field: string,
+      value: string | undefined,
+      required: boolean,
+      code: AddressCode | null,
+    ) => {
+      const given = value?.trim() ?? "";
+      if (!given) {
+        if (required) found[key] = t("formError.requiredNamed", { field });
+      } else if (code && !new RegExp(`^(?:${code.pattern})$`).test(given)) {
+        found[key] = t("formError.invalidExample", { field, example: code.example });
+      }
+    };
+    if (regionText) check("province", regionText.label, values.province, Boolean(formatFields) || isUs, null);
+    for (const field of formatFields ?? []) {
+      if (!isJoinedPart(field.key)) continue;
+      check(field.key, partLabel(field.key), parts?.[field.key], field.required, addressPartCode(countryCode, field.key));
+    }
+    if (showPostal) check("postalCode", postalLabel, values.postalCode, postalRequired, postalCodeFormat(countryCode));
+    return found;
+  };
+  const problems = checked ? ownProblems() : {};
   // The account's phone may load after the form opened: fill it in only while the field is
   // still empty and untouched, never over what the customer typed.
   const phoneValue = useWatch({ control, name: "phone" });
@@ -133,13 +223,116 @@ function AddressForm({
     setValue("phone", accountPhone);
   }, [initial, accountPhone, phoneValue, getFieldState, setValue]);
 
+  const address1Field = (
+    <div className="sm:col-span-2">
+      <Field label={t("address.address")} error={errors.address1?.message}>
+        <PlacesAddressInput
+          className={accountInputClass}
+          placeholder={t("address.streetPlaceholder")}
+          value={address1}
+          countryCode={countryCode}
+          onChange={(value) =>
+            setValue("address1", value, { shouldValidate: true, shouldDirty: true })
+          }
+          onResolved={(parsed: ParsedStreetAddress) => {
+            if (parsed.address1) {
+              setValue("address1", parsed.address1, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+            }
+            if (parsed.address2) {
+              setValue("address2", parsed.address2, { shouldDirty: true });
+            }
+            if (parsed.postalCode) {
+              setValue("postalCode", parsed.postalCode, { shouldDirty: true });
+            }
+            if (parsed.city) {
+              setValue("city", parsed.city, {
+                shouldValidate: true,
+                shouldDirty: true,
+              });
+            }
+            const googleCountry = normalizeCountryCode(parsed.countryCode);
+            const nextCountry = addressCountries.options.some(
+              (item) => item.code === googleCountry,
+            )
+              ? googleCountry
+              : countryCode;
+            if (nextCountry !== countryCode) {
+              setCountryCode(nextCountry);
+              setValue("countryCode", nextCountry, { shouldDirty: true });
+            }
+            // Only the loaded country's list can match; another country's region stays as typed.
+            const region = matchCountryRegion(
+              regionSetFor(regionSet, nextCountry),
+              parsed.province,
+              parsed.city,
+            );
+            if (region) {
+              setValue("province", region, { shouldDirty: true });
+            }
+          }}
+        />
+      </Field>
+    </div>
+  );
+  const address2Field = (
+    <div className="sm:col-span-2">
+      <Field label={t("address.address2")}>
+        <input className={accountInputClass} autoComplete="address-line2" {...register("address2")} />
+      </Field>
+    </div>
+  );
+  const cityField = (
+    <Field label={t("address.city")} error={errors.city?.message}>
+      <TownInput
+        regionSet={regionSet}
+        region={values.province}
+        countryCode={countryCode}
+        className={accountInputClass}
+        autoComplete="address-level2"
+        aria-invalid={errors.city ? true : undefined}
+        {...register("city")}
+        value={values.city ?? ""}
+        onTown={(town) => {
+          setValue("city", town.city, { shouldValidate: true, shouldDirty: true });
+          if (town.region !== undefined) setValue("province", town.region, { shouldDirty: true });
+        }}
+      />
+    </Field>
+  );
+  const postalField = showPostal ? (
+    <Field
+      label={postalRequired ? postalLabel : t("checkout.form.postalOptional")}
+      problem={problems.postalCode}
+    >
+      <input
+        className={accountInputClass}
+        autoComplete="postal-code"
+        placeholder={postalCodeFormat(countryCode)?.example}
+        inputMode={postalCodeFormat(countryCode)?.numeric ? "numeric" : undefined}
+        aria-invalid={problems.postalCode ? true : undefined}
+        {...register("postalCode", { setValueAs: (value: string) => latinDigits(value ?? "") })}
+      />
+    </Field>
+  ) : null;
+
   return (
     <GooglePlacesProvider>
     <form
       className="rounded-lg border border-terra/40 bg-surface p-5 shadow-[0_10px_30px_-20px_rgba(140,68,53,0.5)] sm:p-6 md:col-span-2"
-      onSubmit={handleSubmit(async (values) => {
-        await onSubmit(toDto(values));
-      })}
+      onSubmit={(event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        setChecked(true);
+        const complete = Object.keys(ownProblems()).length === 0;
+        void handleSubmit(async (given) => {
+          if (complete) await onSubmit(toDto(given));
+        })(event);
+        // To the first of the country's own fields to fix, once its message is on the page.
+        if (!complete) requestAnimationFrame(() => form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+      }}
       noValidate
     >
       <p className="mb-5 text-body font-semibold text-sa-primary">
@@ -153,63 +346,6 @@ function AddressForm({
         <Field label={t("account.lastName")} error={errors.lastName?.message}>
           <input className={accountInputClass} autoComplete="family-name" {...register("lastName")} />
         </Field>
-        <div className="sm:col-span-2">
-          <Field label={t("address.address")} error={errors.address1?.message}>
-            <PlacesAddressInput
-              className={accountInputClass}
-              placeholder={t("address.streetPlaceholder")}
-              value={address1}
-              countryCode={countryCode}
-              onChange={(value) =>
-                setValue("address1", value, { shouldValidate: true, shouldDirty: true })
-              }
-              onResolved={(parsed: ParsedStreetAddress) => {
-                if (parsed.address1) {
-                  setValue("address1", parsed.address1, {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                  });
-                }
-                if (parsed.address2) {
-                  setValue("address2", parsed.address2, { shouldDirty: true });
-                }
-                if (parsed.postalCode) {
-                  setValue("postalCode", parsed.postalCode, { shouldDirty: true });
-                }
-                if (parsed.city) {
-                  setValue("city", parsed.city, {
-                    shouldValidate: true,
-                    shouldDirty: true,
-                  });
-                }
-                const googleCountry = normalizeCountryCode(parsed.countryCode);
-                const nextCountry = addressCountries.options.some(
-                  (item) => item.code === googleCountry,
-                )
-                  ? googleCountry
-                  : countryCode;
-                if (nextCountry !== countryCode) {
-                  setCountryCode(nextCountry);
-                  setValue("countryCode", nextCountry, { shouldDirty: true });
-                }
-                // Only the loaded country's list can match; another country's region stays as typed.
-                const region = matchCountryRegion(
-                  regionSetFor(regionSet, nextCountry),
-                  parsed.province,
-                  parsed.city,
-                );
-                if (region) {
-                  setValue("province", region, { shouldDirty: true });
-                }
-              }}
-            />
-          </Field>
-        </div>
-        <div className="sm:col-span-2">
-          <Field label={t("address.address2")}>
-            <input className={accountInputClass} autoComplete="address-line2" {...register("address2")} />
-          </Field>
-        </div>
         <Field label={t("address.country")} error={errors.countryCode?.message} group>
           <Controller
             control={control}
@@ -230,7 +366,11 @@ function AddressForm({
                 onChange={(next) => {
                   field.onChange(next);
                   // A region belongs to its country: a new country starts with none chosen.
-                  if (next !== countryCode) setValue("province", "");
+                  if (next !== countryCode) {
+                    setValue("province", "");
+                    // Nor do another country's block or district fit: its own fields start empty.
+                    if (parts) for (const name of ["address1", "address2", "city", "postalCode"] as const) setValue(name, "");
+                  }
                   setCountryCode(next);
                 }}
                 triggerClassName={accountSelectTrigger}
@@ -238,7 +378,7 @@ function AddressForm({
             )}
           />
         </Field>
-        <Field label={regionText?.label ?? t("address.kind.region")} group={Boolean(regionSet)}>
+        <Field label={regionText?.label ?? t("address.kind.region")} problem={problems.province} group={Boolean(regionSet)}>
           {regionSet ? (
             <Controller
               control={control}
@@ -251,6 +391,7 @@ function AddressForm({
                   autoComplete="address-level1"
                   placeholder={regionText?.placeholder}
                   value={field.value ?? ""}
+                  invalid={Boolean(problems.province)}
                   options={regionChoices(regionSet, field.value).map((region) => ({
                     value: region,
                     label: regionLabel(countryCode, region, t),
@@ -264,14 +405,49 @@ function AddressForm({
             <input className={accountInputClass} autoComplete="address-level1" {...register("province")} />
           )}
         </Field>
-        <Field label={t("address.city")} error={errors.city?.message}>
-          <input className={accountInputClass} autoComplete="address-level2" {...register("city")} />
-        </Field>
-        {countryUsesPostalCode(countryCode) ? (
-          <Field label={t("checkout.form.postalOptional")}>
-            <input className={accountInputClass} autoComplete="postal-code" {...register("postalCode")} />
-          </Field>
-        ) : null}
+        {formatFields ? (
+          <>
+            {formatFields.map((field) => (
+              <Fragment key={field.key}>
+                {field.key === "address1" ? (
+                  address1Field
+                ) : field.key === "address2" ? (
+                  address2Field
+                ) : field.key === "city" ? (
+                  cityField
+                ) : field.key === "postalCode" ? (
+                  postalField
+                ) : (
+                  <Field
+                    label={field.required ? partLabel(field.key) : `${partLabel(field.key)} ${t("checkout.form.optional")}`}
+                    problem={problems[field.key]}
+                  >
+                    <AddressPartInput
+                      partKey={field.key}
+                      countryCode={countryCode}
+                      places={places}
+                      name={`part-${field.key}`}
+                      className={accountInputClass}
+                      autoComplete={field.key === "area" ? "address-level2" : "off"}
+                      aria-invalid={problems[field.key] ? true : undefined}
+                      value={parts?.[field.key] ?? ""}
+                      onChange={(value) => setPart(field.key, value)}
+                    />
+                  </Field>
+                )}
+              </Fragment>
+            ))}
+            {/* The address book always keeps a city. */}
+            {formatFields.some((field) => field.key === "city" || field.key === "area") ? null : cityField}
+          </>
+        ) : (
+          <>
+            {address1Field}
+            {address2Field}
+            {cityField}
+            {postalField}
+          </>
+        )}
         <Field label={t("address.phoneOptional")} error={errors.phone?.message} group>
           <Controller
             name="phone"
@@ -457,21 +633,11 @@ export function AccountAddressesPageView() {
         ) : (
           <>
             {addresses.length === 0 && mode === "idle" ? (
-              <div className="flex flex-col items-center rounded-lg border border-dashed border-sa-border bg-surface px-6 py-14 text-center">
-                <span className="flex size-14 items-center justify-center rounded-full bg-section-soft text-terra" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z" />
-                    <circle cx="12" cy="9.5" r="2.5" />
-                  </svg>
-                </span>
-                <p className="mt-4 text-body font-semibold text-sa-primary">{t("address.empty")}</p>
-                <p className="mt-1 max-w-sm text-label text-sa-secondary">
-                  {t("address.emptyText")}
-                </p>
-                <button type="button" className={`${accountBtnPrimary} mt-6`} onClick={() => setMode("create")}>
+              <AccountEmptyBlock icon={MapPin} title={t("address.empty")} text={t("address.emptyText")}>
+                <button type="button" className={accountBtnPrimary} onClick={() => setMode("create")}>
                   {t("address.addAn")}
                 </button>
-              </div>
+              </AccountEmptyBlock>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
                 {addresses.map((address) =>

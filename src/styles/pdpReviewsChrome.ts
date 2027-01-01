@@ -18,27 +18,24 @@ export const rvMain = "flex min-w-0 flex-col gap-5";
 export const rvCards = "grid grid-cols-1 gap-5 max-[767px]:gap-2 min-[900px]:grid-cols-3";
 
 export const rvSummary =
-  "flex flex-col self-start rounded-[8px] border border-[#e6dccb] bg-[#fffdf8] px-[22px] pt-[22px] pb-5";
+  "flex flex-col self-start rounded-[8px] bg-white px-[22px] pt-[22px] pb-5";
 
 export const rvAvg = "flex items-baseline gap-2.5";
 export const rvAvgNum =
-  "font-[family-name:var(--font-display)] text-[3.2rem] leading-none font-light tracking-[-0.02em]";
+  "font-[family-name:var(--font-display)] text-display leading-none font-light tracking-[-0.02em]";
 export const rvCount =
   "mt-2 mb-[18px] text-caption leading-[1.55] text-[var(--ink-2,#5b5148)]";
 
 export const rvBars = "mb-[18px] grid gap-2";
 export const rvBar =
   "grid cursor-pointer grid-cols-[28px_1fr_22px] items-center gap-2.5 border-0 bg-transparent p-0 text-start text-caption text-[var(--ink,#241f1b)] disabled:cursor-default";
-export const rvBarOn = "font-semibold text-copper!";
+export const rvBarOn = "font-medium text-copper!";
 export const rvBarTrack = "h-1.5 overflow-hidden rounded-full bg-[#ece3d2]";
 export const rvBarFill = "block h-full rounded-full bg-[var(--gold,#b98a4b)]";
 export const rvBarN = "text-end text-[var(--ink-2,#5b5148)]";
 
-export const rvNote =
-  "mt-auto pt-3.5 text-caption leading-[1.6] text-[var(--ink-2,#5b5148)]";
-
 export const rvTools =
-  "flex flex-wrap items-center justify-between gap-3 border-b border-[#e6dccb] pb-3.5";
+  "flex flex-wrap items-center justify-between gap-3 border-b border-[var(--line-soft,#e6dccb)] pb-3.5";
 export const rvChips = "flex flex-wrap gap-2";
 export const rvChip =
   "cursor-pointer rounded-full border border-[var(--line,#d9ccb4)] bg-transparent px-3.5 py-[7px] text-caption tracking-[0.03em] whitespace-nowrap text-[var(--ink,#241f1b)] hover:border-[var(--ink,#241f1b)]";
@@ -61,7 +58,7 @@ export const rvBody =
 export const rvReply =
   "rounded-e-md border-s-2 border-copper bg-[#fffdf8] px-2.5 py-2 text-caption leading-[1.5] text-[var(--ink-2,#5b5148)]";
 export const rvReplyLabel =
-  "mb-0.5 block text-caption font-semibold tracking-[0.1em] text-[var(--ink,#241f1b)] uppercase";
+  "mb-0.5 block text-caption font-medium tracking-[0.1em] text-[var(--ink,#241f1b)] uppercase";
 export const rvReplyText = "line-clamp-2";
 /** Customer photos on a review card: small square thumbnails, last one shows "+N". */
 export const rvPhotos = "flex flex-wrap gap-1.5";
@@ -69,7 +66,7 @@ export const rvPhoto =
   "relative size-14 cursor-pointer overflow-hidden rounded-sm border border-[#e4dccd] bg-[#f6f1e8] p-0";
 export const rvPhotoImg = "size-full object-cover";
 export const rvPhotoMore =
-  "absolute inset-0 flex items-center justify-center bg-black/45 text-caption font-semibold text-white";
+  "absolute inset-0 flex items-center justify-center bg-black/45 text-caption font-medium text-white";
 /** Photos in the review dialog: full width, natural height, scroll if many. */
 export const rvDialogPhotos = "mt-4 grid gap-2";
 export const rvDialogPhoto =
@@ -87,7 +84,7 @@ export const rvAboutName = "line-clamp-2 min-w-0 capitalize group-hover/about:un
 /** Holds the product and the reviewer at the card's foot, however short the review. */
 export const rvAboutFoot = "mt-auto pt-1 [&+*]:mt-0";
 export const rvWho =
-  "mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-[#e4dccd] pt-2 text-caption font-medium text-[var(--ink-2,#5b5148)]";
+  "mt-auto flex flex-wrap items-center gap-x-1.5 gap-y-1 border-t border-[var(--line-soft,#e4dccd)] pt-2 text-caption font-medium text-[var(--ink-2,#5b5148)]";
 /** The tick is small; the area that takes a press is larger (`tapAreaOverlay`). */
 export const rvVerifiedButton =
   `${tapAreaOverlay} group/tick inline-grid flex-none cursor-pointer appearance-none place-items-center rounded-full border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper`;
@@ -96,7 +93,7 @@ export const rvVerifiedTip =
   "pointer-events-none invisible absolute start-1/2 bottom-[calc(100%+6px)] z-10 -translate-x-1/2 rounded-[8px] bg-[var(--ink)] px-2 py-1 text-caption font-medium whitespace-nowrap text-white opacity-0 transition-opacity duration-150 group-hover/tick:visible group-hover/tick:opacity-100 group-focus-visible/tick:visible group-focus-visible/tick:opacity-100 rtl:translate-x-1/2";
 export const rvVerifiedTipOpen = "visible! opacity-100!";
 export const rvVerifiedDot =
-  "grid size-4 flex-none place-items-center rounded-full bg-[#2e6b3f] text-white [&_svg]:size-2.5";
+  "inline-block size-[14px] flex-none text-sky-500";
 
 /**
  * "Showing 3 of 7" and "View more reviews": centred under the cards on phones; from 900px at the

@@ -3,6 +3,8 @@
 import { useSearchParams } from "next/navigation";
 import { productsListingMode, useUrlListingQuery } from "@/features/catalog/hooks/useUrlListingQuery";
 import type { ProductListResult } from "@/features/catalog/api/catalog.service";
+import type { ProductSummary } from "@/features/catalog/types/product";
+import { useProductListEvents } from "@/lib/analytics/useProductListEvents";
 import type { CatalogListingQuery } from "@/features/catalog/types/catalogFacets";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { SapilLink } from "../../components/shared/SapilLink";
@@ -12,6 +14,8 @@ import { SapilShopView } from "../../pages/catalog/SapilListingViews";
 import { V2ProductTile } from "./V2ProductTile";
 import { V2ShopFrame } from "./V2ShopFrame";
 import { V2Toolbar } from "./V2Toolbar";
+
+const NO_PRODUCTS: ProductSummary[] = [];
 
 type ListingProps = {
   listingQuery: CatalogListingQuery;
@@ -34,6 +38,10 @@ export function ProductsV2View({ listingQuery, initialListing, initialZoneCode }
     initialZoneCode,
     keep: mode.keep,
   });
+  const onProductClick = useProductListEvents(
+    listing.loading ? null : { id: "products", name: t("shopV2.shopAllTitle") },
+    listing.products ?? NO_PRODUCTS,
+  );
   return (
     <V2ShopFrame>
       <div className="v2-wrap">
@@ -50,7 +58,7 @@ export function ProductsV2View({ listingQuery, initialListing, initialZoneCode }
       </section>
       <div className="v2-wrap v2-pl">
         <V2Toolbar {...listing.toolbar} />
-        <section aria-label={t("catalog.productsLabel")} id="products" className="v2-pl-grid">
+        <section aria-label={t("catalog.productsLabel")} id="products" className="v2-pl-grid" onClickCapture={onProductClick}>
           {listing.loading && !listing.products?.length ? (
             <div className="v2-grid" aria-busy="true" aria-label={t("common.loading")}>
               {Array.from({ length: 8 }, (_, i) => (

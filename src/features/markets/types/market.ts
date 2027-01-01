@@ -41,7 +41,14 @@ export type StorefrontMarket = {
    * website of its own. Older backends omit it.
    */
   onSharedAddress?: boolean;
+  /** The name shoppers read in English. */
   name: string;
+  /** The name typed for other languages, by language code (UAE-G1562). Older backends omit it. */
+  nameTranslations?: Record<string, string>;
+  /** The country whose name stands in for a missing text; null: a name of its own ("Global"). Older backends omit it. */
+  nameCountryCode?: string | null;
+  /** Serves many countries, so its own country is nominal (889). Older backends omit it. */
+  manyCountries?: boolean;
   countryCode: string;
   defaultCurrencyCode: string | null;
   defaultLocale: string | null;

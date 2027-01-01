@@ -16,4 +16,4 @@ export const compactHeadingSize = "text-title-sm! leading-6.5 font-medium";
 export const sectionHeadingSize = "text-[clamp(1.375rem,2.2vw,1.75rem)] max-[767px]:text-body-lg";
 
 /** Reading pages (story, FAQ, policies, blog): 22px on phones, still above the 16px reading text. */
-export const readingHeadingSize = "text-[clamp(1.375rem,2.2vw,1.75rem)] leading-[1.2]";
+export const readingHeadingSize = "text-title leading-[1.25] max-[767px]:text-title-sm";

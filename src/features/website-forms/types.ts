@@ -9,6 +9,9 @@ export type FormFieldType =
   | "PHONE"
   | "NUMBER"
   | "DATE"
+  | "TIME"
+  | "RATING"
+  | "SCORE"
   | "CARDS"
   | "PILLS"
   | "SELECT"
@@ -16,9 +19,19 @@ export type FormFieldType =
   | "COUNTRY"
   | "URL"
   | "FILE"
-  | "CONSENT";
+  | "CONSENT"
+  | "MARKETING";
 
-export type FormOption = { value: string; label: string; note: string | null; icon: string | null };
+export type FormOption = {
+  value: string;
+  label: string;
+  note: string | null;
+  icon: string | null;
+  /** COUNTRY: other words that find it (code, nationality words such as "Emirati", short forms). */
+  keywords?: string[];
+  /** COUNTRY: suggested at the top (the market's own country). */
+  pinned?: boolean;
+};
 
 export type FormField = {
   key: string;
@@ -31,6 +44,12 @@ export type FormField = {
   half: boolean;
   /** FILE: photos of a document are accepted next to PDF and Word. */
   photos: boolean;
+  /** Left out by an older server: one file, of the form's size, no "Other", any number. */
+  maxFiles?: number;
+  maxFileBytes?: number;
+  other?: boolean;
+  min?: number | null;
+  max?: number | null;
   options: FormOption[] | null;
   /** Asked only when another field has one of these answers ("*": any answer). */
   showWhen: { field: string; in: string[] } | null;
@@ -38,10 +57,24 @@ export type FormField = {
 
 export type FormSection = { key: string; title: string; intro: string | null; fields: FormField[] };
 
+/** When it can be sent. The page is cached, so the browser says "not yet" or "closed" itself. */
+export type FormAvailability = {
+  opensAt: string | null;
+  closesAt: string | null;
+  /** It took as many answers as staff allow. */
+  full: boolean;
+  soonText: string | null;
+  closedText: string | null;
+};
+
 export type WebsiteForm = {
   key: string;
   version: number;
   maxFileBytes: number;
+  /** All files of one answer together. */
+  maxAllFilesBytes?: number;
+  /** Null, or left out by an older server: it can always be sent. */
+  availability?: FormAvailability | null;
   sections: FormSection[];
   /** Staff's own words; null, or left out by an older server: the website's. */
   words?: { submit: string | null; thanksTitle: string | null; thanksBody: string | null };
@@ -53,9 +86,9 @@ export type SentForm = { reference: string; next?: FormNext | null };
 
 /** Typed answers by field key: text, a list (MULTI), "true" for a ticked CONSENT. Files are apart. */
 export type FormAnswers = Record<string, string | string[]>;
-export type FormFiles = Record<string, File>;
+export type FormFiles = Record<string, File[]>;
 
 /** What the server may say about an answer; the website checks the same before sending. */
-export const ANSWER_PROBLEMS = ["REQUIRED", "INVALID", "TOO_LONG", "FILE_TOO_LARGE", "FILE_TYPE"] as const;
+export const ANSWER_PROBLEMS = ["REQUIRED", "INVALID", "TOO_LONG", "TOO_SMALL", "TOO_LARGE", "FILE_TOO_LARGE", "ALL_FILES_TOO_LARGE", "TOO_MANY_FILES", "FILE_TYPE"] as const;
 export type AnswerProblem = (typeof ANSWER_PROBLEMS)[number];
 export type FormProblems = Record<string, AnswerProblem>;

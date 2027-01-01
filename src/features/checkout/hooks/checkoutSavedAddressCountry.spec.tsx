@@ -3,6 +3,7 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { useAuthStore } from "@/stores/useAuthStore";
+import { addressLines } from "../utils/addressSnapshot";
 import { useCheckoutForm } from "./useCheckoutForm";
 
 /** Which saved address the bag checkout fills in, and the country the order then goes to (point 780). */
@@ -13,6 +14,7 @@ const state = vi.hoisted(() => ({
   marketCountry: "AE",
   addresses: [] as unknown[],
   session: null as unknown,
+  regionSet: null as unknown,
   loaded: Promise.resolve(),
   submit: vi.fn(async (..._sent: unknown[]) => "order-1"),
 }));
@@ -23,7 +25,7 @@ vi.mock("@/providers/MarketProvider", () => ({
   useOptionalMarket: () => null,
 }));
 vi.mock("@/features/account/api/customerAccount.service", () => ({ listCustomerAddresses: async () => (await state.loaded, state.addresses) }));
-vi.mock("@/features/account/hooks/useRegionSet", () => ({ useRegionSet: () => null }));
+vi.mock("@/features/account/hooks/useRegionSet", () => ({ useRegionSet: () => state.regionSet }));
 vi.mock("@/features/merchandising", () => ({
   useBagAddOnsState: () => ({ products: [], sections: [], loading: false }),
   railSourceOf: () => null,
@@ -54,7 +56,7 @@ function open() {
 const settle = () => act(async () => { await new Promise((done) => setTimeout(done, 30)); });
 
 beforeEach(() => {
-  Object.assign(state, { destinations: null, startCountry: null, deliveryKnown: true, marketCountry: "AE", addresses: [], session: null, loaded: Promise.resolve() });
+  Object.assign(state, { destinations: null, startCountry: null, deliveryKnown: true, marketCountry: "AE", addresses: [], session: null, regionSet: null, loaded: Promise.resolve() });
   useAuthStore.setState({ user: { id: "u1", email: "a@example.com", fullName: "Account Name" }, isAuthenticated: true } as never);
 });
 
@@ -104,6 +106,35 @@ describe("the saved address at checkout", () => {
     expect(result.current.countryCode).toBe("DE");
     expect(result.current.shipping.address1).toBe("");
     expect(result.current.activeAddressId).toBeNull();
+  });
+
+  it("a saved address chosen after typing in the country's own fields is the one sent, not the typed one", async () => {
+    state.addresses = [saved("ae", "AE")];
+    const { result } = open();
+    await waitFor(() => expect(result.current.addressChoices).toHaveLength(1));
+    act(() => result.current.setShippingPart("street", "Typed Street"));
+    expect(result.current.shippingParts).toEqual({ street: "Typed Street" });
+    act(() => result.current.chooseSavedAddress("ae"));
+    expect(result.current.shippingParts).toEqual({});
+    expect(result.current.shipping.address1).toBe("Street ae");
+  });
+
+  it("a saved address to complete opens in the country's own fields, and is sent as they are left", async () => {
+    state.regionSet = {
+      countryCode: "AE", kind: "REGION", regions: ["Region ae"], aliases: {}, areas: {},
+      format: ["district", "street", "building", "flat"].map((key) => ({ key, required: key !== "flat" })),
+    };
+    useAuthStore.setState({ user: { id: "u1", email: "a@example.com", fullName: "Account Name", phoneE164: null }, isAuthenticated: true } as never);
+    state.addresses = [{ ...saved("ae", "AE", true), address1: "District Al Hamra, King Fahd Road", address2: "Flat 5" }];
+    const { result } = open();
+    await waitFor(() => expect(result.current.addressToCorrect).toBe("ae"));
+    expect(result.current.shippingParts).toEqual({ district: "Al Hamra", street: "King Fahd Road", flat: "5" });
+    // The flat is emptied: the old second line must not come back.
+    act(() => result.current.setShippingPart("flat", ""));
+    expect(result.current.shippingParts).toMatchObject({ district: "Al Hamra", flat: "" });
+    expect(addressLines(result.current.shipping, result.current.shippingParts)).toMatchObject({
+      address1: "District Al Hamra, King Fahd Road", address2: "",
+    });
   });
 
   it("the address last given for this bag wins, with its country", async () => {

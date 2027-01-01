@@ -17,7 +17,8 @@ export type CmsSectionType =
   | "SUBSCRIPTION_PLANS_SHOWCASE"
   | "NEWSLETTER_SIGNUP"
   | "FRAGRANCE_NOTES_SHOWCASE"
-  | "SHOPABLE_VIDEO_SHOWCASE";
+  | "SHOPABLE_VIDEO_SHOWCASE"
+  | "WEBSITE_FORM";
 
 export type CmsLinkType =
   | "NONE"

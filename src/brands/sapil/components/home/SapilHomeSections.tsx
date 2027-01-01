@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 import type { CmsSection } from "@/features/cms/types/cmsHome.types";
 import { buildLinkContextFromSections } from "@/features/cms/utils/buildLinkContext";
+import { FormSection } from "@/features/website-forms/components/FormSection";
 import { useSapilCopy } from "../../i18n/SapilCopy";
 import { AboutBlock } from "./AboutBlock";
 import { planHome, type HomeBlock } from "./cmsSections";
@@ -68,6 +69,8 @@ function Block({ block, occurrence }: { block: HomeBlock; occurrence: number }) 
       return <HomeReels heading={block.heading} title={block.title} subtitle={block.subtitle} />;
     case "about":
       return <AboutBlock story={block.story} />;
+    case "form":
+      return <FormSection config={block.config} />;
     default:
       return null;
   }

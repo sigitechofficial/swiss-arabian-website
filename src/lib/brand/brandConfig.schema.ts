@@ -104,6 +104,11 @@ export const brandConfigSchema = z.object({
     employeeBenefits: z.boolean(),
     /** `/reviews`: every product's reviews on one page */
     reviews: z.boolean(),
+    /**
+     * `/account/payments` (saved cards). Off: no tab, tile or link, and the address sends the
+     * shopper to the account dashboard (FEATURE_OFF_REDIRECTS) instead of a "not found" page.
+     */
+    accountPayments: z.boolean(),
   }),
   /**
    * The brand's own catalogue landmarks the shared pages link to. Each brand names its collection

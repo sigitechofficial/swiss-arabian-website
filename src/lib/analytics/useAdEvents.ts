@@ -14,6 +14,7 @@ import {
   googleBeginCheckout,
   googlePurchase,
   googleSearch,
+  googleViewCart,
   googleViewItem,
   type GoogleItem,
 } from "./googleEvents";
@@ -48,31 +49,49 @@ export function useAdSearch(term: string | null): void {
   useOnce(term, "analytics", () => googleSearch(term ?? ""));
 }
 
+type CheckoutLine = {
+  sku: string | null;
+  productName?: string | null;
+  quantity: string | null;
+  unitPriceEstimate: string | null;
+};
+
+/** The checkout's lines as the events' items. */
+export function checkoutItems(lines: CheckoutLine[]): GoogleItem[] {
+  return lines.map((line) => ({
+    sku: line.sku,
+    name: line.productName,
+    quantity: Number.parseInt(line.quantity ?? "", 10) || 1,
+    unitPrice: line.unitPriceEstimate == null ? null : Number(line.unitPriceEstimate),
+  }));
+}
+
+/** The bag page with the server's prices on it. `bag` null: empty, or still being priced. */
+export function useGoogleViewCart(
+  bag: { id: string; items: GoogleItem[]; total: number; currency: string; coupons: string[] } | null,
+): void {
+  useOnce(bag?.id, "analytics", () =>
+    bag ? googleViewCart(bag.items, { value: bag.total, currency: bag.currency, coupons: bag.coupons }) : false,
+  );
+}
+
 export function useAdInitiateCheckout(
   checkout:
     | {
         id: string;
-        items: {
-          sku: string | null;
-          productName?: string | null;
-          quantity: string | null;
-          unitPriceEstimate: string | null;
-        }[];
+        items: CheckoutLine[];
         total: string | null | undefined;
         currency: string | null | undefined;
+        coupons?: string[];
       }
     | null,
 ): void {
-  const items = (): GoogleItem[] =>
-    (checkout?.items ?? []).map((item) => ({
-      sku: item.sku,
-      name: item.productName,
-      quantity: Number.parseInt(item.quantity ?? "", 10) || 1,
-      unitPrice: item.unitPriceEstimate == null ? null : Number(item.unitPriceEstimate),
-    }));
+  const items = () => checkoutItems(checkout?.items ?? []);
   const total = checkout?.total == null ? null : Number(checkout.total);
   useOnce(checkout?.id, "marketing", () => adInitiateCheckout(items(), total, checkout?.currency));
-  useOnce(checkout?.id, "analytics", () => googleBeginCheckout(items(), total, checkout?.currency));
+  useOnce(checkout?.id, "analytics", () => 
+    googleBeginCheckout(items(), { value: total, currency: checkout?.currency, coupons: checkout?.coupons }),
+  );
 }
 
 /** Orders already reported from this browser (each list is removed when its cookies are refused). */
@@ -105,6 +124,10 @@ function reportOrder(key: string, orderId: string, createdAt: string, send: () =
   return sent;
 }
 
+/** An amount the order states; null when it does not (never 0 by guess). */
+const amount = (value: string | null | undefined): number | null =>
+  value == null || value.trim() === "" ? null : Number(value);
+
 /** `order` null: not confirmed (still pending, failed, cancelled or refunded). */
 export function useAdPurchase(
   order:
@@ -112,7 +135,9 @@ export function useAdPurchase(
         orderId: string;
         createdAt: string;
         currency: string;
-        totals: { total: string };
+        totals: { total: string; tax?: string | null; shipping?: string | null };
+        /** The codes used on the order. */
+        coupons?: string[];
         lines: {
           sku: string;
           productName?: string | null;
@@ -141,7 +166,13 @@ export function useAdPurchase(
   useOnce(order?.orderId, "analytics", () =>
     order
       ? reportOrder(GOOGLE_PURCHASES_KEY, order.orderId, order.createdAt, () =>
-          googlePurchase(order.orderId, items(), Number(order.totals.total), order.currency),
+          googlePurchase(order.orderId, items(), {
+            value: Number(order.totals.total),
+            currency: order.currency,
+            tax: amount(order.totals.tax),
+            shipping: amount(order.totals.shipping),
+            coupons: order.coupons,
+          }),
         )
       : false,
   );

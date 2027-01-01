@@ -95,6 +95,14 @@ export const productTile =
 export const tileGround =
   "isolate bg-[image:var(--tile-product,none)] [&_img]:[mix-blend-mode:var(--tile-blend,normal)]";
 
+/**
+ * Every product photo in the account, order, tracking, returns and success pages: the product cards'
+ * cream gradient tile, 8px corners, no border (owner, 2027-01-01). Callers add only the size.
+ */
+export const productThumb =
+  `${tileGround} grid shrink-0 place-items-center overflow-hidden ${photoCorner} bg-[var(--cream-2)] text-[var(--copper)] [&_img]:size-full [&_img]:object-contain`;
+
+
 export const cardMedia = `${mediaFrame} p-0`;
 
 export const cardMediaSwap = "isolate";
@@ -318,3 +326,20 @@ export const cardNote = "mt-[2px] text-caption text-[var(--ink-2,#5b5148)]";
 
 export const productStrip =
   "m-0 flex list-none items-stretch [--strip-gap:0.75rem] max-[767px]:[--strip-gap:0.5rem] gap-[var(--strip-gap)] overflow-x-auto p-0 [scrollbar-width:none] snap-x snap-mandatory [scroll-padding-inline:0] rtl:[direction:rtl] [&::-webkit-scrollbar]:hidden";
+
+/**
+ * An offer as a diagonal ribbon across the photo's top corner (admin "On product cards: a diagonal
+ * ribbon"; owner, 2027-01-01). Mirrored in right-to-left pages.
+ */
+const ribbonBase =
+  "pointer-events-none absolute z-[3] bg-copper py-1 text-center text-caption leading-tight font-medium text-white shadow-[0_2px_6px_rgba(36,31,27,0.18)]";
+export const cardRibbon = `${ribbonBase} top-[18px] -start-[46px] w-[168px] -rotate-45 rtl:rotate-45`;
+/**
+ * The ribbon in the other top corner (admin "Corner: top right"): further along its diagonal, so it
+ * passes below the wishlist heart that sits in that corner instead of under it.
+ */
+export const cardRibbonEnd = `${ribbonBase} top-[56px] -end-[60px] w-[220px] rotate-45 rtl:-rotate-45`;
+
+/** An offer tag in the other top corner, under the wishlist heart (admin "Corner: top right"). */
+export const cardOfferTagEnd =
+  "pointer-events-none absolute top-[3.5rem] inset-e-3 z-[5] flex flex-col items-end [&_p]:static";

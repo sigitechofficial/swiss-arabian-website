@@ -18,6 +18,9 @@ import {
 } from "@/features/account/components/AccountStatus";
 import { accountBtnGhost } from "@/features/account/constants/accountForm";
 import { accountContainer } from "@/features/account/constants/accountLayout";
+import { AccountEmptyBlock } from "@/features/account/components/AccountEmptyBlock";
+import { accountBlock, accountChip } from "@/styles/accountChrome";
+import { Star } from "lucide-react";
 import { resolveCatalogImageUrl } from "@/features/catalog/utils/resolveCatalogImageUrl";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
 import { useMyReviewsFeed } from "../hooks/useProductReviews";
@@ -93,7 +96,9 @@ export function AccountReviewsPageView() {
       />
 
       <div className={`${accountContainer} pb-16`}>
-        <div className="mb-6 flex flex-wrap gap-2">
+        {/* Filters only once there is something to filter (owner, 2027-01-01). */}
+        {status === null && items.length === 0 && !feed.isLoading ? null : (
+        <div className="mb-4 flex flex-wrap gap-2">
           {FILTERS.map((filter) => {
             const active = status === filter.value;
             return (
@@ -104,17 +109,15 @@ export function AccountReviewsPageView() {
                   setStatus(filter.value);
                   setEditingId(null);
                 }}
-                className={`rounded-full px-3.5 py-1.5 text-label font-semibold ${
-                  active
-                    ? "bg-terra text-white"
-                    : "border border-sa-border text-sa-secondary hover:border-terra hover:text-terra"
-                }`}
+                aria-pressed={active}
+                className={accountChip}
               >
                 {t(filter.label)}
               </button>
             );
           })}
         </div>
+        )}
 
         {feed.isLoading && items.length === 0 ? (
           <PageLoading shape="list" label={t("myReviews.loading")} />
@@ -123,13 +126,13 @@ export function AccountReviewsPageView() {
             {t("myReviews.loadFailed")}
           </p>
         ) : items.length === 0 ? (
-          <p className="text-body-sm text-sa-secondary">{emptyCopy}</p>
+          <AccountEmptyBlock icon={Star} title={emptyCopy} />
         ) : (
-          <ul className="flex flex-col gap-5">
+          <ul className="m-0 flex list-none flex-col gap-3 p-0">
             {items.map((review) => (
               <li
                 key={review.reviewId}
-                className="border border-sa-border p-5"
+                className={accountBlock}
               >
                 <AccountReviewCard
                   review={review}
@@ -269,7 +272,7 @@ function AccountReviewCard({
       ) : (
         <>
           {review.title ? (
-            <h3 className="mt-4 text-body font-semibold text-sa-primary">
+            <h3 className="mt-4 text-body-sm font-medium text-sa-primary">
               {review.title}
             </h3>
           ) : null}

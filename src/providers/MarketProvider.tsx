@@ -12,7 +12,6 @@ import {
 } from "react";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { marketDisplayName } from "@/features/markets/utils/countryMarketSuggestion";
-import { destinationCountries } from "@/features/markets/utils/destinationCountries";
 import { MarketSwitchConfirm } from "@/features/markets/components/MarketSwitchConfirm";
 import { useMarketSwitchConfirmation } from "@/features/markets/hooks/useMarketSwitchConfirmation";
 import { useRouter } from "next/navigation";
@@ -69,7 +68,10 @@ type RegionOption = {
   id: string;
   label: string;
   flag?: string;
+  /** The market's country: phone codes and address forms start from it, nominal or not. */
   countryCode?: string;
+  /** Serves many countries: a globe is shown instead of its country's flag (889). */
+  manyCountries?: boolean;
 };
 
 type MarketContextValue = {
@@ -92,6 +94,20 @@ type MarketContextValue = {
   /** The selected market's saved time zone (admin Market → Basics); null until known or when none is saved. */
   timeZone: string | null;
 };
+
+/** A market as this shopper reads it: in the page's language, its code when it has no name. */
+const shopperMarketName = (market: StorefrontMarket, language: string) =>
+  marketDisplayName(
+    {
+      ...market,
+      name: market.name.trim() || market.zoneCode,
+      countryCode: isoForMarket({
+        zoneCode: market.zoneCode,
+        countryCode: market.countryCode || market.catalogContext.countryCode,
+      }),
+    },
+    language,
+  );
 
 const MarketContext = createContext<MarketContextValue | null>(null);
 
@@ -178,18 +194,11 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       });
       return {
         id: market.zoneCode,
-        // In the page's language (owner 2026-12-12): admin names are English.
-        // A market that delivers to other countries (Global, nominally US) keeps its admin name.
-        label: marketDisplayName({
-          adminName: market.name.trim() || market.zoneCode,
-          countryCode: destinationCountries(market.delivery?.countryCodes, countryCode) ? null : countryCode,
-          locale: pathLanguage,
-        }),
+        // In the page's language (owner 2026-12-12).
+        label: shopperMarketName(market, pathLanguage),
         countryCode,
-        flag: flagForMarket({
-          zoneCode: market.zoneCode,
-          countryCode,
-        }),
+        manyCountries: market.manyCountries === true,
+        flag: market.manyCountries ? undefined : flagForMarket({ zoneCode: market.zoneCode, countryCode }),
       };
     });
   }, [marketsQuery.data, marketsQuery.isError, shoppable, pathLanguage]);
@@ -360,7 +369,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     confirmMarket(pick.zoneCode, nextCtx);
     if (current.selectedMarketId && current.selectedMarketId !== pick.zoneCode) {
       refreshMarketScopedData({
-        marketName: previous?.name?.trim() || current.selectedMarketId,
+        marketName: previous ? shopperMarketName(previous, pathLanguage) : current.selectedMarketId,
         itemCount: useCartStore.getState().lines.length,
       });
     }
@@ -440,7 +449,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
       // market's lines under the new market's key.
       void Promise.resolve(useCartStore.persist.rehydrate()).then(() => {
         refreshMarketScopedData({
-          marketName: previousMarket?.name?.trim() || marketId || "",
+          marketName: previousMarket ? shopperMarketName(previousMarket, pathLanguage) : marketId || "",
           itemCount: previousItemCount,
         });
         redrawForMarket();
@@ -466,7 +475,6 @@ export function MarketProvider({ children }: { children: ReactNode }) {
   // The market's name as the shopper reads it: the switcher's own label, in the page's language.
   const marketName = (id: string | null) =>
     (id && regionOptions.find((option) => option.id === id)?.label) ||
-    (id && shoppable.find((item) => item.zoneCode === id)?.name?.trim()) ||
     id ||
     "";
   // A market as the switch question names it: its name, flag and currency (owner 2026-12-12).
@@ -475,6 +483,7 @@ export function MarketProvider({ children }: { children: ReactNode }) {
     return {
       name: marketName(id),
       countryCode: regionOptions.find((option) => option.id === id)?.countryCode ?? null,
+      manyCountries: market?.manyCountries === true,
       currency: market?.catalogContext?.currencyCode ?? market?.defaultCurrencyCode ?? null,
     };
   };

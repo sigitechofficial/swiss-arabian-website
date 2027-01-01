@@ -8,6 +8,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { localizeHref } from "@/lib/i18n/localePath";
 import { useEffect, useRef, type ReactNode } from "react";
 import { recommendationIndexForClick } from "@/lib/analytics/useRecommendationTracking";
+import { useProductListEvents } from "@/lib/analytics/useProductListEvents";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { CatalogInfiniteSentinel } from "@/features/catalog/components/CatalogInfiniteSentinel";
 import { toCatalogProducts } from "@/features/catalog/utils/toCatalogProduct";
@@ -19,7 +20,7 @@ import {
   SEARCH_SORT_OPTIONS,
 } from "../constants";
 import { useCatalogSearch } from "../hooks/useCatalogSearch";
-import { useSearchResultsReport } from "../hooks/useSearchResultsReport";
+import { SEARCH_LIST, useSearchResultsReport } from "../hooks/useSearchResultsReport";
 import { useNewLaunchesPreview } from "../hooks/useNewLaunchesPreview";
 import { useSearchShortcuts } from "../hooks/useSearchShortcuts";
 import { rememberSearchQuery } from "../utils/recentSearches";
@@ -90,6 +91,8 @@ export function SearchPageView({
   }, [trimmed]);
 
   const reportClick = useSearchResultsReport(trimmed, { isSettled, total });
+  // Only the answer to these words: until it lands the page shows the previous search's products.
+  const onProductClick = useProductListEvents(hasQuery && isSettled ? SEARCH_LIST : null, products, trimmed);
 
   const noMatch = hasQuery && !tooShortQuery && !isError && !isLoading && !products.length;
 
@@ -190,6 +193,7 @@ export function SearchPageView({
               if (!target) return;
               const index = recommendationIndexForClick(target, event.currentTarget, cards);
               if (index >= 0) reportClick(cards[index], index + 1);
+              onProductClick(event);
             }}
           >
             <WishlistStatusScope>

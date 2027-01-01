@@ -30,11 +30,10 @@ import {
   trackFootnote,
   trackHeader,
   trackIntro,
-  trackNumberTitle,
   trackResultColumn,
   trackTitle,
 } from "@/styles/trackChrome";
-import { accountPanel, accountPanelBody, accountPanelHead, accountPanelTitle } from "@/styles/accountChrome";
+import { accountPageHeading, accountPanel, accountPanelBody, accountPanelHead, accountPanelTitle } from "@/styles/accountChrome";
 import { PackageSearch } from "lucide-react";
 import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/components/OrderAfterSalesPanels";
 import { useGuestOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
@@ -94,10 +93,10 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
     const units = trackingUnitCount(summary);
     return (
       <CheckoutStateShell current={t("track.trackOrder")}>
-        <div className={trackResultColumn}>
+        <div className={trackResultColumn} data-weight-cap="">
           <header className={trackHeader}>
             <p className={trackEyebrow}>{t("track.eyebrow")}</p>
-            <h1 className={trackNumberTitle}>
+            <h1 className={accountPageHeading}>
               <bdi>{orderDisplayNumber(summary)}</bdi>
             </h1>
             <p className={trackIntro}>
@@ -169,7 +168,7 @@ export function GuestTrackingPageView({ orderNumber }: { orderNumber: string }) 
 
   return (
     <CheckoutStateShell current={t("track.trackOrder")}>
-      <div className={trackColumn}>
+      <div className={trackColumn} data-weight-cap="">
         <header className={trackHeader}>
           <span className={trackBadge} aria-hidden="true">
             <PackageSearch strokeWidth={1.5} />

@@ -91,6 +91,7 @@ import { leavesOnText } from "@/lib/format/closedDays";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { BagLineNotices } from "@/features/cart/components/BagLineNotices";
 import { SAPIL_CHECKOUT_NOTICES } from "../../components/bag/bagNotices";
+import { PickupPointPicker, type PickupPointStyles } from "@/features/checkout/components/pickup/PickupPointPicker";
 import { CHECKOUT_FORM_ID, WalletFieldsCheckProvider, WalletOrderPlacementProvider } from "@/features/checkout/context/WalletOrderPlacement";
 
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -127,6 +128,25 @@ function validateAddress(
 }
 
 type QuestionErrors = Record<string, string | undefined>;
+
+const pickupStyles: PickupPointStyles = {
+  root: "mt-[14px] flex flex-col gap-[12px] rounded-[20px] border border-sapil-line p-[18px] outline-none",
+  title: "text-[15px] font-[500] text-sapil-ink",
+  text: "text-[13px] leading-[1.5] text-sapil-ink-2",
+  error: "text-[13px] leading-[1.5] text-sapil-sale",
+  input: "min-h-[48px] rounded-[14px] border border-sapil-line bg-sapil-white px-[16px] text-[16px] text-sapil-ink",
+  button:
+    "min-h-[48px] rounded-[14px] border border-sapil-line bg-sapil-white px-[16px] text-[14px] text-sapil-ink hover:border-sapil-ink disabled:opacity-55",
+  link: "min-h-[44px] self-start text-[14px] font-[500] text-sapil-ink underline underline-offset-4 disabled:opacity-55",
+  option:
+    "rounded-[14px] border border-sapil-line bg-sapil-white px-[16px] py-[12px] hover:border-sapil-ink disabled:cursor-not-allowed disabled:opacity-55",
+  optionActive: "!border-sapil-ink",
+  name: "text-[14px] font-[500] text-sapil-ink",
+  tag: "shrink-0 text-[13px] text-sapil-ink-2",
+  map: "h-[260px] w-full overflow-hidden rounded-[14px] border border-sapil-line",
+  pinColor: "var(--sapil-accent)",
+  activePinColor: "var(--sapil-accent-2)",
+};
 
 /** Client check of the market's checkout questions (inline message under each one that needs an answer). */
 function validateQuestions(questions: readonly CheckoutQuestion[], answers: CheckoutAnswers, t: SapilTranslator): QuestionErrors {
@@ -445,6 +465,7 @@ export function SapilCheckoutPage() {
 
   /* ——— shipping + payment data ——— */
   const deliveryTitles = deliveryOptionTitles(checkout.deliveryMethods);
+  const chosenDelivery = checkout.deliveryMethods.find((method) => method.zoneDeliveryMethodId === checkout.selectedDeliveryId);
   const deliveryOptions: RadioCardOption[] = checkout.deliveryMethods.map((method) => ({
     value: method.zoneDeliveryMethodId,
     title: deliveryTitles.get(method.zoneDeliveryMethodId) ?? method.displayName,
@@ -650,9 +671,23 @@ export function SapilCheckoutPage() {
                 options={deliveryOptions}
                 value={checkout.selectedDeliveryId}
                 onChange={(id) => void checkout.chooseDelivery(id)}
-                dispatchMethodCode={checkout.deliveryMethods.find((method) => method.zoneDeliveryMethodId === checkout.selectedDeliveryId)?.methodCode}
+                dispatchMethodCode={chosenDelivery?.methodCode}
                 message={optionsNotKnownYet(checkout.status) ? t("checkout.methodLoading") : <SapilNoOptions message={t("checkout.methodNone")} />}
-              />
+              >
+                {chosenDelivery?.needsPickupPoint ? (
+                  <PickupPointPicker
+                    key={chosenDelivery.zoneDeliveryMethodId}
+                    sessionId={checkout.session?.checkoutSessionId ?? null}
+                    deliveryMethodId={chosenDelivery.deliveryMethodId}
+                    countryCode={checkout.session?.context?.countryCode ?? null}
+                    city={f.shipping.city || f.shipping.emirate}
+                    chosen={checkout.session?.selectedDeliveryMethod?.pickupPoint ?? null}
+                    disabled={f.submitting}
+                    onChoose={(pointId) => checkout.chooseDelivery(chosenDelivery.zoneDeliveryMethodId, pointId)}
+                    styles={pickupStyles}
+                  />
+                ) : null}
+              </ShippingMethodSection>
               <BillingSection
                 same={f.billingSame}
                 onSame={f.setBillingSame}

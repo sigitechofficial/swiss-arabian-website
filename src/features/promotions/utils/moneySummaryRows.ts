@@ -6,7 +6,8 @@
  * points and what was charged (D82) and listed the offers' saving twice (AUD-05).
  *
  * Order: subtotal, discount (unless the offers are listed one by one), delivery, delivery discount,
- * tax, free gifts, total, then the tenders (points, gift cards, store credit, exchange credit), rounding and the amount due (only
+ * tax, free gifts, total, then the tenders (points, gift cards, store credit, exchange credit), rounding, what goes back for
+ * items cancelled after the order was placed, and the amount due (only
  * when tenders or rounding make it differ from the total), then the offers' total saving.
  */
 
@@ -39,6 +40,8 @@ export type MoneySummaryRow =
   /** A replacement order: the part covered by the item sent back. */
   | { kind: "exchangeCredit"; amount: number }
   | { kind: "rounding"; amount: number }
+  /** An order that lost items after it was paid: the part of the tenders that goes back for them. */
+  | { kind: "cancelledRefund"; amount: number }
   | { kind: "amountDue"; amount: number }
   | { kind: "savings"; amount: number };
 
@@ -77,6 +80,12 @@ export type MoneySummaryInput = {
   storeCredit?: number | null;
   /** On a replacement order: what the item sent back covered. */
   exchangeCredit?: number | null;
+  /**
+   * The order has items cancelled after it was placed: its total is lower now, but the tenders are still
+   * what was taken at first. Without a row for the difference the summary does not add up ("Total 150,
+   * Paid by gift card −230").
+   */
+  hasCancelledItems?: boolean;
   /** The server's payable rounding (≤ 0): what is due was rounded down to the market's step. */
   payableRounding?: number | null;
   /** What the payment method collects, as the server worked it out. */
@@ -182,6 +191,15 @@ export function moneySummaryRows(input: MoneySummaryInput): MoneySummaryRow[] {
     if (positive(input.storeCredit)) rows.push({ kind: "storeCredit", amount: input.storeCredit });
     if (positive(input.exchangeCredit)) rows.push({ kind: "exchangeCredit", amount: input.exchangeCredit });
     if (rounding != null) rows.push({ kind: "rounding", amount: Math.abs(rounding) });
+    if (input.hasCancelledItems) {
+      const tenders =
+        (loyalty?.amount ?? 0) +
+        cards.reduce((sum, card) => sum + card.amount, 0) +
+        (positive(input.storeCredit) ? input.storeCredit : 0) +
+        (positive(input.exchangeCredit) ? input.exchangeCredit : 0);
+      const back = tenders + Math.abs(rounding ?? 0) + (payable as number) - input.total;
+      if (back >= 0.0005) rows.push({ kind: "cancelledRefund", amount: back });
+    }
     rows.push({ kind: "amountDue", amount: payable as number });
   }
   if (positive(input.totalSavings)) rows.push({ kind: "savings", amount: input.totalSavings });

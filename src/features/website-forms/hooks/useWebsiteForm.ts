@@ -4,13 +4,15 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isValidMobile } from "@/components/ui/phone/usePhoneNumberField";
 import { sendFailure, sendWebsiteForm, type SendFailure } from "../api/websiteForm.service";
+import { adFormSent } from "@/lib/analytics/adEvents";
+import { googleFormSent } from "@/lib/analytics/googleEvents";
 import { localizeHref } from "@/lib/i18n/localePath";
 import type { AnswerProblem, FormAnswers, FormField, FormFiles, FormNext, FormProblems, WebsiteForm } from "../types";
 import {
   answersToSend,
   askedFields,
   clearDraft,
-  fileProblem,
+  filesProblem,
   formParts,
   isBlank,
   problemsOf,
@@ -38,7 +40,17 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
  * A website form as the person fills it in: every part open at once and one button that checks everything,
  * then sends. Answers (never files) stay in this tab until they are sent.
  */
-export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm; zoneCode: string; language: string }) {
+export function useWebsiteForm({
+  form,
+  zoneCode,
+  language,
+  onSent,
+}: {
+  form: WebsiteForm;
+  zoneCode: string;
+  language: string;
+  onSent?: () => void;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [answers, setAnswers] = useState<FormAnswers>({});
@@ -106,7 +118,10 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
         extra: extra.current,
       });
       forgetDraft();
+      adFormSent(form.key);
+      googleFormSent(form.key);
       setReference(result.reference);
+      onSent?.();
       setNext(result.next ?? null);
       look("start");
       // The page staff chose. The thank-you stands here meanwhile, and stays when the page does not open.
@@ -154,18 +169,29 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       setProblems((now) => without(now, field.key));
       setFailure(null);
     },
-    addFile(field: FormField, file: File | null): AnswerProblem | null {
+    /** Files chosen for a question, added to those it has. */
+    addFiles(field: FormField, chosen: File[]): AnswerProblem | null {
       touched.current = true;
       requestId.current = null;
       setFailure(null);
-      const problem = file ? fileProblem(field, file, form.maxFileBytes) : null;
+      const problem = filesProblem(form, field, chosen, files);
       if (problem) {
         setProblems((now) => ({ ...now, [field.key]: problem }));
         return problem;
       }
       setProblems((now) => without(now, field.key));
-      setFiles((now) => (file ? { ...now, [field.key]: file } : without(now, field.key)));
+      setFiles((now) => ({ ...now, [field.key]: [...(now[field.key] ?? []), ...chosen] }));
       return null;
+    },
+    removeFile(field: FormField, file: File) {
+      touched.current = true;
+      requestId.current = null;
+      setFailure(null);
+      setProblems((now) => without(now, field.key));
+      setFiles((now) => {
+        const left = (now[field.key] ?? []).filter((other) => other !== file);
+        return left.length ? { ...now, [field.key]: left } : without(now, field.key);
+      });
     },
     /** Leaving a field that was filled in, also when it was emptied again: say at once when it is not right. */
     checkOne(field: FormField) {

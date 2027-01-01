@@ -81,20 +81,24 @@
   font-weight: 500 !important;
 }
 /*
- * Compact policies: body text in the reading font (Outfit, narrower than the house font), headings,
- * figures and buttons in the house font. Outfit has no Arabic letters: Arabic falls through to the
- * site's stack. To go back: drop the class d2-reading from D2PolicyPage.
+ * The information pages (FAQ, policies, Our story, Contact): headings and body text in the fonts staff
+ * choose in the admin (Website → Page designs → Fonts), the brand's own font or the reading font (Outfit).
+ * The wrapper sets --d2-heading-font and --d2-body-font (lib/site/pageFonts.ts, D2ReadingFonts).
+ * Outfit has no Arabic letters: on Arabic pages the Arabic face comes first (Outfit's stand-in while loading
+ * is the system's Arial, which has Arabic letters and took them before the site's stack was reached). GE SS
+ * has no Latin letters or digits: those stay in the chosen font.
  */
-.d2-reading {
-  font-family: var(--font-reading), var(--font-site);
+.d2-fonts {
+  font-family: var(--d2-body-font, var(--font-site)), var(--font-site);
 }
-/* Arabic script: the Arabic face first. Outfit's stand-in while loading is the system's Arial, which has Arabic
-   letters and took them before the site's stack was reached. GE SS has no Latin letters or digits: those stay Outfit. */
-html[data-script="Arab"] .d2-reading {
-  font-family: var(--brand-font-arabic, "GE SS"), var(--font-reading), var(--font-site);
+.d2-fonts :is(h1, h2, h3, summary, button, .d2-btn, [data-house-type]) {
+  font-family: var(--d2-heading-font, var(--font-site)), var(--font-site);
 }
-.d2-reading :is(h1, h2, h3, summary, button, .d2-btn, [data-house-type]) {
-  font-family: var(--font-site);
+html[data-script="Arab"] .d2-fonts {
+  font-family: var(--brand-font-arabic, "GE SS"), var(--d2-body-font, var(--font-site)), var(--font-site);
+}
+html[data-script="Arab"] .d2-fonts :is(h1, h2, h3, summary, button, .d2-btn, [data-house-type]) {
+  font-family: var(--brand-font-arabic, "GE SS"), var(--d2-heading-font, var(--font-site)), var(--font-site);
 }
 /*
  * The form pages (Join our team, Become a sales partner). Two neutral greys, both lighter than the usual

@@ -4,7 +4,7 @@ import {
   normalizeCountryCode,
   regionChoices,
   regionSetFor,
-  toRegionSet, addressLinesFromParts } from "./addressRegions";
+  toRegionSet, addressLinesFromParts, partsFromAddress, type AddressPartKey } from "./addressRegions";
 
 /** Kuwait's list as the backend serves it (admin Settings → Address regions). */
 const kuwait = toRegionSet({
@@ -49,6 +49,23 @@ describe("address regions from the backend", () => {
     expect(
       addressLinesFromParts({ area: "Salmiya", block: "3", street: "12", building: "7", floor: "2", flat: "5" }),
     ).toEqual({ address1: "Block 3, Street 12", address2: "Building 7, Floor 2, Flat 5", city: "Salmiya" });
+  });
+
+  it("reads the parts back out of a saved address, or leaves one it cannot read back exactly", () => {
+    const format = (["area", "block", "street", "building", "flat"] as AddressPartKey[]).map((key) => ({ key, required: false }));
+    const parts = { area: "Salmiya", block: "3", street: "12", building: "7", flat: "5" };
+    expect(partsFromAddress(format, addressLinesFromParts(parts))).toEqual(parts);
+    // A street without a label, with its own comma.
+    expect(partsFromAddress(format, { address1: "Block 3, Gulf Road, near the tower", address2: "Flat 5", city: "Salmiya" })).toEqual({
+      area: "Salmiya", block: "3", street: "Gulf Road, near the tower", flat: "5",
+    });
+    for (const address of [
+      { address1: "Block 3, Street 12", address2: "behind the mosque" },
+      { address1: "Gulf Road, Block 3" },
+      { address1: "12 Gulf Road" },
+      { address1: "Zone 61, Street 12" },
+    ]) expect(partsFromAddress(format, address)).toBeNull();
+    expect(partsFromAddress(null, { address1: "Block 3" })).toBeNull();
   });
 
   it("matches a map result by alias, exact or partial name, case- and accent-free", () => {

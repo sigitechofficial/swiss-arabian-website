@@ -49,6 +49,7 @@ export function OrderMoneyRows({
   currency,
   paymentLabel,
   listedOffers,
+  hasCancelledItems,
   beforeTotal,
   totalClassName,
   saveClassName,
@@ -60,6 +61,8 @@ export function OrderMoneyRows({
   paymentLabel: ReactNode;
   /** The order's offers listed one by one above the total: no second "Discount" row for them. */
   listedOffers?: readonly OrderAppliedOffer[] | null;
+  /** Some items were cancelled after the order was placed: what goes back for them gets its own row. */
+  hasCancelledItems?: boolean;
   beforeTotal?: ReactNode;
   totalClassName?: string;
   saveClassName?: string;
@@ -82,6 +85,7 @@ export function OrderMoneyRows({
     giftCards: Number(totals.giftCardApplied ?? 0) > 0 ? [{ key: "gc", amount: Number(totals.giftCardApplied) }] : [],
     storeCredit: Number(totals.storeCreditApplied ?? 0),
     exchangeCredit: Number(totals.exchangeCreditApplied ?? 0),
+    hasCancelledItems,
     payableRounding: totals.payableRounding != null ? Number(totals.payableRounding) : null,
     amountPayable: totals.amountPayable != null ? Number(totals.amountPayable) : null,
   });
@@ -160,6 +164,13 @@ export function OrderMoneyRows({
               <div key="rounding">
                 <dt>{t("promotions.summary.rounding")}</dt>
                 <dd dir="ltr">−{formatMoney(row.amount, currency)}</dd>
+              </div>
+            );
+          case "cancelledRefund":
+            return (
+              <div key="cancelledRefund">
+                <dt>{t("orders.cancelledItemsRefund")}</dt>
+                <dd dir="ltr">{formatMoney(row.amount, currency)}</dd>
               </div>
             );
           case "amountDue":

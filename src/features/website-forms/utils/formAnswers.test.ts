@@ -7,9 +7,11 @@ import {
   askedFields,
   clearDraft,
   fileProblem,
+  filesProblem,
   formParts,
   readDraft,
   saveDraft,
+  withOtherAnswers,
 } from "./formAnswers";
 
 const field = (key: string, type: FormField["type"], more: Partial<FormField> = {}): FormField => ({
@@ -82,6 +84,9 @@ describe("one answer", () => {
     ["NUMBER", "\u0665", null],
     ["NUMBER", "-1", "INVALID"],
     ["DATE", "2027-02-30", "INVALID"],
+    ["TIME", "24:00", "INVALID"],
+    ["TIME", "09:05", null],
+    ["RATING", "4", null],
     ["TEXT", "a".repeat(201), "TOO_LONG"],
     ["TEXT", "   ", "REQUIRED"],
   ] as const)("%s %s: %s", (type, value, expected) => {
@@ -99,6 +104,40 @@ describe("one answer", () => {
     expect(fileProblem(field("cv", "FILE", { photos: true }), file("cv.jpg"), 1000)).toBeNull();
     expect(fileProblem(field("cv", "FILE"), file("cv.pdf", 0), 1000)).toBe("FILE_TYPE");
     expect(fileProblem(field("cv", "FILE"), file("cv.pdf", 1001), 1000)).toBe("FILE_TOO_LARGE");
+  });
+});
+
+describe("the newer questions", () => {
+  it("keeps a number between its smallest and largest", () => {
+    const problem = (value: string) =>
+      answerProblem(field("guests", "NUMBER", { min: 2, max: 10 }), { guests: value }, {}, phoneOk);
+    expect([problem("1"), problem("2"), problem("11")]).toEqual(["TOO_SMALL", null, "TOO_LARGE"]);
+  });
+
+  it("counts the files of a question, and all of them together", () => {
+    const file = (size: number) => new File(["a".repeat(size)], "a.pdf");
+    const papers = field("papers", "FILE", { maxFiles: 2, maxFileBytes: 50 });
+    const files = { papers: [file(10)], cv: [file(60)] };
+    const limited = { ...form, maxAllFilesBytes: 100 };
+    expect(filesProblem(limited, papers, [file(20)], files)).toBeNull();
+    expect(filesProblem(limited, papers, [file(51)], files)).toBe("FILE_TOO_LARGE");
+    expect(filesProblem(limited, papers, [file(1), file(1)], files)).toBe("TOO_MANY_FILES");
+    expect(filesProblem(limited, papers, [file(40)], files)).toBe("ALL_FILES_TOO_LARGE");
+    // An older server says no number: one file.
+    expect(filesProblem(form, field("cv", "FILE"), [file(1)], { cv: [file(1)] })).toBe("TOO_MANY_FILES");
+  });
+
+  it('asks for the words of "Other" only once it is chosen, and sends both', () => {
+    const [section] = form.sections;
+    const choice = field("fruit", "MULTI", { other: true, options: options("apple") });
+    const asked = withOtherAnswers(
+      { ...form, sections: [{ ...section, fields: [choice] }] },
+      { other: "Other", which: "Which?" },
+    );
+    expect(asked.sections[0].fields.map((item) => item.label)).toEqual(["fruit", "Which?"]);
+    expect([...askedFields(asked, { fruit: ["apple"] })]).toEqual(["fruit"]);
+    const answers = { fruit: ["apple", "_other"], "fruit._other": " Pear " };
+    expect(answersToSend(asked, answers)).toEqual({ fruit: ["apple", "_other"], "fruit._other": "Pear" });
   });
 });
 

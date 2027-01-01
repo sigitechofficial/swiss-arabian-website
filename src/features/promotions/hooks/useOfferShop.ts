@@ -26,6 +26,11 @@ export type OfferShopProduct = {
   price: string | null;
   amount: string | null;
   inStock: boolean;
+  /** The shop card's own fields, drawn by the shop card's code (CardScent, CardFactsLine). */
+  fragranceFamilyCodes?: string[];
+  rating?: { average: number; count: number } | null;
+  formatLabel?: string | null;
+  targetGender?: "MEN" | "WOMEN" | "UNISEX" | null;
 };
 
 export type OfferShopGroup = {

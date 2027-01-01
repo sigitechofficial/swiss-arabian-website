@@ -13,6 +13,9 @@ describe("product card offer line (G205)", () => {
   it("reads the line, its percentage and title", () => {
     expect(badgeForProduct(discovery, "trio")).toEqual({
       badge: "Buy 3, 15% off",
+      // An older server sends no style: the line under the price.
+      style: "LINE",
+      corner: "START",
       title: "Any 3 oils",
       percent: 15,
       promoPrice: null,
@@ -138,10 +141,17 @@ describe("promo price on cards and the product page (C5 final)", () => {
   });
 
   it("card offer facts for any card list (search, related rows, bag suggestions; gap 37)", () => {
-    expect(cardOfferFor(discovery, "dukhoon")).toEqual({ promotionBadge: "30% off", promotionLabel: "Sale", promotionPercent: 30 });
-    expect(cardOfferFor(discovery, "plain")).toEqual({ promotionBadge: null, promotionLabel: "Sale", promotionPercent: null });
-    expect(cardOfferFor(discovery, "wajd")).toEqual({ promotionBadge: null, promotionLabel: null, promotionPercent: null });
-    expect(cardOfferFor(null, "dukhoon")).toEqual({ promotionBadge: null, promotionLabel: null, promotionPercent: null });
+    expect(cardOfferFor(discovery, "dukhoon")).toEqual({ promotionBadge: "30% off", promotionLabel: "Sale", promotionPercent: 30, promotionStyle: "LINE", promotionCorner: "START" });
+    expect(cardOfferFor(discovery, "plain")).toEqual({ promotionBadge: null, promotionLabel: "Sale", promotionPercent: null, promotionStyle: "LINE", promotionCorner: "START" });
+    expect(cardOfferFor(discovery, "wajd")).toEqual({ promotionBadge: null, promotionLabel: null, promotionPercent: null, promotionStyle: "LINE", promotionCorner: "START" });
+    expect(cardOfferFor(null, "dukhoon")).toEqual({ promotionBadge: null, promotionLabel: null, promotionPercent: null, promotionStyle: "LINE", promotionCorner: "START" });
+    // The admin's choice travels to the card.
+    expect(
+      cardOfferFor(
+        readPromotionDiscovery({ productBadges: [{ productId: "t", campaignCode: "T", badge: "Sale", percent: null, publicTitle: "T", cardStyle: "TAG" }] }),
+        "t",
+      ).promotionStyle,
+    ).toBe("TAG");
   });
 
   it("C8: a tier badge is shown as the server wrote it", () => {

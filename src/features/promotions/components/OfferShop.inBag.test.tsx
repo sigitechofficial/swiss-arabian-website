@@ -3,8 +3,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 // O1: the offer page starts from the bag (Swiss Arabian).
 const openBag = vi.hoisted(() => vi.fn());
-const takeOne = vi.hoisted(() => vi.fn());
-vi.mock("@/features/cart/hooks/useRemoveBagLine", () => ({ useTakeOneFromBag: () => takeOne }));
+const removeLine = vi.hoisted(() => vi.fn());
+const setQuantity = vi.hoisted(() => vi.fn());
+vi.mock("@/features/cart/hooks/useRemoveBagLine", () => ({
+  useRemoveBagLine: () => removeLine,
+  useSetBagLineQuantity: () => setQuantity,
+}));
 vi.mock("@/stores/useCartStore", () => ({
   useCartStore: (pick: (state: { lines: unknown[] }) => unknown) =>
     pick({ lines: [{ variantId: "M1", productId: "m1", quantity: 2, slug: "", title: "Mini One", unitPrice: 50, currency: "AED", remote: true }] }),
@@ -113,6 +117,7 @@ vi.mock("../hooks/useOfferShop", async () => {
 });
 vi.mock("@/components/ui/Toaster", () => ({
   useFailureToast: () => undefined,
+  toast: vi.fn(),
 }));
 
 import { OfferShop } from "./OfferShop";
@@ -124,7 +129,7 @@ describe("O1: the offer page starts from the bag (Swiss Arabian)", () => {
     const { container } = render(<OfferShop code="MINIS" />);
     expect(container.querySelector("[data-in-bag=M1]")).not.toBeNull();
     expect(
-      screen.getByText("Add 2 more to unlock: Save 15%"),
+      screen.getByText("2 more to go"),
     ).toBeInTheDocument();
     // Two places are left to choose.
     expect(
@@ -138,10 +143,12 @@ describe("O1: the offer page starts from the bag (Swiss Arabian)", () => {
     expect(openBag).toHaveBeenCalledTimes(1);
   });
 
-  it("takes a piece already in the bag out from its tile (one unit)", () => {
+  it("takes a piece already in the bag out from its tile, so its place empties", () => {
     render(<OfferShop code="MINIS" />);
     fireEvent.click(screen.getByRole("button", { name: "Remove one Mini One" }));
-    expect(takeOne).toHaveBeenCalledWith(expect.objectContaining({ variantId: "M1" }));
+    // Two in the bag, one place in the set: both go, or the place would still show it (owner, 2027-01-01).
+    expect(removeLine).toHaveBeenCalledWith(expect.objectContaining({ variantId: "M1" }));
+    expect(setQuantity).not.toHaveBeenCalled();
     // A bag piece with no line in the bag (here GONE) has no remove button.
     expect(screen.queryByRole("button", { name: "Remove one Gone Mini" })).toBeNull();
   });

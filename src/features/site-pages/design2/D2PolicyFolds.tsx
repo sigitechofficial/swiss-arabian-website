@@ -41,22 +41,22 @@ type Shared = {
   } | null;
 };
 
-const rowText = "text-label leading-5 text-d2-cocoa";
-const rowTitle = "text-label leading-5 font-medium text-d2-espresso";
+const rowText = "text-body leading-6 text-d2-cocoa";
+const rowTitle = "text-body leading-6 font-medium text-d2-espresso";
 
 /**
- * The policy's own text inside a card, in the card's sizes: 13px reading text, its headings 14px and
- * 13px in the house font; nothing heavier than medium (design2.css, medium-only).
+ * The policy's own text inside a card, in the FAQ's sizes (owner 2027-01-01): 15px text on 24px lines,
+ * its headings 15px; nothing heavier than medium (design2.css, medium-only).
  */
 export const foldBodyClass = [
   "site-page-body",
-  "[&_h2]:mt-5! [&_h2]:mb-1.5! [&_h2]:text-body-sm! [&_h2]:leading-5! [&_h2]:font-normal! [&_h2]:text-d2-espresso! first:[&_h2]:mt-0!",
-  "[&_h3]:mt-4! [&_h3]:mb-1! [&_h3]:text-label! [&_h3]:leading-5! [&_h3]:font-medium! [&_h3]:text-d2-espresso! first:[&_h3]:mt-0!",
-  "[&_h4]:text-label! [&_h4]:font-medium!",
-  "[&_p]:text-label! [&_p]:leading-5.5! [&_p]:text-d2-cocoa!",
-  "[&_li]:text-label! [&_li]:leading-5.5! [&_li]:text-d2-cocoa!",
+  "[&_h2]:mt-5! [&_h2]:mb-1.5! [&_h2]:text-body! [&_h2]:leading-6! [&_h2]:font-normal! [&_h2]:text-d2-espresso! first:[&_h2]:mt-0!",
+  "[&_h3]:mt-4! [&_h3]:mb-1! [&_h3]:text-body! [&_h3]:leading-6! [&_h3]:font-medium! [&_h3]:text-d2-espresso! first:[&_h3]:mt-0!",
+  "[&_h4]:text-body! [&_h4]:font-medium!",
+  "[&_p]:text-body! [&_p]:leading-6! [&_p]:text-d2-cocoa!",
+  "[&_li]:text-body! [&_li]:leading-6! [&_li]:text-d2-cocoa!",
   "[&_a]:text-d2-copper! [&_a]:underline! [&_a]:underline-offset-2!",
-  "[&_table]:w-full [&_table]:text-label [&_td]:border-d2-line [&_th]:border-d2-line",
+  "[&_table]:w-full [&_table]:text-body [&_td]:border-d2-line [&_th]:border-d2-line",
 ].join(" ");
 
 function Lines({ text }: { text: string }) {
@@ -71,7 +71,7 @@ function Lines({ text }: { text: string }) {
 
 function Intro({ text }: { text: string | null | undefined }) {
   return text ? (
-    <p className="mb-3 max-w-180 text-label leading-5 text-d2-cocoa">
+    <p className="mb-3 max-w-180 text-body leading-6 text-d2-cocoa">
       <Lines text={text} />
     </p>
   ) : null;
@@ -119,7 +119,7 @@ function RowGrid({
           {numbered ? (
             <span
               aria-hidden="true"
-              className="w-6 shrink-0 text-body leading-5 font-light text-d2-copper"
+              className="w-6 shrink-0 text-body leading-5 font-normal text-d2-copper"
             >
               {String(index + 1).padStart(2, "0")}
             </span>
@@ -186,7 +186,7 @@ function LinkTiles({
           <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
             <span className={rowTitle}>{item.title}</span>
             {item.body ? (
-              <span className="text-label leading-5 text-d2-cocoa">
+              <span className="text-body leading-6 text-d2-cocoa">
                 {item.body}
               </span>
             ) : null}
@@ -202,6 +202,28 @@ function LinkTiles({
  * The policy's own text (Pages & policies) split at its headings, each topic folding on its own,
  * the opening text first as "Introduction". Text without headings is shown whole.
  */
+type PolicyTopic = { id: string; title: string; html: string };
+
+/** The policy text's topics in this part's range, the opening text first as "Introduction"; null when the text has no headings. */
+function policyTopics(
+  config: Extract<D2Section, { type: "POLICY_TEXT" }>["config"],
+  html: string,
+  locale: string,
+  t: Translator,
+): PolicyTopic[] | null {
+  const split = splitPolicy(html);
+  const ranged = Boolean(config.from || config.to);
+  const intro = !config.from || config.from === 1 ? split.intro : "";
+  const parts = split.parts
+    .slice((config.from ?? 1) - 1, config.to ?? undefined)
+    .map((part) => ({ ...part, title: readableTitle(part.title, locale) }));
+  if (ranged && !parts.length) return [];
+  if (!parts.length) return null;
+  return intro
+    ? [{ id: "introduction", title: t("designPages.policyIntroduction"), html: intro }, ...parts]
+    : parts;
+}
+
 function PolicyTopicsFold({
   config,
   html,
@@ -213,51 +235,19 @@ function PolicyTopicsFold({
   locale: string;
   t: Translator;
 }) {
-  const split = splitPolicy(html);
-  const ranged = Boolean(config.from || config.to);
-  const intro = !config.from || config.from === 1 ? split.intro : "";
-  const parts = split.parts
-    .slice((config.from ?? 1) - 1, config.to ?? undefined)
-    .map((part) => ({ ...part, title: readableTitle(part.title, locale) }));
-  if (ranged && !parts.length) return null;
-  if (!parts.length)
-    return (
-      <div
-        className={foldBodyClass}
-        dangerouslySetInnerHTML={{ __html: html }}
-      />
-    );
-  // The opening text folds as the first topic, as on the topics layout.
-  const topics = intro
-    ? [
-        {
-          id: "introduction",
-          title: t("designPages.policyIntroduction"),
-          html: intro,
-        },
-        ...parts,
-      ]
-    : parts;
+  const topics = policyTopics(config, html, locale, t);
+  if (topics === null)
+    return <div className={foldBodyClass} dangerouslySetInnerHTML={{ __html: html }} />;
+  if (!topics.length) return null;
+  // Inside a card that folds under its own heading: headings with their text, never a second level
+  // of folds (owner 2027-01-01: "don't have accordions within accordions").
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col gap-4 pb-2">
       {topics.map((part) => (
-        <details
-          key={part.id}
-          className="group/topic"
-        >
-          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 py-2 text-label leading-5 font-normal text-d2-espresso hover:text-d2-copper [&::-webkit-details-marker]:hidden">
-            <span>{part.title}</span>
-            <ChevronDown
-              aria-hidden="true"
-              strokeWidth={1.5}
-              className="size-4 shrink-0 text-d2-copper transition-transform duration-200 group-open/topic:rotate-180 motion-reduce:transition-none"
-            />
-          </summary>
-          <div
-            className={`${foldBodyClass} pb-4`}
-            dangerouslySetInnerHTML={{ __html: part.html }}
-          />
-        </details>
+        <div key={part.id} className="flex flex-col gap-1">
+          <h3 className="text-body leading-6 font-medium text-d2-espresso">{part.title}</h3>
+          <div className={foldBodyClass} dangerouslySetInnerHTML={{ __html: part.html }} />
+        </div>
       ))}
     </div>
   );
@@ -423,7 +413,7 @@ function policyFold(
               >
                 <p
                   data-house-type
-                  className="text-title leading-7 font-light text-d2-copper"
+                  className="text-title leading-7 font-normal text-d2-copper"
                 >
                   {fact.figure}
                 </p>
@@ -439,27 +429,37 @@ function policyFold(
         id: section.id,
         title: section.config.heading,
         body: (
-          <p className="max-w-180 text-label leading-5.5 text-d2-cocoa">
+          <p className="max-w-180 text-body leading-6.5 text-d2-cocoa">
             <Lines text={section.config.body} />
           </p>
         ),
       };
     case "POLICY_TEXT": {
       if (!policyHtml) return null;
-      const body = (
-        <PolicyTopicsFold
-          config={section.config}
-          html={policyHtml}
-          locale={locale}
-          t={t}
-        />
-      );
       // The whole text under "Read the full policy" when staff set no heading of their own.
       const title =
         section.config.heading ??
         (section.config.layout === "panel"
           ? t("designPages.readFullPolicy")
           : null);
+      if (!title) {
+        // No heading of its own: each topic is a card of its own, one level of folds only.
+        const topics = policyTopics(section.config, policyHtml, locale, t);
+        if (topics === null)
+          return {
+            id: section.id,
+            title: null,
+            body: <div className={foldBodyClass} dangerouslySetInnerHTML={{ __html: policyHtml }} />,
+          };
+        return topics.map((part) => ({
+          id: `${section.id}-${part.id}`,
+          title: part.title,
+          body: <div className={foldBodyClass} dangerouslySetInnerHTML={{ __html: part.html }} />,
+        }));
+      }
+      const body = (
+        <PolicyTopicsFold config={section.config} html={policyHtml} locale={locale} t={t} />
+      );
       return { id: section.id, title, body };
     }
     default:
@@ -510,7 +510,7 @@ export function D2FoldCard({
       className="group d2-card scroll-mt-(--d2-anchor-top)"
     >
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-4 px-4 py-2.5 md:px-5 [&::-webkit-details-marker]:hidden">
-        <h2 className="min-w-0 text-body-sm leading-5 font-normal text-d2-espresso">
+        <h2 className="min-w-0 text-body leading-6 font-normal text-d2-espresso">
           {fold.title}
         </h2>
         <ChevronDown

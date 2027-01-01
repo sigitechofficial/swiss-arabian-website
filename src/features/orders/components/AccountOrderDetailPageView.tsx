@@ -20,7 +20,7 @@ import {
 } from "@/features/account/api/customerOrders.service";
 import { CancelItemsPicker } from "./CancelItemsPicker";
 import { OrderRefundsPanel } from "./OrderRefundsPanel";
-import { StopOrderBlock } from "./StopOrderBlock";
+import { StopOrderButton, StopOrderPrompt, useStopOrderPrompt } from "./StopOrderBlock";
 import { cancellableOrderLines, cancellableUnits, type CancellableLine } from "../utils/cancelItems";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { AccountStatusPill } from "@/features/account/components/AccountStatus";
@@ -41,6 +41,8 @@ import {
   accountHead,
   accountLayout,
   accountLede,
+  accountOrderCta,
+  accountPageHeading,
   accountPanel,
   accountPanelBody,
   accountPanelHead,
@@ -53,19 +55,26 @@ import {
   orderDetailText,
   orderFactLabel,
   orderHeadMeta,
-  orderLine,
   orderLineMeta,
   orderLineName,
   orderLinePrice,
-  orderLineThumb,
   orderLines,
   orderNotice,
   orderNoticeTone,
   orderSave,
-  orderTotalRow,
   orderTotals,
 } from "@/styles/accountChrome";
-import { crumbsList, pageTitle } from "@/styles/shopChrome";
+import { crumbsList } from "@/styles/shopChrome";
+import {
+  orderGlance,
+  orderGlanceItem,
+  orderGlanceLabel,
+  orderGlanceValue,
+  orderGrandTotal,
+  orderItemPrice,
+  orderItemRow,
+  orderItemThumb,
+} from "@/styles/orderDetailChrome";
 import { AfterSalesRequestsPanel, AfterSalesStart } from "@/features/afterSales/components/OrderAfterSalesPanels";
 import { useOrderAfterSales } from "@/features/afterSales/hooks/useOrderAfterSales";
 import { HistoricalGiftNote } from "./HistoricalGiftNote";
@@ -273,6 +282,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
   const orderReward = useOrderReward(orderId);
+  const stopPrompt = useStopOrderPrompt({ orderId }, detailQuery.data?.stopRequest);
   const afterSales = useOrderAfterSales({
     orderId,
     customerState: detailQuery.data?.order.customerState,
@@ -325,7 +335,13 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
   const itemCount = activeLines.reduce((sum, line) => sum + (Number.parseInt(line.quantity, 10) || 1), 0);
   const cancellableLines = cancellableOrderLines(activeLines);
   const refunds = refundsFromHook;
-  const staffQuote = readEmployeeCheckout((order as { staffPurchase?: unknown }).staffPurchase);
+  const staffCheckout = readEmployeeCheckout((order as { staffPurchase?: unknown }).staffPurchase);
+  // Only a staff order shows the staff discount (owner, 2027-01-01): one the discount was applied to.
+  // A shopper linked to an employee record whose order got no staff price sees nothing about it.
+  const staffQuote =
+    staffCheckout && (staffCheckout.pricingApplied || staffCheckout.lines.some((line) => line.status === "APPLIED"))
+      ? staffCheckout
+      : null;
 
   return (
     <AccountPageShell>
@@ -345,14 +361,11 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
         <header className={accountHead}>
           <div className="min-w-0">
             <p className={accountEyebrow}>{t("account.orderLabel")}</p>
-            <h1 className={`${pageTitle} break-words`}>{reference}</h1>
+            <h1 className={`${accountPageHeading} break-words`}>{reference}</h1>
             <p className={orderHeadMeta}>
               <AccountStatusPill label={label} tone={tone} />
               {note ? <AccountStatusPill {...note} /> : null}
-              <span className={`${accountLede} mt-0!`}>
-                {t("orders.placedOn", { date: formatOrderDate(order.createdAt, { long: true, locale, timeZone }) })} ·{" "}
-                {t("account.itemCount", { count: itemCount })}
-              </span>
+              <span className={`${accountLede} mt-0!`}>{t("account.itemCount", { count: itemCount })}</span>
             </p>
             <ReplacementForLine
               replacementFor={order.replacementFor}
@@ -361,20 +374,42 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
               className={accountLede}
             />
           </div>
-          {payable ? (
-            <LocaleLink
-              href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
-              className={accountPrimaryCta}
-            >
-              {t("orders.completePayment")}
-            </LocaleLink>
-          ) : (
-            <AfterSalesStart state={afterSales} />
-          )}
+          <div className="flex flex-wrap items-center gap-3">
+            {payable ? (
+              <LocaleLink
+                href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
+                className={accountPrimaryCta}
+              >
+                {t("orders.completePayment")}
+              </LocaleLink>
+            ) : (
+              <AfterSalesStart state={afterSales} />
+            )}
+          </div>
         </header>
 
+        {/* Order at a glance: when it was placed, what it came to, how it comes and how it was paid. */}
+        <dl className={orderGlance}>
+          <div className={orderGlanceItem}>
+            <dt className={orderGlanceLabel}>{t("orders.step.placed")}</dt>
+            <dd className={orderGlanceValue}>{formatOrderDate(order.createdAt, { long: true, locale, timeZone })}</dd>
+          </div>
+          <div className={orderGlanceItem}>
+            <dt className={orderGlanceLabel}>{t("orders.total")}</dt>
+            <dd className={orderGlanceValue}>{formatMoney(Number(order.totals.total), currency)}</dd>
+          </div>
+          <div className={orderGlanceItem}>
+            <dt className={orderGlanceLabel}>{t("orders.delivery")}</dt>
+            <dd className={orderGlanceValue}>{orderDeliveryLabel(order.selectedDeliveryMethod, t, locale)}</dd>
+          </div>
+          <div className={orderGlanceItem}>
+            <dt className={orderGlanceLabel}>{t("orders.payment")}</dt>
+            <dd className={orderGlanceValue}>{orderPaymentText(order, t, locale)}</dd>
+          </div>
+        </dl>
+
         {order.bankTransfer ? (
-          <div className="mb-[clamp(20px,3vw,28px)]">
+          <div className="mb-5">
             <Panel title={t("orders.bankTransfer.title")}>
               <BankTransferDetails transfer={order.bankTransfer} />
             </Panel>
@@ -386,7 +421,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
           // changed (from the subscription; customer care stops a box). It is never cancelled here.
           <section
             aria-labelledby="order-subscription-box"
-            className="mb-[clamp(20px,3vw,28px)] flex flex-col gap-2 rounded-lg border border-[#E6DCCB] bg-[#FBF7F1] px-5 py-4"
+            className="mb-5 flex flex-col gap-2 rounded-lg border border-[#E6DCCB] bg-[#FBF7F1] px-5 py-4"
           >
             <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[#8E4636] px-2.5 py-1 text-caption font-semibold leading-none text-white">
               <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
@@ -408,10 +443,9 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
           </section>
         ) : null}
 
-        <StopOrderBlock target={{ orderId: order.orderId }} stopRequest={data.stopRequest} />
 
         {feedback || (showCancel && cancellationWindow) || needsSupport ? (
-          <div className="mb-[clamp(20px,3vw,28px)] flex flex-col gap-3">
+          <div className="mb-5 flex flex-col gap-3">
             {feedback ? (
               <p className={`${orderNotice} ${orderNoticeTone[feedback.tone]}`} role="status">
                 {feedback.text}
@@ -454,10 +488,10 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   const quantity = Number.parseInt(line.quantity, 10) || 1;
                   const lineCurrency = line.currencyCode || currency;
                   return (
-                    <li key={line.orderLineId} className={orderLine}>
-                      <span className={orderLineThumb} aria-hidden="true">
+                    <li key={line.orderLineId} className={orderItemRow}>
+                      <span className={orderItemThumb} aria-hidden="true">
                         {line.imageUrl ? (
-                          <SizedImage width={56} src={line.imageUrl} alt="" loading="lazy" />
+                          <SizedImage width={72} src={line.imageUrl} alt="" loading="lazy" />
                         ) : (
                           <Package size={20} strokeWidth={1.6} />
                         )}
@@ -483,13 +517,13 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                         <OrderLineOffers promotions={promotions} line={line} currency={currency} locale={locale} />
                       </div>
                       {line.cancelled ? (
-                        <p className={`${orderLinePrice} text-sa-muted line-through`}>
+                        <p className={`${orderLinePrice} ${orderItemPrice} text-sa-muted line-through`}>
                           {line.isGift ? t("orders.free") : formatMoney(orderLineAmount(promotions, line, currency), lineCurrency)}
                         </p>
                       ) : line.isGift ? (
-                        <OrderGiftPrice line={line} currency={currency} className={orderLinePrice} />
+                        <OrderGiftPrice line={line} currency={currency} className={`${orderLinePrice} ${orderItemPrice}`} />
                       ) : (
-                        <OrderLinePrice promotions={promotions} line={line} currency={currency} className={orderLinePrice} />
+                        <OrderLinePrice promotions={promotions} line={line} currency={currency} className={`${orderLinePrice} ${orderItemPrice}`} />
                       )}
                     </li>
                   );
@@ -511,7 +545,8 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   currency={currency}
                   paymentLabel={orderPaymentText(order, t, locale)}
                   listedOffers={order.appliedOffers}
-                  totalClassName={orderTotalRow}
+                  hasCancelledItems={activeLines.length < order.lines.length}
+                  totalClassName={orderGrandTotal}
                   saveClassName={orderSave}
                   beforeTotal={
                     <>
@@ -525,23 +560,9 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             </Panel>
 
             <Panel title={t("orders.deliveryAndPayment")}>
-              {shippingAddress ? <AddressBlock label={t("orders.shipTo")} address={shippingAddress} /> : null}
+              {shippingAddress ? <AddressBlock label={t(order.selectedDeliveryMethod?.pickupPoint ? "orders.yourAddress" : "orders.shipTo")} address={shippingAddress} /> : null}
               {billingAddress ? <AddressBlock label={t("orders.billTo")} address={billingAddress} /> : null}
-              <dl className={`${orderDetailBlock} m-0 grid grid-cols-2 gap-4`}>
-                <div>
-                  <dt className={orderFactLabel}>{t("orders.delivery")}</dt>
-                  <dd className={`${orderDetailText} font-medium text-[var(--ink,#241f1b)]!`}>
-                    {orderDeliveryLabel(order.selectedDeliveryMethod, t, locale)}
-                  </dd>
-                </div>
-                <div>
-                  <dt className={orderFactLabel}>{t("orders.payment")}</dt>
-                  <dd className={`${orderDetailText} font-medium text-[var(--ink,#241f1b)]!`}>
-                    {/* The card that paid when the order knows it (subscription boxes), else the method's name. */}
-                    {orderPaymentText(order, t, locale)}
-                  </dd>
-                </div>
-              </dl>
+              {/* The delivery method and payment sit in the strip under the title. */}
             </Panel>
 
             {hasOrderLoyaltySection(orderReward) ? (
@@ -551,6 +572,13 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
             ) : null}
 
             <OrderRefundsPanel refunds={refunds} currency={currency} />
+
+            {/* "I no longer want this order": a quiet button low on the page, not a banner or a header
+                action (owner, 2027-01-01); its short confirm opens right here. */}
+            <div className="flex flex-col items-start gap-3 empty:hidden">
+              <StopOrderButton prompt={stopPrompt} className={accountOrderCta} />
+              <StopOrderPrompt prompt={stopPrompt} />
+            </div>
 
             {staffQuote ? (
               <Panel title={t("orders.staffDiscount")}>

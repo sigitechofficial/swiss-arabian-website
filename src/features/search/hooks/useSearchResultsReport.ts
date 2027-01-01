@@ -6,6 +6,9 @@ import { uuidv4 } from "@/lib/analytics/tracker";
 import { useAdSearch } from "@/lib/analytics/useAdEvents";
 import type { CatalogSearchState } from "./useCatalogSearch";
 
+/** What Google's list events call the results page, in every language. */
+export const SEARCH_LIST = { id: "search_results" };
+
 /**
  * The results page's search reports, for both brands: one search per query shown, with its own
  * result count (searches without a result included), and the ad networks' search event beside it.

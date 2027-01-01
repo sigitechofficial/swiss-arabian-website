@@ -9,6 +9,7 @@ import {
   Gift,
   Heart,
   LayoutGrid,
+  LogOut,
   Repeat,
   MapPin,
   Package,
@@ -19,11 +20,10 @@ import {
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { stripLocalePrefix } from "@/lib/i18n/localePath";
-import { useEmployeeBenefitsAccount } from "@/features/employeeBenefits/hooks/useEmployeeBenefitsAccount";
-import { useSubscriptionAccountLinkVisible } from "@/features/subscriptions/hooks/useSubscriptionContext";
+import { useAccountLinkVisible } from "../hooks/useAccountLinks";
+import { useAccountSignOut } from "../hooks/useAccountPages";
 import { accountTabNav } from "@/lib/navigation/storeNavigation";
-import { brandLinkEnabled } from "@/lib/brand/features";
-import { accountTab, accountTabs, accountTabsList } from "@/styles/accountChrome";
+import { accountTab, accountTabSignOut, accountTabs, accountTabsList } from "@/styles/accountChrome";
 
 import { accountContainer } from "../constants/accountLayout";
 
@@ -65,15 +65,9 @@ export function AccountTabNav() {
   const t = useShopCopy();
   const pathname = stripLocalePrefix(usePathname() || "/");
   const listRef = useRef<HTMLDivElement>(null);
-  const { isEmployee } = useEmployeeBenefitsAccount();
-  // Shown while the market sells subscriptions, and to anyone who already has one.
-  const subscriptionsLinked = useSubscriptionAccountLinkVisible();
-  const tabs = accountTabNav.filter(
-    (item) =>
-      brandLinkEnabled(item.href) &&
-      (item.href !== "/account/employee-benefits" || isEmployee) &&
-      (item.href !== "/account/subscription" || subscriptionsLinked),
-  );
+  const linkVisible = useAccountLinkVisible();
+  const tabs = accountTabNav.filter((item) => linkVisible(item.href));
+  const signOut = useAccountSignOut();
 
   const currentHref = currentAccountTab(
     pathname,
@@ -81,12 +75,14 @@ export function AccountTabNav() {
   );
   // The strip fades at its end while more tabs wait past it (UAE-G914: no overflow cue).
   const [moreAfter, setMoreAfter] = useState(false);
+  const [moreBefore, setMoreBefore] = useState(false);
   useEffect(() => {
     const list = listRef.current;
     if (!list) return;
     const measure = () => {
       const scrolled = Math.abs(list.scrollLeft);
       setMoreAfter(list.scrollWidth - list.clientWidth - scrolled > 4);
+      setMoreBefore(scrolled > 4);
     };
     measure();
     list.addEventListener("scroll", measure, { passive: true });
@@ -117,7 +113,7 @@ export function AccountTabNav() {
 
   return (
     <nav className={accountTabs} aria-label={t("account.sections")}>
-      <div className={`${accountContainer} ${accountTabsList}`} ref={listRef} data-more-after={moreAfter || undefined}>
+      <div className={`${accountContainer} ${accountTabsList}`} ref={listRef} data-more-after={moreAfter || undefined} data-more-before={moreBefore || undefined}>
         {tabs.map((item) => {
           const active = item.href === currentHref;
           const Icon = TAB_ICONS[item.href];
@@ -134,6 +130,10 @@ export function AccountTabNav() {
             </LocaleLink>
           );
         })}
+        <button type="button" className={accountTabSignOut} onClick={signOut}>
+          <LogOut size={14} strokeWidth={1.8} aria-hidden="true" />
+          {t("account.signOut")}
+        </button>
       </div>
     </nav>
   );

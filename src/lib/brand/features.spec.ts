@@ -32,13 +32,16 @@ import {
   brandFeatures,
   brandLinkEnabled,
   featureForPath,
+  switchedOffRedirect,
   type BrandFeature,
 } from "./features";
 import { requireBrandFeature } from "./featureGate";
 import { withoutDisabledSections } from "@/features/navigation/utils/brandSections";
 import type { NavItem } from "@/features/navigation/types/navigation";
 
-const ALL: BrandFeature[] = ["storeLocator", "blog", "loyalty", "subscriptions", "giftBox", "employeeBenefits", "reviews"];
+const ALL: BrandFeature[] = ["storeLocator", "blog", "loyalty", "subscriptions", "giftBox", "employeeBenefits", "reviews", "accountPayments"];
+/** Swiss Arabian's sections that are off: the gift box (not built, UAE-G907) and Payments (saved cards not built, owner 2027-01-01). */
+const SWISS_OFF: BrandFeature[] = ["giftBox", "accountPayments"];
 const ORIGINAL_CODE = process.env.NEXT_PUBLIC_STOREFRONT_BRAND_CODE;
 
 afterEach(() => {
@@ -47,8 +50,8 @@ afterEach(() => {
 });
 
 describe("brand features", () => {
-  it("Swiss Arabian keeps every built section on (the gift box is not built yet, UAE-G907)", () => {
-    for (const feature of ALL) expect(swissArabian.features[feature]).toBe(feature !== "giftBox");
+  it("Swiss Arabian keeps every built section on (the gift box and saved cards are not built yet)", () => {
+    for (const feature of ALL) expect(swissArabian.features[feature]).toBe(!SWISS_OFF.includes(feature));
   });
 
   it("Sapil launches with the Journal only", () => {
@@ -60,6 +63,7 @@ describe("brand features", () => {
       giftBox: false,
       employeeBenefits: false,
       reviews: false,
+      accountPayments: true,
     });
   });
 
@@ -95,8 +99,17 @@ describe("brand features", () => {
     expect(brandLinkEnabled("/products", sapil.features)).toBe(true);
     for (const [feature, routes] of Object.entries(FEATURE_ROUTES)) {
       // The gift box is not built yet: a menu link to it is dropped (UAE-G907).
-      for (const route of routes) expect(brandLinkEnabled(route, swissArabian.features)).toBe(feature !== "giftBox");
+      for (const route of routes) expect(brandLinkEnabled(route, swissArabian.features)).toBe(!SWISS_OFF.includes(feature as BrandFeature));
     }
+  });
+
+  it("sends a switched-off Payments address to the dashboard, keeping the language", () => {
+    expect(switchedOffRedirect("/account/payments", swissArabian.features)).toBe("/account");
+    expect(switchedOffRedirect("/ar/account/payments?x=1", swissArabian.features)).toBe("/ar/account");
+    expect(switchedOffRedirect("/account/payments", sapil.features)).toBeNull();
+    // A section without a redirect still answers not found.
+    expect(switchedOffRedirect("/gift-box", swissArabian.features)).toBeNull();
+    expect(featureForPath("/account/payments")).toBe("accountPayments");
   });
 
   it("follows the deployment's brand code", () => {
@@ -112,7 +125,7 @@ describe("brand features", () => {
   it("requireBrandFeature answers not found for a switched-off section", () => {
     expect(() => requireBrandFeature("storeLocator", sapil.features)).toThrow("NEXT_NOT_FOUND");
     expect(() => requireBrandFeature("blog", sapil.features)).not.toThrow();
-    for (const feature of ALL.filter((name) => name !== "giftBox")) {
+    for (const feature of ALL.filter((name) => !SWISS_OFF.includes(name))) {
       expect(() => requireBrandFeature(feature, swissArabian.features)).not.toThrow();
     }
     expect(() => requireBrandFeature("giftBox", swissArabian.features)).toThrow("NEXT_NOT_FOUND");

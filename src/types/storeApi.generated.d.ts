@@ -1910,6 +1910,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/checkout/{checkoutSessionId}/pickup-points": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Find points to collect the order from
+         * @description For a delivery method with needsPickupPoint: the matching points, nearest first when a place is given, else those of the address city. Changes nothing; choose one with POST …/delivery-method.
+         */
+        post: operations["StorefrontCheckoutController_findPickupPoints"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/checkout/{checkoutSessionId}/store-credit": {
         parameters: {
             query?: never;
@@ -3493,6 +3513,23 @@ export interface paths {
          * @description 422 WEBSITE_FORM_ANSWERS_INVALID lists a problem per field in `context.problems`.
          */
         post: operations["StorefrontWebsiteFormsController_submit"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/storefront/forms/{key}/views": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Somebody saw the form: one more in the count of the day, nothing else kept */
+        post: operations["StorefrontWebsiteFormsController_seen"];
         delete?: never;
         options?: never;
         head?: never;
@@ -6486,6 +6523,16 @@ export interface components {
             /** Format: date-time */
             publicAt: string;
         };
+        FindCheckoutPickupPointsDto: {
+            /** @description The city typed in the delivery address; the saved one when left out. */
+            city?: string;
+            deliveryMethodId: string;
+            /** @description With longitude: the nearest points first. */
+            latitude?: number;
+            longitude?: number;
+            /** @description Point code, shop, street, district or city, in any language. */
+            query?: string;
+        };
         FlowConfirmDto: Record<string, never>;
         FlowScopeDto: Record<string, never>;
         FlowStartDto: Record<string, never>;
@@ -6524,6 +6571,11 @@ export interface components {
             phone?: string;
         };
         GuestDeliveryMethodDto: {
+            /**
+             * Format: date-time
+             * @description Until when the parcel waits at its pickup point; null while it does not wait.
+             */
+            collectBy: string | null;
             /** @description The name in the order's language. */
             displayName: string | null;
             /** @description The name in every language it can be read in ({ en, ar, … }). */
@@ -6534,6 +6586,10 @@ export interface components {
             estimatedMinDays: number | null;
             methodCode: string;
             methodType: string | null;
+            /** @description Where the customer collects the order; null for delivery to the address. */
+            pickupPoint: components["schemas"]["PickupPointViewDto"] | null;
+            /** @description The courier put the parcel at another point than the customer chose; `pickupPoint` is the real one. */
+            pickupPointChanged: boolean;
         };
         GuestOrderCancelDto: {
             cartId?: string;
@@ -6886,6 +6942,55 @@ export interface components {
             /** @example URD1 */
             zoneCode: string;
         };
+        PickupPointHoursDto: {
+            allDay: boolean;
+            closed: boolean;
+            periods: components["schemas"]["PickupPointPeriodDto"][];
+            /** @description ISO weekday: 1 = Monday … 7 = Sunday. */
+            weekday: number;
+        };
+        PickupPointOptionDto: {
+            address: string | null;
+            city: string | null;
+            directions: string | null;
+            /** @description From the place given in the search; null without one. */
+            distanceKm: number | null;
+            /** @description Days a parcel waits there for free. */
+            freeDays: number | null;
+            /** @description No free box now: shown, not choosable. */
+            full: boolean;
+            host: string | null;
+            hours: components["schemas"]["PickupPointHoursDto"][];
+            id: string;
+            /** @enum {string|null} */
+            kind: "LOCKER" | "COUNTER" | null;
+            latitude: number | null;
+            longitude: number | null;
+            name: string;
+        };
+        PickupPointPeriodDto: {
+            /** @example 08:00 */
+            from: string;
+            /** @example 23:00 */
+            to: string;
+        };
+        PickupPointViewDto: {
+            address: string | null;
+            city: string | null;
+            directions: string | null;
+            host: string | null;
+            id: string;
+            /** @enum {string|null} */
+            kind: "LOCKER" | "COUNTER" | null;
+            latitude: number | null;
+            longitude: number | null;
+            name: string;
+        };
+        PickupPointsResponseDto: {
+            points: components["schemas"]["PickupPointOptionDto"][];
+            /** @description How many points match; `points` has the first. */
+            total: number;
+        };
         PlaceOrderFromCheckoutDto: {
             /** @description For the ad platform's server-side conversion, sent only when the shopper allows marketing cookies: { marketingConsent: true, fbp, fbc, sourceUrl }. */
             adMeasurement?: Record<string, never>;
@@ -7127,6 +7232,10 @@ export interface components {
             /** @description This market shows "Tell me when you have it". */
             offered: boolean;
         };
+        SeenWebsiteFormDto: {
+            /** @description The page's market (else the address the request came to). */
+            zoneCode?: string;
+        };
         SelectCartGiftDto: {
             /**
              * @description Promotion code of the gift offer, or the `code` of one of its `giftChoices` (a spend ladder step). Optional when only one offer lists the SKU.
@@ -7142,11 +7251,15 @@ export interface components {
         SelectCheckoutDeliveryMethodDto: {
             deliveryMethodId: string;
             metadata?: Record<string, never>;
+            /** @description The point to collect from, for a delivery method with needsPickupPoint (ids from POST …/pickup-points). Left out, the point chosen before for the same method stays. */
+            pickupPointId?: string;
         };
         SelectCheckoutMethodsDto: {
             deliveryMethodId?: string;
             metadata?: Record<string, never>;
             paymentMethodId?: string;
+            /** @description The point to collect from, for a delivery method with needsPickupPoint (ids from POST …/pickup-points). Left out, the point chosen before for the same method stays. */
+            pickupPointId?: string;
         };
         SelectCheckoutPaymentMethodDto: {
             metadata?: Record<string, never>;
@@ -7646,7 +7759,7 @@ export interface components {
             id: string;
             position: number;
             /** @enum {string} */
-            type: "HERO_BANNER" | "IMAGE_BANNER" | "TEXT_BLOCK" | "CATEGORY_GRID" | "CATEGORY_CAROUSEL" | "PRODUCT_CAROUSEL" | "TRENDING_PRODUCTS" | "FEATURED_COLLECTION" | "IMAGE_WITH_TEXT" | "HERO_SLIDER" | "TRUST_INDICATORS" | "COLLECTION_SHOWCASE" | "TESTIMONIALS" | "BRAND_STORY" | "BUNDLE_PROMOTION_SHOWCASE" | "SUBSCRIPTION_PLANS_SHOWCASE" | "NEWSLETTER_SIGNUP" | "ANNOUNCEMENT_BAR" | "FOOTER" | "FRAGRANCE_NOTES_SHOWCASE" | "SHOPABLE_VIDEO_SHOWCASE" | "HERO_GALLERY" | "MOOD_PICKER" | "PAGE_HERO" | "FACT_CARDS" | "INFO_CARDS" | "STEPS" | "LINK_CARDS" | "CTA_BAND" | "HELP_TOPICS" | "PICTURE_PAIR" | "DELIVERY_ESTIMATOR" | "POLICY_TEXT" | "AFTER_SALES_RULES";
+            type: "HERO_BANNER" | "IMAGE_BANNER" | "TEXT_BLOCK" | "CATEGORY_GRID" | "CATEGORY_CAROUSEL" | "PRODUCT_CAROUSEL" | "TRENDING_PRODUCTS" | "FEATURED_COLLECTION" | "IMAGE_WITH_TEXT" | "HERO_SLIDER" | "TRUST_INDICATORS" | "COLLECTION_SHOWCASE" | "TESTIMONIALS" | "BRAND_STORY" | "BUNDLE_PROMOTION_SHOWCASE" | "SUBSCRIPTION_PLANS_SHOWCASE" | "NEWSLETTER_SIGNUP" | "ANNOUNCEMENT_BAR" | "FOOTER" | "FRAGRANCE_NOTES_SHOWCASE" | "SHOPABLE_VIDEO_SHOWCASE" | "HERO_GALLERY" | "MOOD_PICKER" | "PAGE_HERO" | "FACT_CARDS" | "INFO_CARDS" | "STEPS" | "LINK_CARDS" | "CTA_BAND" | "HELP_TOPICS" | "PICTURE_PAIR" | "DELIVERY_ESTIMATOR" | "POLICY_TEXT" | "AFTER_SALES_RULES" | "WEBSITE_FORM";
         };
         StorefrontCreateExchangeItemDto: {
             orderLineId: string;
@@ -7798,7 +7911,7 @@ export interface components {
         StorefrontCustomerOrderStateDto: {
             /** @description Still under way (the orders list "active" group). */
             active: boolean;
-            /** @description What else is going on beside the status (an open return or exchange, a refund); null when nothing. */
+            /** @description What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing. */
             note: components["schemas"]["StorefrontOrderNote"] | null;
             /** @description Placed and waiting for the customer's payment. */
             payable: boolean;
@@ -8418,12 +8531,31 @@ export interface components {
             isCatalogReady: boolean;
             languages: components["schemas"]["StorefrontMarketLanguageDto"][];
             /**
+             * @description The market serves many countries ("Global"): its country is nominal, so its flag is not shown
+             * @example false
+             */
+            manyCountries: boolean;
+            /**
              * @description Most units of one item a bag line can hold in this market (admin Market → defaults). The cart refuses more (CART_LINE_QUANTITY_LIMIT); quantity pickers stop here. Null = no per-line limit; stock still applies (each bag line sends its own maxQuantity). UAE-G461.
              * @example 9
              */
             maxQuantityPerLine: number | null;
             /** @example United Arab Emirates */
             name: string;
+            /**
+             * @description The country whose usual name stands in for a language without a typed name. Null: a name of its own ("Global")
+             * @example AE
+             */
+            nameCountryCode: string | null;
+            /**
+             * @description The name typed for other languages, by language code
+             * @example {
+             *       "fr": "Émirats"
+             *     }
+             */
+            nameTranslations: {
+                [key: string]: string;
+            };
             /**
              * @description Whether the brand's shared address (sharedSiteUrl) serves this market: it has no live website of its own (and none pending while other markets have websites)
              * @example false
@@ -8697,6 +8829,8 @@ export interface components {
             };
             methodCode: string | null;
             partnerCode: string | null;
+            /** @description Where the customer collects the order; null for delivery to the address. */
+            pickupPoint: components["schemas"]["PickupPointViewDto"] | null;
         };
         StorefrontOrderGuestTrackingDto: {
             message: string;
@@ -8731,10 +8865,10 @@ export interface components {
             variantName: string | null;
         };
         /**
-         * @description What else is going on beside the status (an open return or exchange, a refund); null when nothing.
+         * @description What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.
          * @enum {string}
          */
-        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "AWAITING_TRANSFER" | "PARTLY_REFUNDED" | "REFUNDED";
+        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "READY_TO_COLLECT" | "AWAITING_TRANSFER" | "PARTLY_REFUNDED" | "REFUNDED";
         StorefrontOrderPaymentMethodDto: {
             /** @description D218: the cards this method takes in the order's market (VISA, MASTERCARD, …). */
             acceptedCardBrands: string[];
@@ -9572,6 +9706,13 @@ export interface components {
              */
             paymentBadges: string[];
             paymentPromos: components["schemas"]["SitePaymentPromosDto"];
+            /** @description Which promise lines the product page shows (admin Settings → Product page). Off: the line is hidden; its value stays in use elsewhere. */
+            pdpPromises: {
+                deliveryDays?: boolean;
+                dispatchCountdown?: boolean;
+                freeDelivery?: boolean;
+                returns?: boolean;
+            };
             signIn: components["schemas"]["SiteSignInDto"];
             /** @description The ways customers of the brand may sign in and sign up (admin Settings → Customer accounts). All true until staff change it; both mobile ways are false in a market without an SMS or WhatsApp service. */
             signInWays: components["schemas"]["SiteSignInWaysDto"];
@@ -9596,6 +9737,11 @@ export interface components {
              *     ]
              */
             languages: string[];
+            /**
+             * @description The market serves many countries: a market of the visitor's own country comes before it
+             * @example false
+             */
+            manyCountries: boolean;
             /** @example false */
             onSharedAddress: boolean;
             /** @example https://ksa.swissarabian.com */
@@ -10212,9 +10358,25 @@ export interface components {
             variantId: string;
             variantName: string | null;
         };
+        StorefrontWebsiteFormAvailabilityDto: {
+            /** @description Closed or full; null: the website's own words. */
+            closedText: string | null;
+            /** Format: date-time */
+            closesAt: string | null;
+            /** @description It took as many answers as staff allow. */
+            full: boolean;
+            /** Format: date-time */
+            opensAt: string | null;
+            /** @description Before it opens; null: the website's own words. */
+            soonText: string | null;
+        };
         StorefrontWebsiteFormDto: {
+            /** @description Null: it can always be sent. */
+            availability: components["schemas"]["StorefrontWebsiteFormAvailabilityDto"] | null;
             /** @example contact-us */
             key: string;
+            /** @description All files of one answer together, in bytes. */
+            maxAllFilesBytes: number;
             /** @description Largest file, in bytes. */
             maxFileBytes: number;
             sections: components["schemas"]["StorefrontWebsiteFormSectionDto"][];
@@ -10229,14 +10391,24 @@ export interface components {
             help: string | null;
             key: string;
             label: string;
+            /** @description NUMBER only. */
+            max: number | null;
+            /** @description FILE: the largest file, in bytes. */
+            maxFileBytes: number;
+            /** @description FILE: how many files it takes. */
+            maxFiles: number;
+            /** @description NUMBER only. */
+            min: number | null;
             options: components["schemas"]["StorefrontWebsiteFormOptionDto"][] | null;
+            /** @description Options: "_other" is offered too; its words are sent as "<key>._other". */
+            other: boolean;
             /** @description FILE: photos are accepted too. */
             photos: boolean;
             placeholder: string | null;
             required: boolean;
             showWhen: components["schemas"]["WebsiteFormShowWhenDto"] | null;
             /** @enum {string} */
-            type: "TEXT" | "LONG_TEXT" | "EMAIL" | "PHONE" | "NUMBER" | "DATE" | "CARDS" | "PILLS" | "SELECT" | "MULTI" | "COUNTRY" | "URL" | "FILE" | "CONSENT";
+            type: "TEXT" | "LONG_TEXT" | "EMAIL" | "PHONE" | "NUMBER" | "DATE" | "TIME" | "RATING" | "SCORE" | "CARDS" | "PILLS" | "SELECT" | "MULTI" | "COUNTRY" | "URL" | "FILE" | "CONSENT" | "MARKETING";
         };
         StorefrontWebsiteFormOpenDto: {
             /** @description Null while the form is off. */
@@ -14627,6 +14799,50 @@ export interface operations {
             };
         };
     };
+    StorefrontCheckoutController_findPickupPoints: {
+        parameters: {
+            query?: {
+                zoneId?: string;
+                zoneCode?: string;
+                salesChannelId?: string;
+                salesChannelCode?: string;
+                countryCode?: string;
+                languageCode?: string;
+                currencyCode?: string;
+                shopDomain?: string;
+                /** @description Deprecated when Authorization Bearer is sent — JWT customerId is authoritative */
+                customerId?: string;
+                /** @description Guest cart token (maps to anonymousId) */
+                guestToken?: string;
+                cartId?: string;
+            };
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                checkoutSessionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FindCheckoutPickupPointsDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PickupPointsResponseDto"];
+                };
+            };
+        };
+    };
     StorefrontCheckoutController_useStoreCredit: {
         parameters: {
             query?: {
@@ -14987,7 +15203,16 @@ export interface operations {
     };
     StorefrontCustomerAccountController_accountDeletionCheck: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Page language tag */
+                locale?: string;
+                /** @description Alias of locale */
+                languageCode?: string;
+                /** @description Market of the page (not used for scoping) */
+                zoneCode?: string;
+                /** @description Sales channel of the page (not used for scoping) */
+                salesChannelCode?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -17261,7 +17486,16 @@ export interface operations {
     };
     StorefrontCustomerAccountController_myStoreCredit: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Page language tag */
+                locale?: string;
+                /** @description Alias of locale */
+                languageCode?: string;
+                /** @description Market of the page (not used for scoping) */
+                zoneCode?: string;
+                /** @description Sales channel of the page (not used for scoping) */
+                salesChannelCode?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -18028,6 +18262,34 @@ export interface operations {
             };
             /** @description Too many forms sent */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    StorefrontWebsiteFormsController_seen: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SeenWebsiteFormDto"];
+            };
+        };
+        responses: {
+            204: {
                 headers: {
                     [name: string]: unknown;
                 };

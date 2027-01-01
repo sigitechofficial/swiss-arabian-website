@@ -14,6 +14,7 @@ import {
   visibleGiftCards,
 } from "@/features/promotions";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useBagSeen } from "./useBagSeen";
 import { useCartStore } from "@/stores/useCartStore";
 import { getActiveCart } from "../api/cart.service";
 import { applyServerCart } from "../api/applyServerCart";
@@ -99,6 +100,7 @@ export function useBagPage() {
     useCartStore.getState().setQuoteFailed(false);
     void runQueuedCart(() => getActiveCart(id)).catch(() => markQuoteFailedIfUnpriced());
   }, []);
+  useBagSeen();
   const quotedShip = Number(totals?.shipping ?? 0);
   const discount = totals?.discount ?? 0;
   const shipDiscount = shippingDiscountAmount(promotions);

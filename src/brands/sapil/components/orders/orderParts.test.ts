@@ -28,7 +28,16 @@ describe("orderTenders", () => {
   it("handles an order paid in full by gift card", () => {
     const out = orderTenders(t, money, { ...base, giftCardApplied: "216", amountPayable: "0" }, "AED", "Gift card");
     expect(out.charged).toBe(0);
-    expect(out.rows.at(-1)?.value).toBe("AED 0.00");
+    // Only the gift card: no second line for a payment method that took nothing.
+    expect(out.rows.map((row) => [row.key, row.value])).toEqual([["gc-gc", "−AED 216.00"]]);
+  });
+
+  it("says what goes back for items cancelled after the order was placed", () => {
+    const totals = { ...base, total: "150", giftCardApplied: "230", amountPayable: "0" };
+    const back = (hasCancelledItems: boolean) =>
+      orderTenders(t, money, totals, "AED", "Gift card", null, hasCancelledItems).rows.find((row) => row.key === "cancelled-refund");
+    expect(back(true)).toMatchObject({ label: "account.odCancelledRefund", value: "AED 80.00" });
+    expect(back(false)).toBeUndefined();
   });
 });
 
@@ -65,10 +74,14 @@ describe("orderSteps (the shared tracker rule in Sapil's words)", () => {
 
 describe("orderSteps for a closed order at Shipped (V25)", () => {
   it("does not promise a parcel on its way once the order is over", () => {
-    const shipped = orderSteps(t, 3, true).find((step) => step.key === "Shipped");
+    const shipped = orderSteps(t, 3, { active: false, note: null }).find((step) => step.key === "Shipped");
     expect(shipped).toMatchObject({ state: "current", detail: "account.stepShippedClosedHint" });
     expect(orderSteps(t, 3).find((step) => step.key === "Shipped")?.detail).toBe("account.stepShippedHint");
+    // Nor one that already waits at its pickup point.
+    expect(orderSteps(t, 3, { active: true, note: "READY_TO_COLLECT" }).find((step) => step.key === "Shipped")?.detail).toBe(
+      "account.stepShippedReadyHint",
+    );
     // A delivered order keeps every hint as it is.
-    expect(orderSteps(t, 4, true).find((step) => step.key === "Shipped")?.detail).toBe("account.stepShippedHint");
+    expect(orderSteps(t, 4, { active: false, note: null }).find((step) => step.key === "Shipped")?.detail).toBe("account.stepShippedHint");
   });
 });

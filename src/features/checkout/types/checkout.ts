@@ -1,4 +1,5 @@
 /** Checkout + orders API types — mirrors `/storefront/checkout` and `/storefront/orders`. */
+import type { PickupPointView } from "./pickupPoint";
 import type { StoreSchema } from "@/lib/api/storeApi";
 import type { PaidWithSummary } from "@/features/orders/utils/paidWithText";
 
@@ -63,6 +64,8 @@ export interface OrderMethodSummary {
   methodCode: string | null;
   displayName?: string | null;
   displayNames?: Readonly<Record<string, string>> | null;
+  /** Where the order is collected (delivery methods with points); null or absent: it goes to the address. */
+  pickupPoint?: PickupPointView | null;
 }
 
 export interface SelectedPaymentMethod {
@@ -80,6 +83,9 @@ export interface SelectedDeliveryMethod {
   estimatedFee: string | null;
   /** The method's own fee before free delivery; null or absent (older server): not known. */
   listFee?: string | null;
+  /** The shopper collects from a point and must choose one; absent: older server. */
+  needsPickupPoint?: boolean;
+  pickupPoint?: PickupPointView | null;
 }
 
 export interface CheckoutValidationIssue {
@@ -303,6 +309,8 @@ export interface DeliveryMethodOption {
   isDefault: boolean;
   /** Decimal string; `null` means free / not yet priced. */
   estimatedFee: string | null;
+  /** The shopper collects from a point and must choose one; absent: older server. */
+  needsPickupPoint?: boolean;
   metadata?: {
     estimatedMinDays?: number | null;
     estimatedMaxDays?: number | null;

@@ -152,6 +152,11 @@ export function tiktokSearch(term: string): boolean {
   return words ? track("Search", { search_string: words }) : false;
 }
 
+/** A website form was sent: which one, nothing of what was written in it. */
+export function tiktokFormSent(formKey: string): boolean {
+  return track("SubmitForm", { description: formKey });
+}
+
 /** A confirmed order. `orderId` is the event id, so a report from the server counts once. */
 export function tiktokPurchase(orderId: string, items: AdItem[], value: number, currency: string): boolean {
   if (!orderTotalKnown(value, currency)) return false;

@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import { Check } from "lucide-react";
+import { D2ReadingFonts } from "./D2ReadingFonts";
 import {
   sanitizePageHtml,
   withoutRepeatedTitle,
@@ -8,7 +9,6 @@ import type { SitePage } from "../api/sitePages.service";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import type { D2EstimatorMethod } from "./estimatorMethod";
 import { readableTitle, type D2Rule } from "./D2PolicySections";
-import { readingFontStack } from "@/fonts/readingFont";
 import {
   D2FoldCard,
   foldBodyClass,
@@ -132,7 +132,7 @@ export function D2PolicyPage({
       aria-label={t("designPages.otherPolicies")}
       className="flex flex-col gap-1"
     >
-      <p className="text-label leading-5 font-medium text-d2-espresso">
+      <p className="text-body leading-6 font-medium text-d2-espresso">
         {t("designPages.otherPolicies")}
       </p>
       <ul className="m-0 flex list-none flex-wrap gap-x-6 p-0 lg:flex-col">
@@ -140,7 +140,7 @@ export function D2PolicyPage({
           <li key={policy.path}>
             <LocaleLink
               href={policy.path}
-              className="inline-flex min-h-11 items-center text-label text-d2-copper underline underline-offset-3 hover:text-d2-espresso"
+              className="inline-flex min-h-11 items-center text-body text-d2-copper underline underline-offset-3 hover:text-d2-espresso"
             >
               {readableTitle(policy.title, locale)}
             </LocaleLink>
@@ -151,11 +151,7 @@ export function D2PolicyPage({
   ) : null;
 
   return (
-    <div
-      // Body text in the reading font, headings in the house font (design2.css, d2-reading).
-      style={{ "--font-reading": readingFontStack } as CSSProperties}
-      className="d2-reading medium-only bg-d2-ivory text-label leading-5 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]"
-    >
+    <D2ReadingFonts className="medium-only bg-d2-ivory text-body leading-6 text-d2-espresso [--d2-anchor-top:calc(var(--site-header-h,9.25rem)+1rem)]">
       <D2Hero
         compact
         smallTitle
@@ -185,15 +181,15 @@ export function D2PolicyPage({
                   >
                     <p
                       data-house-type
-                      className="text-body-lg leading-6 font-light text-d2-copper sm:text-title sm:leading-7"
+                      className="text-body-lg leading-6 font-normal text-d2-copper sm:text-title sm:leading-7"
                     >
                       {fact.figure}
                     </p>
-                    <p className="text-label leading-5 text-d2-cocoa">
+                    <p className="text-body leading-6 text-d2-cocoa">
                       {fact.label}
                     </p>
                     {fact.text ? (
-                      <p className="col-start-2 text-label leading-5 text-d2-cocoa">
+                      <p className="col-start-2 text-body leading-6 text-d2-cocoa">
                         {fact.text}
                       </p>
                     ) : null}
@@ -203,14 +199,23 @@ export function D2PolicyPage({
                 ? figures.config.items.map((card) => (
                     <li
                       key={card.id}
-                      className="flex flex-col gap-0.5 px-4 py-1.5 sm:py-3 md:px-6"
+                      className="flex min-w-0 items-start gap-3 px-4 py-2.5 sm:py-4 md:px-6"
                     >
-                      <h2 className="text-body-sm leading-5 font-normal">
-                        {card.title}
-                      </h2>
-                      <p className="text-label leading-5 text-d2-cocoa">
-                        {card.body}
-                      </p>
+                      {/* Each key point with a small mark, its title as the point and the line under it. */}
+                      <span
+                        aria-hidden="true"
+                        className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-d2-linen text-d2-copper"
+                      >
+                        <Check className="size-3.5" strokeWidth={2} />
+                      </span>
+                      <div className="flex min-w-0 flex-col gap-0.5">
+                        <h2 className="text-body leading-6 font-medium text-d2-espresso">
+                          {card.title}
+                        </h2>
+                        <p className="text-body leading-6 text-d2-cocoa">
+                          {card.body}
+                        </p>
+                      </div>
                     </li>
                   ))
                 : null}
@@ -240,6 +245,6 @@ export function D2PolicyPage({
           {policies ? <div className="mt-4 lg:hidden">{policies}</div> : null}
         </div>
       </div>
-    </div>
+    </D2ReadingFonts>
   );
 }

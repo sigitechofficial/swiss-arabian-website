@@ -16,7 +16,7 @@ import {
   ZONE_COOKIE_MAX_AGE,
   choiceCookieDomain,
 } from "@/features/markets/utils/zoneCookie";
-import { brandLinkEnabled } from "@/lib/brand/features";
+import { brandLinkEnabled, switchedOffRedirect } from "@/lib/brand/features";
 import { getBrandConfig } from "@/lib/brand";
 import { apiBaseUrl, appEnv } from "@/lib/config/runtime";
 import { shopifyLegacyRedirect } from "@/lib/seo/shopifyLegacyRedirects";
@@ -430,6 +430,16 @@ export async function proxy(request: NextRequest) {
   // A section this brand has switched off (brand `features`): the server-rendered
   // 404 (app/global-not-found.tsx: the brand's chrome, status 404), also for
   // sign-in-only pages whose own notFound() would only show after sign-in.
+  // …unless it names somewhere better for its old addresses (Payments → the dashboard).
+  const offTarget = switchedOffRedirect(page);
+  if (offTarget) {
+    const target = request.nextUrl.clone();
+    target.pathname = inSegment(offTarget);
+    target.search = "";
+    const response = NextResponse.redirect(target, 307);
+    response.headers.set("cache-control", "private, no-store");
+    return response;
+  }
   if (!brandLinkEnabled(page)) {
     url.pathname = `/${treeKey}/${routeLocaleOf(decision.pathname)}/${FEATURE_OFF_SEGMENT}`;
     url.search = "";

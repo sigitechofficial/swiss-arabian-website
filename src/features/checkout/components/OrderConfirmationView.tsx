@@ -4,7 +4,6 @@ import { titleWords } from "@/lib/i18n/wordCase";
 import { OrderMoneyRows } from "@/features/orders/components/OrderMoneyRows";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { intlLocale } from "@/lib/i18n/locales";
-import type { MessageKey } from "@/lib/i18n/messages";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { useEffect, useState } from "react";
@@ -32,10 +31,10 @@ import {
   ocBadgePending,
   ocBadgeRing,
   ocBadgeSuccess,
-  ocBody,
   ocCard,
   ocCardCount,
   ocHero,
+  ocHeroSlot,
   ocHeroIntro,
   ocLine,
   ocLineBody,
@@ -48,10 +47,15 @@ import {
   ocMeta,
   ocMetaNumber,
   ocMethods,
+  ocLeftSlot,
+  ocMainCol,
+  ocOfferSlot,
+  ocPage,
+  ocRightSlot,
+  ocSideCol,
   ocStack,
   ocStep,
   ocStepDot,
-  ocStepHint,
   ocStepLabel,
   ocSteps,
 } from "@/styles/checkoutChrome";
@@ -65,7 +69,6 @@ import {
   customerOrderStatusDisplay,
   orderProgressStepStates,
   stoppedOrderMessage,
-  type OrderProgressStepName,
   orderArrivalDate,
 } from "@/features/orders/utils/orderStatus";
 import type { OrderAddressSummary } from "../types/checkout";
@@ -82,14 +85,6 @@ import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { SizedImage } from "@/components/ui/SizedImage";
 
 type PaymentState = OrderPaymentState;
-
-/** Under each step; under Confirmed stands what is true of the payment (`orderPaymentStageText`). */
-const STEP_HINTS: Record<Exclude<OrderProgressStepName, "Confirmed">, MessageKey> = {
-  Placed: "checkout.confirmation.step.placed",
-  Preparing: "checkout.confirmation.step.preparing",
-  Shipped: "checkout.confirmation.step.shipped",
-  Delivered: "checkout.confirmation.step.delivered",
-};
 
 /** The hero's mark for an order that was cancelled or refunded. */
 const ENDED_BADGE: Record<EndedOrderKind, PaymentState> = {
@@ -249,19 +244,22 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
 
   return (
     <CheckoutStateShell current={t("checkout.confirmation.crumb")}>
-      {/* With an offer open, laptops show it beside the thank-you, in the first view (owner, 2026-12-29);
-          tablets and phones show it right under it. */}
-      <div className="min-[1024px]:has-[[data-testid=order-add-on]]:mx-auto min-[1024px]:has-[[data-testid=order-add-on]]:grid min-[1024px]:has-[[data-testid=order-add-on]]:max-w-[1040px] min-[1024px]:has-[[data-testid=order-add-on]]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] min-[1024px]:has-[[data-testid=order-add-on]]:items-start min-[1024px]:has-[[data-testid=order-add-on]]:gap-8 min-[1024px]:has-[[data-testid=order-add-on]]:[&_dl]:grid-cols-2 min-[1024px]:has-[[data-testid=order-add-on]]:[&_dl>div:nth-child(3)]:border-s-0 min-[1024px]:has-[[data-testid=order-add-on]]:[&_dl>div:nth-child(n+3)]:border-t min-[1024px]:has-[[data-testid=order-add-on]]:[&_[data-oc-actions]]:max-w-none min-[1024px]:has-[[data-testid=order-add-on]]:mb-6">
-      <section className={ocHero} aria-labelledby="order-heading">
+      {/* One page grid (owner, 2027-01-01: aligned, no gaps, no cards touching). With an offer open,
+          laptops show two columns: the thank-you, progress and items on the left, the offer, summary and
+          delivery on the right, so the offer stays in the first view (owner, 2026-12-29) and neither
+          column leaves a hole. Without one, the thank-you spans the page over the same two columns.
+          Tablets and phones: thank-you, offer, then the cards. */}
+      <div className={ocPage} data-weight-cap="">
+      <div className={ocMainCol}>
+      <section className={`${ocHero} ${ocHeroSlot}`} aria-labelledby="order-heading">
         <StatusBadge state={ended ? ENDED_BADGE[ended] : state} />
         <p className={ocEyebrow}>
           {endedDisplay
             ? endedDisplay.label
             : state === "success"
-              ? // What happened, not a vague "confirmed": the money is taken, or the order is placed to pay at the door.
-                stage === "atDoor"
-                ? t("checkout.confirmation.placedCod")
-                : stageText
+              ? // What happened, not a vague "confirmed": the money is taken, or what to pay at the door
+                // ("Pay AED 10 on delivery"): the steps below carry no captions (owner, 2027-01-01).
+                stageText
               : state === "failed"
                 ? t("checkout.state.unsuccessful")
                 : transfer
@@ -400,14 +398,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
           </LocaleLink>
         ) : null}
       </section>
-        {/* The thank-you page offer (UAE-G1467): only for a confirmed order that has not ended. */}
-        <div className="mb-5 empty:hidden min-[1024px]:mt-6 min-[1024px]:mb-0">
-          <OrderAddOnOffer order={order} paymentText={orderPaymentText(order, t, locale)} enabled={state === "success" && !ended} />
-        </div>
-      </div>
-
-      <div className={ocBody}>
-        <div className={ocStack}>
+        <div className={`${ocStack} ${ocLeftSlot}`}>
           {transfer ? (
             <section className={`${ocCard} scroll-mt-[calc(var(--site-header-h,9.25rem)+12px)]`} id="bank-transfer" aria-labelledby="bank-transfer-title">
               <h2 id="bank-transfer-title">{t("orders.bankTransfer.title")}</h2>
@@ -430,7 +421,6 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                     >
                       <span className={ocStepDot} aria-hidden="true" />
                       <span className={ocStepLabel}>{label ? t(label) : step}</span>
-                      <span className={ocStepHint}>{step === "Confirmed" ? stageText : t(STEP_HINTS[step])}</span>
                     </li>
                   );
                 })}
@@ -489,8 +479,15 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             </ul>
           </section>
         </div>
+      </div>
 
-        <aside className={ocStack}>
+      <div className={ocSideCol}>
+        {/* The thank-you page offer (UAE-G1467): only for a confirmed order that has not ended. */}
+        <div className={ocOfferSlot}>
+          <OrderAddOnOffer order={order} paymentText={orderPaymentText(order, t, locale)} enabled={state === "success" && !ended} />
+        </div>
+
+        <aside className={`${ocStack} ${ocRightSlot}`}>
           <section className={ocCard} aria-labelledby="order-summary">
             <h2 id="order-summary">{t("orders.summary")}</h2>
             <dl className={checkoutTotals}>
@@ -502,6 +499,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
                 taxDisplay={order.taxDisplay}
                 currency={currency}
                 paymentLabel={orderPaymentText(order, t, locale)}
+                hasCancelledItems={order.lines.some((line) => line.cancelled)}
                 totalClassName={checkoutTotalsLine}
                 beforeTotal={<HistoricalGiftNote snapshot={order.promotions} lines={order.lines} currency={currency} className={ocLineDiscount} />}
               />
@@ -516,7 +514,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
 
           <section className={ocCard} aria-labelledby="order-delivery">
             <h2 id="order-delivery">{t("checkout.confirmation.deliveryPayment")}</h2>
-            {shippingAddress ? <AddressBlock title={t("shipTo")} address={shippingAddress} /> : null}
+            {shippingAddress ? <AddressBlock title={t(order.selectedDeliveryMethod?.pickupPoint ? "orders.yourAddress" : "shipTo")} address={shippingAddress} /> : null}
             {billingAddress ? (
               billingSameAsShipping ? (
                 <div className={ocAddress}>
@@ -545,6 +543,7 @@ export function OrderConfirmationView({ orderId }: { orderId: string }) {
             </dl>
           </section>
         </aside>
+      </div>
       </div>
     </CheckoutStateShell>
   );

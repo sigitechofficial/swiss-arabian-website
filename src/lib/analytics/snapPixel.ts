@@ -105,6 +105,11 @@ export function snapSearch(term: string): boolean {
   return words ? track("SEARCH", { search_string: words }) : false;
 }
 
+/** A website form was sent: which one, nothing of what was written in it. */
+export function snapFormSent(formKey: string): boolean {
+  return track("CUSTOM_EVENT_1", { event_tag: "form_sent", description: formKey });
+}
+
 /**
  * A confirmed order. `client_dedup_id` is the order id, so a report of the same order from the server
  * counts once.

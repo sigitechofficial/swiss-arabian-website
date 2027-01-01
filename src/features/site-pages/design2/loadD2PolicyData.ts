@@ -2,29 +2,16 @@ import { getMarketReturnsPolicy } from "@/features/afterSales/api/afterSales.ser
 import { afterSalesCopyText } from "@/features/afterSales/utils/afterSalesCopy";
 import { fetchSupportContact } from "@/features/support/api/supportContact.service";
 import type { Translator } from "@/lib/i18n/messages";
+import { marketDisplayName } from "@/features/markets/utils/countryMarketSuggestion";
 import { loadServerMarkets } from "@/lib/seo/serverMarket";
 import { fetchSitePages, type MarketPolicies } from "../api/sitePages.service";
 import { estimatorMethod, type D2EstimatorMethod } from "./estimatorMethod";
 import { afterSalesMark } from "./afterSalesMarks";
 import type { D2Rule } from "./D2PolicySections";
 
-/**
- * The market's place in the page's language, for "(UAE time)": the market's own name (Admin →
- * Markets) on English pages, as the design writes it; the country's name in other languages,
- * since the market name is kept in English. Null when neither is known.
- */
-export function marketPlaceName(
-  market: { name?: string | null; countryCode?: string | null } | null,
-  locale: string,
-): string | null {
-  if (!market) return null;
-  const name = market.name?.trim() || null;
-  if (locale.split("-")[0] === "en" || !market.countryCode) return name;
-  try {
-    return new Intl.DisplayNames([locale], { type: "region" }).of(market.countryCode.toUpperCase()) ?? name;
-  } catch {
-    return name;
-  }
+/** The market's place in the page's language, for "(UAE time)": its name as the switcher shows it. Null when not known. */
+export function marketPlaceName(market: Parameters<typeof marketDisplayName>[0] | null, locale: string): string | null {
+  return market ? marketDisplayName(market, locale).trim() || null : null;
 }
 
 const POLICY_ORDER = ["EXCHANGE", "SHIPPING", "REFUND", "TERMS", "PRIVACY"] as const;

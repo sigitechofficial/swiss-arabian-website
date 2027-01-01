@@ -6,6 +6,7 @@ import {
 } from "@/lib/consent/consent";
 import {
   adAddToCart,
+  adFormSent,
   adInitiateCheckout,
   adPageView,
   adPurchase,
@@ -175,6 +176,14 @@ describe("TikTok and Snap pixels: what is sent", () => {
     expect(adSearch("oud")).toBe(true);
     expect(tiktokCalls()).toEqual([["track", "Search", { search_string: "oud" }]]);
     expect(snapEvents()).toEqual([["track", "SEARCH", { search_string: "oud" }]]);
+  });
+
+  it("hear that a form was sent, by its key alone", () => {
+    expect(adFormSent("corporate-gifts")).toBe(true);
+    expect(tiktokCalls()).toEqual([["track", "SubmitForm", { description: "corporate-gifts" }]]);
+    expect(snapEvents()).toHaveLength(1);
+    expect(snapEvents()[0].slice(0, 2)).toEqual(["track", "CUSTOM_EVENT_1"]);
+    expect(JSON.stringify(snapEvents())).toContain("corporate-gifts");
   });
 
   it("run beside the Meta Pixel, each getting the event once", () => {

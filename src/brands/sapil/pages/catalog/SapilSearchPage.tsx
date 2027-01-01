@@ -9,7 +9,8 @@ import { usePathname, useRouter } from "next/navigation";
 import { DEFAULT_SEARCH_SORT, type CatalogSearchSort } from "@/features/catalog/api/catalog.service";
 import { SEARCH_MIN_QUERY_LENGTH, useCatalogSearch } from "@/features/search";
 import { useNewLaunchesPreview } from "@/features/search/hooks/useNewLaunchesPreview";
-import { useSearchResultsReport } from "@/features/search/hooks/useSearchResultsReport";
+import { SEARCH_LIST, useSearchResultsReport } from "@/features/search/hooks/useSearchResultsReport";
+import { useProductListEvents } from "@/lib/analytics/useProductListEvents";
 import { rememberSearchQuery } from "@/features/search/utils/recentSearches";
 import { searchHref } from "@/features/search/utils/searchUrl";
 import { useResetOnChange } from "@/hooks/useResetOnChange";
@@ -60,12 +61,15 @@ export function SapilSearchPage({ query, sort = DEFAULT_SEARCH_SORT }: { query: 
 
   const reportClick = useSearchResultsReport(trimmed, search);
   const onResultClick = (event: MouseEvent<HTMLElement>) => {
+    onProductClick(event);
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!link) return;
     const href = link.getAttribute("href") ?? "";
     const index = search.products.findIndex((product) => product.slug && href.endsWith(`/products/${product.slug}`));
     if (index >= 0) reportClick(search.products[index], index + 1);
   };
+  // Only the answer to these words: until it lands the page shows the previous search's products.
+  const onProductClick = useProductListEvents(hasQuery && search.isSettled ? SEARCH_LIST : null, search.products, trimmed);
   const reading = search.reading;
   const results = useRef<HTMLElement>(null);
   /** The empty state goes when products arrive: the focus moves to the section that then holds them. */

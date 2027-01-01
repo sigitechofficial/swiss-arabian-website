@@ -1,5 +1,8 @@
 "use client";
 
+import { accountButton, accountChip, accountPageHeading, accountText, accountTextMuted } from "@/styles/accountChrome";
+import { Repeat } from "lucide-react";
+import { AccountEmptyBlock } from "@/features/account/components/AccountEmptyBlock";
 import { useMemo, useState } from "react";
 
 import { PageLoading } from "@/components/ui/PageLoading";
@@ -99,6 +102,8 @@ export function AccountSubscriptionsPageView() {
   });
   const [filter, setFilter] = useState<ListFilter>("all");
   const items = list.data?.items ?? [];
+  // No subscription at all yet: no counters or filters, just the one empty block.
+  const hasNone = list.isSuccess && items.length === 0;
   const active = items.filter((item) => item.status === "ACTIVE");
   const pending = items.filter((item) => item.status === "PENDING_ACTIVATION");
   const visible = filter === "all" ? items : items.filter((item) => item.status === filter);
@@ -119,18 +124,19 @@ export function AccountSubscriptionsPageView() {
       <div className={`${accountContainer} flex flex-col gap-6 pt-7 pb-16 text-[#2B1D17] sm:pt-8`}>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex max-w-[640px] flex-col gap-2">
-            <h1 className="m-0 text-display font-semibold tracking-[-0.01em]">{t("subs.title")}</h1>
-            <p className="m-0 text-body font-normal text-[#6E5A50]">{t("subs.intro")}</p>
+            <h1 className={`${accountPageHeading} in-[[data-brand=sapil]]:text-display in-[[data-brand=sapil]]:font-semibold in-[[data-brand=sapil]]:tracking-[-0.01em]`}>{t("account.tab.subscriptions")}</h1>
+            <p className={`m-0 ${accountTextMuted}`}>{t("subs.intro")}</p>
           </div>
-          {signupsOpen ? (
-            <LocaleLink href="/subscriptions#plans" className="inline-flex h-11 items-center gap-2 rounded-full bg-[#8E4636] px-5 text-sm font-semibold text-white no-underline">
+          {/* One way to the plans: here once there is a subscription, in the empty block before. */}
+          {signupsOpen && items.length > 0 ? (
+            <LocaleLink href="/subscriptions#plans" className={accountButton}>
               {t("subs.new")}
             </LocaleLink>
           ) : null}
         </div>
 
         <SubscriptionTestClockBanner testClock={list.data?.testClock} />
-        <SubscriberBenefitsPanel signupsOpen={signupsOpen} />
+        {hasNone ? null : <SubscriberBenefitsPanel signupsOpen={signupsOpen} />}
         {settings.status === "unavailable" ? <SubscriptionMarketUnavailable /> : null}
         {settings.status === "error" ? (
           <SubscriptionErrorNotice error={settings.error} fallback={t("subs.gate.failed")} onRetry={settings.retry} />
@@ -140,16 +146,31 @@ export function AccountSubscriptionsPageView() {
           <SubscriptionErrorNotice error={list.error} fallback={t("subs.loadFailed")} onRetry={() => void list.refetch()} />
         ) : null}
 
-        {list.isSuccess ? (
+        {hasNone ? (
+          // Nothing yet: one block, what subscribers get as rows, and the one button (owner, 2027-01-01).
+          <AccountEmptyBlock
+            icon={Repeat}
+            title={t("subs.empty")}
+            action={signupsOpen ? { label: t("subs.benefits.join.cta"), href: "/subscriptions#plans" } : undefined}
+          >
+            <SubscriberBenefitsPanel signupsOpen={signupsOpen} embedded />
+          </AccountEmptyBlock>
+        ) : null}
+
+        {list.isSuccess && !hasNone ? (
           <>
             <section aria-label={t("subs.overview")} className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
-              <Overview label={t("subs.ov.active")} value={t("subs.ov.activeCount", { count: active.length })} hint={t("subs.ov.activeHint")} />
+              <Overview
+                label={t("subs.ov.active")}
+                value={t("subs.ov.activeCount", { count: active.length })}
+                hint={active.length > 0 ? t("subs.ov.activeHint") : null}
+              />
               <Overview label={t("subs.ov.monthly")} value={monthly ?? "—"} hint={t("subs.ov.monthlyHint")} />
               {pending.length > 0 ? (
                 <Overview label={t("subs.ov.waiting")} value={t("subs.ov.pendingCount", { count: pending.length })} hint={t("subs.ov.waitingHint")} />
               ) : null}
             </section>
-            <div role="tablist" aria-label={t("subs.filter")} className="flex flex-wrap gap-2">
+            <div role="tablist" aria-label={t("subs.filter")} className="-mt-2 flex flex-wrap gap-2">
               <FilterTab label={t("payments.filter.all")} count={items.length} on={filter === "all"} onPick={() => setFilter("all")} />
               {STATUS_TABS.map((tab) => (
                 <FilterTab
@@ -162,15 +183,7 @@ export function AccountSubscriptionsPageView() {
               ))}
             </div>
             {visible.length === 0 ? (
-              <p>
-                {emptyText}
-                {signupsOpen ? (
-                  <>
-                    {" "}
-                    <LocaleLink href="/subscriptions#plans" className="font-semibold text-[#8E4636]">{t("subs.browse")}</LocaleLink>
-                  </>
-                ) : null}
-              </p>
+              <p className={`m-0 ${accountText}`}>{emptyText}</p>
             ) : (
               <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(340px,1fr))] gap-5 p-0">
                 {visible.map((item) => {
@@ -232,20 +245,20 @@ export function AccountSubscriptionsPageView() {
   );
 }
 
-function Overview({ label, value, hint }: { label: string; value: string; hint: string }) {
+function Overview({ label, value, hint }: { label: string; value: string; hint: string | null }) {
   return (
-    <div className="flex flex-col gap-1.5 rounded-2xl border border-[#E6DCCB] bg-white p-5">
-      <span className="text-xs font-medium tracking-[0.08em] text-[#6E5A50]">{label}</span>
-      <span className="text-2xl font-semibold">{value}</span>
-      <span className="text-label text-[#6E5A50]">{hint}</span>
+    <div className="flex flex-col gap-1.5 rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] p-5 in-[[data-brand=sapil]]:rounded-2xl in-[[data-brand=sapil]]:border in-[[data-brand=sapil]]:border-[#E6DCCB] in-[[data-brand=sapil]]:shadow-none">
+      <span className={accountTextMuted}>{label}</span>
+      <span className="text-title font-medium in-[[data-brand=sapil]]:text-2xl in-[[data-brand=sapil]]:font-semibold">{value}</span>
+      {hint ? <span className={accountTextMuted}>{hint}</span> : null}
     </div>
   );
 }
 
 function FilterTab({ label, count, on, onPick }: { label: string; count: number; on: boolean; onPick: () => void }) {
   return (
-    <button type="button" role="tab" aria-selected={on} onClick={onPick} className={`h-10 rounded-full px-4 text-sm font-medium ${on ? "border border-[#2B1D17] bg-[#2B1D17] text-white" : "border border-[#D9CBB6] bg-white text-[#2B1D17]"}`}>
-      {label} <span className="font-semibold opacity-75">{count}</span>
+    <button type="button" role="tab" aria-selected={on} onClick={onPick} className={`${accountChip} gap-1.5`}>
+      {label} <span className="opacity-75">{count}</span>
     </button>
   );
 }

@@ -131,6 +131,11 @@ export function metaSearch(term: string): boolean {
   return words ? track("Search", { search_string: words }) : false;
 }
 
+/** A website form was sent: which one, nothing of what was written in it. */
+export function metaFormSent(formKey: string): boolean {
+  return track("Lead", { content_category: "form", content_name: formKey });
+}
+
 /**
  * A confirmed order. `orderId` is the event id: the server's Purchase for the same order carries it
  * too, so Meta counts one sale. Sent even without SKUs: the sale and its amount still count.

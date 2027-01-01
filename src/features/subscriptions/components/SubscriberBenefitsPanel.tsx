@@ -1,6 +1,7 @@
 "use client";
 
 import { titleWords } from "@/lib/i18n/wordCase";
+import { accountButton } from "@/styles/accountChrome";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { intlLocale } from "@/lib/i18n/locales";
 import type { Translator } from "@/lib/i18n/messages";
@@ -92,17 +93,29 @@ export function subscriberBenefitCopy(
  * back on resume; others see what they would get (with the sign-up link while sign-ups are
  * open). Nothing is shown to a non-subscriber when the market offers no benefits.
  */
-export function SubscriberBenefitsPanel({ signupsOpen }: { signupsOpen: boolean }) {
+export function SubscriberBenefitsPanel({ signupsOpen, embedded = false }: { signupsOpen: boolean; embedded?: boolean }) {
   const t = useShopCopy();
   const state = useSubscriberBenefits();
   if (state.status === "none" || state.status === "pending") return null;
   if (state.status === "error") {
     return <SubscriptionErrorNotice error={state.error} fallback={t("subs.benefits.loadFailed")} onRetry={state.retry} />;
   }
-  return <SubscriberBenefitsCard view={state.view} signupsOpen={signupsOpen} />;
+  return <SubscriberBenefitsCard view={state.view} signupsOpen={signupsOpen} embedded={embedded} />;
 }
 
-export function SubscriberBenefitsCard({ view, signupsOpen }: { view: SubscriberBenefitsView; signupsOpen: boolean }) {
+/**
+ * `embedded`: only the benefit rows, inside the page's empty-state block (which carries the heading's
+ * job and the one "See plans" button); no box, heading or button of its own.
+ */
+export function SubscriberBenefitsCard({
+  view,
+  signupsOpen,
+  embedded = false,
+}: {
+  view: SubscriberBenefitsView;
+  signupsOpen: boolean;
+  embedded?: boolean;
+}) {
   const t = useShopCopy();
   const locale = useShopLocale();
   const timeZone = useMarketTimeZone();
@@ -127,16 +140,20 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
       ? t("subs.benefits.paused.text")
       : t("subs.benefits.join.text");
 
+  if (embedded) {
+    return benefits.length > 0 ? <BenefitRows view={view} isSubscriber={isSubscriber} /> : null;
+  }
+
   return (
     <section
       aria-labelledby="subscriber-benefits-title"
       data-testid="subscriber-benefits"
       data-subscriber={isSubscriber ? "true" : "false"}
-      className="flex flex-col gap-4 rounded-[20px] border border-sa-border bg-section-soft p-5 sm:p-6"
+      className="flex flex-col gap-4 rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] p-5 in-[[data-brand=sapil]]:bg-section-soft in-[[data-brand=sapil]]:shadow-none in-[[data-brand=sapil]]:rounded-[20px] in-[[data-brand=sapil]]:border in-[[data-brand=sapil]]:border-sa-border"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 flex-col gap-1">
-          <h2 id="subscriber-benefits-title" className="m-0 text-lg font-semibold">{heading}</h2>
+          <h2 id="subscriber-benefits-title" className="m-0 text-body-lg font-medium in-[[data-brand=sapil]]:text-lg in-[[data-brand=sapil]]:font-semibold">{heading}</h2>
           <p className="m-0 text-sm text-sa-secondary">{intro}</p>
         </div>
         {isSubscriber ? (
@@ -153,25 +170,7 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
       </div>
 
       {benefits.length > 0 ? (
-        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-3 p-0">
-          {benefits.map((item) => {
-            const copy = subscriberBenefitCopy(item.benefit, t, item.terms);
-            return (
-              <li
-                key={item.benefit}
-                data-benefit={item.benefit}
-                className={`flex flex-col gap-1 rounded-2xl border border-sa-border bg-surface p-4 ${isSubscriber ? "" : "opacity-80"}`}
-              >
-                <span className="text-body font-semibold">{copy.title}</span>
-                <span className="text-label text-sa-secondary">{copy.text}</span>
-                {item.benefit === "BIRTHDAY_COUPON" && isSubscriber ? (
-                  <BirthdayDetail birthday={view.birthday ?? null} />
-                ) : null}
-                {item.benefit === "EARLY_ACCESS" && isSubscriber ? <EarlyAccessDetail zoneCode={view.zoneCode} /> : null}
-              </li>
-            );
-          })}
-        </ul>
+        <BenefitRows view={view} isSubscriber={isSubscriber} />
       ) : isSubscriber ? (
         <p className="m-0 text-sm text-sa-secondary">{t("subs.benefits.noneYet")}</p>
       ) : null}
@@ -179,12 +178,39 @@ export function SubscriberBenefitsCard({ view, signupsOpen }: { view: Subscriber
       {!isSubscriber && !paused && signupsOpen ? (
         <LocaleLink
           href="/subscriptions#plans"
-          className="inline-flex h-11 w-fit items-center rounded-full bg-terra px-5 text-sm font-semibold text-white no-underline"
+          className={`${accountButton} w-fit`}
         >
           {t("subs.benefits.join.cta")}
         </LocaleLink>
       ) : null}
     </section>
+  );
+}
+
+/** The market's subscriber benefits, one hairline row each (Sapil: its tiles). */
+function BenefitRows({ view, isSubscriber }: { view: SubscriberBenefitsView; isSubscriber: boolean }) {
+  const t = useShopCopy();
+  const { benefits } = view;
+  return (
+    <ul className="m-0 flex w-full list-none flex-col p-0 in-[[data-brand=sapil]]:grid in-[[data-brand=sapil]]:grid-cols-[repeat(auto-fit,minmax(220px,1fr))] in-[[data-brand=sapil]]:gap-3">
+      {benefits.map((item) => {
+        const copy = subscriberBenefitCopy(item.benefit, t, item.terms);
+        return (
+          <li
+            key={item.benefit}
+            data-benefit={item.benefit}
+            className="flex flex-col gap-1 border-t border-[var(--line)] py-3 first:border-t-0 first:pt-0 last:pb-0 in-[[data-brand=sapil]]:rounded-2xl in-[[data-brand=sapil]]:border in-[[data-brand=sapil]]:border-sa-border in-[[data-brand=sapil]]:bg-surface in-[[data-brand=sapil]]:p-4"
+          >
+            <span className="text-body-sm font-medium in-[[data-brand=sapil]]:text-body in-[[data-brand=sapil]]:font-semibold">{copy.title}</span>
+            <span className="text-label text-sa-secondary">{copy.text}</span>
+            {item.benefit === "BIRTHDAY_COUPON" && isSubscriber ? (
+              <BirthdayDetail birthday={view.birthday ?? null} />
+            ) : null}
+            {item.benefit === "EARLY_ACCESS" && isSubscriber ? <EarlyAccessDetail zoneCode={view.zoneCode} /> : null}
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

@@ -17,7 +17,7 @@ const totals = {
 };
 const offers = [{ campaignCode: "QA10", title: "QA TEST 10% off gift sets", amount: "34.00", level: "ORDER" }] as never;
 
-function rows(listedOffers: unknown = offers, money: typeof totals = totals) {
+function rows(listedOffers: unknown = offers, money: typeof totals = totals, hasCancelledItems = false) {
   render(
     <dl>
       <OrderMoneyRows
@@ -26,6 +26,7 @@ function rows(listedOffers: unknown = offers, money: typeof totals = totals) {
         currency="AED"
         paymentLabel="Test Payment"
         listedOffers={listedOffers as never}
+        hasCancelledItems={hasCancelledItems}
         beforeTotal={<div data-testid="offers-slot" />}
       />
     </dl>,
@@ -52,6 +53,19 @@ describe("Swiss Arabian order money rows (UAE-G1079)", () => {
   it("puts the order's own offers right above the total", () => {
     rows();
     expect(screen.getByTestId("offers-slot")).toBeInTheDocument();
+  });
+
+  // TSAUAE725714: AED 230 paid by gift card, an item of 80 cancelled: "Total 150, Paid by gift card -230".
+  it("says what goes back for a cancelled item, so the rows add up", () => {
+    const money = { ...totals, total: "150.00", giftCardApplied: "230.00", amountPayable: "0.00" };
+    const text = rows([], money, true);
+    const total = text.findIndex((row) => row?.startsWith("Total"));
+    expect(text.slice(total + 1).join(" | ")).toMatch(/gift card.*230\.00.*\|.*Refund for cancelled items.*80\.00/i);
+  });
+
+  it("adds no such row when the gift card covers only what is left", () => {
+    const money = { ...totals, total: "226.00", giftCardApplied: "50.00", amountPayable: "176.00" };
+    expect(rows([], money, true).some((row) => row?.startsWith("Refund for cancelled"))).toBe(false);
   });
 
   // A replacement order: AED 110, the item sent back covered 70, the courier collects 40.

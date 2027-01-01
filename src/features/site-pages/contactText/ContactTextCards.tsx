@@ -16,7 +16,7 @@ export function ContactTextCards({ html, className = "", stacked = false }: { ht
     <div className={`grid gap-4 ${className}`}>
       {intro.trim() ? (
         <div
-          className="text-caption leading-5 text-[var(--ink-2)] [overflow-wrap:anywhere] [&_a]:text-copper [&_a]:underline [&_a]:underline-offset-2"
+          className="text-body leading-6 text-[var(--ink-2)] [overflow-wrap:anywhere] [&_a]:text-copper [&_a]:underline [&_a]:underline-offset-2"
           dangerouslySetInnerHTML={{ __html: intro }}
         />
       ) : null}
@@ -34,10 +34,10 @@ export function ContactTextCards({ html, className = "", stacked = false }: { ht
                 </span>
                 <div className="min-w-0 flex-1">
                   {block.title ? (
-                    <h3 className="m-0 text-label leading-5 font-medium text-d2-espresso">{titleWords(block.title)}</h3>
+                    <h3 className="m-0 text-body leading-6 font-medium text-d2-espresso">{titleWords(block.title)}</h3>
                   ) : null}
                   <div
-                    className="mt-1 text-caption leading-5 text-[var(--ink-2)] [overflow-wrap:anywhere] [&_p]:m-0 [&_p+p]:mt-1 [&_a]:text-copper [&_a]:underline [&_a]:underline-offset-2 [&_img]:hidden"
+                    className="mt-1 text-body leading-6 text-[var(--ink-2)] [overflow-wrap:anywhere] [&_p]:m-0 [&_p+p]:mt-1 [&_a]:text-copper [&_a]:underline [&_a]:underline-offset-2 [&_img]:hidden"
                     dangerouslySetInnerHTML={{ __html: block.html }}
                   />
                 </div>

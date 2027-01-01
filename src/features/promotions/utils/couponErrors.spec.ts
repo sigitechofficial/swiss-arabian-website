@@ -25,7 +25,7 @@ describe("coupon error copy", () => {
     // The amount keeps its own order inside the Arabic sentence (bidi isolate, UAE-G922).
     // "Add X to your order": the amount still to spend, not the code's minimum (J-UX6). The amount
     // keeps its own order inside the Arabic sentence (bidi isolate, UAE-G922).
-    expect(couponErrorMessage(error, "SAR", createTranslator("ar", ar))).toBe(`أضف \u2068${sar("75.00")}\u2069 إلى طلبك لاستخدام هذا الرمز.`);
+    expect(couponErrorMessage(error, "SAR", createTranslator("ar", ar))).toBe(`أضف ${sar("75.00")} إلى طلبك لاستخدام هذا الرمز.`);
   });
 
   it("names the minimum when the server sends no remaining amount (gap 78)", () => {

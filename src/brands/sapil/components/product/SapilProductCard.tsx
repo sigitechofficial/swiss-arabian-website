@@ -198,7 +198,13 @@ export function SapilProductCard({
       </button>
     </div>
   ) : (
-    <button type="button" onClick={add} aria-label={t("product.addToBagNamed", { name: model.name })} className={QUICK_PILL}>
+    // The size of the − 1 + pill that replaces it (owner 2027-01-01), centred where it will be.
+    <button
+      type="button"
+      onClick={add}
+      aria-label={t("product.addToBagNamed", { name: model.name })}
+      className={cx(QUICK_PILL, "!start-0 !end-0 mx-auto w-[148px]")}
+    >
       {t("product.addToBag")}
     </button>
   );

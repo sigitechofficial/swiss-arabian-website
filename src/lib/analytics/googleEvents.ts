@@ -11,12 +11,33 @@ import { linesValue, money, orderTotalKnown, roundAmount, searchWords, sellable,
 
 export type GoogleItem = AdItem & { name?: string | null };
 
+/** A product list: `id` stays the same in every language, `name` is what the page calls it. */
+export type GoogleList = { id: string; name?: string | null };
+
+/** What checkout says beside its items; each is left out when not known. */
+export type GoogleCheckoutDetails = { value?: number | null; currency?: string | null; coupons?: string[] };
+
+type ShoppingEventName =
+  | "view_item_list"
+  | "select_item"
+  | "view_item"
+  | "add_to_cart"
+  | "remove_from_cart"
+  | "view_cart"
+  | "begin_checkout"
+  | "add_shipping_info"
+  | "add_payment_info"
+  | "purchase";
+
 type GoogleEvent =
   | { name: "search"; params: { search_term: string } }
-  | { name: "view_item" | "add_to_cart" | "begin_checkout" | "purchase"; params: Record<string, unknown> };
+  | { name: "generate_lead"; params: { form_id: string } }
+  | { name: ShoppingEventName; params: Record<string, unknown> };
 
 /** Events kept until the page's tag is set up; more than a page ever sends. */
 const PENDING_LIMIT = 20;
+/** GA4 reads at most 200 items of one event. */
+const ITEMS_PER_EVENT = 200;
 
 /** null = the market has neither; undefined = not set up on this page (yet). */
 let tag: "gtm" | "ga4" | null | undefined;
@@ -83,7 +104,7 @@ function valueFields(value: number | null | undefined, currency: string | null |
 }
 
 function lineEvent(
-  name: "view_item" | "add_to_cart",
+  name: "view_item" | "add_to_cart" | "remove_from_cart",
   items: GoogleItem[],
   currency: string | null | undefined,
 ): boolean {
@@ -100,14 +121,87 @@ export function googleAddToCart(items: GoogleItem[], currency: string | null | u
   return lineEvent("add_to_cart", items, currency);
 }
 
-export function googleBeginCheckout(
+export function googleRemoveFromCart(items: GoogleItem[], currency: string | null | undefined): boolean {
+  return lineEvent("remove_from_cart", items, currency);
+}
+
+function listFields(list: GoogleList) {
+  return { item_list_id: list.id, ...(list.name ? { item_list_name: list.name } : {}) };
+}
+
+/** A list's products with their place in it (`index` counts from 0). */
+function listItems(products: { item: GoogleItem; index: number }[]) {
+  // No price: a card shows this shopper's price, which the list itself does not know.
+  return products.flatMap(({ item, index }) =>
+    sellable([item]).map((line) => ({
+      item_id: line.sku,
+      ...(item.name ? { item_name: item.name } : {}),
+      index,
+    })),
+  );
+}
+
+/** Products of a list that came on the page; a long list goes in several events. */
+export function googleViewItemList(list: GoogleList, products: { item: GoogleItem; index: number }[]): boolean {
+  const items = listItems(products);
+  let taken = false;
+  for (let start = 0; start < items.length; start += ITEMS_PER_EVENT) {
+    const part = items.slice(start, start + ITEMS_PER_EVENT);
+    taken = track({ name: "view_item_list", params: { ...listFields(list), items: part } }) || taken;
+  }
+  return taken;
+}
+
+/** A product opened from a list. */
+export function googleSelectItem(list: GoogleList, item: GoogleItem, index: number): boolean {
+  const items = listItems([{ item, index }]);
+  return items.length > 0 && track({ name: "select_item", params: { ...listFields(list), items } });
+}
+
+/** GA4 takes one coupon text; several codes are joined. */
+function couponField(codes: string[] | undefined) {
+  const known = (codes ?? []).map((code) => code.trim()).filter(Boolean);
+  return known.length > 0 ? { coupon: known.join(",") } : {};
+}
+
+function checkoutEvent(
+  name: "view_cart" | "begin_checkout" | "add_shipping_info" | "add_payment_info",
   items: GoogleItem[],
-  value: number | null | undefined,
-  currency: string | null | undefined,
+  { value, currency, coupons }: GoogleCheckoutDetails,
+  extra: Record<string, string> = {},
 ): boolean {
   const lines = googleItems(items, currency);
   if (lines.length === 0) return false;
-  return track({ name: "begin_checkout", params: { ...valueFields(value, currency), items: lines } });
+  return track({
+    name,
+    params: { ...valueFields(value, currency), ...couponField(coupons), ...extra, items: lines },
+  });
+}
+
+export function googleViewCart(items: GoogleItem[], details: GoogleCheckoutDetails): boolean {
+  return checkoutEvent("view_cart", items, details);
+}
+
+export function googleBeginCheckout(items: GoogleItem[], details: GoogleCheckoutDetails): boolean {
+  return checkoutEvent("begin_checkout", items, details);
+}
+
+/** `shippingTier`: the delivery method's code, the same in every language. */
+export function googleAddShippingInfo(
+  items: GoogleItem[],
+  details: GoogleCheckoutDetails,
+  shippingTier: string | null | undefined,
+): boolean {
+  return checkoutEvent("add_shipping_info", items, details, shippingTier ? { shipping_tier: shippingTier } : {});
+}
+
+/** `paymentType`: the payment method's code; none when gift card, points or credit cover the order. */
+export function googleAddPaymentInfo(
+  items: GoogleItem[],
+  details: GoogleCheckoutDetails,
+  paymentType: string | null | undefined,
+): boolean {
+  return checkoutEvent("add_payment_info", items, details, paymentType ? { payment_type: paymentType } : {});
 }
 
 export function googleSearch(term: string): boolean {
@@ -115,16 +209,33 @@ export function googleSearch(term: string): boolean {
   return words ? track({ name: "search", params: { search_term: words } }) : false;
 }
 
+/** A website form was sent (`formKey`: which one). Nothing of what was written in it. */
+export function googleFormSent(formKey: string): boolean {
+  return track({ name: "generate_lead", params: { form_id: formKey } });
+}
+
+/** A fee or tax as it is on the order: 0 is an answer, a missing or unreadable amount is left out. */
+function amountField(name: "tax" | "shipping", value: number | null | undefined) {
+  return value != null && Number.isFinite(value) && value >= 0 ? { [name]: roundAmount(value) } : {};
+}
+
 /** A confirmed order. `orderId` is the transaction id, so Google counts one sale. */
-export function googlePurchase(orderId: string, items: GoogleItem[], value: number, currency: string): boolean {
-  if (!orderTotalKnown(value, currency)) return false;
+export function googlePurchase(
+  orderId: string,
+  items: GoogleItem[],
+  order: { value: number; currency: string; tax?: number | null; shipping?: number | null; coupons?: string[] },
+): boolean {
+  if (!orderTotalKnown(order.value, order.currency)) return false;
   return track({
     name: "purchase",
     params: {
       transaction_id: orderId,
-      value: roundAmount(value),
-      currency,
-      items: googleItems(items, currency),
+      value: roundAmount(order.value),
+      currency: order.currency,
+      ...amountField("tax", order.tax),
+      ...amountField("shipping", order.shipping),
+      ...couponField(order.coupons),
+      items: googleItems(items, order.currency),
     },
   });
 }

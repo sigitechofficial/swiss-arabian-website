@@ -1,3 +1,4 @@
+import { pickupPointLine } from "./pickupPointText";
 import { isBankTransferMethod } from "@/features/orders/utils/bankTransfer";
 import { formatMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
@@ -218,7 +219,9 @@ export function orderDeliveryLabel(
   language: string | null,
 ): string {
   const named = method ? nameInLanguage(method.displayNames, language, method.displayName) : "";
-  if (named) return named;
+  if (named) {
+    return method?.pickupPoint ? t("checkout.pickup.orderLine", { method: named, point: pickupPointLine(method.pickupPoint, t) }) : named;
+  }
   const code = method?.methodCode ?? "";
   if (!code) return t("checkout.delivery.standard");
   // Drop every leading word the method code shares with the partner code:

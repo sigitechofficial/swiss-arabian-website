@@ -16,6 +16,7 @@ import { withLocalLinks, type OnsiteDevice, type ResolvedDesign } from "../desig
 import { localizeHref } from "@/lib/i18n/localePath";
 import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import { usePathname } from "next/navigation";
+import { FormByKey } from "@/features/website-forms/components/FormByKey";
 import type { OnsiteMessage } from "../types";
 
 const PHONE_QUERY = "(max-width: 640px)";
@@ -88,11 +89,13 @@ function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
   // generic "Message" only when the campaign has no title.
   const words = { ...shared, message: message.title.trim() || shared.message };
   const design = useLocalLinks().design(message.design!);
+  // A form sent counts as the message acted on, as a followed link does.
+  const websiteForm = (formKey: string) => <FormByKey formKey={formKey} onSent={onCta} />;
   if (device === "mobile" && design.layout.type !== "bar") {
     return (
       <BottomSheet open onClose={onDismiss} title={words.message} bare>
         <div data-onsite-message="SHEET">
-          <OnsiteDesignView design={design} device={device} frame="sheet" onClose={onDismiss} onCta={onCta} onLead={onLead} words={words} />
+          <OnsiteDesignView design={design} device={device} frame="sheet" onClose={onDismiss} onCta={onCta} onLead={onLead} words={words} websiteForm={websiteForm} />
         </div>
       </BottomSheet>
     );
@@ -106,6 +109,7 @@ function DesignedMessage({ message, onDismiss, onCta, onLead }: Props) {
       onCta={onCta}
       onLead={onLead}
       words={words}
+      websiteForm={websiteForm}
       modal={CampaignModal}
     />
   );

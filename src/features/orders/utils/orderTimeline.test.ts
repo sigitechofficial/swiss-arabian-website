@@ -38,4 +38,15 @@ describe("customerOrderTimeline", () => {
     expect(label("Order fully refunded")).toBe("Refunded");
     expect(label("Order partially refunded")).toBe("Partly refunded");
   });
+
+  it("leaves out the shop's own payment and processing steps (owner, 2027-01-01)", () => {
+    const labels = customerOrderTimeline([
+      { eventType: "ORDER_CREATED", title: "Order created", occurredAt: "2027-01-01T09:53:00Z" },
+      { eventType: "PAYMENT_STATUS_CHANGED", title: "Payment initiated", occurredAt: "2027-01-01T09:53:01Z" },
+      { eventType: "PAYMENT_STATUS_CHANGED", title: "Payment confirmed", occurredAt: "2027-01-01T09:53:02Z" },
+      { eventType: "CANCELLATION_WINDOW_STARTED", title: "Cancellation window started", occurredAt: "2027-01-01T09:53:03Z" },
+      { eventType: "PAYMENT_STATUS_CHANGED", title: "Payment failed", occurredAt: "2027-01-01T09:53:04Z" },
+    ]).map((entry) => entry.label);
+    expect(labels).toEqual(["Order placed", "Payment failed"]);
+  });
 });

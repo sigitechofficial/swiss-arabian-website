@@ -128,8 +128,20 @@ const PDI = "\u2069";
 const PLAIN_NUMBER = /^[\d.,\u066B\u066C]+$/;
 const RTL_WORDS_ONLY = /^[\s\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]+$/;
 
+/** An isolated part with no other isolate inside it. */
+const ISOLATED_PART = /[\u2066-\u2068][^\u2066-\u2069]*\u2069/g;
+
+/**
+ * Only what stands outside isolated parts counts. A phrase made of them ("12:00 pm – 2:00 pm, 4:00 pm – 11:00 pm") has no
+ * letter of its own, so an isolate around it would read left to right and put the last part first.
+ */
 function needsIsolate(value: string): boolean {
-  return value !== "" && !PLAIN_NUMBER.test(value) && !RTL_WORDS_ONLY.test(value);
+  let own = value;
+  for (let before = ""; before !== own; ) {
+    before = own;
+    own = own.replace(ISOLATED_PART, "");
+  }
+  return /[\p{L}\p{N}\p{S}]/u.test(own) ? !PLAIN_NUMBER.test(own) && !RTL_WORDS_ONLY.test(own) : own === value && value !== "";
 }
 
 /**
@@ -160,6 +172,13 @@ function pluralCategory(locale: string, count: number): Intl.LDMLPluralRule {
   }
 }
 
+const RTL_LETTER = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFC]/;
+
+/** Whether a template says something itself, next to the values it is filled with. */
+function hasWords(template: string): boolean {
+  return /\p{L}/u.test(template.replace(/\{\w+\}/g, ""));
+}
+
 /** One message, interpolated (and pluralised by `values.count`). */
 export function formatMessage(
   locale: ShopLocale,
@@ -174,11 +193,12 @@ export function formatMessage(
   // An English text still waiting for its translation (translations-pending.json) on a right-to-left
   // page reads left to right as a whole, never mixed into the Arabic around it ("18 Ends ديسمبر",
   // "Your الإمارات … bag", tester 2026-12-13). Invisible and not read aloud.
-  const wrap =
-    isolate && (own === undefined || own === ENGLISH[key])
-      ? (text: string) => `${FSI}${text}${PDI}`
-      : (text: string) => text;
-  if (typeof entry === "string") return wrap(fill(entry, values, isolate));
+  // A text of no words ("{from}–{to}") is the same in every language, so it waits for nothing: with
+  // Arabic in it ("12:00 م–2:00 م") it reads as Arabic; figures alone ("+3", "100 – 200") left to right.
+  const pending = isolate && (own === undefined || own === ENGLISH[key]);
+  const wrap = (template: string, text: string) =>
+    pending && (hasWords(template) || !RTL_LETTER.test(text)) ? `${FSI}${text}${PDI}` : text;
+  if (typeof entry === "string") return wrap(entry, fill(entry, values, isolate));
   const count = Number(values?.count ?? 0);
   // Exact zero gets its own form where a translation has one ("No products").
   const form =
@@ -187,7 +207,7 @@ export function formatMessage(
     entry.other;
   // A plural's count reads in the page's number format, with Latin digits like prices.
   const shown = typeof values?.count === "number" ? { ...values, count: formatCount(locale, values.count) } : values;
-  return wrap(fill(form, shown, isolate));
+  return wrap(form, fill(form, shown, isolate));
 }
 
 function formatCount(locale: string, count: number): string {
