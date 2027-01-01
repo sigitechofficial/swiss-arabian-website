@@ -1,5 +1,6 @@
 "use client";
 
+import { accountButton, accountButtonOutline, accountSectionTitle, productThumb } from "@/styles/accountChrome";
 import { subscriptionBoxLine, subscriptionHref } from "../utils/subscriptionBox";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
@@ -9,7 +10,7 @@ import { AccountPageShell } from "@/features/account/components/AccountPageShell
 import { AccountPageTitle } from "@/features/account/components/AccountPageTitle";
 import { AccountStatusPill, accountStatusPillClass } from "@/features/account/components/AccountStatus";
 import { SizedImage } from "@/components/ui/SizedImage";
-import { tileGround, photoCorner } from "@/styles/productCard";
+import { photoCorner } from "@/styles/productCard";
 import { accountContainer } from "@/features/account/constants/accountLayout";
 import type { OrderSummaryApi } from "@/features/account/api/customerOrders.service";
 import { formatMoney } from "@/lib/format/money";
@@ -25,9 +26,6 @@ import { useCustomerOrders } from "../hooks/useCustomerOrders";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { orderDisplayNumber } from "@/features/orders/utils/orderDisplayNumber";
 import { tapArea } from "@/styles/tapArea";
-
-const ACTION_CLASS =
-  "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-full border px-4 text-caption font-semibold transition-colors max-[599px]:flex-1";
 
 /** How many product pictures a row shows before "+N more" (the server sends up to 4). */
 const SHOWN_PICTURES = 3;
@@ -131,11 +129,11 @@ function OrderPictures({ order }: { order: OrderSummaryApi }) {
   const shownUnits = shown.reduce((sum, item) => sum + item.quantity, 0);
   const more = Math.max(0, order.itemCount - shownUnits);
   return (
-    <ul className="m-0 flex list-none items-center gap-2 p-0">
+    <ul className="m-0 flex min-w-0 shrink list-none items-center gap-2 overflow-hidden p-0">
       {shown.map((item, index) => (
         <li
           key={`${item.productId ?? "line"}-${index}`}
-          className={`${tileGround} relative size-16 shrink-0 overflow-hidden ${photoCorner} border border-sa-border max-[599px]:size-14`}
+          className={`${productThumb} relative size-16 max-[599px]:size-14`}
           title={item.name}
         >
           {item.imageUrl ? (
@@ -162,6 +160,51 @@ function OrderPictures({ order }: { order: OrderSummaryApi }) {
   );
 }
 
+type OrderActionKey = "orders.viewDetailsNamed" | "orders.completePaymentNamed" | "orders.trackOrderNamed";
+
+/** The order's buttons (pay or track, then view), at the end of its main row: no separate footer band. */
+function OrderActions({
+  order,
+  action,
+  detailHref,
+  named,
+}: {
+  order: OrderSummaryApi;
+  action: OrderSummaryApi["customerState"]["primaryAction"];
+  detailHref: string;
+  named: (key: OrderActionKey) => string | undefined;
+}) {
+  const t = useShopCopy();
+  return (
+    <div className="ms-auto flex shrink-0 items-center justify-end gap-2 max-[599px]:w-full">
+        {action === "PAY" ? (
+          <LocaleLink
+            href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
+            className={`${accountButton} max-[599px]:flex-1`}
+            aria-label={named("orders.completePaymentNamed")}
+          >
+            {t("orders.completePaymentArrow")}
+          </LocaleLink>
+        ) : action === "TRACK" ? (
+          <LocaleLink
+            href={`${detailHref}#tracking`}
+            className={`${accountButton} max-[599px]:flex-1`}
+            aria-label={named("orders.trackOrderNamed")}
+          >
+            {t("orders.trackOrderArrow")}
+          </LocaleLink>
+        ) : null}
+        <LocaleLink
+          href={detailHref}
+          className={`${accountButtonOutline} max-[599px]:flex-1`}
+          aria-label={named("orders.viewDetailsNamed")}
+        >
+          {t("orders.viewDetails")}
+        </LocaleLink>
+    </div>
+  );
+}
+
 function OrderRow({ order }: { order: OrderSummaryApi }) {
   const t = useShopCopy();
   const locale = useShopLocale();
@@ -175,20 +218,20 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
   const shipmentNote = order.shipment ? shipmentStatusLabel(order.shipment.status, t) : null;
   // Links say which order they open (UAE-G903: two unnamed links per order, on every order).
   const number = orderDisplayNumber(order);
-  const named = (key: "orders.viewDetailsNamed" | "orders.completePaymentNamed" | "orders.trackOrderNamed") =>
+  const named = (key: OrderActionKey) =>
     number ? t(key, { number }) : undefined;
 
   return (
-    <article className="overflow-hidden rounded-2xl border border-sa-border bg-white shadow-[0_1px_2px_rgba(43,29,23,0.04)] transition-shadow hover:shadow-[0_10px_28px_-14px_rgba(43,29,23,0.28)]">
+    <article className="flex flex-col overflow-hidden rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] transition-shadow hover:shadow-[0_1px_2px_rgba(36,31,27,0.05),0_14px_34px_rgba(36,31,27,0.1)]">
       {/* Status first: an icon in the status colour, the sentence, then the pill. */}
-      <div className="flex items-start gap-3 px-5 pt-5 sm:px-6">
+      <div className="flex items-start gap-3 px-4 pt-4 sm:px-5">
         <span
           className={`flex size-10 shrink-0 items-center justify-center rounded-full ${accountStatusPillClass(tone)}`}
         >
           <StatusIcon kind={kind} />
         </span>
         <div className="min-w-0 flex-1">
-          <p className="m-0 text-body-sm font-semibold text-sa-primary">{headline}</p>
+          <p className="m-0 text-body-sm font-medium text-sa-primary">{headline}</p>
           <div className="mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-caption text-sa-muted">
             {number ? (
               <span className="inline-flex items-center gap-1.5">
@@ -217,7 +260,7 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
 
       {order.subscription ? (
         // D51: a subscription box says so, with its plan and month.
-        <div className="mt-3 flex flex-wrap items-center gap-2 px-5 sm:px-6">
+        <div className="mt-3 flex flex-wrap items-center gap-2 px-4 sm:px-5">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--copper)] px-2.5 py-1 text-caption font-semibold leading-none text-white">
             <svg viewBox="0 0 16 16" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
               <path d="M2.5 8a5.5 5.5 0 0 1 9.4-3.9M13.5 8a5.5 5.5 0 0 1-9.4 3.9M12 1.8v2.6H9.4M4 14.2v-2.6h2.6" />
@@ -233,22 +276,23 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
         </div>
       ) : null}
 
-      {/* What was bought: pictures, count and total. */}
-      <div className="mt-4 flex flex-wrap items-center gap-x-6 gap-y-3 px-5 sm:px-6">
+      {/* What was bought (pictures, count, total), with the order's buttons on the same row. */}
+      <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 px-4 pt-3 pb-4 sm:px-5 min-[600px]:flex-nowrap">
         <OrderPictures order={order} />
         <div className="min-w-0">
           <p className="m-0 inline-flex items-center gap-1.5 text-caption text-sa-muted">
             <MetaIcon name="bag" />
             {t("account.itemCount", { count: order.itemCount })}
           </p>
-          <p className="m-0 mt-0.5 text-body-lg font-bold text-sa-primary">
+          <p className="m-0 mt-0.5 text-body-lg font-medium text-sa-primary">
             {formatMoney(Number(order.total), order.currency)}
           </p>
         </div>
+        <OrderActions order={order} action={action} detailHref={detailHref} named={named} />
       </div>
 
       {shipmentNote || order.shipment?.trackingNumber ? (
-        <p className="m-0 mt-3 px-5 text-caption text-sa-muted sm:px-6">
+        <p className="m-0 -mt-1 px-4 pb-4 text-caption text-sa-muted sm:px-5">
           {shipmentNote}
           {shipmentNote && order.shipment?.trackingNumber ? <> &nbsp;·&nbsp; </> : null}
           {order.shipment?.trackingNumber ? (
@@ -259,32 +303,6 @@ function OrderRow({ order }: { order: OrderSummaryApi }) {
         </p>
       ) : null}
 
-      <div className="mt-5 flex flex-wrap items-center justify-end gap-2 border-t border-sa-border bg-section-soft/60 px-5 py-3 sm:px-6">
-        {action === "PAY" ? (
-          <LocaleLink
-            href={`/checkout/payment/cancel?orderId=${encodeURIComponent(order.orderId)}`}
-            className={`${ACTION_CLASS} border-terra bg-terra text-white hover:bg-[var(--copper-soft)]`}
-            aria-label={named("orders.completePaymentNamed")}
-          >
-            {t("orders.completePaymentArrow")}
-          </LocaleLink>
-        ) : action === "TRACK" ? (
-          <LocaleLink
-            href={`${detailHref}#tracking`}
-            className={`${ACTION_CLASS} border-terra bg-terra text-white hover:bg-[var(--copper-soft)]`}
-            aria-label={named("orders.trackOrderNamed")}
-          >
-            {t("orders.trackOrderArrow")}
-          </LocaleLink>
-        ) : null}
-        <LocaleLink
-          href={detailHref}
-          className={`${ACTION_CLASS} border-sa-border bg-white text-sa-primary hover:border-terra hover:text-terra`}
-          aria-label={named("orders.viewDetailsNamed")}
-        >
-          {t("orders.viewDetails")}
-        </LocaleLink>
-      </div>
     </article>
   );
 }
@@ -303,7 +321,7 @@ function EmptyOrders() {
       <p className="mt-1 text-caption text-sa-muted">{t("orders.emptyText")}</p>
       <LocaleLink
         href="/products"
-        className="mt-5 inline-flex h-10 items-center justify-center rounded bg-terra px-6 text-caption font-semibold text-white transition-colors hover:bg-[var(--copper-soft)]"
+        className={`${accountButton} mt-5`}
       >
         {t("orders.startShopping")}
       </LocaleLink>
@@ -338,9 +356,9 @@ export function PurchaseHistoryPageView() {
       ) : (
         <>
           {active.length > 0 ? (
-            <section className={`${accountContainer} pt-8 pb-2`}>
-              <h2 className="text-title-sm font-bold text-sa-primary lg:text-title">{t("orders.active")}</h2>
-              <div className="mt-5 flex flex-col gap-5">
+            <section className={`${accountContainer} pb-6`}>
+              <h2 className={accountSectionTitle}>{t("orders.active")}</h2>
+              <div className="mt-3 grid grid-cols-1 gap-3 min-[1024px]:grid-cols-2">
                 {active.map((o) => (
                   <OrderRow key={o.orderId} order={o} />
                 ))}
@@ -349,9 +367,9 @@ export function PurchaseHistoryPageView() {
           ) : null}
 
           {past.length > 0 ? (
-            <section className={`${accountContainer} pt-8 pb-2`}>
-              <h2 className="text-title-sm font-bold text-sa-primary lg:text-title">{t("orders.past")}</h2>
-              <div className="mt-5 flex flex-col gap-5">
+            <section className={`${accountContainer} pb-6`}>
+              <h2 className={accountSectionTitle}>{t("orders.past")}</h2>
+              <div className="mt-3 grid grid-cols-1 gap-3 min-[1024px]:grid-cols-2">
                 {past.map((o) => (
                   <OrderRow key={o.orderId} order={o} />
                 ))}
@@ -365,7 +383,7 @@ export function PurchaseHistoryPageView() {
                 type="button"
                 onClick={previous}
                 disabled={currentPage === 1}
-                className="flex h-9 items-center gap-1.5 rounded border border-sa-border px-4 text-caption font-medium text-sa-primary transition-colors hover:border-terra disabled:cursor-not-allowed disabled:opacity-40"
+                className={accountButtonOutline}
               >
                 {t("orders.previous")}
               </button>
@@ -376,7 +394,7 @@ export function PurchaseHistoryPageView() {
                 type="button"
                 onClick={next}
                 disabled={currentPage === totalPages}
-                className="flex h-9 items-center gap-1.5 rounded border border-sa-border px-4 text-caption font-medium text-sa-primary transition-colors hover:border-terra disabled:cursor-not-allowed disabled:opacity-40"
+                className={accountButtonOutline}
               >
                 {t("orders.next")}
               </button>

@@ -204,12 +204,14 @@ describe("account subscriptions", () => {
     expect(screen.queryByText(/AED/)).not.toBeInTheDocument();
   });
 
-  it("says there are no subscriptions on every tab when the customer has none", async () => {
+  it("shows one empty block, without counters or filters, when the customer has none", async () => {
     listMySubscriptions.mockResolvedValue([]);
     renderWith(<AccountSubscriptionsPageView />);
     expect(await screen.findByText(/You have no subscriptions in this market\./)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("tab", { name: /Pending/ }));
-    expect(screen.getByText(/You have no subscriptions in this market\./)).toBeInTheDocument();
+    expect(screen.queryAllByRole("tab")).toHaveLength(0);
+    expect(screen.queryByText("Active")).not.toBeInTheDocument();
+    // One way to the plans, not three.
+    expect(screen.queryByRole("link", { name: "New subscription" })).not.toBeInTheDocument();
   });
 
   it("shows the test clock banner only when the subscription runs on a QA test clock", async () => {

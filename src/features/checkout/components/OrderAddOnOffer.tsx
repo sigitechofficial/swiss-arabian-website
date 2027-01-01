@@ -9,7 +9,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { BusyLabel } from "@/components/ui/BusyContent";
-import { checkoutCta, checkoutLink, checkoutNote } from "@/styles/checkoutChrome";
+import { checkoutCta, checkoutLink, checkoutNote, ocOfferCard } from "@/styles/checkoutChrome";
 import { cardAddButton, cardAddLabelLong, cardAddLabelShort } from "@/styles/productCard";
 import { orderNotice, orderNoticeTone } from "@/styles/accountChrome";
 import { productGrid } from "@/styles/shopChrome";
@@ -52,7 +52,7 @@ export function OrderAddOnOffer({
   return (
     <section
       ref={sectionRef}
-      className="border-t border-[var(--line)] pt-6 min-[1024px]:border-t-0 min-[1024px]:border-s min-[1024px]:ps-8 min-[1024px]:pt-0"
+      className={ocOfferCard}
       aria-labelledby="order-add-on"
       data-testid="order-add-on"
     >
@@ -84,7 +84,7 @@ export function OrderAddOnOffer({
       ) : null}
 
       {/* The shop's product cards in the shop's own grid (the cards take their rows from it). */}
-      <ul className={`${productGrid} grid-cols-[repeat(2,minmax(0,200px))]!`} role="list">
+      <ul className={`${productGrid} grid-cols-[repeat(auto-fill,minmax(150px,1fr))]!`} role="list">
         {offer.products.map((product) => (
           <CatalogProductCard
             key={product.id}

@@ -6,7 +6,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { AccountPageShell } from "@/features/account/components/AccountPageShell";
 import { AccountPageTitle } from "@/features/account/components/AccountPageTitle";
 import { accountContainer } from "@/features/account/constants/accountLayout";
-import { CatalogEmptyState } from "@/features/catalog/components/CatalogEmptyState";
+import { AccountEmptyBlock } from "@/features/account/components/AccountEmptyBlock";
 import { CatalogProductCard } from "@/features/catalog/components/catalog/CatalogProductCard";
 import { CatalogPagination } from "@/features/catalog/components/CatalogPagination";
 import { getUserFacingErrorMessage } from "@/lib/api/userFacingErrors";
@@ -35,9 +35,8 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
     <AccountPageShell>
       <AccountPageTitle
         title={title}
-        subtitle={
-          total > 0 ? t("wishlist.count", { count: total }) : t("wishlist.emptyLede")
-        }
+        // Empty: the block below says it once (no subtitle repeating it).
+        subtitle={total > 0 ? t("wishlist.count", { count: total }) : undefined}
       />
 
       <div className={`${accountContainer} pb-16`}>
@@ -57,11 +56,11 @@ export function AccountWishlistPageView({ title }: AccountWishlistPageViewProps)
             </button>
           </div>
         ) : !items?.length && total === 0 ? (
-          <CatalogEmptyState
+          <AccountEmptyBlock
             icon={Heart}
             title={t("wishlist.empty")}
-            description={t("wishlist.emptyText")}
-            backLabel={t("wishlist.backHome")}
+            text={t("wishlist.emptyText")}
+            action={{ label: t("account.shopFragrances"), href: "/products" }}
           />
         ) : !items?.length ? (
           <div className="rounded-lg border border-sa-border bg-section-soft px-6 py-10">

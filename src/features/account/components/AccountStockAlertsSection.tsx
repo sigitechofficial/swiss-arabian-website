@@ -30,7 +30,7 @@ export function AccountStockAlertsSection() {
       {list.isPending ? null : list.isError ? (
         <p className="mt-4 text-caption text-red-600">{getUserFacingErrorMessage(list.error)}</p>
       ) : items.length === 0 ? (
-        <div className="mt-4 flex flex-col items-start gap-4 rounded-lg border border-dashed border-sa-border bg-white/60 p-5 min-[600px]:flex-row min-[600px]:items-center dark:bg-page">
+        <div className="mt-1 flex flex-col items-start gap-4 min-[600px]:flex-row min-[600px]:items-center dark:bg-page">
           <span
             aria-hidden="true"
             className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-section-soft text-terra"

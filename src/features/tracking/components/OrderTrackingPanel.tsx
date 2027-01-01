@@ -4,7 +4,7 @@ import { pickupPointLine } from "@/features/checkout/utils/pickupPointText";
 import { titleWords } from "@/lib/i18n/wordCase";
 import { nameInLanguage } from "@/lib/i18n/nameByLanguage";
 import type { ReactNode } from "react";
-import { Check } from "lucide-react";
+import { CalendarCheck, Check, ChevronDown, Truck } from "lucide-react";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import {
@@ -40,13 +40,16 @@ import {
   orderLineName,
   orderShipment,
   orderShipmentCta,
-  orderStep,
-  orderStepDot,
-  orderStepLabel,
-  orderStepLine,
-  orderStepRail,
-  orderSteps,
 } from "@/styles/accountChrome";
+import {
+  trackFactIcon,
+  trackStep,
+  trackStepDot,
+  trackStepLabel,
+  trackStepLine,
+  trackStepRail,
+  trackSteps,
+} from "@/styles/orderDetailChrome";
 import type {
   OrderTrackingSummary,
   OrderTrackingTimeline,
@@ -78,20 +81,22 @@ function ProgressStepper({ step }: { step: number }) {
   const t = useShopCopy();
   const last = ORDER_PROGRESS_STEP_KEYS.length - 1;
   return (
-    <ol className={orderSteps} aria-label={t("track.progress")}>
+    <ol className={trackSteps} aria-label={t("track.progress")}>
       {orderProgressStepStates(step).map(({ step: name, state }, idx) => {
         const key = ORDER_PROGRESS_STEP_KEYS[idx];
         const label = t(key);
+        // The last stop reached (Delivered) is finished, not waiting: it shows a check like the others.
+        const finished = state === "done" || (state === "current" && idx === last);
         return (
-          <li key={name} className={orderStep} aria-current={state === "current" ? "step" : undefined}>
-            <div className={orderStepRail} aria-hidden="true">
-              <span className={orderStepLine} data-on={state !== "upcoming"} data-edge={idx === 0} />
-              <span className={orderStepDot} data-state={state}>
-                {state === "done" ? <Check size={14} strokeWidth={2.2} /> : idx + 1}
+          <li key={name} className={trackStep} aria-current={state === "current" ? "step" : undefined}>
+            <div className={trackStepRail} aria-hidden="true">
+              <span className={trackStepLine} data-on={state !== "upcoming"} data-edge={idx === 0} />
+              <span className={trackStepDot} data-state={state}>
+                {finished ? <Check size={16} strokeWidth={2.6} /> : idx + 1}
               </span>
-              <span className={orderStepLine} data-on={state === "done"} data-edge={idx === last} />
+              <span className={trackStepLine} data-on={state === "done"} data-edge={idx === last} />
             </div>
-            <span className={orderStepLabel} data-state={state}>
+            <span className={trackStepLabel} data-state={state}>
               {label}
               <span className="sr-only">
                 {state === "current" ? t("track.stepCurrent") : state === "done" ? t("track.stepDone") : t("track.stepNext")}
@@ -151,14 +156,18 @@ export function OrderTrackingPanel({
   const orderEventsList = customerOrderTimeline(summary.timeline ?? [], t);
 
   return (
-    <div id="tracking" className="flex min-w-0 scroll-mt-40 flex-col gap-[clamp(20px,3vw,28px)]">
+    <div id="tracking" className="flex min-w-0 scroll-mt-40 flex-col gap-5">
       <TrackingCard title={t("track.progress")} flush={step >= 0}>
         {step >= 0 ? (
           <>
             <ProgressStepper step={step} />
             {/* Delivery date and the carrier's latest word share the card, so neither sits in a near-empty box. */}
             <div className={orderFacts}>
-              <div className={orderFact}>
+              <div className={`${orderFact} flex items-start gap-3`}>
+                <span className={trackFactIcon} aria-hidden="true">
+                  <CalendarCheck size={18} strokeWidth={1.7} />
+                </span>
+                <div className="min-w-0">
                 <p className={orderFactLabel}>
                   {/* The same rule as the date below (deliveryDateFact): the server's step, never the raw status. */}
                   {summary.customerState.progressStep === 4
@@ -170,10 +179,15 @@ export function OrderTrackingPanel({
                       : t("orders.delivery")}
                 </p>
                 <DeliveryEstimate summary={summary} />
+                </div>
               </div>
               {/* A delivered order the courier sent nothing about has nothing to add after "Delivered on" (J-UX1). */}
               {summary.latestTrackingStatus || summary.customerState.progressStep !== 4 ? (
-                <div className={orderFact}>
+                <div className={`${orderFact} flex items-start gap-3`}>
+                  <span className={trackFactIcon} aria-hidden="true">
+                    <Truck size={18} strokeWidth={1.7} />
+                  </span>
+                  <div className="min-w-0">
                   <p className={orderFactLabel}>{t("track.latest")}</p>
                   {summary.latestTrackingStatus ? (
                     <>
@@ -190,9 +204,34 @@ export function OrderTrackingPanel({
                       {(summary.customerState.progressStep ?? 0) >= 3 ? t("track.noCourierUpdates") : t("track.noUpdates")}
                     </p>
                   )}
+                  </div>
                 </div>
               ) : null}
             </div>
+            {/* The exact times, for anyone who wants them: closed under the progress, not a second
+                status card (owner, 2027-01-01). */}
+            {orderEventsList.length > 0 ? (
+              <details className="group border-t border-[var(--line)]">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-6 py-3.5 text-label font-medium text-[var(--ink)] max-[599px]:px-5 [&::-webkit-details-marker]:hidden">
+                  {t("track.timeline")}
+                  <ChevronDown size={16} className="shrink-0 text-[var(--ink-2)] transition-transform group-open:rotate-180" aria-hidden />
+                </summary>
+                <ol className={`${orderEvents} px-6 pb-5 max-[599px]:px-5`}>
+                  {[...orderEventsList].reverse().map((event, idx, list) => (
+                    <li key={event.key} className={orderEvent}>
+                      <div className={orderEventRail} aria-hidden="true">
+                        <span className={orderEventDot} data-latest={idx === 0} />
+                        {idx < list.length - 1 ? <span className={orderEventLine} /> : null}
+                      </div>
+                      <div className="min-w-0">
+                        <p className={orderEventTitle}>{event.label}</p>
+                        <p className={orderEventTime}>{formatOrderDate(event.occurredAt, { time: true, locale, timeZone })}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </details>
+            ) : null}
           </>
         ) : (
           <p className={`${orderFactNote} mt-0!`}>{stoppedOrderMessage(summary.customerState, t)}</p>
@@ -300,24 +339,6 @@ export function OrderTrackingPanel({
         </TrackingCard>
       ) : null}
 
-      {orderEventsList.length > 0 ? (
-        <TrackingCard title={t("track.timeline")}>
-          <ol className={orderEvents}>
-            {[...orderEventsList].reverse().map((event, idx, list) => (
-              <li key={event.key} className={orderEvent}>
-                <div className={orderEventRail} aria-hidden="true">
-                  <span className={orderEventDot} data-latest={idx === 0} />
-                  {idx < list.length - 1 ? <span className={orderEventLine} /> : null}
-                </div>
-                <div className="min-w-0">
-                  <p className={orderEventTitle}>{event.label}</p>
-                  <p className={orderEventTime}>{formatOrderDate(event.occurredAt, { time: true, locale, timeZone })}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </TrackingCard>
-      ) : null}
     </div>
   );
 }

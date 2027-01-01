@@ -36,6 +36,15 @@ export type AssistantCard = {
   };
   /** "Only 3 left": the market's exact stock when it is low (the shop's own rule, UAE-G103). */
   fewLeft?: number;
+  /**
+   * The shop card's own fields, under the shop's names, so the chat card draws its lines with the
+   * shop card's code (`CardScent`, `CardFactsLine`): the format label ("EDP - For Him - 100ML"), who it
+   * is for, the main fragrance families and the star rating. Absent when the catalogue has none.
+   */
+  formatLabel?: string;
+  targetGender?: "MEN" | "WOMEN" | "UNISEX";
+  fragranceFamilyCodes?: string[];
+  rating?: { average: number; count: number };
 };
 
 /** One size of a product on a card. */

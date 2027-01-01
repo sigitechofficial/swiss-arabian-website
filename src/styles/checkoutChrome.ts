@@ -1,4 +1,4 @@
-import { tileGround, photoCorner } from "./productCard";
+import { photoCorner, productThumb, tileGround } from "./productCard";
 import { pageHeadSpace, surfaceCard, surfaceCardPad } from "./shopChrome";
 /** Tailwind classes for checkout, confirmation, tracking, and form fields. */
 
@@ -222,7 +222,7 @@ export const checkoutMissList =
 /** Full card chrome when the row sits in the “don’t miss this” scroller. */
 /** The picture tile is sized to its 36px column: the shared add-on tile is 44px and ran under the name. */
 export const checkoutMissCard =
-  `grid w-[min(72%,250px)] shrink-0 snap-start grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2 ${photoCorner} border border-[rgba(217,204,180,0.45)] bg-[#fffefb] px-2.5 py-2 max-[767px]:w-[min(78%,220px)] [&>:first-child]:size-9 [&_img]:size-9 [&_img]:rounded-lg [&_img]:bg-[var(--cream-2,#f3ebda)] [&_img]:object-contain [&_[data-addon-ph]]:size-9 [&_[data-addon-ph]]:rounded-lg [&_[data-addon-ph]]:bg-[var(--cream-2,#f3ebda)] [&_p:first-child]:line-clamp-2 [&_p:last-child]:mt-px [&_p:last-child]:text-caption [&_p:last-child]:leading-[1.2]`;
+  `grid w-[min(72%,250px)] shrink-0 snap-start grid-cols-[36px_minmax(0,1fr)_auto] items-center gap-2 ${photoCorner} bg-white px-2.5 py-2 max-[767px]:w-[min(78%,220px)] [&>:first-child]:size-9 [&_img]:size-9 [&_img]:rounded-lg [&_img]:bg-[var(--cream-2,#f3ebda)] [&_img]:object-contain [&_[data-addon-ph]]:size-9 [&_[data-addon-ph]]:rounded-lg [&_[data-addon-ph]]:bg-[var(--cream-2,#f3ebda)] [&_p:first-child]:line-clamp-2 [&_p:last-child]:mt-px [&_p:last-child]:text-caption [&_p:last-child]:leading-[1.2]`;
 
 export const checkoutBadges =
   "m-0 text-center text-caption font-normal tracking-[0.03em] text-[var(--ink-2,#5b5148)] uppercase";
@@ -275,7 +275,7 @@ export const ocBadgeMark =
   "stroke-current [stroke-dasharray:48] animate-oc-draw motion-reduce:animate-none";
 
 export const ocMeta =
-  "mb-5 grid w-full grid-cols-[repeat(4,minmax(0,1fr))] rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white text-start max-[640px]:grid-cols-1 [&_dt]:m-0 [&_dt]:mb-0.5 [&_dt]:text-caption [&_dt]:font-normal [&_dt]:text-[var(--ink-2,#5b5148)] [&_dd]:m-0 [&_dd]:text-label [&_dd]:font-medium [&_dd]:break-words [&_dd[dir=ltr]]:whitespace-nowrap [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0 [&>div]:border-s [&>div]:border-[var(--line,#d9ccb4)] [&>div]:px-4 [&>div]:py-3 [&>div:first-child]:border-s-0 max-[640px]:[&_dt]:mb-0 max-[640px]:[&_dd]:text-end max-[640px]:[&>div]:flex max-[640px]:[&>div]:min-w-0 max-[640px]:[&>div]:flex-wrap max-[640px]:[&>div]:items-center max-[640px]:[&>div]:justify-between max-[640px]:[&>div]:gap-x-3 max-[640px]:[&>div]:gap-y-1.5 max-[640px]:[&>div]:border-s-0 max-[640px]:[&>div]:border-t max-[640px]:[&>div]:px-4 max-[640px]:[&>div]:py-3 max-[640px]:[&>div:first-child]:border-t-0";
+  "mb-5 grid w-full grid-cols-[minmax(max-content,1.35fr)_repeat(3,minmax(0,1fr))] min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:grid-cols-2 min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:[&>div:nth-child(3)]:border-s-0 min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:[&>div:nth-child(n+3)]:border-t min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:[&>div:nth-child(n+3)]:border-[var(--line,#d9ccb4)] rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] text-start max-[640px]:grid-cols-1 [&_dt]:m-0 [&_dt]:mb-0.5 [&_dt]:text-caption [&_dt]:font-normal [&_dt]:text-[var(--ink-2,#5b5148)] [&_dd]:m-0 [&_dd]:text-label [&_dd]:font-medium [&_dd]:break-words [&_dd[dir=ltr]]:whitespace-nowrap [&_dd]:text-[var(--ink,#241f1b)] [&>div]:min-w-0 [&>div]:border-s [&>div]:border-[var(--line,#d9ccb4)] [&>div]:px-4 [&>div]:py-3 [&>div:first-child]:border-s-0 max-[640px]:[&_dt]:mb-0 max-[640px]:[&_dd]:text-end max-[640px]:[&>div]:flex max-[640px]:[&>div]:min-w-0 max-[640px]:[&>div]:flex-wrap max-[640px]:[&>div]:items-center max-[640px]:[&>div]:justify-between max-[640px]:[&>div]:gap-x-3 max-[640px]:[&>div]:gap-y-1.5 max-[640px]:[&>div]:border-s-0 max-[640px]:[&>div]:border-t max-[640px]:[&>div]:px-4 max-[640px]:[&>div]:py-3 max-[640px]:[&>div:first-child]:border-t-0";
 
 /**
  * The subscription success summary (plan, monthly total, first order, next payment): the same
@@ -283,7 +283,7 @@ export const ocMeta =
  * broken across lines, U75) and the plan name allowed to wrap instead.
  */
 export const ocMetaSubscription = ocMeta.replace(
-  "grid-cols-[repeat(4,minmax(0,1fr))]",
+  "grid-cols-[minmax(max-content,1.35fr)_repeat(3,minmax(0,1fr))]",
   "grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_minmax(max-content,1.2fr)_minmax(0,1.1fr)]",
 );
 
@@ -300,13 +300,38 @@ export const ocCopy =
 export const ocActions =
   "grid w-full max-w-[460px] grid-cols-[repeat(auto-fit,minmax(min(100%,180px),1fr))] gap-2.5 [&>*]:min-h-11!";
 
-export const ocBody =
-  "mx-auto grid max-w-[1040px] grid-cols-[minmax(0,1.55fr)_minmax(280px,1fr)] items-start gap-5 px-0 pb-20 max-[860px]:grid-cols-1";
+/**
+ * The success page grid (owner, 2027-01-01). Under 1024px one column in reading order: thank-you,
+ * offer, progress and items, summary and delivery. From 1024px two columns that line up: with an
+ * offer open, the two column boxes are real (left: thank-you, progress, items; right: offer, summary,
+ * delivery), so neither leaves a hole; without one they dissolve and the thank-you spans both columns.
+ */
+export const ocPage =
+  "group/oc mx-auto flex max-w-[1040px] flex-col gap-5 px-0 pb-20 min-[1024px]:grid min-[1024px]:grid-cols-[minmax(0,1.45fr)_minmax(320px,1fr)] min-[1024px]:items-start min-[1024px]:gap-x-6 min-[1024px]:gap-y-5";
+
+export const ocMainCol =
+  "contents min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:flex min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:min-w-0 min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:flex-col min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:gap-5";
+
+export const ocSideCol =
+  "contents min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:flex min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:min-w-0 min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:flex-col min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:gap-5";
+
+/** The thank-you: first; over both columns when there is no offer beside it. */
+export const ocHeroSlot = "order-1 min-[1024px]:col-span-2 min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:pt-2 min-[1024px]:group-has-[[data-testid=order-add-on]]/oc:pb-2";
+
+export const ocOfferSlot = "order-2 min-w-0 empty:hidden";
+
+export const ocLeftSlot = "order-3 min-w-0 min-[1024px]:col-start-1";
+
+export const ocRightSlot = "order-4 min-w-0 min-[1024px]:col-start-2";
 
 export const ocStack = "grid gap-5";
 
 export const ocCard =
-  `rounded-[8px] border border-[var(--line,#d9ccb4)] bg-white ${surfaceCardPad} [&_h2]:m-0 [&_h2]:mb-[18px] [&_h2]:border-b [&_h2]:border-[var(--line,#d9ccb4)] [&_h2]:pb-3 [&_h2]:font-[family-name:var(--font-display)] [&_h2]:text-caption [&_h2]:font-medium [&_h2]:tracking-[0.08em] [&_h2]:text-[var(--ink,#241f1b)] [&_h2]:capitalize`;
+  // The account's block (20px inside) and its section title (16px medium), over one hairline.
+  "rounded-[8px] bg-white p-5 shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] [&_h2]:m-0 [&_h2]:mb-4 [&_h2]:border-b [&_h2]:border-[var(--line)] [&_h2]:pb-3 [&_h2]:font-sans [&_h2]:text-body-lg [&_h2]:leading-snug [&_h2]:font-medium [&_h2]:text-[var(--ink)]";
+
+/** The thank-you page offer: the same borderless card, without the section-heading rule (its own title and the product cards keep theirs). */
+export const ocOfferCard = `min-w-0 rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] ${surfaceCardPad}`;
 
 export const ocCardCount = "font-normal text-[var(--ink-2,#5b5148)]";
 
@@ -331,8 +356,7 @@ export const ocLine =
   "grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-3.5 border-t border-[#efe5d6] py-3.5 first:border-t-0 first:pt-0 last:pb-0";
 
 export const ocLineMedia =
-  `${tileGround} ` +
-  `grid size-14 place-items-center overflow-hidden ${photoCorner} bg-[var(--cream-2,#f3ece0)] font-[family-name:var(--font-display)] text-title-sm text-copper [&_img]:size-full [&_img]:object-contain`;
+  `${productThumb} size-14 font-[family-name:var(--font-display)] text-title-sm`;
 
 export const ocLineBody = "flex min-w-0 flex-col gap-[3px]";
 

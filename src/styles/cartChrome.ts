@@ -308,7 +308,7 @@ export const cartTotalsLine =
   "mt-1 border-t border-[var(--line)] pt-3! [&_dt]:font-sans [&_dt]:text-body-sm [&_dt]:font-medium! [&_dt]:tracking-[0.01em] [&_dt]:text-[var(--ink)]! [&_dt]:capitalize [&_dd]:text-body-sm [&_dd]:font-medium!";
 
 export const cartCta =
-  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-medium! tracking-[0.02em] whitespace-nowrap text-white! capitalize no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
+  "mt-1 mb-3 box-border flex w-full max-w-full min-h-12 cursor-pointer items-center justify-center gap-2 self-stretch overflow-hidden rounded-full border-0 bg-[var(--copper)]! px-5 py-0 font-sans! text-label! leading-[1.2]! font-medium! tracking-[0.02em] whitespace-nowrap text-white! no-underline transition-colors duration-[var(--dur,0.2s)] ease-[var(--ease,ease)] hover:bg-[var(--copper-deep)]! hover:text-white! relative aria-busy:cursor-progress";
 
 export const cartCtaDisabled = "pointer-events-none opacity-45";
 
@@ -320,7 +320,7 @@ export const cartCtaGlyph = "shrink-0 text-[0.95em] leading-none font-normal";
 export const cartLateNotes = "flex flex-col gap-3 empty:hidden [&:not(:empty)]:mb-4";
 
 export const cartContinue =
-  "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-label! leading-[1.2]! font-medium! tracking-[0.02em] text-[var(--ink)]! capitalize no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";
+  "mb-4 box-border inline-flex min-h-11 w-full items-center justify-center self-stretch rounded-full border border-[var(--line)] bg-transparent px-4 py-0 font-sans! text-label! leading-[1.2]! font-medium! tracking-[0.02em] text-[var(--ink)]! no-underline hover:border-[var(--copper)] hover:text-[var(--copper)]!";
 
 export const cartHint =
   "my-1.5 text-label leading-[1.5] text-[var(--ink-2)] [&_strong]:text-[var(--ink)]";
@@ -360,7 +360,7 @@ export const couponOpenLink =
  * the delivery fields use it (user, 2026-12-15: the code fields had their own 0.5px grey edge).
  */
 export const couponForm =
-  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-caption! [&_button]:leading-none! [&_button]:font-medium! [&_button]:tracking-[0.02em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button]:capitalize [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-55 [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:field-box [&_input]:field-text";
+  "flex min-w-0 items-stretch gap-2 [&_button]:min-h-[46px] [&_button]:shrink-0 [&_button]:cursor-pointer [&_button]:rounded-full [&_button]:border-0 [&_button]:bg-[var(--copper)]! [&_button]:px-4 [&_button]:py-0 [&_button]:font-sans! [&_button]:text-caption! [&_button]:leading-none! [&_button]:font-medium! [&_button]:tracking-[0.02em] [&_button]:whitespace-nowrap [&_button]:text-white! [&_button:disabled]:cursor-not-allowed [&_button:disabled]:bg-black/[0.08]! [&_button:disabled]:text-black/40! [&_input]:w-auto [&_input]:min-w-0 [&_input]:flex-1 [&_input]:field-box [&_input]:field-text";
 
 export const couponApplied =
   "mb-2.5 grid grid-cols-[1fr_auto] items-center gap-x-2.5 gap-y-1.5";

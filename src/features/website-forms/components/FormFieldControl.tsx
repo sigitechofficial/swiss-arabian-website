@@ -8,6 +8,7 @@ import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import { useShopCopy, type ShopCopyKey } from "@/lib/i18n/useShopCopy";
 import type { AnswerProblem, FormField } from "../types";
 import { isTickBox, LONG_TEXT_MAX } from "../utils/formAnswers";
+import { countryQuestionOptions } from "@/features/checkout/utils/checkoutQuestions";
 import {
   fpArea,
   fpCover,
@@ -228,11 +229,12 @@ export function FormFieldControl({
         externalLabelId={`${id}-label`}
         buttonId={id}
         value={text}
-        options={(field.options ?? []).map(({ value: option, label: name }) => ({
-          value: option,
-          label: name,
-          keywords: [option],
-        }))}
+        // As checkout's country questions (owner 2027-01-01, Nationality): "Emirati", "UAE" or the code find a
+        // country, and the market's own comes first under "Suggested".
+        options={countryQuestionOptions(field.options ?? [], {
+          suggested: t("checkout.questions.suggestedCountries"),
+          all: t("checkout.questions.allCountries"),
+        })}
         placeholder={placeholder ?? empty}
         searchPlaceholder={t("phone.search")}
         noMatch={t("phone.noMatch")}

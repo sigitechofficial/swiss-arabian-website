@@ -277,7 +277,7 @@ export function PdpScentFamily({
                   }}
                 >
                   <span
-                    className={`${tileGround} block aspect-square w-full overflow-hidden ${photoCorner} border border-[var(--line)] bg-white group-hover/scent:border-copper group-active/scent:border-copper`}
+                    className={`${tileGround} block aspect-square w-full overflow-hidden ${photoCorner} bg-white shadow-[0_1px_2px_rgba(36,31,27,0.05)] transition-shadow group-hover/scent:shadow-[0_6px_18px_rgba(36,31,27,0.12)] group-active/scent:shadow-[0_6px_18px_rgba(36,31,27,0.12)]`}
                   >
                     <MediaImage
                       className="size-full object-contain"
@@ -302,7 +302,7 @@ export function PdpScentFamily({
             <li className="min-w-0">
               <button
                 type="button"
-                className={`grid aspect-square w-full cursor-pointer place-items-center ${photoCorner} border border-[var(--line)] bg-white p-1 text-center text-caption leading-tight font-semibold text-copper hover:border-copper focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper`}
+                className={`grid aspect-square w-full cursor-pointer place-items-center ${photoCorner} bg-white p-1 text-center text-caption leading-tight font-medium text-copper shadow-[0_1px_2px_rgba(36,31,27,0.05)] transition-shadow hover:shadow-[0_6px_18px_rgba(36,31,27,0.12)] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-copper`}
                 aria-expanded={false}
                 onPointerEnter={() => setPreview(null)}
                 onClick={() => {
@@ -324,7 +324,7 @@ export function PdpScentFamily({
           >
             {/* The tile itself is the link for the keyboard and screen readers. */}
             <LocaleLink
-              className={`grid gap-1.5 ${photoCorner} border border-[var(--line)] bg-white p-3 text-body-sm text-[var(--ink)] no-underline shadow-lg`}
+              className={`grid gap-1.5 ${photoCorner} bg-white p-3 text-body-sm text-[var(--ink)] no-underline shadow-[0_2px_6px_rgba(36,31,27,0.06),0_18px_40px_rgba(36,31,27,0.14)]`}
               href={`/products/${open.slug}`}
               id={previewId}
               data-testid="scent-preview"
@@ -343,7 +343,7 @@ export function PdpScentFamily({
               <span className="text-caption font-medium">
                 <ShopperPrice product={open} />
               </span>
-              <span className="font-semibold text-copper underline underline-offset-4">{t("promotions.companions.view")}</span>
+              <span className="font-medium text-copper underline underline-offset-4">{t("promotions.companions.view")}</span>
             </LocaleLink>
           </div>
         ) : null}

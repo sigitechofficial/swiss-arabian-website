@@ -83,7 +83,7 @@ function SavedCards({ zoneCode, rows }: { zoneCode: string; rows: PaymentInstrum
           const expiry = card.expiryMonth && card.expiryYear ? `${card.expiryMonth}/${card.expiryYear}` : null;
           const cardFailure = failure?.instrumentId === card.id ? failure : null;
           return (
-            <li key={card.id} className="flex flex-col gap-2 rounded-lg border border-sa-border bg-surface p-4">
+            <li key={card.id} className="flex flex-col gap-2 rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] p-4 in-[[data-brand=sapil]]:rounded-lg in-[[data-brand=sapil]]:border in-[[data-brand=sapil]]:border-sa-border in-[[data-brand=sapil]]:bg-surface in-[[data-brand=sapil]]:shadow-none">
               <div className="flex items-center justify-between gap-3">
                 {/* Name and number as two isolated parts (UAE-G1303: Arabic read "4242Visa ••••"). */}
                 <CardLabel

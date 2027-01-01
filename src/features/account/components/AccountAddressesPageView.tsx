@@ -46,6 +46,8 @@ import { AccountPageTitle } from "./AccountPageTitle";
 import { formatPhoneNumber } from "@/components/ui/phone/usePhoneNumberField";
 import { tapArea } from "@/styles/tapArea";
 import { BusyLabel } from "@/components/ui/BusyContent";
+import { MapPin } from "lucide-react";
+import { AccountEmptyBlock } from "./AccountEmptyBlock";
 
 function Field({
   label,
@@ -63,7 +65,7 @@ function Field({
   const Wrapper = group ? "div" : "label";
   return (
     <Wrapper className="block">
-      <span className="mb-1.5 block text-caption font-semibold uppercase tracking-[0.08em] text-sa-muted">
+      <span className="mb-1.5 block text-label font-medium text-sa-muted">
         {label}
       </span>
       {children}
@@ -457,21 +459,11 @@ export function AccountAddressesPageView() {
         ) : (
           <>
             {addresses.length === 0 && mode === "idle" ? (
-              <div className="flex flex-col items-center rounded-lg border border-dashed border-sa-border bg-surface px-6 py-14 text-center">
-                <span className="flex size-14 items-center justify-center rounded-full bg-section-soft text-terra" aria-hidden="true">
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
-                    <path d="M12 21s-7-6.2-7-11.5A7 7 0 0112 2.5a7 7 0 017 7C19 14.8 12 21 12 21z" />
-                    <circle cx="12" cy="9.5" r="2.5" />
-                  </svg>
-                </span>
-                <p className="mt-4 text-body font-semibold text-sa-primary">{t("address.empty")}</p>
-                <p className="mt-1 max-w-sm text-label text-sa-secondary">
-                  {t("address.emptyText")}
-                </p>
-                <button type="button" className={`${accountBtnPrimary} mt-6`} onClick={() => setMode("create")}>
+              <AccountEmptyBlock icon={MapPin} title={t("address.empty")} text={t("address.emptyText")}>
+                <button type="button" className={accountBtnPrimary} onClick={() => setMode("create")}>
                   {t("address.addAn")}
                 </button>
-              </div>
+              </AccountEmptyBlock>
             ) : (
               <div className="grid gap-4 md:grid-cols-2">
                 {addresses.map((address) =>

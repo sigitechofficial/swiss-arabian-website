@@ -2,6 +2,7 @@
 
 import { ChevronRight } from "lucide-react";
 import { firstOwnText } from "@/lib/i18n/messages";
+import { productNameWords } from "@/lib/i18n/wordCase";
 import type { useShopHasOwnText } from "@/lib/i18n/ShopLocaleProvider";
 import type { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { BagGoalFrame } from "./BagGoalFrame";
@@ -53,7 +54,8 @@ export function GiftUnlockedLine({
   hasOwn: ReturnType<typeof useShopHasOwnText>;
   names: string[];
 }) {
-  const name = names.join(", ");
+  // Product names as the shop writes them everywhere else ("Obsession Of Oud"), not as stored in capitals.
+  const name = names.map(productNameWords).join(", ");
   const key = firstOwnText(hasOwn, ["promotions.gift.unlockedNamed", "promotions.gift.waiting"] as const);
   if (key === "promotions.gift.unlockedNamed") {
     return <span className="min-w-0">{t(key, { name })}</span>;

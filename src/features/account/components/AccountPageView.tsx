@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRight, LogOut, Package, ShoppingBag } from "lucide-react";
+import { ChevronRight, Package, ShoppingBag } from "lucide-react";
 
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
@@ -12,23 +12,21 @@ import {
   accountAddressName,
   accountCol,
   accountEmpty,
-  accountEyebrow,
   accountHead,
   accountHelpLink,
   accountHelpList,
-  accountHelpNote,
   accountLayout,
   accountOrder,
   accountOrderCta,
   accountOrderHeadline,
   accountOrderMark,
   accountOrderMeta,
+  accountPageHeading,
   accountPanel,
   accountPanelBody,
   accountPanelHead,
   accountPanelLink,
   accountPanelTitle,
-  accountSignOut,
   accountTile,
   accountTileArrow,
   accountTileCopy,
@@ -37,13 +35,10 @@ import {
   accountTiles,
 } from "@/styles/accountChrome";
 import { drawerEmptyCopy, drawerEmptyCta, drawerEmptyIcon, drawerEmptyTitle } from "@/styles/cartChrome";
-import { pageTitle } from "@/styles/shopChrome";
 
 import { accountContainer } from "../constants/accountLayout";
-import { useEmployeeBenefitsAccount } from "@/features/employeeBenefits/hooks/useEmployeeBenefitsAccount";
 import { accountQuickLinks, accountSupportLinks } from "../data/accountDashboardContent";
-import { brandLinkEnabled } from "@/lib/brand/features";
-import { useSubscriptionAccountLinkVisible } from "@/features/subscriptions/hooks/useSubscriptionContext";
+import { useAccountLinkVisible } from "../hooks/useAccountLinks";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useMarketTimeZone } from "@/lib/storefront/MarketTimeZoneProvider";
 import { countryLabel, regionLabel } from "../utils/addressDisplay";
@@ -83,7 +78,7 @@ function RecentOrderPanel({ recentQuery }: { recentQuery: Dashboard["recentQuery
       ) : order ? (
         <div className={accountOrder}>
           <span className={accountOrderMark} aria-hidden="true">
-            <Package size={22} strokeWidth={1.6} />
+            <Package size={18} strokeWidth={1.6} />
           </span>
           <div className="min-w-0 flex-1 basis-[240px]">
             <p className={accountOrderHeadline}>{order.headline}</p>
@@ -111,7 +106,7 @@ function RecentOrderPanel({ recentQuery }: { recentQuery: Dashboard["recentQuery
         // A failed request is not an empty history: do not tell a customer they have no orders.
         <div className={accountOrder}>
           <span className={accountOrderMark} aria-hidden="true">
-            <Package size={22} strokeWidth={1.6} />
+            <Package size={18} strokeWidth={1.6} />
           </span>
           <div className="min-w-0 flex-1 basis-[240px]">
             <p className={accountOrderHeadline}>{t("account.recentFailed")}</p>
@@ -139,15 +134,8 @@ function RecentOrderPanel({ recentQuery }: { recentQuery: Dashboard["recentQuery
 
 function ShortcutsPanel() {
   const t = useShopCopy();
-  const { isEmployee } = useEmployeeBenefitsAccount();
-  // Shown while the market sells subscriptions, and to anyone who already has one.
-  const subscriptionsLinked = useSubscriptionAccountLinkVisible();
-  const links = accountQuickLinks.filter(
-    (item) =>
-      brandLinkEnabled(item.href) &&
-      (item.href !== "/account/employee-benefits" || isEmployee) &&
-      (item.href !== "/account/subscription" || subscriptionsLinked),
-  );
+  const linkVisible = useAccountLinkVisible();
+  const links = accountQuickLinks.filter((item) => linkVisible(item.href));
   return (
     <section className={accountPanel} aria-labelledby="account-shortcuts">
       <header className={accountPanelHead}>
@@ -247,16 +235,13 @@ function HelpPanel() {
           </li>
         ))}
       </ul>
-      <p className={accountHelpNote}>
-        {t("account.helpNote")}
-      </p>
     </section>
   );
 }
 
 function DashboardContent() {
   const t = useShopCopy();
-  const { firstName, isNew, recentQuery, addresses, logout: handleLogout } = useAccountDashboard();
+  const { firstName, isNew, recentQuery, addresses } = useAccountDashboard();
 
   return (
     <>
@@ -264,8 +249,7 @@ function DashboardContent() {
       <div className={accountContainer}>
         <header className={accountHead}>
           <div className="min-w-0">
-            <p className={accountEyebrow}>{t("account.eyebrow")}</p>
-            <h1 className={pageTitle}>{welcomeHeading(firstName, isNew, t)}</h1>
+            <h1 className={accountPageHeading}>{welcomeHeading(firstName, isNew, t)}</h1>
           </div>
         </header>
 
@@ -279,13 +263,6 @@ function DashboardContent() {
             <AddressPanel addresses={addresses} />
             <HelpPanel />
           </aside>
-        </div>
-        {/* Below the account's links, not first on the page (UAE-G932). */}
-        <div className="mt-8 flex justify-center border-t border-[var(--line)] pt-6 pb-2">
-          <button type="button" className={accountSignOut} onClick={handleLogout}>
-            <LogOut size={15} strokeWidth={1.8} aria-hidden="true" />
-            {t("account.signOut")}
-          </button>
         </div>
       </div>
     </>

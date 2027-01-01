@@ -130,7 +130,7 @@ function RequestCard({
   const items = requestCardItems(request, t);
   const facts = requestCardFacts(request, t);
   return (
-    <article className="border border-sa-border bg-page p-5 max-[599px]:p-4">
+    <article className="rounded-[8px] bg-white shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)] p-5 max-[599px]:p-4 in-[[data-in-panel]]:bg-section-soft in-[[data-in-panel]]:shadow-none">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-body-sm font-semibold text-sa-primary">

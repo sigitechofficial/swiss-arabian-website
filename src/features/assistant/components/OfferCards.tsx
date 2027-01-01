@@ -7,9 +7,9 @@ import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { useAssistantCopy } from "@/features/assistant/assistantCopy";
 import type { AssistantOfferCard } from "../types";
 
-/** The offer's own page, its product list or its collection on this shop; anything else from the server is not linked. */
+/** The offer's own page, its product list, its collection or (an offer on everything) the whole shop; anything else is not linked. */
 const OFFER_PAGE =
-  /^\/(?:offers\/[a-z0-9][a-z0-9_%-]*|collections\/[a-z0-9][a-z0-9_%-]*|products\?offer=[a-z0-9][a-z0-9_%-]*)$/i;
+  /^\/(?:offers\/[a-z0-9][a-z0-9_%-]*|collections\/[a-z0-9][a-z0-9_%-]*|products\?offer=[a-z0-9][a-z0-9_%-]*|products)$/i;
 
 /**
  * One live offer as the shop words it (UAE-G155): what you get, how to qualify, the last day, the code
@@ -19,9 +19,12 @@ const OFFER_PAGE =
 function OfferCard({
   offer,
   accent,
+  pieces,
 }: {
   offer: AssistantOfferCard;
   accent: AccentClass;
+  /** This offer's "Show pieces for …" from the answer, asked in the chat: on its own card, not loose under the list. */
+  pieces?: { label: string; onAsk: () => void; disabled?: boolean };
 }) {
   const copy = useAssistantCopy();
   const signIn = useSignInLink();
@@ -60,21 +63,22 @@ function OfferCard({
   return (
     <li
       data-assistant-offer
-      className="overflow-hidden rounded-2xl border border-black/10 bg-white text-label leading-snug shadow-sm"
+      className="overflow-hidden rounded-[8px] bg-white text-label leading-snug shadow-[0_1px_2px_rgba(36,31,27,0.04),0_8px_24px_rgba(36,31,27,0.06)]"
     >
       <div className="flex items-start gap-3 p-3.5">
+        {/* A small round mark: the offer's number in the brand colour on a pale ground, not a filled block. */}
         <span
           aria-hidden="true"
-          className={`flex h-12 min-w-12 shrink-0 flex-col px-1.5 items-center justify-center rounded-xl text-white ${accent}`}
+          className="flex size-10 shrink-0 items-center justify-center rounded-full bg-[rgb(140_68_53/0.08)] text-[var(--copper)]"
         >
           {percent ? (
-            <span className="text-sm font-bold leading-none" dir="ltr">
+            <span className="text-label font-medium leading-none" dir="ltr">
               {percent}%
             </span>
           ) : (
             <svg
-              width="22"
-              height="22"
+              width="18"
+              height="18"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -94,16 +98,16 @@ function OfferCard({
           )}
         </span>
         <div className="min-w-0 flex-1">
-          <p dir="auto" className="m-0 font-semibold text-brand-ink">
+          <p dir="auto" className="m-0 text-body-sm font-medium text-brand-ink">
             {offer.title}
           </p>
           {offer.benefit ? (
-            <p dir="auto" className="m-0 mt-0.5">
+            <p dir="auto" className="m-0 mt-0.5 text-black/75">
               {offer.benefit}
             </p>
           ) : null}
           {qualify ? (
-            <p dir="auto" className="m-0 mt-0.5 text-black/65">
+            <p dir="auto" className="m-0 mt-0.5 text-black/55">
               {qualify}
             </p>
           ) : null}
@@ -131,7 +135,7 @@ function OfferCard({
           ) : null}
         </div>
       </div>
-      <div className="flex flex-col gap-2 px-3.5 pb-3.5">
+      <div className="flex flex-col gap-2 px-3.5 pb-3.5 ps-[4.125rem] empty:hidden">
         {offer.needsCode && offer.code ? (
           <div
             className="mt-2.5 flex items-center gap-2"
@@ -189,14 +193,29 @@ function OfferCard({
             </LocaleLink>
           </p>
         ) : null}
-        {page ? (
-          <LocaleLink
-            href={page}
-            data-assistant-offer-shop
-            className={`mt-3 flex items-center justify-center rounded-full py-2 text-center text-caption font-semibold text-white no-underline transition hover:opacity-90 ${accent}`}
-          >
-            {copy("assistant.offers.shop")}
-          </LocaleLink>
+        {page || pieces ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {page ? (
+              <LocaleLink
+                href={page}
+                data-assistant-offer-shop
+                className={`inline-flex h-8 items-center justify-center rounded-full px-3.5 text-caption font-medium text-white no-underline transition hover:opacity-90 ${accent}`}
+              >
+                {copy("assistant.offers.shop")}
+              </LocaleLink>
+            ) : null}
+            {pieces ? (
+              <button
+                type="button"
+                data-assistant-offer-pieces
+                disabled={pieces.disabled}
+                onClick={pieces.onAsk}
+                className="inline-flex h-8 cursor-pointer items-center justify-center rounded-full border border-black/[0.14] bg-white px-3.5 text-caption font-medium text-brand-ink transition hover:border-brand-strong disabled:opacity-50"
+              >
+                {copy("assistant.offers.seePieces")}
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </li>
@@ -207,9 +226,12 @@ function OfferCard({
 export function OfferCards({
   offers,
   accent,
+  piecesFor,
 }: {
   offers: AssistantOfferCard[];
   accent: AccentClass;
+  /** The answer's "Show pieces for …" button of an offer, if it has one. */
+  piecesFor?: (offer: AssistantOfferCard) => { label: string; onAsk: () => void; disabled?: boolean } | undefined;
 }) {
   const copy = useAssistantCopy();
   if (offers.length === 0) return null;
@@ -220,7 +242,7 @@ export function OfferCards({
       data-assistant-offers
     >
       {offers.map((offer) => (
-        <OfferCard key={offer.campaignCode} offer={offer} accent={accent} />
+        <OfferCard key={offer.campaignCode} offer={offer} accent={accent} pieces={piecesFor?.(offer)} />
       ))}
     </ul>
   );

@@ -418,7 +418,7 @@ function GoalLine({
           // What it is, then what to do: kind and name as on the offers sheet, the server's next
           // step under the bar ("Add ⃃10 more to unlock Free Gift").
           <>
-            <span className="block font-sans text-caption leading-tight font-bold tracking-[0.12em] text-copper uppercase">
+            <span className="block font-sans text-label leading-tight font-medium text-copper">
               {tag}
             </span>
             {offer ? <span className={`mt-0.5 block font-sans leading-snug font-semibold text-[var(--ink)] ${compact ? "text-label" : "text-body-sm"}`}>

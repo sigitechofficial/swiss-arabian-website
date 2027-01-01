@@ -244,6 +244,8 @@ export function CartSideSheet({ panelClassName }: { panelClassName?: string } = 
       <div
         className={`${drawerPanel} ${isPanelFlash || giftFlash ? drawerPanelFlash : ""}${panelClassName ? ` ${panelClassName}` : ""}`}
         ref={panelRef}
+        // Nothing heavier than medium in the bag (owner's rule, app/globals.css; Sapil keeps its own).
+        data-weight-cap=""
       >
         <div
           className={confettiLayer}
@@ -273,7 +275,6 @@ export function CartSideSheet({ panelClassName }: { panelClassName?: string } = 
         </header>
         <CartPaymentConfirmingNotice compact />
         <div className={drawerBody}>
-          <BagLineNotices className="px-4 pt-3" />
           {/* Free delivery and offer progress first, under the title (QA-60, the owner: as on the
               live store, the shopper sees it before the items).
               It scrolls with them: pinned, its goals left the lines a strip on a short phone (2026-12-17). */}
@@ -389,6 +390,8 @@ export function CartSideSheet({ panelClassName }: { panelClassName?: string } = 
             {lines.length > 0 ? (
               <GiftWithPurchase currency={currency} surface="drawer" chooser={false} />
             ) : null}
+            {/* Items left out of the order under the ones in it, not above the bag (owner, 2027-01-01). */}
+            <BagLineNotices className="px-4 py-3" heldInDialog={{ active: open }} />
             {/* The shopper's own products come first, suggestions under them (Swiss team, 2026-12-25;
                 QA-118 had them above the lines). A pick adds its line above, so the rail holds its place. */}
             {lines.length > 0 ? (

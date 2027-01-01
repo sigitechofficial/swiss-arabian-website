@@ -171,22 +171,25 @@ function SectionHeading({
   eyebrow,
   heading,
   intro,
+  dense = false,
 }: {
   eyebrow?: string | null;
   heading?: string | null;
   intro?: string | null;
+  /** The compact heading of the small pages (Contact, Track): as the link list's. */
+  dense?: boolean;
 }) {
   if (!eyebrow && !heading && !intro) return null;
   return (
-    <div className="flex max-w-180 flex-col gap-2.5">
+    <div className={`flex max-w-180 flex-col ${dense ? "gap-1" : "gap-2.5"}`}>
       {eyebrow ? <p className="d2-eyebrow text-d2-copper">{eyebrow}</p> : null}
       {heading ? (
-        <h2 className={`${readingHeadingSize} font-normal text-balance`}>
+        <h2 className={`${dense ? compactHeadingSize : `${readingHeadingSize} font-normal`} text-balance`}>
           {heading}
         </h2>
       ) : null}
       {intro ? (
-        <p className="text-body-lg leading-6.75 text-d2-cocoa">
+        <p className={dense ? "text-label leading-5 text-d2-cocoa" : "text-body-lg leading-6.75 text-d2-cocoa"}>
           <Lines text={intro} />
         </p>
       ) : null}
@@ -512,17 +515,23 @@ function InfoCards({
 
 function Steps({
   config,
+  dense = false,
 }: {
   config: Extract<D2Section, { type: "STEPS" }>["config"];
+  /** Compact (Track, owner 2027-01-01): 32px at most above and below, smaller numbers and words. */
+  dense?: boolean;
 }) {
   return (
-    <section className="d2-gutter py-16 md:py-24">
+    <section className={`d2-gutter ${dense ? "py-7 md:py-8" : "py-16 md:py-24"}`}>
       <SectionHeading
         eyebrow={config.eyebrow}
         heading={config.heading}
         intro={config.intro}
+        dense={dense}
       />
-      <ol className="mt-10 grid grid-cols-1 gap-8 md:auto-cols-fr md:grid-flow-col">
+      <ol
+        className={`grid grid-cols-1 md:auto-cols-fr md:grid-flow-col ${dense ? "mt-5 gap-5 md:gap-8" : "mt-10 gap-8"}`}
+      >
         {config.items.map((step, index) => (
           <li
             key={step.id}
@@ -530,13 +539,13 @@ function Steps({
           >
             <span
               aria-hidden="true"
-              className="text-d2-figure leading-none font-light md:text-d2-numeral text-d2-copper"
+              className={`leading-none font-light text-d2-copper ${dense ? "text-d2-figure" : "text-d2-figure md:text-d2-numeral"}`}
             >
               {String(index + 1).padStart(2, "0")}
             </span>
-            <h3 className="text-title leading-7 font-medium">{step.title}</h3>
+            <h3 className={dense ? "text-body leading-6 font-medium" : "text-title leading-7 font-medium"}>{step.title}</h3>
             {step.body ? (
-              <p className="text-body-lg leading-6.75 text-d2-cocoa">
+              <p className={dense ? "text-label leading-5 text-d2-cocoa" : "text-body-lg leading-6.75 text-d2-cocoa"}>
                 {step.body}
               </p>
             ) : null}
@@ -641,7 +650,8 @@ export function D2LinkList({
   }
   return (
     <section
-      className={`bg-d2-linen d2-gutter ${dense ? "py-7 md:py-9" : "py-16 md:py-24"}`}
+      // Dense: 32px at most above and below (owner 2027-01-01).
+      className={`bg-d2-linen d2-gutter ${dense ? "py-7 md:py-8" : "py-16 md:py-24"}`}
     >
       <div className={`flex flex-wrap gap-x-18 ${dense ? "gap-y-3" : "gap-y-7"}`}>
         <div
@@ -840,7 +850,7 @@ export function D2SectionList({
           case "INFO_CARDS":
             return <InfoCards key={section.id} config={section.config} />;
           case "STEPS":
-            return <Steps key={section.id} config={section.config} />;
+            return <Steps key={section.id} config={section.config} dense={dense} />;
           case "LINK_CARDS":
             return (
               <D2LinkList

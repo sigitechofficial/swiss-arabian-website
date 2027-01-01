@@ -57,5 +57,7 @@ export const sapil = defineBrand({
     giftBox: false,
     employeeBenefits: false,
     reviews: false,
+    // Sapil's own Payments page stays.
+    accountPayments: true,
   },
 });
