@@ -87,6 +87,8 @@ export function useCountryMarketSuggestion(): CountryMarketSuggestion | null {
     suggested: { id: suggested.id, label: suggested.label, flag: suggested.flag },
     current: { id: current.id, label: current.label, flag: current.flag },
     countryName: countryDisplayName(suggested.countryCode, locale) ?? suggested.label,
+    // "Switch to …" names the market; one of many countries is not its nominal country (889).
+    switchTo: suggested.manyCountries ? suggested.label : (countryDisplayName(suggested.countryCode, locale) ?? suggested.label),
     bagLineCount,
     accept,
     decline,
