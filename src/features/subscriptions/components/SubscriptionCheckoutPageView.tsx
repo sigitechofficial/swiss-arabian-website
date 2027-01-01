@@ -7,7 +7,7 @@ import { SavedAddressSummary } from "@/features/checkout/components/SavedAddress
 import { FieldErrorsProvider } from "@/features/checkout/components/checkout/FieldErrors";
 import { deliveryFieldMessages, fieldControl } from "@/features/checkout/utils/fieldErrors";
 import { savedAddressIncomplete } from "@/features/checkout/utils/savedAddressComplete";
-import { NEW_ADDRESS_CHOICE, savedAccountAddressFields, touchedFieldFor } from "@/features/checkout/utils/checkoutPrefill";
+import { NEW_ADDRESS_CHOICE, savedAccountAddressFields, touchedFieldFor, townFields } from "@/features/checkout/utils/checkoutPrefill";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { useLocaleRouter } from "@/lib/i18n/useLocaleRouter";
@@ -846,6 +846,7 @@ function SubscriptionCheckout({ planCode, context }: { planCode: string; context
                   onPhone={(phone) => { if (!toCorrect) setSelectedAddressId(""); setShipping((prev) => ({ ...prev, phone })); }}
                   onAddress1={(address1) => { addressParts.keepLines(); typeAddress({ address1 }); }}
                   onPlace={applyPlace}
+                  onTown={(town) => typeAddress(townFields(town))}
                   countryCode={countryCode}
                   regionSet={regionSet}
                   rules={checkoutFieldRules(null, { countryCode, severalCountries: false, format: regionSet?.format })}

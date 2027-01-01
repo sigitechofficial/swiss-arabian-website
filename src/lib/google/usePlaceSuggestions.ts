@@ -8,13 +8,16 @@ const TYPING_PAUSE_MS = 250;
 
 /** What a delivery address can be: a house, a building, a flat or a street (Google takes up to five). */
 const ADDRESS_TYPES = ["street_address", "premise", "subpremise", "route"];
+/** A city, a town or a village; small ones are known to Google only as a district of their region. */
+const TOWN_TYPES = ["locality", "administrative_area_level_3", "administrative_area_level_2"];
 
 /**
  * Address suggestions from Google's Places API (New). The key's Google project needs "Places API
  * (New)" and "Maps JavaScript API"; the older Places API is closed to new projects.
+ * Towns are asked for in English, the language addresses store them in, whatever the page's is.
  * When Google doesn't answer, there are no suggestions and the field stays an ordinary one.
  */
-export function usePlaceSuggestions(iso: string | undefined) {
+export function usePlaceSuggestions(iso: string | undefined, find: "address" | "town" = "address") {
   const places = useMapsLibrary("places");
   const [suggestions, setSuggestions] = useState<google.maps.places.PlacePrediction[]>([]);
   // One token from the first letter to the chosen address: Google bills them as one search.
@@ -46,7 +49,9 @@ export function usePlaceSuggestions(iso: string | undefined) {
       try {
         const answer = await places.AutocompleteSuggestion.fetchAutocompleteSuggestions({
           input,
-          includedPrimaryTypes: ADDRESS_TYPES,
+          ...(find === "town"
+            ? { includedPrimaryTypes: TOWN_TYPES, language: "en" }
+            : { includedPrimaryTypes: ADDRESS_TYPES }),
           ...(iso ? { includedRegionCodes: [iso] } : {}),
           sessionToken: token.current,
         });

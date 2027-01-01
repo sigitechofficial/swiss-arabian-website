@@ -1,9 +1,9 @@
 "use client";
 
 import { Fragment, type ChangeEvent } from "react";
-import { PlaceInput } from "@/features/account/components/AddressPartInput";
+import { TownInput } from "@/features/account/components/TownInput";
 import { postalCodeFormat } from "@/features/account/utils/addressFormats";
-import { placesOfRegion, regionChoices, type AddressPartKey, type CountryRegionSet } from "@/features/account/utils/addressRegions";
+import { placesOfRegion, regionChoices, type AddressPartKey, type CountryRegionSet, type TownChoice } from "@/features/account/utils/addressRegions";
 import { regionLabel, regionSetLabels } from "@/features/account/utils/addressDisplay";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
@@ -28,11 +28,15 @@ type CheckoutBillingProps = {
   onRegion: (value: string) => void;
   onAddress1: (value: string) => void;
   onPlace: (parsed: ParsedStreetAddress) => void;
+  /** A town chosen in the City field, with its region. */
+  onTown?: (town: TownChoice) => void;
   countryCode: string;
   regionSet: CountryRegionSet | null;
   /** The country's address-format parts typed so far, as in delivery (UAE-G827). */
   parts?: AddressParts;
   onPart?: (key: AddressPartKey, value: string) => void;
+  /** Delivery here requires the postcode, so billing does too: card banks check it (US ZIP code). */
+  postalRequired?: boolean;
 };
 
 export function CheckoutBilling({
@@ -43,10 +47,12 @@ export function CheckoutBilling({
   onRegion,
   onAddress1,
   onPlace,
+  onTown,
   countryCode,
   regionSet,
   parts,
   onPart,
+  postalRequired = false,
 }: CheckoutBillingProps) {
   const t = useShopCopy();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
@@ -86,8 +92,10 @@ export function CheckoutBilling({
   const cityField = (
     <label className={fld}>
       <span>{t("address.city")}</span>
-      <PlaceInput
-        places={places}
+      <TownInput
+        regionSet={regionSet}
+        region={billing.emirate}
+        onTown={onTown}
         countryCode={countryCode}
         name="billCity"
         aria-label={t("address.city")}
@@ -129,10 +137,11 @@ export function CheckoutBilling({
       <input type="text" name="billEmirate" autoComplete="billing address-level1" {...bind("emirate")} />
     </label>
   );
-  const postalField = (required: boolean) => (
-    <label className={fld}>
+  const postalLabel = t(countryCode === "US" ? "checkout.form.zip" : "checkout.form.postal");
+  const postalField = (required: boolean, className = fld) => (
+    <label className={className}>
       <span>
-        {t("checkout.form.postal")}
+        {postalLabel}
         {required ? null : (
           <>
             {" "}
@@ -143,7 +152,7 @@ export function CheckoutBilling({
       <input
         type="text"
         name="billPostal"
-        aria-label={t("checkout.form.postal")}
+        aria-label={postalLabel}
         required={required}
         autoComplete="billing postal-code"
         pattern={postalFormat?.pattern}
@@ -210,6 +219,7 @@ export function CheckoutBilling({
                 {address2Field}
                 {cityField}
                 {regionField}
+                {postalRequired ? postalField(true, fldFull) : null}
               </>
             )}
           </div>

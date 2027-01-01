@@ -46,7 +46,8 @@ import {
   type CountryRegionSet,
 } from "../utils/addressRegions";
 import { addressPartCode, latinDigits, postalCodeFormat, type AddressCode } from "../utils/addressFormats";
-import { AddressPartInput, PlaceInput } from "./AddressPartInput";
+import { AddressPartInput } from "./AddressPartInput";
+import { TownInput } from "./TownInput";
 import { useRegionSet } from "../hooks/useRegionSet";
 import type {
   CreateCustomerAddressDto,
@@ -283,13 +284,19 @@ function AddressForm({
   );
   const cityField = (
     <Field label={t("address.city")} error={errors.city?.message}>
-      <PlaceInput
-        places={places}
+      <TownInput
+        regionSet={regionSet}
+        region={values.province}
         countryCode={countryCode}
         className={accountInputClass}
         autoComplete="address-level2"
         aria-invalid={errors.city ? true : undefined}
         {...register("city")}
+        value={values.city ?? ""}
+        onTown={(town) => {
+          setValue("city", town.city, { shouldValidate: true, shouldDirty: true });
+          if (town.region !== undefined) setValue("province", town.region, { shouldDirty: true });
+        }}
       />
     </Field>
   );

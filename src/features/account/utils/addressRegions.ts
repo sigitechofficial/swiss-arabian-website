@@ -5,6 +5,8 @@
  * Saved values stay the English names addresses keep; `regionLabel` words them per language.
  */
 
+import { placeNameFor } from "./placeNames";
+
 /** A country's regions as the API sends them. */
 export type ApiAddressRegionSet = {
   countryCode: string;
@@ -135,6 +137,68 @@ export function placesOfRegion(set: CountryRegionSet | null, region?: string | n
   if (!set?.areas) return [];
   if (region) return set.areas[region] ?? [];
   return [...new Set(set.regions.flatMap((name) => set.areas?.[name] ?? []))];
+}
+
+/** A town for the form's City field, and the region it is in: undefined when that is not known. */
+export type TownChoice = { city: string; region?: string };
+
+/** Names of one place in one form, however they are spaced or hyphenated ("Al-Kharj", "AlUla"). */
+const compactName = (value: string) => foldRegionName(value).replace(/ /g, "");
+
+/** Every city of the list with its region, the chosen region's first. */
+function townsOfSet(set: CountryRegionSet, region?: string | null): Array<Required<TownChoice>> {
+  const regions = [...set.regions].sort((a, b) => Number(b === region) - Number(a === region));
+  return regions.flatMap((name) => (set.areas?.[name] ?? []).map((city) => ({ city, region: name })));
+}
+
+/**
+ * The list's cities for what is typed, in English or Arabic, in any region (names that start with it
+ * first); for an empty field the chosen region's, else every one.
+ */
+export function suggestedTowns(
+  set: CountryRegionSet,
+  region: string | null | undefined,
+  typed: string,
+): Array<Required<TownChoice>> {
+  const towns = townsOfSet(set, region);
+  const needle = compactName(typed);
+  if (!needle) return region ? towns.filter((town) => town.region === region) : towns;
+  const at = (town: TownChoice) =>
+    Math.min(
+      ...[town.city, placeNameFor(set.countryCode, town.city, "ar") ?? ""]
+        .map((name) => compactName(name).indexOf(needle))
+        .map((index) => (index < 0 ? Infinity : index)),
+    );
+  return towns
+    .filter((town) => at(town) < Infinity)
+    .sort((a, b) => Number(at(a) > 0) - Number(at(b) > 0));
+}
+
+/** Google's name of a town, when it found the district around it ("Riyadh Principality"). */
+export function googleTownName(name: string): string {
+  return name.replace(/ (principality|governorate)$/i, "").trim();
+}
+
+/**
+ * A town Google found, as the form keeps it: a city of our list in our own spelling, else Google's
+ * English name. A region the list does not know is "", so the shopper is asked for it.
+ */
+export function townFromGoogle(
+  set: CountryRegionSet,
+  found: { name: string; city: string; province: string },
+): TownChoice {
+  const region = found.province ? matchCountryRegion(set, found.province) : undefined;
+  const name = googleTownName(found.name);
+  const city = googleTownName(found.city);
+  const names = [name, city].map(compactName).filter(Boolean);
+  const own = townsOfSet(set, region).find(
+    (town) =>
+      (!region || town.region === region) &&
+      [town.city, placeNameFor(set.countryCode, town.city, "ar") ?? ""].some((own) => names.includes(compactName(own))),
+  );
+  if (own) return own;
+  const latin = /^[^\p{L}]*\p{Script=Latin}/u.test(name);
+  return { city: latin ? name : city || name, region };
 }
 
 function readFormat(raw: ApiAddressRegionSet["format"]): AddressFormatField[] | null {

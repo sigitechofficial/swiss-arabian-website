@@ -1,6 +1,7 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
+import { townFields } from "../utils/checkoutPrefill";
 import { StateIcon } from "@/components/ui/StateIcon";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SavedAddressPicker } from "./SavedAddressPicker";
@@ -288,6 +289,7 @@ export function CheckoutPageView() {
                     }
                     onAddress1={typeShippingLine}
                     onPlace={applyPlaceToShipping}
+                    onTown={(town) => setShipping((prev) => ({ ...prev, ...townFields(town) }))}
                     countryCode={countryCode}
                     regionSet={regionSet}
                     destinations={destinations}
@@ -333,10 +335,12 @@ export function CheckoutPageView() {
                     onRegion={(emirate) => setBilling((prev) => ({ ...prev, emirate }))}
                     onAddress1={typeBillingLine}
                     onPlace={applyPlaceToBilling}
+                    onTown={(town) => setBilling((prev) => ({ ...prev, ...townFields(town) }))}
                     countryCode={countryCode}
                     regionSet={regionSet}
                     parts={billingParts}
                     onPart={setBillingPart}
+                    postalRequired={fieldRules.postalCode === "REQUIRED"}
                   />
                   <CheckoutPayment
                     methods={checkout.paymentMethods}

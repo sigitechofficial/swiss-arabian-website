@@ -5,6 +5,7 @@ import { PhoneNumberField } from "@/components/ui/PhoneNumberField";
 import {
   regionChoices,
   type CountryRegionSet,
+  type TownChoice,
 } from "@/features/account/utils/addressRegions";
 import {
   regionLabel,
@@ -32,7 +33,7 @@ import { FieldErrorText, fieldErrorId, fieldErrorProps, useFieldErrorMap } from 
 import type { AddressFields, AddressParts } from "../../utils/addressSnapshot";
 import { checkoutFieldRules, type CheckoutFieldRules, type ExtraAddressField } from "../../utils/checkoutFields";
 import { addressNeedsCity, STREET_MIN_LENGTH } from "../../utils/savedAddressComplete";
-import { PlaceInput } from "@/features/account/components/AddressPartInput";
+import { TownInput } from "@/features/account/components/TownInput";
 import { postalCodeFormat } from "@/features/account/utils/addressFormats";
 import { addressLinesFromParts, placesOfRegion, type AddressPartKey } from "@/features/account/utils/addressRegions";
 
@@ -49,6 +50,8 @@ type CheckoutDeliveryProps = {
   onPhone: (phone: string) => void;
   onAddress1: (value: string) => void;
   onPlace: (parsed: ParsedStreetAddress) => void;
+  /** A town chosen in the City field, with its region. */
+  onTown?: (town: TownChoice) => void;
   countryCode: string;
   regionSet: CountryRegionSet | null;
   /**
@@ -82,6 +85,7 @@ export function CheckoutDelivery({
   onPhone,
   onAddress1,
   onPlace,
+  onTown,
   countryCode,
   regionSet,
   destinations,
@@ -164,8 +168,10 @@ export function CheckoutDelivery({
                   </>
                 )}
               </span>
-              <PlaceInput
-                places={places}
+              <TownInput
+                regionSet={regionSet}
+                region={shipping.emirate}
+                onTown={onTown}
                 countryCode={countryCode}
                 name="delCity"
                 aria-label={t("address.city")}

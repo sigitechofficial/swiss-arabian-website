@@ -1,4 +1,4 @@
-import { matchCountryRegion, type CountryRegionSet } from "@/features/account/utils/addressRegions";
+import { matchCountryRegion, type CountryRegionSet, type TownChoice } from "@/features/account/utils/addressRegions";
 import type { CheckoutSavedAddressFields } from "../types/checkout";
 import type { AddressFields } from "./addressSnapshot";
 
@@ -82,6 +82,11 @@ export function savedAddressFields(
     emirate: saved.province ? matchCountryRegion(regionSet, saved.province) : "",
     postalCode: saved.postalCode ?? "",
   };
+}
+
+/** A town chosen in the City field: its region too, unless that is not known. */
+export function townFields({ city, region }: TownChoice): Partial<AddressFields> {
+  return region === undefined ? { city } : { city, emirate: region };
 }
 
 /** The saved-address chooser's "a new address" option (D146). */
