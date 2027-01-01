@@ -73,7 +73,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
   const arrival = state === "success" ? orderArrivalDate(order) : null;
   const deliveryLabel = orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale);
   const paymentLabel = orderPaymentText(order, shop, locale);
-  const tenders = orderTenders(t, money, order.totals, currency, paymentLabel);
+  const tenders = orderTenders(t, money, order.totals, currency, paymentLabel, null, order.lines.some((line) => line.cancelled));
   // What the payment method itself takes: less than the total when a gift card or points paid part.
   const charged = tenders.charged != null ? money(tenders.charged, currency) : total;
 
@@ -155,7 +155,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       headline={headline}
       intro={intro}
       highlight={{ label: t("account.odTotalLabel"), value: total, detail: paymentLabel }}
-      steps={details.showProgress && !transfer ? orderSteps(t, details.currentStep) : undefined}
+      steps={details.showProgress && !transfer ? orderSteps(t, details.currentStep, order.customerState) : undefined}
       // Until the transfer comes the bank details are the next step, so they stand first.
       notices={
         <>

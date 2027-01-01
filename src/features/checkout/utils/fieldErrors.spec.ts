@@ -37,6 +37,14 @@ describe("checkout field problems (UAE-G883)", () => {
     expect(fieldLabel(f, "delPostal")).toBe("Postcode");
   });
 
+  it("shows an example for a code with the wrong shape", async () => {
+    const f = form(`<input name="delPostal" aria-label="Postal code" pattern="\\d{5}" placeholder="12345" value="123">`);
+    const [problem] = formFieldProblems(f);
+    const t = createTranslator("en", await loadMessages("en"));
+    expect(problemText(f, problem!, t, () => true).text).toBe("Postal code isn’t valid. Example: 12345");
+    expect(problemText(f, problem!, t, (key) => key !== "formError.invalidExample").text).toBe("Postal code isn’t valid");
+  });
+
   it("says exactly what each field needs, never a catch-all", async () => {
     const t = createTranslator("en", await loadMessages("en"));
     const f = form(`

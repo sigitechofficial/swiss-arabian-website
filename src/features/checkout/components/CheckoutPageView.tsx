@@ -1,6 +1,7 @@
 "use client";
 
 import { ShoppingBag } from "lucide-react";
+import { townFields } from "../utils/checkoutPrefill";
 import { StateIcon } from "@/components/ui/StateIcon";
 import { LocaleLink } from "@/lib/i18n/LocaleLink";
 import { SavedAddressPicker } from "./SavedAddressPicker";
@@ -126,6 +127,10 @@ export function CheckoutPageView() {
     bindBilling,
     applyPlaceToShipping,
     applyPlaceToBilling,
+    billingParts,
+    setBillingPart,
+    typeShippingLine,
+    typeBillingLine,
     handleSubmit,
     placeOrderForWallet,
     walletFieldsCheck,
@@ -283,10 +288,9 @@ export function CheckoutPageView() {
                     onPhone={(phone) =>
                       setShipping((prev) => ({ ...prev, phone }))
                     }
-                    onAddress1={(value) =>
-                      setShipping((prev) => ({ ...prev, address1: value }))
-                    }
+                    onAddress1={typeShippingLine}
                     onPlace={applyPlaceToShipping}
+                    onTown={(town) => setShipping((prev) => ({ ...prev, ...townFields(town) }))}
                     countryCode={countryCode}
                     regionSet={regionSet}
                     destinations={destinations}
@@ -337,12 +341,14 @@ export function CheckoutPageView() {
                     billing={billing}
                     bind={bindBilling}
                     onRegion={(emirate) => setBilling((prev) => ({ ...prev, emirate }))}
-                    onAddress1={(value) =>
-                      setBilling((prev) => ({ ...prev, address1: value }))
-                    }
+                    onAddress1={typeBillingLine}
                     onPlace={applyPlaceToBilling}
+                    onTown={(town) => setBilling((prev) => ({ ...prev, ...townFields(town) }))}
                     countryCode={countryCode}
                     regionSet={regionSet}
+                    parts={billingParts}
+                    onPart={setBillingPart}
+                    postalRequired={fieldRules.postalCode === "REQUIRED"}
                   />
                   <CheckoutPayment
                     methods={checkout.paymentMethods}

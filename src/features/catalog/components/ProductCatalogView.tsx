@@ -36,6 +36,7 @@ import type {
   CatalogPagination as CatalogPaginationMeta,
 } from "../api/catalog.service";
 import { useOverlayLock } from "@/lib/layout/overlayLock";
+import { useProductListEvents } from "@/lib/analytics/useProductListEvents";
 
 function priceBounds(products: readonly CatalogProduct[]) {
   const prices = products.map((p) => p.price ?? 0);
@@ -342,6 +343,11 @@ export function ProductCatalogView({
     priceMax,
     sort,
   ]);
+  // Not while another filter's products are still on screen.
+  const onProductClick = useProductListEvents(
+    loading || updating ? null : { id: slug ?? "products", name: meta.title },
+    filtered,
+  );
   const discovery = usePromotionDiscovery(filtered.map((product) => product.id));
   const campaignTiles = discovery.data?.tiles ?? [];
 
@@ -569,7 +575,10 @@ export function ProductCatalogView({
                   {copy("catalog.filters.updating")}
                 </p>
               ) : null}
-              <div className={updating ? "pointer-events-none opacity-50 transition-opacity" : "transition-opacity"}>
+              <div
+                className={updating ? "pointer-events-none opacity-50 transition-opacity" : "transition-opacity"}
+                onClickCapture={onProductClick}
+              >
               <CatalogGrid
                 products={filtered}
                 campaignTiles={campaignTiles}

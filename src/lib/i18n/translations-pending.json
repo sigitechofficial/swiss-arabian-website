@@ -790,6 +790,7 @@
       "bundle.hidePieces"
     ],
     "sapil:account": [
+      "odCancelledRefund",
       "payDUE_ON_DELIVERY",
       "home",
       "account",
@@ -1100,6 +1101,7 @@
       "stepPreparingHint",
       "stepShippedHint",
       "stepShippedClosedHint",
+      "stepShippedReadyHint",
       "stepDeliveredHint",
       "odItems",
       "odQty",
@@ -1150,6 +1152,7 @@
       "stoppedFailed",
       "stoppedOther",
       "odDeliveredLabel",
+      "odCollectByLabel",
       "shipPreparing",
       "shipCreated",
       "shipAwaitingPickup",

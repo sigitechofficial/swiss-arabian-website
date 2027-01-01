@@ -37,17 +37,6 @@ export function toLoginIdentifier(value: string): string {
   return toE164Phone(trimmed);
 }
 
-export function splitFullName(fullName: string): {
-  firstName: string;
-  lastName?: string;
-} {
-  const parts = fullName.trim().split(/\s+/).filter(Boolean);
-  return {
-    firstName: parts[0] ?? "",
-    lastName: parts.length > 1 ? parts.slice(1).join(" ") : undefined,
-  };
-}
-
 /**
  * Adds the shopper's guest cart token to a sign-in request, so the API moves the
  * guest bag to the account (or adds its lines to the account's bag). Without it

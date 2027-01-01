@@ -142,6 +142,8 @@ function RequestCard({
               <>
                 <LocaleLink
                   href={`/account/orders/${request.orderId}`}
+                  // Kept apart in Arabic: beside the number, the date's day moved to its other side.
+                  dir="ltr"
                   className={`${tapArea} font-medium text-terra hover:underline`}
                 >
                   {order}

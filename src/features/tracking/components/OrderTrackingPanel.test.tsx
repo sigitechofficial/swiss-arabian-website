@@ -24,7 +24,7 @@ const delivered: OrderTrackingSummary = {
       shipmentId: "s-1",
       shipmentNumber: "SHP-1",
       status: "CREATE_QUEUED",
-      deliveryMethod: { methodCode: "std", displayName: "Standard", displayNames: {}, methodType: null, estimatedMinDays: 1, estimatedMaxDays: 3, pickupPoint: null },
+      deliveryMethod: { methodCode: "std", displayName: "Standard", displayNames: {}, methodType: null, estimatedMinDays: 1, estimatedMaxDays: 3, pickupPoint: null, collectBy: null, pickupPointChanged: false },
       shippingPartner: { partnerCode: "demo", displayName: "Demo Courier" },
       trackingNumber: null,
       trackingUrl: null,
@@ -130,6 +130,29 @@ describe("OrderTrackingPanel (Swiss Arabian)", () => {
       .filter((el) => el.tagName === "SPAN" && el.textContent && !/^\d$/.test(el.textContent))
       .map((el) => el.getAttribute("data-state"));
     expect(states).toEqual(["done", "done", "current", "upcoming", "upcoming"]);
+  });
+
+  it("says until when a parcel waits, in the market's clock, and that the courier used another point (UAE-G1612)", () => {
+    const waiting = (collectBy: string | null, pickupPointChanged: boolean) => ({
+      ...delivered,
+      customerState: { ...delivered.customerState, progressStep: 3 as const, active: true },
+      shipments: delivered.shipments.map((row) => ({
+        ...row,
+        status: "READY_FOR_PICKUP",
+        estimatedDeliveryAt: null,
+        deliveryMethod: { ...row.deliveryMethod, collectBy, pickupPointChanged },
+      })),
+    });
+    const { container } = render(
+      <MarketTimeZoneProvider timeZone="Asia/Dubai">
+        <OrderTrackingPanel summary={waiting("2027-01-03T10:00:00Z", true)} timeline={null} />
+      </MarketTimeZoneProvider>,
+    );
+    expect(container.textContent).toMatch(/Collect it by 3 January 2027.* 0?2:00/);
+    expect(container.textContent).toContain("different point");
+    cleanup();
+    const { container: plain } = render(<OrderTrackingPanel summary={waiting(null, false)} timeline={null} />);
+    expect(plain.textContent).not.toMatch(/Collect it by|different point/);
   });
 
   it("uses calm wording for an order under review", () => {

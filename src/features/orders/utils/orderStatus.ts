@@ -88,7 +88,12 @@ export function customerOrderStatusDisplay(
   const words = STATUS_WORDS[kind];
   // A closed order that was shipped with no proof of delivery (verification V1): it is not on its
   // way any more, it was shipped.
-  const headline = kind === "Shipped" && !state.active ? "orders.headline.shipped" : words.headline;
+  const headline =
+    state.note === "READY_TO_COLLECT"
+      ? "orders.headline.readyToCollect"
+      : kind === "Shipped" && !state.active
+        ? "orders.headline.shipped"
+        : words.headline;
   return { label: t(words.label), tone, headline: t(headline) };
 }
 
@@ -98,6 +103,7 @@ const NOTE_TONE: Record<NonNullable<CustomerOrderState["note"]>, AccountStatusTo
   EXCHANGE_IN_PROGRESS: "warning",
   SEVERAL_REQUESTS: "warning",
   REFUND_IN_PROGRESS: "warning",
+  READY_TO_COLLECT: "success",
   AWAITING_TRANSFER: "warning",
   PARTLY_REFUNDED: "muted",
   REFUNDED: "muted",
@@ -191,16 +197,21 @@ export function stoppedOrderMessage(
 /**
  * The delivery date to show, from the server's customer state (verification V6): "Delivered on"
  * only for an order at the Delivered step (its date is the order's own delivery fact), the
- * estimate only while the order is still on its way, nothing otherwise. Never the raw status.
+ * estimate only while the order is still on its way, the last day to collect a parcel that waits at
+ * its pickup point, nothing otherwise. Never the raw status.
  */
 export function deliveryDateFact(summary: {
   customerState: Pick<CustomerOrderState, "progressStep" | "active">;
   deliveredAt: string | null;
   estimatedDeliveryAt: string | null;
-}): { kind: "delivered"; at: string } | { kind: "estimate"; at: string } | null {
+  shipments?: ReadonlyArray<{ deliveryMethod?: { collectBy?: string | null } | null }>;
+}): { kind: "delivered" | "estimate" | "collectBy"; at: string } | null {
   const { progressStep, active } = summary.customerState;
   if (progressStep === 4) return summary.deliveredAt ? { kind: "delivered", at: summary.deliveredAt } : null;
   if (active && summary.estimatedDeliveryAt) return { kind: "estimate", at: summary.estimatedDeliveryAt };
+  const lastDays = (summary.shipments ?? []).flatMap((shipment) => shipment.deliveryMethod?.collectBy ?? []);
+  // Several parcels waiting: the one that goes back first.
+  if (active && lastDays.length) return { kind: "collectBy", at: lastDays.reduce((a, b) => (Date.parse(b) < Date.parse(a) ? b : a)) };
   return null;
 }
 
@@ -298,6 +309,7 @@ function orderEventKey(eventType: string, title: string | null): MessageKey | nu
       if (t.includes("deliver")) return "orders.event.delivered";
       if (t.includes("out for delivery")) return "orders.event.outForDelivery";
       if (t.includes("transit")) return "orders.event.onTheWay";
+      if (t.includes("ready to collect")) return "orders.tracking.readyToCollect";
       return "orders.event.shipmentCreated";
     case "CANCELLED":
       // Some items cancelled by the customer, or removed by us: the order itself goes on.

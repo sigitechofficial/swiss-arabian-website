@@ -168,6 +168,7 @@ import {
 } from "../utils/deliveryPricing";
 import { storeTrackingProof } from "@/features/tracking/utils/trackingProof";
 import { useAdInitiateCheckout } from "@/lib/analytics/useAdEvents";
+import { checkoutEventDetails, reportCheckoutStep } from "../utils/checkoutStepEvents";
 
 /** Placement refused because the order changed while checking out (QA-048). */
 /** The chosen payment method may no longer be usable: refused when saved, or when the order is placed. */
@@ -211,6 +212,8 @@ export type CheckoutSubmitValues = {
   shippingParts?: AddressParts | null;
   billingSameAsShipping: boolean;
   billing?: AddressFields;
+  /** The same parts for the bill-to address. */
+  billingParts?: AddressParts | null;
   /** Answers to the market's checkout questions, by question key. */
   answers?: CheckoutAnswers;
   /** The marketing boxes ticked, by channel. */
@@ -785,6 +788,7 @@ export function useCheckout({
           items: session.items ?? [],
           total: session.totalsEstimate?.total,
           currency: session.currency,
+          coupons: checkoutEventDetails(session).coupons,
         }
       : null,
   );
@@ -1259,6 +1263,7 @@ export function useCheckout({
         pickupPointRef.current =
           chosen.selectedDeliveryMethod?.pickupPoint?.id ?? null;
         setSession(chosen);
+        reportCheckoutStep("shipping", chosen, method.methodCode);
         if (pickupPointId) setErrorMsg(null);
         return true;
       } catch (e) {
@@ -1656,6 +1661,7 @@ export function useCheckout({
                   billingAddressSnapshot: buildAddressSnapshot(values.billing, {
                     email: values.email,
                     countryCode,
+                    parts: values.billingParts,
                   }),
                 };
           await placeSendRef.current;
@@ -1725,6 +1731,8 @@ export function useCheckout({
           return !pageLeftRef.current;
         };
         if (!placedBefore && !(await saveAndCheck())) return;
+        reportCheckoutStep("shipping", active, delivery.methodCode);
+        reportCheckoutStep("payment", active, payment?.methodCode);
 
         // Keyed by session: a retry can't double-place, but a session rebuilt
         // after a bag change gets its own order.

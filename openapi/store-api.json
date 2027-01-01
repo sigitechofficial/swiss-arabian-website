@@ -1712,6 +1712,12 @@
       },
       "GuestDeliveryMethodDto": {
         "properties": {
+          "collectBy": {
+            "description": "Until when the parcel waits at its pickup point; null while it does not wait.",
+            "format": "date-time",
+            "nullable": true,
+            "type": "string"
+          },
           "displayName": {
             "description": "The name in the order's language.",
             "nullable": true,
@@ -1748,6 +1754,10 @@
             "description": "Where the customer collects the order; null for delivery to the address.",
             "nullable": true,
             "type": "object"
+          },
+          "pickupPointChanged": {
+            "description": "The courier put the parcel at another point than the customer chose; `pickupPoint` is the real one.",
+            "type": "boolean"
           }
         },
         "required": [
@@ -1757,7 +1767,9 @@
           "methodType",
           "estimatedMinDays",
           "estimatedMaxDays",
-          "pickupPoint"
+          "pickupPoint",
+          "collectBy",
+          "pickupPointChanged"
         ],
         "type": "object"
       },
@@ -5832,7 +5844,7 @@
                 "$ref": "#/components/schemas/StorefrontOrderNote"
               }
             ],
-            "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+            "description": "What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.",
             "nullable": true
           },
           "payable": {
@@ -8870,13 +8882,14 @@
         "type": "object"
       },
       "StorefrontOrderNote": {
-        "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+        "description": "What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.",
         "enum": [
           "RETURN_REQUESTED",
           "RETURN_IN_PROGRESS",
           "EXCHANGE_IN_PROGRESS",
           "SEVERAL_REQUESTS",
           "REFUND_IN_PROGRESS",
+          "READY_TO_COLLECT",
           "AWAITING_TRANSFER",
           "PARTLY_REFUNDED",
           "REFUNDED"

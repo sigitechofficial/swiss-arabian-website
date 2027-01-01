@@ -24,6 +24,7 @@ const REGION_KIND: Record<string, { label: MessageKey; placeholder: MessageKey }
   REGION: { label: "address.kind.region", placeholder: "address.kind.regionSelect" },
   MUNICIPALITY: { label: "address.kind.municipality", placeholder: "address.kind.municipalitySelect" },
   GOVERNORATE: { label: "address.kind.governorate", placeholder: "address.kind.governorateSelect" },
+  STATE: { label: "address.kind.state", placeholder: "address.kind.stateSelect" },
 };
 
 export function regionSetLabels(set: CountryRegionSet, t: Translator): { label: string; placeholder: string } {

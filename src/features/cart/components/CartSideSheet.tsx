@@ -35,6 +35,7 @@ import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { BagLineNotices } from "./BagLineNotices";
 import { useAddToCart } from "../hooks/useAddToCart";
 import { useBag } from "../hooks/useBag";
+import { useBagSeen } from "../hooks/useBagSeen";
 import { AddIcon } from "@/components/ui/AddIcon";
 import { BagGoalsLoading } from "@/features/promotions/components/BagGoalsLoading";
 import { BundleLinePill } from "@/features/promotions/components/BundleLinePill";
@@ -123,6 +124,7 @@ export function CartSideSheet({ panelClassName }: { panelClassName?: string } = 
     setLineQuantity,
     removeLine,
   } = useBag();
+  useBagSeen(open);
   const { addToCart } = useAddToCart();
   // Every item is held: the bag is not empty, but there is nothing to order.
   const noneOrderable = useCartStore((s) => s.lines.length === 0 && s.unavailableLines.length > 0);

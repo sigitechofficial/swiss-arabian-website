@@ -7,9 +7,10 @@ const api = vi.hoisted(() => ({
   updateCartItem: vi.fn(),
 }));
 const insiderAddToCart = vi.hoisted(() => vi.fn());
+const reportBagRemoval = vi.hoisted(() => vi.fn());
 vi.mock("./cart.service", () => api);
 vi.mock("./applyServerCart", () => ({ applyServerCart: vi.fn() }));
-vi.mock("../utils/adBagEvent", () => ({ reportBagAddition: vi.fn() }));
+vi.mock("../utils/adBagEvent", () => ({ reportBagAddition: vi.fn(), reportBagRemoval }));
 vi.mock("@/lib/insider", () => ({ insiderAddToCart, insiderRemoveFromCart: vi.fn() }));
 vi.mock("@/lib/api/toastApiError", () => ({ toastApiError: vi.fn() }));
 
@@ -52,6 +53,16 @@ describe("quick taps on - and +", () => {
     release(answer);
     await settled();
     expect(api.updateCartItem.mock.calls.map(([input]) => input.quantity)).toEqual([2, 4]);
+  });
+
+  it("report units taken out once, and none when the bag refuses", async () => {
+    setQuantityOptimistic("v1", 4);
+    await settled();
+    expect(reportBagRemoval).not.toHaveBeenCalled();
+    setQuantityOptimistic("v1", 3);
+    setQuantityOptimistic("v1", 0);
+    await settled();
+    expect(reportBagRemoval.mock.calls.map(([line, quantity]) => [line.variantId, quantity])).toEqual([["v1", 4]]);
   });
 
   it("go back to the number before the taps when the bag refuses", async () => {

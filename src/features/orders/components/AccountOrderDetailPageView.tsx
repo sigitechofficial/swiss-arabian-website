@@ -545,6 +545,7 @@ export function AccountOrderDetailPageView({ orderId }: { orderId: string }) {
                   currency={currency}
                   paymentLabel={orderPaymentText(order, t, locale)}
                   listedOffers={order.appliedOffers}
+                  hasCancelledItems={activeLines.length < order.lines.length}
                   totalClassName={orderGrandTotal}
                   saveClassName={orderSave}
                   beforeTotal={

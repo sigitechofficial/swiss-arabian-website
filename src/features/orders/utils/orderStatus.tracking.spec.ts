@@ -115,5 +115,11 @@ describe("delivery date", () => {
     expect(deliveryDateFact({ customerState: at(3, true), deliveredAt: "2026-11-13T08:00:00Z", estimatedDeliveryAt: null })).toBeNull();
     expect(deliveryDateFact({ customerState: at(null, false), deliveredAt: "2025-12-01T00:00:00Z", estimatedDeliveryAt: null })).toBeNull();
     expect(deliveryDateFact({ customerState: at(3, false), deliveredAt: null, estimatedDeliveryAt: "2024-01-01T00:00:00Z" })).toBeNull();
+    // Waiting at the pickup point: the last day to collect it, the parcel that goes back first.
+    const shipments = ["2026-11-16T10:00:00Z", null, "2026-11-15T10:00:00Z"].map((collectBy) => ({ deliveryMethod: { collectBy } }));
+    expect(deliveryDateFact({ customerState: at(3, true), deliveredAt: null, estimatedDeliveryAt: null, shipments })).toEqual({
+      kind: "collectBy",
+      at: "2026-11-15T10:00:00Z",
+    });
   });
 });

@@ -6571,6 +6571,11 @@ export interface components {
             phone?: string;
         };
         GuestDeliveryMethodDto: {
+            /**
+             * Format: date-time
+             * @description Until when the parcel waits at its pickup point; null while it does not wait.
+             */
+            collectBy: string | null;
             /** @description The name in the order's language. */
             displayName: string | null;
             /** @description The name in every language it can be read in ({ en, ar, … }). */
@@ -6583,6 +6588,8 @@ export interface components {
             methodType: string | null;
             /** @description Where the customer collects the order; null for delivery to the address. */
             pickupPoint: components["schemas"]["PickupPointViewDto"] | null;
+            /** @description The courier put the parcel at another point than the customer chose; `pickupPoint` is the real one. */
+            pickupPointChanged: boolean;
         };
         GuestOrderCancelDto: {
             cartId?: string;
@@ -7904,7 +7911,7 @@ export interface components {
         StorefrontCustomerOrderStateDto: {
             /** @description Still under way (the orders list "active" group). */
             active: boolean;
-            /** @description What else is going on beside the status (an open return or exchange, a refund); null when nothing. */
+            /** @description What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing. */
             note: components["schemas"]["StorefrontOrderNote"] | null;
             /** @description Placed and waiting for the customer's payment. */
             payable: boolean;
@@ -8858,10 +8865,10 @@ export interface components {
             variantName: string | null;
         };
         /**
-         * @description What else is going on beside the status (an open return or exchange, a refund); null when nothing.
+         * @description What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.
          * @enum {string}
          */
-        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "AWAITING_TRANSFER" | "PARTLY_REFUNDED" | "REFUNDED";
+        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "READY_TO_COLLECT" | "AWAITING_TRANSFER" | "PARTLY_REFUNDED" | "REFUNDED";
         StorefrontOrderPaymentMethodDto: {
             /** @description D218: the cards this method takes in the order's market (VISA, MASTERCARD, …). */
             acceptedCardBrands: string[];

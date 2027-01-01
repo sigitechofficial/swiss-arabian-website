@@ -57,7 +57,8 @@ import { useTabbyLang } from "./useTabbyLang";
 import { isTabbyPaymentMethod } from "../utils/tabby";
 import { useTamaraPrecheck } from "./useTamaraPrecheck";
 import { isTamaraPaymentMethod } from "../utils/tamara";
-import type { AddressFields, AddressParts } from "../utils/addressSnapshot";
+import type { AddressFields } from "../utils/addressSnapshot";
+import { useAddressParts } from "./useAddressParts";
 import type { AddressPartKey } from "@/features/account/utils/addressRegions";
 import {
   fillAddress,
@@ -77,6 +78,7 @@ import { questionSetKey, reconcileAnswers } from "../utils/checkoutQuestions";
 import { deliveryFieldMessages, fieldControl, fieldLabel, formFieldProblems, problemText } from "../utils/fieldErrors";
 import { CHECKOUT_FORM_ID } from "../context/WalletOrderPlacement";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
+import { latinDigits } from "@/features/account/utils/addressFormats";
 import { checkoutFieldRules, missingFromSavedAddress } from "../utils/checkoutFields";
 import type { CheckoutAnswers, CheckoutMarketing, CheckoutMarketingChannel, CheckoutQuestion } from "../types/checkout";
 
@@ -169,12 +171,13 @@ export function useCheckoutForm() {
   // (UAE-G825); one-country markets keep it optional.
   const askedFields = checkout.session?.fields;
   const severalCountries = Boolean(destinations);
-  const fieldRules = useMemo(
-    () => checkoutFieldRules(askedFields, { countryCode, severalCountries }),
-    [askedFields, countryCode, severalCountries],
-  );
   // The market country's regions from the backend (admin Settings → Address regions).
   const regionSet = useRegionSet(countryCode);
+  const addressFormat = regionSet?.format;
+  const fieldRules = useMemo(
+    () => checkoutFieldRules(askedFields, { countryCode, severalCountries, format: addressFormat }),
+    [askedFields, countryCode, severalCountries, addressFormat],
+  );
   const [formCountry, setFormCountry] = useState(countryCode);
   // Test sites only: one click fills the guest form for a test order. The test addresses load on
   // test sites only (their own chunk), so production pages never carry them.
@@ -195,9 +198,11 @@ export function useCheckoutForm() {
   const [email, setEmail] = useState("");
   const [shipping, setShipping] = useState<AddressFields>(EMPTY_ADDRESS);
   const [billing, setBilling] = useState<AddressFields>(EMPTY_ADDRESS);
-  // The country's address-format parts (UAE-G827: Kuwait's area, block, street…), joined into the
-  // delivery address lines when the order is sent.
-  const [shippingParts, setShippingParts] = useState<AddressParts>({});
+  // The country's own address fields (UAE-G827: Kuwait's area, block, street…) of both addresses.
+  const deliveryParts = useAddressParts(shipping, addressFormat);
+  const billToParts = useAddressParts(billing, addressFormat);
+  const { parts: shippingParts, reset: resetShippingParts } = deliveryParts;
+  const { parts: billingParts, reset: resetBillingParts } = billToParts;
   const [billingSame, setBillingSame] = useState(true);
   const [summaryOpen, setSummaryOpen] = useState(false);
   // Fields the shopper has been in: the form never fills them (see checkoutPrefill).
@@ -228,8 +233,9 @@ export function useCheckoutForm() {
     setFormCountry(code);
     setShipping(resetLocation);
     setBilling(resetLocation);
-    setShippingParts({});
-  }, []);
+    resetShippingParts();
+    resetBillingParts();
+  }, [resetShippingParts, resetBillingParts]);
   // Header/market country changed (the new country's list loads from the backend). During render, so
   // an address filled in below for the new country comes after it and stays.
   if (formCountry !== countryCode) enterCountry(countryCode);
@@ -296,6 +302,8 @@ export function useCheckoutForm() {
       setChosenAddressId(id);
       // What was wrong belonged to the address before.
       setFieldErrors({});
+      // Parts typed for a new address would be sent instead of the chosen one's lines.
+      resetShippingParts();
       if (id === NEW_ADDRESS_CHOICE) {
         setShipping((prev) => ({ ...EMPTY_ADDRESS, fullName: prev.fullName, phone: prev.phone }));
         return;
@@ -311,7 +319,7 @@ export function useCheckoutForm() {
       }
       setShipping(wholeAddress(address, moves ? null : regionSet));
     },
-    [addressChoices, countryCode, enterCountry, regionSet, wholeAddress],
+    [addressChoices, countryCode, enterCountry, regionSet, resetShippingParts, wholeAddress],
   );
   /** The shopper picked another country: the saved address of the previous one is no longer chosen. */
   const chooseDestination = useCallback((code: string) => {
@@ -624,13 +632,20 @@ export function useCheckoutForm() {
       // Also when the browser filled it without the cursor in it.
       const key: TouchedField = `shipping.${field}`;
       setTouched((prev) => (prev.has(key) ? prev : new Set(prev).add(key)));
-      setShipping((prev) => ({ ...prev, [field]: e.target.value }));
+      const value = field === "postalCode" ? latinDigits(e.target.value) : e.target.value;
+      if (field === "address2") deliveryParts.keepLines();
+      setShipping((prev) => ({ ...prev, [field]: value }));
     },
   });
   const bindBilling = (field: keyof AddressFields) => ({
     value: billing[field] ?? "",
-    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
-      setBilling((prev) => ({ ...prev, [field]: e.target.value })),
+    onChange: (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+      if (field === "address2") billToParts.keepLines();
+      setBilling((prev) => ({
+        ...prev,
+        [field]: field === "postalCode" ? latinDigits(e.target.value) : e.target.value,
+      }));
+    },
   });
 
   const copy = useShopCopy();
@@ -653,7 +668,7 @@ export function useCheckoutForm() {
       const same = kept.length === names.length && kept.every(([name, text]) => current[name] === text);
       return same ? current : Object.fromEntries(kept);
     });
-  }, [email, shipping, shippingParts, billing, billingSame, answers, copy, hasOwnText]);
+  }, [email, shipping, shippingParts, billing, billingParts, billingSame, answers, copy, hasOwnText]);
 
   /**
    * The form is `noValidate`: the browser's checks still decide what is missing, but the page says
@@ -720,6 +735,7 @@ export function useCheckoutForm() {
       billingSameAsShipping: billingSame,
       // Billing has no phone field of its own — reuse the delivery contact.
       billing: billingSame ? undefined : { ...billing, phone: shipping.phone },
+      billingParts,
       answers,
       marketing,
     };
@@ -778,6 +794,7 @@ export function useCheckoutForm() {
   function fillTestData() {
     if (!testData) return;
     setEmail(testData.email);
+    resetShippingParts();
     setShipping({ ...testData.shipping });
     setBillingSame(true);
   }
@@ -884,12 +901,33 @@ export function useCheckoutForm() {
     bindShipping,
     bindBilling,
     shippingParts,
-    setShippingPart: (key: AddressPartKey, value: string) =>
-      setShippingParts((prev) => ({ ...prev, [key]: value })),
-    applyPlaceToShipping: (parsed: ParsedStreetAddress) =>
-      applyGooglePlace(setShipping, parsed, regionSet),
-    applyPlaceToBilling: (parsed: ParsedStreetAddress) =>
-      applyGooglePlace(setBilling, parsed, regionSet),
+    setShippingPart: (key: AddressPartKey, value: string) => {
+      // The parts make the lines from now on: an emptied flat must not leave the old second line.
+      if (deliveryParts.fromLines) setShipping((prev) => ({ ...prev, address2: "" }));
+      deliveryParts.setPart(key, value);
+    },
+    /** The shopper types in the delivery address's two classic lines. */
+    typeShippingLine: (address1: string) => {
+      deliveryParts.keepLines();
+      setShipping((prev) => ({ ...prev, address1 }));
+    },
+    billingParts,
+    setBillingPart: (key: AddressPartKey, value: string) => {
+      if (billToParts.fromLines) setBilling((prev) => ({ ...prev, address2: "" }));
+      billToParts.setPart(key, value);
+    },
+    typeBillingLine: (address1: string) => {
+      billToParts.keepLines();
+      setBilling((prev) => ({ ...prev, address1 }));
+    },
+    applyPlaceToShipping: (parsed: ParsedStreetAddress) => {
+      deliveryParts.keepLines();
+      applyGooglePlace(setShipping, parsed, regionSet);
+    },
+    applyPlaceToBilling: (parsed: ParsedStreetAddress) => {
+      billToParts.keepLines();
+      applyGooglePlace(setBilling, parsed, regionSet);
+    },
     handleSubmit,
   };
 }

@@ -315,6 +315,7 @@
   "odNotConfirmedBody": "If you’ve just paid, it can take a few minutes to show here, so check again before you pay. If your payment didn’t go through, you can pay again or choose another way to pay.",
   "odFailedBody": "Your order is saved, but the payment wasn’t completed. You can try again.",
   "odEtaLabel": "Estimated delivery",
+  "odCollectByLabel": "Collect it by",
   "odTotalLabel": "Order total",
   "odStatus": "Order status",
   "stepPlaced": "Placed",
@@ -326,6 +327,7 @@
   "stepConfirmedHint": "We’ve accepted your order",
   "stepPreparingHint": "Packed with care",
   "stepShippedHint": "On its way to you",
+  "stepShippedReadyHint": "Waiting at your pickup point",
   "stepShippedClosedHint": "The courier didn’t confirm delivery",
   "stepDeliveredHint": "Enjoy your fragrance",
   "odItems": {
@@ -350,6 +352,7 @@
   "odPaidGiftCard": "Paid by gift card",
   "odPaidStoreCredit": "Paid with store credit",
   "odExchangeCredit": "Exchange credit",
+  "odCancelledRefund": "Refund for cancelled items",
   "odPaidPoints": "Paid with reward points",
   "odRounding": "Rounding",
   "odPayCash": "Have {amount} ready for the courier, in cash or by card.",

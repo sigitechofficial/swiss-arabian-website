@@ -37,15 +37,22 @@ vi.mock("@/features/account/api/customerAccount.service", () => ({
   updateCustomerAddress: vi.fn(),
 }));
 // The market country's address regions, as the backend serves them (admin Settings → Address regions).
-const regionsOff = vi.hoisted(() => ({ on: false }));
+const regionsOff = vi.hoisted(() => ({ on: false, format: null as { fields: { key: string; required?: boolean }[] } | null }));
 vi.mock("@/features/account/hooks/useRegionSet", async () => {
   const { toRegionSet } = await import("@/features/account/utils/addressRegions");
-  const uae = toRegionSet({
+  const uae = {
     countryCode: "AE",
     kind: "EMIRATE",
     regions: [{ name: "Abu Dhabi" }, { name: "Dubai" }, { name: "Sharjah" }],
-  });
-  return { useRegionSet: (country?: string | null) => (regionsOff.on || country !== "AE" ? null : uae) };
+  };
+  const classic = toRegionSet(uae);
+  let own: ReturnType<typeof toRegionSet> = null;
+  return {
+    useRegionSet: (country?: string | null) => {
+      if (regionsOff.on || country !== "AE") return null;
+      return regionsOff.format ? (own ??= toRegionSet({ ...uae, format: regionsOff.format })) : classic;
+    },
+  };
 });
 vi.mock("@/providers/MarketProvider", () => ({
   useMarket: () => ({ catalogContext: { zoneCode: "KWT", countryCode: "AE", currencyCode: "KWD" }, regionOptions: [] }),
@@ -177,17 +184,17 @@ describe("subscription checkout", () => {
     );
     const { container } = renderPage();
     const name = await waitFor(() => {
-      const input = container.querySelector<HTMLInputElement>('input[name="delName"]');
+      const input = container.querySelector<HTMLInputElement>('input[name="delFirstName"]');
       expect(input).not.toBeNull();
       return input!;
     });
     fireEvent.focus(name);
-    fireEvent.change(name, { target: { value: "Typed Name" } });
+    fireEvent.change(name, { target: { value: "Typed" } });
     arrive();
     // Offered to choose, not filled in.
     fireEvent.click(await screen.findByRole("combobox", { name: "Saved address" }));
     expect(screen.getByRole("option", { name: /1 Rose Street/ })).toBeInTheDocument();
-    expect(container.querySelector<HTMLInputElement>('input[name="delName"]')?.value).toBe("Typed Name");
+    expect(container.querySelector<HTMLInputElement>('input[name="delFirstName"]')?.value).toBe("Typed");
     expect(container.querySelector("[data-saved-address]")).toBeNull();
   });
 
@@ -300,6 +307,48 @@ describe("subscription checkout", () => {
     expect(account.updateCustomerAddress).toHaveBeenCalledWith("addr-1", expect.objectContaining({ city: "Dubai Marina", address1: "1 Rose Street" }));
     expect(account.createCustomerAddress).not.toHaveBeenCalled();
     expect(api.registerSubscription.mock.calls[0]![0]).toMatchObject({ customerAddressId: "addr-1" });
+  });
+
+  it("a country's own address fields can be typed in, and are saved as the address lines", async () => {
+    regionsOff.format = { fields: [{ key: "area", required: true }, { key: "block", required: true }, { key: "street", required: true }] };
+    try {
+      const account = await import("@/features/account/api/customerAccount.service");
+      const home = (await account.listCustomerAddresses())[0]!;
+      vi.mocked(account.listCustomerAddresses).mockResolvedValueOnce([home]);
+      vi.mocked(account.createCustomerAddress).mockResolvedValueOnce({ ...home, id: "addr-new" });
+      sessionStorage.setItem("sa-sub-draft:MONTHLY_65", JSON.stringify({ mode: "SURPRISE", selected: [], audience: "MEN" }));
+      api.registerSubscription.mockResolvedValue({ ...pending, id: "sub-n" });
+      api.getMySubscription.mockResolvedValue({ ...pending, id: "sub-n" });
+      api.readSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-n" });
+      api.beginSubscriptionCheckout.mockResolvedValue({ ...view, subscriptionId: "sub-n", clientSecret: "pi_n" });
+      const { container } = renderPage();
+      await waitFor(() => expect(container.querySelector("[data-saved-address]")).not.toBeNull());
+      fireEvent.click(screen.getByRole("combobox", { name: "Saved address" }));
+      fireEvent.click(await screen.findByRole("option", { name: /new address/i }));
+      const type = (name: string, value: string) => {
+        fireEvent.change(container.querySelector(`input[name="${name}"]`)!, { target: { value } });
+        expect(container.querySelector(`input[name="${name}"]`)).toHaveValue(value);
+      };
+      type("delPart-area", "Marina");
+      type("delPart-block", "3");
+      type("delPart-street", "12");
+      type("delFirstName", "New");
+      type("delLastName", "Person");
+      fireEvent.change(container.querySelector('input[name="delPhone"]')!, { target: { value: "501234567" } });
+      fireEvent.click(screen.getByRole("combobox", { name: "Emirate" }));
+      fireEvent.click(await screen.findByRole("option", { name: "Dubai" }));
+      for (const box of screen.getAllByRole("checkbox")) fireEvent.click(box);
+      const submit = screen.getByRole("button", { name: /Continue/ });
+      await waitFor(() => expect(submit).toBeEnabled());
+      fireEvent.click(submit);
+      await waitFor(() => expect(account.createCustomerAddress).toHaveBeenCalled());
+      expect(vi.mocked(account.createCustomerAddress).mock.calls.at(-1)![0]).toMatchObject({
+        firstName: "New", lastName: "Person",
+        address1: "Block 3, Street 12", city: "Marina", province: "Dubai",
+      });
+    } finally {
+      regionsOff.format = null;
+    }
   });
 
   it("continues the existing unpaid sign-up when register answers SUB_PENDING_SIGNUP_EXISTS", async () => {
