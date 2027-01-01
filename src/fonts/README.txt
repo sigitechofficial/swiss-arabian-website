@@ -16,6 +16,10 @@ Sapil's files are its own font kit ("Sapil Fonts", owner 2026-12-29), not Google
   sapil-almarai-<weight>-arabic.woff2              Almarai 300/400/700/800, Arabic-script letters only
 The older Sapil files (gloock, fraunces, ibm-plex-sans-arabic, poppins-*) are no longer loaded by Sapil.
 
+While a font loads, a stand-in from the visitor's computer (Arial, resized) holds the place of the text. Ours are written in
+src/app/globals.css and have Latin letters only; next/font's own (adjustFontFallback) would keep Arabic, Hebrew, Greek and
+Cyrillic text in Arial for good. fontStack.test.ts watches over both.
+
 To add or update a font: put its woff2 files in files/, name them the same way, copy the unicode-range
 of each from Google's stylesheet into the localFont() call, and add its copyright line below.
 
