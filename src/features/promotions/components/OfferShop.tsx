@@ -117,7 +117,7 @@ export function OfferShop({ code }: { code: string }) {
       {/* Not pinned (owner, 2027-01-01: it covered the products): once its button scrolls away, the slim
           bar at the foot of the screen (OfferShopBar) carries the picks, the total and the button. */}
       <div className="py-3">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-3 min-[900px]:grid-cols-[minmax(0,1fr)_272px]">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-4 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 rounded-[8px] bg-white p-5 shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)]">
             <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <h1 className="m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-title-lg leading-[1.15] font-normal tracking-[-0.01em] text-[#1a1a1a] max-[599px]:text-title">
@@ -273,7 +273,7 @@ export function OfferShop({ code }: { code: string }) {
             {/* QA-116b: the box keeps one shape from the first load (rows with placeholder bars until
                 the first quote, the saving row's place kept, a two-line status), so a pick never changes
                 its height and moves the products under it. */}
-            <div className="flex items-baseline justify-between gap-3 text-label text-[#6a625b]">
+            <div className="flex items-baseline justify-between gap-3 text-label text-[var(--ink-2)]">
               {/* O1: with pieces already in the bag, the amounts are the bag plus the picks. */}
               <span className={nothingYet ? "invisible" : undefined}>{preview?.includesBag ? t("bundle.yourBagRow") : t("bundle.initialPrice")}</span>
               <span className={nothingYet ? "invisible" : undefined} aria-hidden={nothingYet || undefined}>
@@ -286,8 +286,9 @@ export function OfferShop({ code }: { code: string }) {
                   key={row.kind}
                   className="mt-2 flex items-baseline justify-between gap-3 text-label font-medium text-copper"
                 >
-                  <span>{shop.offer.badge || shop.copy.saving || t("bundle.saving")}</span>
-                  <span dir="ltr">
+                  {/* A short name: the offer's own line is in the title and subtitle beside it. */}
+                  <span className="min-w-0">{t("bundle.saving")}</span>
+                  <span dir="ltr" className="shrink-0 whitespace-nowrap">
                     −{row.amount != null ? (
                       <BusyAmount amount={row.amount} currency={currency} busy={pending} />
                     ) : (
@@ -296,15 +297,11 @@ export function OfferShop({ code }: { code: string }) {
                   </span>
                 </div>
               ))
-            ) : (
-              <div className="invisible mt-2 text-label" aria-hidden="true">
-                &nbsp;
-              </div>
-            )}
-            <p id={statusId} className="m-0 mt-2 min-h-[2lh] text-label leading-snug text-[#6f675f]" aria-live="polite" aria-busy={pending}>
+            ) : null}
+            <p id={statusId} className="m-0 mt-3 text-label leading-normal text-[var(--ink-2)]" aria-live="polite" aria-busy={pending}>
               {progress}
             </p>
-            <div className="mt-3 flex items-baseline justify-between gap-3 border-t border-[#e6dcd2] pt-3 text-body font-medium text-[#1c1917]">
+            <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-[var(--line)] pt-4 text-body font-medium text-[var(--ink)]">
               <span className={nothingYet ? "invisible" : undefined}>{t("bundle.total")}</span>
               <span className={nothingYet ? "invisible" : undefined} aria-hidden={nothingYet || undefined}>
                 <BusyAmount amount={total} currency={currency} busy={pending} />
@@ -316,7 +313,7 @@ export function OfferShop({ code }: { code: string }) {
               </p>
             ) : null}
             <button
-              className={`mt-3 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-3 text-body-sm font-medium whitespace-nowrap text-white ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-black/[0.08] text-black/40!"}`}
+              className={`mt-4 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-3 text-body-sm font-medium whitespace-nowrap text-white ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-black/[0.08] text-black/40!"}`}
               ref={summaryButtonRef}
               type="button"
               disabled={!ready}
@@ -334,7 +331,13 @@ export function OfferShop({ code }: { code: string }) {
         {shop.groups.map((group) => {
           const full = groupFilled(group);
           return (
-            <OfferGroupSection key={group.id} id={group.id} name={group.name} full={full}>
+            <OfferGroupSection
+              key={group.id}
+              id={group.id}
+              name={group.name}
+              full={full}
+              othersOpen={shop.groups.some((other) => other.id !== group.id && !groupFilled(other))}
+            >
               <ul
                 className="m-0 mt-4 grid list-none grid-cols-2 gap-x-3 gap-y-6 p-0 min-[900px]:grid-cols-4"
                 role="list"
@@ -541,27 +544,31 @@ function OfferGroupSection({
   id,
   name,
   full,
+  othersOpen,
   children,
 }: {
   id: string;
   name: string;
   full: boolean;
+  /** Another group still needs a piece (the page moves on to it when this one fills). */
+  othersOpen: boolean;
   children: ReactNode;
 }) {
   const t = useShopCopy();
   const [reopened, setReopened] = useState(false);
-  // Only a group the bag already filled when the page opened folds: one the shopper fills here stays
-  // open (the button they pressed keeps its place and focus), and the page moves on to the next.
   const [fullOnArrival] = useState(full);
-  const folded = full && fullOnArrival && !reopened;
+  // A filled group folds when it was filled on arrival, or when the page can move on to another open
+  // group (ScrollToOpenGroup takes focus there). The last group the shopper fills stays open, so the
+  // button they pressed keeps its place and focus while the summary asks to add the set.
+  const folded = full && !reopened && (fullOnArrival || othersOpen);
   return (
     <section
       id={`offer-group-${id}`}
       aria-label={name}
-      className="scroll-mt-[calc(var(--site-header-h,9.25rem)+1rem)]"
+      className="scroll-mt-4"
     >
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <h2 className="m-0 font-[family-name:var(--font-display)] text-title font-normal text-[var(--ink)]">{name}</h2>
+        <h2 tabIndex={-1} className="m-0 font-[family-name:var(--font-display)] text-title font-normal text-[var(--ink)] outline-none">{name}</h2>
         {full ? (
           <>
             <span className="inline-flex items-center gap-1 rounded-full bg-[rgb(46_107_63/0.1)] px-2.5 py-0.5 text-label font-medium text-[var(--sa-action-success)]">
@@ -600,8 +607,13 @@ function ScrollToOpenGroup({ groups }: { groups: { id: string; full: boolean }[]
     const target = document.getElementById(`offer-group-${next.id}`);
     if (!target) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    // After the fold above it has drawn.
-    requestAnimationFrame(() => target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+    // Once the group above has folded and the page has settled, so the heading lands under the header.
+    const timer = window.setTimeout(() => {
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+      // After a pick, the pressed button may have folded away: the reader goes on with the next group.
+      if (was !== null) target.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+    }, 80);
+    return () => window.clearTimeout(timer);
   }, [filled, groups]);
   return null;
 }
