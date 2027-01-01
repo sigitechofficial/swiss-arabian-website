@@ -751,6 +751,7 @@
       "forms.short.upTo"
     ],
     "sapil:account": [
+      "odCancelledRefund",
       "payDUE_ON_DELIVERY",
       "home",
       "account",
