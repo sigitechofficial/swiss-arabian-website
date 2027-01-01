@@ -2,7 +2,7 @@
 
 import { titleWords } from "@/lib/i18n/wordCase";
 import { PendingPrice } from "@/features/catalog/components/MarkdownPrice";
-import { useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { PageLoading } from "@/components/ui/PageLoading";
 
 import { useFailureToast } from "@/components/ui/Toaster";
@@ -329,21 +329,14 @@ export function OfferShop({ code }: { code: string }) {
         </div>
       </div>
 
-      <div className="mt-8 flex min-w-0 flex-col gap-12">
+      <ScrollToOpenGroup groups={shop.groups.map((group) => ({ id: group.id, full: groupFilled(group) }))} />
+      <div className="mt-6 flex min-w-0 flex-col gap-8">
         {shop.groups.map((group) => {
           const full = groupFilled(group);
           return (
-            <section
-              key={group.id}
-              id={`offer-group-${group.id}`}
-              aria-label={group.name}
-              className="scroll-mt-[calc(var(--site-header-h,9.25rem)+1rem)]"
-            >
-              <h2 className="m-0 font-[family-name:var(--font-display)] text-title-lg font-normal text-[#2a201a]">
-                {group.name}
-              </h2>
+            <OfferGroupSection key={group.id} id={group.id} name={group.name} full={full}>
               <ul
-                className="m-0 mt-5 grid list-none grid-cols-2 gap-x-3 gap-y-8 p-0 min-[900px]:grid-cols-4"
+                className="m-0 mt-4 grid list-none grid-cols-2 gap-x-3 gap-y-6 p-0 min-[900px]:grid-cols-4"
                 role="list"
               >
                 {group.products.map((product) => {
@@ -484,7 +477,7 @@ export function OfferShop({ code }: { code: string }) {
                   );
                 })}
               </ul>
-            </section>
+            </OfferGroupSection>
           );
         })}
       </div>
@@ -538,4 +531,77 @@ function bagLineOf<L extends { variantId: string; productId?: string }>(
     lines.find((line) => line.variantId.trim().toUpperCase() === sku) ??
     (piece.productId ? lines.find((line) => line.productId === piece.productId) : undefined)
   );
+}
+
+/**
+ * One group of the set. A group the bag already fills folds to one line with "Done" and "Change" (owner, 2027-01-01: a screen of disabled buttons read as broken);
+ * an open group shows its pieces.
+ */
+function OfferGroupSection({
+  id,
+  name,
+  full,
+  children,
+}: {
+  id: string;
+  name: string;
+  full: boolean;
+  children: ReactNode;
+}) {
+  const t = useShopCopy();
+  const [reopened, setReopened] = useState(false);
+  // Only a group the bag already filled when the page opened folds: one the shopper fills here stays
+  // open (the button they pressed keeps its place and focus), and the page moves on to the next.
+  const [fullOnArrival] = useState(full);
+  const folded = full && fullOnArrival && !reopened;
+  return (
+    <section
+      id={`offer-group-${id}`}
+      aria-label={name}
+      className="scroll-mt-[calc(var(--site-header-h,9.25rem)+1rem)]"
+    >
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+        <h2 className="m-0 font-[family-name:var(--font-display)] text-title font-normal text-[var(--ink)]">{name}</h2>
+        {full ? (
+          <>
+            <span className="inline-flex items-center gap-1 rounded-full bg-[rgb(46_107_63/0.1)] px-2.5 py-0.5 text-label font-medium text-[var(--sa-action-success)]">
+              {t("bundle.groupDone")}
+            </span>
+            <button
+              type="button"
+              className="cursor-pointer border-0 bg-transparent p-0 text-label font-medium text-[var(--copper)] underline underline-offset-4"
+              aria-expanded={!folded}
+              onClick={() => setReopened((open) => !open)}
+            >
+              {folded ? t("bundle.changePick") : t("bundle.hidePieces")}
+            </button>
+          </>
+        ) : null}
+      </div>
+      {folded ? null : children}
+    </section>
+  );
+}
+
+/**
+ * Takes the shopper to the group that still needs a piece: on arrival when the bag already fills
+ * the first ones, and after each pick that fills a group (owner, 2027-01-01).
+ */
+function ScrollToOpenGroup({ groups }: { groups: { id: string; full: boolean }[] }) {
+  const filled = groups.filter((group) => group.full).length;
+  const before = useRef<number | null>(null);
+  useEffect(() => {
+    const was = before.current;
+    before.current = filled;
+    // On arrival only when something is already filled; later, when a pick fills one more.
+    if (was === null ? filled === 0 : filled <= was) return;
+    const next = groups.find((group) => !group.full);
+    if (!next) return;
+    const target = document.getElementById(`offer-group-${next.id}`);
+    if (!target) return;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // After the fold above it has drawn.
+    requestAnimationFrame(() => target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" }));
+  }, [filled, groups]);
+  return null;
 }

@@ -30,7 +30,10 @@
       "cart.unavailable.removeAll",
       "cart.unavailable.bodyRemoved",
       "bundle.leftInBag",
-      "bundle.moreToGo"
+      "bundle.moreToGo",
+      "bundle.groupDone",
+      "bundle.changePick",
+      "bundle.hidePieces"
     ],
     "sapil:account": [
       "profileDetails"
@@ -779,7 +782,10 @@
       "cart.unavailable.removeAll",
       "cart.unavailable.bodyRemoved",
       "bundle.leftInBag",
-      "bundle.moreToGo"
+      "bundle.moreToGo",
+      "bundle.groupDone",
+      "bundle.changePick",
+      "bundle.hidePieces"
     ],
     "sapil:account": [
       "payDUE_ON_DELIVERY",
