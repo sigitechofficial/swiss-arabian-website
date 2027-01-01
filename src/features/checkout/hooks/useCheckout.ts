@@ -210,6 +210,8 @@ export type CheckoutSubmitValues = {
   shippingParts?: AddressParts | null;
   billingSameAsShipping: boolean;
   billing?: AddressFields;
+  /** The same parts for the bill-to address. */
+  billingParts?: AddressParts | null;
   /** Answers to the market's checkout questions, by question key. */
   answers?: CheckoutAnswers;
   /** The marketing boxes ticked, by channel. */
@@ -1615,6 +1617,7 @@ export function useCheckout({
                   billingAddressSnapshot: buildAddressSnapshot(values.billing, {
                     email: values.email,
                     countryCode,
+                    parts: values.billingParts,
                   }),
                 };
           await placeSendRef.current;

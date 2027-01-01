@@ -1,15 +1,18 @@
 "use client";
 
-import type { ChangeEvent } from "react";
-import { regionChoices, type CountryRegionSet } from "@/features/account/utils/addressRegions";
+import { Fragment, type ChangeEvent } from "react";
+import { PlaceInput } from "@/features/account/components/AddressPartInput";
+import { postalCodeFormat } from "@/features/account/utils/addressFormats";
+import { placesOfRegion, regionChoices, type AddressPartKey, type CountryRegionSet } from "@/features/account/utils/addressRegions";
 import { regionLabel, regionSetLabels } from "@/features/account/utils/addressDisplay";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { PlacesAddressInput } from "@/lib/google/PlacesAddressInput";
 import type { ParsedStreetAddress } from "@/lib/google/parseGooglePlace";
 import {cbox, cboxBody, cboxGrid, cboxHead, fld, fldCheck, fldFull, fldHint, fldSelectLabel, fldSelectRoot, fldSelectTrigger} from "@/styles/checkoutChrome";
 import { Select } from "@/components/ui/select/Select";
+import { AddressPartField } from "./AddressPartField";
 import { FieldErrorText, fieldErrorId, fieldErrorProps, useFieldErrorMap } from "./FieldErrors";
-import type { AddressFields } from "../../utils/addressSnapshot";
+import type { AddressFields, AddressParts } from "../../utils/addressSnapshot";
 
 type FieldBind = {
   value: string;
@@ -27,6 +30,9 @@ type CheckoutBillingProps = {
   onPlace: (parsed: ParsedStreetAddress) => void;
   countryCode: string;
   regionSet: CountryRegionSet | null;
+  /** The country's address-format parts typed so far, as in delivery (UAE-G827). */
+  parts?: AddressParts;
+  onPart?: (key: AddressPartKey, value: string) => void;
 };
 
 export function CheckoutBilling({
@@ -39,12 +45,116 @@ export function CheckoutBilling({
   onPlace,
   countryCode,
   regionSet,
+  parts,
+  onPart,
 }: CheckoutBillingProps) {
   const t = useShopCopy();
   const region = regionSet ? regionSetLabels(regionSet, t) : null;
   // Fields Place order found incomplete: text under each, tied to its control (as in delivery).
   const errorsByName = useFieldErrorMap();
   const err = (name: string) => fieldErrorProps(errorsByName, name);
+  // The country's address format, as in delivery.
+  const hasParts = Object.keys(parts ?? {}).length > 0;
+  const formatFields = regionSet?.format && (hasParts || !billing.address1.trim()) ? regionSet.format : null;
+  const places = placesOfRegion(regionSet, billing.emirate);
+  const postalFormat = postalCodeFormat(countryCode);
+  const address1Field = (
+    <label className={fldFull}>
+      <span>{t("checkout.form.billingAddress1")}</span>
+      <PlacesAddressInput
+        name="billAddr1"
+        required
+        minLength={3}
+        {...err("billAddr1")}
+        placeholder={t("address.streetPlaceholder")}
+        value={billing.address1}
+        countryCode={countryCode}
+        onChange={onAddress1}
+        onResolved={onPlace}
+      />
+      <FieldErrorText name="billAddr1" />
+    </label>
+  );
+  const address2Field = (
+    <label className={fldFull}>
+      <span>
+        {t("checkout.form.billingAddress2")} <span className={fldHint}>{t("checkout.form.optional")}</span>
+      </span>
+      <input type="text" name="billAddr2" autoComplete="billing address-line2" {...bind("address2")} />
+    </label>
+  );
+  const cityField = (
+    <label className={fld}>
+      <span>{t("address.city")}</span>
+      <PlaceInput
+        places={places}
+        countryCode={countryCode}
+        name="billCity"
+        aria-label={t("address.city")}
+        required
+        autoComplete="billing address-level2"
+        {...bind("city")}
+        {...err("billCity")}
+      />
+      <FieldErrorText name="billCity" />
+    </label>
+  );
+  const regionField = regionSet ? (
+    <div className="flex min-w-0 flex-col gap-1.5">
+    <Select
+      label={region?.label ?? t("address.kind.region")}
+      placeholder={region?.placeholder ?? t("address.kind.regionSelect")}
+      name="billEmirate"
+      required
+      autoComplete="billing address-level1"
+      value={bind("emirate").value}
+      options={regionChoices(regionSet, bind("emirate").value).map((name) => ({
+        value: name,
+        label: regionLabel(countryCode, name, t),
+      }))}
+      onChange={onRegion}
+      className={fldSelectRoot}
+      labelClassName={fldSelectLabel}
+      triggerClassName={fldSelectTrigger}
+      invalid={Boolean(errorsByName["billEmirate"])}
+      describedBy={errorsByName["billEmirate"] ? fieldErrorId("billEmirate") : undefined}
+    />
+    <FieldErrorText name="billEmirate" />
+    </div>
+  ) : (
+    <label className={fld}>
+      <span>
+        {t("address.kind.region")} <span className={fldHint}>{t("checkout.form.optional")}</span>
+      </span>
+      <input type="text" name="billEmirate" autoComplete="billing address-level1" {...bind("emirate")} />
+    </label>
+  );
+  const postalField = (required: boolean) => (
+    <label className={fld}>
+      <span>
+        {t("checkout.form.postal")}
+        {required ? null : (
+          <>
+            {" "}
+            <span className={fldHint}>{t("checkout.form.optional")}</span>
+          </>
+        )}
+      </span>
+      <input
+        type="text"
+        name="billPostal"
+        aria-label={t("checkout.form.postal")}
+        required={required}
+        autoComplete="billing postal-code"
+        pattern={postalFormat?.pattern}
+        placeholder={postalFormat?.example}
+        inputMode={postalFormat?.numeric ? "numeric" : undefined}
+        {...bind("postalCode")}
+        {...err("billPostal")}
+      />
+      <FieldErrorText name="billPostal" />
+    </label>
+  );
   return (
     <section className={cbox}>
       <header className={cboxHead}>
@@ -68,61 +178,39 @@ export function CheckoutBilling({
               <input type="text" name="billName" required autoComplete="billing name" {...bind("fullName")} {...err("billName")} />
               <FieldErrorText name="billName" />
             </label>
-            <label className={fldFull}>
-              <span>{t("checkout.form.billingAddress1")}</span>
-              <PlacesAddressInput
-                name="billAddr1"
-                required
-                minLength={3}
-                {...err("billAddr1")}
-                placeholder={t("address.streetPlaceholder")}
-                value={billing.address1}
-                countryCode={countryCode}
-                onChange={onAddress1}
-                onResolved={onPlace}
-              />
-              <FieldErrorText name="billAddr1" />
-            </label>
-            <label className={fldFull}>
-              <span>
-                {t("checkout.form.billingAddress2")} <span className={fldHint}>{t("checkout.form.optional")}</span>
-              </span>
-              <input type="text" name="billAddr2" autoComplete="billing address-line2" {...bind("address2")} />
-            </label>
-            <label className={fld}>
-              <span>{t("address.city")}</span>
-              <input type="text" name="billCity" required autoComplete="billing address-level2" {...bind("city")} {...err("billCity")} />
-              <FieldErrorText name="billCity" />
-            </label>
-            {regionSet ? (
-              <div className="flex min-w-0 flex-col gap-1.5">
-              <Select
-                label={region?.label ?? t("address.kind.region")}
-                placeholder={region?.placeholder ?? t("address.kind.regionSelect")}
-                name="billEmirate"
-                required
-                autoComplete="billing address-level1"
-                value={bind("emirate").value}
-                options={regionChoices(regionSet, bind("emirate").value).map((name) => ({
-                  value: name,
-                  label: regionLabel(countryCode, name, t),
-                }))}
-                onChange={onRegion}
-                className={fldSelectRoot}
-                labelClassName={fldSelectLabel}
-                triggerClassName={fldSelectTrigger}
-                invalid={Boolean(errorsByName["billEmirate"])}
-                describedBy={errorsByName["billEmirate"] ? fieldErrorId("billEmirate") : undefined}
-              />
-              <FieldErrorText name="billEmirate" />
-              </div>
+            {formatFields ? (
+              <>
+                {regionField}
+                {formatFields.map((field) => (
+                  <Fragment key={field.key}>
+                    {field.key === "address1" ? (
+                      address1Field
+                    ) : field.key === "address2" ? (
+                      address2Field
+                    ) : field.key === "city" ? (
+                      cityField
+                    ) : field.key === "postalCode" ? (
+                      postalField(field.required)
+                    ) : (
+                      <AddressPartField
+                        prefix="bill"
+                        field={field}
+                        value={parts?.[field.key] ?? ""}
+                        countryCode={countryCode}
+                        places={places}
+                        onChange={(value) => onPart?.(field.key, value)}
+                      />
+                    )}
+                  </Fragment>
+                ))}
+              </>
             ) : (
-              <label className={fld}>
-                <span>
-                  {t("address.kind.region")} <span className={fldHint}>{t("checkout.form.optional")}</span>
-                </span>
-                <input type="text" name="billEmirate" autoComplete="billing address-level1" {...bind("emirate")} />
-              </label>
+              <>
+                {address1Field}
+                {address2Field}
+                {cityField}
+                {regionField}
+              </>
             )}
           </div>
         ) : null}

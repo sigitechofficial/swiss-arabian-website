@@ -18,12 +18,16 @@ export type ApiAddressRegionSet = {
 /** Parts an address format may ask for (the backend's ADDRESS_FORMAT_FIELDS). */
 export const ADDRESS_PART_KEYS = [
   "area",
+  "district",
+  "zone",
   "block",
   "street",
   "avenue",
   "building",
+  "additionalNumber",
   "floor",
   "flat",
+  "shortAddress",
   "address1",
   "address2",
   "city",
@@ -46,21 +50,26 @@ export type CountryRegionSet = {
 };
 
 /** The parts that make the first and second address lines (the backend's addressLinesFromParts). */
-const LINE1: AddressPartKey[] = ["block", "street", "avenue", "address1"];
-const LINE2: AddressPartKey[] = ["building", "floor", "flat", "address2"];
+const LINE1: AddressPartKey[] = ["zone", "district", "block", "street", "avenue", "address1"];
+const LINE2: AddressPartKey[] = ["building", "additionalNumber", "floor", "flat", "shortAddress", "address2"];
 /** Labels written into the stored lines: data for couriers and D365, like the backend writes them. */
 const PART_LABELS: Partial<Record<AddressPartKey, string>> = {
+  zone: "Zone",
+  district: "District",
   block: "Block",
   street: "Street",
   avenue: "Avenue",
   building: "Building",
+  additionalNumber: "Additional number",
   floor: "Floor",
   flat: "Flat",
+  shortAddress: "Short address",
 };
 
 /**
  * A format's parts as the stored address lines: "Block 3, Street 12" / "Building 7, Floor 2,
- * Flat 5", the area as the city. Same rule as the backend (address-regions.core.ts).
+ * Flat 5", the area as the city. A street with a name keeps it alone ("King Fahd Road"); only a
+ * number needs the word before it. Same rule as the backend (address-regions.core.ts).
  */
 export function addressLinesFromParts(parts: Partial<Record<AddressPartKey, string>>): {
   address1: string;
@@ -72,12 +81,60 @@ export function addressLinesFromParts(parts: Partial<Record<AddressPartKey, stri
       .map((key) => {
         const value = parts[key]?.trim();
         if (!value) return "";
-        const label = PART_LABELS[key];
+        const label = key === "street" && !/^\d/.test(value) ? null : PART_LABELS[key];
         return label ? `${label} ${value}` : value;
       })
       .filter(Boolean)
       .join(", ");
   return { address1: join(LINE1), address2: join(LINE2), city: (parts.area ?? parts.city ?? "").trim() };
+}
+
+/** Parts a form keeps in the address's own fields, so they are never read out of its lines. */
+const OWN_FIELDS: ReadonlySet<AddressPartKey> = new Set(["address1", "address2", "city", "postalCode"]);
+
+/** A format's parts that the form asks for one by one (not the lines, city or postcode themselves). */
+export function isJoinedPart(key: AddressPartKey): boolean {
+  return !OWN_FIELDS.has(key);
+}
+
+/**
+ * The parts a saved address was joined from, to edit it field by field again; null when its lines do
+ * not read back exactly (another form, or a courier's text), so nothing of it can be lost. A line
+ * without labels is the street.
+ */
+export function partsFromAddress(
+  format: readonly AddressFormatField[] | null | undefined,
+  address: { address1?: string | null; address2?: string | null; city?: string | null },
+): Partial<Record<AddressPartKey, string>> | null {
+  if (!format) return null;
+  const line1 = address.address1?.trim() ?? "";
+  const line2 = address.address2?.trim() ?? "";
+  const parts: Partial<Record<AddressPartKey, string>> = {};
+  const read = (line: string, keys: AddressPartKey[]): string[] =>
+    line.split(", ").filter((piece) => {
+      const key = keys.find((k) => PART_LABELS[k] && !parts[k] && piece.startsWith(`${PART_LABELS[k]} `));
+      if (key) parts[key] = piece.slice(PART_LABELS[key]!.length + 1);
+      return !key && piece;
+    });
+  const street = read(line1, LINE1);
+  if (street.length) {
+    if (parts.street) return null;
+    parts.street = street.join(", ");
+  }
+  if (read(line2, LINE2).length) return null;
+  const asked = new Set(format.map((field) => field.key));
+  if (Object.keys(parts).some((key) => !asked.has(key as AddressPartKey))) return null;
+  const again = addressLinesFromParts(parts);
+  if (again.address1 !== line1 || again.address2 !== line2) return null;
+  if (asked.has("area") && address.city?.trim()) parts.area = address.city.trim();
+  return parts;
+}
+
+/** Cities or areas to suggest: the chosen region's, else every region's (none without a list). */
+export function placesOfRegion(set: CountryRegionSet | null, region?: string | null): readonly string[] {
+  if (!set?.areas) return [];
+  if (region) return set.areas[region] ?? [];
+  return [...new Set(set.regions.flatMap((name) => set.areas?.[name] ?? []))];
 }
 
 function readFormat(raw: ApiAddressRegionSet["format"]): AddressFormatField[] | null {

@@ -126,6 +126,10 @@ export function CheckoutPageView() {
     bindBilling,
     applyPlaceToShipping,
     applyPlaceToBilling,
+    billingParts,
+    setBillingPart,
+    typeShippingLine,
+    typeBillingLine,
     handleSubmit,
     placeOrderForWallet,
     walletFieldsCheck,
@@ -282,9 +286,7 @@ export function CheckoutPageView() {
                     onPhone={(phone) =>
                       setShipping((prev) => ({ ...prev, phone }))
                     }
-                    onAddress1={(value) =>
-                      setShipping((prev) => ({ ...prev, address1: value }))
-                    }
+                    onAddress1={typeShippingLine}
                     onPlace={applyPlaceToShipping}
                     countryCode={countryCode}
                     regionSet={regionSet}
@@ -329,12 +331,12 @@ export function CheckoutPageView() {
                     billing={billing}
                     bind={bindBilling}
                     onRegion={(emirate) => setBilling((prev) => ({ ...prev, emirate }))}
-                    onAddress1={(value) =>
-                      setBilling((prev) => ({ ...prev, address1: value }))
-                    }
+                    onAddress1={typeBillingLine}
                     onPlace={applyPlaceToBilling}
                     countryCode={countryCode}
                     regionSet={regionSet}
+                    parts={billingParts}
+                    onPart={setBillingPart}
                   />
                   <CheckoutPayment
                     methods={checkout.paymentMethods}

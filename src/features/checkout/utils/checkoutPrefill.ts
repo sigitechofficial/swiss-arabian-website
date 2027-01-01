@@ -27,6 +27,8 @@ export function touchedFieldFor(name: string | null | undefined): TouchedField |
   if (name === "email") return "email";
   const shipping = SHIPPING_FIELD_NAMES[name];
   if (shipping) return `shipping.${shipping}`;
+  // A part of the country's address format is the street line being typed (UAE-G827).
+  if (name.startsWith("delPart-")) return "shipping.address1";
   // Any bill-to field, or the "same as delivery" box: the shopper is handling the bill-to address.
   if (name.startsWith("bill")) return "billing";
   return null;

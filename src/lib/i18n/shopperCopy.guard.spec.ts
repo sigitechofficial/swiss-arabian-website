@@ -148,7 +148,7 @@ const ALLOWED: Record<string, string[]> = {
   "lib/i18n/locales.ts": ["Arab", "Hebr", "Thaa", "Syrc", "Nkoo", "Adlm", "Rohg", "Mand", "Samr", "Mend"],
   // Sent to the backend for staff, D365 and couriers (one language, like the backend writes them).
   "features/checkout/hooks/useCheckout.ts": ["Bag changed during checkout"],
-  "features/account/utils/addressRegions.ts": ["Block", "Street", "Avenue", "Building", "Floor", "Flat"],
+  "features/account/utils/addressRegions.ts": ["Block", "Street", "Avenue", "Building", "Floor", "Flat", "Zone", "District", "Additional number", "Short address"],
   // The QA "Fill test data" button's test-order address (AE/SA test markets; a tester's data, not wording).
   "features/checkout/utils/checkoutTestData.ts": [
     "Test Order UAE",

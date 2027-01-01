@@ -85,7 +85,14 @@ export function problemText(
       const prompt = control?.getAttribute("role") === "combobox" ? control.textContent?.trim() : "";
       return prompt ? { text: prompt, namesField: true } : { text: t("formError.required"), namesField: false };
     }
-    return { text: t(problem.key, { field: fieldLabel(form, problem.name) }), namesField: true };
+    const field = fieldLabel(form, problem.name);
+    // A code with a fixed shape (a postcode, a short address) shows its example again.
+    const control = fieldControl(form, problem.name);
+    const example = control instanceof HTMLInputElement && control.pattern ? control.placeholder : "";
+    if (problem.key === "formError.invalidNamed" && example && hasOwn("formError.invalidExample")) {
+      return { text: t("formError.invalidExample", { field, example }), namesField: true };
+    }
+    return { text: t(problem.key, { field }), namesField: true };
   }
   if (problem.key === "formError.addressTooShort" && !hasOwn(problem.key)) {
     return { text: t("formError.addressRequired"), namesField: true };
