@@ -93,7 +93,7 @@ export const rvVerifiedTip =
   "pointer-events-none invisible absolute start-1/2 bottom-[calc(100%+6px)] z-10 -translate-x-1/2 rounded-[8px] bg-[var(--ink)] px-2 py-1 text-caption font-medium whitespace-nowrap text-white opacity-0 transition-opacity duration-150 group-hover/tick:visible group-hover/tick:opacity-100 group-focus-visible/tick:visible group-focus-visible/tick:opacity-100 rtl:translate-x-1/2";
 export const rvVerifiedTipOpen = "visible! opacity-100!";
 export const rvVerifiedDot =
-  "inline-block size-[18px] flex-none text-sky-500";
+  "inline-block size-[14px] flex-none text-sky-500";
 
 /**
  * "Showing 3 of 7" and "View more reviews": centred under the cards on phones; from 900px at the

@@ -54,3 +54,25 @@
     --pdp-stage: radial-gradient(62% 62% at 70% 50%, #f1e6d1 0%, #eaddc6 45%, #e6d7bf 72%);
   }
 }
+
+/*
+ * Nothing heavier than medium anywhere on Swiss Arabian (owner, 2027-01-01: "no bold or semi bold,
+ * only medium at max"): Tailwind's heavier weights read these, so every page follows, not only the
+ * ones marked data-weight-cap. A Sapil area of a shared build keeps its own weights.
+ */
+:root:root {
+  /* Doubled so it wins over the theme's own :root weights whatever the stylesheet order. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+  --font-weight-extrabold: 500;
+  --font-weight-black: 500;
+}
+:where(b, strong, th):not([data-brand="sapil"] *) {
+  font-weight: 500;
+}
+[data-brand="sapil"] {
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --font-weight-extrabold: 800;
+  --font-weight-black: 900;
+}
