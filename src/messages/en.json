@@ -2892,7 +2892,7 @@
   "checkout.pickup.full": "Full now",
   "checkout.pickup.keptFor": {
     "one": "Kept there for {count} day",
-    "other": "Kept there for at least {count} days"
+    "other": "Kept there for {count} days"
   },
   "checkout.pickup.map": "Map of the pickup points",
   "checkout.pickup.openAllDay": "Open 24 hours",
