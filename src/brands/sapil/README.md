@@ -124,7 +124,7 @@ Last run (Chromium 1217, % of pixels differing):
 
 - **Inputs under 768px are 16px, not 15px**: the host `globals.css` forces `font-size:16px !important` on inputs at ≤767px (iOS zoom guard) in `@layer base`, which no utility can beat. Matches v9 again once Sapil has its own app/globals. Arguably better on iOS; needs a decision.
 - **No CLS-adjusted font fallback.** next/font adds a resized local-Arial "… Fallback" face (Turbopack in 16.3 emits it even with `adjustFontFallback: false`); glyphs Poppins lacks, like "→", then came from it and looked bigger than v9. `SapilRoot` therefore sets `--font-sapil-*` inline to the real family only, and `theme.css` appends v9's own fallbacks (`system-ui`, `Georgia`). Cost: a little more layout shift while fonts load, exactly as v9.
-- **Placeholder colour** is pinned to Chrome's UA grey `#757575` (v9 relies on the browser default; Tailwind preflight would otherwise make it 50% of the text colour).
+- **Placeholder colour** is one light grey for every Sapil field, `--sapil-placeholder` in `theme.css` (38% ink on white; owner 2027-01-01: the old `#757575` read as filled in). Dropdowns read it as `--field-empty`.
 - **Hover** uses Tailwind's `hover:` which only applies on hover-capable devices (v9's `:hover` also fires on tap).
 - Fraunces is loaded as the full variable font (weight and `opsz` axes in one file per style).
 

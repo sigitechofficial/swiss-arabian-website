@@ -17,7 +17,7 @@ const ratingLabel = (t: SapilTranslator, value: number) =>
 
 /** Same look as the v9 checkout inputs (`.fld`), for the multi-line review text. */
 const TEXTAREA =
-  "min-h-[120px] w-full rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] py-[12px] font-sapil-sans text-[14px] font-[400] leading-[1.6] text-sapil-ink placeholder:text-[#757575] [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
+  "min-h-[120px] w-full rounded-[14px] border border-sapil-line-2 bg-sapil-card px-[16px] py-[12px] font-sapil-sans text-[14px] font-[400] leading-[1.6] text-sapil-ink [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]";
 
 /**
  * Sapil's `ReviewRequestPageView` (/review/[token], the link in the review
