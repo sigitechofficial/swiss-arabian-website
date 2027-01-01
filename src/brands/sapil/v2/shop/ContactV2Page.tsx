@@ -1,6 +1,5 @@
-import type { SupportContact } from "@/features/support/api/supportContact.service";
 import type { ReactNode } from "react";
-import { SAPIL_FORM_THEME } from "../../components/content/sapilFormTheme";
+import type { SupportContact } from "@/features/support/api/supportContact.service";
 import { contactSections } from "@/features/support/utils/contactSections";
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
 import type { Translator } from "@/lib/i18n/messages";
@@ -36,7 +35,7 @@ export function ContactV2Page({
   t: Translator;
   contact: SupportContact | null;
   bodyHtml?: string | null;
-  /** The "Contact us" form while staff have it on (Website → Forms). */
+  /** "Contact us", or the form staff put on the contact page. */
   form?: ReactNode;
 }) {
   // Customer care that holds every detail already says what the page text repeats (as Design 2 for Swiss Arabian).
@@ -58,7 +57,7 @@ export function ContactV2Page({
           <li aria-current="page">{t("contact")}</li>
         </ol>
       </div>
-      <section className="v2-band v2-ctr v2-cl-head">
+      <section className="v2-band v2-ctr v2-cl-head v2-ct-head">
         <h1 className="v2-h1 v2-rv">{t("contact")}</h1>
         <p className="v2-sub v2-rv v2-ct-intro">{t("support.intro")}</p>
       </section>
@@ -98,7 +97,7 @@ export function ContactV2Page({
             {t("support.faq")}
           </LocaleLink>
         </div>
-        {form ? <div className={`mt-[32px] ${SAPIL_FORM_THEME}`}>{form}</div> : null}
+        {form ? <div className="v2-ct-form sapil-form">{form}</div> : null}
         {body ? <div className="v2-ct-body" dangerouslySetInnerHTML={{ __html: body }} /> : null}
       </div>
     </V2ShopFrame>

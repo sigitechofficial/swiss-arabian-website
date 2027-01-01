@@ -1,7 +1,7 @@
 import type { SupportContact } from "@/features/support/api/supportContact.service";
 import { Mail, MapPin, MessageCircle, Phone } from "lucide-react";
 import { ContactTextCards } from "@/features/site-pages/contactText/ContactTextCards";
-import { ContactFormCard } from "@/features/website-forms/components/ContactFormCard";
+import { FormCard } from "@/features/website-forms/components/FormCard";
 import type { WebsiteForm } from "@/features/website-forms/types";
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
 import type { Translator } from "@/lib/i18n/messages";
@@ -150,7 +150,7 @@ export function D2ContactPage({
           ) : null}
           {clean ? <ContactTextCards html={clean} stacked={Boolean(form && zoneCode)} /> : null}
         </div>
-        {form && zoneCode ? <ContactFormCard form={form} zoneCode={zoneCode} className="lg:sticky lg:top-[calc(var(--site-header-h,9.25rem)+1rem)]" /> : null}
+        {form && zoneCode ? <FormCard form={form} zoneCode={zoneCode} title={t("forms.railTitle.contact")} wideTexts className="lg:sticky lg:top-[calc(var(--site-header-h,9.25rem)+1rem)]" /> : null}
       </div>
       <D2SectionList
         sections={rest}

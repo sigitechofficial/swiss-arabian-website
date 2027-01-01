@@ -32,8 +32,13 @@ import { loadD2Page } from "./design2/loadD2Page";
 import { pageDesign } from "@/lib/site/pageDesigns";
 import { fixedPathForPage, isCatalogueHandle, isContactHandle } from "./utils/pickMarketPage";
 import { D2SitePage } from "./design2/D2SitePage";
+import { D2SectionList } from "./design2/D2Sections";
+import { OneCardFormPage } from "./design2/formPages/OneCardFormPage";
+import { sectionsBesideForm } from "./design2/formPages/sectionsBesideForm";
 import { serverContentTokenValues } from "@/features/cms/utils/serverContentTokens";
 import { fetchFilledSitePage, withContentTokens } from "./api/sitePageContent";
+import { fetchWebsiteForm } from "@/features/website-forms/api/websiteForm.service";
+import type { WebsiteForm } from "@/features/website-forms/types";
 
 /**
  * Shared by /pages/[handle] and /policies/[handle] for every brand: loading,
@@ -68,6 +73,9 @@ export type D2PolicyViewProps = {
   locale: ShopLocale;
 };
 
+/** What a brand's view of a page with a form gets (the form staff chose on the page, while it is on). */
+export type SitePageFormViewProps = SitePageViewProps & { form: WebsiteForm; zoneCode: string };
+
 /** The saved version an admin preview link shows. */
 export type SitePagePreviewInfo = SitePagePreview["preview"];
 
@@ -77,12 +85,15 @@ export type SitePageRouteProps = {
   previewParams?: SitePagePreviewParams | null;
   /** The team's /preview/design-N pages: this design whatever the market chose (a brand's own Design 2 view). */
   design?: number;
+  /** The fixed address this page is being shown at (/join-our-team): it stays there instead of going to it. */
+  address?: string;
 };
 
 async function load(
   kind: SitePageKind,
   handle: string,
   preview?: SitePagePreviewParams | null,
+  address?: string,
 ) {
   const { locale, zoneCode } = await resolveRequestCatalogMarket();
   const localeConfig = await serverLocaleConfig();
@@ -93,7 +104,7 @@ async function load(
     const page = saved ? withContentTokens(saved, await serverContentTokenValues(locale, zoneCode)) : saved;
     return { locale, zoneCode, page, preview: page?.preview ?? null };
   }
-  if (kind === "PAGE" && zoneCode) {
+  if (kind === "PAGE" && zoneCode && !address) {
     // The market's FAQ / story / store page has one address: /faq, /our-story, /stores.
     const pages = await fetchSitePages(zoneCode).catch(() => []);
     const fixedPath = fixedPathForPage(pages, handle);
@@ -105,7 +116,7 @@ async function load(
   if (!page && kind === "PAGE" && isContactHandle(handle)) await temporaryPageRedirect("/contact", locale, localeConfig);
   // Not published in this language (the backend answers with another language's version):
   // the page in the market's default language, at its own address.
-  if (page && !isPublishedIn(page.locale, locale)) await showInDefaultLanguage(page.path, locale, localeConfig);
+  if (page && !isPublishedIn(page.locale, locale)) await showInDefaultLanguage(address ?? page.path, locale, localeConfig);
   return { locale, zoneCode, page, preview: null };
 }
 
@@ -145,11 +156,14 @@ export async function SitePageRouteBase({
   handle,
   previewParams,
   View,
+  FormView,
   PreviewNotice,
   D2PolicyView,
   design,
+  address,
 }: SitePageRouteProps & {
   View: ComponentType<SitePageViewProps>;
+  FormView: ComponentType<SitePageFormViewProps>;
   PreviewNotice: ComponentType<{ preview: SitePagePreviewInfo }>;
   /** The brand's own Design 2 policy view (Sapil); Swiss Arabian's `D2PolicyPage` when left out. */
   D2PolicyView?: ComponentType<D2PolicyViewProps>;
@@ -158,6 +172,7 @@ export async function SitePageRouteBase({
     kind,
     handle,
     previewParams,
+    address,
   );
   const localeConfig = await serverLocaleConfig();
   if (!page) notFound();
@@ -186,7 +201,11 @@ export async function SitePageRouteBase({
   // The product catalogue page in Design 2; its download button opens the file its own text links.
   const catalogue =
     !preview && !isPolicy && isCatalogueHandle(handle) ? await loadD2Page("product-catalogue", locale, zoneCode) : null;
+  const catalogueHero = catalogue?.find((section) => section.type === "PAGE_HERO");
   const catalogueFile = catalogue ? /href="(https:\/\/[^"]+\.pdf[^"]*)"/i.exec(page.bodyHtml)?.[1] ?? null : null;
+  // Off: the page shows its text only. A failed read fails the page (it is stored), as "Join our team" does.
+  const form = page.formKey && zoneCode && !isPolicy ? await fetchWebsiteForm(page.formKey, zoneCode, locale) : null;
+  const besideForm = catalogue && form ? sectionsBesideForm(catalogue) : [];
   const t = await getTranslator(locale);
   const policyData = design2 && zoneCode ? await loadD2PolicyData({ zoneCode, locale, t, path: page.path, marketPolicies }) : null;
   return (
@@ -198,10 +217,18 @@ export async function SitePageRouteBase({
             name: (await getTranslator(locale))("home"),
             url: withLocalePrefix("/", locale, localeConfig),
           },
-          { name: page.title, url: withLocalePrefix(page.path, locale, localeConfig) },
+          { name: page.title, url: withLocalePrefix(address ?? page.path, locale, localeConfig) },
         ])}
       />
-      {catalogue ? (
+      {catalogue && form && zoneCode && catalogueHero?.type === "PAGE_HERO" ? (
+        // The form gives the file after sending: the button that opens it at once is not shown beside it.
+        <OneCardFormPage
+          form={form}
+          zoneCode={zoneCode}
+          hero={{ ...catalogueHero.config, title: catalogueHero.config.title || page.title }}
+          others={besideForm.length ? <D2SectionList sections={besideForm} t={t} whatsappUrl={null} /> : null}
+        />
+      ) : catalogue ? (
         <D2SitePage t={t} sections={catalogue} fallbackTitle={page.title} primaryHref={catalogueFile} />
       ) : brandDesign2 && D2PolicyView && policyType ? (
         <D2PolicyView page={page} policyType={policyType} policyPaths={marketPolicies} locale={locale} />
@@ -217,6 +244,15 @@ export async function SitePageRouteBase({
           otherPolicies={policyData?.otherPolicies ?? []}
           whatsappUrl={policyData?.whatsappUrl ?? null}
           locale={locale}
+        />
+      ) : form && zoneCode ? (
+        <FormView
+          page={page}
+          form={form}
+          zoneCode={zoneCode}
+          contactDetails={contactDetails}
+          locale={locale}
+          contactDetailsLabel={t("sitePage.contactDetails")}
         />
       ) : (
         <View

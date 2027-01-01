@@ -396,7 +396,7 @@
 }
 
 /* ——— Contact us (v2) ——— */
-.sv2s .v2-ct-intro{max-width:520px;margin-inline:auto;text-transform:none;letter-spacing:.02em;font-size:14px;color:var(--ink2)}
+.sv2s .v2-ct-intro{text-wrap:balance;box-sizing:content-box;max-width:520px;margin-inline:auto;padding-inline:20px;text-transform:none;letter-spacing:.02em;font-size:14px;color:var(--ink2)}
 .sv2s .v2-ct{max-width:1080px;padding-bottom:clamp(64px,10vh,110px)}
 .sv2s .v2-ct-lab{margin:0 0 16px}
 .sv2s .v2-ct-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));border-top:1px solid var(--line);border-inline-start:1px solid var(--line)}
@@ -478,3 +478,30 @@
 .sv2.sv2s-top .v2-topbar>*{min-height:0}
 .sv2.sv2s-top.folded .v2-topbar{grid-template-rows:0fr;overflow:hidden}
 .sv2.sv2s-top .v2-topbar [data-sapil-topbar]{font-family:var(--sapil-sans)}
+
+/* ——— the forms staff make (admin → Website → Forms) ———
+   The shared form card (FormCard) in the v2 look: mist card, square 2px corners, thin lines, black button, light
+   type, no capitals. On a Design 1 page it keeps that design's white, rounded card. The shared parts name Swiss Arabian's colours; those have no value here, so what they would
+   colour is set below. Important in the base layer wins over the parts' utilities (see v2Skin.css). */
+.sv2s .v2-ct-form{margin-top:clamp(40px,7vh,64px)}
+.sv2s .v2-form-page{max-width:920px;padding-bottom:clamp(64px,10vh,110px)}
+.sv2s .v2-form-page .v2-h1{margin:22px 0 10px}
+.sv2s :is(.v2-form-page,.v2-ct-head) .v2-h1{font-size:clamp(22px,2.2vw,28px);font-weight:300;letter-spacing:.01em;line-height:1.25}
+.sv2s .v2-ct-head{padding-block:clamp(24px,4vh,44px) clamp(22px,3.5vh,36px)}
+.sv2s .v2-form-text{margin-bottom:28px;max-width:72ch;text-wrap:balance}
+.sapil-form [data-plain-form]{--sa-border-input:rgba(17,17,17,.2);--brand-line:var(--sa-border-input);--sa-border-focus:rgba(17,17,17,.55);--field-empty:rgba(17,17,17,.5);--field-size:13px;--field-empty-size:13px;color:var(--sapil-v2-ink);font-family:var(--sapil-sans);font-size:14px;font-weight:300;line-height:1.6}
+body:has([data-form-under-chat]) [data-assistant-launcher]{display:none}
+@layer base{
+  /* the card: mist on v2's white pages; on a Design 1 page (cream) it stays white with that design's corners */
+  .sv2s .sapil-form [class*="bg-white"][class*="p-5"]{background:var(--sapil-v2-mist)!important}
+  .sv2s .sapil-form :is([class*="rounded"],.field-box):not([class*="rounded-full"]){border-radius:2px!important}
+  .sapil-form .field-box{background-color:var(--sapil-v2-white)!important;box-shadow:none!important}
+  .sapil-form .field-box:focus-within{outline:none!important;box-shadow:0 0 0 1px var(--sa-border-focus)!important}
+  .sapil-form [class*="text-d2-cocoa"]{color:var(--sapil-v2-mute)}
+  .sapil-form [class*="d2-linen"]{background-color:var(--sapil-v2-white)!important}
+  .sapil-form h2:not(.sr-only){font-size:20px!important;font-weight:300!important;line-height:1.3!important}
+  .sapil-form label{font-size:12.5px;font-weight:400;letter-spacing:.02em}
+  .sapil-form [class*="capitalize"]{text-transform:none!important}
+  .sv2s .sapil-form :is(button[type="submit"],a[class*="rounded-full"]){border-radius:2px!important}
+  .sapil-form :is(button[type="submit"],a[class*="rounded-full"]){min-height:48px!important;font-size:13px!important;font-weight:400!important;letter-spacing:.02em!important}
+}

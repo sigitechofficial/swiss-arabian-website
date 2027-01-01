@@ -1,4 +1,5 @@
 import { brandLinkEnabled } from "@/lib/brand/features";
+import { buildPageDesigns, type PageKey } from "@/lib/site/pageDesigns.core";
 import type { SitePageListItem } from "../api/sitePages.service";
 
 /**
@@ -65,6 +66,17 @@ export function isContactHandle(handle: string): boolean {
   return /^contact(?:-|$)/.test(handle);
 }
 
+/** The two built-in forms' addresses, and the text page that shows there for a brand without a design of its own for it. */
+export const FORM_PAGES = {
+  "join-our-team": { path: "/join-our-team", handle: "join-our-team" },
+  "sales-partner": { path: "/become-a-sales-partner", handle: "become-a-sales-partner" },
+} as const satisfies Partial<Record<PageKey, { path: string; handle: string }>>;
+
+/** The brand shows "Join our team" / "Become a sales partner" as its own text page (Sapil), not in a page design (Swiss Arabian). */
+export function isTextFormPage(key: PageKey): key is keyof typeof FORM_PAGES {
+  return key in FORM_PAGES && !buildPageDesigns()[key]?.includes(2);
+}
+
 /**
  * The fixed site address that shows this page, when the page is the market's
  * FAQ, story or store list (e.g. Qatar's `faqs-1` is shown at /faq). Its own
@@ -84,6 +96,9 @@ export function fixedPathForPage(
     // A section the brand has switched off (e.g. no store locator) keeps the page at /pages/….
     if (!brandLinkEnabled(path)) continue;
     if (pick(pages)?.handle === handle) return path;
+  }
+  for (const key of Object.keys(FORM_PAGES) as Array<keyof typeof FORM_PAGES>) {
+    if (FORM_PAGES[key].handle === handle && isTextFormPage(key)) return FORM_PAGES[key].path;
   }
   return null;
 }

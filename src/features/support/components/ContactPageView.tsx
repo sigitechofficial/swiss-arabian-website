@@ -1,6 +1,6 @@
 import { Headset } from "lucide-react";
 import { ContactTextCards } from "@/features/site-pages/contactText/ContactTextCards";
-import { ContactFormCard } from "@/features/website-forms/components/ContactFormCard";
+import { FormCard } from "@/features/website-forms/components/FormCard";
 import type { WebsiteForm } from "@/features/website-forms/types";
 import { CheckoutStateShell } from "@/features/checkout/components/CheckoutStateShell";
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
@@ -67,7 +67,7 @@ export function ContactPageView({
           )}
         </section>
 
-        {form && zoneCode ? <ContactFormCard form={form} zoneCode={zoneCode} /> : null}
+        {form && zoneCode ? <FormCard form={form} zoneCode={zoneCode} title={t("forms.railTitle.contact")} wideTexts /> : null}
         {clean ? <ContactTextCards html={clean} /> : null}
       </div>
     </CheckoutStateShell>

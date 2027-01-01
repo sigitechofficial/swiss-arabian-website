@@ -113,7 +113,7 @@ const HELP_LINKS: HelpLink[] = [
   { href: "/track", label: "account.dashTrack", icon: Truck },
   { href: "/account/returns", label: "account.dashReturns", icon: RotateCcw },
   { href: "/faq", label: "account.dashFaq", icon: CircleHelp },
-  { href: "/pages/contact", label: "account.dashContact", icon: MessageCircle },
+  { href: "/contact", label: "account.dashContact", icon: MessageCircle },
 ];
 
 const outlineCta =

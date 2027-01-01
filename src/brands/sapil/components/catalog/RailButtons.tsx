@@ -14,7 +14,10 @@ export function RailButtons({
   previousLabel,
   nextLabel,
   disableAtEnds = true,
+  hideWhenFits = false,
 }: {
+  /** No arrows while every card fits (a bundle of two on a laptop). */
+  hideWhenFits?: boolean;
   /** v9's product-page rail dims the arrows at the ends; the shop's collection rail does not */
   disableAtEnds?: boolean;
   railRef: RefObject<HTMLElement | null>;
@@ -56,6 +59,7 @@ export function RailButtons({
     rail.scrollBy({ left: (forward ? step : -step) * (rtl ? -1 : 1), behavior: reduce ? "auto" : "smooth" });
   };
 
+  if (hideWhenFits && atStart && atEnd) return null;
   return (
     // Phones swipe the rail: no arrows there (owner 2026-12-30).
     <div className="flex gap-[8px] max-749:hidden">

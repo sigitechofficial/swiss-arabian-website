@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckoutDispatchLine } from "./CheckoutDispatchLine";
 import { CheckoutNoOptions } from "./CheckoutNoOptions";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
 import { cbox, cboxHead, payMockNote, payOpt, payOptActive, payOptNote, payOptTitle, payOptions } from "@/styles/checkoutChrome";
@@ -63,6 +64,10 @@ export function CheckoutShippingMethod({
               </label>
             );
           })}
+          <CheckoutDispatchLine
+            methodCode={methods.find((method) => method.zoneDeliveryMethodId === selectedId)?.methodCode}
+            className="m-0 text-label leading-5 text-[var(--ink-2)]"
+          />
         </div>
       ) : (
         optionsNotKnownYet(status) ? (

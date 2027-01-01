@@ -650,6 +650,7 @@ export function SapilCheckoutPage() {
                 options={deliveryOptions}
                 value={checkout.selectedDeliveryId}
                 onChange={(id) => void checkout.chooseDelivery(id)}
+                dispatchMethodCode={checkout.deliveryMethods.find((method) => method.zoneDeliveryMethodId === checkout.selectedDeliveryId)?.methodCode}
                 message={optionsNotKnownYet(checkout.status) ? t("checkout.methodLoading") : <SapilNoOptions message={t("checkout.methodNone")} />}
               />
               <BillingSection

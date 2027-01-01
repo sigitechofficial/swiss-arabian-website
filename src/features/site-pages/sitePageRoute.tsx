@@ -1,6 +1,7 @@
 import { intlLocale } from "@/lib/i18n/locales";
 import { getTranslator } from "@/lib/i18n/messages";
 import { routeLocale } from "@/lib/i18n/routeLocale";
+import { FormTextPage } from "./components/FormTextPage";
 import { SitePageView } from "./components/SitePageView";
 import {
   SitePageRouteBase,
@@ -43,6 +44,7 @@ export function SitePageRoute(props: SitePageRouteProps) {
     <SitePageRouteBase
       {...props}
       View={SitePageView}
+      FormView={FormTextPage}
       PreviewNotice={SitePagePreviewNotice}
     />
   );

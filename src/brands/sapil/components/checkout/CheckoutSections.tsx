@@ -1,5 +1,6 @@
 "use client";
 
+import { CheckoutDispatchLine } from "@/features/checkout/components/checkout/CheckoutDispatchLine";
 import { PaymentBadge } from "@/components/payments/PaymentBadge";
 import { WalletMark } from "@/features/checkout/components/checkout/CheckoutPayment";
 import type { CheckoutFieldRules, ExtraAddressField } from "@/features/checkout/utils/checkoutFields";
@@ -611,12 +612,15 @@ export function ShippingMethodSection({
   value,
   onChange,
   message,
+  dispatchMethodCode,
 }: {
   options: RadioCardOption[];
   value: string | null;
   onChange: (value: string) => void;
   /** loading / none */
   message: ReactNode;
+  /** The chosen method's code: "Order within … for dispatch today" when it has a cut-off. */
+  dispatchMethodCode?: string | null;
 }) {
   const t = useSapilCopy();
   return (
@@ -629,6 +633,9 @@ export function ShippingMethodSection({
           value={value ?? undefined}
           onValueChange={onChange}
         />
+      ) : null}
+      {options.length ? (
+        <CheckoutDispatchLine methodCode={dispatchMethodCode} className="mt-[10px] text-[13px] text-sapil-ink-2" />
       ) : (
         <div className="text-[14px] text-sapil-ink-2" role="status">
           {message}

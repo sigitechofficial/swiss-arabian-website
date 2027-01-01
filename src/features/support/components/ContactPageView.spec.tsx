@@ -35,21 +35,20 @@ describe("ContactPageView (/contact)", () => {
     expect(screen.getByRole("link", { name: /whatsapp/i })).toHaveAttribute("href", "https://wa.me/9718006177");
   });
 
-  it("the market's text follows the channels, its blocks laid out as cards with icon pictures", () => {
-    const { container } = render(<ContactPageView t={t} contact={contact} bodyHtml={body} />);
-    const text = container.querySelector(".site-page-body");
-    expect(text).not.toBeNull();
-    expect(screen.getByRole("region", { name: en["support.channels"] }).compareDocumentPosition(text!)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING,
-    );
-    expect(text!.className).toContain("[&>div>div_img]:size-12!");
-    expect(text!.className).toContain("sm:[&>div:has(>div)]:grid-cols-2");
-    expect(screen.getByRole("img", { name: "Office" })).toBeInTheDocument();
+  it("the market's text follows the channels as cards with line icons, without the imported pictures' boxes", () => {
+    render(<ContactPageView t={t} contact={contact} bodyHtml={body} />);
+    const parts = screen.getAllByRole("heading", { level: 3 });
+    expect(parts.length).toBeGreaterThan(0);
+    const channels = screen.getByRole("region", { name: en["support.channels"] });
+    for (const part of parts) {
+      expect(channels.compareDocumentPosition(part)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(part.closest("section")!.querySelector("svg")).not.toBeNull();
+    }
   });
 
   it("without the market's text or channels it still offers next steps", () => {
     const { container } = render(<ContactPageView t={t} contact={null} bodyHtml={null} />);
-    expect(container.querySelector(".site-page-body")).toBeNull();
+    expect(container.querySelector("h3")).toBeNull();
     expect(screen.getByRole("link", { name: en["support.trackOrder"] })).toHaveAttribute("href", expect.stringContaining("/track"));
   });
 });

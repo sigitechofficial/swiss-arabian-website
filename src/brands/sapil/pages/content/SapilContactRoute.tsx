@@ -2,7 +2,7 @@ import type { ContactRouteProps } from "@/features/support/components/ContactRou
 import { sanitizePageHtml } from "@/lib/html/sanitizePageHtml";
 import { pageDesign } from "@/lib/site/pageDesigns";
 import { contactBlocks, linkContactDetails } from "@/features/site-pages/contactText/contactBlocks";
-import { ContactFormCard } from "@/features/website-forms/components/ContactFormCard";
+import { FormCard } from "@/features/website-forms/components/FormCard";
 import { ContactV2Page } from "../../v2/shop/ContactV2Page";
 import { SapilContactPage, type SapilContactChannels } from "./SapilContactPage";
 
@@ -13,7 +13,10 @@ import { SapilContactPage, type SapilContactChannels } from "./SapilContactPage"
  * (owner 2026-12-30). Both from the same customer-care details and page text.
  */
 export async function SapilContactRoute({ design, ...props }: ContactRouteProps & { design?: number }) {
-  const form = props.form && props.zoneCode ? <ContactFormCard form={props.form} zoneCode={props.zoneCode} /> : null;
+  const form =
+    props.form && props.zoneCode ? (
+      <FormCard form={props.form} zoneCode={props.zoneCode} title={props.t("forms.railTitle.contact")} wideTexts />
+    ) : null;
   if ((design ?? (await pageDesign("contact"))) === 2) return <ContactV2Page t={props.t} contact={props.contact} bodyHtml={props.bodyHtml} form={form} />;
   const { t, contact } = props;
   const links: SapilContactChannels["links"] = [];

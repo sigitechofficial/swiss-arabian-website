@@ -18,12 +18,24 @@ import {
 } from "@/styles/formPageChrome";
 import { tapAreaOverlay } from "@/styles/tapArea";
 import type { WebsiteFormState } from "../hooks/useWebsiteForm";
-import type { FormField, WebsiteForm } from "../types";
+import { BUILT_IN_FORM_KEYS, type BuiltInFormKey, type FormField, type WebsiteForm } from "../types";
 import { FormFieldControl } from "./FormFieldControl";
 import { FormIcon } from "./FormIcon";
 
 /** What the form page is made of; the page arranges them. */
 type Shared = { form: WebsiteForm; state: WebsiteFormState };
+
+/** The form's own words (staff's), else the website's: those of a built-in form, or the general ones. */
+export function useFormWords(form: WebsiteForm) {
+  const t = useShopCopy();
+  const key: BuiltInFormKey | "other" = BUILT_IN_FORM_KEYS.find((known) => known === form.key) ?? "other";
+  return {
+    name: t(`forms.railTitle.${key}`),
+    submit: form.words?.submit ?? t(`forms.submit.${key}`),
+    thanksTitle: form.words?.thanksTitle ?? t(`forms.sent.title.${key}`),
+    thanksBody: form.words?.thanksBody ?? t(`forms.sent.body.${key}`),
+  };
+}
 
 function PrivacyLink() {
   const t = useShopCopy();
@@ -116,10 +128,11 @@ export function FormFailure({ state, failureRef }: { state: WebsiteFormState; fa
 
 export function FormSendButton({ form, state, className = "" }: Shared & { className?: string }) {
   const t = useShopCopy();
+  const words = useFormWords(form);
   return (
     <button type="submit" className={`${fpSend} ${className}`} aria-disabled={state.busy || undefined} {...busyButtonProps(state.busy)}>
       <BusyLabel busy={state.busy} status={t("forms.sending")}>
-        {state.failure ? t("forms.retry") : t(`forms.submit.${form.key}`)}
+        {state.failure ? t("forms.retry") : words.submit}
       </BusyLabel>
     </button>
   );
@@ -128,6 +141,8 @@ export function FormSendButton({ form, state, className = "" }: Shared & { class
 /** After it was sent: thanks, the reference number, and what comes next. */
 export function FormThanks({ form, state, headingRef }: Shared & { headingRef: RefObject<HTMLHeadingElement | null> }) {
   const t = useShopCopy();
+  const words = useFormWords(form);
+  const file = state.next?.kind === "FILE" ? state.next : null;
   return (
     <div className="flex flex-col gap-3">
       <span className="inline-flex size-10 items-center justify-center rounded-full bg-d2-linen text-copper">
@@ -135,9 +150,11 @@ export function FormThanks({ form, state, headingRef }: Shared & { headingRef: R
       </span>
       <div>
         <h2 ref={headingRef} tabIndex={-1} className={fpHeading}>
-          {t(`forms.sent.title.${form.key}`)}
+          <bdi>{words.thanksTitle}</bdi>
         </h2>
-        <p className="mt-0.5 max-w-120 text-d2-cocoa">{t(`forms.sent.body.${form.key}`)}</p>
+        <p className="mt-0.5 max-w-120 whitespace-pre-line text-d2-cocoa" dir="auto">
+          {words.thanksBody}
+        </p>
       </div>
       <div className="rounded-xl bg-d2-linen px-4 py-3">
         <p className={fpNote}>{t("forms.sent.reference")}</p>
@@ -147,6 +164,11 @@ export function FormThanks({ form, state, headingRef }: Shared & { headingRef: R
         <p className={fpNote}>{t("forms.sent.keep")}</p>
       </div>
       <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        {file ? (
+          <a href={file.url} target="_blank" rel="noopener noreferrer" className={fpSend}>
+            <bdi>{file.label ?? t("forms.sent.openFile")}</bdi>
+          </a>
+        ) : null}
         <LocaleLink href="/" className={fpHome}>
           {t("forms.sent.home")}
         </LocaleLink>

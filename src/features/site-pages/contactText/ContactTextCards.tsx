@@ -34,7 +34,7 @@ export function ContactTextCards({ html, className = "", stacked = false }: { ht
                 </span>
                 <div className="min-w-0 flex-1">
                   {block.title ? (
-                    <h3 className="m-0 text-label leading-5 font-medium text-[var(--ink,#241f1b)]">{titleWords(block.title)}</h3>
+                    <h3 className="m-0 text-label leading-5 font-medium text-d2-espresso">{titleWords(block.title)}</h3>
                   ) : null}
                   <div
                     className="mt-1 text-caption leading-5 text-[var(--ink-2)] [overflow-wrap:anywhere] [&_p]:m-0 [&_p+p]:mt-1 [&_a]:text-copper [&_a]:underline [&_a]:underline-offset-2 [&_img]:hidden"

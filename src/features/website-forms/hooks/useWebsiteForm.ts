@@ -1,10 +1,11 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { isValidMobile } from "@/components/ui/phone/usePhoneNumberField";
 import { sendFailure, sendWebsiteForm, type SendFailure } from "../api/websiteForm.service";
-import type { AnswerProblem, FormAnswers, FormField, FormFiles, FormProblems, WebsiteForm } from "../types";
+import { localizeHref } from "@/lib/i18n/localePath";
+import type { AnswerProblem, FormAnswers, FormField, FormFiles, FormNext, FormProblems, WebsiteForm } from "../types";
 import {
   answersToSend,
   askedFields,
@@ -39,6 +40,7 @@ function without<T>(record: Record<string, T>, key: string): Record<string, T> {
  */
 export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm; zoneCode: string; language: string }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [answers, setAnswers] = useState<FormAnswers>({});
   const [files, setFiles] = useState<FormFiles>({});
   const [problems, setProblems] = useState<FormProblems>({});
@@ -46,6 +48,7 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<SendFailure["kind"] | null>(null);
   const [reference, setReference] = useState<string | null>(null);
+  const [next, setNext] = useState<FormNext | null>(null);
   /** Goes up when the form or its problems must be brought into view (and focused). */
   const [attention, setAttention] = useState<{ to: "start" | "problems" | "failure"; turn: number } | null>(null);
   const requestId = useRef<string | null>(null);
@@ -104,7 +107,13 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       });
       forgetDraft();
       setReference(result.reference);
+      setNext(result.next ?? null);
       look("start");
+      // The page staff chose. The thank-you stands here meanwhile, and stays when the page does not open.
+      if (result.next?.kind === "PAGE") {
+        if (result.next.url.startsWith("/")) router.push(localizeHref(result.next.url, pathname));
+        else window.location.assign(result.next.url);
+      }
     } catch (error) {
       const why = sendFailure(error);
       setFailure(why.kind);
@@ -130,6 +139,7 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
     busy,
     failure,
     reference,
+    next,
     kept,
     attention,
     dismissKept: () => setKept(null),
@@ -181,6 +191,7 @@ export function useWebsiteForm({ form, zoneCode, language }: { form: WebsiteForm
       setKept(null);
       setFailure(null);
       setReference(null);
+      setNext(null);
       look("start");
     },
   };

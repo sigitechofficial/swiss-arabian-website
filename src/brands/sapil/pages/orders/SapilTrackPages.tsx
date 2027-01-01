@@ -47,7 +47,7 @@ function TrackFrame({
       ? { href: "/account/orders", label: "account.ordersTitle", icon: Package }
       : { href: signInHref, label: "account.trackSignInShort", icon: Package },
     { href: "/faq", label: "account.dashFaq", icon: CircleHelp },
-    { href: "/pages/contact", label: "account.dashContact", icon: MessageCircle },
+    { href: "/contact", label: "account.dashContact", icon: MessageCircle },
   ];
   return (
     <div className="flex-1 bg-sapil-sand border-b border-sapil-line-2">
