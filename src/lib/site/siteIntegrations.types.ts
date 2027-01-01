@@ -5,6 +5,12 @@
  * here is a build setting: switching an integration off in the admin removes it
  * from the website.
  */
+/** The product page's promise lines, each shown unless switched off. */
+export type PdpPromises = { dispatchCountdown: boolean; deliveryDays: boolean; freeDelivery: boolean; returns: boolean };
+
+/** Every line shown: the default, and what an older backend without the setting means. */
+export const PDP_PROMISES_ALL_ON: PdpPromises = { dispatchCountdown: true, deliveryDays: true, freeDelivery: true, returns: true };
+
 export type SiteIntegrations = {
   /** The market these settings follow; null when the backend could not say (all off). */
   marketCode: string | null;
@@ -80,6 +86,11 @@ export type SiteIntegrations = {
    */
   cookieBanner: Record<string, { title?: string; body?: string }>;
   /**
+   * Which promise lines the product page shows (admin Settings → Product page; owner 2027-01-01). Off hides
+   * the line only; its value (cut-off, delivery days, free delivery, return window) stays in use elsewhere.
+   */
+  pdpPromises: PdpPromises;
+  /**
    * Pages that show a design other than Design 1 (admin Website → Page designs), for this address's
    * market. A page not listed, or listed with a design this build does not carry, shows Design 1.
    */
@@ -138,6 +149,7 @@ export const SITE_INTEGRATIONS_OFF: SiteIntegrations = {
   firstPartyTracking: false,
   consentRequired: true,
   cookieBanner: {},
+  pdpPromises: PDP_PROMISES_ALL_ON,
   pageDesigns: {},
   fragranceFamilies: {},
   whatsappMarketing: null,
