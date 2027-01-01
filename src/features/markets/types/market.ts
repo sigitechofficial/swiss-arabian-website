@@ -42,6 +42,10 @@ export type StorefrontMarket = {
    */
   onSharedAddress?: boolean;
   name: string;
+  /** The name typed for other languages, by language code (UAE-G1562). Older backends omit it. */
+  nameTranslations?: Record<string, string>;
+  /** The country the market is named after; null: a name of its own ("Global"). Older backends omit it. */
+  nameCountryCode?: string | null;
   countryCode: string;
   defaultCurrencyCode: string | null;
   defaultLocale: string | null;
