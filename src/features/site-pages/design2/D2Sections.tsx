@@ -1,4 +1,4 @@
-import { compactHeadingSize, readingHeadingSize } from "@/styles/headingSize";
+import { readingHeadingSize } from "@/styles/headingSize";
 import { tapArea } from "@/styles/tapArea";
 import { Check, X } from "lucide-react";
 import type { ReactNode } from "react";
@@ -197,12 +197,12 @@ function SectionHeading({
     <div className={`flex max-w-180 flex-col ${dense ? "gap-1" : "gap-2.5"}`}>
       {eyebrow ? <p className="d2-eyebrow text-d2-copper">{eyebrow}</p> : null}
       {heading ? (
-        <h2 className={`${dense ? compactHeadingSize : `${readingHeadingSize} font-normal`} text-balance`}>
+        <h2 className={`${readingHeadingSize} font-normal text-balance`}>
           {heading}
         </h2>
       ) : null}
       {intro ? (
-        <p className={dense ? "text-label leading-5 text-d2-cocoa" : "text-body-lg leading-6.75 text-d2-cocoa"}>
+        <p className={dense ? "text-body leading-6 text-d2-cocoa" : "text-body-lg leading-6.75 text-d2-cocoa"}>
           <Lines text={intro} />
         </p>
       ) : null}
@@ -558,7 +558,7 @@ function Steps({
             </span>
             <h3 className={dense ? "text-body leading-6 font-medium" : "text-body-lg leading-6 font-medium"}>{step.title}</h3>
             {step.body ? (
-              <p className={dense ? "text-label leading-5 text-d2-cocoa" : "text-body-lg leading-6.75 text-d2-cocoa"}>
+              <p className={dense ? "text-body leading-6 text-d2-cocoa" : "text-body-lg leading-6.75 text-d2-cocoa"}>
                 {step.body}
               </p>
             ) : null}
@@ -675,14 +675,14 @@ export function D2LinkList({
           ) : null}
           {config.heading ? (
             <h2
-              className={`${dense ? compactHeadingSize : `${readingHeadingSize} font-normal`} text-balance`}
+              className={`${readingHeadingSize} font-normal text-balance`}
             >
               {config.heading}
             </h2>
           ) : null}
           {config.intro ? (
             <p
-              className={`text-d2-cocoa ${dense ? "text-label leading-5" : "text-body-lg leading-6.75"}`}
+              className={`text-d2-cocoa ${dense ? "text-body leading-6" : "text-body-lg leading-6.75"}`}
             >
               {config.intro}
             </p>
@@ -698,7 +698,7 @@ export function D2LinkList({
               <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
                 {/* Light and small (owner 2027-01-01: "feels heavy to the eyes"). */}
                 <span
-                  className={`font-normal ${dense ? "text-label leading-5" : "text-body leading-6"}`}
+                  className={`font-normal text-body leading-6`}
                 >
                   {item.title}
                 </span>
