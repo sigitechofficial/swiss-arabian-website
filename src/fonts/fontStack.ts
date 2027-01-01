@@ -17,7 +17,11 @@ export function fontFamilies(...fonts: LoadedFont[]): string {
     .join(", ");
 }
 
-/** The same, then the first font's resized fallback: it holds the text's size until the font arrives. */
-export function fontFamiliesWithFallback(...fonts: [LoadedFont, ...LoadedFont[]]): string {
-  return [fontFamilies(...fonts), ...families(fonts[0]).slice(1)].filter(Boolean).join(", ");
+/**
+ * The same, then a stand-in that holds the text's size until the fonts arrive. It is a face of our own in
+ * globals.css, for Latin letters only. Never next/font's: that one is Arial with every letter Arial has, so Arabic,
+ * Hebrew, Greek or Cyrillic text would stay in Arial, whatever font for it comes later in the stack.
+ */
+export function fontFamiliesWithStandIn(standIn: string, ...fonts: LoadedFont[]): string {
+  return [fontFamilies(...fonts), `"${standIn}"`].filter(Boolean).join(", ");
 }
