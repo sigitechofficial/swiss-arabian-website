@@ -2,9 +2,13 @@ import type { Translator } from "@/lib/i18n/messages";
 import { STORE_DAYS, dayName, formatTime } from "@/features/stores/utils/openingHours";
 import type { PickupPointHours, PickupPointView } from "../types/pickupPoint";
 
-/** "First, next": each part keeps its own direction on a right-to-left page (codes and streets are often English). */
+/**
+ * "First, next": each part keeps its own direction on a right-to-left page (codes and streets are often English). An
+ * Arabic address is itself a list with Arabic commas ("Al Ain - Dubai Rd، ند الشبا"): each of its places is a part.
+ */
 export function pickupPointList(parts: readonly (string | null | undefined)[], t: Translator): string {
-  return parts.filter((part): part is string => Boolean(part)).reduce((first, next) => (first ? t("checkout.pickup.list", { first, next }) : next), "");
+  const places = parts.flatMap((part) => part?.split(/\s*،\s*/) ?? []).filter(Boolean);
+  return places.reduce((first, next) => (first ? t("checkout.pickup.list", { first, next }) : next), "");
 }
 
 /** Where a point is, in one line: shop, street, city. The point's own code is its title. */
