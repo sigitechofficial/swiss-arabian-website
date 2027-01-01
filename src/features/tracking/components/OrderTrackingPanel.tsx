@@ -116,6 +116,12 @@ function DeliveryEstimate({ summary }: { summary: OrderTrackingSummary }) {
   if (fact?.kind === "estimate") {
     return <p className={orderFactValue}>{t("track.byDate", { date: formatOrderDate(fact.at, { long: true, locale, timeZone }) })}</p>;
   }
+  if (fact?.kind === "collectBy") {
+    return <p className={orderFactValue}>{formatOrderDate(fact.at, { time: true, long: true, locale, timeZone })}</p>;
+  }
+  if (summary.customerState.note === "READY_TO_COLLECT") {
+    return <p className={orderFactValue}>{t("orders.note.READY_TO_COLLECT")}</p>;
+  }
   if (summary.customerState.progressStep === 4) {
     return <p className={orderFactValue}>{t("orders.tracking.delivered")}</p>;
   }
@@ -162,11 +168,13 @@ export function OrderTrackingPanel({
               <div className={orderFact}>
                 <p className={orderFactLabel}>
                   {/* The same rule as the date below (deliveryDateFact): the server's step, never the raw status. */}
-                  {summary.customerState.progressStep === 4
+                  {deliveryDateFact(summary)?.kind === "collectBy"
+                    ? t("track.collectByLabel")
+                    : summary.customerState.progressStep === 4
                     ? summary.deliveredAt
                       ? t("track.deliveredOn")
                       : t("orders.delivery")
-                    : summary.customerState.active
+                    : summary.customerState.active && summary.customerState.note !== "READY_TO_COLLECT"
                       ? t("track.estimated")
                       : t("orders.delivery")}
                 </p>

@@ -114,6 +114,17 @@ describe("stoppedOrderKind", () => {
   });
 });
 
+describe("a parcel waiting at its pickup point", () => {
+  it("says it is ready to collect beside Shipped, never that it is on its way", () => {
+    const waiting = state({ progressStep: 3, active: true, note: "READY_TO_COLLECT" });
+    expect(customerOrderStatusDisplay(waiting, t)).toMatchObject({
+      label: "orders.step.shipped",
+      headline: "orders.headline.readyToCollect",
+    });
+    expect(customerOrderNote(waiting, t)).toEqual({ label: "orders.note.READY_TO_COLLECT", tone: "success" });
+  });
+});
+
 describe("customerOrderNote (what else is going on beside the status)", () => {
   it("says nothing on a plain order", () => {
     expect(customerOrderNote(state({ progressStep: 4 }), t)).toBeNull();

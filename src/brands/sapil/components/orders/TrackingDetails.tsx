@@ -60,15 +60,21 @@ export function stoppedText(t: SapilTranslator, state: Pick<CustomerOrderState, 
   return t(STOPPED_KEY[stoppedOrderKind(state)]);
 }
 
-/** "Delivered on …" once delivered, else the estimated date; none once delivered without a date. */
+const HIGHLIGHT_LABEL = {
+  delivered: "account.odDeliveredLabel",
+  estimate: "account.odEtaLabel",
+  collectBy: "account.odCollectByLabel",
+} as const satisfies Record<NonNullable<ReturnType<typeof deliveryDateFact>>["kind"], SapilCopyKey>;
+
+/** "Delivered on …" once delivered, the last day for a parcel waiting to be collected, else the estimated date; none once delivered without a date. */
 export function useDeliveryHighlight() {
   const t = useSapilCopy();
   const date = useSapilDate();
-  return (summary: Pick<OrderTrackingSummary, "customerState" | "deliveredAt" | "estimatedDeliveryAt"> | null) => {
+  return (summary: Pick<OrderTrackingSummary, "customerState" | "deliveredAt" | "estimatedDeliveryAt" | "shipments"> | null) => {
     const fact = summary ? deliveryDateFact(summary) : null;
     if (!fact) return null;
     return {
-      label: t(fact.kind === "delivered" ? "account.odDeliveredLabel" : "account.odEtaLabel"),
+      label: t(HIGHLIGHT_LABEL[fact.kind]),
       value: date(fact.at, { weekday: "short", day: "numeric", month: "short" }),
     };
   };

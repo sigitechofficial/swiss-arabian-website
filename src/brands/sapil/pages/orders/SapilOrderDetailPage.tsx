@@ -122,7 +122,7 @@ export function SapilOrderDetailPage({ orderId }: { orderId: string }) {
           ? { ...delivery, detail: orderDeliveryLabel(order.selectedDeliveryMethod, shop, locale) }
           : { label: t("account.odTotalLabel"), value: total, detail: orderPaymentText(order, shop, locale) }
       }
-      steps={step >= 0 ? orderSteps(t, step, !order.customerState.active) : undefined}
+      steps={step >= 0 ? orderSteps(t, step, order.customerState) : undefined}
       stopped={step < 0 ? stoppedText(t, order.customerState) : undefined}
       notices={
         <>

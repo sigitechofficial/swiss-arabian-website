@@ -326,6 +326,7 @@
   "odNotConfirmedAccent": "دفعتك بعد.",
   "odNotConfirmedBody": "إذا كنت قد دفعت للتو، فقد يستغرق ظهور الدفعة هنا بضع دقائق، لذا تحقّق مرة أخرى قبل أن تدفع. وإذا لم تتم عملية الدفع، يمكنك الدفع مرة أخرى أو اختيار طريقة دفع أخرى.",
   "odEtaLabel": "التوصيل المتوقع",
+  "odCollectByLabel": "استلمه قبل",
   "odTotalLabel": "إجمالي الطلب",
   "odStatus": "حالة الطلب",
   "stepPlaced": "تم الطلب",
@@ -337,6 +338,7 @@
   "stepConfirmedHint": "قبلنا طلبك",
   "stepPreparingHint": "يُغلّف بعناية",
   "stepShippedHint": "في الطريق إليك",
+  "stepShippedReadyHint": "ينتظرك في نقطة الاستلام",
   "stepShippedClosedHint": "لم تؤكد شركة الشحن التسليم",
   "stepDeliveredHint": "استمتع بعطرك",
   "odItems": {

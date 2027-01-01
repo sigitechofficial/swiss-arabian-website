@@ -7911,7 +7911,7 @@ export interface components {
         StorefrontCustomerOrderStateDto: {
             /** @description Still under way (the orders list "active" group). */
             active: boolean;
-            /** @description What else is going on beside the status (an open return or exchange, a refund); null when nothing. */
+            /** @description What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing. */
             note: components["schemas"]["StorefrontOrderNote"] | null;
             /** @description Placed and waiting for the customer's payment. */
             payable: boolean;
@@ -8865,10 +8865,10 @@ export interface components {
             variantName: string | null;
         };
         /**
-         * @description What else is going on beside the status (an open return or exchange, a refund); null when nothing.
+         * @description What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.
          * @enum {string}
          */
-        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "AWAITING_TRANSFER" | "PARTLY_REFUNDED" | "REFUNDED";
+        StorefrontOrderNote: "RETURN_REQUESTED" | "RETURN_IN_PROGRESS" | "EXCHANGE_IN_PROGRESS" | "SEVERAL_REQUESTS" | "REFUND_IN_PROGRESS" | "READY_TO_COLLECT" | "AWAITING_TRANSFER" | "PARTLY_REFUNDED" | "REFUNDED";
         StorefrontOrderPaymentMethodDto: {
             /** @description D218: the cards this method takes in the order's market (VISA, MASTERCARD, …). */
             acceptedCardBrands: string[];

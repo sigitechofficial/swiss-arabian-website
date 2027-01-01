@@ -5844,7 +5844,7 @@
                 "$ref": "#/components/schemas/StorefrontOrderNote"
               }
             ],
-            "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+            "description": "What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.",
             "nullable": true
           },
           "payable": {
@@ -8882,13 +8882,14 @@
         "type": "object"
       },
       "StorefrontOrderNote": {
-        "description": "What else is going on beside the status (an open return or exchange, a refund); null when nothing.",
+        "description": "What else is going on beside the status (an open return or exchange, a parcel waiting to be collected, a refund); null when nothing.",
         "enum": [
           "RETURN_REQUESTED",
           "RETURN_IN_PROGRESS",
           "EXCHANGE_IN_PROGRESS",
           "SEVERAL_REQUESTS",
           "REFUND_IN_PROGRESS",
+          "READY_TO_COLLECT",
           "AWAITING_TRANSFER",
           "PARTLY_REFUNDED",
           "REFUNDED"

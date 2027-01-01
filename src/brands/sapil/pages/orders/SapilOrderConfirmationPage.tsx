@@ -155,7 +155,7 @@ export function SapilOrderConfirmationPage({ orderId }: { orderId: string }) {
       headline={headline}
       intro={intro}
       highlight={{ label: t("account.odTotalLabel"), value: total, detail: paymentLabel }}
-      steps={details.showProgress && !transfer ? orderSteps(t, details.currentStep) : undefined}
+      steps={details.showProgress && !transfer ? orderSteps(t, details.currentStep, order.customerState) : undefined}
       // Until the transfer comes the bank details are the next step, so they stand first.
       notices={
         <>
