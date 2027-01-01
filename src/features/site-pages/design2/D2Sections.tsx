@@ -287,7 +287,7 @@ function InfoList({
   config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
 }) {
   return (
-    <section className="d2-gutter py-10 md:py-14">
+    <section className="d2-gutter py-8 md:py-10">
       <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 d2-sticky-side">
           {config.numeral ? (
@@ -312,18 +312,18 @@ function InfoList({
             </p>
           ) : null}
         </div>
-        <ul className="m-0 flex min-w-0 flex-[2_1_560px] list-none flex-col gap-8 p-0">
+        <ul className="m-0 flex min-w-0 flex-[2_1_560px] list-none flex-col gap-5 p-0">
           {config.items.map((row) => (
             <li
               key={row.id}
               className="flex flex-wrap gap-x-8 gap-y-1.5"
             >
-              <h3 className="flex-[1_1_220px] text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
+              <h3 className="flex-[1_1_220px] text-body-lg leading-6 font-medium">
                 {row.title}
               </h3>
               <CardText
                 card={row}
-                className="min-w-0 flex-[1.7_1_340px] text-body-lg leading-6.75 text-d2-cocoa"
+                className="min-w-0 flex-[1.7_1_340px] text-body leading-6 text-d2-cocoa"
               />
             </li>
           ))}
@@ -339,7 +339,7 @@ function PicturePair({
   config: Extract<D2Section, { type: "PICTURE_PAIR" }>["config"];
 }) {
   return (
-    <section className="bg-d2-linen d2-gutter py-10 md:py-14">
+    <section className="bg-d2-linen d2-gutter py-8 md:py-10">
       <div className="flex flex-col gap-12">
         <div className="flex flex-wrap gap-x-18 gap-y-5">
           <h2
@@ -353,9 +353,9 @@ function PicturePair({
             </p>
           ) : null}
         </div>
-        <div className="grid grid-cols-1 gap-x-6 gap-y-8 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-6 gap-y-6 md:grid-cols-2">
           {config.items.map((picture) => (
-            <figure key={picture.id} className="m-0 flex flex-col gap-5">
+            <figure key={picture.id} className="m-0 flex flex-col gap-3">
               <SizedImage
                 src={picture.image}
                 alt={picture.imageAlt ?? ""}
@@ -369,7 +369,7 @@ function PicturePair({
                     {picture.eyebrow}
                   </span>
                 ) : null}
-                <span className="text-title leading-7 font-medium">
+                <span className="text-body-lg leading-6 font-medium">
                   {picture.caption}
                 </span>
               </figcaption>
@@ -388,7 +388,7 @@ function ImageWithText({
 }) {
   const href = d2Href(config.link);
   return (
-    <section className="d2-gutter py-10 md:py-14">
+    <section className="d2-gutter py-8 md:py-10">
       <div className="flex flex-wrap items-center gap-x-18 gap-y-10">
         <SizedImage
           src={config.image}
@@ -437,7 +437,7 @@ function InfoGrid({
         : "";
   return (
     <section
-      className={`d2-gutter ${config.layout === "columns" ? "py-8 md:py-10" : "bg-d2-linen py-10 md:py-14"}`}
+      className={`d2-gutter ${config.layout === "columns" ? "py-8 md:py-10" : "bg-d2-linen py-8 md:py-10"}`}
     >
       <SectionHeading
         eyebrow={config.eyebrow}
@@ -452,7 +452,7 @@ function InfoGrid({
             key={card.id}
             className="flex flex-col gap-2"
           >
-            <h3 className="text-title leading-7 font-medium">{card.title}</h3>
+            <h3 className="text-body-lg leading-6 font-medium">{card.title}</h3>
             <CardText
               card={card}
               className="text-body-lg leading-6.75 text-d2-cocoa"
@@ -488,7 +488,7 @@ function InfoCards({
       <ul className={`mt-8 grid grid-cols-1 gap-5 ${columns}`}>
         {config.items.map((card) => (
           <li key={card.id} className="flex flex-col gap-3 d2-card p-6 md:p-7">
-            <h3 className="flex items-start gap-2.5 text-title-sm leading-6.5 font-medium">
+            <h3 className="flex items-start gap-2.5 text-body-lg leading-6 font-medium">
               {card.mark === "yes" ? (
                 <Check
                   aria-hidden="true"
@@ -522,7 +522,7 @@ function Steps({
   dense?: boolean;
 }) {
   return (
-    <section className={`d2-gutter ${dense ? "py-7 md:py-8" : "py-10 md:py-14"}`}>
+    <section className={`d2-gutter ${dense ? "py-7 md:py-8" : "py-8 md:py-10"}`}>
       <SectionHeading
         eyebrow={config.eyebrow}
         heading={config.heading}
@@ -543,7 +543,7 @@ function Steps({
             >
               {String(index + 1).padStart(2, "0")}
             </span>
-            <h3 className={dense ? "text-body leading-6 font-medium" : "text-title leading-7 font-medium"}>{step.title}</h3>
+            <h3 className={dense ? "text-body leading-6 font-medium" : "text-body-lg leading-6 font-medium"}>{step.title}</h3>
             {step.body ? (
               <p className={dense ? "text-label leading-5 text-d2-cocoa" : "text-body-lg leading-6.75 text-d2-cocoa"}>
                 {step.body}
@@ -595,7 +595,7 @@ export function D2LinkList({
   }
   if (config.style === "dark") {
     return (
-      <section className="bg-d2-linen d2-gutter py-10 md:py-14">
+      <section className="bg-d2-linen d2-gutter py-8 md:py-10">
         <div className="flex flex-wrap items-start gap-x-18 gap-y-8">
           <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
             {config.numeral ? (
@@ -651,7 +651,7 @@ export function D2LinkList({
   return (
     <section
       // Dense: 32px at most above and below (owner 2027-01-01).
-      className={`bg-d2-linen d2-gutter ${dense ? "py-7 md:py-8" : "py-10 md:py-14"}`}
+      className={`bg-d2-linen d2-gutter ${dense ? "py-7 md:py-8" : "py-8 md:py-10"}`}
     >
       <div className={`flex flex-wrap gap-x-18 ${dense ? "gap-y-3" : "gap-y-7"}`}>
         <div
@@ -715,7 +715,7 @@ function CtaBand({
   const secondHref = d2Href(config.secondaryLink);
   if (config.style === "card") {
     return (
-      <section className="d2-gutter py-10 md:py-14">
+      <section className="d2-gutter py-8 md:py-10">
         <div className="flex flex-wrap overflow-hidden d2-card">
           {config.image ? (
             <SizedImage

@@ -69,7 +69,7 @@ export function D2FaqView({
     <>
       <section className="d2-gutter">
         <div className="relative -mt-7 flex flex-col gap-6 d2-card px-5 py-6 md:-mt-14 md:p-8">
-          <h2 className="text-title-sm leading-6.5 font-medium md:text-title md:leading-7">
+          <h2 className="text-title-sm leading-6.5 font-normal md:text-title md:leading-7">
             {t("designPages.faqHeading")}
           </h2>
           <label className="relative block">
@@ -159,7 +159,7 @@ export function D2FaqView({
                     <summary className="flex cursor-pointer list-none items-start justify-between gap-5 py-3 marker:hidden [&::-webkit-details-marker]:hidden">
                       <span
                         dir="auto"
-                        className="min-w-0 flex-1 text-start text-title-sm leading-6.5 font-medium"
+                        className="min-w-0 flex-1 text-start text-body-lg leading-6 font-normal"
                         dangerouslySetInnerHTML={{ __html: item.questionHtml }}
                       />
                       <Plus
@@ -202,7 +202,7 @@ export function D2FaqView({
               const inner = (
                 <>
                   <span className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
-                    <span className="text-title leading-7 font-medium">{link.title}</span>
+                    <span className="text-body-lg leading-6 font-medium">{link.title}</span>
                     {link.note ? <span className="text-d2-cocoa">{link.note}</span> : null}
                   </span>
                   <ArrowIcon />
