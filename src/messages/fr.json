@@ -2833,7 +2833,7 @@
   "checkout.pickup.countOf": "{shown} points de retrait affichés sur {count}. Recherchez le plus proche de vous.",
   "checkout.pickup.full": "Complet",
   "checkout.pickup.keptFor": {
-    "one": "Gardée sur place au moins {count} jour",
+    "one": "Gardée sur place {count} jour",
     "many": "Gardée sur place au moins {count} jours",
     "other": "Gardée sur place au moins {count} jours"
   },

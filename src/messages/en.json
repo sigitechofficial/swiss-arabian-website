@@ -2891,7 +2891,7 @@
   "checkout.pickup.countOf": "Showing {shown} of {count} pickup points. Search to find one near you.",
   "checkout.pickup.full": "Full now",
   "checkout.pickup.keptFor": {
-    "one": "Kept there for at least {count} day",
+    "one": "Kept there for {count} day",
     "other": "Kept there for at least {count} days"
   },
   "checkout.pickup.map": "Map of the pickup points",
