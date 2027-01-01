@@ -15,6 +15,11 @@ export type CompanionProduct = {
   fragranceFamilyCodes?: string[];
   /** Star average and number of reviews; null without reviews. */
   rating?: CardRatingValue | null;
+  /** EDP / Extrait and the product tags ("gender:him"): the card's pills, as on product cards. */
+  concentration?: "edp" | "extrait" | null;
+  tags?: string[];
+  /** Who the shop says it is for, when no tag says it. */
+  targetGender?: "MEN" | "WOMEN" | "UNISEX" | null;
 };
 
 export type CompanionGroup = {
@@ -85,6 +90,9 @@ function readProduct(value: unknown): CompanionProduct | null {
     inStock: row.inStock === true,
     fragranceFamilyCodes: readFragranceFamilyCodes(row.fragranceFamilyCodes),
     rating: readCardRating(row.rating),
+    concentration: row.concentration === "edp" || row.concentration === "extrait" ? row.concentration : null,
+    targetGender: row.targetGender === "MEN" || row.targetGender === "WOMEN" || row.targetGender === "UNISEX" ? row.targetGender : null,
+    tags: Array.isArray(row.tags) ? row.tags.filter((tag): tag is string => typeof tag === "string").slice(0, 50) : [],
   };
 }
 
