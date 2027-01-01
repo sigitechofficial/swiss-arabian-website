@@ -24,6 +24,8 @@ export type CountryMarketSuggestion = {
   current: CountryMarketOption;
   /** The country's name in the page's language (falls back to the market name). */
   countryName: string;
+  /** What the shopper switches to: the country's name, or a market of many countries by its own (889). */
+  switchTo: string;
   /** Lines in the current market's bag: a prompt says the bag is kept when there are any. */
   bagLineCount: number;
   /** Switch to the suggested market (no second question: the prompt asked it, QA-42). */
