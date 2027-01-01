@@ -20,7 +20,7 @@ import { OfferListNoIndex } from "@/features/catalog/components/OfferListNoIndex
 import { useOfferUnavailable } from "@/features/catalog/hooks/useOfferUnavailable";
 import type { OfferUnavailable } from "@/features/catalog/api/catalog.service";
 import { SapilOfferTile } from "../../components/catalog/SapilOfferTile";
-import { COLLECTION_DEFAULT_SORT, type CatalogListingQuery } from "@/features/catalog/types/catalogFacets";
+import { collectionDefaultSort, type CatalogListingQuery, type CatalogListingSort } from "@/features/catalog/types/catalogFacets";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { stripHtml } from "@/features/catalog/utils/stripHtml";
 import { metafieldMediaUrl } from "@/features/catalog/utils/collectionMetafields";
@@ -445,7 +445,10 @@ function CollectionLikeView({
   crumbs,
   moreDetails = [],
   bare = false,
+  defaultSort,
 }: ListingProps & {
+  /** What the listing opens on (collections); none: the shop's own order. */
+  defaultSort?: CatalogListingSort;
   /** Sapil v2 (Design 2): the page's own story shows the name, words and photos; only the rest is drawn. */
   bare?: boolean;
   /** Website-visible fields without a layout of their own, under the hero ("More details"). */
@@ -463,7 +466,7 @@ function CollectionLikeView({
     listingQuery,
     initialListing,
     initialZoneCode,
-    defaultSort: kind === "collection" ? COLLECTION_DEFAULT_SORT : undefined,
+    defaultSort,
   });
   const explore = useKeepExploring({ products: listing.products, excludeSlug: kind === "collection" ? slug : undefined, promos: false });
   const color = pastelFor(slug);
@@ -578,6 +581,7 @@ export function SapilCollectionView({
       rememberBrowsedCollection({ slug: collection.slug, name: collection.name });
     }
   }, [collection?.slug, collection?.name]);
+  const defaultSort = collectionDefaultSort(collection);
   const name = collection?.name || slug;
   const heading = collection?.heading?.trim();
   const photo =
@@ -589,6 +593,8 @@ export function SapilCollectionView({
       {...props}
       bare={bare}
       moreDetails={moreDetails}
+      listingQuery={{ ...props.listingQuery, sort: props.listingQuery.sort ?? defaultSort }}
+      defaultSort={defaultSort}
       kind="collection"
       slug={slug}
       source={{ kind: "collection", slug }}
@@ -607,7 +613,7 @@ export function SapilCollectionViewFromUrl({
   initialListing,
   ...props
 }: Omit<ListingProps, "listingQuery"> & { serverPage: number; slug: string; collection: CatalogCollection | null; bare?: boolean }) {
-  const { listingQuery, useServerListing } = useUrlListingQuery(serverPage, COLLECTION_DEFAULT_SORT);
+  const { listingQuery, useServerListing } = useUrlListingQuery(serverPage, collectionDefaultSort(props.collection));
   return <SapilCollectionView {...props} listingQuery={listingQuery} initialListing={useServerListing ? initialListing : null} />;
 }
 

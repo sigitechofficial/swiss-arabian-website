@@ -5,7 +5,7 @@ import { CatalogPageView } from "./CatalogPageView";
 import { CollectionDetailPageView } from "@/features/collections/components/CollectionDetailPageView";
 import { CategoryDetailPageView } from "@/features/collections/components/CategoryDetailPageView";
 import { useUrlListingQuery } from "../hooks/useUrlListingQuery";
-import { COLLECTION_DEFAULT_SORT } from "../types/catalogFacets";
+import { collectionDefaultSort } from "../types/catalogFacets";
 
 /**
  * Listing views that read their filters from the address. Pages render them
@@ -36,7 +36,7 @@ export function CollectionDetailPageViewFromUrl({
   initialListing,
   ...props
 }: WithServerPage<ComponentProps<typeof CollectionDetailPageView>>) {
-  const { listingQuery, useServerListing } = useUrlListingQuery(serverPage, COLLECTION_DEFAULT_SORT);
+  const { listingQuery, useServerListing } = useUrlListingQuery(serverPage, collectionDefaultSort(props.collection));
   return (
     <CollectionDetailPageView
       {...props}
