@@ -116,8 +116,8 @@ export function OfferShop({ code }: { code: string }) {
     <article className="flex w-full min-w-0 flex-col pb-16 max-[899px]:pb-28" data-weight-cap="">
       {/* Not pinned (owner, 2027-01-01: it covered the products): once its button scrolls away, the slim
           bar at the foot of the screen (OfferShopBar) carries the picks, the total and the button. */}
-      <div className="py-3">
-        <div className="grid grid-cols-[minmax(0,1fr)] items-stretch gap-4 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
+      <div className="scroll-mt-4 py-3" data-offer-builder>
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 min-[900px]:grid-cols-[minmax(0,1fr)_340px]">
           <div className="min-w-0 rounded-[8px] bg-white p-5 shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)]">
             <header className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
               <h1 className="m-0 min-w-0 [overflow-wrap:anywhere] font-[family-name:var(--font-display)] text-title-lg leading-[1.15] font-normal tracking-[-0.01em] text-[#1a1a1a] max-[599px]:text-title">
@@ -270,9 +270,6 @@ export function OfferShop({ code }: { code: string }) {
             </section>
           </div>
           <aside className="flex flex-col rounded-[8px] bg-white p-5 shadow-[0_1px_2px_rgba(36,31,27,0.04),0_10px_30px_rgba(36,31,27,0.06)]">
-            {/* QA-116b: the box keeps one shape from the first load (rows with placeholder bars until
-                the first quote, the saving row's place kept, a two-line status), so a pick never changes
-                its height and moves the products under it. */}
             <div className="flex items-baseline justify-between gap-3 text-label text-[var(--ink-2)]">
               {/* O1: with pieces already in the bag, the amounts are the bag plus the picks. */}
               <span className={nothingYet ? "invisible" : undefined}>{preview?.includesBag ? t("bundle.yourBagRow") : t("bundle.initialPrice")}</span>
@@ -315,6 +312,7 @@ export function OfferShop({ code }: { code: string }) {
             <button
               className={`mt-4 flex min-h-11 w-full items-center justify-center rounded-full border-0 px-3 text-body-sm font-medium whitespace-nowrap text-white ${ready ? "cursor-pointer bg-copper hover:bg-copper-deep" : "cursor-not-allowed bg-black/[0.08] text-black/40!"}`}
               ref={summaryButtonRef}
+              data-offer-add
               type="button"
               disabled={!ready}
               aria-describedby={statusId}
@@ -597,23 +595,34 @@ function OfferGroupSection({
 function ScrollToOpenGroup({ groups }: { groups: { id: string; full: boolean }[] }) {
   const filled = groups.filter((group) => group.full).length;
   const before = useRef<number | null>(null);
+  // The latest groups, read when the move happens; the move itself runs only when the count changes
+  // (a new array every render must not cancel a move in progress).
+  const latest = useRef(groups);
+  latest.current = groups;
   useEffect(() => {
     const was = before.current;
     before.current = filled;
     // On arrival only when something is already filled; later, when a pick fills one more.
     if (was === null ? filled === 0 : filled <= was) return;
-    const next = groups.find((group) => !group.full);
-    if (!next) return;
-    const target = document.getElementById(`offer-group-${next.id}`);
-    if (!target) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    // Once the group above has folded and the page has settled, so the heading lands under the header.
-    const timer = window.setTimeout(() => {
-      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+    // Once the group above has folded and the page has settled.
+    window.setTimeout(() => {
+      const next = latest.current.find((group) => !group.full);
+      if (!next) {
+        // The set is complete: back to the summary, its button ready to press (owner, 2027-01-01).
+        // On a phone the builder stacks, so this is the tray with the summary under it.
+        if (was === null) return;
+        document.querySelector("[data-offer-builder]")?.scrollIntoView({ behavior, block: "start" });
+        document.querySelector<HTMLElement>("[data-offer-add]")?.focus({ preventScroll: true });
+        return;
+      }
+      const target = document.getElementById(`offer-group-${next.id}`);
+      if (!target) return;
+      target.scrollIntoView({ behavior, block: "start" });
       // After a pick, the pressed button may have folded away: the reader goes on with the next group.
       if (was !== null) target.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
     }, 80);
-    return () => window.clearTimeout(timer);
-  }, [filled, groups]);
+  }, [filled]);
   return null;
 }

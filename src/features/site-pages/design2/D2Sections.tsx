@@ -204,7 +204,7 @@ function FactCards({
 }) {
   if (config.layout === "open") {
     return (
-      <section className="d2-gutter py-12 md:py-16">
+      <section className="d2-gutter py-8 md:py-10">
         {config.heading ? <SectionHeading heading={config.heading} /> : null}
         <ul
           className={`${config.heading ? "mt-8" : ""} grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none`}
@@ -287,7 +287,7 @@ function InfoList({
   config: Extract<D2Section, { type: "INFO_CARDS" }>["config"];
 }) {
   return (
-    <section className="d2-gutter py-16 md:py-24">
+    <section className="d2-gutter py-10 md:py-14">
       <div className="flex flex-wrap items-start gap-x-18 gap-y-7">
         <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2 d2-sticky-side">
           {config.numeral ? (
@@ -339,7 +339,7 @@ function PicturePair({
   config: Extract<D2Section, { type: "PICTURE_PAIR" }>["config"];
 }) {
   return (
-    <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+    <section className="bg-d2-linen d2-gutter py-10 md:py-14">
       <div className="flex flex-col gap-12">
         <div className="flex flex-wrap gap-x-18 gap-y-5">
           <h2
@@ -388,7 +388,7 @@ function ImageWithText({
 }) {
   const href = d2Href(config.link);
   return (
-    <section className="d2-gutter py-16 md:py-24">
+    <section className="d2-gutter py-10 md:py-14">
       <div className="flex flex-wrap items-center gap-x-18 gap-y-10">
         <SizedImage
           src={config.image}
@@ -437,7 +437,7 @@ function InfoGrid({
         : "";
   return (
     <section
-      className={`d2-gutter ${config.layout === "columns" ? "py-12 md:py-16" : "bg-d2-linen py-16 md:py-24"}`}
+      className={`d2-gutter ${config.layout === "columns" ? "py-8 md:py-10" : "bg-d2-linen py-10 md:py-14"}`}
     >
       <SectionHeading
         eyebrow={config.eyebrow}
@@ -522,7 +522,7 @@ function Steps({
   dense?: boolean;
 }) {
   return (
-    <section className={`d2-gutter ${dense ? "py-7 md:py-8" : "py-16 md:py-24"}`}>
+    <section className={`d2-gutter ${dense ? "py-7 md:py-8" : "py-10 md:py-14"}`}>
       <SectionHeading
         eyebrow={config.eyebrow}
         heading={config.heading}
@@ -595,7 +595,7 @@ export function D2LinkList({
   }
   if (config.style === "dark") {
     return (
-      <section className="bg-d2-linen d2-gutter py-16 md:py-24">
+      <section className="bg-d2-linen d2-gutter py-10 md:py-14">
         <div className="flex flex-wrap items-start gap-x-18 gap-y-8">
           <div className="flex min-w-0 flex-[1_1_300px] flex-col gap-2">
             {config.numeral ? (
@@ -651,7 +651,7 @@ export function D2LinkList({
   return (
     <section
       // Dense: 32px at most above and below (owner 2027-01-01).
-      className={`bg-d2-linen d2-gutter ${dense ? "py-7 md:py-8" : "py-16 md:py-24"}`}
+      className={`bg-d2-linen d2-gutter ${dense ? "py-7 md:py-8" : "py-10 md:py-14"}`}
     >
       <div className={`flex flex-wrap gap-x-18 ${dense ? "gap-y-3" : "gap-y-7"}`}>
         <div
@@ -715,7 +715,7 @@ function CtaBand({
   const secondHref = d2Href(config.secondaryLink);
   if (config.style === "card") {
     return (
-      <section className="d2-gutter py-16 md:py-24">
+      <section className="d2-gutter py-10 md:py-14">
         <div className="flex flex-wrap overflow-hidden d2-card">
           {config.image ? (
             <SizedImage

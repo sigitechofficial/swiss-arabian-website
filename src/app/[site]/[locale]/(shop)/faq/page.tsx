@@ -58,6 +58,8 @@ export default async function FaqPage() {
         {content && design2 && hero && hero.type === "PAGE_HERO" ? (
           <div className="medium-only bg-d2-ivory text-body-lg leading-6.75 text-d2-espresso">
             <D2Hero
+              compact
+              smallTitle
               config={hero.config}
               breadcrumb={{ homeLabel: t("home"), label: hero.config.title, ariaLabel: t("designPages.breadcrumb") }}
             />
