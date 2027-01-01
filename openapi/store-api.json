@@ -11800,6 +11800,30 @@
             },
             "type": "object"
           },
+          "pageFonts": {
+            "description": "Fonts of the information pages (FAQ, policies, Our story, Contact), admin Website → Page designs: the brand's own font (BRAND) or the reading font (READING), for headings and body text. The market's own choice, else the brand's.",
+            "example": {
+              "body": "READING",
+              "heading": "READING"
+            },
+            "properties": {
+              "body": {
+                "enum": [
+                  "BRAND",
+                  "READING"
+                ],
+                "type": "string"
+              },
+              "heading": {
+                "enum": [
+                  "BRAND",
+                  "READING"
+                ],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
           "paymentBadgeGroups": {
             "$ref": "#/components/schemas/SitePaymentBadgeGroupsDto"
           },
@@ -11907,6 +11931,7 @@
           "pdpPromises",
           "whatsappMarketing",
           "pageDesigns",
+          "pageFonts",
           "fragranceFamilies"
         ],
         "type": "object"
@@ -14374,12 +14399,23 @@
             "nullable": true,
             "type": "string"
           },
+          "keywords": {
+            "description": "COUNTRY: other words that find it (code, nationality words, short forms, other scripts).",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "label": {
             "type": "string"
           },
           "note": {
             "nullable": true,
             "type": "string"
+          },
+          "pinned": {
+            "description": "COUNTRY: suggested at the top (the market's own country).",
+            "type": "boolean"
           },
           "value": {
             "type": "string"
