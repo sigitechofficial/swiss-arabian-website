@@ -11,6 +11,7 @@ import { takeBagFromServer } from "@/features/cart/api/applyServerCart";
 import { getOrder, pollUntilPaymentSettles } from "../api/orders.service";
 import type { OrderAddressSummary, OrderResponse } from "../types/checkout";
 import { useAdPurchase } from "@/lib/analytics/useAdEvents";
+import { appliedCouponCodes } from "@/features/promotions/types/promotions";
 
 export type OrderPaymentState = "success" | "pending" | "failed";
 
@@ -161,7 +162,11 @@ export function useOrderConfirmation(orderId: string) {
   const paymentStatus = settle.data?.status ?? order?.paymentStatus;
   const state: OrderPaymentState = orderPaymentState(paymentStatus);
 
-  useAdPurchase(order && state === "success" && !endedOrderKind(order.customerState) ? order : null);
+  useAdPurchase(
+    order && state === "success" && !endedOrderKind(order.customerState)
+      ? { ...order, coupons: appliedCouponCodes(order.promotions) }
+      : null,
+  );
 
   // UAE-G1235: the bag icon counted the ordered items on this page. Only two of the ways here
   // emptied the bag on the way; the server knows the bag after an order for all of them. Asked as
