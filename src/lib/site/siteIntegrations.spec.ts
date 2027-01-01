@@ -13,7 +13,7 @@ const cacheCalls: Array<{ keys: string[]; options: { tags: string[]; revalidate:
 
 import { POST } from "@/app/api/site-config/revalidate/route";
 import { loadSiteIntegrations, parseSiteIntegrations, SITE_INTEGRATIONS_REVALIDATE_SECONDS } from "./siteIntegrations";
-import { ALL_SIGN_IN_WAYS, SITE_INTEGRATIONS_OFF, siteIntegrationsTag } from "./siteIntegrations.types";
+import { ALL_SIGN_IN_WAYS, PDP_PROMISES_ALL_ON, SITE_INTEGRATIONS_OFF, siteIntegrationsTag } from "./siteIntegrations.types";
 import { checkSiteRefresh, siteRefreshSignature } from "./siteRefreshSignature";
 
 const full = {
@@ -37,6 +37,7 @@ const full = {
   firstPartyTracking: false,
   consentRequired: false,
   cookieBanner: { en: { title: "Cookies at our shop" }, ar: { body: "نص" } },
+  pdpPromises: { dispatchCountdown: false, deliveryDays: true, freeDelivery: true, returns: false },
   pageDesigns: { contact: 2, "policy.refund": 2 },
   fragranceFamilies: { "white-floral": { en: "White Floral", ar: "زهور بيضاء" } },
   whatsappMarketing: { wordingVersion: "2026-12-30", texts: { en: "News on WhatsApp, to {phone}.", ar: "أخبار على {phone}." } },
@@ -68,6 +69,11 @@ describe("parseSiteIntegrations (backend answer → what the page may load)", ()
     const { cookieBanner: _c, ...older } = full;
     expect(parseSiteIntegrations(older).cookieBanner).toEqual({});
     expect(parseSiteIntegrations({ ...full, cookieBanner: { en: { title: 5 } } }).cookieBanner).toEqual({});
+    // Product-page promise lines: all shown when an older backend does not send them, or sends them malformed.
+    const { pdpPromises: _p, ...noPromises } = full;
+    expect(parseSiteIntegrations(noPromises).pdpPromises).toEqual(PDP_PROMISES_ALL_ON);
+    expect(parseSiteIntegrations({ ...full, pdpPromises: { returns: "no" } }).pdpPromises).toEqual(PDP_PROMISES_ALL_ON);
+    expect(SITE_INTEGRATIONS_OFF.pdpPromises).toEqual(PDP_PROMISES_ALL_ON);
     expect(SITE_INTEGRATIONS_OFF.cookieBanner).toEqual({});
   });
 
@@ -181,7 +187,7 @@ describe("loadSiteIntegrations", () => {
     const [url] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toMatch(/\/storefront\/site\/integrations\?market=KSA$/);
     const call = cacheCalls[cacheCalls.length - 1];
-    expect(call.keys).toEqual(["site-integrations", "v9", "swissarabian.com", "KSA"]);
+    expect(call.keys).toEqual(["site-integrations", "v10", "swissarabian.com", "KSA"]);
     expect(call.options.tags).toEqual([siteIntegrationsTag("swissarabian.com")]);
   });
 

@@ -167,4 +167,48 @@ describe("LandingReel: films are only for shoppers who reach the row", () => {
     await onScreen(true);
     expect(play).not.toHaveBeenCalled();
   });
+
+  it("the whole film answers a click: the centre one pauses, a side one comes to the centre", async () => {
+    const { container } = render(<LandingReel />);
+    await onScreen(true);
+    Object.defineProperty(centre(container), "paused", { value: false });
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    pause.mockClear();
+    fireEvent.click(centre(container));
+    expect(pause.mock.contexts).toEqual([centre(container)]);
+    const scrollTo = vi.mocked(Element.prototype.scrollTo);
+    scrollTo.mockClear();
+    const side = container.querySelector<HTMLVideoElement>('article[data-side="after"] video')!;
+    fireEvent.click(side);
+    expect(scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it("a side film plays while the mouse rests on it, the centre one waits and plays again after", async () => {
+    const { container } = render(<LandingReel />);
+    await onScreen(true);
+    const middle = centre(container);
+    Object.defineProperty(middle, "paused", { value: false, configurable: true });
+    const side = container.querySelector<HTMLVideoElement>('article[data-side="after"] video')!;
+    const pause = vi.mocked(HTMLMediaElement.prototype.pause);
+    play.mockClear();
+    pause.mockClear();
+    fireEvent.pointerEnter(side, { pointerType: "mouse" });
+    expect(pause.mock.contexts).toEqual([middle]);
+    expect(play.mock.contexts).toEqual([side]);
+    expect(side.muted).toBe(true);
+    play.mockClear();
+    pause.mockClear();
+    fireEvent.pointerLeave(side, { pointerType: "mouse" });
+    expect(pause.mock.contexts).toEqual([side]);
+    expect(play.mock.contexts).toEqual([middle]);
+  });
+
+  it("touch has no hover preview: a tap brings the film to the centre instead", async () => {
+    const { container } = render(<LandingReel />);
+    await onScreen(true);
+    const side = container.querySelector<HTMLVideoElement>('article[data-side="after"] video')!;
+    play.mockClear();
+    fireEvent.pointerEnter(side, { pointerType: "touch" });
+    expect(play).not.toHaveBeenCalled();
+  });
 });

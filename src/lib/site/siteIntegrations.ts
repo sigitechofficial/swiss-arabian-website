@@ -6,6 +6,7 @@ import {
   NO_PAYMENT_BADGE_GROUPS,
   SITE_INTEGRATIONS_OFF,
   siteIntegrationsTag,
+  PDP_PROMISES_ALL_ON,
   type SiteIntegrations,
 } from "./siteIntegrations.types";
 
@@ -95,6 +96,12 @@ const responseSchema = z.object({
     z.string().regex(/^[a-z]{2}(-[A-Za-z]{2,4})?$/),
     z.object({ title: z.string().trim().min(1).max(400).optional(), body: z.string().trim().min(1).max(2000).optional() }),
   ),
+  pdpPromises: z.object({
+    dispatchCountdown: z.boolean(),
+    deliveryDays: z.boolean(),
+    freeDelivery: z.boolean(),
+    returns: z.boolean(),
+  }),
   pageDesigns: z
     .record(z.string().regex(/^[a-z][a-z0-9.-]{0,63}$/), z.number().int().min(1).max(99))
     .refine((value) => Object.keys(value).length <= 100),
@@ -160,6 +167,7 @@ export function parseSiteIntegrations(raw: unknown): SiteIntegrations {
     consentRequired: pick(shape.consentRequired, data.consentRequired, true),
     // Missing or malformed (older backend): the usual words.
     cookieBanner: pick(shape.cookieBanner, data.cookieBanner, {}),
+    pdpPromises: pick(shape.pdpPromises, data.pdpPromises, PDP_PROMISES_ALL_ON),
     // Missing or malformed (older backend): every page shows Design 1.
     pageDesigns: pick(shape.pageDesigns, data.pageDesigns, {}),
     fragranceFamilies: pick(shape.fragranceFamilies, data.fragranceFamilies, {}),
@@ -211,9 +219,9 @@ export async function readSiteIntegrations(
   const market = marketCode?.trim() || null;
   return unstable_cache(
     () => fetchSiteIntegrations(host, market),
-    // "v9": the answer gained whatsappMarketing ("v8": cookieBanner ("v7": fragranceFamilies ("v6": tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns
-    // ("v3": paymentBadgeNames, UAE-G1230; "v2": paymentBadges))))); a kept answer without it is never read as the new shape.
-    ["site-integrations", "v9", host, market ?? ""],
+    // "v10": the answer gained pdpPromises ("v9": whatsappMarketing ("v8": cookieBanner ("v7": fragranceFamilies ("v6": tiktokPixel and snapchatPixel ("v5": metaPixel ("v4": pageDesigns
+    // ("v3": paymentBadgeNames, UAE-G1230; "v2": paymentBadges)))))); a kept answer without it is never read as the new shape.
+    ["site-integrations", "v10", host, market ?? ""],
     {
       revalidate: SITE_INTEGRATIONS_REVALIDATE_SECONDS,
       tags: [siteIntegrationsTag(host)],
