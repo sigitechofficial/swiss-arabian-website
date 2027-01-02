@@ -1,4 +1,5 @@
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import type { StoreSchema } from "@/lib/api/storeApi";
 
 /**
@@ -36,7 +37,7 @@ const cache = new Map<string, Entry>();
 
 async function load(storefrontHost: string): Promise<SiteLookup> {
   const res = await fetch(`${env.apiBaseUrl}/storefront/site`, {
-    headers: { "x-storefront-host": storefrontHost },
+    headers: { "x-storefront-host": storefrontHost, ...backendGateHeaders() },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
   });
   if (res.status === 404) return { status: "unknown" };

@@ -4,6 +4,7 @@ import {
   internalLocalePath,
 } from "@/lib/i18n/localePath";
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import {
   configuredStorefrontHost,
   isLoopbackHost,
@@ -123,7 +124,7 @@ async function loadMap(
   const res = await fetch(
     `${env.apiBaseUrl}/storefront/website/redirects${query}`,
     {
-      headers: { "x-storefront-host": host },
+      headers: { "x-storefront-host": host, ...backendGateHeaders() },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     },
   );

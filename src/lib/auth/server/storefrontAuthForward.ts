@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiBaseUrl, appEnv } from "@/lib/config/runtime";
+import { nameVisitor } from "@/lib/site/visitorAddress";
 import {
   REFRESH_COOKIE_PATH,
   readCookie,
@@ -287,7 +288,7 @@ function forwardedRequestHeaders(
   if (host) headers.set("x-forwarded-host", host);
   if (authorization) headers.set("authorization", authorization);
   if (jsonBody) headers.set("content-type", "application/json");
-  return headers;
+  return nameVisitor(headers, ctx.request.headers);
 }
 
 function withoutSessionCookies(

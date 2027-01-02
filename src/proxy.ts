@@ -50,6 +50,7 @@ import {
   edgeCheck,
   visitorCountry,
 } from "@/lib/site/edge";
+import { nameVisitor } from "@/lib/site/visitorAddress";
 
 /** An address no route matches: rewriting to it renders the global 404. */
 const FEATURE_OFF_SEGMENT = "_section-off";
@@ -174,7 +175,9 @@ export async function proxy(request: NextRequest) {
         headers: { "cache-control": "no-store" },
       });
     }
-    return NextResponse.rewrite(new URL(`${backendPath}${request.nextUrl.search}`, `${backend}/`));
+    return NextResponse.rewrite(new URL(`${backendPath}${request.nextUrl.search}`, `${backend}/`), {
+      request: { headers: nameVisitor(new Headers(request.headers)) },
+    });
   }
 
   // The address the shopper used decides the website (and its own cached pages).

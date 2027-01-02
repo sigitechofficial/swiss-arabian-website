@@ -1,4 +1,5 @@
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import { localePrefixOf, internalLocalePath } from "@/lib/i18n/localePath";
 
 /**
@@ -40,7 +41,7 @@ function unwrap(json: unknown): Record<string, unknown> | null {
 
 async function getJson(url: string, storefrontHost: string): Promise<{ status: number; data: Record<string, unknown> | null }> {
   const res = await fetch(url, {
-    headers: { "x-storefront-host": storefrontHost, accept: "application/json" },
+    headers: { "x-storefront-host": storefrontHost, ...backendGateHeaders(), accept: "application/json" },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     cache: "no-store",
   });

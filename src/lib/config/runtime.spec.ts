@@ -63,7 +63,12 @@ describe("environment settings read when the server runs (deployment plan W4)", 
   });
 
   it("refuses to start with missing or wrong settings; never checks a build", () => {
-    const ok = { NODE_ENV: "production", APP_ENV: "production", API_BASE_URL: "https://api.example" };
+    const ok = {
+      NODE_ENV: "production",
+      APP_ENV: "production",
+      API_BASE_URL: "https://api.example",
+      SITE_REVALIDATE_SECRET: "x".repeat(32),
+    };
     expect(() => assertRuntimeConfig(ok)).not.toThrow();
     expect(() => assertRuntimeConfig({ ...ok, APP_ENV: undefined })).toThrow(/APP_ENV must be one of/);
     expect(() => assertRuntimeConfig({ ...ok, API_BASE_URL: "" })).toThrow(/API_BASE_URL is required/);
@@ -72,6 +77,8 @@ describe("environment settings read when the server runs (deployment plan W4)", 
       /production only/,
     );
     expect(() => assertRuntimeConfig({ ...ok, STOREFRONT_HOST: "x.test" })).toThrow(/local-only/);
+    expect(() => assertRuntimeConfig({ ...ok, SITE_REVALIDATE_SECRET: "short" })).toThrow(/SITE_REVALIDATE_SECRET/);
+    expect(() => assertRuntimeConfig({ ...ok, APP_ENV: "dev", SITE_REVALIDATE_SECRET: undefined })).not.toThrow();
     expect(() => assertRuntimeConfig({ NEXT_PHASE: "phase-production-build" })).not.toThrow();
   });
 });

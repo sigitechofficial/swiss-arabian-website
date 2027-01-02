@@ -251,6 +251,27 @@ describe("proxy: the browser's API calls go to this environment's backend (W4)",
     expect(other.headers.get("x-middleware-rewrite")).toBe("http://api.test/storefront/authors");
   });
 
+  it("names the visitor to the backend itself, whatever the browser wrote (UAE-G1658)", async () => {
+    vi.stubEnv("SITE_REVALIDATE_SECRET", "a-shared-secret-of-at-least-32-characters");
+    vi.stubEnv("TRUSTED_EDGE_IDS", "fd-profile-1");
+    try {
+      const response = await proxy(
+        request("/storefront/cart", {
+          "x-azure-fdid": "fd-profile-1",
+          "x-forwarded-for": "8.8.8.8, 203.0.113.7, 147.243.0.1",
+          "x-visitor-address": "v1;1;8.8.8.8;forged",
+          "x-storefront-host": "uae.swissarabian.com",
+        }),
+      );
+      expect(response.headers.get("x-middleware-rewrite")).toBe("http://api.test/storefront/cart");
+      expect(forwarded(response, "x-visitor-address")).toMatch(/^v1;\d+;203\.0\.113\.7;[0-9a-f]{64}$/);
+      expect(forwarded(response, "x-azure-fdid")).toBe("fd-profile-1");
+      expect(forwarded(response, "x-storefront-host")).toBe("uae.swissarabian.com");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("does not forward anything else (the backend's webhooks are not on the website)", async () => {
     const response = await proxy(request("/webhooks/stripe"));
     expect(response.headers.get("x-middleware-rewrite") ?? "").not.toContain("api.test");
