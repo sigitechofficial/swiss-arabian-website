@@ -143,7 +143,7 @@ const ALLOWED: Record<string, string[]> = {
   // Open Graph `product:availability` and robots values (enumerations read by crawlers).
   "app/[site]/[locale]/(shop)/products/[slug]/page.tsx": ["in stock", "out of stock"],
   "features/catalog/components/OfferListNoIndex.tsx": ["noindex, follow"],
-  "lib/seo/siteRobots.ts": ["Disallow: {}", "Host: {}", "Sitemap: {}"],
+  "lib/seo/siteRobots.ts": ["Allow: {}", "Disallow: {}", "Host: {}", "Sitemap: {}"],
   // ISO 15924 script codes.
   "lib/i18n/locales.ts": ["Arab", "Hebr", "Thaa", "Syrc", "Nkoo", "Adlm", "Rohg", "Mand", "Samr", "Mend"],
   // Sent to the backend for staff, D365 and couriers (one language, like the backend writes them).
