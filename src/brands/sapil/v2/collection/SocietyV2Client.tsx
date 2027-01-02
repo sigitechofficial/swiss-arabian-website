@@ -14,6 +14,8 @@ import { localizeHref } from "@/lib/i18n/localePath";
 import { useLocaleConfig } from "@/lib/i18n/ShopLocaleProvider";
 import type { V2Product } from "../home/HomeV2Client";
 import { SOCIETY_BASE, SOCIETY_COLLECTION_SLUG, SOCIETY_PRODUCTS, SOCIETY_SET_SLUG } from "./societyData";
+import { bottleTones, ownBottleColour } from "../shared/bottleTones";
+import { leaveAtTop } from "../shared/leaveAtTop";
 import { V2ShopHeader } from "../shop/V2ShopFrame";
 import { useV2Chrome } from "../shop/useV2Chrome";
 import { V2CollectionPager } from "../shop/V2CollectionPager";
@@ -47,6 +49,8 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
     const p = products[s.slug];
     const name = p?.name ?? `${m("line1")} ${m("line2")}`;
     const lead = esc(m("lead")).replace("{em}", "<em>").replace("{/em}", "</em>");
+    // The room follows the admin's bottle colour; the design's tuned colours while the product has none.
+    const tones = bottleTones(ownBottleColour(s.slug, p?.bottleColor));
     return {
       k,
       n: name,
@@ -59,9 +63,9 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
       H: m("heart"),
       B: m("base"),
       life: m("life"),
-      bg: s.bg,
-      ac: s.ac,
-      c2: s.c2,
+      bg: tones?.room ?? s.bg,
+      ac: tones?.accent ?? s.ac,
+      c2: tones?.deep ?? s.c2,
       N: [0, 1, 2].map((j) => [m(`note${j}Name`), m(`note${j}Text`)]),
       lead,
       F: [
@@ -72,7 +76,8 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
         [tk("factVolume"), tk("ml"), tk("factVolumeText", { colour: m("colour") })],
         [tk("factSignature"), m("signature"), m("signatureText")],
       ],
-      href: href(`/products/${s.slug}`),
+      // The product's real address (the live shop's handle on dev and production), else the design's.
+      href: href(`/products/${products[s.slug]?.slug ?? s.slug}`),
       priceText: priceTexts[i] ?? "",
       shopLabel: tk("shopLabel", { name }),
     };
@@ -126,6 +131,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
     return () => {
       cancelled = true;
       stop?.();
+      leaveAtTop();
     };
     // The scene is built once for the page's life.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -257,7 +263,7 @@ export function SocietyV2Client({ products, children }: { products: Record<strin
           <p>{tk("joinText")}</p>
           <V2Deal product={set} line={(price) => tk("joinDeal", { price })} save={(percent) => tk("joinSave", { percent })} />
           <div className="ctas">
-            <SapilLink className="btn" data-cur={tk("curShop")} href={`/products/${SOCIETY_SET_SLUG}`}>
+            <SapilLink className="btn" data-cur={tk("curShop")} href={`/products/${set?.slug ?? SOCIETY_SET_SLUG}`}>
               <span>{tk("joinShopSet")}</span>
             </SapilLink>
             <SapilLink className="btn o" data-cur={tk("curHome")} href="/">

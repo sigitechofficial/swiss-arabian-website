@@ -7,8 +7,14 @@ import { useSiteIntegrations } from "@/lib/site/SiteIntegrationsProvider";
 import type { Markdown } from "@/features/catalog/utils/priceSummary";
 import { V2Deal, V2Price, useV2FromPrice } from "../shared/V2Price";
 import { V2Footer } from "../shared/V2Footer";
+import { attachScrollStops } from "../shared/scrollStops";
+import { leaveAtTop } from "../shared/leaveAtTop";
 import { V2ShopHeader } from "../shop/V2ShopFrame";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { bottleTones, ownBottleColour } from "../shared/bottleTones";
+import { designSlug } from "../shared/loadV2Products";
+import { usePublishedHome, type CmsHomeInitial } from "@/features/cms/hooks/usePublishedHome";
+import { cmsMoods, cmsTrend, cmsWorlds, type CmsBottle } from "./cmsLanding";
+import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -23,6 +29,7 @@ import { useNewsletterSignup } from "@/features/newsletter/hooks/useNewsletterSi
 import { useHydrated } from "@/hooks/useHydrated";
 import {
   BEST_SELLERS,
+  HAS_CAMPAIGN,
   FACES,
   HERO_SHELVES,
   LAUNCHES,
@@ -51,16 +58,22 @@ export type V2Product = {
   currency: string | null;
   markdown: Markdown | null;
   sellable: boolean;
+  /** The catalogue's main photo: a collection without a campaign photo shows its first bottle's. */
+  image: string | null;
+  /** The admin's bottle colour (#rrggbb): the landing's launch, Society, panel and chip colours follow it. */
+  bottleColor: string | null;
 };
 
 type Props = {
   products: Record<string, V2Product>;
+  /** The market's published homepage (Website → Homepage), read by the server: the admin's content. */
+  home?: CmsHomeInitial | null;
 };
 
 const LOGO = `${V2_ASSETS}/logo.svg`;
 /** Phones and small tablets (homeV2.css / v2Shop.css 860px layouts): native touch scroll, no "hold" pins, shorter
  *  pinned scenes, Shop by mood without its pinned scroll (owner 2026-12-30: smoother, less jerky, mobile first). */
-const MOOD_PHONE = () => typeof window !== "undefined" && matchMedia("(max-width: 860px)").matches;
+const IS_PHONE = () => typeof window !== "undefined" && matchMedia("(max-width: 860px)").matches;
 const STAGE_KEYS = ["topNotes", "heartNotes", "baseNotes"] as const;
 
 const Arrow = () => (
@@ -72,7 +85,7 @@ const Arrow = () => (
 /** The design's hero shelf depth per bottle (it used a random 0.6–1.2): fixed, so server and browser agree. */
 const depth = (k: number) => (0.6 + ((k * 37) % 60) / 100).toFixed(2);
 
-export function HomeV2Client({ products }: Props) {
+export function HomeV2Client({ products, home }: Props) {
   const t = useSapilCopy();
   const tk = (key: string, values?: Record<string, string | number>) => t(`homeV2.${key}` as SapilCopyKey, values);
   const money = useSapilPrice();
@@ -86,14 +99,54 @@ export function HomeV2Client({ products }: Props) {
   const newsletter = useNewsletterSignup({ source: "home", consentText: tk("newsSub") });
 
   const P = (i: number): V2Product | null => products[V2_PRODUCTS[i]?.slug] ?? null;
+  // A bottle's light wash from the admin's bottle colour; the design's own colour while the product has none.
+  const tone = (i: number, fallback: string) => bottleTones(ownBottleColour(V2_PRODUCTS[i]?.slug ?? "", P(i)?.bottleColor))?.pastel ?? fallback;
+  // The page's products do not change after it loads: the colour lists are worked out once.
+  const launchBgs = useMemo(() => LAUNCHES.map((l) => bottleTones(ownBottleColour(V2_PRODUCTS[l.i]?.slug ?? "", products[V2_PRODUCTS[l.i]?.slug]?.bottleColor))?.pastel ?? l.bg), [products]);
+  const societyBgs = useMemo(() => SOCIETY.map((c) => bottleTones(ownBottleColour(V2_PRODUCTS[c.i]?.slug ?? "", products[V2_PRODUCTS[c.i]?.slug]?.bottleColor))?.pastel ?? c.bg), [products]);
   const ratio = (i: number) => V2_PRODUCTS[i]?.ratio ?? 1;
   const name = (i: number) => P(i)?.name ?? "";
-  const href = (i: number) => `/products/${V2_PRODUCTS[i].slug}`;
+  // The product's real address (the live shop's handle on dev and production), else the design's.
+  const href = (i: number) => `/products/${P(i)?.slug ?? V2_PRODUCTS[i].slug}`;
   const priceH = (i: number) => <V2Price product={P(i)} />;
   const bottle = (i: number, cls = "") => (
     // eslint-disable-next-line @next/next/no-img-element
     <img className={cls} style={{ "--r": Math.min(ratio(i), 1) } as CSSProperties} src={cutout(i)} alt={name(i)} loading="lazy" />
   );
+
+  // ——— content from the admin's homepage (Website → Homepage; Design 2 changes the layout only) ———
+  // The homepage the server read for this market, then the shopper's language once the browser knows it.
+  const published = usePublishedHome(home ?? null);
+  const adminSections = published.status === "ready" ? published.data.sections : (home?.data.sections ?? null);
+  const cWorlds = useMemo(() => cmsWorlds(adminSections), [adminSections]);
+  const cTrend = useMemo(() => cmsTrend(adminSections), [adminSections]);
+  const cMoods = useMemo(() => cmsMoods(adminSections), [adminSections]);
+  // An admin product: its price and stock from the page's catalogue read, its real address.
+  const CP = (b: CmsBottle): V2Product | null => products[designSlug(b.slug)] ?? null;
+  const cHref = (b: CmsBottle) => `/products/${CP(b)?.slug ?? b.slug}`;
+  // A best seller's photo: the design's lifestyle shot when the bottle has one, else the admin product's photo.
+  const cScene = (b: CmsBottle) => {
+    const i = V2_PRODUCTS.findIndex((d) => d.slug === designSlug(b.slug));
+    return i >= 0 && HAS_CAMPAIGN.has(i) ? campaign(i) : (b.image ?? b.images[0] ?? "");
+  };
+  // Catalogue photos leave room around the bottle: drawn 1.3× as tall as a design cut-out's box, so both stand alike.
+  const cBottle = (b: CmsBottle, cls = "") =>
+    b.image ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img className={`cat ${cls}`} style={{ "--r": 1.3 } as CSSProperties} src={b.image} alt={b.name} loading="lazy" />
+    ) : null;
+  // Shop by mood, from the admin when it has moods: each keeps the design's person and colour in turn.
+  const moodView = useMemo(
+    () =>
+      cMoods
+        ? cMoods.map((m, j) => {
+            const look = MOODS.find((d) => d.key === m.name.toLowerCase()) ?? MOODS[j % MOODS.length];
+            return { key: m.key, look: look.key, color: look.color, name: m.name, line: m.line, photo: m.image, cms: m.bottles as CmsBottle[] | null, items: [] as readonly number[] };
+          })
+        : MOODS.map((d) => ({ key: d.key, look: d.key, color: d.color, name: "", line: "", photo: null as string | null, cms: null as CmsBottle[] | null, items: d.items })),
+    [cMoods],
+  );
+  const MN = moodView.length;
 
   // The market's own promises (Markets → delivery; After-sales → return window), never typed.
   const freeDeliveryThreshold =
@@ -105,7 +158,6 @@ export function HomeV2Client({ products }: Props) {
   const [soc, setSoc] = useState<[number, number]>([0, 0]);
   const [nCur, setNCur] = useState(0);
   const [mCur, setMCur] = useState(0);
-  const swipe = useRef(0);
   const [hint, setHint] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
   const prev = useRef({ l: -1, s: [-1, -1] as [number, number], m: -1, n: -1 });
@@ -114,7 +166,7 @@ export function HomeV2Client({ products }: Props) {
   const launch = LAUNCHES[lCur];
   const socCh = SOCIETY[soc[0]];
   const note = NOTES[nCur];
-  const mood = MOODS[mCur];
+  const mood = moodView[Math.min(mCur, MN - 1)];
   const stageNotes = (i: number, s: number) => tk(`launch${i}${["Top", "Heart", "Base"][s]}`);
 
   // ——— the design's script: smooth scroll, pinned scenes, hero parallax, marquees ———
@@ -125,7 +177,7 @@ export function HomeV2Client({ products }: Props) {
     ScrollTrigger.config({ ignoreMobileResize: true });
     // Pins swap in a frame early, so a pinned scene never jumps as it starts.
     ScrollTrigger.defaults({ anticipatePin: 1 });
-    const PHONE = MOOD_PHONE();
+    const PHONE = IS_PHONE();
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const TOUCH = matchMedia("(hover:none)").matches;
     const $ = (id: string) => el.querySelector<HTMLElement>(`#${id}`);
@@ -145,6 +197,22 @@ export function HomeV2Client({ products }: Props) {
       gsap.ticker.add(raf);
       gsap.ticker.lagSmoothing(0);
     }
+    // The header slides away while you scroll down past the hero's first screen and comes back as soon as you
+    // scroll up, as the design's does (owner 2027-01-02: "match theirs").
+    let lastHeadY = scrollY;
+    let headHiding = false;
+    const onHeadScroll = () => {
+      const y = scrollY;
+      // The fixed wrapper moves (the header inside it is laid out in place).
+      const head = el.querySelector<HTMLElement>(".v2h")?.closest<HTMLElement>(".sv2s-top") ?? el.querySelector<HTMLElement>(".v2h");
+      if (head) {
+        if (y > lastHeadY + 4 && y > 400) headHiding = true;
+        else if (y < lastHeadY - 4 || y < 400) headHiding = false;
+        head.classList.toggle("hide", headHiding);
+      }
+      lastHeadY = y;
+    };
+    addEventListener("scroll", onHeadScroll, { passive: true });
     const scrollToY = (y: number, d = 2) => (lenis ? lenis.scrollTo(y, { duration: d }) : scrollTo({ top: y, behavior: RM ? "auto" : "smooth" }));
     const pinOf = (node: Element) => ScrollTrigger.getAll().find((st) => st.trigger === node && st.pin);
     const goTo = (id: string) => {
@@ -172,6 +240,11 @@ export function HomeV2Client({ products }: Props) {
       clicks.push([a, fn]);
     });
 
+    // Snap and hold (owner 2027-01-02, "it scrolls too quickly, people skip sections"): every launch, Scent Society
+    // note, collection panel and mood is a stop, as is the top of every other section (shared/scrollStops).
+    const stopSources: Array<() => number[]> = [];
+    // While you scroll down the header slides away, so a stop reached going down keeps no room for it.
+    const headerBottom = () => (headHiding ? 0 : Math.max(0, document.querySelector<HTMLElement>(".v2h")?.getBoundingClientRect().bottom ?? 0));
     const ctx = gsap.context(() => {
       // Hero: shelves follow the pointer, the unit tilts; on scroll they fly apart and the title rises.
       const bos = gsap.utils.toArray<HTMLElement>(".shelf .bo");
@@ -212,21 +285,68 @@ export function HomeV2Client({ products }: Props) {
 
       // No "hold" pins on any screen (owner 2026-12-30: the full-screen holds read as empty space).
 
-      gsap.to("#story .w", { opacity: 1, stagger: 0.05, ease: "none", scrollTrigger: { trigger: "#story", start: "top 75%", end: "bottom 70%", scrub: true } });
+      // Our story and New faces play their effects in time once they arrive (owner 2027-01-02: with snap and hold the
+      // page glides through them in under a second, so effects tied to the scroll position finished unseen):
+      // the story's words light one after another as you read, the campaign photos zoom out into place one by one.
+      // Scrolling back above the section resets them, so they play again on the way down.
+      const words = gsap.utils.toArray<HTMLElement>("#story .w");
+      const storyIn = gsap.to(words, { opacity: 1, duration: 0.5, stagger: 0.045, ease: "power1.out", paused: true });
+      if (RM) storyIn.progress(1);
+      else ScrollTrigger.create({ trigger: "#story", start: "top 70%", onEnter: () => storyIn.play(), onLeaveBack: () => storyIn.pause(0) });
 
-      gsap.utils.toArray<HTMLElement>(".fc").forEach((c, k) => {
-        gsap.to(c.querySelector("img"), { scale: 1, ease: "none", scrollTrigger: { trigger: c, start: "top bottom", end: "bottom 40%", scrub: true } });
-        gsap.fromTo(c, { y: () => innerHeight * (k % 2 ? 0.06 : 0.02) }, { y: () => -innerHeight * (k % 2 ? 0.06 : 0.02), ease: "none", scrollTrigger: { trigger: "#faces", start: "top bottom", end: "bottom top", scrub: 1 } });
-      });
+      // New faces holds the screen for a moment on laptops while its cards keep drifting, as the design's does
+      // (owner 2027-01-02: "check this section animation"). Its one stop is where the hold begins; the next notch
+      // glides through the hold, so the drift is seen.
+      const facesPin = PHONE ? null : ScrollTrigger.create({ trigger: "#faces", start: "top top", end: "+=55%", pin: true, anticipatePin: 1 });
+      const faces = gsap.utils.toArray<HTMLElement>(".fc");
+      const facePics = faces.map((c) => c.querySelector("img")).filter((i): i is HTMLImageElement => !!i);
+      // The cards rise in with yPercent and drift with y: two parts of one transform, so neither cancels the other
+      // (the design's reveal killed its own drift).
+      const facesIn = gsap
+        .timeline({ paused: true })
+        .fromTo(faces, { opacity: 0, yPercent: 14 }, { opacity: 1, yPercent: 0, duration: 1.1, stagger: 0.12, ease: "power3.out" }, 0)
+        .fromTo(faces.map((c) => c.querySelector(".fim")), { clipPath: "inset(12% 0% 12% 0%)" }, { clipPath: "inset(0% 0% 0% 0%)", duration: 1.2, stagger: 0.12, ease: "power3.out" }, 0);
+      // The design's zoom: each campaign photo (and its poster word) starts large and settles as the page scrolls,
+      // growing again on the way back up (owner 2027-01-02). It runs from the section's arrival to the end of its
+      // hold, so the notch that leaves the held scene plays it too.
+      if (!RM)
+        facePics.forEach((pic, k) =>
+          gsap.fromTo(
+            pic,
+            { scale: 1.22 },
+            {
+              scale: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: "#faces",
+                start: `top ${95 - k * 4}%`,
+                end: () => (facesPin ? facesPin.end : "bottom 30%"),
+                scrub: 0.8,
+              },
+            },
+          ),
+        );
+      if (RM) facesIn.progress(1);
+      else ScrollTrigger.create({ trigger: "#faces", start: "top 65%", onEnter: () => facesIn.play(), onLeaveBack: () => facesIn.pause(0) });
+      // The design's drift: the staggered row keeps its gentle parallax while it scrolls by.
+      faces.forEach((c, k) =>
+        gsap.fromTo(c, { y: () => innerHeight * (k % 2 ? 0.06 : 0.02) }, { y: () => -innerHeight * (k % 2 ? 0.06 : 0.02), ease: "none", scrollTrigger: { trigger: "#faces", start: "top bottom", end: "bottom top", scrub: 1 } }),
+      );
 
       // New launches: one bottle per sixth of the pinned scroll.
       const lST = ScrollTrigger.create({
         trigger: "#launch",
         start: "top top",
-        end: `+=${LAUNCHES.length * (PHONE ? 45 : 75)}%`,
+        // A phone gives each launch a full screen and settles on the nearest one, so one swipe is one launch
+        // (owner 2027-01-02: a single swipe skipped two or three). Laptops step one launch per notch (scrollStops).
+        end: `+=${LAUNCHES.length * (PHONE ? 100 : 75)}%`,
         pin: true,
+        snap: TOUCH
+          ? { snapTo: [0, ...LAUNCHES.map((_, k) => (k + 0.5) / LAUNCHES.length), 1], duration: { min: 0.2, max: 0.5 }, delay: 0.05, ease: "power1.inOut" }
+          : undefined,
         onUpdate: (s) => setLCur(Math.min(LAUNCHES.length - 1, Math.floor(s.progress * LAUNCHES.length))),
       });
+      stopSources.push(() => LAUNCHES.map((_, k) => lST.start + ((lST.end - lST.start) * (k + 0.5)) / LAUNCHES.length));
       el.querySelectorAll<HTMLElement>("#lTh button").forEach((b, k) => {
         const fn = () => scrollToY(lST.start + ((lST.end - lST.start) * (k + 0.5)) / LAUNCHES.length, 1.6);
         b.addEventListener("click", fn);
@@ -253,6 +373,9 @@ export function HomeV2Client({ products }: Props) {
         },
       });
 
+      // Twelve note stages over 88% of the pin, then the closing screen.
+      stopSources.push(() => [...Array.from({ length: 12 }, (_, k) => sST.start + (sST.end - sST.start) * 0.88 * ((k + 0.5) / 12)), sST.start + (sST.end - sST.start) * 0.95]);
+
       // Collections: the track walks sideways while the section is pinned.
       const wtrack = $("wtrack")!;
       const wps = Array.from(wtrack.children) as Array<HTMLElement & { _tl?: gsap.core.Tween & { _on?: number } }>;
@@ -266,11 +389,14 @@ export function HomeV2Client({ products }: Props) {
           }
         });
       };
+      // The walk is exactly the last panel's place (the track's scroll width also counts content that spills past a
+      // panel, which put every panel a few pixels further off each step).
+      const walk = () => wps[wps.length - 1]?.offsetLeft ?? 0;
       const wTween = gsap.timeline({
         scrollTrigger: {
           trigger: "#worlds",
           start: "top top",
-          end: () => `+=${(wtrack.scrollWidth - innerWidth) * 1.15}`,
+          end: () => `+=${walk() * 1.15}`,
           pin: true,
           scrub: 1.2,
           invalidateOnRefresh: true,
@@ -282,7 +408,14 @@ export function HomeV2Client({ products }: Props) {
         },
       });
       wTween.eventCallback("onUpdate", playPanels);
-      wTween.to({}, { duration: 0.06 }).to(wtrack, { x: () => -(wtrack.scrollWidth - innerWidth), ease: "none", duration: 1 }).to({}, { duration: 0.06 });
+      // One stop per panel: a pause of 0.06, the walk (1), a pause of 0.06.
+      stopSources.push(() => {
+        const t = wTween.scrollTrigger;
+        if (!t) return [];
+        const n = Math.max(1, wps.length - 1);
+        return wps.map((_, k) => t.start + (t.end - t.start) * ((0.06 + k / n) / 1.12));
+      });
+      wTween.to({}, { duration: 0.06 }).to(wtrack, { x: () => -walk(), ease: "none", duration: 1 }).to({}, { duration: 0.06 });
       wps.forEach((p) => {
         const im = p.querySelector(".wImg img");
         if (im && !p.querySelector(".wImg.none"))
@@ -293,16 +426,19 @@ export function HomeV2Client({ products }: Props) {
       ScrollTrigger.create({ trigger: "#worlds", start: "top 55%", onEnter: () => playPanels() });
 
 
-      // Shop by mood: one person per sixth of the pinned scroll. Phones (owner 2026-12-30: "confusing") get no pin:
-      // the section scrolls like any other and the shopper picks a mood from its pills or by swiping the photo.
-      if (!MOOD_PHONE()) {
+      // Shop by mood: one person per sixth of the pinned scroll, on phones too (owner 2027-01-02: the design's
+      // phone version, the six people in a row under the mood, "looks so much better" than the pills we had).
+      // A touch screen settles on the nearest mood, so one swipe is one mood.
+      {
         const mST = ScrollTrigger.create({
           trigger: "#moods",
           start: "top top",
           end: "+=380%",
           pin: true,
-          onUpdate: (s) => setMCur(Math.min(5, Math.floor(s.progress * 6))),
+          snap: TOUCH ? { snapTo: [0, ...Array.from({ length: MN }, (_, k) => (k + 0.5) / MN), 1], duration: { min: 0.2, max: 0.5 }, delay: 0.05, ease: "power1.inOut" } : undefined,
+          onUpdate: (s) => setMCur(Math.min(MN - 1, Math.floor(s.progress * MN))),
         });
+        stopSources.push(() => Array.from({ length: MN }, (_, k) => mST.start + ((mST.end - mST.start) * (k + 0.5)) / MN));
         el.querySelectorAll<HTMLElement>(".mod").forEach((m, k) => {
           const fn = () => scrollToY(mST.start + ((mST.end - mST.start) * (k + 0.5)) / 6, 1.5);
           m.addEventListener("click", fn);
@@ -375,6 +511,25 @@ export function HomeV2Client({ products }: Props) {
         }),
       );
     }, el);
+    // Sections that scroll normally stop in the room under the fixed header: a short one centred in it, a tall one
+    // with its top just under the header. The hero stops where its title has risen.
+    stopSources.push(() =>
+      Array.from(el.querySelectorAll<HTMLElement>("section[data-name]")).flatMap((s) => {
+        const st = pinOf(s);
+        if (s.id === "hero") return st ? [0, st.end] : [0];
+        if (st) return s.id === "faces" ? [st.start] : [];
+        const r = s.getBoundingClientRect();
+        const head = headerBottom();
+        const room = innerHeight - head;
+        const top = r.top + scrollY - head;
+        // Right after a pinned scene (the hero), a short section starts under the header rather than centred, so
+        // the scene's last frame does not show above it.
+        const prev = s.previousElementSibling;
+        const afterPin = !!prev && (prev.classList.contains("pin-spacer") || !!pinOf(prev));
+        return [r.height < room && !afterPin ? top - (room - r.height) / 2 : top];
+      }),
+    );
+    const stopsOff = lenis ? attachScrollStops(lenis, () => stopSources.flatMap((f) => f()), { key: () => headHiding }) : () => {};
 
     // Loader: waits for the hero bottles (at most 2.5s; the design waited up to 5s), then lifts.
     const imgs = Array.from(el.querySelectorAll<HTMLImageElement>(".shelf img"));
@@ -405,6 +560,9 @@ export function HomeV2Client({ products }: Props) {
     addEventListener("load", onLoad);
 
     return () => {
+      removeEventListener("scroll", onHeadScroll);
+      el.querySelector(".v2h")?.closest(".sv2s-top")?.classList.remove("hide");
+      stopsOff();
       ScrollTrigger.clearScrollMemory(restore);
       fin = true;
       imgs.forEach((i) => {
@@ -424,9 +582,10 @@ export function HomeV2Client({ products }: Props) {
         gsap.ticker.remove(raf);
         lenis.destroy();
       }
+      leaveAtTop();
     };
-    // The scenes are built once for the page's life.
-  }, []);
+    // The scenes are built once for the page's life, again only if the admin's moods change their number.
+  }, [MN]);
 
   // ——— scene changes (the design's setL, toggleBox, setS, setN, setM animations) ———
   useLayoutEffect(() => {
@@ -442,15 +601,15 @@ export function HomeV2Client({ products }: Props) {
     gsap.set("#lbx", { opacity: 0, rotationY: 0 });
     if (RM) {
       lbs.forEach((b, k) => (b.style.opacity = k === j ? "1" : "0"));
-      gsap.set("#lbg", { backgroundColor: v2Colour(LAUNCHES[j].bg) });
+      gsap.set("#lbg", { backgroundColor: v2Colour(launchBgs[j]) });
       return;
     }
-    gsap.to("#lbg", { backgroundColor: v2Colour(LAUNCHES[j].bg), duration: 1.2, ease: "power2.out" });
+    gsap.to("#lbg", { backgroundColor: v2Colour(launchBgs[j]), duration: 1.2, ease: "power2.out" });
     gsap.fromTo("#lword span", { yPercent: dir * 110, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 1.1, ease: "power4.out", stagger: 0.035 });
     gsap.fromTo(["#lPn", "#lD", "#lP"], { y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, ease: "power3.out", stagger: 0.06 });
     if (p > -1 && lbs[p]) gsap.to(lbs[p], { y: -60 * dir, x: -140 * dir, rotation: -10 * dir, opacity: 0, rotationY: 0, duration: 0.8, ease: "power3.in", overwrite: true });
     gsap.fromTo(lbs[j], { y: 120 * dir, x: 140 * dir, rotation: 9 * dir, opacity: 0, rotationY: 0 }, { y: 0, x: 0, rotation: 0, opacity: 1, duration: 1.4, ease: "expo.out", delay: 0.15, overwrite: true });
-  }, [lCur]);
+  }, [lCur, launchBgs]);
 
   const toggleBox = (on: boolean) => {
     const el = root.current;
@@ -481,13 +640,13 @@ export function HomeV2Client({ products }: Props) {
     if (RM) {
       wins.forEach((w) => (w.style.opacity = w === nw ? "1" : "0"));
       sbs.forEach((b, k) => (b.style.opacity = k === c ? "1" : "0"));
-      gsap.set("#sbg", { backgroundColor: v2Colour(SOCIETY[c].bg) });
+      gsap.set("#sbg", { backgroundColor: v2Colour(societyBgs[c]) });
       return;
     }
     if (ow && ow !== nw) gsap.to(ow, { opacity: 0, duration: 0.9, ease: "power2.out" });
     gsap.fromTo(nw, { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power3.out" });
     if (c !== pc) {
-      gsap.to("#sbg", { backgroundColor: v2Colour(SOCIETY[c].bg), duration: 1, ease: "power2.out" });
+      gsap.to("#sbg", { backgroundColor: v2Colour(societyBgs[c]), duration: 1, ease: "power2.out" });
       if (pc > -1) gsap.to(sbs[pc], { opacity: 0, y: -30, duration: 0.5, ease: "power2.in", overwrite: true });
       gsap.fromTo(sbs[c], { opacity: 0, y: 50 }, { opacity: 1, y: 0, duration: 1.2, ease: "expo.out", delay: 0.1, overwrite: true });
       gsap.fromTo("#sName>*", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: "power3.out" });
@@ -495,7 +654,7 @@ export function HomeV2Client({ products }: Props) {
     }
     const sn = el.querySelector("#sNotes");
     if (sn) gsap.fromTo(sn, { y: 14, opacity: 0, clipPath: "inset(0 100% 0 0)" }, { y: 0, opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.8, ease: "power3.out" });
-  }, [soc]);
+  }, [soc, societyBgs]);
 
   useLayoutEffect(() => {
     const el = root.current;
@@ -514,13 +673,13 @@ export function HomeV2Client({ products }: Props) {
     if (!el) return;
     const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
     prev.current.m = mCur;
-    // Phones draw only the chosen person (.mFig, CSS fade): the six-person line is not shown there.
-    if (!MOOD_PHONE()) el.querySelectorAll<HTMLElement>(".mod").forEach((e, k) => {
+    el.querySelectorAll<HTMLElement>(".mod").forEach((e, k) => {
       const on = k === mCur;
       gsap.to(e, { scale: on ? 1.08 : 0.86, filter: on ? "grayscale(0) brightness(1)" : "grayscale(1) brightness(1.12)", opacity: on ? 1 : 0.55, zIndex: on ? 5 : 1, duration: RM ? 0 : 0.9, ease: "power3.out" });
     });
     if (RM) return;
-    gsap.fromTo("#mInfo h3", { letterSpacing: ".4em", opacity: 0 }, { letterSpacing: ".12em", opacity: 1, duration: 1.2, ease: "power3.out" });
+    // Settles on the sentence-case tracking of homeV2.css (owner 2026-12-30: ordinary letter spacing), not the design's .12em.
+    gsap.fromTo("#mInfo h3", { letterSpacing: ".3em", opacity: 0 }, { letterSpacing: ".02em", opacity: 1, duration: 1.2, ease: "power3.out" });
     gsap.fromTo("#mInfo .mp img", { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.06, ease: "power3.out", delay: 0.15 });
     gsap.fromTo("#mInfo p,#mInfo .btn", { y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.8, delay: 0.2, stagger: 0.08 });
   }, [mCur]);
@@ -547,7 +706,7 @@ export function HomeV2Client({ products }: Props) {
         if (chip) {
           const c = STORY_CHIPS[Number(chip[1]) - 1];
           parts.push(
-            <span key={`c${n}`} className="chip w" style={{ "--t": c.tint } as CSSProperties}>
+            <span key={`c${n}`} className="chip w" style={{ "--t": tone(c.i, c.tint) } as CSSProperties}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={cutout(c.i)} alt="" loading="lazy" decoding="async" />
             </span>,
@@ -652,7 +811,7 @@ export function HomeV2Client({ products }: Props) {
         <div className="sub ctr rv">{tk("facesSub")}</div>
         <div className="fgrid" id="fgrid">
           {FACES.map(({ i, cls }) => (
-            <SapilLink key={i} className={`fc ${cls} rv`} href={href(i)}>
+            <SapilLink key={i} className={`fc ${cls}`} href={href(i)}>
               <div className="fim">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={campaign(i)} alt={tk("campaignAlt", { name: name(i) })} loading="lazy" />
@@ -667,7 +826,7 @@ export function HomeV2Client({ products }: Props) {
       </section>
 
       <section id="launch" data-name={tk("launchName")} data-hint={tk("launchHint")}>
-        <div id="lbg" style={{ background: LAUNCHES[0].bg }} />
+        <div id="lbg" style={{ background: launchBgs[0] }} />
         <div id="lword" aria-hidden="true">
           {[...tk(`launch${lCur}Word`)].map((c, k) => (
             <span key={`${lCur}-${k}`}>{c}</span>
@@ -727,7 +886,7 @@ export function HomeV2Client({ products }: Props) {
       </section>
 
       <section id="society" data-name={tk("societyName")} data-hint={tk("societyHint")}>
-        <div id="sbg" style={{ background: SOCIETY[0].bg }} />
+        <div id="sbg" style={{ background: societyBgs[0] }} />
         <div className="sWin" id="sWin">
           {SOCIETY.map((c) =>
             SOCIETY_STAGES.map((stage) => (
@@ -799,16 +958,59 @@ export function HomeV2Client({ products }: Props) {
 
       <section id="worlds" data-name={tk("worldsName")} data-hint={tk("worldsHint")}>
         <div className="wHead">
-          <h2 className="ttl">{tk("worldsTitle")}</h2>
+          <h2 className="ttl">{cWorlds?.heading || tk("worldsTitle")}</h2>
         </div>
         <div className="wNum" id="wNum" />
         <div id="wtrack">
-          {WORLDS.map((w) => {
+          {/* The admin's Collection showcase when the homepage has one: each tile a panel with its photo, words and
+              bottles; the panel's colour from its first bottle's colour, else the design's panel colours in turn. */}
+          {cWorlds
+            ? cWorlds.worlds.map((w, k) => {
+                const look = WORLDS.find((d) => w.href.endsWith(d.href)) ?? WORLDS[k % WORLDS.length];
+                const bg = w.bottles.map((b) => bottleTones(CP(b)?.bottleColor)?.pastel).find(Boolean) ?? look.bg;
+                return (
+                  <div key={w.key} className="wp" style={{ "--wc": bg } as CSSProperties}>
+                    <div className="wImg">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={w.photo ?? w.bottles[0]?.image ?? ""} alt={tk("worldAlt", { name: w.title })} loading="lazy" />
+                    </div>
+                    <div className="wTx">
+                      <h3>
+                        <SapilLink href={w.href} className="wLink">
+                          {w.title}
+                        </SapilLink>
+                      </h3>
+                      <WorldFrom
+                        products={w.bottles.map((b) => CP(b))}
+                        text={(price) => tk("worldsCount", { count: w.count ?? w.bottles.length, price })}
+                      />
+                      <div className="line">
+                        {w.bottles.map((b) => (
+                          <SapilLink key={b.slug} href={cHref(b)}>
+                            <div className="bt">{cBottle(b)}</div>
+                            <h4>{CP(b)?.name ?? b.name}</h4>
+                            {CP(b)?.sellable ? <V2Price product={CP(b)} /> : <span className="price" style={{ color: "var(--mute)" }}>{tk("soldOut")}</span>}
+                          </SapilLink>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            : WORLDS.map((w) => {
             return (
-              <div key={w.key} className="wp" style={{ "--wc": w.bg } as CSSProperties}>
-                <div className={`wImg${w.photo < 0 ? " none" : ""}`}>
+              <div key={w.key} className="wp" style={{ "--wc": tone(w.photo >= 0 ? w.photo : w.items[0], w.bg) } as CSSProperties}>
+                {/* No campaign photo (Oudelicious): the first bottle's catalogue photo fills the frame, as the
+                    other collections' photos do (owner 2027-01-02: the boxed cut-out looked clipped). The cut-out
+                    stays only while the catalogue has no photo. */}
+                <div className={`wImg${w.photo < 0 && !P(w.items[0])?.image ? " none" : ""}`}>
                   {w.photo < 0 ? (
-                    bottle(w.items[0])
+                    P(w.items[0])?.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={P(w.items[0])!.image!} alt={name(w.items[0])} loading="lazy" />
+                    ) : (
+                      bottle(w.items[0])
+                    )
                   ) : (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={campaign(w.photo)} alt={tk("worldAlt", { name: tk(`world_${w.key}`) })} loading="lazy" />
@@ -863,7 +1065,17 @@ export function HomeV2Client({ products }: Props) {
           })()}
         </div>
         <div className="nShelf">
-          <div className="nSc" id="nSc" tabIndex={0}>
+          <div
+            className="nSc"
+            id="nSc"
+            tabIndex={0}
+            // The design's keyboard walk: the arrow keys move the shelf as its arrow buttons do (physical sides).
+            onKeyDown={(e) => {
+              if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+              e.preventDefault();
+              e.currentTarget.scrollBy({ left: (e.key === "ArrowRight" ? 1 : -1) * e.currentTarget.clientWidth * 0.8, behavior: "smooth" });
+            }}
+          >
             {note.items.map((i) => (
               <SapilLink key={`${nCur}-${i}`} href={href(i)}>
                 <div className="bt">{bottle(i)}</div>
@@ -875,10 +1087,11 @@ export function HomeV2Client({ products }: Props) {
         </div>
         <div className="nArr">
           <button type="button" className="arw" aria-label={tk("scrollLeft")} onClick={() => root.current?.querySelector("#nSc")?.scrollBy({ left: -(root.current.querySelector<HTMLElement>("#nSc")!.clientWidth * 0.8), behavior: "smooth" })}>
-            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M13 8H3M7 4 3 8l4 4" /></svg>
+            {/* Swiss Arabian's landing chevrons (owner 2027-01-02: one arrow style on the whole site). */}
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
           </button>
           <button type="button" className="arw" aria-label={tk("scrollRight")} onClick={() => root.current?.querySelector("#nSc")?.scrollBy({ left: root.current.querySelector<HTMLElement>("#nSc")!.clientWidth * 0.8, behavior: "smooth" })}>
-            <Arrow />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
           </button>
         </div>
       </section>
@@ -888,71 +1101,56 @@ export function HomeV2Client({ products }: Props) {
         <div className="mHead">
           <h2 className="ttl">{tk("moodsTitle")}</h2>
         </div>
-        {/* Phones: the moods as pills, then the chosen person (swipe for the next or previous mood). */}
-        <div className="mTabs" role="tablist" aria-label={tk("moodsTitle")}>
-          {MOODS.map((m, j) => (
-            <button
-              key={m.key}
-              type="button"
-              role="tab"
-              aria-selected={j === mCur}
-              className={j === mCur ? "on" : undefined}
-              onClick={(e) => {
-                setMCur(j);
-                e.currentTarget.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
-              }}
-            >
-              {tk(`mood_${m.key}`)}
-            </button>
-          ))}
-        </div>
-        <div
-          className="mFig"
-          onTouchStart={(e) => {
-            swipe.current = e.touches[0].clientX;
-          }}
-          onTouchEnd={(e) => {
-            const dx = e.changedTouches[0].clientX - swipe.current;
-            if (Math.abs(dx) < 40) return;
-            const rtl = getComputedStyle(e.currentTarget).direction === "rtl";
-            const step = (dx < 0) !== rtl ? 1 : -1;
-            setMCur((c) => (c + step + MOODS.length) % MOODS.length);
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={mood.key} src={`${V2_ASSETS}/u/mood-${mood.key}.webp`} alt={tk("moodAlt", { mood: tk(`mood_${mood.key}`) })} loading="lazy" decoding="async" />
-          <span className="mDots" aria-hidden="true">
-            {MOODS.map((m, j) => (
-              <i key={m.key} className={j === mCur ? "on" : undefined} />
-            ))}
-          </span>
-        </div>
         <div className="mLine" id="mLine">
-          {MOODS.map((m, j) => (
-            <button key={m.key} type="button" className="mod" data-j={j} aria-label={tk(`mood_${m.key}`)}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={`${V2_ASSETS}/u/mood-${m.key}.webp`} alt={tk("moodAlt", { mood: tk(`mood_${m.key}`) })} loading="lazy" decoding="async" />
-            </button>
-          ))}
+          {moodView.map((m, j) => {
+            const label = m.name || tk(`mood_${m.look}`);
+            return (
+              <button key={m.key} type="button" className="mod" data-j={j} aria-label={label}>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={m.photo ?? `${V2_ASSETS}/u/mood-${m.look}.webp`} alt={tk("moodAlt", { mood: label })} loading="lazy" decoding="async" />
+              </button>
+            );
+          })}
         </div>
         <div className="mInfo" id="mInfo">
-          <h3>{tk(`mood_${mood.key}`)}</h3>
-          <p>{tk(`moodLine_${mood.key}`)}</p>
+          <h3>{mood.name || tk(`mood_${mood.look}`)}</h3>
+          <p>{mood.cms ? mood.line : tk(`moodLine_${mood.look}`)}</p>
           <div className="mp">
-            {mood.items.slice(0, 5).map((i) => (
-              <Fragment key={`${mCur}-${i}`}>{bottle(i)}</Fragment>
-            ))}
+            {mood.cms
+              ? mood.cms.slice(0, 5).map((b) => (
+                  <SapilLink key={`${mCur}-${b.slug}`} href={cHref(b)} className="mpb">
+                    {cBottle(b)}
+                  </SapilLink>
+                ))
+              : mood.items.slice(0, 5).map((i) => <Fragment key={`${mCur}-${i}`}>{bottle(i)}</Fragment>)}
           </div>
           <SapilLink className="btn" href="/products">
-            {tk(`moodShop_${mood.key}`)} <Arrow />
+            {mood.cms ? tk("moodShopName", { mood: mood.name }) : tk(`moodShop_${mood.look}`)} <Arrow />
           </SapilLink>
         </div>
       </section>
 
       <section className="band" id="trend" data-name={tk("trendName")} data-hint="">
-        <h2 className="ttl ctr rv">{tk("trendTitle")}</h2>
+        <h2 className="ttl ctr rv">{cTrend?.heading || tk("trendTitle")}</h2>
         <div className="sub ctr rv">{tk("trendSub")}</div>
-        {[BEST_SELLERS.slice(0, BEST_SELLERS.length / 2), BEST_SELLERS.slice(BEST_SELLERS.length / 2)].map((row, r) => (
+        {cTrend
+          ? [cTrend.bottles.slice(0, Math.ceil(cTrend.bottles.length / 2)), cTrend.bottles.slice(Math.ceil(cTrend.bottles.length / 2))].map((row, r) => (
+              <div key={r} className="mq" id={`mq${r + 1}`}>
+                {[...row, ...row].map((b, k) => (
+                  <SapilLink key={`${b.slug}-${k}`} className="tc" href={cHref(b)} aria-hidden={k >= row.length || undefined} tabIndex={k >= row.length ? -1 : undefined}>
+                    <div className="ti">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={cScene(b)} alt={b.name} loading="lazy" />
+                    </div>
+                    <div className="tm">
+                      <span>{CP(b)?.name ?? b.name}</span>
+                      <V2Price product={CP(b)} />
+                    </div>
+                  </SapilLink>
+                ))}
+              </div>
+            ))
+          : [BEST_SELLERS.slice(0, BEST_SELLERS.length / 2), BEST_SELLERS.slice(BEST_SELLERS.length / 2)].map((row, r) => (
           <div key={r} className="mq" id={`mq${r + 1}`}>
             {[...row, ...row].map((i, k) => (
               <SapilLink key={`${i}-${k}`} className="tc" href={href(i)} aria-hidden={k >= row.length || undefined} tabIndex={k >= row.length ? -1 : undefined}>

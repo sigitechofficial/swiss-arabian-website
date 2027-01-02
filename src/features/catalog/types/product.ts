@@ -72,6 +72,9 @@ export type ProductCollectionRef = {
 
 export type ProductDetail = ProductSummary & {
   description: string;
+  /** The product's own page design (admin → product → Page design, as Shopify's theme template); null = the
+   *  market's choice under Website → Page designs → Product. */
+  pageTemplate?: "design-1" | "design-2" | null;
   seoTitle?: string;
   seoDescription?: string;
   /** Admin product SEO package (canonical, robots, social, structured data). */

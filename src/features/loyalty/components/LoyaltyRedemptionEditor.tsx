@@ -1,28 +1,15 @@
 "use client";
 
 import { useMarketCurrency } from "@/features/markets/hooks/useMarketCurrency";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { formatMoney } from "@/lib/format/money";
 import type { Translator } from "@/lib/i18n/messages";
 import { useShopCopy } from "@/lib/i18n/useShopCopy";
-import {
-  couponApplied,
-  couponAppliedAmt,
-  couponAppliedCode,
-  couponAppliedName,
-  couponAppliedRemove,
-  couponBox,
-  couponCheck,
-  couponError,
-  couponForm,
-  couponHint,
-  couponLabel,
-} from "@/styles/cartChrome";
+import { couponBox, couponError, couponHint } from "@/styles/cartChrome";
 import { useLoyaltyAccount } from "../hooks/useLoyaltyAccount";
 import { useLoyaltyRedemption } from "../hooks/useLoyaltyRedemption";
 import { formatPoints, redemptionReasonText, type LoyaltyRedemptionView } from "../types/loyalty";
 import { loyaltyRedemptionErrorMessage } from "../utils/redemptionErrors";
-import { BusyLabel } from "@/components/ui/BusyContent";
 
 function availableCopy(
   quote: LoyaltyRedemptionView,
@@ -35,6 +22,11 @@ function availableCopy(
   return t("loyalty.redeem.availableWorth", { points, worth: formatMoney(worth, currency) });
 }
 
+/**
+ * Reward points on the bag and at checkout: one switch, on by default (owner, 2 Jan 2027).
+ * The server uses the most points the order allows by itself; switching off keeps them for a
+ * later order, switching on uses the most again. The shopper never types a number.
+ */
 export function LoyaltyRedemptionEditor({
   quoteOverride,
 }: {
@@ -42,159 +34,92 @@ export function LoyaltyRedemptionEditor({
 } = {}) {
   const t = useShopCopy();
   const marketCurrency = useMarketCurrency();
-  const {
-    quote,
-    hidden,
-    cartId,
-    adjusted,
-    acknowledgeAdjustment,
-    apply,
-    remove,
-  } = useLoyaltyRedemption({ quoteOverride });
+  const { quote, hidden, cartId, adjusted, apply, remove } = useLoyaltyRedemption({ quoteOverride });
   const { wallet } = useLoyaltyAccount();
-  const [points, setPoints] = useState("");
-  const [editingRequested, setEditing] = useState(false);
-  const [fieldError, setFieldError] = useState<string | null>(null);
-
-  const applied = Boolean(quote && quote.appliedPoints > 0);
-  const increment = quote?.incrementPoints ?? 0;
-  const min = quote?.minimumRedeemPoints ?? 0;
-  const max = quote?.maxRedeemablePoints ?? 0;
-
-  // Editing only applies while points are applied; removing them ends it.
-  const editing = editingRequested && applied;
+  const [error, setError] = useState<string | null>(null);
 
   if (hidden || !quote) return null;
 
-  const currency =
-    quote.currencyCode ?? wallet.data?.currencyCode ?? marketCurrency;
+  const currency = quote.currencyCode ?? wallet.data?.currencyCode ?? marketCurrency;
   const worth = wallet.data?.availableValue ?? null;
+  const on = quote.appliedPoints > 0;
+  const canUse = quote.enabled && quote.eligible && quote.maxRedeemablePoints > 0;
   const busy = apply.isPending || remove.isPending;
   const ready = Boolean(cartId);
-  const showForm = quote.enabled && quote.eligible && (!applied || editing);
-  const reasonText = !showForm && !applied ? redemptionReasonText(quote, t) : null;
+  const reasonText = !on && !canUse ? redemptionReasonText(quote, t) : null;
+  const showSwitch = on || canUse;
 
-  async function onApply(event: FormEvent) {
-    event.preventDefault();
-    const next = Number(points);
-    if (!Number.isFinite(next) || next <= 0 || !ready) return;
-    setFieldError(null);
+  async function toggle(next: boolean) {
+    if (!ready || busy) return;
+    setError(null);
     try {
-      await apply.mutateAsync(next);
-      setPoints("");
-      setEditing(false);
-    } catch (error) {
-      setFieldError(loyaltyRedemptionErrorMessage(error, t));
+      if (next) await apply.mutateAsync(quote!.maxRedeemablePoints);
+      else await remove.mutateAsync();
+    } catch (caught) {
+      setError(loyaltyRedemptionErrorMessage(caught, t));
     }
-  }
-
-  async function onRemove() {
-    setFieldError(null);
-    try {
-      await remove.mutateAsync();
-      setPoints("");
-      setEditing(false);
-    } catch (error) {
-      setFieldError(loyaltyRedemptionErrorMessage(error, t));
-    }
-  }
-
-  function useMaximum() {
-    setPoints(String(max));
-    setFieldError(null);
   }
 
   return (
-    <div className={couponBox} data-loyalty-redemption="">
-      <p className={couponLabel}>{t("loyalty.redeem.title")}</p>
-      {adjusted ? (
+    <div className={couponBox} data-loyalty-redemption="" data-on={on ? "" : undefined}>
+      {showSwitch ? (
+        <label className="flex cursor-pointer items-center justify-between gap-4">
+          <span className="min-w-0">
+            <span className="block font-sans text-label font-medium text-[var(--ink)]">{t("loyalty.redeem.use")}</span>
+            <span className="mt-1 flex flex-wrap items-baseline gap-x-2 text-caption text-[var(--ink-2)]">
+              {on ? (
+                <>
+                  <span>{t("loyalty.redeem.applied", { count: quote.appliedPoints, points: formatPoints(quote.appliedPoints) })}</span>
+                  {quote.appliedAmount > 0 ? (
+                    <span className="font-medium text-[var(--copper)] tabular-nums" dir="ltr">
+                      −{formatMoney(quote.appliedAmount, currency)}
+                    </span>
+                  ) : null}
+                </>
+              ) : (
+                <span>{availableCopy(quote, worth, currency, t)}</span>
+              )}
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            name="use-reward-points"
+            aria-checked={on}
+            aria-busy={busy || undefined}
+            checked={on}
+            disabled={busy || !ready}
+            onChange={(event) => void toggle(event.target.checked)}
+            className="peer sr-only"
+          />
+          <span
+            aria-hidden="true"
+            className={`relative inline-flex h-6 w-11 flex-none items-center rounded-full transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-[var(--copper)] ${
+              on ? "bg-[var(--copper)]" : "bg-black/15"
+            } ${busy ? "opacity-60" : ""}`}
+          >
+            <span
+              className={`inline-block h-5 w-5 rounded-full bg-white shadow transition-transform ${
+                on ? "translate-x-[22px] rtl:-translate-x-[22px]" : "translate-x-0.5 rtl:-translate-x-0.5"
+              }`}
+            />
+          </span>
+        </label>
+      ) : null}
+      {adjusted && on ? (
         <p className={couponHint} role="status">
           {t("loyalty.redeem.adjusted")}
         </p>
       ) : null}
-      {applied && !editing ? (
-        <div className={couponApplied}>
-          <div>
-            <p
-              className={couponAppliedName}
-            >
-              {t("loyalty.redeem.applied", { count: quote.appliedPoints, points: formatPoints(quote.appliedPoints) })}
-            </p>
-            <p className={couponAppliedCode}>{t("loyalty.redeem.reserved")}</p>
-          </div>
-          {quote.appliedAmount > 0 ? (
-            <span className={couponAppliedAmt} dir="ltr">
-              −{formatMoney(quote.appliedAmount, currency)}
-            </span>
-          ) : null}
-          <button
-            type="button"
-            className={couponAppliedRemove}
-            onClick={() => {
-              setEditing(true);
-              setPoints(String(quote.appliedPoints));
-              acknowledgeAdjustment();
-            }}
-            disabled={busy}
-          >
-            {t("loyalty.redeem.change")}
-          </button>
-          <button
-            aria-busy={Boolean(remove.isPending) || undefined}
-            type="button"
-            className={couponAppliedRemove}
-            onClick={() => void onRemove()}
-            disabled={busy}
-          >
-            <BusyLabel busy={Boolean(remove.isPending)} status={t("loyalty.redeem.removing")}>{t("account.remove")}</BusyLabel>
-          </button>
-        </div>
-      ) : null}
-      {showForm ? (
+      {reasonText ? (
         <>
-          <p className={couponHint}>{availableCopy(quote, worth, currency, t)}</p>
-          <form className={couponForm} onSubmit={(e) => void onApply(e)}>
-            <input
-              name="reward-points"
-              type="number"
-              inputMode="numeric"
-              autoComplete="off"
-              spellCheck={false}
-              aria-label={t("loyalty.redeem.input")}
-              aria-invalid={fieldError ? true : undefined}
-              min={min || undefined}
-              max={max || undefined}
-              step={increment || undefined}
-              placeholder={
-                min > 0 ? t("loyalty.redeem.minimum", { points: formatPoints(min) }) : t("loyalty.redeem.enter")
-              }
-              value={points}
-              onChange={(e) => {
-                setPoints(e.target.value);
-                if (fieldError) setFieldError(null);
-              }}
-              disabled={busy || !ready}
-            />
-            <button aria-busy={Boolean(apply.isPending) || undefined} type="submit" disabled={busy || !ready || !points.trim()}>
-              <BusyLabel busy={Boolean(apply.isPending)} status={t("loyalty.redeem.applying")}>{t("loyalty.redeem.apply")}</BusyLabel>
-            </button>
-          </form>
-          {max > 0 ? (
-            <button
-              type="button"
-              className={couponCheck}
-              onClick={useMaximum}
-              disabled={busy || !ready}
-            >
-              {t("loyalty.redeem.useMax")}
-            </button>
-          ) : null}
+          <p className="m-0 font-sans text-label font-medium text-[var(--ink)]">{t("loyalty.redeem.title")}</p>
+          <p className={couponHint}>{reasonText}</p>
         </>
       ) : null}
-      {reasonText ? <p className={couponHint}>{reasonText}</p> : null}
-      {fieldError ? (
+      {error ? (
         <p className={couponError} role="alert">
-          {fieldError}
+          {error}
         </p>
       ) : null}
     </div>

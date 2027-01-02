@@ -2,6 +2,8 @@
   "$comment": "Sapil French: written when French is added to Sapil's languages. Texts waiting for their translation, per language and message file (\"site\" = src/messages/<lang>.json, \"<brand>:<area>\" = src/brands/<brand>/i18n/messages/<lang>/<area>.json). This is the owner's content list: npm run i18n:check fails on a missing translation that is not listed here, and on a listed one that has been translated (remove it). Translations are written with the change that adds or rewords the English (owner, 2026-12-17) and handed to the owner in a review file; a text still waiting is listed here. Go-live gate: a language served by a production market has an empty list.",
   "ar": {
     "site": [
+      "loyalty.redeem.use",
+      "promotions.giftCard.appliedLeft",
       "search.didYouMean",
       "search.named.title",
       "search.named.collection",
@@ -46,7 +48,10 @@
       "searchHelp",
       "searchContact"
     ],
-    "sapil:checkout": [],
+    "sapil:checkout": [
+      "giftCardAppliedLeft",
+      "pointsUse"
+    ],
     "sapil:offers": [],
     "sapil:product": [
       "description"
@@ -74,6 +79,7 @@
     ],
     "sapil:home": [],
     "sapil:homeV2": [
+      "moodShopName",
       "announcement",
       "announcementNoReturn",
       "navMain",
@@ -524,6 +530,7 @@
       "homeLabel"
     ],
     "sapil:shopV2": [
+      "moreFrom",
       "navLabel",
       "navCollections",
       "navShopAll",
@@ -563,11 +570,14 @@
       "recentTitle",
       "otherCollections",
       "previousCollection",
-      "nextCollection"
+      "nextCollection",
+      "deliveryReturns"
     ]
   },
   "fr": {
     "site": [
+      "loyalty.redeem.use",
+      "promotions.giftCard.appliedLeft",
       "search.didYouMean",
       "search.named.title",
       "search.named.collection",
@@ -1278,6 +1288,7 @@
       "profileDetails"
     ],
     "sapil:bag": [
+      "pointsChange",
       "title",
       "items",
       "close",
@@ -1316,7 +1327,6 @@
       "total",
       "pointsUse",
       "pointsUsing",
-      "pointsChange",
       "updating",
       "checkout",
       "updatingBag",
@@ -1457,6 +1467,8 @@
       "clearSearch"
     ],
     "sapil:checkout": [
+      "giftCardAppliedLeft",
+      "pointsUse",
       "title",
       "secure",
       "secureMore",
@@ -1575,11 +1587,7 @@
       "pointsTitle",
       "pointsAvailable",
       "pointsAvailableWorth",
-      "pointsLabel",
-      "pointsMinimum",
-      "pointsUseMax",
       "pointsApplied",
-      "pointsChange",
       "pointsAdjusted",
       "pointsError",
       "pointsReason_REDEMPTION_DISABLED",
@@ -1742,11 +1750,6 @@
       "giftCardLabel",
       "giftCardPlaceholder",
       "giftCardApplied",
-      "giftCardCheck",
-      "giftCardChecking",
-      "giftCardBalance",
-      "giftCardChecked",
-      "giftCardNeedCode",
       "giftCardError",
       "giftCardErr_GIFT_CARD_NOT_FOUND",
       "giftCardErr_GIFT_CARD_INACTIVE",
@@ -2331,6 +2334,7 @@
       "t13Text"
     ],
     "sapil:homeV2": [
+      "moodShopName",
       "announcement",
       "announcementNoReturn",
       "navMain",
@@ -2781,6 +2785,7 @@
       "homeLabel"
     ],
     "sapil:shopV2": [
+      "moreFrom",
       "navLabel",
       "navCollections",
       "navShopAll",
@@ -2820,7 +2825,8 @@
       "recentTitle",
       "otherCollections",
       "previousCollection",
-      "nextCollection"
+      "nextCollection",
+      "deliveryReturns"
     ]
   }
 }

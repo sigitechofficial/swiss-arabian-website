@@ -38,10 +38,31 @@ function Sign({ d }: { d: string }) {
  * 2026-12-26; it said "Max 9 in bag"): why is in its tooltip and read out. It is off with
  * `aria-disabled`, so the keyboard keeps its place on it.
  */
+/** The looks a brand page design may give the button (Sapil v2's tiles); the site's card styles otherwise. */
+export type AddToBagButtonClasses = {
+  add: string;
+  labelLong: string;
+  labelShort: string;
+  qty: string;
+  qtyButton: string;
+  qtyValue: string;
+};
+
+const CARD_CLASSES: AddToBagButtonClasses = {
+  add: cardAddButton,
+  labelLong: cardAddLabelLong,
+  labelShort: cardAddLabelShort,
+  qty: cardQty,
+  qtyButton: cardQtyButton,
+  qtyValue: cardQtyValue,
+};
+
 export function AddToBagButton({
   product,
+  classes = CARD_CLASSES,
 }: {
   product: ProductSummary;
+  classes?: AddToBagButtonClasses;
 }) {
   const copy = useShopCopy();
   const { addToCart } = useAddToCart();
@@ -71,12 +92,12 @@ export function AddToBagButton({
         ref={(node) => {
           root.current = node;
         }}
-        className={cardQty}
+        className={classes.qty}
         data-card-qty
       >
         <button
           type="button"
-          className={cardQtyButton}
+          className={classes.qtyButton}
           aria-label={copy(line.quantity > 1 ? "cart.line.decreaseNamed" : "cart.line.removeNamed", { name })}
           onClick={() => {
             keepFocus.current = line.quantity <= 1;
@@ -85,13 +106,13 @@ export function AddToBagButton({
         >
           <Sign d={MINUS} />
         </button>
-        <span className={cardQtyValue} aria-live="polite">
+        <span className={classes.qtyValue} aria-live="polite">
           <span aria-hidden="true">{line.quantity}</span>
           <span className={visuallyHidden}>{fullNote ?? copy("pdp.inBagCount", { count: line.quantity })}</span>
         </span>
         <button
           type="button"
-          className={cardQtyButton}
+          className={classes.qtyButton}
           aria-label={copy("cart.line.increaseNamed", { name })}
           aria-disabled={room.full || undefined}
           title={fullNote ?? undefined}
@@ -112,7 +133,7 @@ export function AddToBagButton({
       ref={(node) => {
         root.current = node;
       }}
-      className={cardAddButton}
+      className={classes.add}
       type="button"
       aria-label={`${copy("addToBag")}: ${name}`}
       onClick={(event) => {
@@ -134,8 +155,8 @@ export function AddToBagButton({
     >
       <Sign d={PLUS} />
       {/* Phones: "Add", so the button covers less of the photo (the name says the rest). */}
-      <span className={cardAddLabelLong}>{copy("addToBag")}</span>
-      <span className={cardAddLabelShort} aria-hidden="true">
+      <span className={classes.labelLong}>{copy("addToBag")}</span>
+      <span className={classes.labelShort} aria-hidden="true">
         {copy("addToBagShort")}
       </span>
     </button>

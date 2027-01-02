@@ -51,20 +51,26 @@ describe("SapilPointsBox", () => {
     expect(container.innerHTML).toBe("");
   });
 
-  it("shows the points available and applies the amount typed", async () => {
+  it("offers the switch, off, with the points available; switching on uses the most", async () => {
     render(<SapilPointsBox />);
     expect(screen.getByText("1,250 points available · worth AED 12.5")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Use the most I can (1,000)" }));
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    const toggle = screen.getByRole("switch", { name: /Use my reward points/ });
+    expect((toggle as HTMLInputElement).checked).toBe(false);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("spinbutton")).toBeNull();
+    fireEvent.click(toggle);
     await waitFor(() => expect((state.redemption.apply as { mutateAsync: ReturnType<typeof vi.fn> }).mutateAsync).toHaveBeenCalledWith(1000));
   });
 
-  it("shows applied points with change and remove", async () => {
-    setRedemption({ quote: quote({ appliedPoints: 500, appliedAmount: 5 }) });
+  it("shows applied points with the switch on; switching off keeps them", async () => {
+    setRedemption({ quote: quote({ appliedPoints: 1000, appliedAmount: 10 }) });
     render(<SapilPointsBox />);
-    expect(screen.getByText("500 points applied")).toBeTruthy();
-    expect(screen.getByText("−AED 5")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(screen.getByText("1,000 points applied")).toBeTruthy();
+    expect(screen.getByText("−AED 10")).toBeTruthy();
+    const toggle = screen.getByRole("switch", { name: /Use my reward points/ });
+    expect((toggle as HTMLInputElement).checked).toBe(true);
+    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
+    fireEvent.click(toggle);
     await waitFor(() => expect((state.redemption.remove as { mutateAsync: ReturnType<typeof vi.fn> }).mutateAsync).toHaveBeenCalled());
   });
 
@@ -72,8 +78,7 @@ describe("SapilPointsBox", () => {
     const apply = { mutateAsync: vi.fn().mockRejectedValue(new ApiClientError(422, { code: "INSUFFICIENT_POINTS", message: "x" })), isPending: false };
     setRedemption({ apply });
     render(<SapilPointsBox />);
-    fireEvent.change(screen.getByLabelText("Points to use"), { target: { value: "5000" } });
-    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    fireEvent.click(screen.getByRole("switch", { name: /Use my reward points/ }));
     expect(await screen.findByText("You don’t have enough points.")).toBeTruthy();
   });
 

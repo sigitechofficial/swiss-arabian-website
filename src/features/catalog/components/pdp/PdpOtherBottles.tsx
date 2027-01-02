@@ -22,12 +22,33 @@ const bottleCurrent = "border-[#2a201a] shadow-[inset_0_0_0_1px_#2a201a]";
  * choosing one opens its page. Hidden when the product is on its own here or
  * the bottles cannot be told apart.
  */
+/** The looks a brand page design may give the row (Sapil v2); the site's own otherwise. */
+export type PdpOtherBottlesClasses = {
+  root: string;
+  title: string;
+  list: string;
+  link: string;
+  current: string;
+  note: string;
+};
+
+const SITE_CLASSES: PdpOtherBottlesClasses = {
+  root: "flex flex-col gap-2",
+  title: "m-0 text-label font-normal text-[#2a201a]",
+  list: "m-0 flex list-none flex-wrap gap-2 p-0",
+  link: bottleLink,
+  current: `${bottleLink} ${bottleCurrent}`,
+  note: "text-[#6f6152]",
+};
+
 export function PdpOtherBottles({
   productId,
   zoneCode,
+  classes = SITE_CLASSES,
 }: {
   productId: string;
   zoneCode: string;
+  classes?: PdpOtherBottlesClasses;
 }) {
   const t = useShopCopy();
   const { data } = useQuery({
@@ -44,14 +65,14 @@ export function PdpOtherBottles({
   if (!labels) return null;
 
   return (
-    <nav aria-labelledby="pdp-other-bottles" className="flex flex-col gap-2">
+    <nav aria-labelledby="pdp-other-bottles" className={classes.root}>
       <p
         id="pdp-other-bottles"
-        className="m-0 text-label font-normal text-[#2a201a]"
+        className={classes.title}
       >
         {t("pdp.otherBottles.title")}
       </p>
-      <ul className="m-0 flex list-none flex-wrap gap-2 p-0" role="list">
+      <ul className={classes.list} role="list">
         {bottles.map((bottle, i) => {
           const current = bottle.id === productId;
           const soldOut =
@@ -59,7 +80,7 @@ export function PdpOtherBottles({
           const body = (
             <>
               <span>{labels[i]}</span>
-              <span className="text-[#6f6152]">
+              <span className={classes.note}>
                 {soldOut
                   ? t("pdp.otherBottles.soldOut")
                   : <ShopperPrice product={bottle} />}
@@ -70,14 +91,14 @@ export function PdpOtherBottles({
             <li key={bottle.id}>
               {current ? (
                 <span
-                  className={`${bottleLink} ${bottleCurrent}`}
+                  className={classes.current}
                   aria-current="page"
                 >
                   {body}
                 </span>
               ) : (
                 <LocaleLink
-                  className={bottleLink}
+                  className={classes.link}
                   href={`/products/${bottle.slug}`}
                 >
                   {body}

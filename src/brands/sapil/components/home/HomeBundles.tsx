@@ -77,7 +77,9 @@ export function HomeBundles({ bundles }: { bundles: Bundle[] }) {
           as="p"
           id={headingId}
           {...sectionTitleProps(first?.row.title, t("home.bundlesTitle"), t("home.bundlesAccent"))}
-          actions={<p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]">{first?.row.subtitle || first?.description ? <ContentText>{first?.row.subtitle ?? first?.description}</ContentText> : t("home.bundlesText")}</p>}
+          // Only the section's own subtitle (admin): never a bundle's description, which read as the section's text
+          // (owner 2027-01-02: "All four Fruity Capsules, ready for layering or sharing" on the home page).
+          actions={first?.row.subtitle ? <p className="text-sapil-ink-2 max-w-[46ch] mt-[12px]"><ContentText>{first.row.subtitle}</ContentText></p> : undefined}
         />
         <div className={cx("grid grid-cols-4 gap-[24px] max-900:grid-cols-none max-900:grid-flow-col", bundles.length > 1 ? "max-900:auto-cols-[78%]" : "max-900:auto-cols-[100%]", "max-900:gap-[14px] max-900:overflow-x-auto max-900:snap-x max-900:snap-mandatory max-900:scroll-px-sapil-gut max-900:[scrollbar-width:none] max-900:-mx-sapil-gut max-900:px-sapil-gut")}>
           {bundles.map((b) => {

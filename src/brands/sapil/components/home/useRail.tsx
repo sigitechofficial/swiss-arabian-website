@@ -78,10 +78,10 @@ export function RailControls({
     // No taller than the section title beside them (owner 2026-12-30: 20px text, a 24px line): 24px circles,
     // 14px chevrons, on the title's centre line.
     <div className="flex items-center gap-[6px] [&>button]:!w-[24px] [&>button]:!h-[24px] [&_svg]:!w-[14px] [&_svg]:!h-[14px] [&_svg]:rtl:[transform:scaleX(-1)]">
-      <IconButton variant="outlined" label={prevLabel ?? t("home.previous")} onClick={prev} disabled={atStart}>
+      <IconButton variant="arrow" label={prevLabel ?? t("home.previous")} onClick={prev} disabled={atStart}>
         <PrevIcon />
       </IconButton>
-      <IconButton variant="outlined" label={nextLabel ?? t("home.next")} onClick={next} disabled={atEnd}>
+      <IconButton variant="arrow" label={nextLabel ?? t("home.next")} onClick={next} disabled={atEnd}>
         <NextIcon />
       </IconButton>
     </div>

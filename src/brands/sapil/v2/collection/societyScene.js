@@ -37,6 +37,11 @@ const P=opts.products;
 const NP=P.length, TIERS=opts.copy.tiers, TK=['t','h','b'];
 const PS=7, NST=1+NP*PS+1; // hero dust · per fragrance: bottle, top, heart, base, compass ×2, shop · closing dust
 const seg=k=>{if(k<1)return{i:0,t:-1};if(k>=NST-1)return{i:NP-1,t:9};const j=k-1;return{i:Math.floor(j/PS),t:j%PS}};
+/* Rest (owner 2027-01-02, "it scrolls too quickly"): the bottle, each note and the buy box hold still over a stretch of
+   their scroll (raw a..b of the stage) at their reading point s; the scene moves only outside that stretch. */
+const REST={0:[.14,.5,.24],1:[.14,.5,.24],2:[.14,.5,.24],3:[.14,.5,.24],6:[.2,.52,.32]};
+const rest=(t,u)=>{const r=REST[t];if(!r)return u;const[a,b,s]=r;return u<a?u/a*s:u<=b?s:s+(u-b)/(1-b)*(1-s)};
+const restMid=t=>{const r=REST[t];return r?(r[0]+r[1])/2:.24};
 
 /* ---------- renderer ---------- */
 const canvas=$('#gl');
@@ -526,7 +531,12 @@ function start(){if(!alive)return;
 }
 
 /* ---------- chapter stops: every bottle and every note lands and holds ---------- */
-let STOPS=[],SOFT=[],GATES=new Set(),nav=false,holding=false,lastY=0,idleT=null;
+let STOPS=[],SOFT=[],GATES=new Set(),nav=false,holding=false,lastY=0,idleT=null,lastWheel=0,restY=0;
+// A trackpad keeps sending wheel events after the fingers lift: a stop waits for them to end, so one flick = one stop.
+let restAt=0,holdGuard=null,holdWait=null;
+function freeHold(){clearTimeout(holdGuard);clearTimeout(holdWait);restAt=0;lenis.start();holding=false;lastY=lenis.scroll;restY=lenis.scroll}
+// A fresh scroll (after a quiet gap, so not a trackpad's momentum) during the rest moves on at once (owner 2027-01-02).
+on(window,'wheel',e=>{const n=performance.now(),gap=n-lastWheel;lastWheel=n;if(holding&&restAt&&gap>250&&n-restAt>120){freeHold();lenis.scrollTo(lenis.scroll+Math.sign(e.deltaY||1)*40,{duration:.2})}},{passive:true});
 function initStops(){
   const top=el=>{let y=0;for(let e=$(el);e;e=e.offsetParent)y+=e.offsetTop;return y},vh=innerHeight;
   const sc=top('#scene'),sr=$('#scene').offsetHeight-vh,S=[0];GATES=new Set();SOFT=[];
@@ -535,21 +545,27 @@ function initStops(){
   for(let k=1;k<NST-1;k++){const {t}=seg(k);
     if(t===4){for(let j=0;j<6;j++)S.push(at(k+(j+.5)/3))}
     else if(t===5)continue;
-    else if(t!==6){const y=at(k+.24);S.push(y);if(t===0)GATES.add(y)}else SOFT.push(at(k+.32))}
+    else if(t!==6){const y=at(k+restMid(t));S.push(y);if(t===0)GATES.add(y)}else SOFT.push(at(k+restMid(6)))}
   const fs=window.__famST;if(fs)P.forEach((_,i)=>S.push(fs.start+(fs.end-fs.start)*((i+.5)/NP)));
-  STOPS=[...new Set(S.map(Math.round))].sort((a,b)=>a-b);lastY=lenis.scroll;window.__stops={STOPS,lenis};
+  STOPS=[...new Set(S.map(Math.round))].sort((a,b)=>a-b);lastY=lenis.scroll;restY=lenis.scroll;window.__stops={STOPS,lenis};
 }
 const easeStop=t=>1-Math.pow(1-t,4);
-function goTo(y,dur){nav=true;clearTimeout(idleT);lenis.scrollTo(y,{duration:dur||Math.min(3.4,1+Math.abs(lenis.scroll-y)/innerHeight*.08),easing:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,force:true,onComplete:()=>{nav=false;lastY=lenis.scroll}})}
+function goTo(y,dur){nav=true;clearTimeout(idleT);lenis.scrollTo(y,{duration:dur||Math.min(3.4,1+Math.abs(lenis.scroll-y)/innerHeight*.08),easing:t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,force:true,onComplete:()=>{nav=false;lastY=lenis.scroll;restY=lenis.scroll}})}
 window.goTop=()=>goTo(0);disposers.push(()=>{delete window.goTop});
-function holdAt(y,dur,pause){holding=true;clearTimeout(idleT);
-  lenis.scrollTo(y,{duration:dur,easing:easeStop,lock:true,force:true,onComplete:()=>{lenis.stop();setTimeout(()=>{lenis.start();holding=false;lastY=lenis.scroll},pause)}})}
+function holdAt(y,dur,pause,quiet){holding=true;clearTimeout(idleT);clearTimeout(holdGuard);holdGuard=setTimeout(freeHold,2500);
+  lenis.scrollTo(y,{duration:dur,easing:easeStop,lock:true,force:true,onComplete:()=>{lenis.stop();const t0=performance.now();restAt=t0;
+    const go=()=>{const n=performance.now();if(quiet&&n-t0<1800&&n-lastWheel<180){holdWait=setTimeout(go,60);return}freeHold()};
+    holdWait=setTimeout(go,pause)}})}
 function onStopScroll(y){
   if(holding||nav||!STOPS.length){lastY=y;return}
   const dir=Math.sign(y-lastY);if(Math.abs(y-lastY)>innerHeight*1.5){lastY=y;return}
-  for(const g of STOPS){if(g===0)continue;if((dir>0&&lastY<g-3&&y>=g-3)||(dir<0&&lastY>g+3&&y<=g+3)){holdAt(g,.95,GATES.has(g)?(MOB?500:600):(MOB?320:400));lastY=y;return}}
+  for(const g of STOPS){if(g===0)continue;if((dir>0&&lastY<g-3&&y>=g-3)||(dir<0&&lastY>g+3&&y<=g+3)){holdAt(g,.95,500,true);lastY=y;return}}
   lastY=y;clearTimeout(idleT);
-  idleT=setTimeout(()=>{if(holding)return;const cy=lenis.scroll;let b=null,d=1e9;for(const s_ of STOPS.concat(SOFT)){const dd=Math.abs(s_-cy);if(dd<d){d=dd;b=s_}}
+  idleT=setTimeout(()=>{if(holding)return;const cy=lenis.scroll;
+    // A scroll that ends between two stops goes on in its own direction (owner 2027-01-02: "three scrolls for the product
+    // to change"); a nudge under 24px settles back on the nearer stop.
+    {const mv=cy-restY;if(Math.abs(mv)>24&&Math.abs(mv)<innerHeight*1.5){const all=STOPS.concat(SOFT).sort((a,c)=>a-c);const nx=mv>0?all.find(s_=>s_>restY+3):[...all].reverse().find(s_=>s_<restY-3);if(nx!==undefined&&Math.abs(nx-cy)>3&&Math.abs(nx-cy)<innerHeight*2.5){holdAt(nx,.9,500,true);return}restY=cy;return}}
+    let b=null,d=1e9;for(const s_ of STOPS.concat(SOFT)){const dd=Math.abs(s_-cy);if(dd<d){d=dd;b=s_}}
     if(b!==null&&d>3&&d<innerHeight*.6)holdAt(b,Math.min(.9,.35+d/innerHeight),120)},MOB?220:170);
 }
 
@@ -558,7 +574,7 @@ function bind(){
   gsap.to('#prog',{scaleX:1,ease:'none',scrollTrigger:{start:0,end:'max',scrub:true}});
   $('#rail').innerHTML=P.map((p,i)=>`<a href="#" data-i="${i}" data-cur="${esc(opts.copy.curGo)}"><em>${esc(p.n)}</em><span>${String(i+1).padStart(2,'0')}</span><b></b></a>`).join('');
   const sceneST=ScrollTrigger.create({trigger:'#scene',start:'top top',end:'bottom bottom',onUpdate:s=>{
-    const g=st.g=s.progress*(NST-1);stage(g);
+    const gr=s.progress*(NST-1),kr=Math.min(NST-1,Math.floor(gr)),g=st.g=kr+rest(seg(kr).t,gr-kr);stage(g);
     const k=Math.min(NST-1,Math.floor(g)),u=g-k,{i,t}=seg(k);
     if(k>0)paint(k===NST-1?NP-1:i+(t===6?ss(.45,1,u):0));
     showB(t===0&&u>.03&&u<.42?i:-1);
@@ -575,7 +591,7 @@ function bind(){
     gsap.set('#rail',{opacity:ss(.6,1,g)*(1-ss(NST-1.5,NST-1.1,g))});$$('#rail a').forEach((a,j)=>a.classList.toggle('on',j===i&&k>0&&k<NST-1));
     cur.classList.toggle('hint',t>=1&&t<=3);
   }});
-  goProduct=i=>goTo(sceneST.start+(sceneST.end-sceneST.start)*((1+PS*i+.24)/(NST-1)));
+  goProduct=i=>goTo(sceneST.start+(sceneST.end-sceneST.start)*((1+PS*i+restMid(0))/(NST-1)));
   const introST=ScrollTrigger.create({trigger:'#introScroll',start:'top top',end:'bottom top',onUpdate:s_=>{IN.p=s_.progress}});
   goIntro=c=>{c=Math.max(0,Math.min(NP,c));goTo(introST.start+(introST.end-introST.start)*c/NP,1.4)};
   $$('#rail a').forEach(a=>{bindCursor(a);a.addEventListener('click',e=>{e.preventDefault();const k=1+PS*(+a.dataset.i);goTo(sceneST.start+(sceneST.end-sceneST.start)*((k+.24)/(NST-1)))})});

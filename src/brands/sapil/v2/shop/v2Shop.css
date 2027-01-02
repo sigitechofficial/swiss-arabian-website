@@ -169,7 +169,7 @@
 
 /* ——— product page ——— */
 .sv2s .v2-pdp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start;padding-block:clamp(20px,3vh,36px) clamp(50px,9vh,100px)}
-@media(max-width:900px){.sv2s .v2-pdp{grid-template-columns:1fr;gap:28px}}
+@media(max-width:900px){.sv2s .v2-pdp{grid-template-columns:minmax(0,1fr);gap:28px}}
 .sv2s .v2-gal{position:sticky;top:96px}
 @media(max-width:900px){.sv2s .v2-gal{position:static}}
 .sv2s .v2-gal-main{position:relative;aspect-ratio:1;overflow:hidden;background:var(--mist)}
@@ -237,7 +237,7 @@
 .sv2s .v2-share{margin-top:18px}
 .sv2s .v2-pdp-wait{min-height:60vh}
 .sv2s .v2-d1{background:var(--paper)}
-.sv2s .v2-rail{border-top:1px solid var(--line)}
+.sv2s .v2-rail{border-top:0}
 .sv2s .v2-rail-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:clamp(24px,4vh,40px)}
 .sv2s .v2-rail-head .v2-ttl{font-size:clamp(18px,1.6vw,24px)}
 .sv2s .v2-arws{display:flex;gap:10px}
@@ -295,29 +295,7 @@
 .sv2.sv2s-top.co header.co-narrow{display:none}
 @media(max-width:1023px){.sv2.sv2s-top.co .co-wide{display:none}.sv2.sv2s-top.co header.co-narrow{display:grid}}
 
-/* ——— Shop by mood on phones (owner 2026-12-30: "confusing"): no pinned scroll; the moods as pills, the chosen
-   person large (swipe for the next), then the mood's words, bottles and button. Desktop keeps the design. ——— */
-.sv2 .mTabs,.sv2 .mFig{display:none}
-@media(max-width:860px){
-  .sv2 #moods{height:auto;min-height:0;overflow:hidden;padding:clamp(44px,7vh,64px) 0 52px;display:flex;flex-direction:column;align-items:center}
-  .sv2 .mHead{position:relative;top:auto;margin-bottom:18px}
-  .sv2 .mLine{display:none}
-  .sv2 .mTabs{position:relative;z-index:2;display:flex;gap:8px;width:100%;overflow-x:auto;scrollbar-width:none;padding:2px 16px 6px;scroll-padding-inline:16px}
-  .sv2 .mTabs::-webkit-scrollbar{display:none}
-  .sv2 .mTabs button{flex:none;min-height:40px;padding:0 16px;border-radius:40px;box-shadow:inset 0 0 0 1px var(--line);background:var(--sapil-v2-white);font-size:13px;letter-spacing:.02em;text-transform:none;transition:background .35s,color .35s,box-shadow .35s}
-  .sv2 .mTabs button.on{background:var(--ink);color:var(--sapil-v2-white);box-shadow:none}
-  .sv2 .mFig{position:relative;z-index:2;display:block;width:min(100%,420px);height:min(40svh,360px);margin:14px auto 0;touch-action:pan-y}
-  .sv2 .mFig img{width:100%;height:100%;object-fit:contain;object-position:bottom;animation:sv2-mfade .55s cubic-bezier(.2,.8,.2,1) both}
-  .sv2 .mDots{position:absolute;inset-inline:0;bottom:-16px;display:flex;justify-content:center;gap:6px}
-  .sv2 .mDots i{width:6px;height:6px;border-radius:50%;background:rgba(17,17,17,.2);transition:background .3s,transform .3s}
-  .sv2 .mDots i.on{background:var(--ink);transform:scale(1.3)}
-  .sv2 .mInfo{position:relative;z-index:2;inset:auto;top:auto;transform:none;width:auto;max-width:440px;padding:26px 20px 0;text-align:center}
-  .sv2 .mInfo h3{font-size:clamp(28px,8vw,40px)}
-  .sv2 .mInfo p{margin:8px 0 14px}
-  .sv2 .mInfo .mp{justify-content:center;height:84px;margin-bottom:18px}
-}
-@keyframes sv2-mfade{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.sv2 .mFig img{animation:none}}
+/* Shop by mood on phones is the design's own (owner 2027-01-02): the pills and single photo of 30 Dec are gone. */
 
 /* ——— spacing and motion pass (owner 2026-12-30: "unnecessary spacing", "a bit jerky", mobile first) ———
    The header no longer blurs what scrolls under it (a costly repaint on every frame); it is near-opaque instead. */
@@ -355,9 +333,11 @@
 
 /* ——— the landing hero on tablets (owner 2026-12-30) ———
    The design sized the shelves by screen height and put its two side texts beside them: on tablets (tall and
-   narrow, or landscape 1024px) the bottles ran over the texts. Up to 1280px the side texts step aside (their
-   sections are one tap away in the dots and the menu) and the bottles follow the width too. */
-@media(max-width:1280px){.sv2 #hero .hSide{display:none}}
+   narrow, or landscape 1024px) the bottles ran over the texts. The bottles now follow the width too, so on landscape
+   screens (laptops, landscape tablets) the side texts fit beside them again, as in the design (measured 2027-01-02:
+   57-130px clear at 1024x768, 1079x671 and 1280x800). Only portrait tablets, where they still touch, step them aside
+   (their sections are one tap away in the dots and the menu). */
+@media(max-width:1280px) and (orientation:portrait){.sv2 #hero .hSide{display:none}}
 @media(min-width:761px) and (max-width:1280px){
   .sv2{--sh:min(17vh,13.5vw)}
   .sv2 .unit{width:min(980px,90vw)}
@@ -453,12 +433,15 @@
    carries information (a scent family, a size) sits under its name as plain text. */
 .sv2 #story .lab,.ssoc .cIntro .eb,.ssoc .cCap .eb.top,.ssoc #inTop,.ssoc .eb.top{display:none!important}
 .sv2 .pn,.sv2s .v2-buy{display:flex;flex-direction:column}
+/* Everything after the name, family and line (the price and Shop) keeps its place below them, as the design has it. */
+.sv2 .pn>*{order:4}
 .sv2 .pn .fam{order:2;margin:8px 0 0;font-size:13px;color:var(--ink2)}
 .sv2 .pn h3{order:1}
 .sv2 .pn .tg{order:3}
 .sv2s .v2-buy .fam{order:2;margin:8px 0 0;font-size:13px;color:var(--ink2)}
 .sv2s .v2-buy .v2-pn{order:1}
-.sv2s .v2-buy>*:not(.fam):not(.v2-pn){order:3}
+.sv2s .v2-buy>*:not(.fam):not(.v2-pn):not(.v2-pnrow){order:3}
+.sv2s .v2-buy>.v2-pnrow{order:1}
 .ssoc .eb{font-weight:400;color:var(--mist)}
 /* breadcrumbs: 10px (owner 2026-12-30) */
 .sv2s .v2-crumbs{font-size:10px;padding-block:12px 0}
@@ -508,4 +491,209 @@ body:has([data-form-under-chat]) [data-assistant-launcher]{display:none}
   .sapil-form [class*="capitalize"]{text-transform:none!important}
   .sv2s .sapil-form :is(button[type="submit"],a[class*="rounded-full"]){border-radius:2px!important}
   .sapil-form :is(button[type="submit"],a[class*="rounded-full"]){min-height:48px!important;font-size:13px!important;font-weight:400!important;letter-spacing:.02em!important}
+}
+
+/* ——— product page type (owner 2027-01-02: the scale Ounass UAE uses, in Sapil's own fonts) ———
+   Ounass at 1440px: title line 24/36, second line and price 16/24, button 13px, everything else 12px (details
+   12/26), labels 10px, section titles 30/45; weights 400 and bold, no opacity (greys are colours). Here the same
+   sizes with Sapil's rules: Poppins / Almarai, medium 500 where Ounass is bold, sentence case, our grey tokens. */
+.sv2s .v2-wrap:has(>.v2-pdp) .v2-crumbs{font-size:12px;line-height:18px;font-weight:400;color:var(--mute)}
+.sv2s .v2-wrap:has(>.v2-pdp) .v2-crumbs [aria-current]{font-weight:500;color:var(--ink2)}
+.sv2s .v2-buy{font-weight:400}
+.sv2s .v2-buy .v2-pn{font-size:24px;line-height:36px;font-weight:400;letter-spacing:0}
+.sv2s .v2-buy .fam{font-size:16px;line-height:24px;color:var(--ink2);margin:2px 0 0}
+.sv2s .v2-buy .v2-rate{font-size:12px;line-height:18px;margin-top:8px}
+.sv2s .v2-buy .v2-pr{font-size:16px;line-height:24px;font-weight:400;letter-spacing:0;margin-top:14px;gap:10px}
+.sv2s .v2-buy .v2-pr s{font-size:14px}
+.sv2s .v2-buy .v2-pr em{font-size:10px;line-height:15px;font-weight:500;padding:3px 8px}
+.sv2s .v2-buy .v2-few,.sv2s .v2-buy .v2-oos{font-size:12px;line-height:18px}
+.sv2s .v2-buy .v2-notes>div{font-size:12px;line-height:18px;padding:10px 0}
+.sv2s .v2-buy .v2-notes dt{font-size:12px;font-weight:500}
+.sv2s .v2-buy .v2-btn{font-size:13px;font-weight:500;min-height:44px}
+.sv2s .v2-buy .v2-addrow .v2-btn.wide{min-height:44px}
+.sv2s .v2-buy .v2-qty{min-height:44px}
+.sv2s .v2-buy .v2-qty output{font-size:13px}
+.sv2s .v2-buy .v2-desct,.sv2s .v2-buy .v2-acc summary{font-size:12px;line-height:15px;font-weight:500}
+.sv2s .v2-buy .v2-desc{font-size:12px;line-height:26px;color:var(--ink)}
+.sv2s .v2-buy .v2-perks li,.sv2s .v2-buy .v2-line{font-size:12px;line-height:18px}
+.sv2s .v2-buy .v2-line.b{font-weight:500}
+.sv2s .v2-buy .v2-dl-row{font-size:12px;line-height:26px}
+.sv2s .v2-buy .v2-dl-t{font-size:12px}
+.sv2s .v2-sticky .sn{font-size:12px}
+.sv2s .v2-sticky .price{font-size:14px;letter-spacing:0}
+.sv2s .v2-sticky .v2-btn{font-size:13px;font-weight:500}
+.sv2s .v2-rail-head .v2-ttl{font-size:clamp(22px,2.1vw,30px);line-height:1.5;font-weight:400}
+.sv2s .v2-rail-head .v2-sub{font-size:12px;line-height:18px}
+/* The product's information box (owner 2027-01-02, as Ounass UAE): 40px tabs of 12px, the open one white and
+   medium, the others on mist with a line under them; the open tab's text below, 12/26, inside the same lines. */
+.sv2s .v2-tabs{margin-top:22px}
+.sv2s .v2-tablist{display:flex;overflow-x:auto;scrollbar-width:none}
+.sv2s .v2-tablist::-webkit-scrollbar{display:none}
+.sv2s .v2-tablist [role="tab"]{flex:1 0 auto;min-height:40px;padding:0 12px;border:1px solid var(--line);border-inline-start-width:0;background:var(--mist);font:400 12px/1.25 var(--sapil-sans);letter-spacing:0;color:var(--ink);white-space:nowrap;cursor:pointer;transition:background .3s}
+.sv2s .v2-tablist [role="tab"]:first-child{border-inline-start-width:1px}
+.sv2s .v2-tablist [role="tab"]:hover{background:var(--paper)}
+.sv2s .v2-tablist [role="tab"][aria-selected="true"]{background:var(--paper);font-weight:500;border-bottom-color:transparent}
+.sv2s .v2-tablist [role="tab"]:focus-visible{outline:1px solid var(--ink);outline-offset:-3px}
+.sv2s .v2-tabpanel{border:1px solid var(--line);border-top:0;padding:14px 16px;font-size:12px;line-height:26px;color:var(--ink)}
+.sv2s .v2-tabpanel[hidden]{display:none}
+.sv2s .v2-tabpanel .v2-desc{margin:0;padding:0;max-width:none;font-size:12px;line-height:26px;color:var(--ink);white-space:pre-line}
+.sv2s .v2-tabpanel .v2-notes{margin:0;border-top:0}
+.sv2s .v2-tabpanel .v2-notes>div{padding:6px 0;border-bottom:0;font-size:12px;line-height:22px}
+.sv2s .v2-tabpanel .v2-dl{margin:0}
+.sv2s .v2-tabpanel .v2-dl-row{padding:4px 0}
+.sv2s .v2-tabpanel .v2-perks{margin:0;border-top:0}
+.sv2s .v2-tabpanel .v2-perks li{padding:6px 0;border-bottom:0;font-size:12px;line-height:22px}
+/* Name row with the market's badge (as Ounass's "Most desired" label: 10px on mist). */
+.sv2s .v2-pnrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.sv2s .v2-badge{font-size:10px;line-height:15px;font-weight:500;letter-spacing:0;color:var(--ink2);background:var(--mist);padding:3px 8px}
+/* Delivery before Add to bag: two quiet lines, no rules. */
+.sv2s .v2-buy .v2-perks-top{margin:14px 0 0;border-top:0}
+.sv2s .v2-buy .v2-perks-top li{padding:3px 0;border-bottom:0;font-size:12px;line-height:18px}
+.sv2s .v2-buy .v2-perks-top svg{width:18px;height:18px}
+.sv2s .v2-buy .v2-addrow{margin-top:14px}
+/* Under the information box: help (the market's call and WhatsApp) and the product code, as Ounass. */
+.sv2s .v2-help{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 16px;margin-top:14px;font-size:12px;line-height:18px}
+.sv2s .v2-help p{margin:0}
+.sv2s .v2-help-l{display:flex;flex-wrap:wrap;gap:6px 14px}
+.sv2s .v2-help-l span{font-weight:500}
+.sv2s .v2-help-l a{text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgba(17,17,17,.3)}
+.sv2s .v2-help-l a:hover{text-decoration-color:currentColor}
+.sv2s .v2-code{color:var(--mute)}
+/* Laptops: the product's first screen fits the screen's height (owner 2027-01-02). The thumbnails stand beside the
+   photo (as Ounass), and the photo is as tall as the room under the header and breadcrumbs, or the column's width. */
+@media(min-width:901px){
+  .sv2s .v2-pdp{--v2-fold:calc(100svh - 190px)}
+  .sv2s .v2-gal{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:start}
+  .sv2s .v2-gal-main{grid-column:2;grid-row:1;width:min(100%,max(320px,var(--v2-fold)))}
+  .sv2s .v2-gal-th{grid-column:1;grid-row:1;flex-direction:column;margin-top:0;overflow-y:auto;max-height:max(320px,var(--v2-fold))}
+  .sv2s .v2-gal-th button{width:64px}
+}
+/* The tile's Add to bag (owner 2027-01-02, as Swiss Arabian's card): centred and as wide as its words, not the
+   whole photo; once the product is in the bag the same place shows − count +, always on screen. */
+.sv2s .v2-pc .qa{inset-inline:0;margin-inline:auto;width:max-content;max-width:calc(100% - 20px);min-height:44px;padding:0 20px;gap:8px;font-size:13px;font-weight:500}
+.sv2s .v2-pc .qa svg{width:14px;height:14px;flex:none}
+.sv2s .v2-pc .qa .qs{display:none}
+.sv2s .v2-pc .qq{display:flex;align-items:center;padding:0;background:var(--ink);color:var(--sapil-v2-white);opacity:1;transform:none}
+.sv2s .v2-pc .qq .qb{display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:inherit;cursor:pointer}
+.sv2s .v2-pc .qq .qb[aria-disabled="true"]{opacity:.4;cursor:not-allowed}
+.sv2s .v2-pc .qq .qv{min-width:24px;text-align:center;font-size:13px;font-weight:500;font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+  .sv2s .v2-pc .qa{min-height:36px;padding:0 14px;font-size:12px}
+  .sv2s .v2-pc .qa .ql{display:none}
+  .sv2s .v2-pc .qa .qs{display:inline}
+  .sv2s .v2-pc .qq .qb{width:36px;height:36px}
+}
+/* Under the product: one even rhythm, no rules between the sections (owner 2027-01-02: fewer gaps, no dividers). */
+.sv2s .v2-wrap:has(>.v2-pdp) .v2-pdp{padding-bottom:clamp(28px,4vh,40px)}
+.sv2s .v2-rail{padding-block:clamp(28px,4vh,40px)}
+.sv2s .v2-rail-head{margin-bottom:20px}
+.sv2s .v2-d1>*{padding-block:clamp(16px,2.5vh,24px)!important}
+.v2-sizes{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.sv2s .v2-sizes-t{margin:0;font-size:12px;line-height:18px;font-weight:500}
+.sv2s .v2-sizes-l{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.sv2s .v2-size{display:flex;flex-direction:column;min-width:88px;padding:7px 12px;box-shadow:inset 0 0 0 1px var(--line);font-size:12px;line-height:18px;color:var(--ink);transition:box-shadow .3s}
+.sv2s .v2-size:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.sv2s .v2-size.on{box-shadow:inset 0 0 0 1px var(--ink);font-weight:500}
+.sv2s .v2-size-p{color:var(--mute);font-weight:400}
+/* Arrows as Swiss Arabian's landing page (owner 2027-01-02): a 32px thin ring on no fill, a 16px chevron; hover
+   darkens the ring, nothing fills; disabled fades. The gallery's arrows keep a white fill to stand out on the photo. */
+.sv2s .arw{position:relative;width:32px;height:32px;background:transparent;box-shadow:inset 0 0 0 1px var(--line);color:var(--ink);transition:box-shadow .3s,opacity .3s}
+.sv2s .arw::before{content:"";position:absolute;inset:-4px;border-radius:50%}
+.sv2s .arw:hover{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.sv2s .arw:disabled{opacity:.3;cursor:default}
+.sv2s .arw svg{width:16px;height:16px}
+.sv2s .v2-gal-main .arw,.sv2s .v2-gal-main .arw:hover{background:var(--sapil-v2-white)}
+
+/* ——— collection and all-products pages (owner 2027-01-02: Ounass UAE's listing scale, in Sapil's fonts) ———
+   Ounass: title 30/45, intro 13/24, filter groups 18/27, options 14/21, counts and breadcrumb 12, card name and price
+   14/21, card labels 10; weights 400 and bold, no opacity. Here medium 500 for bold, sentence case, our greys. */
+.sv2s:has(.v2-pl) .v2-crumbs{font-size:12px;line-height:18px;color:var(--mute)}
+.sv2s:has(.v2-pl) .v2-crumbs [aria-current]{font-weight:500;color:var(--ink2)}
+.sv2s:has(.v2-pl) .v2-cl-head{padding-block:clamp(20px,3vh,32px) clamp(16px,2.5vh,24px)}
+.sv2s:has(.v2-pl) .v2-cl-head .v2-h1{font-size:30px;line-height:45px;font-weight:400;letter-spacing:0}
+.sv2s:has(.v2-pl) .v2-cl-head .v2-sub{font-size:13px;line-height:24px;color:var(--ink2);margin-top:4px}
+.sv2s .v2-pl .v2-tb-row{min-height:52px}
+.sv2s .v2-pl .v2-tb-f{font-size:13px;font-weight:400}
+.sv2s .v2-pl .v2-tb-n{font-size:12px;line-height:18px}
+.sv2s .v2-pl .v2-tb-s{font-size:12px}
+.sv2s .v2-pl .v2-tb-s select{font-size:13px}
+.sv2s .v2-pl .v2-tb-panel legend{font-size:18px;line-height:27px;font-weight:400;letter-spacing:0}
+.sv2s .v2-pl .v2-tb-opts button{font-size:14px;line-height:21px}
+.sv2s .v2-pl .v2-tb-opts button em{font-size:12px}
+.sv2s .v2-pl .v2-tb-chosen button:not(.v2-link){font-size:12px}
+.sv2s .v2-pl .v2-btn{font-size:13px;font-weight:500}
+/* Product tiles everywhere (listing and the product page's rails): name and price 14/21, facts 12, labels 10. */
+.sv2s .v2-pc .pm{font-size:14px;line-height:21px;letter-spacing:0;padding-top:10px}
+.sv2s .v2-pc .pm h3{line-height:21px;color:var(--ink2)}
+.sv2s .v2-pc .pm .price{letter-spacing:0}
+.sv2s .v2-pc .pf{font-size:12px;line-height:18px;letter-spacing:0;margin-top:2px}
+.sv2s .v2-pc .tag{font-size:10px;line-height:15px;font-weight:500;padding:3px 8px}
+@media(max-width:760px){.sv2s .v2-pc .pm{font-size:13px;line-height:19px}.sv2s:has(.v2-pl) .v2-cl-head .v2-h1{font-size:24px;line-height:36px}}
+/* Regular 400, not the page's light 300, as Ounass (no light text on the listing or tiles). */
+.sv2s:has(.v2-pl) .v2-crumbs,.sv2s:has(.v2-pl) .v2-cl-head .v2-sub,.sv2s .v2-pl .v2-tb-n,.sv2s .v2-pl .v2-tb-s,.sv2s .v2-pc .pm .price,.sv2s .v2-pc .pf{font-weight:400}
+/* The tile's full information (owner 2027-01-02: everything Design 1's card shows): facts and stars above the name,
+   the running offer and the back-in-stock alert under the price, wishlist and quick view over the photo. */
+.sv2s .v2-pc .pf{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:2px 8px;margin-top:10px;font-size:12px;line-height:18px;color:var(--mute)}
+.sv2s .v2-pc .pf .pfw{min-width:0}
+.sv2s .v2-pc .pf [data-card-rating]{font-size:12px;color:var(--ink2)}
+.sv2s .v2-pc .pf+.pm{padding-top:2px}
+.sv2s .v2-pc .po{margin:6px 0 0;align-self:flex-start;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;line-height:15px;font-weight:500;color:var(--sapil-v2-white);background:var(--ink);padding:3px 8px}
+.sv2s .v2-pc .ps{margin-top:6px;align-self:flex-start;font-size:12px;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+.sv2s .v2-pc .pi .p2{opacity:0;transition:opacity .35s}
+.sv2s .v2-pc:hover .pi.hv img:not(.p2){opacity:0;transition:opacity .35s}
+.sv2s .v2-pc:hover .pi.hv .p2{opacity:1}
+.sv2s .v2-pc:hover .pi.hv img{transform:none}
+.sv2s .v2-pc .pa{position:absolute;inset-block-start:10px;inset-inline-end:10px;z-index:3;display:flex;flex-direction:column;gap:8px}
+@media(hover:hover){.sv2s .v2-pc .pa{opacity:0;transition:opacity .25s}.sv2s .v2-pc:hover .pa,.sv2s .v2-pc .pa:focus-within,.sv2s .v2-pc .pa:has([aria-pressed="true"]){opacity:1}}
+.sv2s .v2-pc .pa>*{width:36px!important;height:36px!important}
+.sv2s .v2-pc .pv{display:grid;place-items:center;border:0;border-radius:50%;background:var(--sapil-v2-white);color:var(--ink);cursor:pointer;box-shadow:inset 0 0 0 1px var(--line);transition:background .3s,color .3s}
+.sv2s .v2-pc .pv:hover{background:var(--ink);color:var(--sapil-v2-white)}
+.sv2s .v2-pc .pv svg{width:16px;height:16px}
+@media(max-width:760px){.sv2s .v2-pc .pv{display:none}.sv2s .v2-pc .pf{font-size:11px}}
+/* Wishlist and quick view over the tile: one look (owner 2027-01-02: the heart read bigger than the eye) — 36px white
+   circles, a thin ring, 16px icons; hover fills both ink. */
+.sv2s .v2-pc .pa>button{display:grid!important;place-items:center;background:var(--sapil-v2-white)!important;box-shadow:inset 0 0 0 1px var(--line)!important;border:0!important;color:var(--ink)!important}
+.sv2s .v2-pc .pa>button svg{width:16px!important;height:16px!important}
+.sv2s .v2-pc .pa>button:hover{background:var(--ink)!important;color:var(--sapil-v2-white)!important}
+/* The hover photo fits inside the frame above Add to bag (owner 2027-01-02: the button covered the box's foot): whole
+   picture, a margin round it and the button's height kept clear at the bottom. */
+.sv2s .v2-pc .pi .p2{object-fit:contain!important;padding:6% 6% 64px;box-sizing:border-box;background:var(--mist)}
+@media(max-width:760px){.sv2s .v2-pc .pi .p2{padding:6% 6% 50px}}
+/* Phones (owner 2027-01-02: "overflow getting clipped"): the product column never grows past the screen; the tab row
+   scrolls sideways inside it instead of widening the page. */
+.sv2s .v2-pdp>*{min-width:0}
+.sv2s .v2-tabs,.sv2s .v2-tablist{max-width:100%}
+/* Under the price: one tight rhythm (owner 2027-01-02: "empty space under price"). */
+.sv2s .v2-buy .v2-inst{margin-top:12px}
+.sv2s .v2-buy .v2-inst:empty{display:none}
+.sv2s .v2-buy .v2-perks-top{margin-top:10px}
+/* The share row in v2's sentence case: no capitals, no wide tracking (owner 2026-12-30). */
+.sv2s .v2-share *{text-transform:none!important;letter-spacing:normal!important}
+.sv2s .v2-share{margin-top:14px;font-size:12px}
+.sv2s .v2-buy .v2-inst>div{margin-top:0!important}
+/* A rail's "View all" (as Swiss Arabian's product page rails): an underlined link beside the arrows; on phones
+   the arrows go but the link stays. */
+.sv2s .v2-arws{align-items:center}
+.sv2s .v2-arws .v2-all{font-size:13px;font-weight:500;color:var(--sapil-v2-ink);border-bottom:1px solid currentColor;padding-bottom:2px;margin-inline-end:8px;white-space:nowrap}
+@media(max-width:760px){.sv2s .v2-arws{display:flex}.sv2s .v2-arws .arw{display:none}.sv2s .v2-arws .v2-all{margin:0}}
+/* The heart beside Add to bag: one square frame like the quantity box and the button (owner 2027-01-02: "either a
+   circle or a square"), the wishlist button inside it drawn flat, not a second circle. */
+.sv2s .v2-wish{align-self:stretch;flex:0 0 54px;min-width:0;box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .2s}
+.sv2s .v2-buy .v2-wish{flex-basis:44px}
+.sv2s .v2-wish:hover{box-shadow:inset 0 0 0 1px var(--ink)}
+.sv2s .v2-wish>button{width:100%!important;height:100%!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+
+/* Thumbnails as Swiss Arabian's product page (owner 2027-01-02): on laptops a column exactly as tall as the photo,
+   scrolling inside it, with a chevron at its foot for the next photo; on phones a row under the photo. */
+.sv2s .v2-gal-more{display:none}
+@media(min-width:901px){
+  .sv2s .v2-gal{align-items:stretch}
+  .sv2s .v2-gal-main{align-self:start}
+  .sv2s .v2-gal-side{grid-column:1;grid-row:1;position:relative;min-height:0}
+  .sv2s .v2-gal-th{position:absolute;inset:0 0 38px 0;max-height:none;overflow-y:auto;scrollbar-width:none}
+  .sv2s .v2-gal-th::-webkit-scrollbar{display:none}
+  /* A quiet 28px circle under the column, as Swiss Arabian's (owner: "keep it subtle"). */
+  .sv2s .v2-gal-more{display:grid;place-items:center;position:absolute;left:50%;bottom:2px;translate:-50% 0;width:28px;height:28px;padding:0;border:1px solid rgba(17,17,17,.12);border-radius:50%;background:rgba(255,255,255,.72);color:var(--ink2);cursor:pointer;transition:border-color .2s,color .2s}
+  .sv2s .v2-gal-more:hover{border-color:var(--ink);color:var(--ink)}
+  .sv2s .v2-gal-more svg{width:14px;height:14px}
 }

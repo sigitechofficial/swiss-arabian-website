@@ -1,4 +1,6 @@
+import { fetchCollectionBySlug } from "@/features/catalog/api/catalog.service";
 import { pageDesign } from "@/lib/site/pageDesigns";
+import { collectionDesign, productDesign } from "./pageTemplates";
 import { resolveServerCatalogMarket } from "@/lib/seo/catalogPage";
 import { CollectionV2View, CollectionV2ViewFromUrl, SocietyV2View, SocietyV2ViewFromUrl } from "../../v2/collection/CollectionV2Views";
 import { SOCIETY_COLLECTION_SLUG, SOCIETY_PRODUCTS, SOCIETY_SET_SLUG } from "../../v2/collection/societyData";
@@ -69,16 +71,33 @@ const DESIGN1_COLLECTION = {
 };
 
 /**
- * The collection page's views. Website → Page designs → Collection → Design 2 (Sapil v2, owner 2026-12-30)
- * draws the first page in the v2 design (The Scent Society exactly as designed, every other collection in
- * its style); later pages (/p/2…) and Design 1 keep the listing. Everything else the route does (data,
- * redirects, 404, structured data, FAQ, SEO text) is the same for both.
+ * The collection's own page design (admin → collection → Theme template, as Shopify's; owner 2027-01-02), null
+ * when it follows the market's. The same cached request the page makes for the collection itself.
+ */
+async function collectionTemplate(slug: string): Promise<string | null> {
+  const market = await resolveServerCatalogMarket();
+  const collection = await fetchCollectionBySlug(slug, market.zoneCode || null, market);
+  return collection?.pageTemplate ?? null;
+}
+
+/**
+ * The collection page's views. The collection's own Theme template leads; "Default" follows Website → Page
+ * designs → Collection for the market. Design 2 (Sapil v2, owner 2026-12-30) draws the first page in the v2
+ * design: The Scent Society exactly as designed (its template, or the market's Design 2 on that collection),
+ * every other collection in the v2 story; later pages (/p/2…) and Design 1 keep the listing. Everything else the
+ * route does (data, redirects, 404, structured data, FAQ, SEO text) is the same for all.
  */
 async function collectionView(slug: string, page: number, design?: number) {
-  if (page !== 1 || (design ?? (await pageDesign("collection"))) !== 2) return DESIGN1_COLLECTION;
+  const template = design ? null : await collectionTemplate(slug);
+  const chosen = collectionDesign({
+    template,
+    marketDesign: design ?? (template ? 0 : await pageDesign("collection")),
+    isSociety: slug === SOCIETY_COLLECTION_SLUG,
+  });
+  if (page !== 1 || chosen === 1) return DESIGN1_COLLECTION;
   // The v2 page's fixed layers sit under what follows the story (FAQ, SEO text): those keep their own look.
   const after = { SeoText: V2SeoText, SeoFaq: V2SeoFaq };
-  if (slug !== SOCIETY_COLLECTION_SLUG) return { View: CollectionV2View, FromUrl: CollectionV2ViewFromUrl, ...after };
+  if (chosen === 2) return { View: CollectionV2View, FromUrl: CollectionV2ViewFromUrl, ...after };
   // The Scent Society shows all eight of the series and the set, from the catalogue of this market.
   const market = await resolveServerCatalogMarket();
   const products = await loadV2Products(market.zoneCode || null, [...SOCIETY_PRODUCTS.map((p) => p.slug), SOCIETY_SET_SLUG]);
@@ -116,8 +135,10 @@ export async function SapilCategoryListing({ slug, page }: { slug: string; page:
 
 /** `/products/[handle]` (the route keeps metadata, Open Graph and JSON-LD). */
 export async function SapilProductRoute({ design, ...props }: ComponentProps<typeof SapilProductPage> & { design?: number }) {
-  // Website → Page designs → Product → Design 2 (Sapil v2, owner 2026-12-30): the same product logic, v2 pattern.
-  const v2 = (design ?? (await pageDesign("product"))) === 2;
+  // The product's own page design leads (admin → product → Page design, as Shopify's theme template); "Default"
+  // follows Website → Page designs → Product → Design 2 (Sapil v2, owner 2026-12-30): the same logic, v2 pattern.
+  const own = props.product?.pageTemplate;
+  const v2 = (design ?? productDesign(own, own ? 0 : await pageDesign("product"))) === 2;
   return <CatalogCopy>{v2 ? <ProductV2Page {...props} /> : <SapilProductPage {...props} />}</CatalogCopy>;
 }
 

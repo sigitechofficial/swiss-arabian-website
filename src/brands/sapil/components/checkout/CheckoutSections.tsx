@@ -65,24 +65,32 @@ export function CheckoutTop() {
   const t = useSapilCopy();
   return (
     <section className="w-full max-w-[calc(1200px+2*var(--sapil-gut))] mx-auto px-sapil-gut pb-[4px]" aria-labelledby="checkout-heading">
-      <header className="pt-[24px] mb-[16px] max-900:pt-[16px] max-900:mb-[12px]">
+      <header className="pt-[20px] mb-[16px] max-900:pt-[12px] max-900:mb-[12px]">
+        {/* The site's breadcrumb above the title, as Swiss Arabian's checkout (owner 2027-01-02), drawn as the v2
+            product page's: small, muted, slashes, the page itself a little darker. */}
+        <nav aria-label={t("content.breadcrumb")}>
+          <ol className="list-none flex flex-wrap items-center gap-[8px] m-0 p-0 text-[12px] leading-[18px] text-sapil-muted [&>li+li]:before:content-['/'] [&>li+li]:before:me-[8px] [&>li+li]:before:opacity-60">
+            <li>
+              <SapilLink href="/" className="hover:text-sapil-ink">
+                {t("shopV2.home")}
+              </SapilLink>
+            </li>
+            <li>
+              <SapilLink href="/cart" className="hover:text-sapil-ink">
+                {t("checkout.crumbBag")}
+              </SapilLink>
+            </li>
+            <li aria-current="page" className="font-[500] text-sapil-ink-2">
+              {t("checkout.title")}
+            </li>
+          </ol>
+        </nav>
         <h1
           id="checkout-heading"
-          className="font-sapil-display font-[400] text-[clamp(23px,2.2vw,30px)] leading-[1.1] max-900:text-[23px]"
+          className="mt-[14px] font-sapil-display font-[400] text-[clamp(23px,2.2vw,30px)] leading-[1.1] max-900:text-[23px]"
         >
           {t("checkout.title")}
         </h1>
-        <ol className="list-none flex flex-wrap items-center gap-[10px] mt-[14px] text-[13px] font-[500] tracking-[.04em] uppercase text-sapil-ink-2">
-          <li>
-            <SapilLink href="/cart" className="hover:text-sapil-accent">
-              {t("checkout.crumbBag")}
-            </SapilLink>
-          </li>
-          <li aria-hidden="true">·</li>
-          <li aria-current="step" className="text-sapil-accent">
-            {t("checkout.stepDetails")}
-          </li>
-        </ol>
       </header>
     </section>
   );

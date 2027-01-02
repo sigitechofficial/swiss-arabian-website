@@ -211,22 +211,20 @@ export function GiftCardBox({
 }) {
   const t = useSapilCopy();
   const money = useSapilMoney();
-  const { apply, remove, balance, cartId, checkoutSessionId: sessionId } = useGiftCardMutations({
+  const { apply, remove, cartId, checkoutSessionId: sessionId } = useGiftCardMutations({
     checkoutSessionId,
     onCheckoutSession,
   });
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [note, setNote] = useState<string | null>(null);
   const ready = Boolean(sessionId || cartId);
-  const busy = apply.isPending || remove.isPending || balance.isPending;
+  const busy = apply.isPending || remove.isPending;
 
   async function onApply(event: FormEvent) {
     event.preventDefault();
     const next = code.trim();
     if (!next || !ready) return;
     setError(null);
-    setNote(null);
     try {
       await apply.mutateAsync(next);
       setCode("");
@@ -244,28 +242,7 @@ export function GiftCardBox({
     }
   }
 
-  async function onCheck() {
-    const next = code.trim();
-    if (!next) {
-      setNote(null);
-      setError(t("checkout.giftCardNeedCode"));
-      return;
-    }
-    setError(null);
-    try {
-      const result = await balance.mutateAsync(next);
-      const remaining = Number(result.remainingBalance);
-      const label = result.maskedCode || t("checkout.giftCardTitle");
-      setNote(
-        Number.isFinite(remaining)
-          ? t("checkout.giftCardBalance", { code: label, amount: money(remaining, result.currencyCode || currency) })
-          : t("checkout.giftCardChecked", { code: label }),
-      );
-    } catch (err) {
-      setNote(null);
-      setError(giftCardErrorText(t, err));
-    }
-  }
+
 
   return (
     <div className="mt-[18px]">
@@ -281,7 +258,13 @@ export function GiftCardBox({
               <b className="block font-[500]" dir="ltr">
                 {card.maskedCode || t("checkout.giftCardTitle")}
               </b>
-              <small className="block text-[12px] text-sapil-ink-2">{t("checkout.giftCardApplied")}</small>
+              {/* What is left on the card after this order, in place of a separate balance check (owner
+                  2027-01-02: Apply already shows what the card takes). */}
+              <small className="block text-[12px] text-sapil-ink-2">
+                {card.remainingBalance != null && Number.isFinite(Number(card.remainingBalance))
+                  ? t("checkout.giftCardAppliedLeft", { amount: money(Number(card.remainingBalance), card.currencyCode || currency) })
+                  : t("checkout.giftCardApplied")}
+              </small>
             </span>
             {amount > 0 ? (
               <span className="font-[500] text-sapil-ok tabular-nums">−{money(amount, card.currencyCode || currency)}</span>
@@ -318,7 +301,6 @@ export function GiftCardBox({
           onChange={(event) => {
             setCode(event.target.value);
             if (error) setError(null);
-            if (note) setNote(null);
           }}
           className="h-[46px] rounded-[10px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[14px] text-sapil-ink w-full min-w-0 text-start [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
         />
@@ -326,15 +308,12 @@ export function GiftCardBox({
           {apply.isPending ? t("checkout.promoApplying") : t("checkout.promoApply")}
         </Button>
       </form>
-      <button type="button" className={cx(buttonClass("link"), "!text-[13px] mt-[6px]")} onClick={() => void onCheck()} disabled={busy}>
-        {balance.isPending ? t("checkout.giftCardChecking") : t("checkout.giftCardCheck")}
-      </button>
       <p
         id="co-giftcard-msg"
         aria-live="polite"
         className={cx("text-[13px] mt-[6px] empty:hidden", error ? "text-sapil-sale" : "text-sapil-ink-2")}
       >
-        {error ?? note}
+        {error}
       </p>
     </div>
   );

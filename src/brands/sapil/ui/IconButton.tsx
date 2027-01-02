@@ -1,7 +1,7 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import { cx, DefaultLink, type SapilLinkComponent } from "./shared";
 
-export type IconButtonVariant = "plain" | "outlined";
+export type IconButtonVariant = "plain" | "outlined" | "arrow";
 
 // Icons are the logo blue on white and turn white on the logo blue when hovered, nothing else
 // (owner 2026-12-15: "keep them blue and white only, even on hover"; were ink, with a sand hover).
@@ -13,6 +13,10 @@ const VARIANT: Record<IconButtonVariant, string> = {
   // .rail-ctrl .icon-btn: a blue ring; a disabled arrow stays faded, never turns blue.
   outlined:
     "border border-sapil-accent bg-sapil-white not-disabled:hover:bg-sapil-accent not-disabled:hover:text-sapil-white disabled:opacity-[.35] disabled:cursor-default",
+  // Rail and slider arrows, as Swiss Arabian's landing page (owner 2027-01-02): a 32px thin ring on no fill, a 16px
+  // chevron; hover darkens ring and chevron, nothing fills; a disabled arrow fades. The press area is 4px wider.
+  arrow:
+    "!w-[32px] !h-[32px] [&_svg]:!w-[16px] [&_svg]:!h-[16px] border border-sapil-line bg-transparent !text-sapil-ink before:absolute before:-inset-[4px] before:rounded-full before:content-[''] not-disabled:hover:border-sapil-ink disabled:opacity-30 disabled:cursor-default",
 };
 
 type Common = {

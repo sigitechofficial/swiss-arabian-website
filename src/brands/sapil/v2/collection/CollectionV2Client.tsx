@@ -1,6 +1,8 @@
 "use client";
 
 import { v2Colour, v2Var } from "../shared/v2Tokens";
+import { attachScrollStops } from "../shared/scrollStops";
+import { leaveAtTop } from "../shared/leaveAtTop";
 import { useBrandName } from "@/lib/storefront/StorefrontHostProvider";
 import { useEffect, useRef, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
@@ -8,6 +10,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { MediaImage } from "@/components/ui/MediaImage";
+import { bottleTones } from "../shared/bottleTones";
 import type { CatalogCollection, ProductListResult } from "@/features/catalog/api/catalog.service";
 import type { ProductSummary } from "@/features/catalog/types/product";
 import { stripHtml } from "@/features/catalog/utils/stripHtml";
@@ -29,12 +32,46 @@ const FALLBACK = { bg: v2Var("room-fallback"), ac: v2Var("room-accent") };
 
 /** A bottle colour as the room it is shown in: a deep shade for the page, a light one for the accent. */
 export function roomColours(hex: string | null | undefined): { bg: string; ac: string } {
-  if (!hex || !/^#[0-9a-f]{6}$/i.test(hex)) return FALLBACK;
-  const n = parseInt(hex.slice(1), 16);
-  const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
-  const mix = (to: number, w: number) => rgb.map((c) => Math.round(c * (1 - w) + to * w));
-  const toHex = (c: number[]) => `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
-  return { bg: toHex(mix(10, 0.84)), ac: toHex(mix(255, 0.32)) };
+  const t = bottleTones(hex);
+  return t ? { bg: t.room, ac: t.accent } : FALLBACK;
+}
+
+/**
+ * A bottle's colour read from its own photo, for a product the admin has not given one (owner 2027-01-02: the
+ * Scent Society's colour per bottle on every collection). The photo is drawn small and its coloured pixels are
+ * averaged, weighted by how vivid they are; white backdrops, near-black and grey are left out. Null when the
+ * photo has too little colour to name one (a clear or black bottle keeps the room's own colours).
+ */
+export function colourOfPhoto(img: HTMLImageElement): string | null {
+  try {
+    const size = 48;
+    const canvas = document.createElement("canvas");
+    canvas.width = size;
+    canvas.height = size;
+    const g = canvas.getContext("2d", { willReadFrequently: true });
+    if (!g || !img.naturalWidth) return null;
+    g.drawImage(img, 0, 0, size, size);
+    const px = g.getImageData(0, 0, size, size).data;
+    let r = 0, gr = 0, b = 0, w = 0;
+    for (let k = 0; k < px.length; k += 4) {
+      if (px[k + 3] < 200) continue;
+      const max = Math.max(px[k], px[k + 1], px[k + 2]);
+      const min = Math.min(px[k], px[k + 1], px[k + 2]);
+      const sat = max === 0 ? 0 : (max - min) / max;
+      if (max > 240 && sat < 0.12) continue; // white backdrop
+      if (max < 35 || sat < 0.18) continue; // near black, grey
+      const weight = sat * sat;
+      r += px[k] * weight;
+      gr += px[k + 1] * weight;
+      b += px[k + 2] * weight;
+      w += weight;
+    }
+    if (w < 8) return null;
+    const hex = (v: number) => Math.round(v / w).toString(16).padStart(2, "0");
+    return `#${hex(r)}${hex(gr)}${hex(b)}`;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -59,6 +96,10 @@ export function CollectionV2Client({
   const root = useRef<HTMLDivElement>(null);
   const products = (listing?.products ?? []).filter((p) => p.imageUrl);
   const story = products.slice(0, STORY_MAX);
+  // The story draws every bottle of the collection: the listing below then leaves out its grid (it would only repeat
+  // them), so the closing screen does not announce "the full collection" under it.
+  const showsAll = story.length > 0 && story.length >= (listing?.pagination?.total ?? listing?.products.length ?? 0);
+  const listingFollows = Boolean(children) && !showsAll;
   const name = collection?.heading || collection?.name || "";
   const first = roomColours(story[0]?.bottleColor);
 
@@ -73,12 +114,40 @@ export function CollectionV2Client({
       lenis.on("scroll", ScrollTrigger.update);
       gsap.ticker.add(raf);
     }
+    // Snap and hold (owner 2027-01-02, "it scrolls too quickly"): one flick = one bottle; touch screens snap with CSS.
+    const stopsOff = lenis
+      ? attachScrollStops(lenis, () => Array.from(el.querySelectorAll<HTMLElement>(".cCh"), (ch) => ch.getBoundingClientRect().top + window.scrollY), { snapWithin: 0.45 })
+      : () => {};
     const marq = el.querySelector<HTMLElement>(".cMarq");
     const ctx = gsap.context(() => {
       // The intro rises in with CSS from the first paint (collectionV2.css): no flash before the script runs.
       const chapters = gsap.utils.toArray<HTMLElement>(".cCh");
       chapters.forEach((ch, i) => {
+        // No colour in the admin: the room takes the bottle's own colour from its photo (the Society's touch).
+        if (!ch.dataset.set) {
+          const pic = ch.querySelector<HTMLImageElement>(".cBottle img");
+          const read = () => {
+            const hex = pic ? colourOfPhoto(pic) : null;
+            if (!hex) return;
+            const room = roomColours(hex);
+            ch.dataset.bg = room.bg;
+            ch.dataset.ac = room.ac;
+            if (i === 0) gsap.to(el, { "--bg": v2Colour(room.bg, el), "--ac": v2Colour(room.ac, el), duration: 0.9, overwrite: "auto" });
+          };
+          if (pic?.complete) read();
+          else pic?.addEventListener("load", read, { once: true });
+        }
+        // The Society's slow turn: each bottle swings round into place as its room arrives.
+        const turn = RM
+          ? null
+          : gsap.fromTo(
+              ch.querySelector(".cBottle img"),
+              { rotationY: -38, scale: 0.9, opacity: 0.5, transformPerspective: 900 },
+              // Once still, the photo drops its 3D transform: Safari keeps a transformed layer soft (owner: "blurred").
+              { rotationY: 0, scale: 1, opacity: 1, duration: 1.3, ease: "power3.out", paused: true, clearProps: "transform,opacity" },
+            );
         const paint = () => {
+          turn?.restart();
           gsap.to(el, { "--bg": v2Colour(ch.dataset.bg ?? "", el), "--ac": v2Colour(ch.dataset.ac ?? "", el), duration: 0.9, ease: "power2.out", overwrite: "auto" });
           if (marq) marq.textContent = `${ch.dataset.name ?? ""} · `.repeat(4);
           el.querySelectorAll(".cRail a").forEach((a, j) => a.classList.toggle("on", j === i));
@@ -112,10 +181,12 @@ export function CollectionV2Client({
     }, el);
     return () => {
       ctx.revert();
+      stopsOff();
       if (lenis) {
         gsap.ticker.remove(raf);
         lenis.destroy();
       }
+      leaveAtTop();
     };
     // The page's story is built once for the listing it was given.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -152,7 +223,7 @@ export function CollectionV2Client({
         </div>
         <div className="cRow" aria-hidden="true" style={{ "--n": Math.max(story.length, 3) } as CSSProperties}>
           {story.map((p, i) => (
-            <MediaImage key={p.id} src={p.imageUrl!} alt="" width={300} height={450} sizes="(max-width: 760px) 34vw, (max-width: 1100px) 26vw, 280px" priority={i < 4} />
+            <MediaImage key={p.id} src={p.imageUrl!} alt="" width={300} height={450} sizes="(max-width: 760px) 24vh, 240px" priority={i < 4} />
           ))}
         </div>
         <div className="cHint">
@@ -181,7 +252,7 @@ export function CollectionV2Client({
           const meta = [...fams, conc, p.formatLabel].filter(Boolean) as string[];
           const soldOut = p.isSellable === false || p.inStock === false;
           return (
-            <article key={p.id} id={`c-${p.slug}`} className="cCh" data-bg={room.bg} data-ac={room.ac} data-name={p.title}>
+            <article key={p.id} id={`c-${p.slug}`} className="cCh" data-bg={room.bg} data-ac={room.ac} data-set={p.bottleColor ? "1" : undefined} data-name={p.title}>
               <div className="cCap">
                 <div className="eb top">
                   <span>{tk("colIndex", { index: pad(i + 1), total: pad(story.length) })}</span>
@@ -209,7 +280,9 @@ export function CollectionV2Client({
               <div className="cPic">
                 <i className="cHalo" aria-hidden="true" />
                 <SapilLink href={`/products/${p.slug}`} tabIndex={-1} aria-hidden="true" className="cBottle">
-                  <MediaImage src={p.imageUrl!} alt={p.title} width={600} height={900} sizes="(max-width: 760px) 70vw, 34vw" />
+                  {/* The bottle is as tall as its stage and as wide (the photos are square): the browser is told its height,
+                      so a phone or laptop with a sharp screen loads a photo sharp enough (owner 2027-01-02: "blurred"). */}
+                  <MediaImage src={p.imageUrl!} alt={p.title} width={1000} height={1000} quality={90} sizes="(max-width: 760px) 46vh, (max-width: 1100px) 50vh, 78vh" />
                 </SapilLink>
               </div>
             </article>
@@ -219,12 +292,12 @@ export function CollectionV2Client({
         <section className="cEnd">
           <div className="eight" aria-hidden="true" style={{ "--n": Math.max(story.length, 3) } as CSSProperties}>
             {story.map((p) => (
-              <MediaImage key={p.id} src={p.imageUrl!} alt="" width={200} height={300} sizes="80px" />
+              <MediaImage key={p.id} src={p.imageUrl!} alt="" width={300} height={300} sizes="(max-width: 760px) 24vh, 240px" />
             ))}
           </div>
-          <h2>{children ? tk("colAllTitle") : name}</h2>
+          <h2>{listingFollows ? tk("colAllTitle") : name}</h2>
           <p>{tk("colEndText", { name })}</p>
-          {!children ? (
+          {!listingFollows ? (
             <div className="ctas">
               <SapilLink className="btn o" href="/">
                 <span>{tk("joinHome")}</span>

@@ -93,9 +93,10 @@ export function CheckIcon({ strokeWidth = 2.6 }: { strokeWidth?: number }) {
   );
 }
 export function ChevronIcon({ dir = "down" }: { dir?: "down" | "left" | "right" }) {
-  const d = dir === "left" ? "m14.5 6-6 6 6 6" : dir === "right" ? "m9.5 6 6 6-6 6" : "m7 10 5 5 5-5";
+  // Left and right: Swiss Arabian's landing chevrons (owner 2027-01-02), one shape on every arrow of the site.
+  const d = dir === "left" ? "M15 5l-7 7 7 7" : dir === "right" ? "M9 5l7 7-7 7" : "m7 10 5 5 5-5";
   return (
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={dir === "down" ? 1.8 : 1.6} aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={dir === "down" ? 1.8 : 1.4} aria-hidden="true">
       <path d={d} />
     </svg>
   );

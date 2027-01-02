@@ -70,6 +70,8 @@ const pad = (i: number) => String(i).padStart(2, "0");
 export const cutout = (i: number) => `${V2_ASSETS}/u/c${pad(i)}.webp`;
 export const boxShot = (i: number) => `${V2_ASSETS}/u/p${pad(i)}-box.webp`;
 export const campaign = (i: number) => `${V2_ASSETS}/u/p${pad(i)}-ls.webp`;
+/** The design products that have a lifestyle photo (public/assets/sapil-v2/u/pNN-ls.webp). */
+export const HAS_CAMPAIGN: ReadonlySet<number> = new Set([0, 1, 2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21, 23, 26, 31, 34, 35, 37, 38, 40, 41, 44]);
 export const pad2 = pad;
 
 /** Hero shelves: top shelf, bottom shelf. */
