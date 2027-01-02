@@ -5924,6 +5924,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/storefront/website/missing-address": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * A visitor saw "not found": counts the address for the admin
+         * @description Public. Path without its query, and the name of the website they came from. Nothing about the visitor is kept.
+         */
+        post: operations["StorefrontWebsiteRedirectsController_missingAddress"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/storefront/website/pages": {
         parameters: {
             query?: never;
@@ -6777,6 +6797,10 @@ export interface components {
             signIn?: boolean;
             /** @description Accepted so storefront clients do not 400. Email verification on login is still server-gated (CUSTOMER_VERIFICATION_ENABLED + unverified email). */
             verifyEmailFirst?: boolean;
+        };
+        MissingAddressReceivedDto: {
+            /** @example true */
+            received: boolean;
         };
         MoveSubscriptionChargeDateDto: {
             /**
@@ -8696,6 +8720,20 @@ export interface components {
             label: string;
             /** @enum {string} */
             type: "SINGLE_LINE_TEXT" | "MULTI_LINE_TEXT" | "CHOICE" | "INTEGER" | "DECIMAL" | "BOOLEAN" | "DATE" | "DATE_TIME" | "URL" | "FILE" | "WEIGHT" | "PRODUCT_REFERENCE" | "COLLECTION_REFERENCE";
+        };
+        StorefrontMissingAddressDto: {
+            /**
+             * @description Without "?…"
+             * @example /pages/old-offer
+             */
+            path: string;
+            /**
+             * @description Name of the website the visitor came from; "own" for a link on this website; left out when unknown
+             * @example instagram.com
+             */
+            source?: string;
+            /** @description Market code. Default: the market of the domain. */
+            zoneCode?: string;
         };
         StorefrontMySubscriptionDto: {
             /** @example 199.00 */
@@ -22658,6 +22696,34 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    StorefrontWebsiteRedirectsController_missingAddress: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian. */
+                "x-storefront-host"?: string;
+                /** @description Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient. */
+                "x-storefront-client-id"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StorefrontMissingAddressDto"];
+            };
+        };
+        responses: {
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MissingAddressReceivedDto"];
+                };
             };
         };
     };

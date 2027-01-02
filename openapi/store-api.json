@@ -2370,6 +2370,18 @@
         ],
         "type": "object"
       },
+      "MissingAddressReceivedDto": {
+        "properties": {
+          "received": {
+            "example": true,
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "received"
+        ],
+        "type": "object"
+      },
       "MoveSubscriptionChargeDateDto": {
         "properties": {
           "days": {
@@ -8243,6 +8255,28 @@
           "label",
           "group",
           "display"
+        ],
+        "type": "object"
+      },
+      "StorefrontMissingAddressDto": {
+        "properties": {
+          "path": {
+            "description": "Without \"?…\"",
+            "example": "/pages/old-offer",
+            "type": "string"
+          },
+          "source": {
+            "description": "Name of the website the visitor came from; \"own\" for a link on this website; left out when unknown",
+            "example": "instagram.com",
+            "type": "string"
+          },
+          "zoneCode": {
+            "description": "Market code. Default: the market of the domain.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
         ],
         "type": "object"
       },
@@ -45841,6 +45875,59 @@
         "summary": "Add a public customer message to an owned support ticket",
         "tags": [
           "Storefront Support"
+        ]
+      }
+    },
+    "/storefront/website/missing-address": {
+      "post": {
+        "description": "Public. Path without its query, and the name of the website they came from. Nothing about the visitor is kept.",
+        "operationId": "StorefrontWebsiteRedirectsController_missingAddress",
+        "parameters": [
+          {
+            "description": "W1. Browser origin host when FE origin ≠ API Host. Must match an active StorefrontDomain. Unknown host does not fall back to Swiss Arabian.",
+            "in": "header",
+            "name": "x-storefront-host",
+            "required": false,
+            "schema": {
+              "example": "uae.swissarabian.com",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Mobile (and optional W2 web) storefront client id. Must match an active StorefrontAppClient.",
+            "in": "header",
+            "name": "x-storefront-client-id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StorefrontMissingAddressDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MissingAddressReceivedDto"
+                }
+              }
+            },
+            "description": ""
+          }
+        },
+        "summary": "A visitor saw \"not found\": counts the address for the admin",
+        "tags": [
+          "Storefront — Website"
         ]
       }
     },
