@@ -4,6 +4,7 @@ import { cache } from "react";
 import type { Metadata } from "next";
 import { unstable_cache } from "next/cache";
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import { fillServerTokens } from "@/features/cms/utils/serverContentTokens";
 import { withLocalePrefix } from "@/lib/i18n/localePath";
@@ -57,7 +58,7 @@ const fetchPageSeoRecord = unstable_cache(
   async (path: string, locale: string, zoneCode: string, host: string | null): Promise<PublishedPageSeo | null> => {
     // The endpoint accepts path, locale and zoneCode only (extra fields are rejected).
     const qs = new URLSearchParams({ path, locale, zoneCode });
-    const headers: Record<string, string> = {};
+    const headers: Record<string, string> = backendGateHeaders();
     if (host) headers["x-storefront-host"] = host;
     const res = await fetch(`${env.apiBaseUrl}/storefront/catalog/page-seo?${qs.toString()}`, { headers });
     if (res.status === 404) return null;

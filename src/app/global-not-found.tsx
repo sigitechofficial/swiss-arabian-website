@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { AnalyticsScripts } from "@/components/layout/AnalyticsScripts";
+import { NotFoundMarker } from "@/components/layout/NotFoundMarker";
 import { getBrandConfig, localized } from "@/lib/brand";
 import { loadRequestBrandIdentity } from "@/lib/seo/catalogPage";
 import { SHOP_LOCALE_HEADER, SHOP_LOCALES_HEADER } from "@/lib/i18n/localeRouting";
@@ -96,6 +97,7 @@ export default async function GlobalNotFound() {
         >
           <NavigationProvider value={navigation}>
             <StorefrontShell>
+              <NotFoundMarker />
               <NotFoundView />
             </StorefrontShell>
           </NavigationProvider>

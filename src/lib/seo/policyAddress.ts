@@ -1,4 +1,5 @@
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import { internalLocalePath, localePrefixOf, stripLocalePrefix } from "@/lib/i18n/localePath";
 import { getBrandConfig } from "@/lib/brand";
 import { shopifyLegacyPolicy } from "@/lib/seo/shopifyLegacyRedirects";
@@ -51,7 +52,7 @@ async function lookupPolicies(
   const zone = zoneCode ? `?zoneCode=${encodeURIComponent(zoneCode)}` : "";
   try {
     const res = await fetch(`${env.apiBaseUrl}/storefront/website/pages${zone}`, {
-      headers: { "x-storefront-host": storefrontHost, accept: "application/json" },
+      headers: { "x-storefront-host": storefrontHost, ...backendGateHeaders(), accept: "application/json" },
       signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       cache: "no-store",
     });

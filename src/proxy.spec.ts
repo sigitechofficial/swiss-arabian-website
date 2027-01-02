@@ -158,6 +158,27 @@ describe("proxy: only the brand's own addresses", () => {
     ).toBe("1");
   });
 
+  it("opens the page of a shared discount link and hands over its code (UAE-G1652)", async () => {
+    const response = await proxy(request("/ar/discount/SARA%2010?redirect=/products/oud"));
+    expect(response.status).toBe(302);
+    expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/ar/products/oud");
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(response.cookies.get("sa_link_coupon")?.value).toBe("SARA 10");
+    redirects.target = "/collections/summer";
+    expect((await proxy(request("/discount/SARA10"))).status).toBe(301);
+  });
+
+  it("follows a redirect and opens the page for an address with a dot in its name (UAE-G1652)", async () => {
+    const page = await proxy(request("/products/oud-3.4oz"));
+    expect(page.headers.get("x-middleware-rewrite")).toBe(`http://localhost:3041/${SITE}/en/products/oud-3.4oz`);
+    redirects.target = "/products/oud";
+    for (const path of ["/pages/no.1", "/ar/collections/no.1"]) {
+      const moved = await proxy(request(path));
+      expect([path, moved.status, new URL(moved.headers.get("location") ?? "").pathname]).toEqual([path, 301, "/products/oud"]);
+    }
+    expect((await proxy(request("/images/logo.png"))).headers.get("x-middleware-next")).toBe("1");
+  });
+
   it("ignores the market cookie for redirects on a market address", async () => {
     await proxy(request("/products", { cookie: "sa_zone=KSA" }));
     expect(redirects.zones).toEqual([null]);
@@ -228,6 +249,27 @@ describe("proxy: the browser's API calls go to this environment's backend (W4)",
     // Only that route: a look-alike still goes to the backend.
     const other = await proxy(request("/storefront/authors"));
     expect(other.headers.get("x-middleware-rewrite")).toBe("http://api.test/storefront/authors");
+  });
+
+  it("names the visitor to the backend itself, whatever the browser wrote (UAE-G1658)", async () => {
+    vi.stubEnv("SITE_REVALIDATE_SECRET", "a-shared-secret-of-at-least-32-characters");
+    vi.stubEnv("TRUSTED_EDGE_IDS", "fd-profile-1");
+    try {
+      const response = await proxy(
+        request("/storefront/cart", {
+          "x-azure-fdid": "fd-profile-1",
+          "x-forwarded-for": "8.8.8.8, 203.0.113.7, 147.243.0.1",
+          "x-visitor-address": "v1;1;8.8.8.8;forged",
+          "x-storefront-host": "uae.swissarabian.com",
+        }),
+      );
+      expect(response.headers.get("x-middleware-rewrite")).toBe("http://api.test/storefront/cart");
+      expect(forwarded(response, "x-visitor-address")).toMatch(/^v1;\d+;203\.0\.113\.7;[0-9a-f]{64}$/);
+      expect(forwarded(response, "x-azure-fdid")).toBe("fd-profile-1");
+      expect(forwarded(response, "x-storefront-host")).toBe("uae.swissarabian.com");
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("does not forward anything else (the backend's webhooks are not on the website)", async () => {

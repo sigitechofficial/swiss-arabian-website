@@ -1005,6 +1005,8 @@ export type CatalogCollection = {
   imageTabletHeight?: number | null;
   /** Every banner slide in order (slide 1 = the image fields above); 2+ make a slideshow. */
   slides?: CatalogBannerSlide[];
+  /** The page opens in the order of its products, not on the highest price (older backends: absent). */
+  opensInOwnOrder?: boolean;
   seoTitle?: string | null;
   seoDescription?: string | null;
   /** SEO text block above the footer (market + language); null when none. */
@@ -1047,6 +1049,7 @@ function mapCollectionDetail(
     imageTabletWidth: item.imageTabletWidth ?? null,
     imageTabletHeight: item.imageTabletHeight ?? null,
     slides: mapBannerSlides(item.slides),
+    opensInOwnOrder: item.opensInOwnOrder === true,
     seoTitle: item.seoTitle ?? raw?.seoTitle,
     seoDescription: item.seoDescription ?? raw?.seoDescription,
     seoContent: item.seoContent ?? raw?.seoContent ?? null,

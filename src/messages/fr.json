@@ -2917,6 +2917,8 @@
   "promotions.coupon.signInToUse": "{code} est réservé aux clients connectés. Connectez-vous ou créez un compte, et nous l’appliquerons à votre panier.",
   "promotions.coupon.signInLink": "Se connecter pour l’utiliser",
   "promotions.coupon.waitingForSignIn": "Connectez-vous ou créez un compte, et nous appliquerons {code} à votre panier.",
+  "promotions.coupon.linkWaiting": "{code} est enregistré. Nous l’utiliserons dès que vous ajouterez un article à votre panier.",
+  "promotions.coupon.linkApplied": "{code} est appliqué à votre panier.",
   "promotions.coupon.placeholder": "Saisissez le code",
   "promotions.coupon.addPlaceholder": "Ajouter un autre code",
   "promotions.coupon.listLabel": "Vos codes promo",

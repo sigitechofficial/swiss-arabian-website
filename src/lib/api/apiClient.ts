@@ -1,4 +1,5 @@
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import { endSession } from "@/lib/auth/endSession";
 import { promotionPreviewHeaders } from "@/features/promotions/utils/promotionPreview";
 import { awaitSessionReady, refreshAccessToken } from "@/lib/auth/sessionRefresh";
@@ -86,6 +87,7 @@ async function requestHeaders(options: RequestOptions, hasBody: boolean): Promis
     if (token) headers.set("Authorization", `Bearer ${token}`);
   }
 
+  for (const [name, value] of Object.entries(backendGateHeaders())) headers.set(name, value);
   const storefrontHost = await resolveStorefrontHost();
   if (storefrontHost) headers.set("x-storefront-host", storefrontHost);
   const language = pageLanguage();

@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import { stripLocalePrefix, withLocalePrefix } from "@/lib/i18n/localePath";
 import {
   fallbackLocaleConfig,
@@ -108,7 +109,7 @@ const marketCatalogPaths = unstable_cache(
   async (host: string, zoneCode: string): Promise<string[]> => {
     const res = await fetch(
       `${env.apiBaseUrl}/storefront/catalog/seo/sitemap?zoneCode=${encodeURIComponent(zoneCode)}`,
-      { headers: { "x-storefront-host": host } },
+      { headers: { "x-storefront-host": host, ...backendGateHeaders() } },
     );
     if (!res.ok) throw new Error(`market sitemap ${res.status}`);
     const json = (await res.json()) as {
@@ -210,7 +211,7 @@ export async function catalogPathsFor(
 const marketBlogArticles = unstable_cache(
   async (host: string, zoneCode: string): Promise<Array<[string, string[]]>> => {
     const res = await fetch(`${env.apiBaseUrl}/storefront/blog/slugs?zoneCode=${encodeURIComponent(zoneCode)}`, {
-      headers: { "x-storefront-host": host },
+      headers: { "x-storefront-host": host, ...backendGateHeaders() },
     });
     if (!res.ok) throw new Error(`market blog slugs ${res.status}`);
     const json = (await res.json()) as

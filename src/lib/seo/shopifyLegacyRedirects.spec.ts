@@ -116,3 +116,24 @@ describe("store-locator addresses", () => {
     expect(shopifyLegacyRedirect(path, "SWISS_ARABIAN")).toBe(target);
   });
 });
+
+describe("addresses only Shopify has (UAE-G1652)", () => {
+  it.each([
+    ["/collections/oud/gift-sets", "/collections/oud"],
+    ["/ar/collections/oud/men", "/ar/collections/oud"],
+    ["/collections/vendors", "/products"],
+    ["/collections/types", "/products"],
+    ["/checkouts/cn/abc/information", "/cart"],
+    ["/43694547/checkouts/abc", "/cart"],
+    ["/cart/c/abc", "/cart"],
+    ["/43694547/orders/abc/authenticate", "/track"],
+    ["/gift_cards/43694547/abc", "/contact"],
+  ])("%s opens %s, for every brand", (path, target) => {
+    for (const brand of ["SWISS_ARABIAN", "SAPIL"]) expect(shopifyLegacyRedirect(path, brand)).toBe(target);
+  });
+
+  it.each(["/collections/oud", "/collections/oud/p/2", "/cart", "/checkout", "/checkout/success", "/products", "/track"])(
+    "%s is a page of our own",
+    (path) => expect(shopifyLegacyRedirect(path, "SWISS_ARABIAN")).toBeNull(),
+  );
+});

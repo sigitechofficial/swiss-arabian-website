@@ -16,6 +16,7 @@
  * | STOREFRONT_HOST       | both       | local only: the shop a plain `localhost` stands for        |
  * | LOCAL_STOREFRONTS     | both       | local only: `*.localhost` aliases (`sp=SAPIL@sapil.test`)  |
  * | TRUSTED_EDGE_IDS      | server     | Front Door profile ids (src/lib/site/edge.ts)              |
+ * | SITE_REVALIDATE_SECRET| server     | shared with the backend: refreshes, the visitor's address  |
  * | REDIS_*               | server     | shared page cache (cache-handler.cjs)                      |
  *
  * The browser never calls the backend directly: it uses its own address
@@ -138,6 +139,10 @@ export function assertRuntimeConfig(
   if (!api) problems.push("API_BASE_URL is required");
   else if ((target === "staging" || target === "production") && !/^https:\/\//.test(api)) {
     problems.push("API_BASE_URL must be https in staging / production");
+  }
+  // Without it the backend cannot tell shoppers apart: all of them would share one rate limit (UAE-G1658).
+  if ((target === "staging" || target === "production") && clean(env.SITE_REVALIDATE_SECRET).length < 32) {
+    problems.push("SITE_REVALIDATE_SECRET (the backend's, at least 32 characters) is required in staging / production");
   }
   if (target !== "production" && clean(env.SEO_INDEXING_ENABLED) === "true") {
     problems.push("SEO_INDEXING_ENABLED=true is for production only");

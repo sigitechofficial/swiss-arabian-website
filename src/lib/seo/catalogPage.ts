@@ -21,7 +21,7 @@ import { fetchPublishedHome } from "@/features/cms/api/cmsContent.service";
 import { fillServerTokens } from "@/features/cms/utils/serverContentTokens";
 import type { CmsHomeResult } from "@/features/cms/types/cmsHome.types";
 import type { ProductListResult } from "@/features/catalog/api/catalog.service";
-import { COLLECTION_DEFAULT_SORT } from "@/features/catalog/types/catalogFacets";
+import { COLLECTION_DEFAULT_SORT, collectionDefaultSort } from "@/features/catalog/types/catalogFacets";
 import { ApiClientError } from "@/lib/api/apiError";
 import type { StorefrontContextInput } from "@/lib/storefront/context";
 import {
@@ -100,12 +100,13 @@ async function loadInitialCollectionListing(
   zoneCode: string,
   market: StorefrontContextInput,
   page = 1,
+  sort = COLLECTION_DEFAULT_SORT,
 ): Promise<{ listing: ProductListResult | null; missing: boolean }> {
   try {
     const listing = await fetchCollectionProducts(
       slug,
       zoneCode,
-      { page, limit: 24, sort: COLLECTION_DEFAULT_SORT },
+      { page, limit: 24, sort },
       market,
     );
     return { listing, missing: false };
@@ -155,7 +156,7 @@ export const loadCatalogDocument = cache(
       return { ...resolved, ...empty, product: await filled(product), missing };
     }
     if (kind === "collection") {
-      const [{ collection }, initial] = await Promise.all([
+      const [{ collection }, byPrice] = await Promise.all([
         fetchCollectionBySlugOutcome(slug, resolved.zoneCode, resolved.market),
         loadInitialCollectionListing(
           slug,
@@ -164,6 +165,12 @@ export const loadCatalogDocument = cache(
           listingPage,
         ),
       ]);
+      // Few collections open in their own order, so the others keep loading both at once.
+      const sort = collectionDefaultSort(collection);
+      const initial =
+        sort === COLLECTION_DEFAULT_SORT
+          ? byPrice
+          : await loadInitialCollectionListing(slug, resolved.zoneCode, resolved.market, listingPage, sort);
       return {
         ...resolved,
         ...empty,

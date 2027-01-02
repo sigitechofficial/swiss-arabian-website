@@ -1,5 +1,6 @@
 import { apiGet } from "@/lib/api/apiClient";
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import { resolveStorefrontHost } from "@/lib/api/storefrontHost";
 import type { CmsHomeResult, CmsSection } from "../types/cmsHome.types";
 
@@ -70,6 +71,7 @@ export async function fetchPreviewHome(input: {
 
   const headers: Record<string, string> = {
     "X-Content-Preview-Token": input.previewToken,
+    ...backendGateHeaders(),
   };
   const host =
     input.storefrontHost?.trim() || (await resolveStorefrontHost()) || "";

@@ -9,7 +9,7 @@ import { ApiClientError } from "@/lib/api/apiError";
 import { useAuthStore } from "@/stores/useAuthStore";
 import { useCartStore } from "@/stores/useCartStore";
 import { appliedCouponCodes } from "../types/promotions";
-import { couponErrorMessage } from "../utils/couponErrors";
+import { bagCanChange, couponErrorMessage } from "../utils/couponErrors";
 import { betterOfferMessage } from "../utils/conflictNotes";
 import { appliedCodes } from "../utils/appliedOffers";
 import { couponLoginHref, peekPendingCoupon, takePendingCoupon } from "../utils/pendingCoupon";
@@ -197,14 +197,3 @@ export function useCouponForm() {
 
 const sameCode = (a: string | null | undefined, b: string | null | undefined) =>
   Boolean(a) && a?.trim().toUpperCase() === b?.trim().toUpperCase();
-
-/**
- * A refusal the bag can change: a minimum not reached yet, or another offer saving more.
- * Unknown, expired, used-up or sign-in codes are not tried again.
- */
-function bagCanChange(error: unknown): boolean {
-  if (!(error instanceof ApiClientError)) return false;
-  const code = error.code ?? "";
-  if (!code.startsWith("COUPON_NOT_APPLICABLE") && code !== "PROMOTION_CONFLICT") return false;
-  return !code.endsWith("PAYMENT_METHOD_REQUIRED") && !code.endsWith("LOYALTY_TIER_MISMATCH");
-}

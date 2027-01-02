@@ -1,6 +1,7 @@
 import { unstable_cache } from "next/cache";
 import { z } from "zod";
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import {
   ALL_SIGN_IN_WAYS,
   NO_PAYMENT_BADGE_GROUPS,
@@ -187,7 +188,7 @@ async function fetchSiteIntegrations(
 ): Promise<SiteIntegrations> {
   const query = marketCode ? `?market=${encodeURIComponent(marketCode)}` : "";
   const res = await fetch(`${env.apiBaseUrl}/storefront/site/integrations${query}`, {
-    headers: { "x-storefront-host": storefrontHost },
+    headers: { "x-storefront-host": storefrontHost, ...backendGateHeaders() },
     signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
     cache: "no-store",
   });

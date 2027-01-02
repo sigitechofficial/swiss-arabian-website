@@ -5,7 +5,7 @@ import { rememberBrowsedCollection } from "@/features/merchandising/utils/browse
 import { ProductCatalogView } from "@/features/catalog/components/ProductCatalogView";
 import type { CatalogCollection, ProductListResult } from "@/features/catalog/api/catalog.service";
 import { useCatalogPlp } from "@/features/catalog/hooks/useCatalogPlp";
-import { COLLECTION_DEFAULT_SORT, type CatalogListingQuery } from "@/features/catalog/types/catalogFacets";
+import { collectionDefaultSort, type CatalogListingQuery } from "@/features/catalog/types/catalogFacets";
 import { metafieldMediaUrl } from "@/features/catalog/utils/collectionMetafields";
 import { useMarketDocument } from "@/features/catalog/hooks/useMarketDocument";
 import { catalogKeys, fetchCollectionBySlug } from "@/features/catalog/api/catalog.service";
@@ -18,7 +18,7 @@ const CATALOG_FALLBACK_SLUGS = new Set(["minis", "bundles"]);
 
 export function CollectionDetailPageView({
   slug,
-  listingQuery,
+  listingQuery: addressQuery,
   collection: serverCollection,
   initialListing,
   initialZoneCode,
@@ -46,6 +46,8 @@ export function CollectionDetailPageView({
     live: Boolean(preview),
   });
 
+  const defaultSort = collectionDefaultSort(collection);
+  const listingQuery = { ...addressQuery, sort: addressQuery.sort ?? defaultSort };
   const { products, facets, pagination, serverFiltered, loading, updating, hasNextPage, isFetchingNextPage, fetchNextPage, loadFailed, retry } = useCatalogPlp(
     {
       kind: "collection",
@@ -107,7 +109,7 @@ export function CollectionDetailPageView({
       banner={banner}
       introAtEnd
       listingQuery={listingQuery}
-      defaultSort={COLLECTION_DEFAULT_SORT}
+      defaultSort={defaultSort}
       facets={facets}
       pagination={pagination}
       serverFiltered={serverFiltered}

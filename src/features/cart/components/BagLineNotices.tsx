@@ -107,8 +107,9 @@ export function BagLineNotices({
   const showSection = !heldInDialog && held.length > 0;
   const empty = !showSection && lowered.length === 0;
 
+  // Empty, it stays as a place for the focus, out of the line: a page's gap would count on both its sides.
   return (
-    <div ref={root} tabIndex={-1} className={empty ? "outline-none" : `outline-none space-y-3 ${className}`} data-bag-notices>
+    <div ref={root} tabIndex={-1} className={empty ? "absolute outline-none" : `outline-none space-y-3 ${className}`} data-bag-notices>
       {lowered.map((line, index) => (
         <div key={loweredNoteKey(line)} role="status" className={`flex items-start gap-3 ${look.box}`} data-bag-lowered>
           <p className={`min-w-0 flex-1 ${look.text}`}>

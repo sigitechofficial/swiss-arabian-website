@@ -28,6 +28,18 @@ const ACCOUNT_REDIRECTS: Array<[RegExp, string]> = [
   [/^\/account\/logout\/?$/, "/"],
 ];
 
+/** Addresses only Shopify has, from Google and from the emails its stores sent (UAE-G1652). */
+const SHOPIFY_ONLY_ADDRESSES: Array<[RegExp, string]> = [
+  [/^\/collections\/(?:vendors|types)\/?$/, "/products"],
+  // "You left something in your bag": the old bag is gone, the shopper's own bag opens.
+  [/^\/(?:\d+\/)?checkouts\/.+$/, "/cart"],
+  [/^\/cart\/c\/.+$/, "/cart"],
+  // An order's page of the old store.
+  [/^\/\d+\/orders\/.+$/, "/track"],
+  // An old gift card's page: its code does not work here, staff give a new one.
+  [/^\/gift_cards\/.+$/, "/contact"],
+];
+
 /** Shopify default page handles with a platform page of the same purpose. */
 const PAGE_REDIRECTS: Record<string, string> = {
   "about-us": "/our-story",
@@ -169,6 +181,13 @@ function rewriteBare(path: string, store: StoreRedirects): LegacyTarget {
   // /collections/{collection}/products/{product} → canonical product URL.
   const nested = /^\/collections\/[^/]+\/products\/([^/]+)\/?$/.exec(path);
   if (nested) return { path: `/products/${nested[1]}` };
+
+  for (const [pattern, target] of SHOPIFY_ONLY_ADDRESSES) {
+    if (pattern.test(path)) return { path: target };
+  }
+  // A collection narrowed by a tag (/collections/{collection}/{tag}) → the collection.
+  const narrowed = /^\/collections\/([^/]+)\/[^/]+\/?$/.exec(path);
+  if (narrowed) return { path: `/collections/${narrowed[1]}` };
 
   for (const [pattern, target] of ACCOUNT_REDIRECTS) {
     if (pattern.test(path)) return { path: target };

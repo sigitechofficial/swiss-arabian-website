@@ -50,6 +50,13 @@ export type CatalogListingSort = "featured" | "newest" | "price_asc" | "price_de
 /** Collections list the dearest products first unless the shopper picks another order. */
 export const COLLECTION_DEFAULT_SORT: CatalogListingSort = "price_desc";
 
+/** What a collection opens on: the order staff gave its products, else the highest price. */
+export function collectionDefaultSort(
+  collection: { opensInOwnOrder?: boolean } | null | undefined,
+): CatalogListingSort {
+  return collection?.opensInOwnOrder ? "featured" : COLLECTION_DEFAULT_SORT;
+}
+
 /**
  * The sort to write in the address: none when it is the listing's own default (a clean address,
  * and the server's prerendered page stays usable), and none for "Featured" on a listing whose

@@ -29,6 +29,7 @@ import {
   redirectsFor,
   redirectZone,
 } from "@/lib/seo/storedRedirects";
+import { discountLink, LINK_COUPON_COOKIE, LINK_COUPON_MAX_AGE } from "@/lib/seo/discountLink";
 import { storefrontHostFromHeaderValues } from "@/lib/api/storefrontHost";
 import { normalizeSiteHost, parseSiteKey, siteKeyFromHost, siteTreeKey } from "@/lib/site/siteKey";
 import {
@@ -49,6 +50,7 @@ import {
   edgeCheck,
   visitorCountry,
 } from "@/lib/site/edge";
+import { nameVisitor } from "@/lib/site/visitorAddress";
 
 /** An address no route matches: rewriting to it renders the global 404. */
 const FEATURE_OFF_SEGMENT = "_section-off";
@@ -79,6 +81,8 @@ const INTERNAL_TREE_PATH = /^\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:__\d{1,5})?(?:~[A-Z
 
 /** Per-site files at the root of each address (route handlers under `[site]`). */
 const SITE_FILES = new Set(["/robots.txt", "/sitemap.xml", "/manifest.webmanifest"]);
+/** Pages whose own name may hold a dot (`/products/oud-3.4oz`, `/ar/pages/no.1`): never a file (UAE-G1652). */
+const PAGE_ADDRESS = /^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?(?:products|collections|pages|blogs|policies)\//i;
 /** Files of the brand, the same on every market's address (`/~KWT/manifest.webmanifest` too). */
 const BRAND_FILES = new Set(["/manifest.webmanifest"]);
 
@@ -171,7 +175,9 @@ export async function proxy(request: NextRequest) {
         headers: { "cache-control": "no-store" },
       });
     }
-    return NextResponse.rewrite(new URL(`${backendPath}${request.nextUrl.search}`, `${backend}/`));
+    return NextResponse.rewrite(new URL(`${backendPath}${request.nextUrl.search}`, `${backend}/`), {
+      request: { headers: nameVisitor(new Headers(request.headers)) },
+    });
   }
 
   // The address the shopper used decides the website (and its own cached pages).
@@ -209,7 +215,7 @@ export async function proxy(request: NextRequest) {
   // pages, or cache entries for made-up addresses).
   if (INTERNAL_TREE_PATH.test(pathname)) return unknownSite();
   const filePath = segmentPage ?? pathname;
-  if (filePath.includes(".") && !SITE_FILES.has(filePath)) return NextResponse.next();
+  if (filePath.includes(".") && !SITE_FILES.has(filePath) && !PAGE_ADDRESS.test(filePath)) return NextResponse.next();
 
   // Only addresses in the backend address table are served.
   const storefrontHost = redirectHost(request.headers);
@@ -356,6 +362,25 @@ export async function proxy(request: NextRequest) {
       response.headers.set("cache-control", "private, no-store");
       return response;
     }
+  }
+
+  // A shared discount link (`/discount/CODE?redirect=/page`): opens the page; the code waits for the bag.
+  // Temporary and never stored: what a code gives changes.
+  const discount = discountLink(page, request.nextUrl);
+  if (discount) {
+    const { code, location } = discount;
+    if (!location.pathname.startsWith("/~")) location.pathname = inSegment(location.pathname);
+    const response = NextResponse.redirect(location, 302);
+    response.headers.set("cache-control", "private, no-store");
+    if (code) {
+      response.cookies.set(LINK_COUPON_COOKIE, code, {
+        path: "/",
+        sameSite: "lax",
+        secure: requestIsHttps(request),
+        maxAge: LINK_COUPON_MAX_AGE,
+      });
+    }
+    return response;
   }
 
   // Old Shopify URL shapes (nested product URLs, /account/*, /pages/*, /blogs/*).

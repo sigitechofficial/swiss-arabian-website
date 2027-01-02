@@ -598,7 +598,9 @@ function ScrollToOpenGroup({ groups }: { groups: { id: string; full: boolean }[]
   // The latest groups, read when the move happens; the move itself runs only when the count changes
   // (a new array every render must not cancel a move in progress).
   const latest = useRef(groups);
-  latest.current = groups;
+  useEffect(() => {
+    latest.current = groups;
+  }, [groups]);
   useEffect(() => {
     const was = before.current;
     before.current = filled;

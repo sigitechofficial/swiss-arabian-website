@@ -64,6 +64,13 @@ describe("what the bag says about single items (821, 828)", () => {
     expect(container.textContent).toContain("return to your bag");
   });
 
+  it("with nothing to say it stands out of the line, so the cards around it keep one gap", () => {
+    const { container } = render(<BagLineNotices />);
+    expect(container.querySelector("[data-bag-notices]")).toHaveClass("absolute");
+    bag([held("a", "OUT_OF_STOCK")]);
+    expect(container.querySelector("[data-bag-notices]")).not.toHaveClass("absolute");
+  });
+
   it("goes as soon as the bag has no such item, with the room it took", () => {
     bag([held("a", "OUT_OF_STOCK")]);
     const { container } = render(<BagLineNotices className="mb-6" />);

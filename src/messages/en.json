@@ -2986,6 +2986,8 @@
   "promotions.coupon.signInToUse": "{code} is for signed-in shoppers. Sign in or create an account, and we’ll apply it to your bag.",
   "promotions.coupon.signInLink": "Sign in to use it",
   "promotions.coupon.waitingForSignIn": "Sign in or create an account, and we’ll apply {code} to your bag.",
+  "promotions.coupon.linkWaiting": "{code} is saved. We’ll use it when you add something to your bag.",
+  "promotions.coupon.linkApplied": "{code} is on your bag.",
   "promotions.coupon.placeholder": "Enter code",
   "promotions.coupon.addPlaceholder": "Add another code",
   "promotions.coupon.listLabel": "Your promo codes",

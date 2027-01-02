@@ -6,6 +6,7 @@ import { buildBrandCode } from "@/lib/brand/publicEnv";
 import { getDeploymentMeta } from "@/lib/config/deploymentMeta";
 import { apiBaseUrl } from "@/lib/config/runtime";
 import { shopifyLegacyAddresses } from "@/lib/seo/shopifyLegacyRedirects";
+import { backendGateHeaders } from "./edge";
 import { buildPageDesigns } from "./pageDesigns.core";
 
 /**
@@ -153,7 +154,7 @@ export async function sendSiteCapabilityReport(
       const { body, headers } = signedSiteCapabilityReport(secret, new Date(), withAddresses);
       const res = await fetchImpl(`${base}/storefront/site-capabilities`, {
         method: "POST",
-        headers,
+        headers: { ...headers, ...backendGateHeaders() },
         body,
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });

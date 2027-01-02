@@ -1,5 +1,6 @@
 import { unstable_cache } from "next/cache";
 import { env } from "@/lib/config/env";
+import { backendGateHeaders } from "@/lib/site/edge";
 import { isPublishedIn } from "@/lib/i18n/defaultLanguageSwitch";
 import type { LocaleConfig, ShopLocale } from "@/lib/i18n/locales";
 import { fetchPublishedHome, isHomePublished, unwrapHome } from "@/features/cms/api/cmsContent.service";
@@ -45,7 +46,7 @@ function keep(languages: readonly ShopLocale[], serves: readonly boolean[]): Sho
 }
 
 async function readJson(host: string, path: string): Promise<unknown> {
-  const res = await fetch(`${env.apiBaseUrl}${path}`, { headers: { "x-storefront-host": host } });
+  const res = await fetch(`${env.apiBaseUrl}${path}`, { headers: { "x-storefront-host": host, ...backendGateHeaders() } });
   if (!res.ok) throw new Error(`${path} ${res.status}`);
   return res.json();
 }

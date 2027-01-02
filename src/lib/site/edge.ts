@@ -37,6 +37,17 @@ export function trustedEdgeIds(raw: string | undefined): string[] {
     .filter(Boolean);
 }
 
+/**
+ * What the website's own calls to the backend carry, so that the backend's gate lets them in: it
+ * answers only calls with our Front Door's id, and ours reach it inside the hosting network, without
+ * passing Front Door (UAE-G1658). Empty without an edge, and in the browser, which calls the website.
+ * Always the same value, so Next's cached reads stay shared.
+ */
+export function backendGateHeaders(): Record<string, string> {
+  const id = typeof window === "undefined" ? trustedEdgeIds(process.env.TRUSTED_EDGE_IDS)[0] : undefined;
+  return id ? { [EDGE_ID_HEADER]: id } : {};
+}
+
 /** Staging and production serve only through the edge. */
 export function edgeRequired(appEnv: string | undefined): boolean {
   return appEnv === "production" || appEnv === "staging";

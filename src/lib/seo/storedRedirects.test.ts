@@ -65,13 +65,20 @@ describe("redirectLocation", () => {
     expect(redirectLocation("/", request).pathname).toBe("/");
   });
 
-  it("keeps the target's own query and other sites as they are", () => {
-    expect(
-      redirectLocation("/collections/oud?sort=new", request).toString(),
-    ).toBe("https://uae.swissarabian.com/collections/oud?sort=new");
-    expect(
-      redirectLocation("https://example.com/story", request).toString(),
-    ).toBe("https://example.com/story");
+  it("adds the visitor's query to a target with its own, whose values count", () => {
+    expect(redirectLocation("/collections/oud?sort=new", request).toString()).toBe(
+      "https://uae.swissarabian.com/collections/oud?sort=new&utm_source=ig",
+    );
+    expect(redirectLocation("/collections/oud?utm_source=qr", request).toString()).toBe(
+      "https://uae.swissarabian.com/collections/oud?utm_source=qr",
+    );
+  });
+
+  it("gives another website the campaign tags and nothing else", () => {
+    const visit = new URL("https://uae.swissarabian.com/x?utm_source=ig&gclid=1&ScCid=2&email=a");
+    expect(redirectLocation("https://example.com/story", visit).toString()).toBe(
+      "https://example.com/story?utm_source=ig&gclid=1&ScCid=2",
+    );
   });
 });
 

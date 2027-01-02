@@ -141,6 +141,19 @@ describe("website sign-in routes: the refresh token lives in an httpOnly cookie 
     expect(sent.get("cookie")).toBe("sa_zone=URD1");
   });
 
+  it("names the shopper to the backend, so that sign-ins are counted per shopper (UAE-G1658)", async () => {
+    vi.stubEnv("SITE_REVALIDATE_SECRET", "a-shared-secret-of-at-least-32-characters");
+    try {
+      const api = backend(() => json(200, { success: true, data: {} }));
+      await forwardStorefrontAuth(pageRequest("login", { body: {} }), ["login"], deps(api.fetch));
+      expect(new Headers(api.calls[0]?.init.headers).get("x-visitor-address")).toMatch(
+        /^v1;\d+;203\.0\.113\.7;[0-9a-f]{64}$/,
+      );
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   it("refresh sends the backend the cookie's token and rotates the cookie", async () => {
     const api = backend(() => json(200, session("access-2", "refresh-2")));
     const response = await forwardStorefrontAuth(
