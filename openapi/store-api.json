@@ -9946,6 +9946,14 @@
           "offerBanners": {
             "$ref": "#/components/schemas/StorefrontOfferBannersDto"
           },
+          "pageTemplate": {
+            "enum": [
+              "design-1",
+              "design-2"
+            ],
+            "nullable": true,
+            "type": "string"
+          },
           "pdpMetafields": {
             "additionalProperties": {
               "type": "string"

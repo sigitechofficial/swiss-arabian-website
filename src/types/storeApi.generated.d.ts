@@ -9169,6 +9169,8 @@ export interface components {
             /** @description In the request's language */
             name: string;
             offerBanners?: components["schemas"]["StorefrontOfferBannersDto"];
+            /** @enum {string|null} */
+            pageTemplate?: "design-1" | "design-2" | null;
             /** @description Product page metafields, all text (a JSON metafield is JSON text) */
             pdpMetafields?: {
                 [key: string]: string;
