@@ -2,6 +2,7 @@
 
 import { useStorefrontMarkets } from "@/features/markets/hooks/useStorefrontMarkets";
 import { marketDisplayName } from "@/features/markets/utils/countryMarketSuggestion";
+import { useCataloguePath } from "@/features/site-pages/hooks/useCataloguePath";
 import { useShopLocale } from "@/lib/i18n/ShopLocaleProvider";
 import { useBrandName } from "@/lib/storefront/StorefrontHostProvider";
 import { useSapilCopy } from "../../i18n/SapilCopy";
@@ -26,6 +27,7 @@ export function V2Footer({ logoId }: { logoId?: string }) {
   const brandName = useBrandName();
   const markets = useStorefrontMarkets().data?.markets ?? [];
   const marketName = useV2MarketName();
+  const cataloguePath = useCataloguePath();
   return (
     <footer className="sv2-foot">
       <div className="fg">
@@ -50,7 +52,7 @@ export function V2Footer({ logoId }: { logoId?: string }) {
           <SapilLink href="/contact">{tk("footContact")}</SapilLink>
           <SapilLink href="/track">{tk("footTrack")}</SapilLink>
           <SapilLink href="/policies/shipping-policy">{tk("footShipping")}</SapilLink>
-          <SapilLink href="/pages/product-catalogue">{tk("footCatalogue")}</SapilLink>
+          {cataloguePath ? <SapilLink href={cataloguePath}>{tk("footCatalogue")}</SapilLink> : null}
         </div>
         <div>
           <h4>{tk("footPolicies")}</h4>

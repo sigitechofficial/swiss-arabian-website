@@ -48,9 +48,15 @@ export function pickStoresPage(pages: readonly SitePageListItem[]) {
   );
 }
 
+const CATALOGUE_HANDLES = ["download-product-catalogue", "product-catalogue", "catalogue", "catalog"];
+
 /** The market's product catalogue page: `download-product-catalogue`, `product-catalogue`, `catalogue`. */
 export function isCatalogueHandle(handle: string): boolean {
-  return ["download-product-catalogue", "product-catalogue", "catalogue", "catalog"].includes(handle);
+  return CATALOGUE_HANDLES.includes(handle);
+}
+
+export function pickCataloguePage(pages: readonly SitePageListItem[]) {
+  return pickMarketPage(pages, CATALOGUE_HANDLES);
 }
 
 /**
