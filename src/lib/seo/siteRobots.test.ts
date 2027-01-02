@@ -30,6 +30,26 @@ describe("robots.txt of the shared address", () => {
     expect(lines.some((line) => line.includes("QTR"))).toBe(false);
   });
 
+  it("lets Google read product photos and share pictures: the longest rule for them allows", async () => {
+    const rules = (await siteRobotsTxt()).split("\n").flatMap((line) => {
+      const [, kind, path] = /^(Allow|Disallow): (.+)$/.exec(line) ?? [];
+      return path ? [{ kind, path }] : [];
+    });
+    const verdict = (address: string) =>
+      rules
+        .filter(({ path }) =>
+          new RegExp(`^${path.replace(/[.+?^$()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}`).test(address),
+        )
+        .sort((a, b) => b.path.length - a.path.length)[0].kind;
+    expect(verdict("/_next/image?url=%2Foud.jpg&w=640&q=75")).toBe("Allow");
+    expect(verdict("/api/share-image?title=Oud")).toBe("Allow");
+    expect(verdict("/products/oud")).toBe("Allow");
+    expect(verdict("/search?q=oud")).toBe("Disallow");
+    expect(verdict("/collections/oud?q=rose")).toBe("Disallow");
+    expect(verdict("/api/health")).toBe("Disallow");
+    expect(verdict("/cart")).toBe("Disallow");
+  });
+
   it("closes private pages under a market's segment too", async () => {
     const lines = (await siteRobotsTxt()).split("\n");
     expect(lines).toContain("Disallow: /~*/cart");

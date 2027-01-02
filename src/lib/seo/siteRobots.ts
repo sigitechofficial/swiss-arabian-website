@@ -25,6 +25,13 @@ const PRIVATE_PATHS = [
 ];
 
 /**
+ * Pictures Google must read although a rule above covers their address: every resized product photo
+ * (`/_next/image?...&q=75`, caught by the search rule) and the picture of a shared link (under `/api`).
+ * The longer rule counts, so these win.
+ */
+const PICTURE_PATHS = ["/_next/image", "/api/share-image"];
+
+/**
  * robots.txt of the website being served (run inside `withSiteHost`). Nothing
  * is crawled until indexing is switched on for the production site
  * (seoIndexingEnabled(): production with SEO_INDEXING_ENABLED=true). A market website names its own
@@ -62,6 +69,7 @@ export async function siteRobotsTxt(): Promise<string> {
   return [
     "User-agent: *",
     "Allow: /",
+    ...PICTURE_PATHS.map((path) => `Allow: ${path}`),
     ...disallow.map((path) => `Disallow: ${path}`),
     "",
     ...(origin ? [`Host: ${origin}`] : []),
