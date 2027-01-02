@@ -38,6 +38,11 @@
   /* buttons: black, 2px; outline buttons a thin ink line */
   .sv2k button[class*="bg-sapil-accent"],.sv2k a[class*="bg-sapil-accent"]{background:var(--sapil-v2-ink)!important;border-color:var(--sapil-v2-ink)!important;color:var(--sapil-v2-white)!important;font-size:13.5px!important;font-weight:400!important;letter-spacing:.02em!important;text-transform:none!important}
   .sv2k button[class*="bg-sapil-accent"]:hover:not(:disabled),.sv2k a[class*="bg-sapil-accent"]:hover{background:var(--sapil-v2-hover)!important;color:var(--sapil-v2-white)!important}
+  /* "Complete the collection" cards (owner 2027-01-02: "why so hard borders"): no box, no outline, a faint hairline
+     between rows; the photo on v2 mist; a small ink checkbox. */
+  .sv2k li[class*="bg-sapil-sand"][class*="snap-start"]{background:transparent!important;border:0!important;border-bottom:1px solid rgba(17,17,17,.08)!important;border-radius:0!important;padding:12px 0!important;box-shadow:none!important}
+  .sv2k li[class*="bg-sapil-sand"][class*="snap-start"] span[class*="bg-sapil-tile"]{background:var(--sapil-v2-mist)!important;border-radius:0!important}
+  .sv2k li[class*="bg-sapil-sand"][class*="snap-start"] input[type="checkbox"]{width:18px!important;height:18px!important;accent-color:var(--sapil-v2-ink)!important}
   .sv2k button[class*="border-sapil-line-2"][class*="h-[48px]"],.sv2k a[class*="border-sapil-line-2"][class*="h-[48px]"]{border-color:var(--sapil-v2-ink)!important;font-size:13.5px!important;font-weight:400!important;letter-spacing:.02em!important;text-transform:none!important}
   .sv2k [class*="border-b"][class*="border-current"]{font-size:12.5px!important;letter-spacing:.02em!important;text-transform:none!important}
 

@@ -247,6 +247,8 @@ export type ApiProductDetailData = {
     brandCode?: string | null;
     brandName?: string | null;
     tileColor?: string | null;
+    /** The product's own page design (Shopify's theme template); null = the market's choice. */
+    pageTemplate?: string | null;
     /** The card's family codes (the PLP fragranceFamily filter's codes). */
     fragranceFamilyCodes?: string[] | null;
     pdpMetafields?: Record<string, unknown> | null;
@@ -517,6 +519,7 @@ export function mapProductDetail(raw: ApiProductDetailData): ProductDetail | nul
     collections,
     rangeCollection,
     tileColor: tileColorKey(product.tileColor),
+    pageTemplate: product.pageTemplate === "design-1" || product.pageTemplate === "design-2" ? product.pageTemplate : null,
     fragranceFamilyCodes: readFragranceFamilyCodes(product.fragranceFamilyCodes),
     // The cards' facts ("EDP · MEN · 100ML"): the product page names them the same way.
     targetGender: (product as { targetGender?: ProductSummary["targetGender"] }).targetGender ?? null,
@@ -980,6 +983,9 @@ export type CatalogCollection = {
   /** Page heading when the store shows one other than the name (Shopify
    *  custom.collection_name / collection_heading); null → the name. */
   heading?: string | null;
+  /** The page design this collection opens in (Shopify's theme template): "design-1", "design-2" or
+   *  "scent-society"; null → the market's choice (Website → Page designs → Collection). */
+  pageTemplate?: string | null;
   /** Collection banner for the page language (imported from the store's
    *  theme banners); null → the storefront's designed hero. */
   image?: string | null;
@@ -1026,6 +1032,7 @@ function mapCollectionDetail(
     slug: item.slug,
     name: item.name,
     heading: item.heading?.trim() || null,
+    pageTemplate: item.pageTemplate ?? null,
     description: item.description,
     sortOrder: item.sortOrder,
     productCount: item.productCount,

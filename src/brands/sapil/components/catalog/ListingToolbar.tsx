@@ -156,12 +156,14 @@ export function ListingToolbar({
     <div
       ref={toolbarRef}
       data-sapil-toolbar=""
+      // Stuck, the bar and the header are one navbar: the header gives up its line and shadow (styles.css).
+      data-stuck={stuck ? "" : undefined}
       className={cx(
         // No divider line at rest and a small gap to the grid (owner 2026-12-30: "too much unnecessary spacing
-        // and hard lines"). Stuck under the header: a black band the page's width that floats over the
-        // page with a shadow (owner 2026-12-31); on landing it keeps its own look.
+        // and hard lines"). Stuck under the header: a band the page's width in the header's own colour, one piece
+        // with it (owner 2027-01-02, replacing the black band of 2026-12-31), a hairline and soft shadow under it.
         "sticky top-[var(--sapil-sticky-h,76px)] z-[20] flex items-center gap-[12px] flex-wrap py-[12px] mb-[16px]",
-        "before:content-[''] before:absolute before:inset-y-0 before:inset-x-[calc(50%-50vw)] before:z-[-1] before:bg-black before:shadow-[0_14px_28px_-12px_rgba(0,0,0,.45)] before:opacity-0 before:[transition:opacity_.2s]",
+        "before:content-[''] before:absolute before:inset-y-0 before:inset-x-[calc(50%-50vw)] before:z-[-1] before:bg-sapil-white before:border-b before:border-sapil-line before:shadow-[0_10px_24px_-20px_rgba(60,45,30,.4)] before:opacity-0 before:[transition:opacity_.2s]",
         stuck && "before:opacity-100",
         className,
       )}
@@ -217,7 +219,7 @@ export function ListingToolbar({
         <span
           aria-live="polite"
           // Phones: under the filter chips when there are filters; beside the sort otherwise (search).
-          className={cx("order-2 ms-auto text-[13px] tabular-nums [transition:color_.2s]", stuck ? "text-white/80" : "text-sapil-muted", shown.length > 0 && "max-900:ms-0 max-900:w-full max-900:order-3")}
+          className={cx("order-2 ms-auto text-[13px] tabular-nums [transition:color_.2s]", "text-sapil-muted", shown.length > 0 && "max-900:ms-0 max-900:w-full max-900:order-3")}
         >
           {countLabel}
         </span>

@@ -20,10 +20,8 @@ import {
   couponAppliedCode,
   couponAppliedName,
   couponAppliedRemove,
-  couponCheck,
   couponError,
   couponForm,
-  couponHint,
 } from "@/styles/cartChrome";
 import { BusyLabel } from "@/components/ui/BusyContent";
 import { CouponFold } from "./CouponFold";
@@ -51,7 +49,6 @@ export function GiftCardForm({
   const {
     apply,
     remove,
-    balance,
     cartId,
     checkoutSessionId: sessionId,
   } = useGiftCardMutations({
@@ -65,17 +62,15 @@ export function GiftCardForm({
   const openLabel = t(firstOwnText(hasOwn, ["promotions.giftCard.redeem", "promotions.giftCard.label"] as const));
   const [code, setCode] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
-  const [balanceNote, setBalanceNote] = useState<string | null>(null);
 
   const ready = Boolean(sessionId || cartId);
-  const busy = apply.isPending || remove.isPending || balance.isPending;
+  const busy = apply.isPending || remove.isPending;
 
   async function onApply(event: FormEvent) {
     event.preventDefault();
     const next = code.trim();
     if (!next || !ready) return;
     setFieldError(null);
-    setBalanceNote(null);
     try {
       await apply.mutateAsync(next);
       setCode("");
@@ -93,27 +88,7 @@ export function GiftCardForm({
     }
   }
 
-  async function onCheck() {
-    const next = code.trim();
-    if (!next) return;
-    setFieldError(null);
-    try {
-      const result = await balance.mutateAsync(next);
-      const remaining = Number(result.remainingBalance);
-      const label = result.maskedCode || t("promotions.giftCard.label");
-      setBalanceNote(
-        Number.isFinite(remaining)
-          ? t("promotions.giftCard.remaining", {
-              card: label,
-              amount: formatMoney(remaining, result.currencyCode || currency),
-            })
-          : t("promotions.giftCard.checked", { card: label }),
-      );
-    } catch (error) {
-      setBalanceNote(null);
-      setFieldError(giftCardErrorMessage(error, t));
-    }
-  }
+
 
   return (
     <CouponFold label={openLabel} asLink open={cards.length > 0}>
@@ -128,7 +103,15 @@ export function GiftCardForm({
               <p className={couponAppliedName}>
                 {card.maskedCode ? <bdi>{card.maskedCode}</bdi> : t("promotions.giftCard.label")}
               </p>
-              <p className={couponAppliedCode}>{t("promotions.giftCard.appliedAsPayment")}</p>
+              {/* What is left on the card after this order, in place of a separate balance check (owner
+                  2027-01-02: Apply already shows what the card takes). */}
+              <p className={couponAppliedCode}>
+                {card.remainingBalance != null && Number.isFinite(Number(card.remainingBalance))
+                  ? t("promotions.giftCard.appliedLeft", {
+                      amount: formatMoney(Number(card.remainingBalance), card.currencyCode || currency),
+                    })
+                  : t("promotions.giftCard.appliedAsPayment")}
+              </p>
             </div>
             {amount > 0 ? (
               <span className={couponAppliedAmt} dir="ltr">
@@ -162,7 +145,6 @@ export function GiftCardForm({
           onChange={(e) => {
             setCode(e.target.value);
             if (fieldError) setFieldError(null);
-            if (balanceNote) setBalanceNote(null);
           }}
           disabled={busy || !ready}
         />
@@ -170,14 +152,6 @@ export function GiftCardForm({
           <BusyLabel busy={Boolean(apply.isPending)} status={t("loyalty.redeem.applying")}>{t("loyalty.redeem.apply")}</BusyLabel>
         </button>
       </form>
-      {/* What is left on the card, without using it. Only with a code to check (owner, 2026-12-17: alone
-          under an empty field it said nothing, and answered a tap with an error). */}
-      {code.trim() ? (
-        <button type="button" className={couponCheck} onClick={() => void onCheck()} disabled={busy}>
-          {balance.isPending ? t("checkout.confirmation.checking") : t("promotions.giftCard.checkBalance")}
-        </button>
-      ) : null}
-      {balanceNote ? <p className={couponHint}>{balanceNote}</p> : null}
       {fieldError ? (
         <p className={couponError} role="alert">
           {fieldError}

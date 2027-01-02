@@ -3,7 +3,7 @@
 import { useRef, type ReactNode } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
 import { SectionHead, Wrap } from "../../ui";
-import { tintStyle, type SapilLinkComponent, type SapilTint } from "../../ui/shared";
+import { ChevronIcon, tintStyle, type SapilLinkComponent, type SapilTint } from "../../ui/shared";
 import { BottleTrio } from "./BottleTrio";
 import { RailButtons } from "./RailButtons";
 
@@ -52,7 +52,8 @@ function CollectionCard({ item, LinkComponent }: { item: CollectionCardItem; Lin
         />
       ) : null}
       <span>
-        <span className="block font-sapil-display font-[400] text-[clamp(24px,2.4vw,36px)] leading-[1] relative z-[2]">
+        {/* Room kept for the round button at the end, so a long name ("Best Sellers For Him") wraps before it. */}
+        <span className="block font-sapil-display font-[400] text-[clamp(24px,2.4vw,36px)] leading-[1.05] relative z-[2] pe-[60px] [overflow-wrap:anywhere]">
           {item.name}
         </span>
         {item.line ? (
@@ -61,9 +62,9 @@ function CollectionCard({ item, LinkComponent }: { item: CollectionCardItem; Lin
       </span>
       <span
         aria-hidden="true"
-        className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[16px] z-[2] [transition:transform_.4s_var(--sapil-ease)] group-hover:[transform:rotate(-45deg)] rtl:-scale-x-100"
+        className="absolute end-[22px] bottom-[22px] w-[44px] h-[44px] rounded-full bg-sapil-white text-sapil-ink grid place-items-center z-[2] [&_svg]:w-[18px] [&_svg]:h-[18px] [transition:transform_.4s_var(--sapil-ease)] group-hover:[transform:translateX(3px)] rtl:-scale-x-100"
       >
-        →
+        <ChevronIcon dir="right" />
       </span>
     </LinkComponent>
   );
@@ -93,9 +94,9 @@ function PromoTile({ item, LinkComponent }: { item: PromoTileItem; LinkComponent
       ) : null}
       <span
         aria-hidden="true"
-        className="absolute start-[28px] bottom-[24px] w-[44px] h-[44px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center max-900:start-[22px] max-900:bottom-[18px] rtl:-scale-x-100"
+        className="absolute start-[28px] bottom-[24px] w-[44px] h-[44px] rounded-full bg-sapil-white text-sapil-ink grid place-items-center [&_svg]:w-[18px] [&_svg]:h-[18px] max-900:start-[22px] max-900:bottom-[18px] rtl:-scale-x-100"
       >
-        →
+        <ChevronIcon dir="right" />
       </span>
     </LinkComponent>
   );

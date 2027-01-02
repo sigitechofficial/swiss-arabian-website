@@ -182,9 +182,10 @@ describe("SapilHomeSections", () => {
     expect(screen.queryByText(/Ignored/)).toBeNull();
   });
 
-  it("falls back to the first bundle's description for the bundles row line", () => {
+  // Owner 2027-01-02: the row line is the CMS subtitle only, never a bundle's own description.
+  it("never borrows a bundle's description for the bundles row line", () => {
     render(<SapilHomeSections sections={withData({ b1: { description: "Bundle line" } })} />);
-    expect(screen.getByText("Bundle line")).toBeInTheDocument();
+    expect(screen.queryByText("Bundle line")).not.toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Bundles" })).toBeInTheDocument();
   });
 

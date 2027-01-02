@@ -445,9 +445,14 @@ function CollectionLikeView({
   crumbs,
   moreDetails = [],
   bare = false,
+  storyShows,
 }: ListingProps & {
   /** Sapil v2 (Design 2): the page's own story shows the name, words and photos; only the rest is drawn. */
   bare?: boolean;
+  /** Sapil v2: how many of the collection's bottles its story already shows. When that is every one (and no
+   * filter is chosen), the grid would only repeat them, so it is left out (owner 2027-01-02: "why same products
+   * twice"); the notes, details and other collections stay. */
+  storyShows?: number;
   /** Website-visible fields without a layout of their own, under the hero ("More details"). */
   moreDetails?: readonly StorefrontMetafield[];
   kind: "collection" | "category";
@@ -541,7 +546,9 @@ function CollectionLikeView({
         />}
         <CollectionMoreDetails fields={moreDetails} />
         <CollectionNotes label={t("catalog.signatureNotes")} notes={notes} LinkComponent={SapilLocaleLink} />
-        <ListingBody listing={listing} list={{ id: slug, name: hero.name }} collection />
+        {storyShows != null && !listing.hasFilters && listing.products && listing.total <= storyShows ? null : (
+          <ListingBody listing={listing} list={{ id: slug, name: hero.name }} collection />
+        )}
       </Wrap>
       <KeepExploring
         label={t("catalog.keepExploring")}
@@ -562,8 +569,9 @@ export function SapilCollectionView({
   slug,
   collection: serverCollection,
   bare,
+  storyShows,
   ...props
-}: ListingProps & { slug: string; collection: CatalogCollection | null; bare?: boolean }) {
+}: ListingProps & { slug: string; collection: CatalogCollection | null; bare?: boolean; storyShows?: number }) {
   const t = useSapilCopy();
   // Prerendered for the default market: another market shows its own collection text.
   const { data: collection } = useMarketDocument({
@@ -588,6 +596,7 @@ export function SapilCollectionView({
     <CollectionLikeView
       {...props}
       bare={bare}
+      storyShows={storyShows}
       moreDetails={moreDetails}
       kind="collection"
       slug={slug}
@@ -606,7 +615,7 @@ export function SapilCollectionViewFromUrl({
   serverPage,
   initialListing,
   ...props
-}: Omit<ListingProps, "listingQuery"> & { serverPage: number; slug: string; collection: CatalogCollection | null; bare?: boolean }) {
+}: Omit<ListingProps, "listingQuery"> & { serverPage: number; slug: string; collection: CatalogCollection | null; bare?: boolean; storyShows?: number }) {
   const { listingQuery, useServerListing } = useUrlListingQuery(serverPage, COLLECTION_DEFAULT_SORT);
   return <SapilCollectionView {...props} listingQuery={listingQuery} initialListing={useServerListing ? initialListing : null} />;
 }

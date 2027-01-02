@@ -39,13 +39,13 @@ export const ChevronDownIcon = (p: P) => (
 );
 /** Rail arrows point to the reading direction's start / end (flipped in RTL by the caller). */
 export const PrevIcon = (p: P) => (
-  <svg {...base} strokeWidth="1.6" {...p}>
-    <path d="m14.5 6-6 6 6 6" />
+  <svg {...base} strokeWidth="1.4" {...p}>
+    <path d="M15 5l-7 7 7 7" />
   </svg>
 );
 export const NextIcon = (p: P) => (
-  <svg {...base} strokeWidth="1.6" {...p}>
-    <path d="m9.5 6 6 6-6 6" />
+  <svg {...base} strokeWidth="1.4" {...p}>
+    <path d="M9 5l7 7-7 7" />
   </svg>
 );
 export const ArrowIcon = ({ strokeWidth = 1.8, ...p }: P) => (

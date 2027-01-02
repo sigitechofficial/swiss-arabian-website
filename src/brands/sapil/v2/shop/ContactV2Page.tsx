@@ -47,6 +47,9 @@ export function ContactV2Page({
     contact?.phoneUrl && contact.phone ? { key: "call", title: t("support.call"), value: contact.phone, href: contact.phoneUrl, external: false } : null,
     contact?.emailUrl && contact.email ? { key: "email", title: t("support.email"), value: contact.email, href: contact.emailUrl, external: false } : null,
   ].filter((c): c is NonNullable<typeof c> => c != null);
+  // No channels in the settings, but the page text gives a phone or email: no "details are being updated" line
+  // above the details themselves (as Design 1, SapilContactRoute).
+  const textReaches = Boolean(body && /href="(?:mailto:|tel:)/i.test(body));
   return (
     <V2ShopFrame>
       <div className="v2-wrap">
@@ -85,7 +88,7 @@ export function ContactV2Page({
               </li>
             ) : null}
           </ul>
-        ) : (
+        ) : textReaches ? null : (
           <p className="v2-ct-none">{t("support.none")}</p>
         )}
         {contact?.hours ? <p className="v2-ct-hours">{t("support.hours", { hours: contact.hours })}</p> : null}

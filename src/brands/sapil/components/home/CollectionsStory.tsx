@@ -1,5 +1,6 @@
 "use client";
 
+import { ChevronIcon } from "../../ui/shared";
 import { ContentText } from "@/lib/i18n/ContentLanguage";
 import { useId, type CSSProperties } from "react";
 import { MediaImage } from "@/components/ui/MediaImage";
@@ -110,14 +111,14 @@ export function CollectionsStory({
                 <CardPhotos images={c.images} />
               </span>
               <span className="relative z-[2]">
-                <span className="block font-sapil-display text-[18px] leading-[1.15] font-[500] max-749:text-[16px]"><ContentText>{c.title}</ContentText></span>
+                <span className="block font-sapil-display text-[18px] leading-[1.15] font-[500] max-749:text-[16px] pe-[60px]"><ContentText>{c.title}</ContentText></span>
                 {c.text ? <span className="block text-sapil-muted text-[14px] mt-[8px] pe-[56px]"><ContentText>{c.text}</ContentText></span> : null}
               </span>
               <span
                 aria-hidden="true"
-                className="absolute end-[22px] bottom-[22px] w-[48px] h-[48px] rounded-full bg-sapil-white text-sapil-accent grid place-items-center text-[16px] z-[2] [transition:transform_.4s_var(--sapil-ease)] group-hover/cc:[transform:rotate(-45deg)] rtl:[transform:scaleX(-1)] rtl:group-hover/cc:[transform:scaleX(-1)_rotate(-45deg)]"
+                className="absolute end-[22px] bottom-[22px] w-[44px] h-[44px] rounded-full bg-sapil-white text-sapil-ink grid place-items-center z-[2] [&_svg]:w-[18px] [&_svg]:h-[18px] [transition:transform_.4s_var(--sapil-ease)] group-hover/cc:[transform:translateX(3px)] rtl:[transform:scaleX(-1)] rtl:group-hover/cc:[transform:scaleX(-1)_translateX(3px)]"
               >
-                →
+                <ChevronIcon dir="right" />
               </span>
             </SapilLink>
           );

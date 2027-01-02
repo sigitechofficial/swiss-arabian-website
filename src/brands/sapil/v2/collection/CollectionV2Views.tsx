@@ -3,8 +3,14 @@
 import type { ComponentProps } from "react";
 import { SapilCollectionView, SapilCollectionViewFromUrl } from "../../pages/catalog/SapilListingViews";
 import type { V2Product } from "../home/HomeV2Client";
-import { CollectionV2Client } from "./CollectionV2Client";
+import type { ProductListResult } from "@/features/catalog/api/catalog.service";
+import { CollectionV2Client, STORY_MAX } from "./CollectionV2Client";
+
 import { SocietyV2Client } from "./SocietyV2Client";
+
+/** How many bottles the v2 story draws for this listing (the first eight with a photo), as CollectionV2Client does. */
+const storyCount = (listing: ProductListResult | null | undefined) =>
+  Math.min(STORY_MAX, (listing?.products ?? []).filter((p) => p.imageUrl).length);
 
 type ViewProps = ComponentProps<typeof SapilCollectionView>;
 type FromUrlProps = ComponentProps<typeof SapilCollectionViewFromUrl>;
@@ -18,7 +24,7 @@ type FromUrlProps = ComponentProps<typeof SapilCollectionViewFromUrl>;
 export function CollectionV2View(props: ViewProps) {
   return (
     <CollectionV2Client collection={props.collection} listing={props.initialListing ?? null}>
-      <SapilCollectionView {...props} bare />
+      <SapilCollectionView {...props} bare storyShows={storyCount(props.initialListing)} />
     </CollectionV2Client>
   );
 }
@@ -26,7 +32,7 @@ export function CollectionV2View(props: ViewProps) {
 export function CollectionV2ViewFromUrl(props: FromUrlProps) {
   return (
     <CollectionV2Client collection={props.collection} listing={props.initialListing ?? null}>
-      <SapilCollectionViewFromUrl {...props} bare />
+      <SapilCollectionViewFromUrl {...props} bare storyShows={storyCount(props.initialListing)} />
     </CollectionV2Client>
   );
 }

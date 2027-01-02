@@ -9,7 +9,7 @@ import { SapilHomePage } from "./SapilHomePage";
  * v2 landing page (owner 2026-12-30). CMS landing pages (/lp) keep `HomePageView`.
  */
 export async function SapilHomeRoute({ initial }: { initial?: CmsHomeInitial | null }) {
-  if ((await pageDesign("home")) === 2) return <SapilHomeV2 />;
+  if ((await pageDesign("home")) === 2) return <SapilHomeV2 home={initial} />;
   return <SapilHomePage initial={initial} />;
 }
 

@@ -77,8 +77,9 @@ html.lenis,html.lenis body{height:auto}
 .sv2 .hSide a{display:inline-block;margin-top:10px;font-size:12.5px;letter-spacing:.02em;text-transform:none;border-bottom:1px solid rgba(17,17,17,.2)}
 /* Each text sits in the corner the shelves leave free (owner 2026-12-31: never over a bottle): the top shelf runs
    from the left, so its text is on the right; the lower shelf runs to the right, so its text is on the left. */
-.sv2 .hSide.l{left:max(4vw,16px);top:auto;bottom:max(16vh,96px)}
-.sv2 .hSide.r{right:max(4vw,16px);top:max(24vh,150px);text-align:right}
+/* As the design (owner 2027-01-02: "match theirs"): the left text by the top shelf, the right one by the lower. */
+.sv2 .hSide.l{left:max(4vw,16px);top:28%;bottom:auto}
+.sv2 .hSide.r{right:max(4vw,16px);top:54%;text-align:right}
 .sv2 .hHead{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;z-index:4;pointer-events:none;padding:0 16px}
 .sv2 .hHead h2{font-size:clamp(26px,4.4vw,66px);font-weight:200;letter-spacing:.02em;text-transform:none;line-height:1.18}
 .sv2 .hHead h2 .ln{display:block;overflow:hidden}
@@ -205,8 +206,9 @@ html.lenis,html.lenis body{height:auto}
 .sv2 .nSc .so{font-size:12px;color:var(--mute);letter-spacing:.02em;text-transform:none}
 @media(max-width:760px){.sv2 .nTabs{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin-left:-16px;margin-right:-16px;padding:0 16px}.sv2 .nTabs::-webkit-scrollbar{display:none}.sv2 .nTabs button{flex:none}}
 .sv2 .nArr{display:flex;justify-content:center;gap:10px;margin-top:22px}
-.sv2 .arw{width:46px;height:46px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;transition:background .3s,color .3s;background:var(--sapil-v2-white)}
-.sv2 .arw:hover{background:var(--ink);color:var(--sapil-v2-white)}
+.sv2 .arw{position:relative;width:32px;height:32px;border-radius:50%;box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center;transition:box-shadow .3s;background:transparent}
+.sv2 .arw::before{content:"";position:absolute;inset:-4px;border-radius:50%}
+.sv2 .arw:hover{box-shadow:inset 0 0 0 1px var(--ink)}
 .sv2 .arw svg{width:16px;height:16px}
 .sv2 #moods{position:relative;height:100vh;height:100svh;overflow:hidden;background:var(--paper)}
 .sv2 .mHead{position:absolute;left:0;right:0;top:clamp(100px,14vh,140px);text-align:center;z-index:4}
@@ -248,7 +250,9 @@ html.lenis,html.lenis body{height:auto}
 .sv2 .fg p{font-size:13px;color:var(--sapil-v2-footer-mute);max-width:320px}
 .sv2 .regions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
 .sv2 .regions span{font-size:12px;letter-spacing:.02em;text-transform:none;padding:6px 11px;border-radius:30px;box-shadow:inset 0 0 0 1px var(--sapil-v2-hover)}
-.sv2 .bigLogo{width:100%;margin-top:clamp(40px,8vh,80px)}
+/* The footer logo at a modest size, centred (owner 2027-01-02: full width was "too big" on laptop and phone). */
+.sv2 .bigLogo{display:block;width:clamp(160px,26vw,380px);height:auto;margin:clamp(36px,6vh,64px) auto 0}
+@media(max-width:760px){.sv2 .bigLogo{width:min(52vw,220px)}}
 .sv2 .fb{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;font-size:13px;letter-spacing:.02em;text-transform:none;color:var(--sapil-v2-footer-fine)}
 @media(max-width:760px){.sv2 .fg{grid-template-columns:1fr 1fr}.sv2 .fg>div:first-child{grid-column:1/-1}}
 .sv2 .rv{opacity:0;transform:translateY(36px)}
@@ -262,10 +266,57 @@ html.lenis,html.lenis body{height:auto}
 .sv2 .nCount a{color:inherit}
 /* v2 brings its own header and footer: the shop's top bar, header, Shop by row and footer step aside. */
 [data-brand="sapil"]:has(.sv2-page) [data-sapil-chrome]{display:none!important}
-/* The shop's chat button sits in the corner the design gave "Top": Top stands just above it. */
-.sv2 #toTop{bottom:88px}
-@media(max-width:760px){.sv2 #toTop{bottom:84px}}
+/* The shop's chat button sits in the corner the design gave "Top": Top stands beside it, on the design's baseline,
+   so it never sits over a section's own buttons (owner 2027-01-02: it covered "Shop" in New launches). */
+.sv2 #toTop{bottom:24px;right:calc(max(1.6vw,12px) + 72px)}
+@media(max-width:760px){.sv2 #toTop{bottom:20px;right:76px}}
 
 /* Addition: a world's title opens its collection page (same look; underline on hover). */
 .sv2 .wTx h3 .wLink{color:inherit;text-decoration:none;text-underline-offset:.14em;text-decoration-thickness:1px}
 .sv2 .wTx h3 .wLink:hover{text-decoration:underline}
+/* Phones (owner 2027-01-02, iPhone: a white band under the pinned scenes): Safari hides its bars while scrolling,
+   so the screen grows past 100svh and the page showed below the scene. The pinned scenes fill the tallest screen
+   (100lvh); what sits at their foot is lifted by the bars' height (--vbar), so it stays in view while the bars show.
+   On laptops lvh = svh: nothing changes. */
+@supports (height:100lvh){
+  .sv2{--vbar:calc(100lvh - 100svh)}
+  .sv2 #hero,.sv2 #launch,.sv2 #society,.sv2 #worlds{height:100lvh}
+  .sv2 .cue{bottom:calc(24px + var(--vbar))}
+  .sv2 .lBand{bottom:calc(clamp(76px,11vh,110px) + var(--vbar))}
+  .sv2 .lThumbs{bottom:calc(20px + var(--vbar))}
+  .sv2 .sName{bottom:calc(clamp(40px,8vh,80px) + var(--vbar))}
+  .sv2 .sStep{bottom:calc(clamp(70px,10vh,96px) + var(--vbar))}
+  @media(max-width:860px){
+    .sv2 .lBand{bottom:calc(72px + var(--vbar))}
+    .sv2 .lThumbs{bottom:calc(16px + var(--vbar))}
+    .sv2 .sName{bottom:calc(110px + var(--vbar))}
+    .sv2 .sStep{bottom:calc(60px + var(--vbar))}
+  }
+}
+
+/* The header slides away while you scroll down and returns when you scroll up, as the design's does. */
+.sv2 .sv2s-top.ovl{transition:transform .45s cubic-bezier(.2,.7,.2,1)}
+.sv2 .sv2s-top.ovl.hide{transform:translateY(-110%)}
+/* The Scent Society's name block sits a little lower than the design's, because the family line comes under the name
+   on v2: so the name never touches the base notes above it. */
+@media(min-width:861px){.sv2 .sName{bottom:clamp(24px,4.5vh,48px)}.sv2 .sName .tg{margin-top:4px}}
+
+/* New faces fills the screen on laptops while it holds, its row centred, as the design has it. */
+@media(min-width:861px){.sv2 #faces{min-height:100vh!important;min-height:100svh!important}}
+/* The Scent Society on phones (owner 2027-01-02: "text coming over the image, and we still have space above and
+   below"): one column from top to bottom instead of a centred window: the title near the top, the window under it
+   (as tall as the room left), then the name block, the step label at the foot. Nothing overlaps on any phone. */
+@media(max-width:860px){
+  .sv2 #society{--sTop:clamp(72px,9svh,96px);--sWinTop:calc(var(--sTop) + 58px);--sWinH:clamp(190px,calc(100svh - var(--sTop) - 58px - 310px),46svh)}
+  .sv2 .sHead{top:var(--sTop)}
+  .sv2 .sWin{top:var(--sWinTop);height:var(--sWinH);width:calc(var(--sWinH) * .5);transform:translateX(-50%)}
+  .sv2 .sBot{top:calc(var(--sWinTop) + var(--sWinH) / 2);height:calc(var(--sWinH) * .52)}
+  .sv2 .sName{bottom:calc(68px + var(--vbar,0px))}
+  .sv2 .sStep{bottom:calc(18px + var(--vbar,0px))}
+}
+
+/* Catalogue photos (admin sections) may stand taller than their box: nothing clips them. */
+.sv2 .line .bt img.cat,.sv2 .mInfo .mp img.cat{max-width:none}
+/* An admin mood's bottles are links: each fills the row's height so its bottle is sized as the design's are. */
+.sv2 .mInfo .mp a.mpb{display:flex;align-items:flex-end;height:100%;flex:0 1 auto;min-width:0}
+.sv2 .mInfo .mp a.mpb img{height:calc(100% * var(--r));width:auto;max-width:none}

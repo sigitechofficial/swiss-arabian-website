@@ -37,3 +37,7 @@ html:has([data-brand="sapil"]) *::after {
   font-style: normal !important;
   font-synthesis-style: none;
 }
+
+/* The listing's filter bar, stuck under the header, is part of it (owner 2027-01-02: "two shadows feel weird"): the
+   header's bottom line and shadow go while the bar is stuck, and the bar carries them (ListingToolbar). */
+body:has([data-sapil-toolbar][data-stuck]) [data-sapil-header]{box-shadow:none!important;border-bottom-color:transparent!important}
