@@ -3249,15 +3249,9 @@
     "few": "تم استخدام {points} نقاط",
     "many": "تم استخدام {points} نقطة"
   },
-  "loyalty.redeem.reserved": "محجوزة لهذه الحقيبة",
-  "loyalty.redeem.change": "تغيير",
   "loyalty.redeem.removing": "جارٍ الإزالة…",
-  "loyalty.redeem.input": "نقاط المكافآت المراد استخدامها",
-  "loyalty.redeem.minimum": "الحد الأدنى {points}",
-  "loyalty.redeem.enter": "أدخل النقاط",
   "loyalty.redeem.applying": "جارٍ التطبيق…",
   "loyalty.redeem.apply": "تطبيق",
-  "loyalty.redeem.useMax": "استخدم الحد الأقصى",
   "loyalty.drawer.using": {
     "one": "استخدام نقطة واحدة",
     "other": "استخدام {points} نقطة",

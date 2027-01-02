@@ -212,39 +212,19 @@ describe("cart rewards editor", () => {
     expect(screen.queryByText(/store points/i)).not.toBeInTheDocument();
   });
 
-  it("Use maximum fills the server maxRedeemablePoints", async () => {
-    const user = userEvent.setup();
+  it("is one switch, off until points are used, with no number to type", async () => {
     render(
       <Wrapper>
         <LoyaltyRedemptionEditor />
       </Wrapper>,
     );
-    await user.click(
-      await screen.findByRole("button", { name: "Use maximum" }),
-    );
-    expect(screen.getByLabelText("Reward points to use")).toHaveValue(400);
+    const toggle = await screen.findByRole("switch", { name: /Use my reward points/ });
+    expect(toggle).not.toBeChecked();
+    expect(screen.queryByRole("spinbutton")).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Use maximum" })).not.toBeInTheDocument();
   });
 
-  it("follows the server increment on the step control", async () => {
-    render(
-      <Wrapper>
-        <LoyaltyRedemptionEditor />
-      </Wrapper>,
-    );
-    expect(
-      await screen.findByLabelText("Reward points to use"),
-    ).toHaveAttribute("step", "50");
-    expect(screen.getByLabelText("Reward points to use")).toHaveAttribute(
-      "min",
-      "100",
-    );
-    expect(screen.getByLabelText("Reward points to use")).toHaveAttribute(
-      "max",
-      "400",
-    );
-  });
-
-  it("applies POINTS only", async () => {
+  it("switching on uses the most points the server allows (POINTS only)", async () => {
     const user = userEvent.setup();
     applyCartLoyaltyRedemption.mockResolvedValue({ cartId: "cart-1" });
     render(
@@ -252,17 +232,11 @@ describe("cart rewards editor", () => {
         <LoyaltyRedemptionEditor />
       </Wrapper>,
     );
-    await user.type(
-      await screen.findByLabelText("Reward points to use"),
-      "200",
-    );
-    await user.click(screen.getByRole("button", { name: "Apply" }));
-    expect(applyCartLoyaltyRedemption).toHaveBeenCalledWith("cart-1", 200);
-    const [, points] = applyCartLoyaltyRedemption.mock.calls[0] ?? [];
-    expect(points).toBe(200);
+    await user.click(await screen.findByRole("switch", { name: /Use my reward points/ }));
+    expect(applyCartLoyaltyRedemption).toHaveBeenCalledWith("cart-1", 400);
   });
 
-  it("shows applied points and the server appliedAmount", async () => {
+  it("shows applied points and the server appliedAmount, switched on", async () => {
     useCartStore.setState({
       loyaltyRedemption: quote({ appliedPoints: 200, appliedAmount: 2 }),
     });
@@ -273,11 +247,11 @@ describe("cart rewards editor", () => {
     );
     expect(await screen.findByText("200 points applied")).toBeInTheDocument();
     expect(screen.getByText(`−${aed("2.00")}`)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Change" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Remove" })).toBeInTheDocument();
+    expect(screen.getByRole("switch", { name: /Use my reward points/ })).toBeChecked();
+    expect(screen.queryByRole("button", { name: "Change" })).not.toBeInTheDocument();
   });
 
-  it("removes the reservation through the cart endpoint", async () => {
+  it("switching off removes the reservation through the cart endpoint", async () => {
     const user = userEvent.setup();
     useCartStore.setState({
       loyaltyRedemption: quote({ appliedPoints: 200, appliedAmount: 2 }),
@@ -288,7 +262,7 @@ describe("cart rewards editor", () => {
         <LoyaltyRedemptionEditor />
       </Wrapper>,
     );
-    await user.click(await screen.findByRole("button", { name: "Remove" }));
+    await user.click(await screen.findByRole("switch", { name: /Use my reward points/ }));
     expect(removeCartLoyaltyRedemption).toHaveBeenCalledWith("cart-1");
   });
 
@@ -317,9 +291,7 @@ describe("cart rewards editor", () => {
         "Reward points can’t be used with the current offer.",
       ),
     ).toBeInTheDocument();
-    expect(
-      screen.queryByRole("button", { name: "Apply" }),
-    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("switch")).not.toBeInTheDocument();
     expect(screen.queryByText(/STACK/)).not.toBeInTheDocument();
     expect(screen.queryByText(/campaign/i)).not.toBeInTheDocument();
   });
@@ -339,23 +311,6 @@ describe("cart rewards editor", () => {
         "Your reward points were adjusted after your bag changed.",
       ),
     ).toBeInTheDocument();
-  });
-
-  it("does not auto-increase the typed amount when the server max grows", async () => {
-    const user = userEvent.setup();
-    render(
-      <Wrapper>
-        <LoyaltyRedemptionEditor />
-      </Wrapper>,
-    );
-    await user.type(
-      await screen.findByLabelText("Reward points to use"),
-      "200",
-    );
-    useCartStore.setState({
-      loyaltyRedemption: quote({ maxRedeemablePoints: 800 }),
-    });
-    expect(screen.getByLabelText("Reward points to use")).toHaveValue(200);
   });
 });
 
@@ -471,12 +426,9 @@ describe("money summary loyalty line", () => {
 });
 
 describe("checkout reservation and payable", () => {
-  it("changes checkout points through the cart apply endpoint", async () => {
+  it("switches checkout points off and on through the cart endpoints", async () => {
     const user = userEvent.setup();
-    applyCartLoyaltyRedemption.mockResolvedValue({ cartId: "cart-1" });
-    useCartStore.setState({
-      loyaltyRedemption: quote({ appliedPoints: 200, appliedAmount: 2 }),
-    });
+    removeCartLoyaltyRedemption.mockResolvedValue({ cartId: "cart-1" });
     render(
       <Wrapper>
         <LoyaltyRedemptionEditor
@@ -488,11 +440,8 @@ describe("checkout reservation and payable", () => {
         />
       </Wrapper>,
     );
-    await user.click(await screen.findByRole("button", { name: "Change" }));
-    await user.clear(screen.getByLabelText("Reward points to use"));
-    await user.type(screen.getByLabelText("Reward points to use"), "150");
-    await user.click(screen.getByRole("button", { name: "Apply" }));
-    expect(applyCartLoyaltyRedemption).toHaveBeenCalledWith("cart-1", 150);
+    await user.click(await screen.findByRole("switch", { name: /Use my reward points/ }));
+    expect(removeCartLoyaltyRedemption).toHaveBeenCalledWith("cart-1");
   });
 
   it("does not start a fake payment when the server payable is zero", () => {

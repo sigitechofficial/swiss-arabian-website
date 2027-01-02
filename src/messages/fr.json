@@ -2890,15 +2890,9 @@
     "many": "{points} de points appliqués",
     "other": "{points} points appliqués"
   },
-  "loyalty.redeem.reserved": "Réservés sur ce panier",
-  "loyalty.redeem.change": "Modifier",
   "loyalty.redeem.removing": "Suppression…",
-  "loyalty.redeem.input": "Points de fidélité à utiliser",
-  "loyalty.redeem.minimum": "Minimum {points}",
-  "loyalty.redeem.enter": "Saisissez les points",
   "loyalty.redeem.applying": "Application…",
   "loyalty.redeem.apply": "Appliquer",
-  "loyalty.redeem.useMax": "Utiliser le maximum",
   "loyalty.drawer.using": {
     "one": "{points} point utilisé",
     "many": "{points} de points utilisés",

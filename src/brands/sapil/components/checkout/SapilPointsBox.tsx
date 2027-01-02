@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 import { useLoyaltyAccount } from "@/features/loyalty/hooks/useLoyaltyAccount";
 import { useLoyaltyRedemption } from "@/features/loyalty/hooks/useLoyaltyRedemption";
 import { formatPoints } from "@/features/loyalty/types/loyalty";
@@ -9,8 +9,6 @@ import { ApiClientError } from "@/lib/api/apiError";
 import { brandFeatureEnabled } from "@/lib/brand/features";
 import { useSapilCopy, type SapilTranslator } from "../../i18n/SapilCopy";
 import type { SapilCopyKey } from "../../i18n/catalog";
-import { Button } from "../../ui";
-import { buttonClass } from "../../ui/Button";
 import { cx } from "../../ui/shared";
 import { useSapilMoney } from "../commerce/shared";
 
@@ -43,58 +41,38 @@ function errorText(t: SapilTranslator, error: unknown): string {
 }
 
 /**
- * Spend reward points on the bag (shared redemption logic, as Swiss Arabian's
- * bag page and checkout). Signed-in members only; hidden when the market has
- * no loyalty programme, and while the brand's `loyalty` feature is off. Points
- * are reserved on the cart, so the checkout and the order pick them up.
+ * Reward points on the bag and at checkout (shared redemption logic, as Swiss Arabian's): one
+ * switch, on by default (owner, 2 Jan 2027). The server uses the most points the order allows by
+ * itself; switching off keeps them for a later order, switching on uses the most again. Signed-in
+ * members only; hidden when the market has no loyalty programme, and while the brand's `loyalty`
+ * feature is off. Points are reserved on the cart, so the checkout and the order pick them up.
  */
 export function SapilPointsBox({ quoteOverride }: { quoteOverride?: unknown }) {
   const t = useSapilCopy();
   const money = useSapilMoney();
   const marketCurrency = useMarketCurrency();
-  const { quote, hidden, cartId, adjusted, acknowledgeAdjustment, apply, remove } = useLoyaltyRedemption({ quoteOverride });
+  const { quote, hidden, cartId, adjusted, apply, remove } = useLoyaltyRedemption({ quoteOverride });
   const { wallet } = useLoyaltyAccount();
-  const [points, setPoints] = useState("");
-  const [editingRequested, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const applied = Boolean(quote && quote.appliedPoints > 0);
-  const editing = editingRequested && applied;
   if (!brandFeatureEnabled("loyalty") || hidden || !quote) return null;
 
   const currency = quote.currencyCode ?? wallet.data?.currencyCode ?? marketCurrency;
   const worth = wallet.data?.availableValue ?? null;
+  const on = quote.appliedPoints > 0;
+  const canUse = quote.enabled && quote.eligible && quote.maxRedeemablePoints > 0;
   const busy = apply.isPending || remove.isPending;
   const ready = Boolean(cartId);
-  const showForm = quote.enabled && quote.eligible && (!applied || editing);
-  const reason = !showForm && !applied ? (pointsReasonText(t, quote.reason) ?? quote.reasonMessage) : null;
-  if (!showForm && !applied && !reason) return null;
-
-  const min = quote.minimumRedeemPoints;
-  const max = quote.maxRedeemablePoints;
-  const increment = quote.incrementPoints;
+  const reason = !on && !canUse ? (pointsReasonText(t, quote.reason) ?? quote.reasonMessage) : null;
+  if (!on && !canUse && !reason) return null;
   const available = formatPoints(quote.availablePoints);
 
-  async function onApply(event: FormEvent) {
-    event.preventDefault();
-    const next = Number(points);
-    if (!Number.isFinite(next) || next <= 0 || !ready) return;
+  async function toggle(next: boolean) {
+    if (!ready || busy) return;
     setError(null);
     try {
-      await apply.mutateAsync(next);
-      setPoints("");
-      setEditing(false);
-    } catch (caught) {
-      setError(errorText(t, caught));
-    }
-  }
-
-  async function onRemove() {
-    setError(null);
-    try {
-      await remove.mutateAsync();
-      setPoints("");
-      setEditing(false);
+      if (next) await apply.mutateAsync(quote!.maxRedeemablePoints);
+      else await remove.mutateAsync();
     } catch (caught) {
       setError(errorText(t, caught));
     }
@@ -102,92 +80,67 @@ export function SapilPointsBox({ quoteOverride }: { quoteOverride?: unknown }) {
 
   return (
     <section data-sapil="points" aria-labelledby="co-points-title" className="mt-[16px] rounded-[8px] bg-sapil-sand p-[16px]">
-      <h3 id="co-points-title" className="font-sapil-sans font-[500] text-[14px] leading-normal">
-        {t("checkout.pointsTitle")}
-      </h3>
-      {adjusted ? (
-        <p role="status" className="text-[13px] text-sapil-ink-2 mt-[4px]">
+      {on || canUse ? (
+        <label className="flex cursor-pointer items-center justify-between gap-[16px]">
+          <span className="min-w-0">
+            <span id="co-points-title" className="block font-sapil-sans font-[500] text-[14px] leading-normal">
+              {t("checkout.pointsUse")}
+            </span>
+            <span className="mt-[2px] flex flex-wrap items-baseline gap-x-[6px] text-[13px] text-sapil-ink-2">
+              {on ? (
+                <>
+                  <span>{t("checkout.pointsApplied", { points: formatPoints(quote.appliedPoints) })}</span>
+                  {quote.appliedAmount > 0 ? (
+                    <span className="text-sapil-ok tabular-nums">−{money(quote.appliedAmount, currency)}</span>
+                  ) : null}
+                </>
+              ) : (
+                <span>
+                  {worth != null
+                    ? t("checkout.pointsAvailableWorth", { points: available, amount: money(worth, currency) })
+                    : t("checkout.pointsAvailable", { points: available })}
+                </span>
+              )}
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            name="use-reward-points"
+            aria-checked={on}
+            aria-busy={busy || undefined}
+            aria-describedby="co-points-msg"
+            checked={on}
+            disabled={busy || !ready}
+            onChange={(event) => void toggle(event.target.checked)}
+            className="peer sr-only"
+          />
+          <span
+            aria-hidden="true"
+            className={cx(
+              "relative inline-flex h-[24px] w-[44px] flex-none items-center rounded-full transition-colors peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-sapil-ink",
+              on ? "bg-sapil-ink" : "bg-sapil-line-2",
+              busy && "opacity-60",
+            )}
+          >
+            <span
+              className={cx(
+                "inline-block h-[20px] w-[20px] rounded-full bg-sapil-white shadow-[0_1px_3px_rgba(0,0,0,.2)] transition-transform",
+                on ? "translate-x-[22px] rtl:-translate-x-[22px]" : "translate-x-[2px] rtl:-translate-x-[2px]",
+              )}
+            />
+          </span>
+        </label>
+      ) : (
+        <h3 id="co-points-title" className="font-sapil-sans font-[500] text-[14px] leading-normal">
+          {t("checkout.pointsTitle")}
+        </h3>
+      )}
+      {adjusted && on ? (
+        <p role="status" className="text-[13px] text-sapil-ink-2 mt-[6px]">
           {t("checkout.pointsAdjusted")}
         </p>
       ) : null}
-
-      {applied && !editing ? (
-        <div className="flex items-center gap-[10px] mt-[8px] flex-wrap">
-          <p className="flex-1 min-w-[140px] text-[14px]">
-            <b className="font-[500]">{t("checkout.pointsApplied", { points: formatPoints(quote.appliedPoints) })}</b>
-            {quote.appliedAmount > 0 ? (
-              <span className="text-sapil-ok tabular-nums ms-[6px]">−{money(quote.appliedAmount, currency)}</span>
-            ) : null}
-          </p>
-          <button
-            type="button"
-            disabled={busy}
-            className={cx(buttonClass("link"), "!text-[13px]")}
-            onClick={() => {
-              setEditing(true);
-              setPoints(String(quote.appliedPoints));
-              acknowledgeAdjustment();
-            }}
-          >
-            {t("checkout.pointsChange")}
-          </button>
-          <button type="button" disabled={busy} className={cx(buttonClass("link"), "!text-[13px]")} onClick={() => void onRemove()}>
-            {remove.isPending ? t("checkout.promoRemoving") : t("checkout.promoRemove")}
-          </button>
-        </div>
-      ) : null}
-
-      {showForm ? (
-        <>
-          <p className="text-[13px] text-sapil-ink-2 mt-[4px]">
-            {worth != null
-              ? t("checkout.pointsAvailableWorth", { points: available, amount: money(worth, currency) })
-              : t("checkout.pointsAvailable", { points: available })}
-          </p>
-          <form className="flex gap-[8px] mt-[10px]" onSubmit={(event) => void onApply(event)} noValidate>
-            <label className="sr-only" htmlFor="co-points">
-              {t("checkout.pointsLabel")}
-            </label>
-            <input
-              id="co-points"
-              name="reward-points"
-              type="number"
-              inputMode="numeric"
-              autoComplete="off"
-              min={min || undefined}
-              max={max || undefined}
-              step={increment || undefined}
-              placeholder={min > 0 ? t("checkout.pointsMinimum", { points: formatPoints(min) }) : t("checkout.pointsLabel")}
-              aria-describedby="co-points-msg"
-              aria-invalid={error ? true : undefined}
-              value={points}
-              disabled={busy || !ready}
-              onChange={(event) => {
-                setPoints(event.target.value);
-                if (error) setError(null);
-              }}
-              className="h-[46px] rounded-[10px] border border-sapil-line-2 bg-sapil-card px-[16px] font-sapil-sans text-[14px] text-sapil-ink w-full min-w-0 [transition:border-color_.18s,box-shadow_.18s] focus:outline-none focus:border-sapil-accent focus:shadow-[0_0_0_3px_var(--sapil-accent-soft)]"
-            />
-            <Button type="submit" variant="line" disabled={busy || !ready || !points.trim()} className="!h-[46px] !px-[18px] shrink-0">
-              {apply.isPending ? t("checkout.promoApplying") : t("checkout.promoApply")}
-            </Button>
-          </form>
-          {max > 0 ? (
-            <button
-              type="button"
-              disabled={busy || !ready}
-              className={cx(buttonClass("link"), "!text-[13px] mt-[8px]")}
-              onClick={() => {
-                setPoints(String(max));
-                setError(null);
-              }}
-            >
-              {t("checkout.pointsUseMax", { points: formatPoints(max) })}
-            </button>
-          ) : null}
-        </>
-      ) : null}
-
       {reason ? <p className="text-[13px] text-sapil-ink-2 mt-[4px]">{reason}</p> : null}
       <p id="co-points-msg" role="alert" className="text-[13px] text-sapil-sale mt-[6px] empty:hidden">
         {error}
