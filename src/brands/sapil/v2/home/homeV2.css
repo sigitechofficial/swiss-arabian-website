@@ -320,3 +320,90 @@ html.lenis,html.lenis body{height:auto}
 /* An admin mood's bottles are links: each fills the row's height so its bottle is sized as the design's are. */
 .sv2 .mInfo .mp a.mpb{display:flex;align-items:flex-end;height:100%;flex:0 1 auto;min-width:0}
 .sv2 .mInfo .mp a.mpb img{height:calc(100% * var(--r));width:auto;max-width:none}
+
+/* After the design's sections (owner 2027-01-02): scenes like the design's own, full screen and scroll-driven.
+   Videos and reviews pin (one film or review per notch); the story's words light up; the plans rise in a dark room.
+   Colour fields come from Sapil's bottles (bottleTones); medium (500) at most. */
+.sv2 .xScene{position:relative;min-height:100vh;min-height:100svh;overflow:hidden}
+.sv2 .xHead{position:absolute;z-index:3;top:calc(var(--sh,90px) + clamp(18px,4vh,40px));left:0;right:0;text-align:center;padding:0 max(4vw,16px)}
+.sv2 .xSoft{opacity:.7}
+.sv2 .xWas{opacity:.6;text-decoration:line-through;margin-inline-start:6px}
+.sv2 .btn.xLight{background:var(--sapil-v2-white);color:var(--ink)}
+.sv2 .btn.xLight:hover{background:rgba(255,255,255,.86)}
+.sv2 .xScene .cnt{font-size:13px;letter-spacing:.02em;opacity:.7}
+
+/* videos: a dark room in a bottle's colour, the film in the middle, its name huge behind */
+.sv2 .xReelsScene{height:100vh;height:100svh;color:var(--sapil-v2-white)}
+.sv2 .xRoom{position:absolute;inset:0;background:radial-gradient(60% 55% at 50% 46%,color-mix(in srgb,var(--glow) 34%,var(--room)) 0%,var(--room) 70%);transition:background 1.2s ease}
+.sv2 .xReelsScene .sub{color:rgba(255,255,255,.66)}
+.sv2 .xWord{position:absolute;left:0;right:0;top:55%;transform:translateY(-50%);text-align:center;font-size:clamp(70px,15vw,260px);font-weight:500;letter-spacing:-.02em;line-height:.9;color:rgba(255,255,255,.1);white-space:nowrap;pointer-events:none;z-index:1}
+.sv2 .xWord span{display:inline-block;animation:xRise .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes xRise{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
+.sv2 .xStage{position:absolute;inset:0;z-index:2}
+.sv2 .xFilm{position:absolute;left:50%;top:57%;height:min(52vh,520px);aspect-ratio:9/16;border-radius:16px;overflow:hidden;background:rgba(0,0,0,.3);box-shadow:0 40px 80px -30px rgba(0,0,0,.6);transition:transform 1s cubic-bezier(.2,.8,.2,1),opacity .8s,filter .8s;transform:translate(-50%,-46%) scale(.6);opacity:0;pointer-events:none}
+.sv2 .xFilm video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sv2 .xFilm[data-off="0"]{transform:translate(-50%,-46%) scale(1);opacity:1;pointer-events:auto}
+.sv2 .xFilm[data-off="-1"]{transform:translate(calc(-50% - min(30vw,380px)),-46%) scale(.72);opacity:.45;filter:saturate(.6)}
+.sv2 .xFilm[data-off="1"]{transform:translate(calc(-50% + min(30vw,380px)),-46%) scale(.72);opacity:.45;filter:saturate(.6)}
+.sv2 .xBand{position:absolute;z-index:3;left:max(4vw,16px);right:max(4vw,16px);bottom:clamp(18px,3.4vh,36px);display:flex;flex-direction:column;align-items:center;gap:10px}
+.sv2 .xBandName{font-size:15px;letter-spacing:.02em;text-align:center}
+.sv2 .xBand .btn{min-height:40px;padding:0 22px}
+.sv2 .xReelsScene .cnt{position:absolute;z-index:3;top:50%;inset-inline-start:max(4vw,16px);transform:translateY(-50%)}
+
+/* reviews: a wash of a bottle's colour, the words rising one by one */
+.sv2 .xRevScene{height:100vh;height:100svh;color:var(--ink)}
+.sv2 .xWash{position:absolute;inset:0;background:var(--wash);transition:background 1.2s ease}
+.sv2 .xSay{position:absolute;z-index:2;left:50%;top:52%;transform:translate(-50%,-50%);width:min(1100px,88vw);text-align:center}
+.sv2 .xSay .xStars{font-size:15px;letter-spacing:.3em;color:var(--deep);margin-bottom:clamp(18px,3vh,30px)}
+.sv2 .xFade{opacity:.45}
+.sv2 .xSay blockquote{font-size:clamp(28px,4.2vw,64px);font-weight:300;line-height:1.14;letter-spacing:-.01em}
+.sv2 .xSay blockquote span{display:inline-block;animation:xUp .8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes xUp{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+.sv2 .xSay figcaption{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-top:clamp(22px,4vh,40px);font-size:14px;letter-spacing:.02em;animation:xUp .8s .5s both}
+.sv2 .xUnder{border-bottom:1px solid currentColor}
+.sv2 .xBandDark{grid-template-columns:1fr;justify-items:center;color:var(--ink)}
+
+/* our story: the heading's words light up (as the design's "Our story"), over the story's photo when it has one */
+.sv2 .xStoryScene{display:grid;align-items:center;padding:clamp(110px,16vh,180px) max(4vw,16px)}
+.sv2 .xStoryIn{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,5fr);gap:2vw;max-width:1500px;margin:0 auto;width:100%}
+.sv2 .xStoryIn .lab{font-size:13px;letter-spacing:.02em;color:var(--mute);padding-top:.9em}
+.sv2 .xLit{font-size:clamp(30px,4.4vw,72px);font-weight:300;line-height:1.1;letter-spacing:-.01em;text-indent:16%}
+.sv2 .xLit span{opacity:.12}
+.sv2 .xStoryTxt{grid-column:2;margin-top:clamp(26px,4vh,44px);margin-inline-start:16%;max-width:52ch}
+.sv2 .xStoryTxt p{font-size:16px;line-height:1.7;color:var(--ink2)}
+.sv2 .xStoryTxt p+p{margin-top:12px}
+.sv2 .xStoryTxt .btn{margin-top:28px}
+.sv2 .xPicBox{position:absolute;inset:0;overflow:hidden}
+.sv2 .xPic{position:absolute;inset:0;will-change:transform}
+.sv2 .xPicBox::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.62),rgba(0,0,0,.22))}
+.sv2 .xStoryScene.onPic{color:var(--sapil-v2-white)}
+.sv2 .xStoryScene.onPic .lab,.sv2 .xStoryScene.onPic .xStoryTxt p{color:rgba(255,255,255,.78)}
+
+/* plans: a dark room, a giant word behind, the plans rising, the featured one lit */
+.sv2 .xPlanScene{background:var(--ink);color:var(--sapil-v2-white);display:flex;flex-direction:column;justify-content:center;padding:clamp(150px,22vh,220px) max(4vw,16px) clamp(70px,11vh,120px)}
+.sv2 .xPlanScene .xHead{position:static;padding:0}
+.sv2 .xPlanScene .sub{color:rgba(255,255,255,.6)}
+.sv2 .xBig{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:clamp(90px,20vw,340px);font-weight:500;letter-spacing:-.03em;color:rgba(255,255,255,.05);white-space:nowrap;pointer-events:none}
+.sv2 .xPlanRow{position:relative;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:clamp(14px,1.8vw,26px);max-width:calc(var(--n,3) * 360px);width:100%;margin:clamp(36px,6vh,60px) auto 0}
+.sv2 .xPlanCard{position:relative;display:flex;flex-direction:column;gap:12px;padding:clamp(26px,2.4vw,36px);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+.sv2 .xPlanCard.on{background:var(--sapil-v2-white);color:var(--ink);box-shadow:0 40px 90px -40px rgba(0,0,0,.8)}
+.sv2 .xPlanCard h3{font-size:clamp(24px,2.2vw,34px);font-weight:200;letter-spacing:.02em;line-height:1.15}
+.sv2 .xPlanCard .xPrice{font-size:22px;font-weight:300}
+.sv2 .xPlanCard .xPrice span{font-size:13px;opacity:.6}
+.sv2 .xPlanCard p{font-size:14px;opacity:.78}
+.sv2 .xPlanCard ul{list-style:none;display:grid;gap:7px;font-size:13.5px;opacity:.85}
+.sv2 .xPlanCard li{padding-inline-start:16px;position:relative}
+.sv2 .xPlanCard li::before{content:"";position:absolute;inset-inline-start:0;top:.66em;width:7px;height:1px;background:currentColor}
+.sv2 .xPlanCard .btn{margin-top:auto;align-self:flex-start}
+.sv2 .xTag{align-self:flex-start;font-size:12px;letter-spacing:.02em;background:var(--ink);color:var(--sapil-v2-white);padding:3px 10px;border-radius:2px}
+.sv2 .xPlanCard:not(.on) .xTag{background:var(--sapil-v2-white);color:var(--ink)}
+
+@media(max-width:860px){
+  .sv2 .xFilm{height:min(50vh,480px);top:55%}
+  .sv2 .xFilm[data-off="-1"],.sv2 .xFilm[data-off="1"]{opacity:0}
+  .sv2 .xReelsScene .cnt{display:none}
+  .sv2 .xStoryIn{grid-template-columns:minmax(0,1fr);gap:14px}
+  .sv2 .xLit{text-indent:0}
+  .sv2 .xStoryTxt{grid-column:1;margin-inline-start:0}
+}
+@media(prefers-reduced-motion:reduce){.sv2 .xWord span,.sv2 .xSay blockquote span,.sv2 .xSay figcaption{animation:none}}

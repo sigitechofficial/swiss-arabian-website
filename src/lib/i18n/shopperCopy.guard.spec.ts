@@ -186,6 +186,7 @@ const ALLOWED: Record<string, string[]> = {
   "brands/sapil/v2/home/HomeV2Client.tsx": ["Top", "Heart", "Base", "launch {} {}", "launch {} Word", "launch {} Family", "launch {} Tagline", "top top", "top bottom", "bottom top", "top {} %", "left right", "right left"],
   "brands/sapil/v2/collection/SocietyV2Client.tsx": ["note {} Name", "note {} Text"],
   "brands/sapil/v2/collection/CollectionV2Client.tsx": ["top top", "top bottom", "bottom top"],
+  "brands/sapil/v2/home/HomeV2More.tsx": ["top top", "top bottom", "bottom top"],
   "features/checkout/utils/stripeCheckoutAppearance.ts": ["Benton Sans Wide"],
   // The local font the text logo is sized from while its own font loads.
   "components/layout/navbar/brandWordmarkFont.ts": ["Times New Roman"],

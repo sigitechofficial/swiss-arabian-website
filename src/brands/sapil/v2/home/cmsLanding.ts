@@ -115,3 +115,51 @@ export function cmsSlugs(sections: readonly CmsSection[] | null | undefined): st
   cmsMoods(sections)?.forEach((m) => m.bottles.forEach((b) => out.add(b.slug)));
   return [...out];
 }
+
+/** The sections the v2 landing draws after its own, in the admin's order (owner 2027-01-02: as v1 has them). */
+export type CmsMoreKind = "reels" | "reviews" | "about" | "plans";
+
+const MORE_TYPES: Readonly<Record<string, CmsMoreKind>> = {
+  SHOPABLE_VIDEO_SHOWCASE: "reels",
+  TESTIMONIALS: "reviews",
+  BRAND_STORY: "about",
+  SUBSCRIPTION_PLANS_SHOWCASE: "plans",
+};
+
+export type CmsMore = { kind: CmsMoreKind; id: string; data: Record<string, unknown> };
+
+/**
+ * Shoppable videos, reviews, the brand story and subscription plans, when the market's homepage has them, in its
+ * order; each kind once (the first), since each has one place in the page's section dots.
+ */
+export function cmsMore(sections: readonly CmsSection[] | null | undefined): CmsMore[] {
+  const seen = new Set<CmsMoreKind>();
+  return [...(sections ?? [])]
+    .sort((a, b) => a.position - b.position)
+    .flatMap((s): CmsMore[] => {
+      const kind = MORE_TYPES[s.type];
+      if (!kind || seen.has(kind)) return [];
+      seen.add(kind);
+      return [{ kind, id: s.id, data: rec(s.data) }];
+    });
+}
+
+/** One review of the homepage's Reviews (Testimonials) section. */
+export type CmsReview = { id: string; body: string; name: string; product: string | null; slug: string | null; rating: number | null; verified: boolean };
+
+/** The Reviews section's reviews that have words and a name, at most its display limit (6 when unset). */
+export function cmsReviews(data: Record<string, unknown>): { heading: string; reviews: CmsReview[] } {
+  const limit = typeof data.displayLimit === "number" && data.displayLimit > 0 ? data.displayLimit : 6;
+  const reviews = list(data.items)
+    .map((raw, k): CmsReview | null => {
+      const r = rec(raw);
+      const body = text(r.body);
+      const name = text(r.reviewerName);
+      if (!body || !name) return null;
+      const rating = typeof r.rating === "number" && r.rating > 0 ? Math.min(5, r.rating) : null;
+      return { id: text(r.id) || `rev-${k}`, body, name, product: text(r.productLabel) || null, slug: text(r.productSlug) || null, rating, verified: r.verifiedBuyer === true };
+    })
+    .filter((r): r is CmsReview => r !== null)
+    .slice(0, limit);
+  return { heading: text(data.heading), reviews };
+}

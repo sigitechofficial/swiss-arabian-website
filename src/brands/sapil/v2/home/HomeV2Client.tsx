@@ -13,7 +13,9 @@ import { V2ShopHeader } from "../shop/V2ShopFrame";
 import { bottleTones, ownBottleColour } from "../shared/bottleTones";
 import { designSlug } from "../shared/loadV2Products";
 import { usePublishedHome, type CmsHomeInitial } from "@/features/cms/hooks/usePublishedHome";
-import { cmsMoods, cmsTrend, cmsWorlds, type CmsBottle } from "./cmsLanding";
+import { cmsMoods, cmsMore, cmsTrend, cmsWorlds, type CmsBottle } from "./cmsLanding";
+import { HomeV2More } from "./HomeV2More";
+import { brandFeatureEnabled } from "@/lib/brand/features";
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import gsap from "gsap";
@@ -121,6 +123,13 @@ export function HomeV2Client({ products, home }: Props) {
   const cWorlds = useMemo(() => cmsWorlds(adminSections), [adminSections]);
   const cTrend = useMemo(() => cmsTrend(adminSections), [adminSections]);
   const cMoods = useMemo(() => cmsMoods(adminSections), [adminSections]);
+  // Shoppable videos, reviews, our story and subscription plans after the design's own sections, as the admin
+  // orders them (owner 2027-01-02); plans only where the brand sells subscriptions.
+  const cMore = useMemo(
+    () => cmsMore(adminSections).filter((m) => m.kind !== "plans" || brandFeatureEnabled("subscriptions")),
+    [adminSections],
+  );
+  const moreKey = cMore.map((m) => m.kind).join(",");
   // An admin product: its price and stock from the page's catalogue read, its real address.
   const CP = (b: CmsBottle): V2Product | null => products[designSlug(b.slug)] ?? null;
   const cHref = (b: CmsBottle) => `/products/${CP(b)?.slug ?? b.slug}`;
@@ -517,7 +526,13 @@ export function HomeV2Client({ products, home }: Props) {
       Array.from(el.querySelectorAll<HTMLElement>("section[data-name]")).flatMap((s) => {
         const st = pinOf(s);
         if (s.id === "hero") return st ? [0, st.end] : [0];
-        if (st) return s.id === "faces" ? [st.start] : [];
+        if (st) {
+          // A pinned scene that declares its steps (the sections after the design's: HomeV2More) stops at each,
+          // one notch per step, as the launches do.
+          const n = Number(s.dataset.steps) || 0;
+          if (n) return Array.from({ length: n }, (_, k) => st.start + ((st.end - st.start) * (k + 0.5)) / n);
+          return s.id === "faces" ? [st.start] : [];
+        }
         const r = s.getBoundingClientRect();
         const head = headerBottom();
         const room = innerHeight - head;
@@ -585,7 +600,7 @@ export function HomeV2Client({ products, home }: Props) {
       leaveAtTop();
     };
     // The scenes are built once for the page's life, again only if the admin's moods change their number.
-  }, [MN]);
+  }, [MN, moreKey]);
 
   // ——— scene changes (the design's setL, toggleBox, setS, setN, setM animations) ———
   useLayoutEffect(() => {
@@ -695,6 +710,7 @@ export function HomeV2Client({ products, home }: Props) {
     { id: "notes", key: "notesName" },
     { id: "moods", key: "moodsName" },
     { id: "trend", key: "trendName" },
+    ...cMore.map((m) => ({ id: m.kind, key: `${m.kind}Name` })),
   ];
 
   const storyWords = (() => {
@@ -1167,6 +1183,8 @@ export function HomeV2Client({ products, home }: Props) {
           </div>
         ))}
       </section>
+
+      {cMore.length ? <HomeV2More more={cMore} sections={adminSections ?? []} /> : null}
 
       <section className="usp" id="usp">
         {[
