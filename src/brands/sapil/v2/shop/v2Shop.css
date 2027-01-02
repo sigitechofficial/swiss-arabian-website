@@ -674,7 +674,7 @@ body:has([data-form-under-chat]) [data-assistant-launcher]{display:none}
 /* A rail's "View all" (as Swiss Arabian's product page rails): an underlined link beside the arrows; on phones
    the arrows go but the link stays. */
 .sv2s .v2-arws{align-items:center}
-.sv2s .v2-arws .v2-all{font-size:13px;font-weight:500;color:var(--sapil-v2-ink,#111);border-bottom:1px solid currentColor;padding-bottom:2px;margin-inline-end:8px;white-space:nowrap}
+.sv2s .v2-arws .v2-all{font-size:13px;font-weight:500;color:var(--sapil-v2-ink);border-bottom:1px solid currentColor;padding-bottom:2px;margin-inline-end:8px;white-space:nowrap}
 @media(max-width:760px){.sv2s .v2-arws{display:flex}.sv2s .v2-arws .arw{display:none}.sv2s .v2-arws .v2-all{margin:0}}
 /* The heart beside Add to bag: one square frame like the quantity box and the button (owner 2027-01-02: "either a
    circle or a square"), the wishlist button inside it drawn flat, not a second circle. */

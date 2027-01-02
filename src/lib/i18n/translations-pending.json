@@ -1288,6 +1288,7 @@
       "profileDetails"
     ],
     "sapil:bag": [
+      "pointsChange",
       "title",
       "items",
       "close",
@@ -1326,7 +1327,6 @@
       "total",
       "pointsUse",
       "pointsUsing",
-      "pointsChange",
       "updating",
       "checkout",
       "updatingBag",
@@ -1587,11 +1587,7 @@
       "pointsTitle",
       "pointsAvailable",
       "pointsAvailableWorth",
-      "pointsLabel",
-      "pointsMinimum",
-      "pointsUseMax",
       "pointsApplied",
-      "pointsChange",
       "pointsAdjusted",
       "pointsError",
       "pointsReason_REDEMPTION_DISABLED",

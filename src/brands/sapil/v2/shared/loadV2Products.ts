@@ -28,7 +28,7 @@ export function designSlug(slug: string): string {
     .replace(/_/g, "-")
     .replace(/^sapil-/, "")
     .replace(/-(unisex|men|women)?-?(eau-de-(parfum|toilette)|edp|edt)(-\d+ml)?(-by-sapil)?$/, "")
-    .replace(/-\d+ml-edp$/, "")
+    .replace(/-\d+(?:ml)-edp$/, "")
     .replace(/-\d+ml$/, "")
     .replace(/-\d+$/, "");
 }

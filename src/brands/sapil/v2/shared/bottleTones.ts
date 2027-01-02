@@ -1,3 +1,5 @@
+import designSeededColours from "./designSeededColours.json";
+
 /**
  * The v2 pages' colours for one bottle, from the one colour the admin keeps for it (Catalog → product → tile
  * colour card, "Bottle colour"; owner 2027-01-02: colours come from the admin, the design's own colours only
@@ -32,20 +34,10 @@ export function bottleTones(hex: string | null | undefined): BottleTones | null 
  * The bottle colours entered in the admin on 2 Jan 2027, each worked back from the design's own colours (design
  * slug → colour). While a product still holds its seeded colour the pages keep the design's hand-picked colours
  * (they are not all derivable from one bottle colour: the Scent Society's rooms were chosen one by one); once
- * someone changes the colour in the admin, the admin's colour leads (owner 2027-01-02).
+ * someone changes the colour in the admin, the admin's colour leads (owner 2027-01-02). They are product data (what the
+ * admin holds), kept in designSeededColours.json.
  */
-export const DESIGN_SEEDED_COLOURS: Readonly<Record<string, string>> = {
-  "musk-to-dawn": "#efb0b3",
-  "the-amber-effect": "#e36a00",
-  "bleu-vetiver": "#4d88e9",
-  "very-vanilla": "#e3a25a",
-  "berry-crush": "#00c3da",
-  "ma-cherie-cherry": "#ff0054",
-  "pina-colada": "#f3b401",
-  "strawberry-daiquiri": "#ff0c00",
-  "solid-legacy": "#549062",
-  "chichi-fantasy": "#db427e",
-};
+export const DESIGN_SEEDED_COLOURS: Readonly<Record<string, string>> = designSeededColours;
 
 /** The admin's colour for a design bottle when someone has set their own; null while it is still the seeded one. */
 export function ownBottleColour(designSlug: string, hex: string | null | undefined): string | null {
