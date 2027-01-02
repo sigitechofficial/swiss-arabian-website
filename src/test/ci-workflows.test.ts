@@ -3,8 +3,8 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 
 /**
- * UAE-G385: nothing is deployed without the CI checks, and the checks run on every pull
- * request and on main.
+ * UAE-G385: GitHub deploys nothing without the CI checks. At a push or pull request they do not run
+ * there: they run on our own machine, once a night (owner, 2 January 2027).
  */
 const workflow = (file: string) =>
   readFileSync(path.resolve(__dirname, "../../.github/workflows", file), "utf8");
@@ -16,11 +16,11 @@ describe("CI gates (Storefront CI)", () => {
     expect(deploy).toMatch(/\n  deploy:\n(?:    .*\n)*?    needs: ci\n/);
   });
 
-  it("Storefront CI runs on pull requests, on main, and when the deploy calls it", () => {
+  it("Storefront CI runs when the deploy calls it or by hand, never at a push or pull request", () => {
     const ci = workflow("storefront-ci\.yml");
     const on = ci.slice(ci.indexOf("\non:"), ci.indexOf("\njobs:"));
-    expect(on).toMatch(/\n  pull_request:\n    branches:\n(?:      - .*\n)*?      - main\n/);
-    expect(on).toMatch(/\n  push:\n    branches:\n(?:      - .*\n)*?      - main\n/);
+    expect(on).not.toMatch(/\n  (push|pull_request|schedule):/);
+    expect(on).toMatch(/\n  workflow_dispatch:/);
     expect(on).toMatch(/\n  workflow_call:/);
   });
 });
