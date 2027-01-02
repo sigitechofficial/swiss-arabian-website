@@ -158,6 +158,17 @@ describe("proxy: only the brand's own addresses", () => {
     ).toBe("1");
   });
 
+  it("follows a redirect and opens the page for an address with a dot in its name (UAE-G1652)", async () => {
+    const page = await proxy(request("/products/oud-3.4oz"));
+    expect(page.headers.get("x-middleware-rewrite")).toBe(`http://localhost:3041/${SITE}/en/products/oud-3.4oz`);
+    redirects.target = "/products/oud";
+    for (const path of ["/pages/no.1", "/ar/collections/no.1"]) {
+      const moved = await proxy(request(path));
+      expect([path, moved.status, new URL(moved.headers.get("location") ?? "").pathname]).toEqual([path, 301, "/products/oud"]);
+    }
+    expect((await proxy(request("/images/logo.png"))).headers.get("x-middleware-next")).toBe("1");
+  });
+
   it("ignores the market cookie for redirects on a market address", async () => {
     await proxy(request("/products", { cookie: "sa_zone=KSA" }));
     expect(redirects.zones).toEqual([null]);

@@ -79,6 +79,8 @@ const INTERNAL_TREE_PATH = /^\/[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:__\d{1,5})?(?:~[A-Z
 
 /** Per-site files at the root of each address (route handlers under `[site]`). */
 const SITE_FILES = new Set(["/robots.txt", "/sitemap.xml", "/manifest.webmanifest"]);
+/** Pages whose own name may hold a dot (`/products/oud-3.4oz`, `/ar/pages/no.1`): never a file (UAE-G1652). */
+const PAGE_ADDRESS = /^\/(?:[a-z]{2}(?:-[a-z]{2,4})?\/)?(?:products|collections|pages|blogs|policies)\//i;
 /** Files of the brand, the same on every market's address (`/~KWT/manifest.webmanifest` too). */
 const BRAND_FILES = new Set(["/manifest.webmanifest"]);
 
@@ -209,7 +211,7 @@ export async function proxy(request: NextRequest) {
   // pages, or cache entries for made-up addresses).
   if (INTERNAL_TREE_PATH.test(pathname)) return unknownSite();
   const filePath = segmentPage ?? pathname;
-  if (filePath.includes(".") && !SITE_FILES.has(filePath)) return NextResponse.next();
+  if (filePath.includes(".") && !SITE_FILES.has(filePath) && !PAGE_ADDRESS.test(filePath)) return NextResponse.next();
 
   // Only addresses in the backend address table are served.
   const storefrontHost = redirectHost(request.headers);

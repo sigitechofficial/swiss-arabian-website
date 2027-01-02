@@ -51,6 +51,9 @@ export function normalizeRequestPath(pathname: string): string {
   return value || "/";
 }
 
+/** What an ad or a campaign link adds to an address, for the reports of the website it opens. */
+const CAMPAIGN_TAG = /^(?:utm_[a-z_]+|gclid|gbraid|wbraid|fbclid|ttclid|sccid|msclkid)$/i;
+
 function isSitePath(target: string) {
   return target.startsWith("/");
 }
@@ -78,7 +81,8 @@ export function matchRedirect(
 }
 
 /**
- * Full redirect address: a site target keeps the shopper's query (utm etc.) unless it has its own.
+ * Full redirect address: a site target keeps the shopper's query; where the target names the same
+ * parameter, the target's value counts. Another website gets the campaign tags only (UAE-G1652).
  * A site target loses its trailing slash (Shopify stored many as "/collections/"),
  * which the site would otherwise answer with a second redirect.
  */
@@ -86,8 +90,15 @@ export function redirectLocation(target: string, requestUrl: URL): URL {
   const url = new URL(target, requestUrl.origin);
   if (isSitePath(target) && url.pathname.length > 1)
     url.pathname = url.pathname.replace(/\/+$/, "") || "/";
-  if (isSitePath(target) && !url.search && requestUrl.search)
+  if (isSitePath(target) && !url.search) {
     url.search = requestUrl.search;
+    return url;
+  }
+  const own = new Set(url.searchParams.keys());
+  for (const [name, value] of requestUrl.searchParams) {
+    if (own.has(name)) continue;
+    if (isSitePath(target) || CAMPAIGN_TAG.test(name)) url.searchParams.append(name, value);
+  }
   return url;
 }
 
