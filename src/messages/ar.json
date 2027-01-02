@@ -3291,6 +3291,8 @@
   "promotions.coupon.signInToUse": "الرمز {code} مخصص للمسجلين. سجّل الدخول أو أنشئ حسابًا، وسنطبقه على حقيبتك.",
   "promotions.coupon.signInLink": "سجّل الدخول لاستخدامه",
   "promotions.coupon.waitingForSignIn": "سجّل الدخول أو أنشئ حسابًا، وسنطبق الرمز {code} على حقيبتك.",
+  "promotions.coupon.linkWaiting": "حفظنا الرمز {code}، وسنطبقه عند إضافة منتج إلى حقيبتك.",
+  "promotions.coupon.linkApplied": "طُبّق الرمز {code} على حقيبتك.",
   "promotions.coupon.placeholder": "أدخل الرمز",
   "promotions.coupon.addPlaceholder": "أضف رمزًا آخر",
   "promotions.coupon.listLabel": "رموز العروض المضافة",

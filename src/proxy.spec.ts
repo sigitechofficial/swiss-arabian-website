@@ -158,6 +158,16 @@ describe("proxy: only the brand's own addresses", () => {
     ).toBe("1");
   });
 
+  it("opens the page of a shared discount link and hands over its code (UAE-G1652)", async () => {
+    const response = await proxy(request("/ar/discount/SARA%2010?redirect=/products/oud"));
+    expect(response.status).toBe(302);
+    expect(new URL(response.headers.get("location") ?? "").pathname).toBe("/ar/products/oud");
+    expect(response.headers.get("cache-control")).toContain("no-store");
+    expect(response.cookies.get("sa_link_coupon")?.value).toBe("SARA 10");
+    redirects.target = "/collections/summer";
+    expect((await proxy(request("/discount/SARA10"))).status).toBe(301);
+  });
+
   it("follows a redirect and opens the page for an address with a dot in its name (UAE-G1652)", async () => {
     const page = await proxy(request("/products/oud-3.4oz"));
     expect(page.headers.get("x-middleware-rewrite")).toBe(`http://localhost:3041/${SITE}/en/products/oud-3.4oz`);

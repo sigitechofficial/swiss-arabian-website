@@ -54,3 +54,14 @@ export function couponErrorMessage(
   }
   return getUserFacingErrorMessage(error, t("error.coupon.apply"), t);
 }
+
+/**
+ * A refusal the bag can change: a minimum not reached yet, or another offer saving more.
+ * Unknown, expired, used-up or sign-in codes are not tried again.
+ */
+export function bagCanChange(error: unknown): boolean {
+  if (!(error instanceof ApiClientError)) return false;
+  const code = error.code ?? "";
+  if (!code.startsWith("COUPON_NOT_APPLICABLE") && code !== "PROMOTION_CONFLICT") return false;
+  return !/(?:PAYMENT_METHOD_REQUIRED|LOYALTY_TIER_MISMATCH|BRAND_ZONE_MISMATCH)$/.test(code);
+}

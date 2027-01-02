@@ -29,6 +29,7 @@ import {
   redirectsFor,
   redirectZone,
 } from "@/lib/seo/storedRedirects";
+import { discountLink, LINK_COUPON_COOKIE, LINK_COUPON_MAX_AGE } from "@/lib/seo/discountLink";
 import { storefrontHostFromHeaderValues } from "@/lib/api/storefrontHost";
 import { normalizeSiteHost, parseSiteKey, siteKeyFromHost, siteTreeKey } from "@/lib/site/siteKey";
 import {
@@ -358,6 +359,25 @@ export async function proxy(request: NextRequest) {
       response.headers.set("cache-control", "private, no-store");
       return response;
     }
+  }
+
+  // A shared discount link (`/discount/CODE?redirect=/page`): opens the page; the code waits for the bag.
+  // Temporary and never stored: what a code gives changes.
+  const discount = discountLink(page, request.nextUrl);
+  if (discount) {
+    const { code, location } = discount;
+    if (!location.pathname.startsWith("/~")) location.pathname = inSegment(location.pathname);
+    const response = NextResponse.redirect(location, 302);
+    response.headers.set("cache-control", "private, no-store");
+    if (code) {
+      response.cookies.set(LINK_COUPON_COOKIE, code, {
+        path: "/",
+        sameSite: "lax",
+        secure: requestIsHttps(request),
+        maxAge: LINK_COUPON_MAX_AGE,
+      });
+    }
+    return response;
   }
 
   // Old Shopify URL shapes (nested product URLs, /account/*, /pages/*, /blogs/*).

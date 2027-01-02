@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { SignInIntentRunner } from "@/features/auth/components/SignInIntentRunner";
 import { LazyMotion, MotionConfig } from "framer-motion";
 import { AuthSessionProvider } from "@/providers/AuthSessionProvider";
+import { LinkedCouponRunner } from "@/features/promotions/components/LinkedCouponRunner";
 import { CartSessionProvider } from "@/providers/CartSessionProvider";
 import { LocaleProvider } from "@/providers/LocaleProvider";
 import { MarketProvider } from "@/providers/MarketProvider";
@@ -78,6 +79,8 @@ export function AppProviders({
                     <AccountDeletedNotice />
                     {/* Finishes what a guest asked for before signing in (D96). */}
                     <SignInIntentRunner />
+                    {/* Puts the code of a shared discount link on the bag (UAE-G1652). */}
+                    <LinkedCouponRunner />
                   </CartSessionProvider>
                 </AuthSessionProvider>
               </MarketProvider>
